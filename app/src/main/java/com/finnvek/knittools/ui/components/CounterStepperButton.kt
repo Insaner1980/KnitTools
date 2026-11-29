@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.finnvek.knittools.ui.theme.CounterDimens
+import com.finnvek.knittools.ui.theme.knitToolsColors
 import kotlin.math.min
 
 private const val STEP_SYMBOL_LENGTH_FRACTION = 0.76f
@@ -49,14 +50,14 @@ data class CounterStepButtonFaceAppearance(
 internal fun extraCounterStepperColors(
     isLightTheme: Boolean,
     isIncrement: Boolean,
-    primary: Color,
+    primaryReadable: Color,
     neutralContent: Color,
     surfaceVariant: Color,
     surfaceContainerHighest: Color,
 ): CounterStepperColors =
     CounterStepperColors(
         container = if (isLightTheme) surfaceContainerHighest else surfaceVariant,
-        content = if (isIncrement) primary else neutralContent,
+        content = if (isIncrement) primaryReadable else neutralContent,
     )
 
 @Composable
@@ -73,7 +74,7 @@ fun CounterStepperButton(
         extraCounterStepperColors(
             isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f,
             isIncrement = isIncrement,
-            primary = MaterialTheme.colorScheme.primary,
+            primaryReadable = MaterialTheme.knitToolsColors.primaryReadable,
             neutralContent = MaterialTheme.colorScheme.onSurfaceVariant,
             surfaceVariant = MaterialTheme.colorScheme.surfaceVariant,
             surfaceContainerHighest = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -137,10 +138,8 @@ fun CounterStepButtonFace(
     prominent: Boolean = true,
     content: @Composable (Color) -> Unit,
 ) {
-    val stepColor =
-        appearance.contentColor.copy(
-            alpha = counterStepperVisualAlpha(enabled = enabled, prominent = prominent),
-        )
+    val stepColor = appearance.contentColor.copy(alpha = if (enabled) 1f else COUNTER_STEPPER_DISABLED_ALPHA)
+    val ringColor = if (enabled && !prominent) stepColor.copy(alpha = COUNTER_STEPPER_SUBDUED_ALPHA) else stepColor
 
     Box(
         modifier =
@@ -150,7 +149,7 @@ fun CounterStepButtonFace(
                 .background(appearance.containerColor)
                 .border(
                     width = appearance.symbolSize * STEP_SYMBOL_STROKE_FRACTION,
-                    color = stepColor,
+                    color = ringColor,
                     shape = CircleShape,
                 ),
         contentAlignment = Alignment.Center,
@@ -158,16 +157,6 @@ fun CounterStepButtonFace(
         content(stepColor)
     }
 }
-
-private fun counterStepperVisualAlpha(
-    enabled: Boolean,
-    prominent: Boolean,
-): Float =
-    when {
-        !enabled -> COUNTER_STEPPER_DISABLED_ALPHA
-        !prominent -> COUNTER_STEPPER_SUBDUED_ALPHA
-        else -> 1f
-    }
 
 @Composable
 fun CounterStepSymbolIcon(

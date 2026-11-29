@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
@@ -204,6 +205,10 @@ private fun beginAnnotationPointerGesture(
     annotationPointerCount: Int,
     actions: PatternAnnotationInputActions,
 ): PatternAnnotationPointerGestureState {
+    // A move can appear as a fresh pointer after Android switches from stylus to touch.
+    if (event.type != PointerEventType.Press) {
+        return state.copy(finished = event.changes.none(PointerInputChange::pressed))
+    }
     val down =
         event.changes.firstOrNull { change ->
             change.changedToDownIgnoreConsumed() &&

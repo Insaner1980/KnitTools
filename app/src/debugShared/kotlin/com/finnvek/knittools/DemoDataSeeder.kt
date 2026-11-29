@@ -34,7 +34,7 @@ object DemoDataSeeder {
                 }
             },
             saveYarnCard = { card ->
-                yarnCardRepository.get().saveCardInCurrentTransaction(card, canCreateNewCard = true)
+                yarnCardRepository.get().saveCardInCurrentTransaction(card)
                     ?: error("Demolankakortin tallennus epäonnistui")
             },
         )

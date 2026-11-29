@@ -3,6 +3,9 @@ name: Settings themes guide and backup entry
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
 - tapOn: "SETTINGS"
 - tapOn: "Dark"
 - assertVisible: "App language"
@@ -19,16 +22,16 @@ name: Settings themes guide and backup entry
 - assertVisible: "Count as You Go"
 - tapOn: "Back"
 - tapOn: "Follow Your Pattern"
-- assertVisible: "Follow Your Pattern"
+- assertVisible: "Attach Your Pattern"
 - tapOn: "Back"
 - tapOn: "Keep Yarn Organized"
-- assertVisible: "Keep Yarn Organized"
+- assertVisible: "Yarn for This Project"
 - tapOn: "Back"
 - tapOn: "Remember the Details"
-- assertVisible: "Remember the Details"
+- assertVisible: "Notes"
 - tapOn: "Back"
 - tapOn: "Calculate, Track and Back Up"
-- assertVisible: "Calculate, Track and Back Up"
+- assertVisible: "Calculators"
 - tapOn: "Back"
 - tapOn: "Back"
 - scrollUntilVisible:

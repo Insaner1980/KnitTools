@@ -10,6 +10,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,11 +25,25 @@ class MigrationAuditTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), KnitToolsDatabase::class.java)
 
+    private val databaseNames = mutableListOf<String>()
+
+    private fun databaseName(prefix: String) = "$prefix-${UUID.randomUUID()}".also(databaseNames::add)
+
+    @After
+    fun deleteTestDatabases() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        for (name in databaseNames) {
+            if (context.getDatabasePath(name).exists()) assertTrue(context.deleteDatabase(name))
+            val lockFile = context.getDatabasePath("$name.lck")
+            if (lockFile.exists()) assertTrue(lockFile.delete())
+        }
+    }
+
     @Test
     fun boundaryLegacyValuesSurviveEachStepAndProductionConfiguredReopen() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (start in 10 until KNITTOOLS_DATABASE_VERSION) {
-            val name = "audit-reopen-$start-${UUID.randomUUID()}"
+            val name = databaseName("audit-reopen-$start")
             val before =
                 helper.createDatabase(name, start).use { db ->
                     seed(db, start)
@@ -83,7 +98,7 @@ class MigrationAuditTest {
     @Test
     fun everyAdjacentMigrationPreservesAllExistingColumnsAndMatchesFreshConstraints() {
         for (start in 1 until KNITTOOLS_DATABASE_VERSION) {
-            val name = "audit-adjacent-$start-${UUID.randomUUID()}"
+            val name = databaseName("audit-adjacent-$start")
             val before =
                 helper.createDatabase(name, start).use { db ->
                     seed(db, start)
@@ -91,7 +106,7 @@ class MigrationAuditTest {
                 }
             helper.runMigrationsAndValidate(name, start + 1, true, *KnitToolsDatabase.ALL_MANUAL_MIGRATIONS).use { db ->
                 assertPreserved(before, rows(db), start, start + 1)
-                helper.createDatabase("audit-fresh-$start-${UUID.randomUUID()}", start + 1).use { fresh ->
+                helper.createDatabase(databaseName("audit-fresh-$start"), start + 1).use { fresh ->
                     constraints(fresh, start + 1)
                     val tables = tables(fresh)
                     assertEquals(tables, tables(db))
@@ -113,7 +128,7 @@ class MigrationAuditTest {
     @Test
     fun everySupportedPopulatedStartPreservesExistingColumnsThroughTheCurrentChain() {
         for (start in 1 until KNITTOOLS_DATABASE_VERSION) {
-            val name = "audit-chain-$start-${UUID.randomUUID()}"
+            val name = databaseName("audit-chain-$start")
             val before =
                 helper.createDatabase(name, start).use { db ->
                     seed(db, start)
@@ -135,7 +150,7 @@ class MigrationAuditTest {
 
     @Test
     fun completionBackfillIncludesOnlyValidCurrentCompletionsAndPreservesEarlierTables() {
-        val name = "audit-completions-${UUID.randomUUID()}"
+        val name = databaseName("audit-completions")
         val before =
             helper.createDatabase(name, 24).use { db ->
                 seed(db, 24)
@@ -170,7 +185,7 @@ class MigrationAuditTest {
         val migrations = autoMigrations + KnitToolsDatabase.ALL_MANUAL_MIGRATIONS
         for (migration in migrations) {
             val start = migration.startVersion
-            val name = "audit-rollback-$start-${UUID.randomUUID()}"
+            val name = databaseName("audit-rollback-$start")
             lateinit var beforeRows: Map<String, List<Map<String, String?>>>
             lateinit var beforeSchema: List<List<String?>>
             helper.createDatabase(name, start).use { db ->

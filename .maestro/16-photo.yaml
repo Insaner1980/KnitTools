@@ -16,8 +16,8 @@ name: Progress photo capture
     direction: DOWN
 - tapOn: "Photos"
 - tapOn: "Take photo"
-- tapOn: "Shutter"
-- tapOn: "Done"
+- tapOn: "Shutter|Take picture"
+- tapOn: "Done|OK"
 - assertVisible: "Count 1"
 - takeScreenshot: photo-saved
 - launchApp

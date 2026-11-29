@@ -104,7 +104,10 @@ internal fun PatternBookmarkSheet(
                 SheetTitle(text = stringResource(R.string.pattern_bookmarks), modifier = Modifier.weight(1f))
                 OverviewTextAction(
                     label = stringResource(R.string.pattern_bookmark_add_here),
-                    onClick = { showAddDialog = true },
+                    onClick = {
+                        actions.onClearError()
+                        showAddDialog = true
+                    },
                     enabled = canAdd,
                 )
             }
@@ -141,7 +144,10 @@ internal fun PatternBookmarkSheet(
                                 totalPages = totalPages,
                                 selected = bookmark.id == state.selectedBookmarkId,
                                 onJump = { actions.onJump(bookmark.id) },
-                                onRename = { renameBookmarkId = bookmark.id },
+                                onRename = {
+                                    actions.onClearError()
+                                    renameBookmarkId = bookmark.id
+                                },
                                 onDelete = { deleteBookmarkId = bookmark.id },
                             )
                         }

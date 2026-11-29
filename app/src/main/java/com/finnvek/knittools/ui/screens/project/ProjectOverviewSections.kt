@@ -351,7 +351,7 @@ internal fun ProjectOverviewReminders(
         })
     }
     if (next == null) {
-        OverviewEmptyText(R.string.no_reminders)
+        OverviewEmptyText(if (state.reminders.isEmpty()) R.string.no_reminders else R.string.section_completed)
     } else {
         OverviewLinkRow(
             next.message,

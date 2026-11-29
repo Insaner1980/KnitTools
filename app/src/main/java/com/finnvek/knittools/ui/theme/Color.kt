@@ -36,7 +36,7 @@ internal val DarkSliderInactiveTrack = Color(0xFF4E4E3C)
 val DustyRose = Color(0xFFB8908F) // Pro trial -teksti, yarn card
 
 // === Status ===
-val Error = Color(0xFFC44D4D)
+internal val DarkError = Color(0xFFF4A0A0)
 val ErrorContainer = Color(0xFF3A2020)
 val Success = Color(0xFF8BA44A) // Onnistumisen vihreä
 
@@ -70,8 +70,8 @@ val LightCardContainer = Color(0xFFD6D0B8)
 val LightInputField = Color(0xFFF3F0E3)
 
 // Tyhjän tilan teksti ("No yarn added yet"): himmeämpi kuin sisältö, jottei se lue oikeana sisältönä.
-// Taustalla 4,68:1; LightTextSecondary oli vain 1,5:1 erossa varsinaisesta tekstistä.
-val LightEmptyStateText = Color(0xFF6A6350)
+// Tekstin pitää erottua myös lankavalitsimen surface-pinnalla.
+val LightEmptyStateText = Color(0xFF5C5545)
 
 // === Light-teeman Secondary — Tummempi avokado (kontrasti vaalealla taustalla) ===
 val LightSecondary = Color(0xFF394B18)
@@ -91,9 +91,10 @@ internal val LightSliderInactiveTrack = Color(0xFFB0A78A)
 val LightDustyRose = Color(0xFF9E706E) // Syvempi dusty rose
 
 // Osio-otsikoiden tummempi dusty rose: LightDustyRose jäi kermataustalla 3,3:1, pieni teksti vaatii 4,5:1.
-val LightSectionLabel = Color(0xFF7F5452)
+val LightSectionLabel = Color(0xFF6E4745)
 
 // === Light-teeman status ===
+internal val LightError = Color(0xFF822328)
 val LightErrorContainer = Color(0xFFEAD0D0)
 
 // === Light-teeman navigaatio ===
@@ -143,8 +144,8 @@ val LightActivityLow = Color(0xFFB8C47A) // Vaalea avokado, rampin matalin taso 
 val ActionContainer = Color(0xFF1A2E2B)
 val LightActionContainer = Color(0xFFC4D9D0)
 
-val LightPrimaryReadable = Color(0xFF9A3F00)
-val PrimaryReadable = Color(0xFFE8823A)
+val LightPrimaryReadable = Color(0xFF7A2D00)
+val PrimaryReadable = Color(0xFFFAA664)
 
 internal val DarkPrimaryTitle = Color(0xFFF18C43)
 internal val DarkRoseTitle = Color(0xFFC49B9A)

@@ -14,7 +14,7 @@ import java.io.IOException
 import java.util.UUID
 
 fun interface PostHogClientFactory {
-    fun create(): PostHogConsentClient
+    fun create(gate: AnalyticsDeliveryGate): PostHogConsentClient
 }
 
 class PostHogConsentClient internal constructor(
@@ -28,10 +28,6 @@ class PostHogConsentClient internal constructor(
     ) {
         if (!gate.isRetired) sdk.capture(event, properties = properties)
     }
-
-    internal fun blockDelivery() = gate.blockDelivery()
-
-    internal fun cancelDelivery() = gate.retire()
 
     fun retire() {
         // close() can flush queued events, so retire delivery first.
@@ -48,12 +44,12 @@ class PostHogConsentClient internal constructor(
     }
 }
 
-internal class AnalyticsDeliveryGate : Interceptor {
+class AnalyticsDeliveryGate internal constructor() : Interceptor {
     private val lock = Any()
     private val inFlight = mutableSetOf<Call>()
 
     @Volatile
-    var isRetired: Boolean = false
+    internal var isRetired: Boolean = false
         private set
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -80,12 +76,12 @@ internal class AnalyticsDeliveryGate : Interceptor {
         }
     }
 
-    fun blockDelivery() {
+    internal fun blockDelivery() {
         // Admission closes synchronously, without SDK, filesystem, or transport work.
         synchronized(lock) { isRetired = true }
     }
 
-    fun retire() {
+    internal fun retire() {
         val calls =
             synchronized(lock) {
                 isRetired = true
@@ -135,9 +131,8 @@ internal fun postHogClientFactory(
     transport: OkHttpClient = OkHttpClient(),
     createSdk: (PostHogAndroidConfig) -> PostHogInterface,
 ): PostHogClientFactory =
-    PostHogClientFactory {
+    PostHogClientFactory { gate ->
         val directory = storage.createDirectory()
-        val gate = AnalyticsDeliveryGate()
         val client =
             transport
                 .newBuilder()

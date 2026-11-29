@@ -20,6 +20,7 @@ import org.junit.Test
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -71,13 +72,14 @@ class AuditPart16RenderTest {
         val renderer = requireNotNull(state?.renderer)
         val locked = CountDownLatch(1)
         val release = CountDownLatch(1)
-        val blocker =
-            thread(name = "audit16-render-barrier") {
+        val barrier =
+            FutureTask {
                 synchronized(renderer) {
                     locked.countDown()
-                    check(release.await(20, TimeUnit.SECONDS))
+                    release.await(20, TimeUnit.SECONDS)
                 }
             }
+        val blocker = thread(name = "audit16-render-barrier") { barrier.run() }
         try {
             assertTrue(locked.await(5, TimeUnit.SECONDS))
             composeRule.runOnIdle { page.intValue = 1 }
@@ -95,7 +97,7 @@ class AuditPart16RenderTest {
             composeRule.waitForIdle()
             assertTrue("Bookmark focus must wait for its rendered page", consumed.isEmpty())
             release.countDown()
-            blocker.join(5_000)
+            assertTrue("Render barrier timed out", barrier.get(5, TimeUnit.SECONDS))
             composeRule.waitUntil(15_000) {
                 state?.renderedBitmap?.let { !it.isRecycled && it.getPixel(0, 0) == Color.BLUE } == true
             }

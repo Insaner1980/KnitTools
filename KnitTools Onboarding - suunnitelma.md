@@ -229,7 +229,7 @@ Napautus valitsee ja jatkaa heti, erillistä Jatka-painiketta ei ole. Valinta ta
 | --- | --- |
 | PDF-tiedostona puhelimessa | Nykyinen tiedostovalitsin, sitten laskuri |
 | Verkkosivulla | Nykyinen verkko-ohjeen editori (Verkkosivun osoite) |
-| Ravelryssä | Sovelluksen Ravelry-selain. Näytetään vain, kun Ravelryn kirjallinen lupa on saatu (`config/security-decisions.md`). |
+| Ravelryssä | Sovelluksen Ravelry-selain. |
 | Paperilla (alateksti "Kuvaa sivut, niin niistä tulee PDF") | Totuudenmukainen PRO-merkki. Ilman oikeutta avautuu kontekstikehote kokeilutarjouksella, ja kokeilun alettua kamera jatkaa odottavana toimintona. |
 | Lisään myöhemmin (tekstipainike) | Suoraan laskuriin |
 
@@ -621,7 +621,6 @@ Vaihe 3 voidaan tehdä rinnakkain vaiheen 1 kanssa, koska ne koskevat eri tiedos
 | --- | --- |
 | Onboarding tuntuu pitkältä | Enintään kuusi näkymää, Ohita aina, ohjevaihe vain tarvittaessa, tavoite alle 90 s |
 | Vihjeet ärsyttävät | Yksi per avaus, kerran, toiminnan perusteella, ei koskaan laskemisen tiellä, Näytä vinkit uudelleen |
-| Ravelry-polku ennen lupaa | Valinta näytetään vain, kun lupa on saatu |
 | Ilmaisen laajennus heikentää Pron myyntiä | Pro säilyttää vahvimmat syyt (projektit, widget, kaaviot). Mitataan kokeilun aloitukset lähteittäin. Päätös tehdään ennen julkaisua. |
 | Käännösten pituus ja idiomit | Erilliset neule- ja virkkausresurssit, kääntäjäkommentit, rivittyvä asettelu |
 | Debug-buildin avoimet portit peittävät virheet | Merkkien testaus eristetyllä profiililla |

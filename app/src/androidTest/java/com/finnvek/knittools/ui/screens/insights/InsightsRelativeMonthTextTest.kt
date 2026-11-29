@@ -41,6 +41,7 @@ class InsightsRelativeMonthTextTest {
                             projectName = "Month fixture",
                             totalMinutes = 10,
                             totalRows = 12L,
+                            lastSessionDate = today.minusDays(daysAgo.intValue.toLong()),
                             lastSessionAt =
                                 today
                                     .minusDays(daysAgo.intValue.toLong())

@@ -100,7 +100,7 @@ class BillingManagerTest {
                 .substringBefore("refreshPurchaseOwnership()", missingDelimiterValue = "")
 
         assertTrue(disconnectHandler.contains("retryProductDetails()"))
-        assertFalse(disconnectHandler.contains("applyProductUnavailable"))
+        assertFalse(disconnectHandler.contains("resetProductDetails"))
     }
 
     @Test
@@ -458,7 +458,7 @@ class BillingManagerTest {
             runCurrent()
             assertFalse(restore.isCompleted)
 
-            val readyField = BillingManager::class.java.getDeclaredField("_purchaseStateReady")
+            val readyField = BillingManager::class.java.getDeclaredField("initialConnectionReady")
             readyField.isAccessible = true
             @Suppress("UNCHECKED_CAST")
             (readyField.get(manager) as kotlinx.coroutines.flow.MutableStateFlow<Boolean>).value = true

@@ -356,6 +356,7 @@ private fun isRavelryPatternUrl(
             URLDecoder.decode(segments[2].replace("+", "%2B"), StandardCharsets.UTF_8.name())
         }.getOrNull() ?: return false
     return slug.isNotBlank() &&
+        slug != "." && slug != ".." &&
         slug.length <= 512 &&
         slug.none { it == '/' || it == '\\' || it == '?' || it == '#' || isForbiddenWebPatternUrlCharacter(it) }
 }

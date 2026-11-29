@@ -29,6 +29,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.PatternAvailability
 import com.finnvek.knittools.ui.components.BadgePill
 import com.finnvek.knittools.ui.components.RemotePatternImage
+import com.finnvek.knittools.ui.theme.TitleAccent
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
 data class PatternCardState(
@@ -141,7 +142,7 @@ private fun PatternBadgeRow(
             Text(
                 text = stringResource(R.string.difficulty_format, difficulty),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.knitToolsColors.tealAccent,
+                color = MaterialTheme.knitToolsColors.titleAccent(TitleAccent.Teal),
             )
         }
         // Listassa vain tiedossa oleva saatavuus: "Availability unknown" jokaisella rivillä oli kohinaa.
@@ -154,25 +155,26 @@ private fun PatternBadgeRow(
 
 @Composable
 internal fun PatternAvailabilityBadge(availability: PatternAvailability) {
-    val badgeColor =
+    val colors = MaterialTheme.colorScheme
+    val (containerColor, contentColor) =
         when (availability) {
-            PatternAvailability.Free -> MaterialTheme.colorScheme.secondary
-            PatternAvailability.Paid -> MaterialTheme.colorScheme.tertiary
-            PatternAvailability.Unknown -> MaterialTheme.colorScheme.onSurfaceVariant
+            PatternAvailability.Free -> colors.secondaryContainer to colors.onSecondaryContainer
+            PatternAvailability.Paid -> colors.tertiaryContainer to colors.onTertiaryContainer
+            PatternAvailability.Unknown -> colors.onSurfaceVariant.copy(alpha = 0.15f) to colors.onSurfaceVariant
         }
     val text = stringResource(patternAvailabilityLabelRes(availability))
     Box(
         modifier =
             Modifier
                 .background(
-                    color = badgeColor.copy(alpha = 0.15f),
+                    color = containerColor,
                     shape = RoundedCornerShape(4.dp),
                 ).padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = badgeColor,
+            color = contentColor,
         )
     }
 }

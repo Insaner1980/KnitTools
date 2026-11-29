@@ -54,10 +54,32 @@ internal fun isRavelryPurchaseUrl(
 // Laitteella 2026-11-25 havaitut ostolomakkeet: Buy now ja ostoskori (checkout) sekä lahjaosto (purchase_gift).
 private val PURCHASE_PATH_SEGMENTS = setOf("checkout", "purchase_gift")
 
-/** Jaettu tai tallennettu kassalinkki: aloitusosoite ei kulje navigointisuodattimen kautta. */
+// Chromium can commit a redirected POST in any frame without another request callback.
+// Stop payment HTML before its scripts run. Only the main-frame client opens the browser.
+internal val PAYMENT_DOCUMENT_GUARD =
+    """
+    (() => {
+        if (location.protocol !== 'https:') return;
+        const host = location.hostname.toLowerCase().replace(/\.$/, '');
+        const matches = domain => host === domain || host.endsWith('.' + domain);
+        if (![${PAYMENT_HOSTS.joinToString { "'$it'" }}].some(matches)) {
+            if (!matches('$RAVELRY_DOMAIN')) return;
+            const segments = [${PURCHASE_PATH_SEGMENTS.joinToString { "'$it'" }}];
+            const path = location.pathname.replace(/%([0-9a-f]{2})/gi,
+                (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+            if (!host.startsWith('checkout.') &&
+                !path.toLowerCase().split('/').some(s => segments.includes(s))) return;
+        }
+        window.stop();
+        document.open();
+        document.close();
+    })();
+    """.trimIndent()
+
+/** Shared links and committed documents may bypass the navigation filter. */
 internal fun isRavelryPurchasePage(url: String): Boolean {
     val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return false
-    return isRavelryPurchaseUrl(uri.host, uri.path)
+    return uri.scheme.equals(RAVELRY_SCHEME, ignoreCase = true) && isRavelryPurchaseUrl(uri.host, uri.path)
 }
 
 private const val RAVELRY_DOMAIN = "ravelry.com"

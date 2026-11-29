@@ -3,6 +3,9 @@ package com.finnvek.knittools.ui.screens.counter
 import android.net.Uri
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProgressPhoto
+import com.finnvek.knittools.pro.ProFeature
+import com.finnvek.knittools.pro.ProManager
+import com.finnvek.knittools.pro.ProState
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -19,6 +22,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,17 +31,37 @@ import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterPhotoMutationsTest : CounterViewModelFixture() {
+    private val photoPro: ProManager = mockk(relaxed = true)
+
+    @Test
+    fun `new progress photo admission rejects a stale active entitlement`() =
+        runTest {
+            val viewModel = photoViewModel()
+            advanceUntilIdle()
+            every { photoPro.hasFeature(ProFeature.PROGRESS_PHOTOS) } returns true
+            val callbacks = mutableListOf<PhotoCaptureTarget?>()
+
+            assertFalse(viewModel.authorizeProgressPhotoCreation(7L))
+            viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
+            advanceUntilIdle()
+
+            assertEquals(listOf<PhotoCaptureTarget?>(null), callbacks)
+            assertFalse(viewModel.savePhoto(mockk(), 7L))
+            coVerify(exactly = 0) { photoRepository.createPhotoCaptureTarget(any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+        }
+
     @Test
     fun `capture target failure reports once without writes and permits authorized retry`() =
         runTest {
-            val viewModel = viewModel()
+            val viewModel = photoViewModel()
             val errors = collectErrors(viewModel.photoErrors)
             advanceUntilIdle()
             val stateBefore = viewModel.uiState.value
             val photosBefore = viewModel.allPhotos.value
             val callbacks = mutableListOf<PhotoCaptureTarget?>()
             coEvery { photoRepository.createPhotoCaptureTarget(7L) } throws IOException("synthetic target failure")
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
 
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             advanceUntilIdle()
@@ -60,7 +84,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             val uri = mockk<Uri>()
             val file = File("retry.jpg")
             coEvery { photoRepository.createPhotoCaptureTarget(7L) } returns (file to uri)
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             advanceUntilIdle()
 
@@ -73,14 +97,14 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     @Test
     fun `missing or wrong capture owner is refused without error or storage work`() =
         runTest {
-            val viewModel = viewModel()
+            val viewModel = photoViewModel()
             val errors = collectErrors(viewModel.photoErrors)
             val callbacks = mutableListOf<PhotoCaptureTarget?>()
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             advanceUntilIdle()
 
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(8L) { callbacks += it }
             advanceUntilIdle()
 
@@ -101,7 +125,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     @Test
     fun `capture target cancellation propagates without feedback or callback`() =
         runTest {
-            val viewModel = viewModel()
+            val viewModel = photoViewModel()
             val errors = collectErrors(viewModel.photoErrors)
             advanceUntilIdle()
             val cancellation = CancellationException("synthetic target cancellation")
@@ -111,7 +135,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
                 throw cancellation
             }
             val callbacks = mutableListOf<PhotoCaptureTarget?>()
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
 
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             advanceUntilIdle()
@@ -126,16 +150,20 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     @Test
     fun `camera result cannot save under a different selected project`() =
         runTest {
-            val viewModel = viewModel()
+            val viewModel = photoViewModel()
             advanceUntilIdle()
             val uri = mockk<Uri>()
             coEvery { photoRepository.createPhotoCaptureTarget(7L) } returns (File("capture.jpg") to uri)
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(7L) {}
             advanceUntilIdle()
             selectOtherProject(viewModel)
 
-            viewModel.savePhoto(uri)
+            every { photoPro.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS) } returns true
+            assertFalse(viewModel.authorizeProgressPhotoCreation(7L))
+            every { photoPro.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS) } returns false
+            assertFalse(viewModel.savePhoto(uri, 8L))
+            assertFalse(viewModel.savePhoto(uri))
             advanceUntilIdle()
 
             coVerify(exactly = 0) { photoRepository.savePhoto(any(), uri, any(), any()) }
@@ -144,7 +172,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     @Test
     fun `late capture target is cleaned without launching the departed owner`() =
         runTest {
-            val viewModel = viewModel()
+            val viewModel = photoViewModel()
             advanceUntilIdle()
             val uri = mockk<Uri>()
             val file = File("capture.jpg")
@@ -152,7 +180,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             coEvery { photoRepository.createPhotoCaptureTarget(7L) } coAnswers { reply.await() }
             coEvery { photoRepository.deletePendingPhotoFile(file.absolutePath) } returns Unit
             val callbacks = mutableListOf<PhotoCaptureTarget?>()
-            viewModel.authorizeProgressPhotoCreation()
+            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             runCurrent()
             selectOtherProject(viewModel)
@@ -273,13 +301,13 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     }
 
     private fun TestScope.assertStaleCaptureFailure(returnToOwner: Boolean) {
-        val viewModel = viewModel()
+        val viewModel = photoViewModel()
         val errors = collectErrors(viewModel.photoErrors)
         advanceUntilIdle()
         val reply = CompletableDeferred<Pair<File, Uri>>()
         coEvery { photoRepository.createPhotoCaptureTarget(7L) } coAnswers { reply.await() }
         val callbacks = mutableListOf<PhotoCaptureTarget?>()
-        viewModel.authorizeProgressPhotoCreation()
+        admitPhoto(viewModel)
         viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
         runCurrent()
 
@@ -288,7 +316,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             viewModel.selectProject(observedProject.value)
             advanceUntilIdle()
         }
-        viewModel.authorizeProgressPhotoCreation()
+        admitPhoto(viewModel)
         val selectedProjectId = if (returnToOwner) 7L else 8L
         val stateBefore = viewModel.uiState.value
         reply.completeExceptionally(IOException("delayed target failure"))
@@ -312,11 +340,11 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     }
 
     private fun TestScope.assertPhotoSaveRetry(stubFailure: (Uri) -> Unit) {
-        val viewModel = viewModel()
+        val viewModel = photoViewModel()
         val errors = collectErrors(viewModel.photoErrors)
         advanceUntilIdle()
         val uri = mockk<Uri>()
-        viewModel.authorizeProgressPhotoCreation()
+        admitPhoto(viewModel)
         stubFailure(uri)
 
         viewModel.savePhoto(uri)
@@ -327,5 +355,16 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
 
         coVerify(exactly = 2) { photoRepository.savePhoto(7L, uri, any(), any()) }
         assertEquals(1, errors.size)
+    }
+
+    private fun TestScope.photoViewModel(): CounterViewModel {
+        every { photoPro.proState } returns MutableStateFlow(ProState())
+        return viewModel(proManagerOverride = photoPro)
+    }
+
+    private fun admitPhoto(viewModel: CounterViewModel) {
+        every { photoPro.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS) } returns true
+        viewModel.authorizeProgressPhotoCreation(viewModel.uiState.value.projectId ?: 7L)
+        every { photoPro.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS) } returns false
     }
 }

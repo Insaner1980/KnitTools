@@ -92,11 +92,14 @@ function Import-SharedCheckerModule {
     param([string]$ModuleName)
 
     $sharedCheckerRoot =
-        if ([string]::IsNullOrWhiteSpace($env:ANDROID_CHECK_ROOT)) {
-            "C:\Dev\Android-check"
-        } else {
+        if (Test-Path -LiteralPath Env:ANDROID_CHECK_ROOT) {
             $env:ANDROID_CHECK_ROOT
+        } else {
+            "C:\Dev\Android-check"
         }
+    if ([string]::IsNullOrWhiteSpace($sharedCheckerRoot)) {
+        throw "ANDROID_CHECK_ROOT must point to an Android-check directory."
+    }
     $modulePath = Join-Path (Join-Path $sharedCheckerRoot "tools") "$ModuleName.psm1"
     if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
         throw "SHARED_CHECKER_MODULE_MISSING: $modulePath"

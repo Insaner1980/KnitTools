@@ -8,7 +8,7 @@ $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'release-surface.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'Source parse failed' }
 # Load only production functions; do not execute the release wrapper.
-foreach ($name in @('Join-RepoPath', 'Read-TextFile', 'Read-XmlFile', 'Get-AndroidAttribute', 'Get-LineNumber', 'Test-ExportedSurface')) {
+foreach ($name in @('Join-RepoPath', 'Read-TextFile', 'Read-XmlFile', 'Get-AndroidAttribute', 'Get-LineNumber', 'Get-BuiltReleaseManifestPath', 'Test-ExportedSurface')) {
     $node = $ast.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
     if ($null -eq $node) { throw "Missing function: $name" }
     . ([scriptblock]::Create($node.Extent.Text))

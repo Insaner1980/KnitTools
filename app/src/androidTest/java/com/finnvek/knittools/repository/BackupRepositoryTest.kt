@@ -43,6 +43,7 @@ import com.finnvek.knittools.data.local.LinkedCounterDeltas
 import com.finnvek.knittools.data.local.MAX_COMPLETED_SESSIONS
 import com.finnvek.knittools.data.local.PatternAnnotationSchemaConstraints
 import com.finnvek.knittools.data.local.ProjectDocumentSchemaConstraints
+import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.storage.AppFileStorage
@@ -70,6 +71,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -753,6 +755,97 @@ class BackupRepositoryTest {
             assertEquals(1L, number("SELECT COUNT(*) FROM project_yarn_usage"))
         }
 
+    @Test fun unreadableDatabaseSurvivesInvalidBackupAndInterruptedFilePublication() =
+        runBlocking {
+            seed()
+            val archive = File(directory, "good.knittools-backup")
+            repository.export(archive.toUri())
+            db.close()
+            val file = File(directory, "live.db")
+            val damaged = ByteArray(4096) { 0x5a }
+            file.writeBytes(damaged)
+            db =
+                Room
+                    .databaseBuilder(context, KnitToolsDatabase::class.java, file.path)
+                    .openHelperFactory(::RecoverableOpenHelper)
+                    .build()
+            repository = createRepository(ContentResolverBackupProviderIo(context))
+            assertTrue(runCatching { db.openHelper.writableDatabase }.isFailure)
+            val invalid = File(directory, "invalid").apply { writeText("invalid") }
+            expectBackupFailure(BackupError.INVALID) { prepare(invalid.toUri()) }
+            assertEquals(4, prepare(archive.toUri()).files)
+            val staged = File(context.noBackupFilesDir, "manual-backup/$selectionId/backup.zip")
+            staged.writeText("invalid")
+            expectBackupFailure(BackupError.INVALID) { repository.restore(selectionId) }
+
+            prepare(archive.toUri())
+            val originalFiles =
+                context.filesDir
+                    .walkTopDown()
+                    .filter(File::isFile)
+                    .associateWith { it.readBytes() }
+            beforeFileSpace = {
+                if (context.filesDir.walkTopDown().any { it.isFile && it.name.startsWith("restore-") }) {
+                    throw CancellationException("Cancelled after publishing the first attachment")
+                }
+            }
+            assertTrue(runCatching { repository.restore(selectionId) }.exceptionOrNull() is CancellationException)
+            assertEquals(
+                originalFiles.keys,
+                context.filesDir
+                    .walkTopDown()
+                    .filter(File::isFile)
+                    .toSet(),
+            )
+            originalFiles.forEach { (original, bytes) -> assertArrayEquals(bytes, original.readBytes()) }
+            assertArrayEquals(damaged, file.readBytes())
+            assertFalse(File(directory, "live.db.recovered-1").exists())
+        }
+
+    @Test fun recoveredDatabaseKeepsPredecessorAttachmentsAcrossRestartsAndJournalCleanup() =
+        runBlocking {
+            seed()
+            val archive = File(directory, "good.knittools-backup")
+            repository.export(archive.toUri())
+            val oldPhoto = File(context.filesDir, "yarn_photos/1/yarn.jpg")
+            oldPhoto.writeText("only in damaged installation")
+            val oldFiles =
+                context.filesDir
+                    .walkTopDown()
+                    .filter(File::isFile)
+                    .toList()
+            val oldUris = oldFiles.mapTo(mutableSetOf()) { it.canonicalFile.toUri().toString() }
+            val file = File(directory, "live.db")
+
+            fun openDatabase() {
+                db =
+                    Room
+                        .databaseBuilder(context, KnitToolsDatabase::class.java, file.path)
+                        .openHelperFactory(::RecoverableOpenHelper)
+                        .build()
+                repository = createRepository(ContentResolverBackupProviderIo(context))
+            }
+            db.close()
+            file.writeBytes(ByteArray(4096) { 0x5a })
+            openDatabase()
+            assertTrue(runCatching { db.openHelper.writableDatabase }.isFailure)
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertEquals(oldUris, repository.preservedAttachmentUris())
+            db.close()
+            openDatabase()
+            val orphan = File(checkNotNull(oldPhoto.parentFile), "later.jpg").apply { writeText("orphan") }
+            val payload = File(context.noBackupFilesDir, "manual-backup/interrupted/payload").apply { mkdirs() }
+            File(payload, BackupRestoreFiles.JOURNAL).writeText(
+                BackupFormat.json.encodeToString((oldFiles + orphan).map { it.canonicalPath }),
+            )
+            assertTrue(repository.recoverInterruptedOperations())
+            assertFalse(orphan.exists())
+            assertTrue(oldFiles.all(File::isFile))
+            assertEquals("only in damaged installation", oldPhoto.readText())
+            assertEquals(oldUris, repository.preservedAttachmentUris())
+        }
+
     @Test fun allEighteenTablesFilesRelationshipsAndCompletionEventsSurviveRealReplacement() =
         runBlocking {
             seed()
@@ -1255,13 +1348,14 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Current'")
+            val oversized = JsonPrimitive("🧶".repeat(BackupLimits.MAX_FIELD_CHARACTERS / 2) + "x")
             val archive = File(directory, "oversized-source")
             repository.export(archive.toUri())
             rewriteTableValue(
                 archive,
                 "counter_projects",
                 "notes",
-                JsonPrimitive("x".repeat(BackupLimits.MAX_FIELD_CHARACTERS + 1)),
+                oversized,
             )
 
             expectBackupFailure { prepare(archive.toUri()) }
@@ -1276,7 +1370,7 @@ class BackupRepositoryTest {
                 staged,
                 "counter_projects",
                 "notes",
-                JsonPrimitive("x".repeat(BackupLimits.MAX_FIELD_CHARACTERS + 1)),
+                oversized,
             )
 
             expectBackupFailure { repository.restore(selectionId) }
@@ -1722,6 +1816,7 @@ class BackupRepositoryTest {
                     Triple("project_folders", "name", JsonPrimitive(" Wool ")),
                     Triple("project_folders", "name", JsonPrimitive("x".repeat(51))),
                     Triple("project_yarn_usage", "projectId", JsonPrimitive(2)),
+                    Triple("project_yarn_usage", "plannedMeters", JsonNull),
                     Triple("project_yarn_usage", "plannedMeters", JsonPrimitive(-1.0)),
                     Triple("project_yarn_usage", "allocatedMeters", JsonPrimitive(-1.0)),
                     Triple("project_yarn_usage", "usedMeters", JsonPrimitive(-1.0)),
@@ -1958,6 +2053,10 @@ class BackupRepositoryTest {
                                 "completedAt" to 1_700_000_000_000L,
                                 "zoneId" to "Europe/Helsinki",
                             )
+                        }
+
+                        "project_yarn_usage" -> {
+                            mapOf("plannedMeters" to 0.0)
                         }
 
                         "counter_history" -> {

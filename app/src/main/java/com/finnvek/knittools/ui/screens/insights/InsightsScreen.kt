@@ -185,10 +185,10 @@ internal fun InsightsScreenContent(
                                     onSelectProject = onSelectProject,
                                     onProUpgrade = onProUpgrade,
                                     onLaunchCounter = onLaunchCounter,
-                                    onSessionHistory = onSessionHistory,
                                 )
                             }
                         }
+                        sessionHistorySection(uiState, onSessionHistory)
                     }
                 }
             }
@@ -269,7 +269,6 @@ private fun LazyListScope.insightsContent(
     onSelectProject: (Long?) -> Unit,
     onProUpgrade: () -> Unit,
     onLaunchCounter: (Long) -> Unit,
-    onSessionHistory: (Long) -> Unit,
 ) {
     // Aikaväli ja projektisuodatin jakavat rivin: molemmat kertovat mitä katsotaan,
     // eikä suodatin tarvitse omaa 52 dp risetiään puolityhjän rivin viereen.
@@ -308,7 +307,12 @@ private fun LazyListScope.insightsContent(
     completionSection(uiState)
 
     projectBreakdownSection(uiState = uiState, onLaunchCounter = onLaunchCounter)
+}
 
+private fun LazyListScope.sessionHistorySection(
+    uiState: InsightsUiState,
+    onSessionHistory: (Long) -> Unit,
+) {
     val selectedProjectId = uiState.selectedProjectId
     // Istuntolista on jo olemassa omana näyttönään, joten Insights linkittää siihen eikä
     // piirrä omaa kopiotaan. Linkki näkyy aina kun projekti on valittuna — myös silloin

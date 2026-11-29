@@ -40,11 +40,13 @@ import com.finnvek.knittools.repository.YarnCardRepository
 import com.finnvek.knittools.repository.interceptTestDatabase
 import com.finnvek.knittools.repository.isIsolatedRoomTestPackage
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import com.finnvek.knittools.widget.CounterWidgetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
@@ -138,6 +140,7 @@ class BackupPostCommitCancellationTest {
                 vm.prepare(Uri.fromFile(archive))
             }
             rule.waitUntil(15_000) { vm.state.value.phase == BackupPhase.PREVIEW }
+            val beforeRestoreRefresh = CounterWidgetState.refreshes.value
             gate.armed.set(true)
             scenario.onActivity { vm.restore(checkNotNull(vm.state.value.previewSelectionId)) }
             assertTrue("Restore did not reach committed boundary", gate.committed.await(20, TimeUnit.SECONDS))
@@ -164,6 +167,9 @@ class BackupPostCommitCancellationTest {
             assertFalse("Obsolete original must be removed only after commit", original.exists())
             assertTrue(File(context.noBackupFilesDir, "manual-backup").listFiles().orEmpty().isEmpty())
             assertDatabaseIntegrity(databaseFile)
+            runBlocking {
+                withTimeout(5_000) { CounterWidgetState.refreshes.first { it > beforeRestoreRefresh } }
+            }
 
             lateinit var reopened: BackupViewModel
             scenario = ActivityScenario.launch(ComponentActivity::class.java)

@@ -254,6 +254,31 @@ class ProjectYarnUsageRepositoryTest {
         }
 
     @Test
+    fun `creation through another note for the same card returns the existing usage`() =
+        runTest {
+            val sharedCard = card(id = 3, name = "Shared wool")
+            val stored = usage(id = 100, cardId = 3, noteId = 4)
+            val dao =
+                FakeUsageDao(
+                    relations(
+                        notes =
+                            listOf(
+                                resolvedNote(4, "First", 10, sharedCard),
+                                resolvedNote(5, "Second", 20, sharedCard),
+                            ),
+                        cards = listOf(sharedCard),
+                        usages = listOf(resolvedUsage(stored, sharedCard)),
+                    ),
+                ).apply { row = stored }
+
+            val repository = repository(dao)
+            val expected = YarnUsageResult.AlreadyExists(stored.toDomain())
+            assertEquals(expected, repository.create(1, YarnUsageSource(3, 5), amounts, "Second"))
+            assertEquals(expected, repository.create(1, YarnUsageSource(yarnCardId = 3), amounts, "Shared wool"))
+            assertEquals(stored, dao.row)
+        }
+
+    @Test
     fun `create distinguishes missing project source and foreign source`() =
         runTest {
             val dao = FakeUsageDao(null)

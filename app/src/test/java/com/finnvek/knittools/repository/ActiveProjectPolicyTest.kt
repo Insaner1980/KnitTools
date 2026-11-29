@@ -108,6 +108,29 @@ class ActiveProjectPolicyTest {
         }
 
     @Test
+    fun `writes use ownership confirmed while waiting for the transaction`() =
+        runTest {
+            coEvery { dao.getActiveProjectCount() } returns 1
+            coEvery { dao.hasAnyProject() } returns true
+            val repository =
+                repository(
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            status = ProStatus.PRO_PURCHASED
+                            return block()
+                        }
+                    },
+                )
+
+            assertEquals(
+                ProjectCreationResult.Created(8L),
+                repository.createProject("Next", canCreateAdditionalProjects = false),
+            )
+            status = ProStatus.TRIAL_EXPIRED
+            assertEquals(ProjectReactivationResult.Reactivated, repository.reactivateProject(7L, 100L))
+        }
+
+    @Test
     fun `reactivation validates existence state and completion generation before writing`() =
         runTest {
             val repository = repository()

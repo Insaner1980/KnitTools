@@ -28,6 +28,18 @@ private fun com.finnvek.knittools.MainActivity.MainActivityContent(): kotlin.Uni
   params:
 
 @Composable
+private fun com.finnvek.knittools.StartupContent(checkDatabaseRecovery: kotlin.coroutines.SuspendFunction1<kotlin.Boolean, kotlin.Boolean>, recoveryDarkTheme: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Boolean?>, onRecoveryThemeReady: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onBack: kotlin.Function0<kotlin.Unit>, onRestored: kotlin.Function0<kotlin.Unit>, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - checkDatabaseRecovery: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - recoveryDarkTheme: STABLE (composable function type)
+    - onRecoveryThemeReady: STABLE (function type)
+    - onBack: STABLE (function type)
+    - onRestored: STABLE (function type)
+    - content: STABLE (composable function type)
+
+@Composable
 internal fun com.finnvek.knittools.TrialEndedDialog(endingSoon: kotlin.Boolean, summary: kotlin.String?, onSeePro: kotlin.Function0<kotlin.Unit>, onContinueFree: kotlin.Function0<kotlin.Unit>, offer: com.finnvek.knittools.billing.SelectedOneTimeOffer?, productStatus: com.finnvek.knittools.billing.BillingProductStatus, purchaseInFlight: kotlin.Boolean, onRetry: kotlin.Function0<kotlin.Unit>, onPurchase: kotlin.Function1<com.finnvek.knittools.billing.SelectedOneTimeOffer, kotlin.Unit>, purchaseMessage: kotlin.Int?): kotlin.Unit
   skippable: true
   restartable: true
@@ -520,13 +532,14 @@ internal fun com.finnvek.knittools.ui.components.OverviewEmptyText(resource: kot
     - resource: STABLE (primitive type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.components.OverviewHeroPhoto(model: kotlin.String, onClickLabel: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.components.OverviewHeroPhoto(model: kotlin.String, onClickLabel: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, onError: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - model: STABLE (String is immutable)
     - onClickLabel: STABLE (String is immutable)
     - onClick: STABLE (function type)
+    - onError: STABLE (function type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.components.OverviewLinkRow(title: kotlin.String, subtitle: kotlin.String?, glyph: com.finnvek.knittools.ui.components.CrossStitchGlyph?, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, done: kotlin.Boolean, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector): kotlin.Unit
@@ -1659,7 +1672,7 @@ internal fun com.finnvek.knittools.ui.navigation.rememberProjectSetupVisitGenera
     - navController: UNSTABLE (cross-module type without @Stable/@Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.navigation.rememberRouteProjectReady(projectId: kotlin.Long, viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, navControllerProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.navigation.NavHostController>, backStackEntryId: kotlin.String): kotlin.Boolean
+internal fun com.finnvek.knittools.ui.navigation.rememberRouteProjectReady(projectId: kotlin.Long, viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, navControllerProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.navigation.NavHostController>, backStackEntryId: kotlin.String): kotlin.Boolean
   skippable: false
   restartable: false
   params:
@@ -1696,7 +1709,7 @@ public fun com.finnvek.knittools.ui.screens.abbreviations.AbbreviationsScreen(cr
     - onBack: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.backup.BackupContent(state: com.finnvek.knittools.ui.screens.backup.BackupUiState, onBack: kotlin.Function0<kotlin.Unit>, onExport: kotlin.Function0<kotlin.Unit>, onSelectRestore: kotlin.Function0<kotlin.Unit>, onConfirm: kotlin.Function1<java.util.UUID, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onRestored: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.backup.BackupContent(state: com.finnvek.knittools.ui.screens.backup.BackupUiState, onBack: kotlin.Function0<kotlin.Unit>, onExport: kotlin.Function0<kotlin.Unit>, onSelectRestore: kotlin.Function0<kotlin.Unit>, onConfirm: kotlin.Function1<java.util.UUID, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onRestored: kotlin.Function0<kotlin.Unit>, onRetryOpen: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1707,6 +1720,7 @@ internal fun com.finnvek.knittools.ui.screens.backup.BackupContent(state: com.fi
     - onConfirm: STABLE (function type)
     - onCancel: STABLE (function type)
     - onRestored: STABLE (function type)
+    - onRetryOpen: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.backup.BackupProgress(phase: com.finnvek.knittools.ui.screens.backup.BackupPhase, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -1717,12 +1731,13 @@ private fun com.finnvek.knittools.ui.screens.backup.BackupProgress(phase: com.fi
     - onCancel: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.backup.BackupScreen(onBack: kotlin.Function0<kotlin.Unit>, onRestored: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.backup.BackupScreen(onBack: kotlin.Function0<kotlin.Unit>, onRestored: kotlin.Function0<kotlin.Unit>, onRetryOpen: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onBack: STABLE (function type)
     - onRestored: STABLE (function type)
+    - onRetryOpen: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.caston.AdjustedWidthText(messageRes: kotlin.Int, stitches: kotlin.Int, adjustedWidth: kotlin.Double, unit: kotlin.String, locale: java.util.Locale): kotlin.Unit
@@ -2110,11 +2125,12 @@ internal fun com.finnvek.knittools.ui.screens.counter.MainCounterStepSheet(stepS
     - onDismiss: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.NotesSheet(notes: kotlin.String, onNotesChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, onExpandToFullScreen: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.NotesSheet(notes: kotlin.String, notesSaveFailed: kotlin.Boolean, onNotesChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, onExpandToFullScreen: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - notes: STABLE (String is immutable)
+    - notesSaveFailed: STABLE (primitive type)
     - onNotesChange: STABLE (function type)
     - onDismiss: STABLE (function type)
     - onExpandToFullScreen: STABLE (function type)
@@ -2859,12 +2875,13 @@ private fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryEvent(
     - row: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>, onProjectMissing: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>, onProjectMissing: kotlin.Function0<kotlin.Unit>, isCurrentEntry: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onBack: STABLE (function type)
     - onProjectMissing: STABLE (function type)
+    - isCurrentEntry: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.gauge.ActualGaugeFields(state: com.finnvek.knittools.ui.screens.gauge.GaugeUiState, onAction: kotlin.Function1<com.finnvek.knittools.ui.screens.gauge.GaugeAction, kotlin.Unit>, axis: com.finnvek.knittools.ui.screens.gauge.GaugeAxis?): kotlin.Unit
@@ -3478,7 +3495,7 @@ private fun com.finnvek.knittools.ui.screens.library.AllPhotosContent(state: com
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
     - filteredPhotos: RUNTIME (requires runtime check)
     - selectedProjectId: STABLE (class with no mutable properties)
     - onProjectFilterClick: STABLE (function type)
@@ -3501,7 +3518,7 @@ public fun com.finnvek.knittools.ui.screens.library.AllPhotosScreen(state: com.f
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.finnvek.knittools.ui.screens.library.IncomingPdfSheet(pdf: com.finnvek.knittools.ui.navigation.IncomingPdf, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, canStartProject: kotlin.Boolean, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, busy: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.library.IncomingPdfSheetActions): kotlin.Unit
@@ -3517,12 +3534,29 @@ public fun com.finnvek.knittools.ui.screens.library.IncomingPdfSheet(pdf: com.fi
     - actions: STABLE (class with no mutable properties)
 
 @Composable
+internal fun com.finnvek.knittools.ui.screens.library.LibraryErrorSnackbarEffect(errorId: kotlin.Long, deliver: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = \, hostState: androidx.compose.material3.SnackbarHostState, message: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - errorId: STABLE (primitive type)
+    - deliver: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - hostState: STABLE (marked @Stable or @Immutable)
+    - message: STABLE (String is immutable)
+
+@Composable
 public fun com.finnvek.knittools.ui.screens.library.LibraryScreen(onNavigate: kotlin.Function1<com.finnvek.knittools.ui.navigation.Screen, kotlin.Unit>, viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.library.LibraryViewModel>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onNavigate: STABLE (function type)
     - viewModelProvider: STABLE (composable function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.LibrarySnackbarHost(hostState: androidx.compose.material3.SnackbarHostState): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - hostState: STABLE (marked @Stable or @Immutable)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.library.LibraryTopBar(isSelectMode: kotlin.Boolean, selectedCount: kotlin.Int, titleRes: kotlin.Int, onExitSelectMode: kotlin.Function0<kotlin.Unit>, onSelectAll: kotlin.Function0<kotlin.Unit>, onBack: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -3575,7 +3609,7 @@ private fun com.finnvek.knittools.ui.screens.library.MyYarnList(listState: andro
   params:
     - listState: STABLE (marked @Stable or @Immutable)
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
     - padding: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -3584,7 +3618,7 @@ public fun com.finnvek.knittools.ui.screens.library.MyYarnScreen(state: com.finn
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
     - openAddOnEntry: STABLE (primitive type)
 
 @Composable
@@ -3604,7 +3638,7 @@ private fun com.finnvek.knittools.ui.screens.library.PhotoGrid(filteredPhotos: k
   params:
     - filteredPhotos: RUNTIME (requires runtime check)
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
     - projectMap: RUNTIME (requires runtime check)
     - onPhotoClick: STABLE (function type)
     - gridState: STABLE (marked @Stable or @Immutable)
@@ -3657,7 +3691,7 @@ private fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailMenu(onEd
     - onDelete: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pattern: com.finnvek.knittools.domain.model.SavedPattern, onBack: kotlin.Function0<kotlin.Unit>, onOpenPattern: kotlin.Function0<kotlin.Unit>, onAttachToProject: kotlin.Function2<@[ParameterName(name = \, onRemove: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, onOpenWebsite: kotlin.Function1<kotlin.String, com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult>?, onOpenRavelry: kotlin.Function1<kotlin.String, kotlin.Unit>, onEditWebPattern: kotlin.Function0<kotlin.Unit>, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, onAttachWebPattern: kotlin.Function3<kotlin.Long, kotlin.Long?, kotlin.Function1<com.finnvek.knittools.repository.SavedPatternMetadataMutationResult, kotlin.Unit>, kotlin.Unit>, onOpenProject: kotlin.Function1<@[ParameterName(name = \, deleteErrorId: kotlin.Long, isLocalPdfAvailable: kotlin.Boolean): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pattern: com.finnvek.knittools.domain.model.SavedPattern, onBack: kotlin.Function0<kotlin.Unit>, onOpenPattern: kotlin.Function0<kotlin.Unit>, onAttachToProject: kotlin.Function2<@[ParameterName(name = \, onRemove: kotlin.Function0<kotlin.Unit>, deliverDeleteError: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = \, modifier: androidx.compose.ui.Modifier, onOpenWebsite: kotlin.Function1<kotlin.String, com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult>?, onOpenRavelry: kotlin.Function1<kotlin.String, kotlin.Unit>, onEditWebPattern: kotlin.Function0<kotlin.Unit>, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, onAttachWebPattern: kotlin.Function3<kotlin.Long, kotlin.Long?, kotlin.Function1<com.finnvek.knittools.repository.SavedPatternMetadataMutationResult, kotlin.Unit>, kotlin.Unit>, onOpenProject: kotlin.Function1<@[ParameterName(name = \, deleteErrorId: kotlin.Long, isLocalPdfAvailable: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -3666,6 +3700,7 @@ public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pat
     - onOpenPattern: STABLE (function type)
     - onAttachToProject: STABLE (function type)
     - onRemove: STABLE (function type)
+    - deliverDeleteError: UNKNOWN (interface or non-final class; concrete implementation unknown)
     - modifier: STABLE (marked @Stable or @Immutable)
     - onOpenWebsite: STABLE (function type)
     - onOpenRavelry: STABLE (function type)
@@ -3721,7 +3756,7 @@ private fun com.finnvek.knittools.ui.screens.library.SavedPatternsList(listState
   params:
     - listState: STABLE (marked @Stable or @Immutable)
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
     - padding: STABLE (marked @Stable or @Immutable)
     - bottomContentPadding: STABLE (marked @Stable or @Immutable)
 
@@ -3731,7 +3766,7 @@ public fun com.finnvek.knittools.ui.screens.library.SavedPatternsScreen(state: c
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
-    - actions: STABLE (class with no mutable properties)
+    - actions: STABLE (marked @Stable or @Immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.SavedPatternsTopBar(state: com.finnvek.knittools.ui.screens.library.SavedPatternsState, onExitSelectMode: kotlin.Function0<kotlin.Unit>, onSelectAll: kotlin.Function0<kotlin.Unit>, onBack: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -4311,20 +4346,21 @@ private fun com.finnvek.knittools.ui.screens.pattern.AnnotationSelectionControls
     - actions: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.BottomBarCountControls(state: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarState, actions: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarActions, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.BottomBarCountControls(label: kotlin.String, actions: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarActions, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - state: STABLE (class with no mutable properties)
+    - label: STABLE (String is immutable)
     - actions: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.BottomBarPageControls(state: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarState, actions: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarActions): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.BottomBarPageControls(state: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarState, label: kotlin.String, actions: com.finnvek.knittools.ui.screens.pattern.PatternViewerBottomBarActions): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: STABLE (class with no mutable properties)
+    - label: STABLE (String is immutable)
     - actions: STABLE (class with no mutable properties)
 
 @Composable
@@ -4346,7 +4382,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.HighlighterAxisControls(sel
     - onSelected: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.LibraryPatternViewerBottomBar(currentPage: kotlin.Int, totalPages: kotlin.Int, onPreviousPage: kotlin.Function0<kotlin.Unit>, onNextPage: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.LibraryPatternViewerBottomBar(currentPage: kotlin.Int, totalPages: kotlin.Int, onPreviousPage: kotlin.Function0<kotlin.Unit>, onNextPage: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4689,7 +4725,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternViewerOverflowMenu(e
     - closeOverflowMenu: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.pattern.PatternViewerScreen(onBack: kotlin.Function0<kotlin.Unit>, onImportFromRavelry: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, onSavedPatternDetail: kotlin.Function1<kotlin.Long, kotlin.Unit>, onEditWebPattern: kotlin.Function1<kotlin.Long, kotlin.Unit>, onOpenProjectNotes: kotlin.Function0<kotlin.Unit>, counterViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, patternViewerViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.pattern.PatternViewerViewModel>, annotationViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.pattern.PatternAnnotationViewModel>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.pattern.PatternViewerScreen(onBack: kotlin.Function0<kotlin.Unit>, onImportFromRavelry: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, onSavedPatternDetail: kotlin.Function1<kotlin.Long, kotlin.Unit>, onEditWebPattern: kotlin.Function1<kotlin.Long, kotlin.Unit>, onOpenProjectNotes: kotlin.Function0<kotlin.Unit>, counterViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, patternViewerViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.pattern.PatternViewerViewModel>, annotationViewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.pattern.PatternAnnotationViewModel>, isCurrentEntry: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4702,6 +4738,7 @@ public fun com.finnvek.knittools.ui.screens.pattern.PatternViewerScreen(onBack: 
     - counterViewModelProvider: STABLE (composable function type)
     - patternViewerViewModelProvider: STABLE (composable function type)
     - annotationViewModelProvider: STABLE (composable function type)
+    - isCurrentEntry: STABLE (primitive type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.pattern.PatternViewerTopBar(state: com.finnvek.knittools.ui.screens.pattern.TopBarState, actions: com.finnvek.knittools.ui.screens.pattern.TopBarActions, onBlockingChanged: kotlin.Function1<kotlin.Boolean, kotlin.Unit>): kotlin.Unit
@@ -5611,11 +5648,12 @@ public fun com.finnvek.knittools.ui.screens.ravelry.RavelryBrowserScreen(startUr
     - onPdfDownload: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.session.SessionHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.session.SessionHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>, isCurrentEntry: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onBack: STABLE (function type)
+    - isCurrentEntry: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.settings.LanguageOptionRow(label: kotlin.String, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit

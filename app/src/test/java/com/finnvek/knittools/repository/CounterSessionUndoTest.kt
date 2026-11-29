@@ -144,6 +144,23 @@ class CounterSessionUndoTest : CounterRepositoryActiveSessionFixture() {
         }
 
     @Test
+    fun `undo of a reset before session start adds no work after a backward wall clock change`() =
+        runTest {
+            prepareCounter(12, 5)
+            change(MainCounterChange.Reset)
+            // The history uses the system wall clock, while this fixture starts at 1000 ms.
+            repository.startSession(7L)
+            assertTrue(history.single().timestamp > requireNotNull(active).startedAtWallMillis)
+
+            change(MainCounterChange.Undo)
+
+            assertEquals(12, project.count)
+            assertEquals(12, active?.trustedLastObservedRow)
+            assertEquals(0, active?.trustedRowsWorked)
+            assertEquals(0, active?.unreviewedRowsWorked)
+        }
+
+    @Test
     fun `undo does not rewind an explicitly reviewed recovery baseline`() =
         runTest {
             prepareCounter(12, 5)

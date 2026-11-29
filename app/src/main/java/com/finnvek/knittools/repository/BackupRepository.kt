@@ -2,9 +2,12 @@ package com.finnvek.knittools.repository
 
 import android.content.Context
 import android.net.Uri
+import android.util.AtomicFile
 import androidx.core.net.toUri
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import androidx.room.withTransaction
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.finnvek.knittools.BuildConfig
 import com.finnvek.knittools.data.backup.BackupArchive
 import com.finnvek.knittools.data.backup.BackupBudget
@@ -24,6 +27,7 @@ import com.finnvek.knittools.data.local.ActiveSessionSchemaConstraints
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.PatternAnnotationSchemaConstraints
 import com.finnvek.knittools.data.local.ProjectDocumentSchemaConstraints
+import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.IncompleteDestination
 import com.finnvek.knittools.data.storage.NotesDraftStorage
@@ -45,8 +49,10 @@ import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 private const val BACKUP_ARCHIVE_NAME = "backup.zip"
+private const val RECOVERY_DATABASE = "recovered.db"
 private const val CLEANUP_RETRY_ATTEMPTS = 5
 private const val CLEANUP_RETRY_DELAY_MS = 2_000L
 
@@ -170,7 +176,7 @@ class BackupRepository
             }
         }
 
-        suspend fun restore(selectionId: UUID) =
+        suspend fun restore(selectionId: UUID) {
             withContext(ioDispatcher) {
                 operation.withLock {
                     val directory = pending ?: throw BackupException(BackupError.RESTORE)
@@ -189,9 +195,9 @@ class BackupRepository
                             if (directory.exists()) scheduleCleanupRetry(directory)
                         }
                     }
-                    refreshWidgets()
                 }
             }
+        }
 
         private suspend fun restoreValidated(directory: File) {
             val coroutine = currentCoroutineContext()
@@ -210,23 +216,52 @@ class BackupRepository
                             schemaVersion = manifest.schemaVersion,
                         )
                     }
-                    database.withTransaction {
-                        replaceLiveData(directory, payload, source, manifest.dataVersion, check)
-                        check()
+
+                    suspend fun replace(
+                        target: KnitToolsDatabase,
+                        minimumId: Long = 0L,
+                    ) {
+                        target.withTransaction {
+                            check()
+                            val sql = target.openHelper.writableDatabase
+                            val identities =
+                                BackupIdentityMap(source.openHelper.writableDatabase, sql, minimumId = minimumId)
+                            replaceData(sql, identities, directory, payload, source, manifest.dataVersion, check)
+                            check()
+                        }
+                    }
+
+                    // Honor cancellation until commit and schedule the refresh even if the caller leaves during commit.
+                    withContext(NonCancellable) {
+                        val recovery = database.openHelper as? RecoverableOpenHelper
+                        if (recovery?.failedInitialOpen == true) {
+                            val staged = File(directory, RECOVERY_DATABASE)
+                            val candidate = shadow(staged, RoomDatabase.JournalMode.TRUNCATE)
+                            try {
+                                // Old widget and navigation IDs cannot be read from the damaged database.
+                                replace(candidate, Random.nextLong(1L shl 40, 1L shl 52))
+                            } finally {
+                                candidate.close()
+                            }
+                            recovery.install(staged, check)
+                        } else {
+                            replace(database)
+                        }
+                        refreshWidgets()
                     }
                 }
             }
         }
 
-        private suspend fun replaceLiveData(
+        private suspend fun replaceData(
+            live: SupportSQLiteDatabase,
+            identities: BackupIdentityMap,
             directory: File,
             payload: File,
             source: KnitToolsDatabase,
             dataVersion: Int,
             check: () -> Unit,
         ) {
-            val live = database.openHelper.writableDatabase
-            val identities = BackupIdentityMap(source.openHelper.writableDatabase, live)
             val replacementBudget = BackupBudget(trackEmbeddedIdentities = false)
             val files = BackupRestoreFiles(context, payload, replacementBudget, dataVersion)
             val replacement = buildReplacement(directory, source, identities, files, replacementBudget, check)
@@ -342,13 +377,24 @@ class BackupRepository
             }
         }
 
-        suspend fun recoverInterruptedOperations() =
+        /** Returns whether startup pruning can proceed without removing files needed by a restore journal. */
+        suspend fun recoverInterruptedOperations(): Boolean =
             withContext(ioDispatcher) {
                 operation.withLock {
-                    root
-                        .listFiles()
-                        ?.filter { it.isDirectory && it != pending && it !in activeDirectories }
-                        ?.forEach { cleanup(it) }
+                    val directories = root.listFiles()?.filter(File::isDirectory) ?: return@withLock false
+                    directories
+                        .filter { it != pending && it !in activeDirectories }
+                        .forEach { cleanup(it) }
+                    directories.none { File(it, "payload/${BackupRestoreFiles.JOURNAL}").exists() }
+                }
+            }
+
+        suspend fun preservedAttachmentUris(): Set<String> =
+            withContext(ioDispatcher) {
+                operation.withLock {
+                    withContentLocks {
+                        database.preservedAttachmentUris(context, database.openHelper.writableDatabase)
+                    }
                 }
             }
 
@@ -501,21 +547,23 @@ class BackupRepository
             }
         }
 
-        private fun shadow(directory: File): KnitToolsDatabase {
-            val path = File(directory, "validation-${UUID.randomUUID()}.db").absolutePath
-            return Room
-                .databaseBuilder(context, KnitToolsDatabase::class.java, path)
+        private fun shadow(
+            file: File,
+            journalMode: RoomDatabase.JournalMode = RoomDatabase.JournalMode.AUTOMATIC,
+        ): KnitToolsDatabase =
+            Room
+                .databaseBuilder(context, KnitToolsDatabase::class.java, file.absolutePath)
+                .setJournalMode(journalMode)
                 .addCallback(PatternAnnotationSchemaConstraints.callback)
                 .addCallback(ActiveSessionSchemaConstraints.callback)
                 .addCallback(ProjectDocumentSchemaConstraints.callback)
                 .build()
-        }
 
         private suspend fun <T> withShadow(
             directory: File,
             block: suspend (KnitToolsDatabase) -> T,
         ): T {
-            val db = shadow(directory)
+            val db = shadow(File(directory, "validation-${UUID.randomUUID()}.db"))
             var path: String? = null
             try {
                 path = db.openHelper.writableDatabase.path
@@ -541,7 +589,13 @@ class BackupRepository
             try {
                 withContentLocks {
                     val payload = File(directory, "payload")
-                    if (File(payload, BackupRestoreFiles.JOURNAL).exists()) {
+                    val candidate = File(directory, RECOVERY_DATABASE)
+                    if (!File(payload, BackupRestoreFiles.JOURNAL).exists()) {
+                        directory.deleteRecursively()
+                    } else if (candidate.isFile) {
+                        // An unpublished recovery candidate only journals new files. The old DB may still be unreadable.
+                        if (BackupRestoreFiles.cleanup(context, payload, emptySet())) directory.deleteRecursively()
+                    } else {
                         // WAL NORMAL can lose a recent commit after a power loss.
                         // Keep the journal and both file sets if SQLite cannot complete the checkpoint.
                         val checkpointed =
@@ -549,15 +603,16 @@ class BackupRepository
                                 it.moveToFirst() && it.getInt(0) == 0 && it.getLong(1) == it.getLong(2)
                             }
                         if (!checkpointed) return@withContentLocks
-                    }
-                    database.withTransaction {
-                        if (BackupRestoreFiles.cleanup(
-                                context,
-                                payload,
-                                BackupTables.references(database.openHelper.writableDatabase),
-                            )
-                        ) {
-                            directory.deleteRecursively()
+                        database.withTransaction {
+                            val sql = database.openHelper.writableDatabase
+                            if (BackupRestoreFiles.cleanup(
+                                    context,
+                                    payload,
+                                    BackupTables.references(sql) + database.preservedAttachmentUris(context, sql),
+                                )
+                            ) {
+                                directory.deleteRecursively()
+                            }
                         }
                     }
                 }
@@ -589,6 +644,50 @@ class BackupRepository
             pending = null
         }
     }
+
+private fun KnitToolsDatabase.preservedAttachmentUris(
+    context: Context,
+    sql: SupportSQLiteDatabase,
+): Set<String> {
+    val helper = openHelper as? RecoverableOpenHelper ?: return emptySet()
+    val active = File(checkNotNull(sql.path))
+    if (active.name == File(helper.databaseName).name) return emptySet()
+
+    // The old database cannot tell us which files it owns. Snapshot once, before either pruner runs.
+    val inventory = AtomicFile(File(active.parentFile, "${active.name}.attachments.json"))
+    val root = context.filesDir.canonicalFile
+    val paths =
+        if (inventory.baseFile.exists()) {
+            BackupFormat.json.decodeFromString<List<String>>(inventory.readFully().decodeToString())
+        } else {
+            val restored =
+                BackupTables.references(sql).mapNotNullTo(mutableSetOf()) {
+                    AppFileStorage.resolveAppOwnedFile(context, it.toUri())?.canonicalFile
+                }
+            val existing =
+                BackupFiles.roots.flatMap { name ->
+                    File(root, name)
+                        .walkTopDown()
+                        .onEnter { it.canonicalFile == it }
+                        .onFail { _, error -> throw error }
+                        .filter { it.isFile && it.canonicalFile == it && it !in restored }
+                        .map { it.relativeTo(root).invariantSeparatorsPath }
+                        .toList()
+                }
+            val output = inventory.startWrite()
+            var written = false
+            try {
+                output.write(BackupFormat.json.encodeToString(existing).encodeToByteArray())
+                output.fd.sync()
+                inventory.finishWrite(output)
+                written = true
+            } finally {
+                if (!written) inventory.failWrite(output)
+            }
+            existing
+        }
+    return paths.mapTo(mutableSetOf()) { File(root, it).toUri().toString() }
+}
 
 private suspend fun <T> operationResult(
     error: BackupError,

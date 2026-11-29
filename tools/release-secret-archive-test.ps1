@@ -21,7 +21,7 @@ function Get-RelativeFilesForRoots { param($Roots) if ($Roots -contains 'app/bui
 function Add-Pass { param($Check, $Message) $script:result = 'PASS'; $script:message = $Message }
 function Add-Fail { param($Check, $Message, $RelativePath) $script:result = 'FAIL'; $script:message = $Message }
 function New-Archive {
-    param([string]$Name, [string]$Content, [IO.Compression.CompressionLevel]$Level)
+    param([string]$Name, [string]$Content, [IO.Compression.CompressionLevel]$Level, [Text.Encoding]$Encoding = [Text.Encoding]::UTF8)
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $fixture $Name), [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($entryName in @('empty/', 'assets/clean.txt', 'base/assets/config.bin')) {
@@ -29,7 +29,7 @@ function New-Archive {
             $stream = $entry.Open()
             try {
                 $value = if ($entryName -eq 'base/assets/config.bin') { $Content } else { '' }
-                $bytes = [Text.Encoding]::UTF8.GetBytes($value)
+                $bytes = $Encoding.GetBytes($value)
                 $stream.Write($bytes, 0, $bytes.Length)
             } finally { $stream.Dispose() }
         }
@@ -61,6 +61,8 @@ try {
     $unicodeSecret = 'synthetic-' + [char]0x00e4 + [char]0x00e4 + '-' + [char]0x79d8 + [char]0x5bc6 + '-value'
     New-Archive 'unicode.aab' $unicodeSecret 'Optimal'
     if (-not (Test-BinaryFileContainsSecret 'unicode.aab' @($unicodeSecret))) { throw 'UTF-8 matching failed' }
+    New-Archive 'utf16.apk' $unicodeSecret 'Optimal' ([Text.Encoding]::Unicode)
+    if (-not (Test-BinaryFileContainsSecret 'utf16.apk' @($unicodeSecret))) { throw 'UTF-16LE matching failed' }
     if (Test-BinaryFileContainsSecret 'clean.apk' @($secret)) { throw 'False match: clean.apk' }
     Write-Output 'PASS: no match in clean.apk'
     $script:checkedFile = 'missing.aab'

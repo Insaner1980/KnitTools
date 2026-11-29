@@ -197,7 +197,7 @@ class AuditPart14ProRuntimeTest {
             counter.selectProjectById(id)
         }
         rule.waitUntil(10_000) { counter.uiState.value.projectId == id && counter.uiState.value.canUseProgressPhotos }
-        rule.runOnUiThread { counter.authorizeProgressPhotoCreation() }
+        rule.runOnUiThread { assertTrue(counter.authorizeProgressPhotoCreation(id)) }
         status(ProStatus.TRIAL_EXPIRED)
         val source = image()
         try {

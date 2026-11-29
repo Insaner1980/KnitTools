@@ -86,7 +86,11 @@ class PatternPdfExporter private constructor(
             withContext(ioDispatcher) {
                 startedOnIo = true
                 requireDifferentDestination(sourceUri, destinationUri)
-                IncompleteDestination.writeWithCleanup(context, destinationUri, write)
+                val initiallyEmpty = IncompleteDestination.isEmpty(context, destinationUri)
+                runCatching { write() }
+                    .onFailure { failure ->
+                        if (initiallyEmpty && failure is Exception) removeEmptyDestination(sourceUri, destinationUri)
+                    }.getOrThrow()
             }
         } finally {
             if (!startedOnIo) removeEmptyDestination(sourceUri, destinationUri)
@@ -237,13 +241,14 @@ class PatternPdfExporter private constructor(
         destinationUri: Uri,
     ) {
         val resolver = context.contentResolver
+        val destinationWasEmpty = IncompleteDestination.isEmpty(context, destinationUri)
         val output =
             resolver.openOutputStream(destinationUri, "wt")
                 ?: throw IOException("Pattern PDF destination is unavailable")
         var copied = false
         // use säilyttää alkuperäisen virheen tai peruutuksen siivousvirheen rinnalla.
         AutoCloseable {
-            if (!copied) IncompleteDestination.delete(context, destinationUri)
+            if (!copied && destinationWasEmpty) IncompleteDestination.delete(context, destinationUri)
         }.use {
             output.buffered().use { target ->
                 tempFile.inputStream().buffered().use { input ->

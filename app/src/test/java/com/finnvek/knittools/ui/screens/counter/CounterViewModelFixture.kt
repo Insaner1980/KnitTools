@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.SavedStateHandle
+import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.local.ProjectDocumentDao
 import com.finnvek.knittools.data.local.ProjectDocumentEntity
@@ -124,6 +125,7 @@ abstract class CounterViewModelFixture {
         startupControlsReady: kotlinx.coroutines.flow.StateFlow<Boolean> = MutableStateFlow(true),
         startupProAccessReady: kotlinx.coroutines.flow.StateFlow<Boolean> = MutableStateFlow(true),
         savedYarnCardRows: Flow<List<YarnCard>> = emptyFlow(),
+        analytics: UsageAnalytics = UsageAnalytics.NONE,
     ): CounterViewModel {
         val preferences = mockk<PreferencesManager>()
         every { preferences.preferences } returns startupPreferences
@@ -164,6 +166,7 @@ abstract class CounterViewModelFixture {
         val documents =
             ProjectDocumentRepository(documentDao, mockk(), savedPatterns, layerRepository, mockk(), availability)
         return CounterViewModel(
+            analytics = analytics,
             repository = repository,
             reminderRepository = reminders,
             projectCounterRepository = counters,

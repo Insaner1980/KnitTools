@@ -50,6 +50,7 @@ object InstructionParser {
     private val everyNthWithLeadingCount =
         Regex("""$NUMBER_START(?<total>$INTEGER)\s*$STITCHES\s*+[,;:]?\s*+$EVERY_NTH_CHANGE""")
     private val explicitGaugeBasis = Regex("""(?:\b(?:PER|OVER|TO|IN|ACROSS)\s+|[=/]\s*)($DECIMAL)\s*($LENGTH_UNIT)""")
+    private val measuredLength = Regex("""$NUMBER_START($DECIMAL)\s*($LENGTH_UNIT)""")
     private val gaugeStitchesPattern = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES""")
     private val gaugeRowsPattern = Regex("""^\s*(?:AND|[,/&X])?\s*($DECIMAL)\s*$ROWS""")
     private val perInchStitches = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES\s*$PER_INCH""")
@@ -152,11 +153,6 @@ object InstructionParser {
 
     // --- Increase/Decrease -patternien tunnistus ---
 
-    @Suppress(
-        "CyclomaticComplexMethod",
-        "ReturnCount",
-        "kotlin:S5843",
-    ) // Fallback-parseri tunnistaa useita neuleohjeiden kirjoitusasuja yhdellä lausekkeella.
     private fun parseIncreaseDecrease(upper: String): ParsedInstruction? =
         parseIncreaseDecreaseEveryNth(upper)
             ?: parseIncreaseDecreaseAcross(upper)
@@ -164,11 +160,13 @@ object InstructionParser {
             ?: parseIncreaseDecreaseReverse(upper)
             ?: parseImplicitDecreaseEveryNth(upper)
 
-    private fun parseIncreaseDecreaseEveryNth(upper: String): ParsedInstruction.IncreaseDecrease? {
+    private fun parseIncreaseDecreaseEveryNth(upper: String): ParsedInstruction? {
         val match = everyNthWithTrailingCount.find(upper) ?: everyNthWithLeadingCount.find(upper) ?: return null
         val every = match.groups["every"]?.value?.toIntOrNull()
         val total = match.groups["total"]?.value?.toIntOrNull()
-        if (every == null || total == null || every <= 0) return null
+        if (every == null || total == null || every <= 0) {
+            return ParsedInstruction.Failure("parse_failed", ParsedInstruction.ErrorType.PARSE_FAILED)
+        }
         val isIncrease = match.groups["action"]?.value?.startsWith("INC") == true
         return ParsedInstruction.IncreaseDecrease(total, total / every, isIncrease)
     }
@@ -399,14 +397,15 @@ object InstructionParser {
             val swSt = swStP.firstGroupInt(upper)
             val swR = swRowP.firstGroupInt(upper)
             // Ensimmäinen cm/in-luku on leveys
-            val width = Regex("""$NUMBER_START($DECIMAL)\s*$LENGTH_UNIT""").firstGroupDouble(upper)
+            val widthMatch = measuredLength.find(upper)
+            val width = widthMatch?.groupValues?.get(1)?.toDoubleOrNull()
             if (width != null || swSt != null || swR != null) {
                 return ParsedInstruction.GaugeSwatch(
                     width = width,
                     stitches = swSt,
                     height = null,
                     rows = swR,
-                    lengthUnit = detectLengthUnit(upper),
+                    lengthUnit = detectLengthUnit(widthMatch?.value ?: upper),
                 )
             }
         }
@@ -450,14 +449,18 @@ object InstructionParser {
 
     private fun Regex.firstGroupInt(text: String): Int? = find(text)?.groupValues?.get(1)?.toIntOrNull()
 
-    private fun Regex.firstGroupDouble(text: String): Double? = find(text)?.groupValues?.get(1)?.toDoubleOrNull()
-
-    private fun detectGaugeUnit(text: String): ParsedInstruction.GaugeUnit =
-        if (Regex("""(?<![\d.])4\s*IN(?:CH(?:ES)?)?\b""").containsMatchIn(text)) {
+    private fun detectGaugeUnit(text: String): ParsedInstruction.GaugeUnit {
+        val isFourInches =
+            measuredLength.findAll(text).any {
+                val (length, unit) = it.destructured
+                unit != "CM" && length.toDoubleOrNull() == 4.0
+            }
+        return if (isFourInches) {
             ParsedInstruction.GaugeUnit.PER_4_INCHES
         } else {
             ParsedInstruction.GaugeUnit.PER_10_CM
         }
+    }
 
     private fun detectLengthUnit(text: String): ParsedInstruction.LengthUnit? =
         when {

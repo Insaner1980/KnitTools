@@ -81,6 +81,8 @@ class BillingManager
         private var purchaseHostPaused = false
         private var purchaseHostReturned = false
         private var purchaseFlowDisconnected = false
+        private var checkoutRetryJob: Job? = null
+        private var checkoutRetryCount = 0
         private var purchaseQueryGeneration = 0L
         private var inFlightPurchaseQueryGeneration: Long? = null
         private var productQueryGeneration = 0L
@@ -94,6 +96,7 @@ class BillingManager
         private val acknowledgementRetryCounts = mutableMapOf<String, Int>()
         private var connectionAttempt = 0
         private var connectionRetryJob: Job? = null
+        private val initialConnectionReady = MutableStateFlow(false)
 
         private val shouldIgnorePurchaseRequest: Boolean
             get() = _isProPurchased.value || _purchaseFlowInFlight.value || alreadyOwnedRecoveryJob?.isActive == true
@@ -156,16 +159,19 @@ class BillingManager
                             connectionRetryJob?.cancel()
                             connectionRetryJob = null
                             scope.launch {
-                                queryPurchases()
+                                if (inFlightPurchaseQueryGeneration == null) {
+                                    queryPurchases()
+                                }
                                 retryProductDetails()
                             }
+                            initialConnectionReady.value = true
                         } else {
                             if (scheduleConnectionRetry()) {
                                 return
                             }
                             connectionAttempt = 0
                             _purchaseQueryFailed.value = !_purchaseStateReady.value
-                            applyProductUnavailable(result.toUserMessage())
+                            resetProductDetails(unavailable = result.toUserMessage())
                         }
                     }
 
@@ -293,11 +299,15 @@ class BillingManager
             if (productQueryJob?.isActive == true) return
             val client =
                 billingClient ?: run {
-                    applyProductUnavailable(BillingUserMessage.PURCHASE_UNAVAILABLE)
+                    resetProductDetails(unavailable = BillingUserMessage.PURCHASE_UNAVAILABLE)
                     return
                 }
             val generation = ++productQueryGeneration
-            if (_purchasePending.value) scope.launch { queryPurchases() }
+            if (_purchasePending.value) {
+                scope.launch {
+                    if (inFlightPurchaseQueryGeneration == null) queryPurchases()
+                }
+            }
             if (_selectedOffer.value == null) _productStatus.value = BillingProductStatus.Loading
             productQueryJob = scope.launch(start = CoroutineStart.LAZY) { queryProductDetails(client, generation) }
             productQueryJob?.start()
@@ -388,10 +398,14 @@ class BillingManager
             acknowledgementRetryCounts.clear()
             _purchaseStateReady.value = false
             _purchaseQueryFailed.value = false
+            initialConnectionReady.value = false
             finishPurchaseFlow()
         }
 
         private fun finishPurchaseFlow() {
+            checkoutRetryJob?.cancel()
+            checkoutRetryJob = null
+            checkoutRetryCount = 0
             purchaseHostPaused = false
             purchaseHostReturned = false
             purchaseFlowDisconnected = false
@@ -402,13 +416,13 @@ class BillingManager
 
         private suspend fun awaitInitialBillingConnection(): Boolean {
             val client = billingClient ?: return false
-            if (client.isReady || _purchaseStateReady.value) return true
+            if (client.isReady || initialConnectionReady.value || _purchaseStateReady.value) return true
             if (_purchaseQueryFailed.value && connectionAttempt == 0) {
                 startBillingConnection()
             }
             val connected =
                 withTimeoutOrNull(RESTORE_CONNECTION_WAIT_TIMEOUT_MS) {
-                    purchaseStateReady.first { it }
+                    initialConnectionReady.first { it }
                     true
                 } ?: false
             return connected && billingClient === client
@@ -457,21 +471,18 @@ class BillingManager
             if (billingClient !== client || generation != purchaseQueryGeneration) return PurchaseQueryResult.Failure
             if (result == null || result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 _purchaseQueryFailed.value = !_purchaseStateReady.value
+                if (checkoutToReconcile != null && checkoutToReconcile == returnedDisconnectedPurchaseFlow) {
+                    retryCheckoutReconciliation(checkoutToReconcile)
+                }
                 return PurchaseQueryResult.Failure
             }
 
-            val proPurchases =
-                result.purchasesList.filter {
-                    it.products.contains(PRODUCT_ID) &&
-                        it.purchaseState == Purchase.PurchaseState.PURCHASED
-                }
+            val proPurchases = result.purchasesList.filter { it.isProPurchaseInState(Purchase.PurchaseState.PURCHASED) }
             val owned = proPurchases.isNotEmpty()
             _isProPurchased.value = owned
             scope.launch { ownershipCache.write(owned) }
             _purchasePending.value =
-                result.purchasesList.any {
-                    PRODUCT_ID in it.products && it.purchaseState == Purchase.PurchaseState.PENDING
-                }
+                result.purchasesList.any { it.isProPurchaseInState(Purchase.PurchaseState.PENDING) }
             _purchaseStateReady.value = true
             _purchaseQueryFailed.value = false
             proPurchases.filter { !it.isAcknowledged }.forEach { acknowledgePurchase(it) }
@@ -483,6 +494,23 @@ class BillingManager
             val returnedCheckout = returnedDisconnectedPurchaseFlow ?: return
             // Ownership needs a query started after the checkout host returned.
             if (checkoutToReconcile == returnedCheckout) finishPurchaseFlow() else refreshPurchaseOwnership()
+        }
+
+        private fun retryCheckoutReconciliation(checkout: Long) {
+            if (checkoutRetryJob?.isActive == true) return
+            if (checkoutRetryCount >= CHECKOUT_MAX_RETRIES) {
+                _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_UNAVAILABLE)
+                return
+            }
+            checkoutRetryCount++
+            checkoutRetryJob =
+                scope.launch {
+                    delay(CONNECTION_RETRY_DELAY_MS * checkoutRetryCount)
+                    checkoutRetryJob = null
+                    if (checkout == returnedDisconnectedPurchaseFlow && inFlightPurchaseQueryGeneration == null) {
+                        queryPurchases()
+                    }
+                }
         }
 
         @Suppress("TooGenericExceptionCaught")
@@ -510,7 +538,7 @@ class BillingManager
                     throw e
                 } catch (_: Exception) {
                     if (billingClient === client && generation == productQueryGeneration) {
-                        applyProductUnavailable(BillingUserMessage.PURCHASE_FAILED)
+                        resetProductDetails(unavailable = BillingUserMessage.PURCHASE_FAILED)
                     }
                     return
                 }
@@ -520,7 +548,7 @@ class BillingManager
 
         internal fun applyProductDetailsResult(result: ProductDetailsResult) {
             if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                applyProductUnavailable(result.billingResult.toUserMessage())
+                resetProductDetails(unavailable = result.billingResult.toUserMessage())
                 return
             }
 
@@ -530,7 +558,7 @@ class BillingManager
                 }
             val selectedOffer = details?.let { selectOneTimePurchaseOffer(it) }
             if (details == null || selectedOffer == null) {
-                applyProductUnavailable(BillingUserMessage.PURCHASE_UNAVAILABLE)
+                resetProductDetails(unavailable = BillingUserMessage.PURCHASE_UNAVAILABLE)
             } else {
                 val previous = _selectedOffer.value
                 if (previous != null &&
@@ -643,12 +671,7 @@ class BillingManager
             }
         }
 
-        private fun applyProductUnavailable(message: BillingUserMessage) {
-            resetProductDetails()
-            _productStatus.value = BillingProductStatus.Unavailable(message)
-        }
-
-        private fun resetProductDetails() {
+        private fun resetProductDetails(unavailable: BillingUserMessage? = null) {
             productQueryGeneration++
             productQueryJob?.cancel()
             productQueryJob = null
@@ -657,17 +680,22 @@ class BillingManager
             _productDetails.value = null
             _selectedOffer.value = null
             _productStatus.value = BillingProductStatus.Loading
+            if (unavailable != null) _productStatus.value = BillingProductStatus.Unavailable(unavailable)
         }
 
         companion object {
             const val PRODUCT_ID = "knittools_pro"
             private const val CONNECTION_MAX_ATTEMPTS = 3
             private const val CONNECTION_RETRY_DELAY_MS = 2_000L
+            private const val CHECKOUT_MAX_RETRIES = 3
             private const val ACKNOWLEDGEMENT_MAX_RETRIES = 3
             private const val ACKNOWLEDGEMENT_RETRY_DELAY_MS = 5_000L
             private const val RESTORE_CONNECTION_WAIT_TIMEOUT_MS = 2_000L
         }
     }
+
+private fun Purchase.isProPurchaseInState(state: Int): Boolean =
+    BillingManager.PRODUCT_ID in products && purchaseState == state
 
 private fun shouldRetryAcknowledgement(responseCode: Int): Boolean =
     responseCode == BillingClient.BillingResponseCode.NETWORK_ERROR ||

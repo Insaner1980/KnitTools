@@ -1,3 +1,5 @@
+@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+
 package com.finnvek.knittools.analytics
 
 import androidx.lifecycle.LifecycleOwner
@@ -7,16 +9,25 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class PostHogAnalyticsConcurrencyTest {
+    @get:Rule val temporary = TemporaryFolder()
+
     private val owner = mockk<LifecycleOwner>()
     private val scope = CoroutineScope(Dispatchers.IO)
 
@@ -68,9 +79,12 @@ class PostHogAnalyticsConcurrencyTest {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
         val sdk = mockk<PostHogInterface>(relaxed = true)
-        val gate = AnalyticsDeliveryGate()
-        val client = PostHogConsentClient(sdk, gate) {}
-        val analytics = analyticsWithBlockedInitialization(entered, release) { client }
+        lateinit var gate: AnalyticsDeliveryGate
+        val analytics =
+            analyticsWithBlockedInitialization(entered, release) { deliveryGate ->
+                gate = deliveryGate
+                PostHogConsentClient(sdk, gate) {}
+            }
         val workers = Executors.newFixedThreadPool(2)
         try {
             val initializing = workers.submit { analytics.setEnabled(true) }
@@ -101,9 +115,12 @@ class PostHogAnalyticsConcurrencyTest {
         val closed = CountDownLatch(1)
         val sdk = mockk<PostHogInterface>(relaxed = true)
         every { sdk.close() } answers { closed.countDown() }
-        val gate = AnalyticsDeliveryGate()
+        lateinit var gate: AnalyticsDeliveryGate
         val analytics =
-            analyticsWithBlockedInitialization(entered, release) { PostHogConsentClient(sdk, gate) {} }
+            analyticsWithBlockedInitialization(entered, release) { deliveryGate ->
+                gate = deliveryGate
+                PostHogConsentClient(sdk, gate) {}
+            }
 
         try {
             analytics.applyStoredConsent(true, "first")
@@ -120,6 +137,49 @@ class PostHogAnalyticsConcurrencyTest {
     }
 
     @Test
+    fun `revoking consent blocks SDK transport before initialization returns`() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val transported = AtomicInteger()
+        val transport =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    transported.incrementAndGet()
+                    Response
+                        .Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("Recording transport")
+                        .body("{}".toResponseBody())
+                        .build()
+                }.build()
+        val factory =
+            postHogClientFactory("test-token", AnalyticsQueueStorage(temporary.root), transport) { config ->
+                entered.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+                val startupRequest = Request.Builder().url("https://analytics.invalid/config").build()
+                requireNotNull(config.httpClient).newCall(startupRequest).execute().close()
+                mockk<PostHogInterface>(relaxed = true)
+            }
+        val analytics = PostHogAnalytics(factory, scope, Dispatchers.IO)
+        val workers = Executors.newSingleThreadExecutor()
+        try {
+            val initializing = workers.submit { analytics.setEnabled(true) }
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            analytics.setEnabled(false)
+            release.countDown()
+            initializing.get(5, TimeUnit.SECONDS)
+            assertEquals(0, transported.get())
+        } finally {
+            release.countDown()
+            workers.shutdownNow()
+            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS))
+        }
+    }
+
+    @Test
     fun `off-on with the same generation cannot publish the old initialization`() {
         checkSupersededInitialization(revokeFirst = true, failFirst = false)
     }
@@ -132,11 +192,11 @@ class PostHogAnalyticsConcurrencyTest {
     private fun analyticsWithBlockedInitialization(
         entered: CountDownLatch,
         release: CountDownLatch,
-        createClient: () -> PostHogConsentClient,
+        createClient: (AnalyticsDeliveryGate) -> PostHogConsentClient,
     ): PostHogAnalytics =
         PostHogAnalytics(
-            PostHogClientFactory {
-                val client = createClient()
+            PostHogClientFactory { gate ->
+                val client = createClient(gate)
                 entered.countDown()
                 check(release.await(10, TimeUnit.SECONDS))
                 client
@@ -153,17 +213,17 @@ class PostHogAnalyticsConcurrencyTest {
         val release = CountDownLatch(1)
         val creations = AtomicInteger()
         val oldSdk = mockk<PostHogInterface>(relaxed = true)
-        val oldGate = AnalyticsDeliveryGate()
-        val old = PostHogConsentClient(oldSdk, oldGate) {}
+        lateinit var oldGate: AnalyticsDeliveryGate
         val fresh = mockk<PostHogConsentClient>(relaxed = true)
         val analytics =
             PostHogAnalytics(
-                PostHogClientFactory {
+                PostHogClientFactory { gate ->
                     if (creations.incrementAndGet() == 1) {
+                        oldGate = gate
                         entered.countDown()
                         check(release.await(10, TimeUnit.SECONDS))
                         if (failFirst) throw IllegalStateException("Synthetic initialization failure")
-                        old
+                        PostHogConsentClient(oldSdk, gate) {}
                     } else {
                         if (!failFirst) {
                             assertTrue(oldGate.isRetired)
@@ -218,15 +278,22 @@ class PostHogAnalyticsConcurrencyTest {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
         val sdk = mockk<PostHogInterface>(relaxed = true)
-        val gate = AnalyticsDeliveryGate()
+        lateinit var gate: AnalyticsDeliveryGate
         val block = {
             assertTrue(gate.isRetired)
             entered.countDown()
             check(release.await(10, TimeUnit.SECONDS))
         }
         if (blockShutdown) every { sdk.close() } answers { block() }
-        val client = PostHogConsentClient(sdk, gate) { if (!blockShutdown) block() }
-        val analytics = PostHogAnalytics(PostHogClientFactory { client }, scope, Dispatchers.IO)
+        val analytics =
+            PostHogAnalytics(
+                PostHogClientFactory { deliveryGate ->
+                    gate = deliveryGate
+                    PostHogConsentClient(sdk, gate) { if (!blockShutdown) block() }
+                },
+                scope,
+                Dispatchers.IO,
+            )
         val workers = Executors.newFixedThreadPool(2)
         try {
             analytics.setEnabled(true)

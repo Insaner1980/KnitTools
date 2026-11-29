@@ -482,6 +482,16 @@ class BackupTablesTest {
         assertThrows(BackupException::class.java) { BackupTables.export(db, temporary.newFolder(), { _, _ -> }) {} }
     }
 
+    @Test fun exportRejectsAnOversizedHeaderEvenWhenThereAreNoRows() {
+        val db = database()
+        every { db.query(match<String> { it.startsWith("SELECT *") }) } answers { backupCursor(emptyList()) }
+        val limits = BackupLimits(maxRowCharacters = 4)
+
+        assertThrows(BackupException::class.java) {
+            BackupTables.export(db, temporary.newFolder(), { _, _ -> }, BackupBudget(limits)) {}
+        }
+    }
+
     @Test fun exportAndRestoreRejectTheSameOversizedTextField() {
         val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 100)
         val db = database()

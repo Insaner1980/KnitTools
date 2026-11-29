@@ -430,9 +430,9 @@
     <!-- Camera permission -->
 
     <!-- Care symbol categories -->
-    <string name="care_wash_30">30°</string>
-    <string name="care_wash_40">40°</string>
-    <string name="care_wash_60">60°</string>
+    <string name="care_wash_30">30 °C</string>
+    <string name="care_wash_40">40 °C</string>
+    <string name="care_wash_60">60 °C</string>
     <string name="care_wash_hand">Håndvask</string>
     <string name="care_wash_do_not">Må ikke vaskes</string>
     <string name="care_bleach_any">Alle blekemidler</string>
@@ -1160,6 +1160,7 @@
     </plurals>
 
     <string name="backup_title">Sikkerhetskopiering og gjenoppretting</string>
+    <string name="backup_recovery">KnitTools kunne ikke åpne dataene dine. Når du gjenoppretter en sikkerhetskopi, tas innholdet i bruk, og den skadede databasen beholdes på denne enheten.</string>
     <string name="backup_description">Lagre prosjekter, notater, oppskrifter og lokale bilder i én sikkerhetskopi.</string>
     <string name="backup_privacy">Sikkerhetskopien er ikke kryptert. Den kan inneholde private notater, bilder og PDF-oppskrifter. Lagre den på et sted du stoler på.</string>
     <string name="backup_exclusions">Enhetens innstillinger og språk forblir uendret. Prøveperioder, kjøp, innlogginger og widgeter overføres ikke. En aktiv arbeidsøkt må gjennomgås etter gjenoppretting.</string>

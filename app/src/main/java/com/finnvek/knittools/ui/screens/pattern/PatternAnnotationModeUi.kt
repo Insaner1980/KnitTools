@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +44,7 @@ internal fun rememberAnnotationModeControls(
 ): AnnotationModeControls {
     var active by rememberSaveable(patternUri) { mutableStateOf(false) }
     var showLayers by rememberSaveable(patternUri) { mutableStateOf(false) }
+    BackHandler(enabled = active) { active = false }
     // Lukutilassa kosketus selaa: edellisellä kerralla valittu kynä ei saa jäädä piirtämään.
     LaunchedEffect(active, activeTool) {
         if (!active && activeTool != PatternAnnotationTool.BROWSE) onToolSelected(PatternAnnotationTool.BROWSE)

@@ -171,12 +171,7 @@ class NotesEditorViewModel
             if (state.isMissingProject || !state.isLoaded || !state.canEditNotes) return
             restoredDraftNeedsReview = false
             _uiState.update { it.copy(notes = text, exitRequested = false) }
-            val job = saveJob
-            val write = activeWrite
-            val submittedNotes = write?.submittedNotes
-            if (job?.isActive == true && submittedNotes != null) {
-                interruptedWrite = InterruptedNotesWrite(job, submittedNotes, write)
-            }
+            submittedWrite()?.takeIf { it.job.isActive }?.let { interruptedWrite = it }
             hasLocalEdits = text != persistedNotes || interruptedWrite != null
             saveJob?.cancel()
             if (!hasLocalEdits) {
@@ -316,11 +311,21 @@ class NotesEditorViewModel
                         if (saved && isActive && write.exitAfterSave) requestExit()
                     } catch (cancelled: CancelledNotesMerge) {
                         write.cancelledMerge = cancelled
+                        // ViewModel scope cancellation may finish before onCleared reads the active write.
+                        if (activeWrite === write && hasLocalEdits) {
+                            interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
+                        }
                         throw cancelled
                     } finally {
                         if (activeWrite === write) activeWrite = null
                     }
                 }
+        }
+
+        private fun submittedWrite(job: Job? = saveJob): InterruptedNotesWrite? {
+            val write = activeWrite ?: return null
+            val notes = write.submittedNotes ?: return null
+            return job?.let { InterruptedNotesWrite(it, notes, write) }
         }
 
         private suspend fun reconcileInterruptedWrite(loadedProjectId: Long): Boolean {
@@ -386,7 +391,7 @@ class NotesEditorViewModel
             val loadedProjectId = projectId ?: return
             val fileId = storeInlineOrGetDraftFileId(notes, baseNotes) ?: return
             draftWriteJob?.cancel()
-            draftWriteJob = viewModelScope.launch { writeDraftFile(loadedProjectId, fileId, notes, baseNotes) }
+            draftWriteJob = viewModelScope.launch { persistLongDraft(loadedProjectId, fileId, notes, baseNotes) }
         }
 
         private fun storeInlineOrGetDraftFileId(
@@ -403,18 +408,23 @@ class NotesEditorViewModel
             return draftFileId() ?: UUID.randomUUID().also { savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString() }
         }
 
-        private suspend fun writeDraftFile(
+        private suspend fun persistLongDraft(
             loadedProjectId: Long,
             fileId: UUID,
             notes: String,
             baseNotes: String,
-        ): Boolean =
+        ) {
             draftFileMutex.withLock {
                 val written = draftStorage.write(loadedProjectId, fileId, NotesDraft(notes, baseNotes))
                 currentCoroutineContext().ensureActive()
-                if (written) clearInlineDraft()
-                written
+                if (written) {
+                    clearInlineDraft()
+                } else {
+                    val patch = encodeNotesDraftPatch(baseNotes, notes, MAX_INLINE_DRAFT_CHARS)
+                    savedStateHandle[NOTES_DRAFT_PATCH_KEY] = patch.orEmpty()
+                }
             }
+        }
 
         private suspend fun restoreDraft(
             loadedProjectId: Long,
@@ -469,10 +479,7 @@ class NotesEditorViewModel
             baseNotes: String,
         ) {
             val fileId = storeInlineOrGetDraftFileId(notes, baseNotes) ?: return
-            if (!writeDraftFile(loadedProjectId, fileId, notes, baseNotes)) {
-                val patch = encodeNotesDraftPatch(baseNotes, notes, MAX_INLINE_DRAFT_CHARS)
-                savedStateHandle[NOTES_DRAFT_PATCH_KEY] = patch.orEmpty()
-            }
+            persistLongDraft(loadedProjectId, fileId, notes, baseNotes)
         }
 
         override fun onCleared() {
@@ -486,7 +493,7 @@ class NotesEditorViewModel
             val draftBeforeClear = state.notes
             if (!shouldFlush || restoredDraftNeedsReview) return
             val baseBeforeClear = persistedNotes
-            val interrupted = interruptedWrite
+            val interrupted = interruptedWrite ?: submittedWrite()
 
             @Suppress("TooGenericExceptionCaught")
             applicationScope.launch {

@@ -1177,6 +1177,7 @@
     </plurals>
 
     <string name="backup_title">Säkerhetskopiering och återställning</string>
+    <string name="backup_recovery">KnitTools kunde inte öppna dina data. När du återställer en säkerhetskopia tas innehållet i bruk och den skadade databasen sparas på den här enheten.</string>
     <string name="backup_description">Spara projekt, anteckningar, mönster och lokala foton i en säkerhetskopia.</string>
     <string name="backup_privacy">Säkerhetskopian är inte krypterad. Den kan innehålla privata anteckningar, foton och PDF-mönster. Spara den på en betrodd plats.</string>
     <string name="backup_exclusions">Enhetens inställningar och språk förblir oförändrade. Provperioder, köp, inloggningar och widgetar överförs inte. En aktiv arbetssession måste granskas efter återställning.</string>

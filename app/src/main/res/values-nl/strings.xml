@@ -1160,6 +1160,7 @@
     </plurals>
 
     <string name="backup_title">Back-up en herstel</string>
+    <string name="backup_recovery">KnitTools kon je gegevens niet openen. Bij het herstellen wordt de inhoud van de back-up in gebruik genomen. De beschadigde database blijft op dit apparaat bewaard.</string>
     <string name="backup_description">Bewaar projecten, notities, patronen en lokale foto’s in één back-upbestand.</string>
     <string name="backup_privacy">De back-up is niet versleuteld. Deze kan persoonlijke notities, foto’s en PDF-patronen bevatten. Bewaar het bestand op een vertrouwde plek.</string>
     <string name="backup_exclusions">De instellingen en taal van dit apparaat blijven ongewijzigd. Proefperioden, aankopen, aanmeldingen en widgets worden niet overgezet. Een actieve werksessie moet na herstel worden gecontroleerd.</string>

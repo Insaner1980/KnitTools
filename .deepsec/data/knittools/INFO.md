@@ -4,7 +4,7 @@ KnitTools is an Android/Kotlin app for knitting projects, counters, pattern docu
 
 High-value user data:
 - Project names, row/stitch counters, progress notes, pattern instructions, and imported pattern documents.
-- Backend-only Ravelry OAuth tokens and Secret Manager client credentials. Android must not receive or persist them.
+- Ravelry browser session cookies and downloaded pattern PDFs.
 - Local files exposed through the app FileProvider.
 - Billing/Pro entitlement state and widget actions that can mutate counters.
 
@@ -13,7 +13,7 @@ Important trust boundaries:
 - `CounterWidgetReceiver` is exported for AppWidget updates with `android.permission.BIND_APPWIDGET`; `CounterWidgetActions` should remain non-exported.
 - File sharing must use narrow FileProvider paths, temporary URI grants, and ClipData when sending content URIs to other apps.
 - Model-backed parsing, AI help, OCR, voice, and microphone commands are intentionally absent; do not reintroduce them without a new product/security decision.
-- Ravelry token exchange and storage are owned by Firebase Functions and Firestore. Secret Manager owns the client credentials, Firestore rules deny client token access, and Android must remain free of Ravelry secrets and tokens.
+- Ravelry handles sign-in on its website in the in-app browser. Check navigation and download destinations before passing session cookies. The native OAuth flow and Firebase Functions backend were retired.
 
 Security expectations:
 - `android:allowBackup` and `android:usesCleartextTraffic` should stay false unless there is a documented, narrow exception.

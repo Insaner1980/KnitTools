@@ -1,6 +1,8 @@
 package com.finnvek.knittools.ui.screens.counter
 
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.ReadingLineLocationResolution
+import com.finnvek.knittools.domain.calculator.ReadingLineResolutionKind
 import com.finnvek.knittools.domain.calculator.RowMarker
 import com.finnvek.knittools.domain.calculator.parseMapping
 import com.finnvek.knittools.domain.calculator.serializeMapping
@@ -198,6 +200,42 @@ class CounterViewModelTest : CounterViewModelFixture() {
                 assertTrue("Missing content error for action $index", error.isCompleted)
                 error.await()
             }
+        }
+
+    @Test
+    fun `late reading line feedback is discarded after changing projects`() =
+        runTest {
+            val result = CompletableDeferred<ReadingLineLocationResolution>()
+            coEvery { repository.setReadingLineFollowCurrentRow(7L, true, 42L) } coAnswers { result.await() }
+            val other = CounterProject(id = 8L, name = "Other")
+            every { repository.observeProject(8L) } returns flowOf(other)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            val feedback = async { viewModel.viewerEvents.first() }
+            viewModel.returnReadingLineToCurrentRow(42L)
+            runCurrent()
+            viewModel.selectProject(other)
+            advanceUntilIdle()
+            result.complete(ReadingLineLocationResolution(0, 0.4f, ReadingLineResolutionKind.EXACT_MARKER, false))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { repository.setReadingLineFollowCurrentRow(7L, true, 42L) }
+            assertEquals(8L, viewModel.uiState.value.projectId)
+            assertFalse(feedback.isCompleted)
+            feedback.cancel()
+
+            coEvery { repository.setReadingLineFollowCurrentRow(8L, true, 43L) } returns
+                ReadingLineLocationResolution(0, 0.4f, ReadingLineResolutionKind.UNCHANGED, false)
+            val currentFeedback = async { viewModel.viewerEvents.first() }
+            viewModel.returnReadingLineToCurrentRow(43L)
+            advanceUntilIdle()
+
+            assertTrue(currentFeedback.isCompleted)
+            assertEquals(
+                CounterViewerEvent.ReadingLineFollowingResumed(43L, calibrated = false),
+                currentFeedback.await(),
+            )
         }
 
     @Test

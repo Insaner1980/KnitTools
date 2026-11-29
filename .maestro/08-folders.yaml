@@ -7,19 +7,20 @@ name: Folder creation and project destination
 - tapOn: "Create folder"
 - tapOn: "Folder name"
 - inputText: "Maestro Folder"
-- tapOn:
-    text: "Create folder"
-    index: 1
+- tapOn: "Save"
 - tapOn: "Maestro Folder"
 - assertVisible: "Maestro Folder has no projects."
 - tapOn: "New Project"
-- assertVisible: "New project destination: Maestro Folder"
+- assertVisible: "Saved in Maestro Folder"
 - tapOn:
     text: "Project name"
     index: 1
 - inputText: "Maestro Folder Project"
+- hideKeyboard
 - tapOn: "Create project"
 - assertVisible: "Maestro Folder Project"
-- tapOn: "Back"
+- tapOn:
+    text: "Back"
+    above: "PROJECTS"
 - assertVisible: "Maestro Folder"
 - assertVisible: "Maestro Folder Project"

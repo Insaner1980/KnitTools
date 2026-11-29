@@ -1,6 +1,6 @@
 # Codex plan: Ravelry data, auth, backend, and import changes
 
-**Historical plan:** its Android OAuth/API design was superseded on 2026-10-09. The app now uses Ravelry's website in its WebView; the retained backend has no current Android consumer. Follow current AGENTS.md/CODEX.md and implementation before reusing this plan.
+**Historical plan.** Its Android OAuth/API design was superseded on 2026-10-09. The app now uses Ravelry's website in its WebView. The backend source and deployment configuration were removed from the repository.
 
 Current date: 2026-06-10
 

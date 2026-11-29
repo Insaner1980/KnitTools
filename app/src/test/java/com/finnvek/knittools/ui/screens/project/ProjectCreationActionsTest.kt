@@ -19,7 +19,9 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -102,6 +104,50 @@ class ProjectCreationActionsTest {
         }
 
     @Test
+    fun `committed attempt remains restorable during preference persistence`() =
+        runTest {
+            val preferencesStarted = CompletableDeferred<Unit>()
+            val finishPreferences = CompletableDeferred<Unit>()
+            coEvery { preferences.setLastProjectCraftType(any()) } coAnswers {
+                preferencesStarted.complete(Unit)
+                finishPreferences.await()
+            }
+            val handle = SavedStateHandle()
+            actions(handle).create(request())
+            runCurrent()
+
+            assertTrue(preferencesStarted.isCompleted)
+            assertEquals(request(), handle.serializedCopy().get<PendingProjectCreation>(PENDING_KEY))
+            assertTrue(createdIds.isEmpty())
+
+            finishPreferences.complete(Unit)
+            runCurrent()
+            assertEquals(listOf(7L), createdIds)
+            assertNull(handle.get<PendingProjectCreation>(PENDING_KEY))
+        }
+
+    @Test
+    fun `new project opening deferred by a submission is resumed after success`() =
+        runTest {
+            val repositoryResult = CompletableDeferred<ProjectCreationResult>()
+            coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+                repositoryResult.await()
+            }
+            val actions = actions()
+            actions.create(request())
+            runCurrent()
+            val opening = async { actions.showCreateProjectDialog.first() }
+            actions.requestProjectCreation()
+            runCurrent()
+            assertTrue(!opening.isCompleted)
+
+            repositoryResult.complete(ProjectCreationResult.Created(7L))
+            runCurrent()
+            assertTrue(opening.isCompleted)
+            assertEquals(listOf(7L), createdIds)
+        }
+
+    @Test
     fun `creation with existing projects updates craft without changing starter`() =
         runTest {
             coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), any()) } returns
@@ -177,6 +223,17 @@ class ProjectCreationActionsTest {
 
             assertEquals(listOf(7L), createdIds)
             assertTrue(failures.isEmpty())
+            coVerify(exactly = 1) {
+                repository.createProject(
+                    name = "Blanket",
+                    craftType = CraftType.CROCHET,
+                    mainCounterLabelType = MainCounterLabelType.ROUNDS,
+                    mainCounterCustomLabel = null,
+                    canCreateAdditionalProjects = true,
+                    targetFolderId = 5L,
+                    options = ProjectCreationOptions(ProjectStartValues(37, 120), request().attemptId),
+                )
+            }
             coVerify(exactly = 0) { preferences.setLastProjectCraftType(CraftType.KNITTING) }
         }
 

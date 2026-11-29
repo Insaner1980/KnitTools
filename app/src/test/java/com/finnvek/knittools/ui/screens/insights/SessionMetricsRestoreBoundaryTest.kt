@@ -81,6 +81,26 @@ class SessionMetricsRestoreBoundaryTest {
     }
 
     @Test
+    fun `zero recorded progress stays zero when undo raises the counter`() {
+        val restored =
+            session.copy(
+                endedAt = 15_000L,
+                startRow = 11,
+                endRow = 12,
+                durationSeconds = 15L,
+                rowsWorked = 0,
+                zoneId = zone.id,
+            )
+
+        val summary = SessionMetrics.summarize(listOf(restored), null, zone)
+        val buckets = SessionMetrics.paceBuckets(listOf(restored), null, PaceGroupingInterval.DAY, zone)
+
+        assertEquals(15L, summary.totalSeconds)
+        assertEquals(0L, summary.totalRows)
+        assertEquals(0L, buckets.values.single().totalRows)
+    }
+
+    @Test
     fun `last representable epoch day is split without overflowing the next midnight`() {
         val last = session.copy(startedAt = Long.MAX_VALUE - 1_000L, endedAt = Long.MAX_VALUE, durationSeconds = 1L)
         val daily = SessionMetrics.dailyActivitySeconds(listOf(last), LocalDate.MIN, zone)

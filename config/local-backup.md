@@ -1,8 +1,8 @@
 # Local backup v1
 
-## Current compatibility (2026-11-09)
+## Current compatibility
 
-The current database uses Room 2.8.5 and schema 28. Backups include 18 of its 19 tables; `onboarding_projects` is excluded. Archive restore accepts schemas 25 through 28, as defined in `BackupArchive.kt`. The schema-25 design inventory and dated validation receipts below are historical; they do not establish fresh validation of the current checkout.
+The database uses Room 2.8.5 and schema 30. Backups include 18 of its 20 tables. The installation-local `onboarding_projects` and `project_creation_receipts` tables are excluded. `BackupArchive.kt` accepts archive format 1, data versions 1 and 2, and schemas 25 through 30. The schema-25 inventory and dated test receipts below describe earlier work.
 
 ## Storage audit and design (2026-09-13)
 
@@ -42,7 +42,13 @@ The ZIP structures follow the [PKWARE specification](https://pkware.cachefly.net
 
 ## Replacement and recovery details
 
-Validation extracts only allowlisted logical paths below `noBackupFilesDir/manual-backup/<operation>` and imports into an isolated Room 25 database. It checks SQL types, nullability, bounded integers/booleans, foreign keys, primary-document constraints, annotation payloads, and exact referenced-file inventory. The staged archive is validated again after confirmation. Each selection has a UUID owned by its ViewModel before validation starts; restore and preview cleanup must match it. An older app window cannot confirm or discard another window's staged backup. SHA-256 detects damaged bytes, not forgery: this format is neither encrypted nor authenticated, and the UI says it is not encrypted.
+When Room cannot open an existing database at startup, the app opens Backup & Restore directly. Retry attempts to open the existing database. Restore uses the same document picker, preview, archive checks and explicit replacement confirmation as Settings. It builds a separate current-schema database and publishes the verified attachments before activating it. Activation atomically renames the closed database to a fresh numbered name in the databases directory. The original basename, WAL, SHM and rollback journal stay together. Startup selects the latest published database. An interrupted attempt before publication leaves the previous database selected.
+
+An existing zero-byte database also opens the recovery screen. SQLite would otherwise initialize it as an empty database and startup cleanup could delete its attachments. A fresh installation with no database file initializes normally.
+
+Before the first cleanup that uses the newly activated database, KnitTools records the relative paths of existing attachment files outside that database's references. The unreadable predecessor may still refer to them. The inventory stays beside the numbered database and protects those paths during restore-journal cleanup and startup pruning of yarn photos and staged PDFs. Orphans created later remain eligible for normal cleanup.
+
+Validation extracts only allowlisted logical paths below `noBackupFilesDir/manual-backup/<operation>` and imports into an isolated Room database using the current schema. It checks SQL types, nullability, bounded integers/booleans, foreign keys, primary-document constraints, annotation payloads, and exact referenced-file inventory. The staged archive is validated again after confirmation. Each selection has a UUID owned by its ViewModel before validation starts; restore and preview cleanup must match it. An older app window cannot confirm or discard another window's staged backup. SHA-256 detects damaged bytes, not forgery: this format is neither encrypted nor authenticated, and the UI says it is not encrypted.
 
 The live replacement transaction reserves fresh IDs above both live IDs and SQLite sequences, remaps foreign keys, yarn CSV links, annotation/bookmark/document keys and embedded chart-counter IDs, and then inserts all restored rows. Legitimately dangling weak metadata links become absent; dangling chart-counter IDs receive reserved unused identities so future counters cannot accidentally bind them. HTTP/Ravelry metadata is not rewritten. Active sessions keep checkpointed durations but lose boot trust and suggested elapsed time, receive new recovery/session tokens, and enter the existing conservative review flow.
 

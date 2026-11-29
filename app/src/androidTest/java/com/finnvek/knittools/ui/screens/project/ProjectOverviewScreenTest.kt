@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectDocument
+import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.YarnUsageUnit
 import com.finnvek.knittools.ui.components.ProjectCard
 import com.finnvek.knittools.ui.screens.counter.CounterScreenActions
@@ -45,6 +47,18 @@ class ProjectOverviewScreenTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun text(id: Int) = context.getString(id)
+
+    @Test
+    fun completedReminderIsNotReportedAsAnEmptyList() {
+        val reminder = RowReminder(projectId = 8, targetRow = 1, message = "Turn", isCompleted = true)
+        rule.setContent {
+            KnitToolsTheme {
+                ProjectOverviewReminders(CounterUiState(reminders = listOf(reminder)), contentActions())
+            }
+        }
+        rule.onNodeWithText(text(R.string.section_completed)).assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.no_reminders)).assertDoesNotExist()
+    }
 
     @Test
     fun overviewUsesExistingActionsAndEmptySections() {
@@ -83,6 +97,36 @@ class ProjectOverviewScreenTest {
         assertEquals(1, counter)
         assertEquals(0, notes)
         assertEquals(0, yarn)
+    }
+
+    @Test
+    fun unreadableLatestPhotoShowsTheClickableFabricPlaceholder() {
+        val missingPhoto = File(context.cacheDir, "missing-overview-hero.jpg")
+        assertFalse(missingPhoto.exists())
+        val photo = ProgressPhoto(projectId = 8, photoUri = missingPhoto.path, rowNumber = 12)
+        var openedGallery = false
+        rule.setContent {
+            KnitToolsTheme {
+                ProjectOverviewScreen(
+                    CounterUiState(
+                        projectId = 8,
+                        projectName = "Linen Market Bag",
+                        latestPhotos = listOf(photo),
+                    ),
+                    CounterScreenActions(onPhotoGallery = { openedGallery = true }),
+                    contentActions(),
+                    SnackbarHostState(),
+                    emptyList(),
+                    YarnUsageUnit.METERS,
+                )
+            }
+        }
+
+        val label = text(R.string.project_overview_add_photo)
+        val placeholder = rule.onNodeWithText(label)
+        rule.waitUntil(timeoutMillis = 5_000) { rule.onAllNodes(hasText(label)).fetchSemanticsNodes().isNotEmpty() }
+        placeholder.assertIsDisplayed().performClick()
+        rule.runOnIdle { assertTrue(openedGallery) }
     }
 
     @Test

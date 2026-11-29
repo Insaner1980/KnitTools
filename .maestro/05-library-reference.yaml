@@ -10,21 +10,21 @@ name: Library reference and Insights navigation
 - assertVisible: "US"
 - tapOn: "Back"
 - tapOn: "Size Charts"
-- assertVisible: "Size Charts"
+- assertVisible: "XS"
 - tapOn: "Back"
 - scrollUntilVisible:
     element:
       text: "Abbreviations"
     direction: DOWN
 - tapOn: "Abbreviations"
-- assertVisible: "Abbreviations"
+- assertVisible: "Bind off"
 - tapOn: "Back"
 - scrollUntilVisible:
     element:
       text: "Chart Symbols"
     direction: DOWN
 - tapOn: "Chart Symbols"
-- assertVisible: "Chart Symbols"
+- assertVisible: "Basic Stitches"
 - tapOn: "Back"
 - tapOn: "INSIGHTS"
 - assertVisible: "Insights"

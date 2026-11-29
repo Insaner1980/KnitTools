@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -101,11 +102,22 @@ class ActiveSessionRecreationTest {
 
     @Test
     fun recreationPreservesActiveSessionAndExplicitStopSavesExactlyOnce() {
+        val currentScenario = requireNotNull(scenario)
+        lateinit var oldActivity: MainActivity
+        currentScenario.onActivity { oldActivity = it }
+        awaitNode(text(R.string.current_row_short, 10)).assertIsDisplayed()
         node(text(R.string.project_actions_title)).performClick()
-        node(text(R.string.work_session_start)).performScrollTo().performClick()
-        rule.waitUntil(10_000) { active() != null }
+        awaitNode(text(R.string.work_session_start)).performScrollTo().performClick()
+        rule.waitUntil("the active session is persisted", 10_000) { active()?.projectId == projectId }
         val started = requireNotNull(active())
         assertNotNull(started.bootCount)
+        if (!rule.runOnUiThread { oldActivity.hasWindowFocus() }) {
+            evidence("Session was persisted before focus returned from the project actions sheet.")
+        }
+        rule.waitUntil("the counter window regains focus", 10_000) {
+            rule.runOnUiThread { oldActivity.hasWindowFocus() }
+        }
+        assertUi(10)
         incrementTo(11)
         incrementTo(12)
         assertUi(12)
@@ -113,9 +125,6 @@ class ActiveSessionRecreationTest {
         val projectBefore = project()
         val historyBefore = history()
         val completedBefore = completedCount()
-        lateinit var oldActivity: MainActivity
-        val currentScenario = requireNotNull(scenario)
-        currentScenario.onActivity { oldActivity = it }
         val pidBefore = Process.myPid()
         evidence(
             "before: pid=$pidBefore, activity=${System.identityHashCode(oldActivity)}, " +
@@ -199,15 +208,23 @@ class ActiveSessionRecreationTest {
     }
 
     private fun assertUi(count: Int) {
-        node(text(R.string.current_row_short, count)).performScrollTo().assertIsDisplayed()
-        node(text(R.string.work_session_active)).performScrollTo().assertIsDisplayed()
+        awaitNode(text(R.string.current_row_short, count)).performScrollTo().assertIsDisplayed()
+        awaitNode(text(R.string.work_session_active)).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(text(R.string.work_session_recovery_title)).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.work_session_recovery_needed)).assertDoesNotExist()
     }
 
     private fun incrementTo(count: Int) {
         node(text(R.string.counter_add_row)).performScrollTo().performClick()
-        rule.waitUntil(10_000) { project().count == count }
+        rule.waitUntil("counter value $count is persisted", 10_000) { project().count == count }
+    }
+
+    private fun awaitNode(value: String): SemanticsNodeInteraction {
+        val matcher = hasText(value) or hasContentDescription(value)
+        rule.waitUntil("$value is present", 10_000) {
+            rule.onAllNodes(matcher).fetchSemanticsNodes().size == 1
+        }
+        return rule.onNode(matcher)
     }
 
     private fun node(value: String) = rule.onNode(hasText(value) or hasContentDescription(value))

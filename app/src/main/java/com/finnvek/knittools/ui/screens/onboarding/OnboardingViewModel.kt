@@ -32,6 +32,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -151,7 +153,17 @@ class OnboardingViewModel
                     }
 
                     !stored.completed && (stored.projectId != null || projects.hasAnyProject()) -> {
-                        stored.copy(completed = true, exitPending = false, projectId = null).also { persist(it) }
+                        stored
+                            .copy(
+                                completed = true,
+                                exitPending = false,
+                                projectId = null,
+                                pdfUri = null,
+                                pdfName = null,
+                            ).also {
+                                persist(it)
+                                stored.pdfUri?.let { uri -> deleteUnusedPdf(uri) }
+                            }
                     }
 
                     else -> {
@@ -197,6 +209,7 @@ class OnboardingViewModel
             transform: (OnboardingDraft) -> OnboardingDraft,
         ) = operate {
             val next = transform(it)
+            if (next.step == it.step) return@operate
             persist(next)
             _state.update { state -> state.copy(draft = next) }
             analytics.track(event, it.step.analyticsDetail())
@@ -256,13 +269,17 @@ class OnboardingViewModel
                 val next = draft.copy(pdfUri = copied.first, pdfName = copied.second)
                 var persisted = false
                 try {
-                    persist(next)
-                    persisted = true
+                    currentCoroutineContext().ensureActive()
+                    withContext(NonCancellable) {
+                        // Once the write starts, observe its result before releasing either PDF.
+                        persist(next)
+                        persisted = true
+                        _state.update { it.copy(draft = next) }
+                        draft.pdfUri?.let { deleteUnusedPdf(it) }
+                    }
                 } finally {
                     if (!persisted) deleteUnusedPdf(copied.first)
                 }
-                _state.update { it.copy(draft = next) }
-                draft.pdfUri?.let { deleteUnusedPdf(it) }
                 analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, UsageDetail.SOURCE_ONBOARDING)
             }.onFailure { failure ->
                 if (failure is Exception && failure !is CancellationException) {

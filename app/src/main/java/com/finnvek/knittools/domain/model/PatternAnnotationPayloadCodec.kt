@@ -2,6 +2,8 @@ package com.finnvek.knittools.domain.model
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -44,6 +46,40 @@ object PatternAnnotationPayloadCodec {
         val updated = JsonObject(fields + ("text" to JsonPrimitive(text))).toString()
         return updated.takeIf { decode(PatternAnnotationKind.TEXT_BOX, payloadVersion, it) != null }
     }
+
+    internal fun preserveUnknownFields(
+        originalJson: String,
+        updatedJson: String,
+    ): String =
+        try {
+            val original = payloadJson.parseToJsonElement(originalJson)
+            val updated = payloadJson.parseToJsonElement(updatedJson)
+            mergePayloadFields(original, updated).toString()
+        } catch (_: IllegalArgumentException) {
+            updatedJson
+        }
+
+    private fun mergePayloadFields(
+        original: JsonElement,
+        updated: JsonElement,
+    ): JsonElement =
+        when {
+            original is JsonObject && updated is JsonObject -> {
+                val updatedFields =
+                    updated.mapValues { (key, value) ->
+                        original[key]?.let { mergePayloadFields(it, value) } ?: value
+                    }
+                JsonObject(original + updatedFields)
+            }
+
+            original is JsonArray && updated is JsonArray && original.size == updated.size -> {
+                JsonArray(updated.mapIndexed { index, value -> mergePayloadFields(original[index], value) })
+            }
+
+            else -> {
+                updated
+            }
+        }
 
     fun decode(
         kind: PatternAnnotationKind,

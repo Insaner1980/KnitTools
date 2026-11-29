@@ -6,16 +6,27 @@ name: Web pattern validation and persistence
 - tapOn: "LIBRARY"
 - tapOn: "Saved Patterns"
 - tapOn: "Add Web Pattern"
-- tapOn: "Pattern name"
+- tapOn:
+    text: "Pattern name"
+    index: 1
 - inputText: "Maestro Pattern"
-- tapOn: "Website address"
+- hideKeyboard
+- tapOn:
+    text: "Website address"
+    index: 1
 - inputText: "invalid"
+- hideKeyboard
 - tapOn: "Save"
 - assertVisible: "Only website addresses are supported"
-- tapOn: "Website address"
+- tapOn:
+    text: "Website address"
+    index: 1
 - eraseText
 - inputText: "https://example.com/maestro-pattern"
-- tapOn: "Designer"
+- hideKeyboard
+- tapOn:
+    text: "Designer"
+    index: 1
 - inputText: "Maestro Designer"
 - hideKeyboard
 - tapOn: "Save"

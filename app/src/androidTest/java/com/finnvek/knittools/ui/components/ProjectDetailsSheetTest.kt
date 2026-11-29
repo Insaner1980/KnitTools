@@ -181,6 +181,21 @@ class ProjectDetailsSheetTest {
     }
 
     @Test
+    fun customLabelKeepsAnEmojiSequenceIntactAtTheLengthLimit() {
+        val prefix = "x".repeat(30)
+        var submitted: ProjectDetailsValues? = null
+        showSheet(
+            ProjectDetailsMode.Create,
+            initialValues =
+                ProjectDetailsValues("Scarf", CraftType.KNITTING, MainCounterLabelType.CUSTOM, "$prefix👩‍🔧"),
+        ) { submitted = it }
+
+        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().performClick()
+
+        compose.runOnIdle { assertEquals(prefix, submitted?.mainCounterCustomLabel) }
+    }
+
+    @Test
     fun invalidAdvancedTargetCannotBeHiddenAndReceivesFocus() {
         showSheet(
             ProjectDetailsMode.Create,

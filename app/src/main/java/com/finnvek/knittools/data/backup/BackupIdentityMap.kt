@@ -17,6 +17,7 @@ internal class BackupIdentityMap(
     source: SupportSQLiteDatabase,
     destination: SupportSQLiteDatabase,
     limits: BackupLimits = BackupLimits(),
+    minimumId: Long = 0L,
 ) {
     private val ids = mutableMapOf<String, Map<Long, Long>>()
     private val archiveKeyPrefix = "restored-key:${UUID.randomUUID()}:"
@@ -33,7 +34,7 @@ internal class BackupIdentityMap(
                 destination.query("SELECT seq FROM sqlite_sequence WHERE name = ?", arrayOf(table)).use {
                     if (it.moveToFirst()) it.getLong(0) else 0
                 }
-            var next = maxOf(0L, maximum, sequence)
+            var next = maxOf(minimumId, maximum, sequence)
             val mapping = linkedMapOf<Long, Long>()
 
             fun retain(sourceId: Long) {

@@ -100,19 +100,23 @@ class WidgetHostRuntimeTest {
                             )
                             activity.setContentView(container)
                         }
-                        CounterWidgetState.syncAll(app, widgetData)
-                        await {
-                            var found = false
-                            scenario.onActivity {
-                                // RemoteViews can populate text before the first layout of the host.
-                                if (!view.isLaidOut || view.width <= 0 || view.height <= 0) return@onActivity
-                                found =
-                                    descendants(view).filterIsInstance<TextView>().any {
-                                        it.isLaidOut && it.text.toString() == "0"
-                                    }
+
+                        fun awaitVisibleCount(expected: String) {
+                            await {
+                                var found = false
+                                scenario.onActivity {
+                                    // RemoteViews can populate text before the first layout of the host.
+                                    if (!view.isLaidOut || view.width <= 0 || view.height <= 0) return@onActivity
+                                    found =
+                                        descendants(view).filterIsInstance<TextView>().any {
+                                            it.isShown && it.isLaidOut && it.text.toString() == expected
+                                        }
+                                }
+                                found
                             }
-                            found
                         }
+                        CounterWidgetState.syncAll(app, widgetData)
+                        awaitVisibleCount("0")
                         scenario.onActivity { activity ->
                             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                             view.draw(Canvas(bitmap))
@@ -161,6 +165,7 @@ class WidgetHostRuntimeTest {
                                     ?.count == 1
                             }
                         }
+                        awaitVisibleCount("1")
                         repository.applyWidgetCountChange(projectId, false)
                         host.deleteAppWidgetId(id)
                         ids.remove(id)

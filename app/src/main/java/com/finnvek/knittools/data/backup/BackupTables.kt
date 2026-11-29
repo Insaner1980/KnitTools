@@ -81,6 +81,7 @@ internal object BackupTables {
             val file = File(directory, "tables/$table.jsonl")
             file.parentFile?.mkdirs()
             val header = JsonArray(columns.map { JsonPrimitive(it.name) }).toString()
+            budget.requireRowLength(header.length)
             var tableBytes =
                 BackupFormat.addWithinLimit(
                     0L,
@@ -256,6 +257,7 @@ internal object BackupTables {
                 SELECT 1 FROM project_yarn_usage AS usage
                 LEFT JOIN project_yarn_notes AS note ON note.id = usage.projectYarnNoteId
                 WHERE note.projectId != usage.projectId
+                    OR (usage.plannedMeters IS NULL AND usage.allocatedMeters IS NULL AND usage.usedMeters IS NULL)
                     OR usage.plannedMeters < 0 OR usage.allocatedMeters < 0 OR usage.usedMeters < 0
                     OR usage.updatedAt = 9223372036854775807
                     OR (usage.metersPerSkein IS NULL) != (usage.gramsPerSkein IS NULL)

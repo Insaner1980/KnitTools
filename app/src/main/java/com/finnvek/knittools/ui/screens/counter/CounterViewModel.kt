@@ -140,6 +140,7 @@ data class CounterUiState(
     val secondaryCounterUsed: Boolean = false,
     val notes: String = "",
     val notesCreated: Boolean = false,
+    val notesSaveFailed: Boolean = false,
     val sessionSeconds: Long = 0,
     val activeSession: ActiveWorkSession? = null,
     val sessionStartConflict: SessionStartConflict? = null,
@@ -248,12 +249,8 @@ data class DismissedReminderTrigger(
 )
 
 sealed interface CounterViewerEvent {
-    data class AutomaticReadingLinePageChanged(
-        val row: Int,
-        val page: Int,
-    ) : CounterViewerEvent
-
     data class ReadingLineFollowingResumed(
+        val documentId: Long,
         val calibrated: Boolean,
     ) : CounterViewerEvent
 }
@@ -281,17 +278,6 @@ private class PendingNotesSave(
     var baseNotes: String,
 ) {
     var latestRequest: Any? = null
-}
-
-private fun shouldAnnounceAutomaticPageChange(
-    previousProject: CounterProject?,
-    project: CounterProject,
-): Boolean {
-    if (previousProject == null) return false
-    if (previousProject.id != project.id) return false
-    if (previousProject.count == project.count) return false
-    if (previousProject.currentPatternPage == project.currentPatternPage) return false
-    return project.readingLineFollowCurrentRow
 }
 
 @HiltViewModel
@@ -661,14 +647,6 @@ class CounterViewModel
                 } else {
                     observed
                 }
-            }
-            if (shouldAnnounceAutomaticPageChange(previousObservedProject, project)) {
-                _viewerEvents.emit(
-                    CounterViewerEvent.AutomaticReadingLinePageChanged(
-                        row = project.count,
-                        page = project.currentPatternPage,
-                    ),
-                )
             }
             if (countChanged) {
                 syncRepeatSectionCounters(project.count, _uiState.value.projectCounters, persist = true)
@@ -1262,9 +1240,10 @@ class CounterViewModel
             }
         }
 
-        fun saveStoppedWorkSession() {
-            val summary = _uiState.value.sessionStopSummary ?: return
-            val active = _uiState.value.activeSession ?: return
+        fun saveStoppedWorkSession(summary: SessionStopSummary) {
+            val state = _uiState.value
+            if (state.sessionStopSummary !== summary) return
+            val active = state.activeSession ?: return
             val projectId = active.projectId
             val selectionVersion = projectSelectionVersion
             launchWorkSessionAction {
@@ -1278,7 +1257,7 @@ class CounterViewModel
                         )
                 ) {
                     is StopSessionResult.Saved -> {
-                        analytics.track(UsageEvent.WORK_SESSION_SAVED)
+                        if (result.completedSessionId != null) analytics.track(UsageEvent.WORK_SESSION_SAVED)
                         loadTotalSessionMinutes(projectId)
                         clearSessionStopSummary(summary.sessionToken)
                     }
@@ -1300,7 +1279,7 @@ class CounterViewModel
                     }
 
                     StopSessionResult.PersistenceFailure -> {
-                        showWorkSessionError(R.string.work_session_could_not_save, ::saveStoppedWorkSession)
+                        showWorkSessionError(R.string.work_session_could_not_save) { saveStoppedWorkSession(summary) }
                     }
 
                     StopSessionResult.HistoryLimitReached -> {
@@ -1359,8 +1338,8 @@ class CounterViewModel
             }
         }
 
-        fun discardStoppedWorkSession() {
-            val summary = _uiState.value.sessionStopSummary ?: return
+        fun discardStoppedWorkSession(summary: SessionStopSummary) {
+            if (_uiState.value.sessionStopSummary !== summary) return
             launchWorkSessionAction {
                 when (repository.discardActiveSession(summary.sessionToken)) {
                     StopSessionResult.Discarded,
@@ -1383,7 +1362,9 @@ class CounterViewModel
                     }
 
                     StopSessionResult.PersistenceFailure -> {
-                        showWorkSessionError(R.string.work_session_could_not_discard, ::discardStoppedWorkSession)
+                        showWorkSessionError(R.string.work_session_could_not_discard) {
+                            discardStoppedWorkSession(summary)
+                        }
                     }
 
                     StopSessionResult.HistoryLimitReached -> {
@@ -1651,16 +1632,16 @@ class CounterViewModel
             launchProjectCompletion(projectId, choice = null)
         }
 
-        fun completeProjectWithActiveSession(saveSession: Boolean) {
+        fun completeProjectWithActiveSession(
+            saveSession: Boolean,
+            expectedSession: ActiveWorkSession,
+        ) {
             val state = _uiState.value
-            val projectId = state.pendingProjectCompletionSession?.projectId ?: return
-            if (state.projectId != projectId) {
-                cancelProjectCompletionSessionChoice()
-                return
-            }
+            val projectId = expectedSession.projectId
+            if (state.pendingProjectCompletionSession != expectedSession || state.projectId != projectId) return
             launchProjectCompletion(
                 projectId,
-                expectedSession = state.pendingProjectCompletionSession,
+                expectedSession = expectedSession,
                 choice =
                     if (saveSession) {
                         ActiveSessionCompletionChoice.SAVE
@@ -1826,11 +1807,11 @@ class CounterViewModel
             launchProjectDeletion(id, discardActiveSession = false)
         }
 
-        fun deleteProjectDiscardingActiveSession() {
+        fun deleteProjectDiscardingActiveSession(expectedSession: ActiveWorkSession) {
             val state = _uiState.value
-            val active = state.pendingProjectDeletionSession ?: return
-            if (active.projectId != state.projectId) return
-            launchProjectDeletion(active.projectId, discardActiveSession = true, expectedSession = active)
+            val projectId = expectedSession.projectId
+            if (state.pendingProjectDeletionSession != expectedSession || state.projectId != projectId) return
+            launchProjectDeletion(projectId, discardActiveSession = true, expectedSession = expectedSession)
         }
 
         private fun launchProjectDeletion(
@@ -2131,7 +2112,7 @@ class CounterViewModel
                 if (!changed) return@launchProjectContentMutation true
                 inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
-                val updatedProject = repository.getProject(projectId) ?: return@launchProjectContentMutation false
+                val updatedProject = loadProjectAfterCountChange(projectId) ?: return@launchProjectContentMutation true
                 val currentState = _uiState.value
                 if (selectionVersion != projectSelectionVersion ||
                     currentState.projectId != projectId ||
@@ -2143,23 +2124,20 @@ class CounterViewModel
                 counterStateVersion++
                 lastConfirmedCounterProject = updatedProject
 
-                val updatedCounter =
-                    CounterState(
-                        count = updatedProject.count,
-                        stepSize = updatedProject.stepSize,
-                    )
                 _uiState.update { latestState ->
                     if (latestState.projectId == projectId) {
                         latestState
-                            .withCounterChange(updatedCounter, resetStitch = false)
-                            .copy(currentStitch = updatedProject.currentStitch)
+                            .withCounterChange(
+                                latestState.counter.copy(count = updatedProject.count),
+                                resetStitch = false,
+                            ).copy(currentStitch = updatedProject.currentStitch)
                     } else {
                         latestState
                     }
                 }
-                syncRepeatSectionCounters(updatedCounter.count, _uiState.value.projectCounters, persist = false)
+                syncRepeatSectionCounters(updatedProject.count, _uiState.value.projectCounters, persist = false)
                 if (selectionVersion == projectSelectionVersion && _uiState.value.projectId == projectId) {
-                    syncWidget(projectId, updatedProject.name, updatedCounter.count)
+                    syncWidget(projectId, updatedProject.name, updatedProject.count)
                 }
                 true
             }
@@ -2535,9 +2513,13 @@ class CounterViewModel
             return true
         }
 
-        fun authorizeProgressPhotoCreation() {
+        fun authorizeProgressPhotoCreation(projectId: Long): Boolean {
+            if (projectId != _uiState.value.projectId || !proManager.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS)) {
+                return false
+            }
             savedStateHandle[KEY_PROGRESS_PHOTO_CREATION_AUTHORIZED] = true
-            savedStateHandle[KEY_PROGRESS_PHOTO_CREATION_PROJECT_ID] = _uiState.value.projectId
+            savedStateHandle[KEY_PROGRESS_PHOTO_CREATION_PROJECT_ID] = projectId
+            return true
         }
 
         fun cancelProgressPhotoCreation() {
@@ -2546,7 +2528,7 @@ class CounterViewModel
         }
 
         private fun canFinishProgressPhotoCreation(projectId: Long): Boolean =
-            proManager.hasFeature(ProFeature.PROGRESS_PHOTOS) ||
+            proManager.hasCurrentFeature(ProFeature.PROGRESS_PHOTOS) ||
                 (
                     savedStateHandle.get<Boolean>(KEY_PROGRESS_PHOTO_CREATION_AUTHORIZED) == true &&
                         savedStateHandle.get<Long>(KEY_PROGRESS_PHOTO_CREATION_PROJECT_ID) == projectId
@@ -2642,7 +2624,7 @@ class CounterViewModel
             val request = Any()
             pendingSave.latestRequest = request
             pendingNotesBase = pendingSave
-            _uiState.update { it.copy(notes = notes) }
+            _uiState.update { it.copy(notes = notes, notesSaveFailed = false) }
             launchProjectContentMutation {
                 notesSaveMutex.withLock {
                     val result =
@@ -2677,11 +2659,14 @@ class CounterViewModel
             request: Any,
             result: ProjectNotesSaveResult,
         ) {
-            if (result == ProjectNotesSaveResult.PersistenceFailure ||
-                !isLatestNotesSave(pendingSave, request) ||
+            if (!isLatestNotesSave(pendingSave, request) ||
                 pendingSave.selectionVersion != projectSelectionVersion ||
                 _uiState.value.projectId != projectId
             ) {
+                return
+            }
+            if (result == ProjectNotesSaveResult.PersistenceFailure) {
+                _uiState.update { it.copy(notesSaveFailed = true) }
                 return
             }
             pendingNotesBase = null
@@ -3175,10 +3160,11 @@ class CounterViewModel
 
         fun setReadingLineFollowCurrentRow(
             enabled: Boolean,
-            documentId: Long? = null,
+            documentId: Long,
             fromNotice: Boolean = false,
         ) {
             val projectId = _uiState.value.projectId ?: return
+            val selectionVersion = projectSelectionVersion
             _uiState.update { it.copy(readingLineFollowCurrentRow = enabled) }
             launchProjectContentMutation {
                 val resolution =
@@ -3195,9 +3181,10 @@ class CounterViewModel
                     UsageDetail.FOLLOW_ROW,
                     if (enabled) UsageDetail.ENABLED else UsageDetail.DISABLED,
                 )
-                if (enabled && resolution != null) {
+                if (enabled && resolution != null && selectionVersion == projectSelectionVersion) {
                     _viewerEvents.emit(
                         CounterViewerEvent.ReadingLineFollowingResumed(
+                            documentId = documentId,
                             calibrated = resolution.kind.isCalibrated,
                         ),
                     )
@@ -3206,7 +3193,7 @@ class CounterViewModel
             }
         }
 
-        fun returnReadingLineToCurrentRow(documentId: Long? = null) {
+        fun returnReadingLineToCurrentRow(documentId: Long) {
             setReadingLineFollowCurrentRow(true, documentId)
         }
 
@@ -3340,7 +3327,7 @@ class CounterViewModel
                 val changed = applyCountChange(projectId, change)
                 if (changed) inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
-                val persisted = loadProjectAfterCountChange(projectId, changed)
+                val persisted = loadProjectAfterCountChange(projectId)
                 if (selectionVersion != projectSelectionVersion ||
                     _uiState.value.projectId != projectId ||
                     readVersion != counterStateVersion ||
@@ -3356,13 +3343,8 @@ class CounterViewModel
                 counterStateVersion++
                 _uiState.update {
                     it
-                        .withCounterChange(
-                            CounterState(
-                                count = confirmed.count,
-                                stepSize = persisted?.stepSize ?: it.counter.stepSize,
-                            ),
-                            resetStitch = false,
-                        ).copy(currentStitch = confirmed.currentStitch)
+                        .withCounterChange(it.counter.copy(count = confirmed.count), resetStitch = false)
+                        .copy(currentStitch = confirmed.currentStitch)
                 }
                 syncRepeatSectionCounters(confirmed.count, _uiState.value.projectCounters, persist = false)
                 if (persisted != null &&
@@ -3390,16 +3372,13 @@ class CounterViewModel
             return changed
         }
 
-        private suspend fun loadProjectAfterCountChange(
-            projectId: Long,
-            changed: Boolean,
-        ): CounterProject? =
+        private suspend fun loadProjectAfterCountChange(projectId: Long): CounterProject? =
             try {
                 repository.getProject(projectId)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
-                if (changed) projectContentErrorsChannel.send(Unit)
+                // The Room observation can still deliver a committed count.
                 null
             }
 

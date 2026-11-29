@@ -112,7 +112,7 @@ data class WebPatternEditorUiState(
     val urlValidation: WebPatternUrlValidation
         get() = validateWebPatternUrl(url)
 
-    val canSave: Boolean
+    val canAttemptSave: Boolean
         get() =
             !isLoading &&
                 !isSaving &&
@@ -120,6 +120,12 @@ data class WebPatternEditorUiState(
                 pendingReplacement == null &&
                 pendingIncomingShare == null &&
                 route != null &&
+                (route.origin != WebPatternEditorOrigin.Edit || expectedUpdatedAt != null) &&
+                hasRequiredFields
+
+    val canSave: Boolean
+        get() =
+            canAttemptSave &&
                 titleValidation is WebPatternTitleValidation.Valid &&
                 designerValidation is WebPatternDesignerValidation.Valid &&
                 urlValidation is WebPatternUrlValidation.Valid
@@ -391,6 +397,7 @@ class WebPatternEditorViewModel
                     } else {
                         initializeEditDraft(pattern)
                     }
+                    savedStateHandle[KEY_INITIALIZED] = true
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (_: Exception) {
@@ -400,19 +407,17 @@ class WebPatternEditorViewModel
                             error = WebPatternEditorError.PatternUnavailable,
                         )
                     }
-                } finally {
-                    savedStateHandle[KEY_INITIALIZED] = true
-                    persistState()
                 }
+                persistState()
             }
         }
 
         private fun initializeEditDraft(pattern: SavedPattern) {
             mutableUiState.update {
                 it.copy(
-                    title = pattern.name,
-                    designer = pattern.designerName.orEmpty(),
-                    url = pattern.webPatternUrlOrNull?.originalUrl.orEmpty(),
+                    title = it.title.ifEmpty { pattern.name },
+                    designer = it.designer.ifEmpty { pattern.designerName.orEmpty() },
+                    url = it.url.ifEmpty { pattern.webPatternUrlOrNull?.originalUrl.orEmpty() },
                     expectedUpdatedAt = pattern.updatedAt,
                     isLoading = false,
                     error = null,

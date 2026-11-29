@@ -385,6 +385,7 @@ class CounterRepositoryDomainApiTest {
     fun `createProject tarkistaa ilmaisen projektikiintiön ja kirjoittaa samassa transaktiossa`() =
         runTest {
             val runner = ProjectCreationTransactionRunner()
+            every { proManager.hasCurrentFeature(ProFeature.UNLIMITED_PROJECTS) } returns false
             coEvery { projectDao.getActiveProjectCount() } returns 0
             coEvery { projectDao.insert(any()) } returns 11L
             val transactionRepository = createRepository(transactionRunner = runner)
@@ -408,6 +409,7 @@ class CounterRepositoryDomainApiTest {
     @Test
     fun `createProject blocks another active project`() =
         runTest {
+            every { proManager.hasCurrentFeature(ProFeature.UNLIMITED_PROJECTS) } returns false
             coEvery { projectDao.getActiveProjectCount() } returns 1
 
             val result =

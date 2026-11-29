@@ -61,7 +61,7 @@ class ProjectBulkCompletionSessionTest : ProjectListViewModelFixture() {
                     vm.completeSelectedProjects()
                     assertEquals(session, vm.pendingCompletionSessionAction.value?.session)
 
-                    vm.resolvePendingCompletion(saveSession)
+                    vm.resolvePendingCompletion(saveSession, session)
                     runCurrent()
 
                     assertEquals("owner=$ownerId save=$saveSession", listOf(1L, 2L, 3L), completedIds)

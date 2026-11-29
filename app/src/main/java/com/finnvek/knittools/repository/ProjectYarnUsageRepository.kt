@@ -78,8 +78,9 @@ class ProjectYarnUsageRepository
             mutate {
                 validate(amounts)?.let { return@mutate it }
                 val snapshot = dao.getProject(projectId) ?: return@mutate YarnUsageResult.ProjectMissing
+                val items = snapshot.items()
                 val item =
-                    snapshot.items().firstOrNull { item ->
+                    items.firstOrNull { item ->
                         (
                             source.projectYarnNoteId == null ||
                                 source.projectYarnNoteId == item.source.projectYarnNoteId
@@ -87,7 +88,13 @@ class ProjectYarnUsageRepository
                             (source.yarnCardId == null || source.yarnCardId == item.source.yarnCardId) &&
                             source != YarnUsageSource()
                     } ?: return@mutate sourceError(source)
-                if (item.usage != null) return@mutate YarnUsageResult.AlreadyExists(item.usage)
+                val existingUsage =
+                    item.usage ?: item.source.yarnCardId?.let { cardId ->
+                        items.firstNotNullOfOrNull { candidate ->
+                            candidate.usage?.takeIf { candidate.source.yarnCardId == cardId }
+                        }
+                    }
+                if (existingUsage != null) return@mutate YarnUsageResult.AlreadyExists(existingUsage)
                 if (item.source.projectYarnNoteId == null && snapshot.cards.none { it.id == item.source.yarnCardId }) {
                     return@mutate YarnUsageResult.SourceNotOwnedByProject
                 }
@@ -154,18 +161,16 @@ class ProjectYarnUsageRepository
             }
         }
 
-        private fun validate(amounts: YarnUsageAmounts): YarnUsageResult? =
-            when {
+        private fun validate(amounts: YarnUsageAmounts): YarnUsageResult? {
+            val meters = amounts.metersPerSkein
+            val grams = amounts.gramsPerSkein
+            val hasSkeinData = meters != null || grams != null
+            return when {
                 !YarnUsageCalculator.validAmounts(amounts) -> YarnUsageResult.InvalidAmounts
-
-                (amounts.metersPerSkein != null || amounts.gramsPerSkein != null) &&
-                    !YarnUsageCalculator.validConversion(
-                        amounts.metersPerSkein,
-                        amounts.gramsPerSkein,
-                    ) -> YarnUsageResult.InvalidConversion
-
+                hasSkeinData && !YarnUsageCalculator.validConversion(meters, grams) -> YarnUsageResult.InvalidConversion
                 else -> null
             }
+        }
 
         @Suppress("kotlin:S6311") // Repository-rajan transaktiot käyttävät projektin injektoitua IO-dispatcheria.
         private suspend fun mutate(block: suspend () -> YarnUsageResult): YarnUsageResult =

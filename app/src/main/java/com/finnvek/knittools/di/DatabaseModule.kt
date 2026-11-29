@@ -10,7 +10,6 @@ import com.finnvek.knittools.data.local.PatternAnnotationDao
 import com.finnvek.knittools.data.local.PatternAnnotationLayerDao
 import com.finnvek.knittools.data.local.PatternAnnotationSchemaConstraints
 import com.finnvek.knittools.data.local.PatternBookmarkDao
-import com.finnvek.knittools.data.local.PreservingSQLiteOpenHelperFactory
 import com.finnvek.knittools.data.local.ProgressPhotoDao
 import com.finnvek.knittools.data.local.ProjectCounterDao
 import com.finnvek.knittools.data.local.ProjectDocumentDao
@@ -18,6 +17,7 @@ import com.finnvek.knittools.data.local.ProjectDocumentSchemaConstraints
 import com.finnvek.knittools.data.local.ProjectFolderDao
 import com.finnvek.knittools.data.local.ProjectYarnNoteDao
 import com.finnvek.knittools.data.local.ProjectYarnUsageDao
+import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.RowReminderDao
 import com.finnvek.knittools.data.local.SavedPatternDao
@@ -44,7 +44,7 @@ object DatabaseModule {
     ): KnitToolsDatabase =
         Room
             .databaseBuilder(context, KnitToolsDatabase::class.java, DB_NAME)
-            .openHelperFactory(PreservingSQLiteOpenHelperFactory())
+            .openHelperFactory(::RecoverableOpenHelper)
             .addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)
             .addCallback(PatternAnnotationSchemaConstraints.callback)
             .addCallback(ActiveSessionSchemaConstraints.callback)

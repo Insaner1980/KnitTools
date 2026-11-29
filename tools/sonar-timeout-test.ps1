@@ -5,6 +5,7 @@ $ErrorActionPreference = "Stop"
 $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("sonar-timeout-test-" + [Guid]::NewGuid().ToString("N"))
 $originalSonarToken = [Environment]::GetEnvironmentVariable("SONAR_TOKEN", "Process")
 $originalPath = [Environment]::GetEnvironmentVariable("PATH", "Process")
+$originalCheckerRoot = [Environment]::GetEnvironmentVariable("ANDROID_CHECK_ROOT", "Process")
 $childPidPath = Join-Path $tempRoot "child.pid"
 $childScript = Join-Path $tempRoot "child.ps1"
 $gradleInvokedPath = Join-Path $tempRoot "gradle-invoked"
@@ -106,10 +107,26 @@ try {
         throw "Timed-out Gradle child process is still running."
     }
 
-    # Ilman ulkoisen latauksen lupaa Gradlea ei saa käynnistää.
     Remove-Item -LiteralPath $childPidPath -Force
     Remove-Item -LiteralPath $gradleInvokedPath -Force
     Remove-Item -LiteralPath (Join-Path $tempRoot "reports") -Recurse -Force
+
+    try {
+        $env:ANDROID_CHECK_ROOT = '   '
+        $invalidRootResult = Invoke-SonarFixture -PowerShellPath $pwsh -FixtureRoot $tempRoot `
+            -Arguments @("-AllowExternalUpload", "-GradleTimeoutSeconds", "2")
+        $invalidRootReport = Get-Content -LiteralPath $reportPath -Raw
+        if ($invalidRootResult.ExitCode -ne 2 -or
+            -not $invalidRootReport.Contains("ANDROID_CHECK_ROOT must point to an Android-check directory.") -or
+            (Test-Path -LiteralPath $gradleInvokedPath)) {
+            throw "Explicitly blank ANDROID_CHECK_ROOT must fail before Gradle starts."
+        }
+    }
+    finally {
+        [Environment]::SetEnvironmentVariable("ANDROID_CHECK_ROOT", $originalCheckerRoot, "Process")
+    }
+
+    # Ilman ulkoisen latauksen lupaa Gradlea ei saa käynnistää.
     $gateResult = Invoke-SonarFixture -PowerShellPath $pwsh -FixtureRoot $tempRoot -Arguments @()
     if ($gateResult.ExitCode -ne 2) {
         throw "Expected exit 2 without -AllowExternalUpload, got $($gateResult.ExitCode)."

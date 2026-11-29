@@ -22,6 +22,7 @@ import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.LocalAdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.LocalWindowFolds
 import com.finnvek.knittools.ui.layout.dialogWidth
+import com.finnvek.knittools.ui.theme.knitToolsColors
 
 /**
  * Yhtenäinen vahvistusdialogi destruktiivisille ja muille toiminnoille.
@@ -78,11 +79,14 @@ fun ConfirmationDialog(
                 enabled = confirmEnabled,
                 modifier = confirmModifier,
                 colors =
-                    if (isDestructive) {
-                        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    } else {
-                        ButtonDefaults.textButtonColors()
-                    },
+                    ButtonDefaults.textButtonColors(
+                        contentColor =
+                            if (isDestructive) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.knitToolsColors.primaryReadable
+                            },
+                    ),
             ) {
                 Text(confirmText)
             }

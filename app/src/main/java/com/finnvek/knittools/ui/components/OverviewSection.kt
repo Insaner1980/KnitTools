@@ -167,11 +167,13 @@ internal fun OverviewHeroPhoto(
     model: String,
     onClickLabel: String,
     onClick: () -> Unit,
+    onError: (() -> Unit)? = null,
 ) {
     AsyncImage(
         model = model,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        onError = { onError?.invoke() },
         modifier =
             Modifier
                 .fillMaxWidth()

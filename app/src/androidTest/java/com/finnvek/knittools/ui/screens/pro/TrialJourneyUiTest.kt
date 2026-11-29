@@ -17,6 +17,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
 import com.finnvek.knittools.R
+import com.finnvek.knittools.pro.ProFeature
+import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialJourneyAction
@@ -59,16 +61,14 @@ class TrialJourneyUiTest {
     @Test
     fun promptQueuesStartedJourneyBeforeResumingItsPendingActionOnce() {
         val coordinator = TrialJourneyCoordinator()
-        val viewModel =
-            ProPromptViewModel(manager, TrialManager(app, Dispatchers.IO), coordinator, app.billingManager.get())
+        val trialManager = TrialManager(app, Dispatchers.IO)
+        val billingManager = app.billingManager.get()
+        val delayedManager = ProManager(trialManager, billingManager)
+        val viewModel = ProPromptViewModel(delayedManager, trialManager, coordinator, billingManager)
         store.put("prompt", viewModel)
         val visible = mutableStateOf(true)
         var resumed = 0
         ProPolicyTestControl.setTrialStartResult(TrialStartResult.Started)
-        compose.waitUntil(5_000) {
-            manager.initialStateReady.value &&
-                manager.proState.value.status == ProStatus.TRIAL_NOT_STARTED
-        }
         compose.setContent {
             KnitToolsTheme {
                 if (visible.value) {
@@ -77,6 +77,7 @@ class TrialJourneyUiTest {
                         onDismiss = { visible.value = false },
                         onTrialStarted = {
                             assertTrue(coordinator.pending.value)
+                            assertTrue(delayedManager.hasFeature(ProFeature.NOTES))
                             resumed++
                             visible.value = false
                         },
@@ -89,6 +90,11 @@ class TrialJourneyUiTest {
         compose.onNodeWithText(app.getString(R.string.onboarding_pro_notes_title)).assertIsDisplayed()
         compose.onNodeWithText(app.getString(R.string.onboarding_pro_retention_notes)).assertIsDisplayed()
         compose.onNodeWithText(app.getString(R.string.pro_start_free_trial)).performScrollTo().performClick()
+        compose.waitUntil(5_000) { coordinator.pending.value && !viewModel.isStartingTrial.value }
+        compose.runOnIdle {
+            assertEquals(0, resumed)
+            delayedManager.initialize()
+        }
         compose.waitUntil(5_000) { resumed == 1 }
         compose.onNodeWithText(app.getString(R.string.onboarding_pro_notes_title)).assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, resumed) }

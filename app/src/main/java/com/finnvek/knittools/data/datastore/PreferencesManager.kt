@@ -92,14 +92,16 @@ class PreferencesManager
 
         suspend fun setAppLanguage(language: AppLanguage): Boolean =
             languageMutex.withLock {
+                val platformOwnsLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                if (platformOwnsLanguage) applyAppLanguage(language)
                 val saved =
                     context.dataStore.editPreferencesSafely {
                         it[KEY_APP_LANGUAGE] = language.value
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        if (platformOwnsLanguage) {
                             it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
                         }
                     }
-                if (saved) applyAppLanguage(language)
+                if (saved && !platformOwnsLanguage) applyAppLanguage(language)
                 saved
             }
 
@@ -143,10 +145,12 @@ class PreferencesManager
             languageMutex.withLock {
                 try {
                     val prefs = context.dataStore.readPreferencesOrNull() ?: return@withLock
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        migrateStoredLanguageToSystemIfNeeded(prefs)
-                    } else {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                         applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
+                    } else if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
+                        syncAppLanguageMirror()
+                    } else {
+                        migrateStoredLanguageToSystemIfNeeded(prefs)
                     }
                 } finally {
                     _storedAppLanguageApplied.value = true
@@ -156,15 +160,17 @@ class PreferencesManager
         suspend fun syncAppLanguageFromSystem() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
-            languageMutex.withLock {
-                val currentLanguage = currentAppLanguage()
-                context.dataStore.editPreferencesSafely { prefs ->
-                    if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true) {
-                        return@editPreferencesSafely
-                    }
-                    if (AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]) != currentLanguage) {
-                        prefs[KEY_APP_LANGUAGE] = currentLanguage.value
-                    }
+            languageMutex.withLock { syncAppLanguageMirror() }
+        }
+
+        private suspend fun syncAppLanguageMirror() {
+            val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
+            context.dataStore.editPreferencesSafely { prefs ->
+                if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true) {
+                    return@editPreferencesSafely
+                }
+                if (AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]) != currentLanguage) {
+                    prefs[KEY_APP_LANGUAGE] = currentLanguage.value
                 }
             }
         }
@@ -180,36 +186,28 @@ class PreferencesManager
         }
 
         private suspend fun migrateStoredLanguageToSystemIfNeeded(prefs: Preferences) {
-            if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) return
-
             val storedLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE])
-            val currentLanguage = currentAppLanguage()
-            if (storedLanguage != AppLanguage.SYSTEM && currentLanguage == AppLanguage.SYSTEM) {
+            if (storedLanguage != AppLanguage.SYSTEM && currentAppLanguageTags().isEmpty()) {
                 applyAppLanguage(storedLanguage)
             }
 
+            val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
             context.dataStore.editPreferencesSafely {
-                val languageToStore =
-                    currentAppLanguage().takeIf { language -> language != AppLanguage.SYSTEM }
-                        ?: storedLanguage
-                it[KEY_APP_LANGUAGE] = languageToStore.value
+                it[KEY_APP_LANGUAGE] = currentLanguage.value
                 it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
             }
         }
 
-        private fun currentAppLanguage(): AppLanguage {
-            val languageTags =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    context
-                        .getSystemService(LocaleManager::class.java)
-                        ?.applicationLocales
-                        ?.toLanguageTags()
-                        .orEmpty()
-                } else {
-                    AppCompatDelegate.getApplicationLocales().toLanguageTags()
-                }
-            return AppLanguage.fromLanguageTag(languageTags)
-        }
+        private fun currentAppLanguageTags(): String =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context
+                    .getSystemService(LocaleManager::class.java)
+                    ?.applicationLocales
+                    ?.toLanguageTags()
+                    .orEmpty()
+            } else {
+                AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            }
 
         private companion object {
             val KEY_THEME_MODE = intPreferencesKey("theme_mode")

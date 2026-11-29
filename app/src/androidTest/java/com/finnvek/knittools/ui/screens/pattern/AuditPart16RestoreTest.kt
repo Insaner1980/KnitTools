@@ -17,6 +17,7 @@ import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PdfPageRenderer
+import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.repository.MemoryOnboardingPreferences
 import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.counterHistoryTestRepository
@@ -52,6 +53,7 @@ class AuditPart16RestoreTest {
             assertFalse("Run only in an empty isolated fixture", checkpoint.exists())
             val database = database()
             try {
+                ProPolicyTestControl.setPurchased(true)
                 val saved = Bundle().apply { putInt("pid", Process.myPid()) }
                 for (id in 16001L..16003L) {
                     database.counterProjectDao().insert(CounterProjectEntity(id = id, name = "Synthetic import $id"))
@@ -105,6 +107,7 @@ class AuditPart16RestoreTest {
                     parcel.recycle()
                 }
             } finally {
+                ProPolicyTestControl.reset()
                 database.close()
             }
         }

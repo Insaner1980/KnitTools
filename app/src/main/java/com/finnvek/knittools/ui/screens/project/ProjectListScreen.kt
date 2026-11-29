@@ -344,17 +344,17 @@ fun ProjectListScreen(
             ),
     )
 
-    if (pendingCompletionSessionAction != null) {
+    pendingCompletionSessionAction?.let { pending ->
         ActiveSessionCompletionDialog(
-            onSave = { viewModel.resolvePendingCompletion(saveSession = true) },
-            onDiscard = { viewModel.resolvePendingCompletion(saveSession = false) },
+            onSave = { viewModel.resolvePendingCompletion(saveSession = true, expectedSession = pending.session) },
+            onDiscard = { viewModel.resolvePendingCompletion(saveSession = false, expectedSession = pending.session) },
             onCancel = viewModel::cancelPendingCompletion,
         )
     }
 
-    if (pendingDeletionSessionAction != null) {
+    pendingDeletionSessionAction?.let { pending ->
         ActiveSessionDeletionDialog(
-            onDiscardAndDelete = viewModel::resolvePendingDeletion,
+            onDiscardAndDelete = { viewModel.resolvePendingDeletion(pending.session) },
             onCancel = viewModel::cancelPendingDeletion,
         )
     }
@@ -528,7 +528,7 @@ fun ProjectListScreen(
                 },
             isMoving = folderState.isMutating,
             onMoveToFolder = viewModel::moveSelectedProjects,
-            onRetry = viewModel::retryFolderLoading,
+            onRetry = viewModel::retryFolderMove,
             onDismiss = {
                 showMoveSheet = false
                 restoreSelectorFocus = true

@@ -547,17 +547,14 @@ private fun isAddCounterFormValid(params: AddCounterFormParams): Boolean =
                         params.shapeEveryN > 0
                 )
         ) &&
-        (
-            !params.isRepeatSection ||
-                (
-                    params.repeatStartRow != null &&
-                        params.repeatEndRow != null &&
-                        params.totalRepeats != null &&
-                        params.repeatStartRow > 0 &&
-                        params.repeatStartRow <= params.repeatEndRow &&
-                        params.totalRepeats > 0
-                )
-        )
+        (!params.isRepeatSection || hasValidRepeatSection(params))
+
+private fun hasValidRepeatSection(params: AddCounterFormParams): Boolean {
+    val startRow = params.repeatStartRow ?: return false
+    val endRow = params.repeatEndRow ?: return false
+    val repeats = params.totalRepeats ?: return false
+    return startRow > 0 && startRow <= endRow && repeats > 0
+}
 
 private fun counterTypeFromIndex(index: Int): ProjectCounterType =
     when (index) {

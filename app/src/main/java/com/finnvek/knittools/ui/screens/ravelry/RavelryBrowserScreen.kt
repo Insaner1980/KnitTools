@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.htmlEncode
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.finnvek.knittools.BuildConfig
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.remote.WebPdfDownload
@@ -157,6 +159,10 @@ internal fun WebView.configureRavelryBrowser(
     settings.allowFileAccess = false
     settings.allowContentAccess = false
     CookieManager.getInstance().setAcceptCookie(true)
+    val noticePage = purchaseNoticePage(purchaseMessage)
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        WebViewCompat.addDocumentStartJavaScript(this, PAYMENT_DOCUMENT_GUARD, setOf("*"))
+    }
     webViewClient =
         object : WebViewClient() {
             override fun onRenderProcessGone(
@@ -185,11 +191,17 @@ internal fun WebView.configureRavelryBrowser(
                 when (navigation) {
                     // Kassaosoite ei toimi selaimessa ilman sovelluksen kirjautumista (lahjaoston
                     // uudelleenohjaus näytti virhesivun), joten selain avaa sivun, jolta osto alkoi.
-                    RavelryNavigation.Purchase -> openOutside(browserState.fallbackUrl, purchaseMessage)
+                    RavelryNavigation.Purchase -> {
+                        if (request.isForMainFrame) openOutside(browserState.fallbackUrl, purchaseMessage)
+                    }
 
-                    RavelryNavigation.External -> openOutside(url.toString(), null)
+                    RavelryNavigation.External -> {
+                        openOutside(url.toString(), null)
+                    }
 
-                    RavelryNavigation.InApp, RavelryNavigation.Blocked -> Unit
+                    RavelryNavigation.InApp, RavelryNavigation.Blocked -> {
+                        Unit
+                    }
                 }
                 return navigation != RavelryNavigation.InApp
             }
@@ -197,13 +209,21 @@ internal fun WebView.configureRavelryBrowser(
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest,
-            ): WebResourceResponse? = interceptRavelryRequest(view, request, browserState, openOutside, purchaseMessage)
+            ): WebResourceResponse? = interceptRavelryRequest(request, noticePage)
 
             override fun onPageStarted(
                 view: WebView,
                 url: String?,
                 favicon: Bitmap?,
             ) {
+                if (browserState.webView !== view) return
+                if (url != null && isRavelryPurchasePage(url)) {
+                    // A 307/308 can reach this document without either request filter seeing its URL.
+                    view.stopLoading()
+                    view.loadUrl(PURCHASE_NOTICE_URL)
+                    openOutside(browserState.fallbackUrl, purchaseMessage)
+                    return
+                }
                 browserState.updateBack(view)
             }
 
@@ -240,41 +260,25 @@ internal fun WebView.configureRavelryBrowser(
 }
 
 private fun interceptRavelryRequest(
-    view: WebView,
     request: WebResourceRequest,
-    browserState: RavelryBrowserState,
-    openOutside: (String, String?) -> Unit,
-    purchaseMessage: String,
+    noticePage: String,
 ): WebResourceResponse? {
-    if (!request.isForMainFrame) return null
+    val isMainFrame = request.isForMainFrame
     val url = request.url
+    if (isMainFrame && url.toString() == PURCHASE_NOTICE_URL) {
+        return WebResourceResponse("text/html", "UTF-8", noticePage.byteInputStream())
+    }
     val navigation =
         ravelryNavigation(
             scheme = url.scheme,
             host = url.host,
             path = url.path,
-            isMainFrame = true,
+            isMainFrame = isMainFrame,
             isRedirect = request.isRedirect,
         )
-    if (navigation == RavelryNavigation.InApp) return null
-    // POST requests bypass shouldOverrideUrlLoading. Block without replaying the body
-    // as a GET or touching Compose/WebView state from the request worker thread.
-    if (navigation == RavelryNavigation.Purchase) {
-        // Lomakkeella avattu kassa ei saa jättää tyhjää sivua: kerrotaan, että osto jatkuu
-        // selaimessa. Kassaosoite ei toimi ilman lomaketta eikä selaimessa ole sovelluksen
-        // kirjautumista, joten selain avaa sivun, jolta ostoa yritettiin (laitetesti 2026-11-25).
-        view.post {
-            if (browserState.webView === view) openOutside(browserState.fallbackUrl, purchaseMessage)
-        }
-        return WebResourceResponse(
-            "text/html",
-            "UTF-8",
-            403,
-            "Forbidden",
-            emptyMap(),
-            ByteArrayInputStream(purchaseNoticePage(purchaseMessage).toByteArray(Charsets.UTF_8)),
-        )
-    }
+    // Keep ordinary subresources, but block recognized payment requests in any frame.
+    if (navigation == RavelryNavigation.InApp || (!isMainFrame && navigation != RavelryNavigation.Purchase)) return null
+    // A direct checkout POST gets a local response. Its main-frame handoff runs in onPageStarted.
     return WebResourceResponse(
         "text/plain",
         "UTF-8",
@@ -286,6 +290,7 @@ private fun interceptRavelryRequest(
 }
 
 private const val FULL_PROGRESS = 100
+internal const val PURCHASE_NOTICE_URL = "https://appassets.androidplatform.net/ravelry-purchase-notice"
 
 internal fun purchaseNoticePage(message: String): String =
     "<!doctype html><html><head><meta charset=\"utf-8\">" +

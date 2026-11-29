@@ -42,8 +42,8 @@ authorization to contact Ravelry, pass `-IncludeLive` to add that flow. It loads
 the sign-in page without entering credentials. The default suite can still exercise
 the installed app's usual Play billing lookup.
 The camera flow uses the API 32 emulator's Camera app and emulated camera feed.
-The PDF file is selected by name. The PDF drawing stroke and the backup export
-picker's filename gesture use coordinates for this device. Backup filenames
+The PDF file is selected by name, and the PDF drawing stroke uses coordinates
+for this device. Backup filenames
 include a per-run timestamp so a restore cannot accidentally validate an older
 test backup.
 Do not run another UI test on the same device at the same time.

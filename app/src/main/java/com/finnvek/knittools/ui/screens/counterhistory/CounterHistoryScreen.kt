@@ -38,6 +38,7 @@ import java.time.ZoneId
 fun CounterHistoryScreen(
     onBack: () -> Unit,
     onProjectMissing: () -> Unit,
+    isCurrentEntry: Boolean,
 ) {
     val viewModel: CounterHistoryViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,8 +56,8 @@ fun CounterHistoryScreen(
         }
     LaunchedEffect(viewModel, format) { viewModel.setFormat(format) }
     val currentOnProjectMissing by rememberUpdatedState(onProjectMissing)
-    LaunchedEffect(state.projectMissing) {
-        if (state.projectMissing) currentOnProjectMissing()
+    LaunchedEffect(state.projectMissing, isCurrentEntry) {
+        if (state.projectMissing && isCurrentEntry) currentOnProjectMissing()
     }
     CounterHistoryContent(state, onBack)
 }

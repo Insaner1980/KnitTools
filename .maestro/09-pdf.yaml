@@ -3,6 +3,7 @@ name: PDF import bookmarks annotations and export
 ---
 - launchApp:
     clearState: true
+- evalScript: ${output.exportName = 'Maestro-export-' + Date.now()}
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"
@@ -46,7 +47,7 @@ name: PDF import bookmarks annotations and export
 - assertVisible: "Page 2 of 2"
 - takeScreenshot: pdf-bookmark
 - tapOn: "Increase"
-- assertVisible: "Count 1"
+- assertVisible: "Row 1"
 - tapOn: "Mark up"
 - tapOn: "Annotation color: Red"
 - assertVisible:
@@ -63,6 +64,24 @@ name: PDF import bookmarks annotations and export
 - tapOn: "Done"
 - tapOn: "More options"
 - tapOn: "Export annotated PDF"
+- tapOn: "Show roots"
+- tapOn:
+    text: "Downloads"
+    enabled: true
+- tapOn:
+    id: "android:id/title"
+    text: '.*-annotated\.pdf'
+- longPressOn:
+    id: "android:id/title"
+    focused: true
+- runFlow:
+    when:
+      visible: "Select all"
+    commands:
+      - tapOn: "Select all"
+- eraseText: 1
+- inputText: ${output.exportName + '.pdf'}
+- hideKeyboard
 - tapOn: "Save"
 - extendedWaitUntil:
     notVisible: "Exporting .*"
@@ -82,3 +101,18 @@ name: PDF import bookmarks annotations and export
 - assertVisible: 'Project notes \(1\)'
 - back
 - takeScreenshot: pdf-annotation-persisted
+- tapOn: "More options"
+- tapOn: "Documents"
+- tapOn: "Add"
+- scrollUntilVisible:
+    element:
+      text: "Import PDF"
+    direction: DOWN
+- tapOn: "Import PDF"
+- tapOn: "Show roots"
+- tapOn:
+    text: "Downloads"
+    enabled: true
+- tapOn: ${output.exportName + '.pdf'}
+- assertVisible: ${output.exportName}
+- assertVisible: "Page 1 of 2"

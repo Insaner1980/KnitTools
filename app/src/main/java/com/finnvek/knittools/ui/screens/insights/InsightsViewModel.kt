@@ -76,6 +76,7 @@ data class ProjectTime(
     val totalMinutes: Int,
     val totalRows: Long,
     val lastSessionAt: Long,
+    val lastSessionDate: LocalDate,
 )
 
 enum class PaceGroupingInterval {

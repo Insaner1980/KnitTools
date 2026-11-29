@@ -630,6 +630,8 @@ internal class FakePatternAnnotationDao(
     private val patternAnnotations = patternAnnotations.toMutableList()
     var lastInserted: PatternAnnotationEntity? = null
     var lastExportQueryLimit: Int? = null
+    var updateWriteCount = 0
+        private set
 
     override fun observePageChanges(
         layerId: Long,
@@ -686,7 +688,22 @@ internal class FakePatternAnnotationDao(
 
     override suspend fun restoreUnchecked(annotations: List<PatternAnnotationEntity>) = Unit
 
-    override suspend fun updateUnchecked(annotation: PatternAnnotationEntity) = Unit
+    override suspend fun updateUnchecked(annotation: PatternAnnotationEntity) {
+        updateWriteCount++
+        val index = patternAnnotations.indexOfFirst { it.id == annotation.id }
+        if (index >= 0) patternAnnotations[index] = annotation
+    }
+
+    override suspend fun getCompatiblePayload(
+        id: Long,
+        kind: String,
+        payloadVersion: Int,
+        maxPayloadBytes: Int,
+    ): String? =
+        patternAnnotations
+            .firstOrNull { it.id == id && it.kind == kind && it.payloadVersion == payloadVersion }
+            ?.payloadJson
+            ?.takeIf { it.encodeToByteArray().size <= maxPayloadBytes }
 
     override suspend fun deleteForPageUnchecked(
         layerId: Long,

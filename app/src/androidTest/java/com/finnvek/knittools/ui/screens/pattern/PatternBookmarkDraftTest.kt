@@ -3,6 +3,8 @@ package com.finnvek.knittools.ui.screens.pattern
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -41,6 +43,8 @@ class PatternBookmarkDraftTest {
             SemanticsMatcher.expectValue(SemanticsProperties.Selected, false),
         )
         composeRule.onNodeWithText(context.getString(R.string.dismiss)).assertExists()
+        click(R.string.pattern_bookmark_add_here)
+        composeRule.onNodeWithText(context.getString(R.string.pattern_bookmark_save_failed)).assertDoesNotExist()
     }
 
     @Test
@@ -121,6 +125,7 @@ class PatternBookmarkDraftTest {
         onRename: (Long, String) -> Unit = { _, _ -> },
     ): @Composable () -> Unit =
         {
+            val currentError = remember(error) { mutableStateOf(error) }
             KnitToolsTheme {
                 PatternBookmarkSheet(
                     state =
@@ -128,7 +133,7 @@ class PatternBookmarkDraftTest {
                             documentKey = "document",
                             isLoading = false,
                             selectedBookmarkId = 1L,
-                            error = error,
+                            error = currentError.value,
                             bookmarks =
                                 listOf("First", "Second").mapIndexed { index, name ->
                                     PatternBookmark(index + 1L, 1L, "document", name, index, 0.5f, 1L)
@@ -150,7 +155,7 @@ class PatternBookmarkDraftTest {
                                 saved()
                             },
                             onDelete = {},
-                            onClearError = {},
+                            onClearError = { currentError.value = null },
                         ),
                 )
             }

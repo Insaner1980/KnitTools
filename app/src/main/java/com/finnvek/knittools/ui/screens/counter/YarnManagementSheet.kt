@@ -414,6 +414,7 @@ internal fun ProjectYarnForm(
     var description by rememberSaveable { mutableStateOf(initialNote?.description.orEmpty()) }
     var quantity by rememberSaveable { mutableStateOf(initialNote?.quantity?.toString() ?: "1") }
     var notes by rememberSaveable { mutableStateOf(initialNote?.notes.orEmpty()) }
+    val parsedQuantity = if (quantity.isEmpty()) 1 else quantity.toIntOrNull()?.takeIf { it > 0 }
 
     FormSheet(
         title =
@@ -434,12 +435,13 @@ internal fun ProjectYarnForm(
                 text = stringResource(R.string.save),
                 enabled =
                     name.isNotBlank() &&
+                        parsedQuantity != null &&
                         result != ProjectYarnNoteEditResult.Conflict &&
                         result != ProjectYarnNoteEditResult.Missing,
                 busy = saving,
                 onClick = {
-                    if (!saving) {
-                        onSave(name, description, quantity.toIntOrNull() ?: 1, notes)
+                    if (!saving && parsedQuantity != null) {
+                        onSave(name, description, parsedQuantity, notes)
                     }
                 },
             ),
@@ -468,12 +470,7 @@ internal fun ProjectYarnForm(
             value = quantity,
             inputModifier = Modifier.testTag("project-yarn-quantity"),
             readOnly = saving,
-            onValueChange = { candidate ->
-                val digits = candidate.filter(Char::isDigit).take(Int.MAX_VALUE.toString().length)
-                if (digits.isEmpty() || digits.toLongOrNull()?.let { it <= Int.MAX_VALUE } == true) {
-                    quantity = digits
-                }
-            },
+            onValueChange = { quantity = it },
             label = stringResource(R.string.quantity_label),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

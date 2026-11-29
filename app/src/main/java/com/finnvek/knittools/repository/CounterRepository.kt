@@ -257,7 +257,7 @@ class CounterRepository
             canCreateAdditionalProjects: Boolean,
         ): ProjectCreationResult =
             withContext(ioDispatcher) {
-                val allowsAdditionalProjects = resolveAdditionalProjectAccess(canCreateAdditionalProjects)
+                awaitAdditionalProjectAccess()
                 fileReferenceCoordinator.withReferenceLock {
                     dao.findOnboardingProjectId(draft.id)?.let {
                         return@withReferenceLock ProjectCreationResult.Created(it)
@@ -282,7 +282,7 @@ class CounterRepository
                                 craftType = draft.projectCraftType,
                                 mainCounterLabelType = draft.projectCraftType.defaultMainCounterLabelType(),
                                 mainCounterCustomLabel = null,
-                                canCreateAdditionalProjects = allowsAdditionalProjects,
+                                canCreateAdditionalProjects = canCreateAdditionalProjects,
                                 targetFolderId = null,
                                 startValues = ProjectStartValues(count, (target as? TargetInput.Valid)?.value),
                             )
@@ -322,7 +322,7 @@ class CounterRepository
             targetFolderId: Long? = null,
             options: ProjectCreationOptions = ProjectCreationOptions(),
         ): ProjectCreationResult {
-            val allowsAdditionalProjects = resolveAdditionalProjectAccess(canCreateAdditionalProjects)
+            awaitAdditionalProjectAccess()
             return try {
                 transactionRunner.run {
                     val attemptId = options.attemptId
@@ -334,7 +334,7 @@ class CounterRepository
                             craftType = craftType,
                             mainCounterLabelType = mainCounterLabelType,
                             mainCounterCustomLabel = mainCounterCustomLabel,
-                            canCreateAdditionalProjects = allowsAdditionalProjects,
+                            canCreateAdditionalProjects = canCreateAdditionalProjects,
                             targetFolderId = targetFolderId,
                             startValues = options.startValues,
                         )
@@ -372,7 +372,7 @@ class CounterRepository
             patternUri: String,
             patternName: String,
         ): ProjectCreationResult {
-            val allowsAdditionalProjects = resolveAdditionalProjectAccess(canCreateAdditionalProjects)
+            awaitAdditionalProjectAccess()
             return fileReferenceCoordinator.withReferenceLock {
                 if (projectDocumentRepository.preflightImportedPdf(patternUri, patternName) != null) {
                     return@withReferenceLock ProjectCreationResult.InvalidProject
@@ -388,7 +388,7 @@ class CounterRepository
                             craftType = CraftType.KNITTING,
                             mainCounterLabelType = CraftType.KNITTING.defaultMainCounterLabelType(),
                             mainCounterCustomLabel = null,
-                            canCreateAdditionalProjects = allowsAdditionalProjects,
+                            canCreateAdditionalProjects = canCreateAdditionalProjects,
                             targetFolderId = null,
                         )
                     if (created !is ProjectCreationResult.Created) return@run created
@@ -515,11 +515,16 @@ class CounterRepository
             change: MainCounterChange,
         ): Boolean =
             transactionRunner.run {
-                val project = dao.getProject(id)?.toDomain() ?: return@run false
-                if (project.isCompleted) return@run false
+                val storedProject = dao.getProject(id) ?: return@run false
+                if (storedProject.isCompleted) return@run false
 
+                val project = storedProject.toDomain()
                 val undoHistory =
-                    if (change == MainCounterChange.Undo) dao.getLatestHistory(id) else null
+                    if (change == MainCounterChange.Undo) {
+                        dao.getLatestHistory(id)?.takeIf { it.isReversibleFor(id, storedProject.count) }
+                    } else {
+                        null
+                    }
                 val changed =
                     when (change) {
                         MainCounterChange.Undo -> undoMainCounterChange(id, project, undoHistory)
@@ -1176,13 +1181,13 @@ class CounterRepository
             canCreateAdditionalProjects: Boolean = true,
         ): ProjectReactivationResult =
             try {
-                val allowsAdditionalProjects = resolveAdditionalProjectAccess(canCreateAdditionalProjects)
+                awaitAdditionalProjectAccess()
                 transactionRunner.run {
                     val project = dao.getProject(id) ?: return@run ProjectReactivationResult.ProjectUnavailable
                     if (!project.isCompleted || project.completedAt != expectedCompletedAt) {
                         return@run ProjectReactivationResult.ProjectUnavailable
                     }
-                    if (!canAddActiveProject(allowsAdditionalProjects)) {
+                    if (!canAddActiveProject(canCreateAdditionalProjects)) {
                         return@run ProjectReactivationResult.LimitReached
                     }
                     dao.reactivateProject(id, System.currentTimeMillis())
@@ -1222,20 +1227,18 @@ class CounterRepository
         }
 
         /**
-         * Ratkaisee lisäprojektioikeuden ennen transaktiota. Odottaa Pro-tilan alkulatausta, jotta
-         * kylmäkäynnistyksen oletustila ei estä ostanutta tai kokeilevaa käyttäjää.
+         * Wait for initial entitlement outside Room. Admission uses the current state inside Room.
          */
-        private suspend fun resolveAdditionalProjectAccess(callerAllowsAdditionalProjects: Boolean): Boolean {
-            if (!callerAllowsAdditionalProjects) return false
-            return hasEntitlementAfterInitialLoad(ProFeature.UNLIMITED_PROJECTS)
+        private suspend fun awaitAdditionalProjectAccess() {
+            proManager?.hasFeatureAfterInitialLoad(ProFeature.UNLIMITED_PROJECTS)
         }
 
         // Ilman ProManageria (testit, esikatselu) portit ovat auki kaikille ominaisuuksille samalla tavalla.
         private suspend fun hasEntitlementAfterInitialLoad(feature: ProFeature): Boolean =
             proManager?.hasFeatureAfterInitialLoad(feature) ?: true
 
-        private suspend fun canAddActiveProject(allowsAdditionalProjects: Boolean): Boolean =
-            (allowsAdditionalProjects && proManager?.hasCurrentFeature(ProFeature.UNLIMITED_PROJECTS) != false) ||
+        private suspend fun canAddActiveProject(fallbackAllowsAdditionalProjects: Boolean): Boolean =
+            (proManager?.hasCurrentFeature(ProFeature.UNLIMITED_PROJECTS) ?: fallbackAllowsAdditionalProjects) ||
                 dao.getActiveProjectCount() == 0
 
         private fun normalizeProjectDetails(project: CounterProject): CounterProject? {
@@ -1300,7 +1303,7 @@ class CounterRepository
             project: CounterProject,
             history: CounterHistoryEntity?,
         ): Boolean {
-            if (history == null || !history.isReversibleFor(id, project.count)) return false
+            if (history == null) return false
             val updatedAt = System.currentTimeMillis()
             dao.updateCount(id, history.previousValue, updatedAt)
             dao.deleteHistoryById(history.id)
@@ -1328,8 +1331,8 @@ class CounterRepository
             if (
                 projectId != expectedProjectId ||
                 previousValue < 0 ||
-                newValue != currentCount ||
-                previousValue == newValue
+                currentCount < 0 ||
+                newValue != currentCount
             ) {
                 return false
             }
@@ -1420,14 +1423,16 @@ class CounterRepository
                             ProjectCounterType.fromPersistedValue(counter.counterType),
                         )
                 }.forEach { counter ->
-                    val requestedDelta = if (counterDeltas == null) delta else counterDeltas[counter.id] ?: 0
+                    val requestedDelta =
+                        if (counterDeltas == null) delta else counterDeltas[counter.id] ?: return@forEach
+                    val previousCount = counter.count.coerceAtLeast(0)
                     val updatedCount =
-                        (counter.count.toLong() + requestedDelta)
+                        (previousCount.toLong() + requestedDelta)
                             .coerceIn(0L, Int.MAX_VALUE.toLong())
                             .toInt()
                     if (updatedCount != counter.count) {
                         projectCounterDao.updateCount(counter.id, updatedCount)
-                        appliedDeltas[counter.id] = updatedCount - counter.count
+                        appliedDeltas[counter.id] = updatedCount - previousCount
                     }
                 }
             return appliedDeltas
@@ -2071,11 +2076,13 @@ class CounterRepository
             undoHistory: CounterHistoryEntity?,
         ) {
             val now = sessionTimeSource.snapshot()
-            val synchronized = synchronizeActiveSession(now) ?: return
-            if (synchronized.projectId != projectId) return
+            val synchronized = synchronizeActiveSession(now)?.takeIf { it.projectId == projectId }
             if (undoHistory == null) {
-                dao.updateLatestHistorySessionUndo(projectId, CounterSessionUndo.capture(synchronized).encode())
-            } else if (restoreSessionRowsForUndo(synchronized, now, newRow, undoHistory)) {
+                val snapshot = synchronized?.let(CounterSessionUndo::capture)?.encode()
+                dao.updateLatestHistorySessionUndo(projectId, snapshot ?: CounterSessionUndo.outsideSessionSnapshot)
+            }
+            if (synchronized == null) return
+            if (undoHistory != null && restoreSessionRowsForUndo(synchronized, now, newRow, undoHistory)) {
                 return
             }
             val delta = newRow.toLong() - synchronized.lastObservedRow.toLong()

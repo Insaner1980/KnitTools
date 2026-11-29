@@ -1189,6 +1189,7 @@
     </plurals>
 
     <string name="backup_title">Backup e restauração</string>
+    <string name="backup_recovery">O KnitTools não conseguiu abrir seus dados. Ao restaurar um backup, o conteúdo dele passa a ser usado e o banco de dados danificado é mantido neste dispositivo.</string>
     <string name="backup_description">Salve projetos, notas, receitas e fotos locais em um arquivo de backup.</string>
     <string name="backup_privacy">O backup não é criptografado. Pode conter notas privadas, fotos e receitas em PDF. Salve em um local confiável.</string>
     <string name="backup_exclusions">As configurações e o idioma do dispositivo não mudam. Períodos de teste, compras, sessões de conta e widgets não são transferidos. Uma sessão de trabalho ativa precisará ser revisada após a restauração.</string>

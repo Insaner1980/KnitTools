@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfDocument
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.provider.MediaStore
@@ -21,6 +22,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.data.datastore.AppLanguage
 import com.finnvek.knittools.data.datastore.ThemeMode
 import com.finnvek.knittools.data.local.CounterProjectEntity
+import com.finnvek.knittools.data.local.ProgressPhotoEntity
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.TrialState
 import com.finnvek.knittools.widget.WidgetEntryPoint
@@ -152,6 +154,54 @@ class StartupReadinessTest {
                     .countCompletedSessions()
             },
         )
+    }
+
+    @Test
+    fun galleryKeepsItsProjectWhenReturningFromAnotherCounterLaunch() {
+        seedProject()
+        runBlocking(Dispatchers.IO) {
+            app.database
+                .get()
+                .counterProjectDao()
+                .insert(CounterProjectEntity(id = 2, name = "Second cardigan"))
+        }
+        ProPolicyTestControl.setPurchased(true)
+        withLaunch(MainActivity.createCounterLaunchIntent(app, 1L)) { activity ->
+            awaitReady(activity)
+            text(R.string.counter_add_row)
+            clickText("Startup cardigan")
+            clickText(app.getString(R.string.project_overview_add_photo))
+            text(R.string.progress_photos)
+            val photo = File.createTempFile("gallery-navigation-", ".png", app.filesDir)
+            try {
+                val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+                try {
+                    photo.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                } finally {
+                    bitmap.recycle()
+                }
+                runBlocking(Dispatchers.IO) {
+                    app.database.get().progressPhotoDao().insert(
+                        ProgressPhotoEntity(
+                            projectId = 1,
+                            photoUri = Uri.fromFile(photo).toString(),
+                            rowNumber = 24,
+                            note = "First cardigan photo",
+                        ),
+                    )
+                }
+                waitText("First cardigan photo")
+
+                val otherCounter = MainActivity.createCounterLaunchIntent(app, 2L)
+                instrumentation.runOnMainSync { activity.startActivity(otherCounter) }
+                waitText("Second cardigan")
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                text(R.string.progress_photos)
+                waitText("First cardigan photo")
+            } finally {
+                photo.delete()
+            }
+        }
     }
 
     @Test

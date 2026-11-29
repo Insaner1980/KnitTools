@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
@@ -37,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,11 +62,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.finnvek.knittools.analytics.PostHogAnalytics
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
 import com.finnvek.knittools.data.datastore.PreferencesManager
+import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.storage.CounterLaunchTokenStore
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.parseWebPatternSharedText
@@ -96,6 +100,7 @@ import com.finnvek.knittools.ui.navigation.receiveFromIntent
 import com.finnvek.knittools.ui.navigation.restoreInterruptedReceive
 import com.finnvek.knittools.ui.navigation.toPatternSharePayload
 import com.finnvek.knittools.ui.navigation.withValidatedCounterLaunchTrust
+import com.finnvek.knittools.ui.screens.backup.BackupScreen
 import com.finnvek.knittools.ui.screens.pro.TrialJourneyCoordinator
 import com.finnvek.knittools.ui.screens.pro.TrialJourneyPresentation
 import com.finnvek.knittools.ui.screens.pro.toMessageRes
@@ -103,6 +108,7 @@ import com.finnvek.knittools.ui.screens.pro.trialSummaryText
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filter
@@ -187,8 +193,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Samsung Android 14 can keep the transferred splash surface active after removal.
+        val usePlatformSplashExit =
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                Build.MANUFACTURER.equals("samsung", ignoreCase = true)
         // Saman prosessin uudelleenluonti ei saa uutta aloitusikkunaa; prosessin palautus odottaa oikeaa splashiä.
-        startupSplashRemoved = lastNonConfigurationInstance != null
+        startupSplashRemoved = lastNonConfigurationInstance != null || usePlatformSplashExit
         // AppCompat bypasses ComponentActivity's content-view draw listener. Render the ready frame
         // even when the final gate changes no pixels, so startup traces can pair it with this report.
         fullyDrawnReporter.addOnReportDrawnListener { window.decorView.invalidate() }
@@ -201,11 +211,31 @@ class MainActivity : AppCompatActivity() {
         }
         suppressPassiveTrialNotice = savedInstanceState?.getBoolean(STATE_SUPPRESS_PASSIVE_TRIAL_NOTICE) == true
         splashScreen.setKeepOnScreenCondition { !startupThemeLoaded }
-        splashScreen.setOnExitAnimationListener(::animateSplashExit)
+        if (!usePlatformSplashExit) {
+            splashScreen.setOnExitAnimationListener(::animateSplashExit)
+        }
         (application as App).onIncomingPdfStateRestored(incomingPdfViewModel.pending.value?.localUri)
         startLaunchRequestInitialization(savedInstanceState)
         checkForInAppUpdate()
-        setContent { MainActivityContent() }
+        setContent {
+            StartupContent(
+                checkDatabaseRecovery = { retry ->
+                    checkStartupDatabase(ioDispatcher, retry) { (application as App).database.get().openHelper }
+                },
+                recoveryDarkTheme = {
+                    val prefs by preferencesManager.preferences.collectAsStateWithLifecycle(initialValue = null)
+                    prefs.resolveStartupDarkTheme(isSystemInDarkTheme())
+                },
+                onRecoveryThemeReady = { dark ->
+                    applyEdgeToEdgeIfNeeded(dark)
+                    startupThemeLoaded = true
+                },
+                onBack = ::finish,
+                onRestored = { startActivity(Intent.makeRestartActivityTask(componentName)) },
+            ) {
+                MainActivityContent()
+            }
+        }
     }
 
     private fun animateSplashExit(splash: SplashScreenViewProvider) {
@@ -766,6 +796,61 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
+private fun StartupContent(
+    checkDatabaseRecovery: suspend (Boolean) -> Boolean,
+    recoveryDarkTheme: @Composable () -> Boolean?,
+    onRecoveryThemeReady: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onRestored: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    var recovery by remember { mutableStateOf<Boolean?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(attempt) {
+        recovery = checkDatabaseRecovery(attempt > 0)
+    }
+    when (recovery ?: return) {
+        true -> {
+            val dark = recoveryDarkTheme() ?: return
+            SideEffect { onRecoveryThemeReady(dark) }
+            KnitToolsTheme(isDarkTheme = dark) {
+                BackupScreen(
+                    onBack = onBack,
+                    onRestored = onRestored,
+                    onRetryOpen = {
+                        recovery = null
+                        attempt++
+                    },
+                )
+            }
+        }
+
+        false -> {
+            content()
+        }
+    }
+}
+
+private suspend fun checkStartupDatabase(
+    ioDispatcher: CoroutineDispatcher,
+    retry: Boolean,
+    openHelper: () -> SupportSQLiteOpenHelper,
+): Boolean =
+    withContext(ioDispatcher) {
+        val helper = openHelper()
+        val recoverableHelper = helper as? RecoverableOpenHelper
+        if (retry) recoverableHelper?.retryInitialOpen()
+        try {
+            helper.writableDatabase
+            false
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (_: Exception) {
+            recoverableHelper?.failedInitialOpen == true
+        }
+    }
+
+@Composable
 internal fun InAppReviewRequestEffect(
     reviewEligible: Boolean,
     onRequest: suspend () -> Unit,
@@ -795,6 +880,7 @@ internal fun DownloadedUpdatePromptEffect(
                 snackbarHostState.showSnackbar(
                     message = updateMessage,
                     actionLabel = restartLabel,
+                    withDismissAction = true,
                     duration = SnackbarDuration.Indefinite,
                 )
             if (result == SnackbarResult.ActionPerformed) {

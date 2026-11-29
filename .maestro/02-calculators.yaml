@@ -9,6 +9,7 @@ name: Calculator numeric results
     text: "Current stitches"
     index: 1
 - inputText: "60"
+- hideKeyboard
 - tapOn:
     text: "Increase by"
     index: 1

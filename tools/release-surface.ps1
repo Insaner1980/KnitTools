@@ -291,6 +291,13 @@ function Test-ManifestPermissions {
         $comparison = Compare-SetValues -Actual $actual -Expected $expected
 
         if ($comparison.Matches) {
+            $unrestricted = @($permissionNodes |
+                Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
+                ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
+            if (@($expected | Where-Object { $_ -notin $unrestricted }).Count -gt 0) {
+                Add-Fail -Check $check -Message "required app permissions must apply without an SDK cap" -RelativePath $relativePath
+                return
+            }
             $overlay = "app/src/release/AndroidManifest.xml"
             if (Test-Path -LiteralPath (Join-RepoPath $overlay)) {
                 $overlayXml = Read-XmlFile $overlay
@@ -299,6 +306,7 @@ function Test-ManifestPermissions {
                     $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
                     if ($operation -eq "removeAll" -or
                         ($operation -eq "remove" -and $permission -in $expected) -or
+                        ($operation -ne "remove" -and $permission -in $expected -and (Get-AndroidAttribute -Node $node -Name "maxSdkVersion")) -or
                         ($operation -ne "remove" -and $permission -notin $expected)) {
                         Add-Fail -Check $check -Message "release source overlay changes the app permission contract: $permission" -RelativePath $overlay
                         return
@@ -308,13 +316,14 @@ function Test-ManifestPermissions {
             $built = Get-BuiltReleaseManifestPath
             if ($built) {
                 $builtXml = Read-XmlFile $built
-                $builtPermissions = @(
-                    $builtXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23") |
-                        ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" }
-                )
-                $missing = @($expected | Where-Object { $_ -notin $builtPermissions })
+                $builtNodes = @($builtXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23"))
+                $builtPermissions = @($builtNodes | ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
+                $builtUnrestricted = @($builtNodes |
+                    Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
+                    ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
+                $missing = @($expected | Where-Object { $_ -notin $builtUnrestricted })
                 if ($missing.Count -gt 0 -or "android.permission.RECORD_AUDIO" -in $builtPermissions) {
-                    Add-Fail -Check $check -Message "built release is missing a required permission or declares forbidden RECORD_AUDIO" -RelativePath $built
+                    Add-Fail -Check $check -Message "built release is missing an unrestricted required permission or declares forbidden RECORD_AUDIO" -RelativePath $built
                     return
                 }
                 Add-Pass -Check $check -Message "exact app source set and built release required/forbidden permissions match contract"
@@ -501,8 +510,12 @@ function Test-FileProviderRoots {
     $check = "file-provider-roots"
     $manifestPath = "app/src/main/AndroidManifest.xml"
     $pathsPath = "app/src/main/res/xml/file_paths.xml"
+    $releasePaths = "app/src/release/res/xml/file_paths.xml"
 
     try {
+        if (Test-Path -LiteralPath (Join-RepoPath $releasePaths)) {
+            $pathsPath = $releasePaths
+        }
         $manifest = Read-XmlFile $manifestPath
         $application = $manifest.DocumentElement.SelectSingleNode("application")
         $provider = @($application.SelectNodes("provider")) |
@@ -940,6 +953,13 @@ function Test-BinaryFileContainsSecret {
         throw "Checked binary file is missing: $RelativePath"
     }
 
+    $byteEncoding = [System.Text.Encoding]::GetEncoding(28591)
+    $needles = @(foreach ($secret in $Secrets) {
+        if ($secret.Length -gt 0) {
+            $byteEncoding.GetString([System.Text.Encoding]::UTF8.GetBytes($secret))
+            $byteEncoding.GetString([System.Text.Encoding]::Unicode.GetBytes($secret))
+        }
+    })
     if ([System.IO.Path]::GetExtension($path).ToLowerInvariant() -in @('.apk', '.aab')) {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         try {
@@ -948,11 +968,11 @@ function Test-BinaryFileContainsSecret {
                 foreach ($entry in $archive.Entries) {
                     $stream = $entry.Open()
                     try {
-                        $reader = [System.IO.StreamReader]::new($stream, [System.Text.Encoding]::UTF8, $false)
+                        $reader = [System.IO.StreamReader]::new($stream, $byteEncoding, $false)
                         try {
                             $text = $reader.ReadToEnd()
-                            foreach ($secret in $Secrets) {
-                                if ($secret.Length -gt 0 -and $text.IndexOf($secret, [System.StringComparison]::Ordinal) -ge 0) {
+                            foreach ($needle in $needles) {
+                                if ($text.IndexOf($needle, [System.StringComparison]::Ordinal) -ge 0) {
                                     return $true
                                 }
                             }
@@ -972,14 +992,9 @@ function Test-BinaryFileContainsSecret {
     }
 
     $bytes = [System.IO.File]::ReadAllBytes($path)
-    $byteEncoding = [System.Text.Encoding]::GetEncoding(28591)
     $haystack = $byteEncoding.GetString($bytes)
-    foreach ($secret in $Secrets) {
-        $needle = [System.Text.Encoding]::UTF8.GetBytes($secret)
-        if ($needle.Length -eq 0 -or $bytes.Length -lt $needle.Length) {
-            continue
-        }
-        if ($haystack.IndexOf($byteEncoding.GetString($needle), [System.StringComparison]::Ordinal) -ge 0) {
+    foreach ($needle in $needles) {
+        if ($haystack.IndexOf($needle, [System.StringComparison]::Ordinal) -ge 0) {
             return $true
         }
     }
@@ -1244,7 +1259,8 @@ function Test-RoomSchema {
         }
 
         $edges = @()
-        foreach ($match in [regex]::Matches($database.Options, 'AutoMigration\s*\(\s*from\s*=\s*(\d+)\s*,\s*to\s*=\s*(\d+)')) {
+        $activeOptions = $database.Options -replace '(?m)//[^\r\n]*', ''
+        foreach ($match in [regex]::Matches($activeOptions, 'AutoMigration\s*\(\s*from\s*=\s*(\d+)\s*,\s*to\s*=\s*(\d+)')) {
             $edges += [pscustomobject]@{ From = [int]$match.Groups[1].Value; To = [int]$match.Groups[2].Value }
         }
 

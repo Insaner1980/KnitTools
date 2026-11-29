@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -10,13 +11,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import org.junit.Assert.assertArrayEquals
@@ -29,6 +34,42 @@ import java.io.FileOutputStream
 class PatternViewerTopBarTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun backLeavesMarkupBeforeLeavingTheReader() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var exits = 0
+        val tool = mutableStateOf(PatternAnnotationTool.BROWSE)
+        composeRule.setContent {
+            MaterialTheme {
+                BackHandler { exits++ }
+                val mode = rememberAnnotationModeControls("test-chart.pdf", tool.value) { tool.value = it }
+                PatternViewerTopBar(
+                    state = topBarState("Chart").copy(canAnnotate = true, annotationMode = mode.active),
+                    actions = topBarActions {}.copy(onBack = { exits++ }, onToggleAnnotationMode = mode.toggle),
+                )
+            }
+        }
+        val enter = composeRule.onNodeWithText(context.getString(R.string.pattern_mark_up))
+        val done = composeRule.onNodeWithText(context.getString(R.string.pattern_mark_up_done))
+        val toolbarBack = composeRule.onNodeWithContentDescription(context.getString(R.string.back))
+
+        enter.performClick()
+        done.assertIsDisplayed()
+        Espresso.pressBack()
+        composeRule.onNodeWithText("Chart").assertIsDisplayed()
+        composeRule.runOnIdle {
+            assertEquals(0, exits)
+            assertEquals(PatternAnnotationTool.BROWSE, tool.value)
+        }
+
+        enter.performClick()
+        toolbarBack.performClick()
+        composeRule.onNodeWithText("Chart").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(0, exits) }
+        Espresso.pressBack()
+        composeRule.runOnIdle { assertEquals(1, exits) }
+    }
 
     @Test
     fun longDocumentLabelKeepsBackAndOverflowActionsReachableAtNarrowLargeFont() {
@@ -190,6 +231,8 @@ class PatternViewerTopBarTest {
         composeRule.onNodeWithText(context.getString(R.string.pattern_page_jump)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.pattern_show_reading_line)).assertDoesNotExist()
         composeRule.onNodeWithText(context.getString(R.string.pattern_page_jump)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement("-1")
+        composeRule.onNodeWithText(context.getString(R.string.pattern_page_jump_go)).assertIsNotEnabled()
         composeRule.onNodeWithText(context.getString(R.string.cancel)).performClick()
         composeRule.runOnIdle {
             state.value =

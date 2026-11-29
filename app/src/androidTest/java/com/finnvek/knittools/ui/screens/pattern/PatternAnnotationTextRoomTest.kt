@@ -68,6 +68,26 @@ class PatternAnnotationTextRoomTest {
             assertEquals(before, fixture.row())
         }
 
+    @Test fun movingAndUndoingAnAnnotationKeepsUnrelatedPayloadFields() =
+        runBlocking {
+            val before = fixture.row()
+            val originalPayload = Json.parseToJsonElement(before.payloadJson).jsonObject
+            main {
+                fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.5f, 0.3f))
+                fixture.vm.moveSelected(0.1f, 0f)
+            }
+            fixture.awaitState { !it.isSaving && it.canUndo }
+            val moved = fixture.row()
+            val movedPayload = Json.parseToJsonElement(moved.payloadJson).jsonObject
+            assertNotEquals(originalPayload["bounds"], movedPayload["bounds"])
+            assertEquals(originalPayload - "bounds", movedPayload - "bounds")
+            assertEquals(before.copy(payloadJson = moved.payloadJson, updatedAt = moved.updatedAt), moved)
+
+            main { fixture.vm.undo() }
+            fixture.awaitState { !it.isSaving && it.canRedo }
+            assertEquals(originalPayload, Json.parseToJsonElement(fixture.row().payloadJson))
+        }
+
     @Test fun undoRedoUseSameIdentityAndKeepUnknownFields() =
         runBlocking {
             val before = fixture.row()

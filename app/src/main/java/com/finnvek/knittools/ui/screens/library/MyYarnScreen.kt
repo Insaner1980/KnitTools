@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +96,7 @@ data class MyYarnState(
     val isSaving: Boolean = false,
 )
 
+@Immutable
 data class MyYarnActions(
     val onCardClick: (Long) -> Unit,
     val onCreateYarnCard: (ManualYarnCardInput) -> Boolean,
@@ -326,7 +328,7 @@ internal fun ManualYarnCardSheet(
             LabeledTextField(
                 readOnly = saving,
                 value = quantity,
-                onValueChange = { quantity = it.filter(Char::isDigit) },
+                onValueChange = { quantity = it },
                 label = stringResource(R.string.quantity_label),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

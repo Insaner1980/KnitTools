@@ -317,13 +317,13 @@ class PatternAnnotationViewModel
             }
 
         val uiState: StateFlow<PatternAnnotationUiState> =
-            combine(layers, pageAnnotations, currentPage, layerVisibility, annotationFeedback) {
-                selection,
-                observedAnnotations,
-                page,
-                visibility,
-                feedback,
-                ->
+            combine(
+                layers,
+                pageAnnotations,
+                currentPage,
+                layerVisibility,
+                annotationFeedback,
+            ) { selection, observedAnnotations, page, visibility, feedback ->
                 val annotations =
                     observedAnnotations.takeIf { it.page == page && it.selection == selection } ?: PageAnnotations()
                 val topZIndex = annotations.topZIndex
@@ -835,9 +835,12 @@ class PatternAnnotationViewModel
         }
 
         fun clearEditablePage() {
-            val layerId = layers.value.editableLayerId ?: return
-            if (editableAnnotations().isEmpty()) return
-            executeCommand(PatternAnnotationCommand.ClearPage(layerId, currentPage.value)) { state ->
+            val selection = layers.value
+            val layerId = selection.editableLayerId ?: return
+            val page = currentPage.value
+            val observed = pageAnnotations.value
+            if (observed.page != page || observed.selection != selection || observed.limitExceeded) return
+            executeCommand(PatternAnnotationCommand.ClearPage(layerId, page)) { state ->
                 state.copy(selectedAnnotationId = null)
             }
         }
@@ -1125,10 +1128,13 @@ class PatternAnnotationViewModel
                         if (command is PatternAnnotationCommand.Insert) analytics.track(UsageEvent.ANNOTATION_CREATED)
                         interaction.update { state ->
                             if (currentEditContext() != commandContext) return@update state.copy(isSaving = false)
-                            onSuccess(state).copy(
+                            val updated = onSuccess(state).copy(isSaving = false)
+                            if (inverse is PatternAnnotationCommand.RestorePage && inverse.annotations.isEmpty()) {
+                                return@update updated
+                            }
+                            updated.copy(
                                 undoStack = (state.undoStack + inverse).takeLast(HISTORY_LIMIT),
                                 redoStack = emptyList(),
-                                isSaving = false,
                             )
                         }
                     }.onFailure { failure ->

@@ -2539,7 +2539,6 @@ These are existing release concerns surfaced by repository documentation, not ne
 
 | Item | Current evidence boundary | Required closure |
 | --- | --- | --- |
-| Ravelry written permission | `config/security-decisions.md` says permission had not yet been obtained and should be requested before Google Play release | Confirm whether the owner already obtained it; record the actual outcome or retain the repository prerequisite as open. Do not infer current legal/Play compliance from code or send a request without authorization. |
 | Release signing/Firebase configuration | Dedicated key/configuration and historical 12.6 packaging preserved; RW-11D verifies current signed APK/AAB and public-client configuration parity | Local packaging complete; earlier missing-signing blockers are historical. Classified public findings retain exit 51; cloud restrictions and runtime/distribution behavior are not verified by that classification. |
 | Other-project incident (historical 4.1) | Excluded from the current KnitTools queue by the user's project boundary; no current incident-state assertion is made here | No KnitTools prerequisite or action. Preserve historical records; do not access another project's credentials, recovery material or shared properties. |
 | Crashlytics mapping/reporting | RW-11D verifies exact current APK/AAB mapping identity and embedded AAB mapping; mapping upload deliberately excluded | Live upload/report delivery/deobfuscation remains separately authorized verification (report E1); do not ship a crash trigger. |
@@ -2547,7 +2546,7 @@ These are existing release concerns surfaced by repository documentation, not ne
 | Play Billing | Debug feature access differs from real release entitlement | Use an authorized test environment for release billing checks; record unverified states rather than using debug as proof. |
 | Store declarations/privacy | The app already includes approved release services | Reconcile current declarations with the final artifact through the existing release process; do not certify them from this Android code review alone. |
 
-Do not automatically publish, contact Ravelry, send messages, upload an AAB, or make purchases to close these rows.
+Do not automatically publish, send messages, upload an AAB, or make purchases to close these rows.
 
 ### 14.3 Completion checklist
 

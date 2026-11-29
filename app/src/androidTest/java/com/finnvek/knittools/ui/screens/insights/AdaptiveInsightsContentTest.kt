@@ -27,6 +27,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
@@ -157,6 +159,20 @@ class AdaptiveInsightsContentTest {
         assertTrue(heading() != selectedText)
         rule.runOnIdle { state = data.copy(timeRange = TimeRange.THIS_WEEK) }
         assertTrue(heading() != selectedText)
+    }
+
+    @Test
+    fun emptySelectedProjectStillOpensItsHistory() {
+        var opened: Long? = null
+        val state = InsightsUiState(isLoading = false, selectedProjectId = 8L, selectedProjectName = "Scarf")
+        rule.setContent {
+            KnitToolsTheme {
+                InsightsScreenContent(state, {}, {}, onSessionHistory = { opened = it })
+            }
+        }
+        list().performScrollToKey("session-history")
+        rule.onNodeWithText("Scarf").performClick()
+        assertEquals(8L, opened)
     }
 
     @Test
@@ -353,7 +369,10 @@ class AdaptiveInsightsContentTest {
             rangeEnd = today,
             chartBuckets = axisBuckets(TimeRange.THIS_WEEK),
             projects = projects,
-            timePerProject = projects.map { ProjectTime(it.id, it.name, if (it.id == 1L) 40 else 10, 12, 0) },
+            timePerProject =
+                projects.map {
+                    ProjectTime(it.id, it.name, if (it.id == 1L) 40 else 10, 12, 0, LocalDate.ofEpochDay(0))
+                },
         )
     }
 }

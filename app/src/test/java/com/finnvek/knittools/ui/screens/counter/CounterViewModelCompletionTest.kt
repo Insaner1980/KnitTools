@@ -28,6 +28,33 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelCompletionTest : CounterViewModelFixture() {
     @Test
+    fun `a second press from the old deletion dialog cannot discard the replacement session`() =
+        runTest {
+            val original = activeSession().copy(projectId = 7L)
+            val replacement = original.copy(sessionToken = "replacement")
+            coEvery { repository.deleteProjectResolvingActiveSession(7L, false) } returns
+                ProjectDeletionResult.NeedsActiveSessionDiscard(original)
+            coEvery { repository.deleteProjectResolvingActiveSession(7L, true, original) } returns
+                ProjectDeletionResult.NeedsActiveSessionDiscard(replacement)
+            coEvery { repository.deleteProjectResolvingActiveSession(7L, true, replacement) } returns
+                ProjectDeletionResult.Deleted
+            val viewModel = viewModel()
+            runCurrent()
+            viewModel.deleteProject(7L)
+            runCurrent()
+            val confirmOriginal = { viewModel.deleteProjectDiscardingActiveSession(original) }
+            confirmOriginal()
+            runCurrent()
+            assertEquals(replacement, viewModel.uiState.value.pendingProjectDeletionSession)
+
+            confirmOriginal()
+            runCurrent()
+
+            coVerify(exactly = 0) { repository.deleteProjectResolvingActiveSession(7L, true, replacement) }
+            assertEquals(replacement, viewModel.uiState.value.pendingProjectDeletionSession)
+        }
+
+    @Test
     fun `switching projects invalidates an already displayed deletion choice`() =
         runTest {
             val session = activeSession().copy(projectId = 7L)
@@ -40,7 +67,7 @@ class CounterViewModelCompletionTest : CounterViewModelFixture() {
             assertEquals(session, viewModel.uiState.value.pendingProjectDeletionSession)
 
             selectOtherProject(viewModel)
-            viewModel.deleteProjectDiscardingActiveSession()
+            viewModel.deleteProjectDiscardingActiveSession(session)
             runCurrent()
 
             assertNull(viewModel.uiState.value.pendingProjectDeletionSession)
@@ -313,7 +340,7 @@ class CounterViewModelCompletionTest : CounterViewModelFixture() {
         viewModel.completeProject()
         runCurrent()
         assertEquals(originalSession, viewModel.uiState.value.pendingProjectCompletionSession)
-        viewModel.completeProjectWithActiveSession(saveOriginalSession)
+        viewModel.completeProjectWithActiveSession(saveOriginalSession, originalSession)
         runCurrent()
         assertTrue(viewModel.uiState.value.workSessionErrorCanRetry)
         sessions.value = currentSession
@@ -331,7 +358,7 @@ class CounterViewModelCompletionTest : CounterViewModelFixture() {
         ) { repository.completeProjectWithSessionChoice(7L, newChoice, expectedSession = currentSession) }
         assertEquals(currentSession, viewModel.uiState.value.activeSession)
         assertEquals(currentSession, viewModel.uiState.value.pendingProjectCompletionSession)
-        viewModel.completeProjectWithActiveSession(!saveOriginalSession)
+        viewModel.completeProjectWithActiveSession(!saveOriginalSession, currentSession)
         runCurrent()
 
         coVerify(

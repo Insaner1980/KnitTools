@@ -35,9 +35,9 @@ class AuditPart15AnalyticsTest {
             } as PostHogInterface
         val analytics =
             PostHogAnalytics(
-                PostHogClientFactory {
+                PostHogClientFactory { gate ->
                     initializations++
-                    PostHogConsentClient(client, AnalyticsDeliveryGate()) {}
+                    PostHogConsentClient(client, gate) {}
                 },
                 CoroutineScope(Dispatchers.IO),
                 Dispatchers.IO,

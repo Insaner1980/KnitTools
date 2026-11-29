@@ -3,7 +3,12 @@ name: Camera photo to project PDF
 ---
 - launchApp:
     clearState: true
-- tapOn: "New Project"
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
+- tapOn:
+    text: "New Project"
+    retryTapIfNoChange: true
 - tapOn:
     text: "Project name"
     index: 1
@@ -20,8 +25,8 @@ name: Camera photo to project PDF
       text: "Take pattern photo"
     direction: DOWN
 - tapOn: "Take pattern photo"
-- tapOn: "Shutter"
-- tapOn: "Done"
+- tapOn: "Shutter|Take picture"
+- tapOn: "Done|OK"
 - assertVisible: "Review pattern pages"
 - tapOn: "Create pattern PDF"
 - extendedWaitUntil:

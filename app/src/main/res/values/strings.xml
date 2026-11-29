@@ -1415,6 +1415,7 @@
     </plurals>
 
     <string name="backup_title">Backup &amp; Restore</string>
+    <string name="backup_recovery">KnitTools could not open your data. Restoring a backup makes its contents active and keeps the damaged database on this device.</string>
     <string name="backup_description">Save your projects, notes, patterns and local photos in one backup file.</string>
     <string name="backup_privacy">The backup is not encrypted. It may contain private notes, photos and pattern PDFs. Save it somewhere you trust.</string>
     <string name="backup_exclusions">Device settings and language stay unchanged. Trials, purchases, logins and widgets are not transferred. An active work session will require review after restore.</string>

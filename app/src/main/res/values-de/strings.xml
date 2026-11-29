@@ -173,7 +173,7 @@
     <string name="pattern_calibration_invalid_row">Verwende zwei unterschiedliche Zählerstände</string>
     <string name="pattern_calibration_step_first">Schritt 1 von 2: Schiebe die Linie auf deine aktuelle Reihe, prüfe die Nummer und speichere.</string>
     <string name="pattern_calibration_step_last">Schritt 2 von 2: Schiebe die Linie auf eine spätere Reihe, gib ihre Nummer ein und speichere.</string>
-    <string name="pattern_page_jump">Zu Seite springen</string>
+    <string name="pattern_page_jump">Zur Seite springen</string>
     <string name="pattern_page_jump_go">Los</string>
     <string name="pattern_page_number">Seitennummer</string>
     <string name="pattern_page_indicator">Seite %1$d von %2$d</string>
@@ -430,9 +430,9 @@
     <!-- Camera permission -->
 
     <!-- Care symbol categories -->
-    <string name="care_wash_30">30°</string>
-    <string name="care_wash_40">40°</string>
-    <string name="care_wash_60">60°</string>
+    <string name="care_wash_30">30 °C</string>
+    <string name="care_wash_40">40 °C</string>
+    <string name="care_wash_60">60 °C</string>
     <string name="care_wash_hand">Handwäsche</string>
     <string name="care_wash_do_not">Nicht waschen</string>
     <string name="care_bleach_any">Alle Bleichmittel</string>
@@ -1160,6 +1160,7 @@
     </plurals>
 
     <string name="backup_title">Sicherung und Wiederherstellung</string>
+    <string name="backup_recovery">KnitTools konnte deine Daten nicht öffnen. Beim Wiederherstellen werden die Daten aus der Sicherung verwendet. Die beschädigte Datenbank bleibt auf diesem Gerät.</string>
     <string name="backup_description">Speichere Projekte, Notizen, Anleitungen und lokale Fotos in einer Sicherungsdatei.</string>
     <string name="backup_privacy">Die Sicherung ist nicht verschlüsselt. Sie kann private Notizen, Fotos und PDF-Anleitungen enthalten. Speichere sie an einem vertrauenswürdigen Ort.</string>
     <string name="backup_exclusions">Geräteeinstellungen und Sprache bleiben unverändert. Testzeiträume, Käufe, Anmeldungen und Widgets werden nicht übertragen. Eine aktive Arbeitssitzung muss nach der Wiederherstellung überprüft werden.</string>

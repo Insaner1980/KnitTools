@@ -55,7 +55,8 @@ class PostHogAnalyticsTest {
                 throw failure
             }
 
-        assertSame(failure, assertThrows(IllegalStateException::class.java) { factory.create() })
+        val actual = assertThrows(IllegalStateException::class.java) { factory.create(AnalyticsDeliveryGate()) }
+        assertSame(failure, actual)
         assertTrue(requireNotNull(gate).isRetired)
         assertTrue(root.listFiles().orEmpty().isEmpty())
     }
@@ -77,7 +78,8 @@ class PostHogAnalyticsTest {
                 sdk
             }
 
-        assertSame(closeFailure, assertThrows(IllegalStateException::class.java) { factory.create() })
+        val actual = assertThrows(IllegalStateException::class.java) { factory.create(AnalyticsDeliveryGate()) }
+        assertSame(closeFailure, actual)
         verify(exactly = 1) { sdk.close() }
         assertTrue(root.listFiles().orEmpty().isEmpty())
     }

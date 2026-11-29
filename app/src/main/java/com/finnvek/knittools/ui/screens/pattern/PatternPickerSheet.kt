@@ -23,9 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +59,7 @@ import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.SheetOptionRow
 import com.finnvek.knittools.ui.components.SheetTitle
+import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import kotlinx.coroutines.NonCancellable
@@ -123,7 +122,7 @@ fun PatternPickerSheet(
             }
         var pendingProAction by rememberSaveable { mutableStateOf<PendingPatternProAction?>(null) }
         var showDiscardConfirmation by rememberSaveable { mutableStateOf(false) }
-        val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+        val sheetState = rememberExpandedModalSheetState()
         val scope = rememberCoroutineScope()
         val keepSelectedImages: () -> Unit = {
             showDiscardConfirmation = false

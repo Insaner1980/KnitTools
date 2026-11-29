@@ -1,7 +1,9 @@
 package com.finnvek.knittools.pro
 
+import com.finnvek.knittools.ProjectSourceFiles
 import com.finnvek.knittools.domain.model.CounterProject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OnboardingTrialJourneyTest {
@@ -39,5 +41,16 @@ class OnboardingTrialJourneyTest {
                 it.action
             },
         )
+    }
+
+    @Test fun `the Pro destination uses the ordinary steps after any trial origin`() {
+        val navGraph =
+            ProjectSourceFiles.read("app/src/main/java/com/finnvek/knittools/ui/navigation/NavGraph.kt")
+        val proDestination =
+            navGraph
+                .substringAfter("composable(Screen.ProUpgrade.route)")
+                .substringBefore("webPatternEditorDestination(")
+
+        assertTrue(proDestination.contains("trialJourney.facts?.steps(widgetInstalled).orEmpty()"))
     }
 }

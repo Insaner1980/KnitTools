@@ -1,12 +1,16 @@
 package com.finnvek.knittools.repository
 
+import android.content.ContentResolver
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteFullException
 import android.net.Uri
+import android.provider.OpenableColumns
 import com.finnvek.knittools.data.backup.BackupError
 import com.finnvek.knittools.data.backup.BackupException
 import com.finnvek.knittools.data.backup.BackupProviderIo
 import com.finnvek.knittools.data.local.KnitToolsDatabase
+import com.finnvek.knittools.data.storage.IncompleteDestination
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -22,6 +26,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,6 +72,27 @@ class BackupRepositoryFailureTest {
                 assertTrue(File(root, "manual-backup").listFiles().orEmpty().isEmpty())
             }
         }
+
+    @Test fun providerSizeMustBeAnIntegerBeforeZeroCanAuthorizeCleanup() {
+        val destination = mockk<Uri> { every { scheme } returns "content" }
+        val resolver = mockk<ContentResolver>()
+        val context = mockk<Context> { every { contentResolver } returns resolver }
+        val cursor =
+            mockk<Cursor>(relaxed = true) {
+                every { moveToFirst() } returns true
+                every { getLong(0) } returns 0L
+            }
+        every { resolver.query(destination, arrayOf(OpenableColumns.SIZE), null, null, null) } returns cursor
+
+        for (columnType in listOf(Cursor.FIELD_TYPE_NULL, Cursor.FIELD_TYPE_FLOAT, Cursor.FIELD_TYPE_STRING)) {
+            every { cursor.getType(0) } returns columnType
+            assertFalse(IncompleteDestination.isEmpty(context, destination))
+        }
+        every { cursor.getType(0) } returns Cursor.FIELD_TYPE_INTEGER
+        assertTrue(IncompleteDestination.isEmpty(context, destination))
+        every { cursor.getLong(0) } returns 1L
+        assertFalse(IncompleteDestination.isEmpty(context, destination))
+    }
 
     @Test fun failedReadsAndInvalidArchivesLeaveNoPreviewOrTemporaryFiles() =
         runTest {
@@ -214,6 +240,41 @@ class BackupRepositoryFailureTest {
             coVerify(exactly = 1) { yarnCards.withPhotoStorageLock<Unit>(any()) }
             verify(exactly = 0) { database.openHelper }
             assertTrue(staging.all(File::isDirectory))
+        }
+
+    @Test fun interruptedRecoveryKeepsIndependentPruningBlockedWhileJournalRemains() =
+        runTest {
+            val root = temporary.newFolder()
+            val payload = File(root, "manual-backup/${UUID.randomUUID()}/payload").apply { mkdirs() }
+            val journal = File(payload, "restore-files.json").apply { writeText("[]") }
+            val stagedFile = File(payload, "staged.pdf").apply { writeText("staged bytes") }
+            val context = mockk<Context> { every { noBackupFilesDir } returns root }
+            val database = mockk<KnitToolsDatabase>()
+            val yarnCards = mockk<YarnCardRepository>()
+            coEvery { yarnCards.withPhotoStorageLock<Unit>(any()) } coAnswers {
+                firstArg<suspend () -> Unit>().invoke()
+            }
+            val checkpoint =
+                mockk<Cursor>(relaxed = true) {
+                    every { moveToFirst() } returns true
+                    every { getInt(0) } returns 1
+                }
+            every { database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)") } returns checkpoint
+            val repository =
+                BackupRepository(
+                    context,
+                    database,
+                    PatternFileReferenceCoordinator(),
+                    yarnCards,
+                    StandardTestDispatcher(testScheduler),
+                    backgroundScope,
+                    FakeProviderIo(),
+                )
+
+            assertEquals(false, repository.recoverInterruptedOperations())
+            verify { database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)") }
+            assertTrue(journal.isFile)
+            assertEquals("staged bytes", stagedFile.readText())
         }
 
     private suspend fun assertPrepareError(

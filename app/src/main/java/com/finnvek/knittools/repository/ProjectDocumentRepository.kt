@@ -4,6 +4,7 @@ import com.finnvek.knittools.data.local.CounterProjectDao
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ProjectDocumentDao
 import com.finnvek.knittools.data.local.ProjectDocumentEntity
+import com.finnvek.knittools.data.local.ProjectDocumentProgress
 import com.finnvek.knittools.data.local.distinctSqliteQueryChunks
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.domain.model.DEFAULT_READING_GUIDE_FRACTION
@@ -20,10 +21,13 @@ import com.finnvek.knittools.domain.model.sanitizeReadingLineYFraction
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.domain.model.validateProjectDocumentLabel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -118,6 +122,22 @@ class ProjectDocumentRepository
                     ?: documents.firstOrNull(ProjectDocument::isPrimary)
             }
 
+        internal fun observeAutomaticPageChanges(projectId: Long): Flow<ProjectDocumentProgress> =
+            flow {
+                var previous: ProjectDocumentProgress? = null
+                documentDao.observeActiveDocumentProgress(projectId).collect { current ->
+                    val before = previous
+                    previous = current
+                    if (before == null || current == null || before.documentId != current.documentId) return@collect
+                    if (current.followsCurrentRow &&
+                        current.rowCount != before.rowCount &&
+                        current.page != before.page
+                    ) {
+                        emit(current)
+                    }
+                }
+            }.retryOnRepositoryReadFailure()
+
         fun observeDocuments(projectIds: List<Long>): Flow<Map<Long, List<ProjectDocument>>> {
             val idChunks = projectIds.distinctSqliteQueryChunks()
             if (idChunks.isEmpty()) return flowOf(emptyMap())
@@ -169,26 +189,26 @@ class ProjectDocumentRepository
             projectId: Long,
             savedPatternId: Long,
         ): ProjectDocumentMutationResult =
-            fileReferenceCoordinator.withReferenceLock {
-                when (val preparation = prepareSavedPatternDocument(projectId, savedPatternId)) {
-                    SavedPatternDocumentPreparation.AlreadyAttached -> {
-                        ProjectDocumentMutationResult.AlreadyAttached
-                    }
+            mutation {
+                fileReferenceCoordinator.withReferenceLock {
+                    when (val preparation = prepareSavedPatternDocument(projectId, savedPatternId)) {
+                        SavedPatternDocumentPreparation.AlreadyAttached -> {
+                            ProjectDocumentMutationResult.AlreadyAttached
+                        }
 
-                    SavedPatternDocumentPreparation.MissingSavedPattern -> {
-                        ProjectDocumentMutationResult.MissingSavedPattern
-                    }
+                        SavedPatternDocumentPreparation.MissingSavedPattern -> {
+                            ProjectDocumentMutationResult.MissingSavedPattern
+                        }
 
-                    SavedPatternDocumentPreparation.MetadataOnlyPattern -> {
-                        ProjectDocumentMutationResult.MetadataOnlyPattern
-                    }
+                        SavedPatternDocumentPreparation.MetadataOnlyPattern -> {
+                            ProjectDocumentMutationResult.MetadataOnlyPattern
+                        }
 
-                    SavedPatternDocumentPreparation.PdfUnavailable -> {
-                        ProjectDocumentMutationResult.PdfUnavailable
-                    }
+                        SavedPatternDocumentPreparation.PdfUnavailable -> {
+                            ProjectDocumentMutationResult.PdfUnavailable
+                        }
 
-                    is SavedPatternDocumentPreparation.Ready -> {
-                        mutation {
+                        is SavedPatternDocumentPreparation.Ready -> {
                             transactionRunner.run {
                                 addSavedPatternInCurrentTransaction(
                                     projectId = projectId,
@@ -206,16 +226,15 @@ class ProjectDocumentRepository
             localPdfUri: String,
             label: String,
             documentKey: String? = null,
-        ): ProjectDocumentMutationResult {
-            return fileReferenceCoordinator.withReferenceLock {
-                preflightImportedPdf(localPdfUri, label, documentKey)?.let { return@withReferenceLock it }
-                mutation {
+        ): ProjectDocumentMutationResult =
+            mutation {
+                fileReferenceCoordinator.withReferenceLock {
+                    preflightImportedPdf(localPdfUri, label, documentKey)?.let { return@withReferenceLock it }
                     transactionRunner.run {
                         addImportedPdfInCurrentTransaction(projectId, localPdfUri, label, documentKey)
                     }
                 }
             }
-        }
 
         internal suspend fun prepareSavedPatternDocument(
             projectId: Long,
@@ -414,12 +433,12 @@ class ProjectDocumentRepository
                     }
                 }
             if (removedResult is ProjectDocumentMutationResult.Removed) {
-                try {
-                    savedPatternRepository.deleteLocalPatternFileIfUnused(removedResult.document.localPdfUri)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    // Tietokantatila on jo oikein; mahdollinen orpotiedosto voidaan siivota myöhemmin.
+                withContext(NonCancellable) {
+                    try {
+                        savedPatternRepository.deleteLocalPatternFileIfUnused(removedResult.document.localPdfUri)
+                    } catch (_: Exception) {
+                        // Cleanup failure must not change the committed removal result.
+                    }
                 }
             }
             return removedResult

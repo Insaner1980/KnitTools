@@ -11,12 +11,14 @@ import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PatternImageFailureReason
+import com.finnvek.knittools.data.storage.PatternImageInsufficientSpaceException
 import com.finnvek.knittools.data.storage.PatternImageStageException
 import com.finnvek.knittools.data.storage.PatternImageStageFailure
 import com.finnvek.knittools.data.storage.PatternImageValidationException
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.PatternDisplayNames
+import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.repository.CounterRepository
@@ -60,7 +62,7 @@ internal class PatternImageImportViewModel
         private val restoredDraft = restoredState(savedStateHandle)
         private val _uiState =
             MutableStateFlow(
-                if (restoredDraft.selection.pages.isEmpty()) {
+                if (restoredDraft.selection.pages.isEmpty() && !restoredDraft.attachmentPending) {
                     restoredDraft
                 } else {
                     restoredDraft.copy(selection = PatternImageSelection(), phase = PatternImageImportPhase.STAGING)
@@ -78,11 +80,23 @@ internal class PatternImageImportViewModel
 
         init {
             val restored = restoredDraft
-            if (restored.selection.pages.isNotEmpty()) {
+            if (restored.selection.pages.isNotEmpty() || restored.attachmentPending) {
                 restoringDraft = true
                 launchOperation { operationId ->
                     updateOperation(operationId) { it.copy(phase = PatternImageImportPhase.STAGING) }
                     try {
+                        val pendingOutputUri =
+                            savedStateHandle
+                                .get<ArrayList<String>>(KEY_PENDING_OUTPUT)
+                                ?.takeIf { it.size == 2 }
+                                ?.first()
+                        val outputAvailable =
+                            pendingOutputUri != null && restored.projectId != null &&
+                                withContext(ioDispatcher) {
+                                    storage.hasGeneratedPdf(context, restored.projectId, pendingOutputUri)
+                                }
+                        val outputMissing = restored.attachmentPending && !outputAvailable
+                        if (outputMissing) savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
                         val restoredSelection =
                             withContext(ioDispatcher) {
                                 storage.restoreStagedSelection(
@@ -93,7 +107,11 @@ internal class PatternImageImportViewModel
                                 )
                             }
                         updateOperation(operationId) {
-                            it.withRestoredSelection(restoredSelection, restored.selection.pages.size)
+                            it
+                                .copy(
+                                    attachmentPending = outputAvailable,
+                                    error = if (outputMissing) PatternImageImportError.UNREADABLE else it.error,
+                                ).withRestoredSelection(restoredSelection, restored.selection.pages.size)
                         }
                         restoringDraft = false
                         persistState()
@@ -101,7 +119,9 @@ internal class PatternImageImportViewModel
                     } catch (failure: CancellationException) {
                         val projectId = restored.projectId
                         val sessionId = restored.sessionId
-                        if (projectId != null && sessionId != null) finishCancelled(projectId, sessionId, operationId)
+                        if (projectId != null && sessionId != null) {
+                            withContext(NonCancellable) { discardPendingOutput(projectId, sessionId, operationId) }
+                        }
                         throw failure
                     } finally {
                         restoringDraft = false
@@ -392,20 +412,26 @@ internal class PatternImageImportViewModel
             sessionId ?: return
             _uiState.update { it.copy(pickerRequestId = null, pickerLaunched = false, cameraCapturePending = false) }
             persistState()
-            launchOperation { operationId ->
-                val pendingPdfUri = savedStateHandle.get<ArrayList<String>>(KEY_PENDING_OUTPUT)?.firstOrNull()
-                if (pendingPdfUri != null) {
-                    try {
-                        repository.deleteUnreferencedPatternPdf(pendingPdfUri)
-                    } catch (cancellation: CancellationException) {
-                        throw cancellation
-                    } catch (_: Exception) {
-                        showRecoverableError(PatternImageImportError.ATTACHMENT, operationId)
-                        return@launchOperation
-                    }
+            launchOperation { operationId -> discardPendingOutput(projectId, sessionId, operationId) }
+        }
+
+        private suspend fun discardPendingOutput(
+            projectId: Long,
+            sessionId: String,
+            operationId: String,
+        ) {
+            val pendingPdfUri = savedStateHandle.get<ArrayList<String>>(KEY_PENDING_OUTPUT)?.firstOrNull()
+            if (pendingPdfUri != null) {
+                try {
+                    repository.deleteUnreferencedPatternPdf(pendingPdfUri)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    showRecoverableError(PatternImageImportError.ATTACHMENT, operationId)
+                    return
                 }
-                finishCancelled(projectId, sessionId, operationId)
             }
+            finishCancelled(projectId, sessionId, operationId)
         }
 
         private fun startCreation() {
@@ -455,7 +481,7 @@ internal class PatternImageImportViewModel
                 }
                 val attached =
                     try {
-                        attachGeneratedPattern(projectId, output)
+                        repository.attachGeneratedPattern(context, projectId, output)
                     } catch (failure: CancellationException) {
                         // The attachment check confirmed that cancellation did not commit the file.
                         uncommittedOutputUri = output.first
@@ -503,51 +529,6 @@ internal class PatternImageImportViewModel
             withContext(ioDispatcher) {
                 storage.hasCreationSpace(context, state.selection.totalBytes)
             }
-
-        private suspend fun attachGeneratedPattern(
-            projectId: Long,
-            output: Pair<String, String>,
-        ): Boolean? {
-            val attachment =
-                runCatching {
-                    val project = repository.getProject(projectId)
-                    val label =
-                        if (project != null) {
-                            context.getString(R.string.pattern_images_document_label, project.name)
-                        } else {
-                            context.getString(R.string.pattern_images_document_fallback)
-                        }
-                    repository.attachPattern(
-                        id = projectId,
-                        patternUri = output.first,
-                        patternName = PatternDisplayNames.documentLabel(label),
-                        currentPatternPage = 0,
-                        patternRowMapping = null,
-                        makeLabelUnique = true,
-                    )
-                }
-            when (attachment.getOrNull()) {
-                is ProjectDocumentMutationResult.Added,
-                ProjectDocumentMutationResult.AlreadyAttached,
-                ProjectDocumentMutationResult.DuplicateUri,
-                ProjectDocumentMutationResult.DuplicateDocumentKey,
-                -> return true
-
-                else -> Unit
-            }
-            val failure = attachment.exceptionOrNull()
-
-            val committed =
-                withContext(NonCancellable) {
-                    runCatching { repository.isPatternDocumentAttached(projectId, output.first) }
-                        .getOrNull()
-                }
-            // An unreadable attachment state must not authorize deleting a potentially committed PDF.
-            if (committed == null) return null
-            if (committed) return true
-            if (failure is CancellationException) throw failure
-            return false
-        }
 
         private suspend fun deleteGeneratedPdf(uri: String?) {
             uri ?: return
@@ -612,10 +593,10 @@ internal class PatternImageImportViewModel
             operationId: String,
         ) {
             val error =
-                if (failure is PatternImageValidationException) {
-                    failure.reason.toImportError()
-                } else {
-                    fallback
+                when (failure) {
+                    is PatternImageValidationException -> failure.reason.toImportError()
+                    is PatternImageInsufficientSpaceException -> PatternImageImportError.LOW_STORAGE
+                    else -> fallback
                 }
             showRecoverableError(error, operationId)
         }
@@ -625,8 +606,12 @@ internal class PatternImageImportViewModel
             origin: PatternImageImportOrigin,
         ): Boolean {
             val current = _uiState.value
-            if (ownerProjectId != null && ownerProjectId != projectId) return false
-            if (activeOperationId != null) return false
+            if ((ownerProjectId != null && ownerProjectId != projectId) ||
+                activeOperationId != null ||
+                !proManager.hasCurrentFeature(ProFeature.PATTERN_CAMERA_SCAN)
+            ) {
+                return false
+            }
             val finished =
                 current.phase == PatternImageImportPhase.SUCCESS || current.phase == PatternImageImportPhase.CANCELLED
             if (!finished && current.sessionId != null) {
@@ -676,6 +661,52 @@ internal class PatternImageImportViewModel
             savedStateHandle.savePatternImageImport(_uiState.value, savePages = !restoringDraft)
         }
     }
+
+private suspend fun CounterRepository.attachGeneratedPattern(
+    context: Context,
+    projectId: Long,
+    output: Pair<String, String>,
+): Boolean? {
+    val attachment =
+        runCatching {
+            val project = getProject(projectId)
+            val label =
+                if (project != null) {
+                    context.getString(R.string.pattern_images_document_label, project.name)
+                } else {
+                    context.getString(R.string.pattern_images_document_fallback)
+                }
+            attachPattern(
+                id = projectId,
+                patternUri = output.first,
+                patternName = PatternDisplayNames.documentLabel(label),
+                currentPatternPage = 0,
+                patternRowMapping = null,
+                makeLabelUnique = true,
+            )
+        }
+    when (attachment.getOrNull()) {
+        is ProjectDocumentMutationResult.Added,
+        ProjectDocumentMutationResult.AlreadyAttached,
+        ProjectDocumentMutationResult.DuplicateUri,
+        ProjectDocumentMutationResult.DuplicateDocumentKey,
+        -> return true
+
+        else -> Unit
+    }
+    val failure = attachment.exceptionOrNull()
+
+    val committed =
+        withContext(NonCancellable) {
+            runCatching { isPatternDocumentAttached(projectId, output.first) }
+                .getOrNull()
+        }
+    // An unreadable attachment state must not authorize deleting a potentially committed PDF.
+    if (committed == null) return null
+    if (committed) return true
+    if (failure is CancellationException) throw failure
+    return false
+}
 
 private const val KEY_PROJECT_ID = "pattern_image_project_id"
 private const val KEY_SESSION_ID = "pattern_image_session_id"
@@ -754,10 +785,10 @@ private fun PatternImageImportUiState.withRestoredSelection(
 ): PatternImageImportUiState {
     val selection = restoredSelection ?: PatternImageSelection()
     val rejectedPages = selection.pages.size != expectedPageCount
-    val restoredError = if (rejectedPages) PatternImageImportError.UNREADABLE else this.error
+    val restoredError = if (rejectedPages && !attachmentPending) PatternImageImportError.UNREADABLE else this.error
     return copy(
         selection = selection,
-        sessionId = if (restoredSelection != null) sessionId else UUID.randomUUID().toString(),
+        sessionId = if (restoredSelection != null || attachmentPending) sessionId else UUID.randomUUID().toString(),
         cameraCapturePending = restoredSelection != null && cameraCapturePending,
         phase = if (restoredError != null) PatternImageImportPhase.ERROR else selectionPhase(selection.pages),
         error = restoredError,

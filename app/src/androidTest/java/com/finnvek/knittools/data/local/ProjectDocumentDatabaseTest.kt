@@ -1,10 +1,22 @@
 package com.finnvek.knittools.data.local
 
+import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.finnvek.knittools.domain.calculator.RowMarker
+import com.finnvek.knittools.domain.calculator.serializeMapping
+import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.repository.PatternAnnotationLayerRepository
+import com.finnvek.knittools.repository.ProjectDocumentFileAvailability
+import com.finnvek.knittools.repository.ProjectDocumentRepository
+import com.finnvek.knittools.repository.RoomCounterTestFixture
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,6 +55,63 @@ class ProjectDocumentDatabaseTest {
     }
 
     @Test
+    fun automaticPageChangeUsesTheActiveDocumentAndCommittedCount() =
+        runTest {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val fixture = RoomCounterTestFixture(database, context)
+            val layers =
+                PatternAnnotationLayerRepository(database.patternAnnotationLayerDao(), fixture.transactionRunner)
+            val projects = database.counterProjectDao()
+            val project =
+                CounterProjectEntity(
+                    name = "Reader",
+                    count = 4,
+                    currentPatternPage = 9,
+                    readingLineFollowCurrentRow = false,
+                )
+            val projectId = projects.insert(project)
+            val primary = dao.insert(document(projectId, key = "primary", uri = "file:///primary.pdf", primary = true))
+            val active =
+                dao.insert(
+                    document(projectId, key = "active", uri = "file:///active.pdf").copy(
+                        currentPage = -1,
+                        rowMapping = serializeMapping(listOf(RowMarker(row = 5, page = 2, yPosition = 0.2f))),
+                    ),
+                )
+            assertEquals(primary, dao.observeActiveDocumentProgress(projectId).first()?.documentId)
+            layers.activateProjectLayer(projectId, "active")
+            assertEquals(
+                ProjectDocumentProgress(active, rowCount = 4, page = 0, followsCurrentRow = true),
+                dao.observeActiveDocumentProgress(projectId).first(),
+            )
+            val ready = CompletableDeferred<Unit>()
+            val observedDao =
+                object : ProjectDocumentDao by dao {
+                    override fun observeActiveDocumentProgress(projectId: Long) =
+                        dao.observeActiveDocumentProgress(projectId).onEach { ready.complete(Unit) }
+                }
+            val documents =
+                ProjectDocumentRepository(
+                    observedDao,
+                    projects,
+                    fixture.savedPatternRepository,
+                    layers,
+                    fixture.transactionRunner,
+                    ProjectDocumentFileAvailability(context, Dispatchers.IO),
+                )
+
+            val event = async { documents.observeAutomaticPageChanges(projectId).first() }
+            ready.await()
+            assertTrue(fixture.counterRepository().applyMainCounterChange(projectId, MainCounterChange.Increment))
+            assertEquals(
+                ProjectDocumentProgress(active, rowCount = 5, page = 2, followsCurrentRow = true),
+                event.await(),
+            )
+            assertEquals(9, projects.getProject(projectId)?.currentPatternPage)
+            assertEquals(0, dao.getById(primary)?.currentPage)
+        }
+
+    @Test
     fun daoOrdersDocumentsAndRejectsDuplicateIdentityAndSecondPrimary() =
         runTest {
             val projectId = database.counterProjectDao().insert(CounterProjectEntity(name = "Cardigan"))
@@ -55,7 +124,7 @@ class ProjectDocumentDatabaseTest {
                         localPdfUri = "file:///chart.pdf",
                     ),
                 )
-            dao.insert(document(projectId, id = 0, order = 1, key = "b", uri = "file:///b.pdf"))
+            val secondaryId = dao.insert(document(projectId, id = 0, order = 1, key = "b", uri = "file:///b.pdf"))
             dao.insert(
                 document(
                     projectId,
@@ -100,6 +169,10 @@ class ProjectDocumentDatabaseTest {
                     ),
                 )
             }
+            assertConstraintFailure {
+                dao.setPrimary(documentId = secondaryId, projectId = projectId, updatedAt = 100L)
+            }
+            assertEquals("a", dao.observePrimary(projectId).first()?.documentKey)
         }
 
     @Test

@@ -57,6 +57,20 @@ internal data class CounterSessionUndo(
     }
 
     companion object {
+        // A non-UUID token distinguishes new changes outside a session from legacy rows with no snapshot.
+        val outsideSessionSnapshot: String =
+            CounterSessionUndo(
+                sessionToken = "outside-session",
+                recoveryIntervalToken = null,
+                reviewedDurationBaselineSeconds = 0L,
+                reviewedRowsWorked = 0,
+                reviewedLastObservedRow = 0,
+                trustedLastObservedRow = 0,
+                trustedRowsWorked = 0,
+                unreviewedRowsWorked = 0,
+                pendingRowsWorked = 0,
+            ).encode()
+
         fun capture(active: ActiveSessionEntity): CounterSessionUndo =
             CounterSessionUndo(
                 sessionToken = active.sessionToken,

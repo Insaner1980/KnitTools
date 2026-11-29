@@ -114,6 +114,7 @@ import com.finnvek.knittools.ui.findActivity
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.LocalAdaptiveContentSize
 import com.finnvek.knittools.ui.navigation.CounterLaunchRequest
+import com.finnvek.knittools.ui.navigation.LocalEntryActionsBlocked
 import com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult
 import com.finnvek.knittools.ui.platform.openExternalWebLink
 import com.finnvek.knittools.ui.screens.pattern.PatternPickerMode
@@ -294,9 +295,9 @@ fun ProjectContentHost(
     var projectDocumentError by remember { mutableStateOf<ProjectDocumentError?>(null) }
     var showStepSizeSheet by rememberSaveable(state.projectId) { mutableStateOf(false) }
     var stepDelta by remember(state.projectId) { mutableStateOf<Int?>(null) }
-    val stepLifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(viewModel, state.projectId, stepLifecycleOwner) {
-        stepLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(viewModel, state.projectId, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             try {
                 viewModel.stepFeedback.collectLatest { feedback ->
                     if (feedback.projectId == state.projectId) {
@@ -369,17 +370,6 @@ fun ProjectContentHost(
             hideProjectScopedOverlays()
         }
         previousOverlayProjectId = state.projectId
-    }
-
-    LaunchedEffect(openWorkSessionActions, state.projectId, state.startupReady) {
-        if (openWorkSessionActions && state.startupReady) {
-            if (!state.isCompleted) {
-                projectActionTargetId = state.projectId
-                focusWorkSession = true
-                showProjectActionsSheet = true
-            }
-            onWorkSessionActionsOpened()
-        }
     }
 
     val requestPhotoGallery = {
@@ -729,6 +719,7 @@ fun ProjectContentHost(
                 projectYarnNotes = state.projectYarnNotes,
                 showNotesSheet = showNotesSheet,
                 notes = state.notes,
+                notesSaveFailed = state.notesSaveFailed,
                 showPatternPicker = showPatternPicker,
                 initialCameraRequestId = initialCameraRequestId,
                 projectId = state.projectId,
@@ -1127,30 +1118,32 @@ fun ProjectContentHost(
         )
     }
 
-    if (state.pendingProjectCompletionSession != null) {
+    state.pendingProjectCompletionSession?.let { session ->
         ActiveSessionCompletionDialog(
-            onSave = { viewModel.completeProjectWithActiveSession(saveSession = true) },
-            onDiscard = { viewModel.completeProjectWithActiveSession(saveSession = false) },
+            onSave = { viewModel.completeProjectWithActiveSession(saveSession = true, expectedSession = session) },
+            onDiscard = { viewModel.completeProjectWithActiveSession(saveSession = false, expectedSession = session) },
             onCancel = viewModel::cancelProjectCompletionSessionChoice,
         )
     }
 
-    if (state.pendingProjectDeletionSession != null) {
+    state.pendingProjectDeletionSession?.let { session ->
         ActiveSessionDeletionDialog(
-            onDiscardAndDelete = viewModel::deleteProjectDiscardingActiveSession,
+            onDiscardAndDelete = { viewModel.deleteProjectDiscardingActiveSession(session) },
             onCancel = viewModel::cancelProjectDeletionSessionChoice,
         )
     }
 
     state.sessionStopSummary?.let { summary ->
-        SessionStopSummaryDialog(
-            projectName = summary.projectName,
-            durationSeconds = summary.durationSeconds,
-            rowsWorked = summary.rowsWorked,
-            onSave = viewModel::saveStoppedWorkSession,
-            onDiscard = viewModel::discardStoppedWorkSession,
-            onCancel = viewModel::cancelSessionStop,
-        )
+        key(summary) {
+            SessionStopSummaryDialog(
+                projectName = summary.projectName,
+                durationSeconds = summary.durationSeconds,
+                rowsWorked = summary.rowsWorked,
+                onSave = { viewModel.saveStoppedWorkSession(summary) },
+                onDiscard = { viewModel.discardStoppedWorkSession(summary) },
+                onCancel = viewModel::cancelSessionStop,
+            )
+        }
     }
 
     state.workSessionErrorRes?.let { messageRes ->
@@ -1193,6 +1186,25 @@ fun ProjectContentHost(
             snackbarHostState.currentSnackbarData != null,
             state.blocksJourneyAction(),
         ).any { it }
+    val workSessionBlocked = journeyActionBlocked || LocalEntryActionsBlocked.current
+    LaunchedEffect(
+        openWorkSessionActions,
+        state.projectId,
+        state.startupReady,
+        state.isCompleted,
+        workSessionBlocked,
+        lifecycleOwner,
+    ) {
+        if (!openWorkSessionActions || !state.startupReady || workSessionBlocked) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!state.isCompleted) {
+                projectActionTargetId = state.projectId
+                focusWorkSession = true
+                showProjectActionsSheet = true
+            }
+            onWorkSessionActionsOpened()
+        }
+    }
     CounterJourneyRequestEffect(
         request = journeyRequest,
         state = state,
@@ -1920,6 +1932,7 @@ data class CounterSheetState(
     val attachedSavedPatternIds: Set<Long>,
     val isRestoringProject: Boolean = false,
     val initialCameraRequestId: String? = null,
+    val notesSaveFailed: Boolean = false,
 )
 
 data class CounterSheetActions(
@@ -1983,6 +1996,7 @@ private fun CounterScreenSheets(
     if (state.showNotesSheet) {
         NotesSheet(
             notes = state.notes,
+            notesSaveFailed = state.notesSaveFailed,
             onNotesChange = actions.onNotesChange,
             onDismiss = actions.onNotesDismiss,
             onExpandToFullScreen = actions.onNotesExpand,
@@ -2162,6 +2176,7 @@ private fun CountersListSheet(
 @Composable
 private fun NotesSheet(
     notes: String,
+    notesSaveFailed: Boolean,
     onNotesChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onExpandToFullScreen: () -> Unit,
@@ -2212,6 +2227,11 @@ private fun NotesSheet(
                 shape = MaterialTheme.shapes.large,
                 colors = cardTextFieldColors(),
             )
+            if (notesSaveFailed) {
+                TextButton(onClick = { onNotesChange(notes) }) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
         }
     }
 }

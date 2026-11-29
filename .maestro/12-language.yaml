@@ -3,6 +3,9 @@ name: Runtime language switch and persistence
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
 - tapOn: "SETTINGS"
 - tapOn: "App language"
 - tapOn: "Suomi"
@@ -10,6 +13,14 @@ name: Runtime language switch and persistence
 - launchApp
 - tapOn: "ASETUKSET"
 - assertVisible: "Sovelluksen kieli"
+- assertVisible: "Suomi"
 - tapOn: "Sovelluksen kieli"
 - tapOn: "English"
 - assertVisible: "App language"
+- launchApp
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
+- tapOn: "SETTINGS"
+- assertVisible: "App language"
+- assertVisible: "English"

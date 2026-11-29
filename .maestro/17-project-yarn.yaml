@@ -16,7 +16,9 @@ name: Project yarn usage and persistence
     direction: DOWN
 - tapOn: "Yarn"
 - tapOn: "Add yarn to this project"
-- tapOn: "Yarn name"
+- tapOn:
+    text: "Yarn name"
+    index: 1
 - inputText: "Maestro Project Wool"
 - hideKeyboard
 - scrollUntilVisible:
@@ -29,12 +31,14 @@ name: Project yarn usage and persistence
       text: "Track usage for Maestro Project Wool"
     direction: DOWN
 - tapOn: "Track usage for Maestro Project Wool"
+- assertVisible: "Meters"
 - tapOn:
-    text: 'Allocated to this project \(Meters\)'
+    text: "Allocated to this project"
     index: 1
 - inputText: "200"
+- hideKeyboard
 - tapOn:
-    text: 'Used \(Meters\)'
+    text: "Used"
     index: 1
 - inputText: "75"
 - hideKeyboard

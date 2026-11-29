@@ -539,6 +539,40 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `closing during a committed autosave does not append the same edit twice`() =
+        runTest {
+            val project = observeProjectWithBaseNotes()
+            var storedNotes = "Base external"
+            coEvery { repository.getProject(1L) } coAnswers { project.copy(notes = storedNotes) }
+            coEvery { repository.saveProjectNotes(1L, any(), any(), false) } coAnswers {
+                val previous = storedNotes
+                storedNotes = mergeProjectNotes(arg(1), arg(2), previous)
+                if (previous == "Base external") {
+                    try {
+                        awaitCancellation()
+                    } catch (cancelled: CancellationException) {
+                        throw CancelledNotesMerge(previous, storedNotes, cancelled)
+                    }
+                }
+                ProjectNotesSaveResult.Saved(project.copy(notes = storedNotes))
+            }
+            val editor = createEditor()
+            val store = androidx.lifecycle.ViewModelStore()
+            store.put("editor", editor)
+            runCurrent()
+            editor.onNotesChanged("Base local")
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertEquals("Base external local", storedNotes)
+
+            store.clear()
+            advanceUntilIdle()
+
+            assertEquals("Base external local", storedNotes)
+            coVerify(exactly = 1) { repository.saveProjectNotes(1L, any(), any(), false) }
+        }
+
+    @Test
     fun `a failed shutdown reconciliation read leaves the last long edit recoverable`() =
         runTest {
             val project = observeProjectWithBaseNotes()
@@ -712,6 +746,31 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
+    @Test
+    fun `long note edit survives saved state restoration when both writes fail`() =
+        runTest {
+            val stored = "Existing text. ".repeat(1500)
+            val edited = stored + "Latest edit."
+            val project = CounterProject(id = 1L, name = "Test", notes = stored, notesCreated = true)
+            every { repository.observeProject(1L) } returns flowOf(project)
+            val storage = mockk<NotesDraftStorage>()
+            coEvery { storage.write(1L, any(), any()) } returns false
+            coEvery { storage.read(1L, any()) } returns null
+            val handle = SavedStateHandle(mapOf("projectId" to 1L))
+            val editor = createEditor(handle, storage)
+            runCurrent()
+
+            editor.onNotesChanged(edited)
+            advanceUntilIdle()
+            assertTrue(editor.uiState.value.saveFailed)
+
+            val restoredHandle = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
+            val restored = createEditor(restoredHandle, storage)
+            runCurrent()
+
+            assertEquals(edited, restored.uiState.value.notes)
+        }
+
     @Test
     fun `failed final save restores a reconciled draft that grew too large for saved state`() =
         verifyRestoredCorrection("Base" + " external".repeat(2_000), expectFile = true)

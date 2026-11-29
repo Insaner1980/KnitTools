@@ -274,6 +274,12 @@ try {
             param($fixture)
             Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'plugins { id("io.sentry.android.gradle") }'
         }
+        Test-Mutation -Name "capped-required-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "Required INTERNET permission cannot have an SDK cap" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace('android:name="android.permission.INTERNET"', 'android:name="android.permission.INTERNET" android:maxSdkVersion="30"'))
+        }
         Test-Mutation -Name "aliased-sentry-plugin" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "renamed catalog Sentry plugin is detected" -Mutate {
             param($fixture)
             Add-Content -LiteralPath (Join-Path $fixture "gradle/libs.versions.toml") -Value 'diagnostics = { id = "io.sentry.android.gradle", version = "1.0" }'
@@ -290,6 +296,12 @@ try {
         Test-Mutation -Name "room-documented-annotation" -ExpectedStatus "PASS" -ExpectedCheck "room-schema" -PassMessage "KDoc does not count as a Room declaration" -Mutate {
             param($fixture)
             Set-FileText (Join-Path $fixture "app/src/main/java/DatabaseNote.kt") '/** The application uses @Database for persistence. */'
+        }
+        Test-Mutation -Name "room-commented-auto-migration" -ExpectedStatus "FAIL" -ExpectedCheck "room-schema" -PassMessage "A commented automatic migration does not count" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt"
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace("AutoMigration(from = 1, to = 2),", "// AutoMigration(from = 1, to = 2),"))
         }
         $databaseRelativePath = "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt"
         $databaseSource = Get-Content -Raw -LiteralPath (Join-Path $RepoRoot $databaseRelativePath)
@@ -371,6 +383,15 @@ try {
                 $replacement = '    <files-path name="yarn_photos" path="yarn_photos/" />' + "`r`n`$1"
                 Set-FileText -Path $path -Text ($text -replace '(</paths>)', $replacement)
             }
+
+        Test-Mutation -Name "release-file-provider-root" -ExpectedStatus "FAIL" -ExpectedCheck "file-provider-roots" -PassMessage "Release FileProvider resource takes precedence" -Mutate {
+            param($fixture)
+            $source = Join-Path $fixture "app/src/main/res/xml/file_paths.xml"
+            $target = Join-Path $fixture "app/src/release/res/xml/file_paths.xml"
+            $text = Get-Content -Raw -LiteralPath $source
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Set-FileText $target ($text.Replace('</paths>', '<files-path name="yarn_photos" path="yarn_photos/" /></paths>'))
+        }
 
         Test-Mutation -Name "release-source-export" -ExpectedStatus "FAIL" -ExpectedCheck "exported-components" -ExpectedDetail "app/src/release/AndroidManifest.xml" -PassMessage "release source overlay cannot add an exported receiver" -Mutate {
             param($fixture)

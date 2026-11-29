@@ -140,6 +140,47 @@ abstract class BillingRecoveryFixture {
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillingRecoveryTest : BillingRecoveryFixture() {
     @Test
+    fun `restore waiting for setup can recover after initial ownership query fails`() =
+        runTest(dispatcher) {
+            every { client.isReady } returns false
+            val restore = async { billing.restorePurchasesWithResult() }
+            runCurrent()
+            assertFalse(restore.isCompleted)
+
+            coEvery { client.queryPurchasesAsync(any()) } returnsMany
+                listOf(
+                    purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE),
+                    purchases(BillingClient.BillingResponseCode.OK, listOf(purchased())),
+                )
+            every { client.isReady } returns true
+            connection.onBillingSetupFinished(result(BillingClient.BillingResponseCode.OK))
+
+            assertEquals(RestorePurchasesResult.RESTORED, restore.await())
+            assertTrue(billing.isProPurchased.value)
+        }
+
+    @Test
+    fun `late cached ownership cannot override a successful empty Play query`() =
+        runTest(dispatcher) {
+            billing.destroy()
+            val cached = CompletableDeferred<Boolean>()
+            val cache = mockk<PurchaseOwnershipCache>(relaxed = true)
+            coEvery { cache.read() } coAnswers { cached.await() }
+            billing = BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate), cache)
+            billing.initialize()
+            assertFalse(billing.purchaseStateReady.value)
+
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+            assertEquals(RestorePurchasesResult.NOT_FOUND, billing.restorePurchasesWithResult())
+            assertTrue(billing.purchaseStateReady.value)
+
+            cached.complete(true)
+            runCurrent()
+            assertFalse(billing.isProPurchased.value)
+            coVerify(exactly = 1) { cache.write(false) }
+        }
+
+    @Test
     fun `disconnected checkout unlocks only after host return and ownership reconciliation`() =
         runTest(dispatcher) {
             mockkStatic(TextUtils::class)
@@ -182,8 +223,11 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             billing.refreshPurchasesOnResume()
             runCurrent()
             assertTrue(billing.purchaseFlowInFlight.value)
-            resumedOwnership.complete(purchases(BillingClient.BillingResponseCode.OK))
+            resumedOwnership.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
             runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+            advanceUntilIdle()
 
             assertFalse(billing.purchaseFlowInFlight.value)
             billing.retryProductDetails()

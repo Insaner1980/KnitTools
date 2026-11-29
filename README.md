@@ -39,7 +39,7 @@ Package entries are under `app/src/main/java/com/finnvek/knittools`. The applica
 
 ## Build And Test
 
-Use the checked-in wrapper with **JDK 17 (Eclipse Temurin)** and the configured Android SDK. Current configuration uses Gradle 9.8.1, compile/target SDK 37, minimum SDK 29, and Room schema 30. The version catalog and Gradle files are authoritative.
+Use the [checked-in Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) with **JDK 17 (Eclipse Temurin)** and the configured Android SDK. Current configuration uses compile SDK 37.2, target SDK 37, minimum SDK 29, and Room schema 30. The version catalog and Gradle files are authoritative.
 
 From Windows PowerShell:
 
@@ -65,7 +65,7 @@ Release artifact tasks require the following private configuration; do not commi
 
 Debug and profile-producer variants can generate ignored placeholder Firebase configuration when real configuration is absent. Release artifacts cannot use that fallback. A lint-only release check can run without producing a configured/signed release artifact.
 
-Release minifies/shrinks resources and configures Crashlytics mapping upload. Android Firebase Auth/Functions dependencies are forbidden by the current release boundary. The written Ravelry permission requirement before Play release remains recorded in [config/security-decisions.md](config/security-decisions.md); configuration/source inspection is not release certification.
+Release minifies/shrinks resources and configures Crashlytics mapping upload. Android Firebase Auth/Functions dependencies are forbidden by the current release boundary. See the [first release checklist](JULKAISUTARKISTUKSET.md) for the remaining publication checks.
 
 ## Documentation
 

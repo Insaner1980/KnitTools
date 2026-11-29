@@ -5,11 +5,13 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.AssetFileDescriptor
+import android.database.MatrixCursor
 import android.graphics.Color
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -168,6 +170,32 @@ class PatternPdfExporterTest {
         }
 
     @Test
+    fun failureBeforeCopyPreservesDestinationThatIsNoLongerEmpty() =
+        runBlocking {
+            val source = createPdf("source-render-failure.pdf", pageCount = 1)
+            val destination = fixture.newFile("destination-changed-during-render.pdf")
+
+            val failure =
+                runCatching {
+                    exporter.export(
+                        sourceUri = source.toUri(),
+                        destinationUri = destination.toUri(),
+                        annotations = emptyList(),
+                        trackerHighlights = emptyMap(),
+                        style = renderStyle(),
+                    ) {
+                        destination.writeBytes(SENTINEL)
+                        throw IOException("Synthetic render failure")
+                    }
+                }.exceptionOrNull()
+
+            assertEquals("Synthetic render failure", failure?.message)
+            assertTrue(destination.isFile)
+            assertArrayEquals(SENTINEL, destination.readBytes())
+            assertTempDirectoryEmpty()
+        }
+
+    @Test
     fun destinationWriteFailureCleansTemporaryFile() =
         runBlocking {
             val source = createPdf("source-error.pdf", pageCount = 1)
@@ -189,35 +217,59 @@ class PatternPdfExporterTest {
         }
 
     @Test
-    fun partialDestinationIsDeletedWhenProviderWriteFails() =
-        runBlocking {
-            val source = createPdf("source-copy-error.pdf", pageCount = 1)
-            val partial = fixture.newFile("partial.pdf")
-            val provider = FailingWriteProvider(source, partial)
-            val resolver = ContentResolver.wrap(provider)
-            val wrappedContext =
-                object : ContextWrapper(context) {
-                    override fun getContentResolver(): ContentResolver = resolver
-                }
-            val pdfExporter = PatternPdfExporter.createForTest(wrappedContext, Dispatchers.IO)
+    fun partialDestinationIsDeletedWhenProviderWriteFails() = verifyPartialDestinationCleanup(allowDelete = true)
 
-            val failure =
-                runCatching {
-                    pdfExporter.export(
-                        sourceUri = "content://knittools.test/${source.name}".toUri(),
-                        destinationUri = "content://knittools.test/partial.pdf".toUri(),
-                        annotations = emptyList(),
-                        trackerHighlights = emptyMap(),
-                        style = renderStyle(),
-                        onProgress = {},
-                    )
-                }.exceptionOrNull()
+    @Test
+    fun providerRefusalPreservesTheCopyFailureAndReportsCleanupFailure() =
+        verifyPartialDestinationCleanup(allowDelete = false)
 
-            assertEquals("Synthetic destination write failure", failure?.message)
-            assertTrue(provider.deletedAfterWrite)
+    @Test
+    fun overwriteFailureDoesNotDeleteAnExistingDestination() =
+        verifyPartialDestinationCleanup(allowDelete = true, original = SENTINEL)
+
+    private fun verifyPartialDestinationCleanup(
+        allowDelete: Boolean,
+        original: ByteArray = byteArrayOf(),
+    ) = runBlocking {
+        val source = createPdf("source-copy-error.pdf", pageCount = 1)
+        val partial = fixture.newFile("partial.pdf").apply { writeBytes(original) }
+        val provider = FailingWriteProvider(source, partial, allowDelete)
+        val resolver = ContentResolver.wrap(provider)
+        val wrappedContext =
+            object : ContextWrapper(context) {
+                override fun getContentResolver(): ContentResolver = resolver
+            }
+        val pdfExporter = PatternPdfExporter.createForTest(wrappedContext, Dispatchers.IO)
+
+        val failure =
+            runCatching {
+                pdfExporter.export(
+                    sourceUri = "content://knittools.test/${source.name}".toUri(),
+                    destinationUri = "content://knittools.test/partial.pdf".toUri(),
+                    annotations = emptyList(),
+                    trackerHighlights = emptyMap(),
+                    style = renderStyle(),
+                    onProgress = {},
+                )
+            }.exceptionOrNull()
+
+        assertEquals("Synthetic destination write failure", failure?.message)
+        if (original.isNotEmpty()) {
+            assertFalse(provider.deleteAttemptedAfterWrite)
+            assertTrue(partial.exists())
+        } else if (allowDelete) {
+            assertTrue(provider.deleteAttemptedAfterWrite)
             assertFalse(partial.exists())
-            assertTempDirectoryEmpty()
+        } else {
+            assertTrue(provider.deleteAttemptedAfterWrite)
+            assertEquals(1L, partial.length())
+            assertEquals(
+                "Content provider did not remove the incomplete destination",
+                failure?.suppressed?.single()?.message,
+            )
         }
+        assertTempDirectoryEmpty()
+    }
 
     @Test
     fun directExporterRejectsPageLimitBeforeRenderingOrDestinationWrite() =
@@ -397,9 +449,21 @@ class PatternPdfExporterTest {
     private class FailingWriteProvider(
         private val source: File,
         private val partial: File,
+        private val allowDelete: Boolean,
     ) : PdfTestContentProvider() {
-        var deletedAfterWrite = false
+        var deleteAttemptedAfterWrite = false
             private set
+
+        override fun query(
+            uri: Uri,
+            projection: Array<out String>?,
+            selection: String?,
+            selectionArgs: Array<out String>?,
+            sortOrder: String?,
+        ): MatrixCursor? {
+            if (!partial.exists()) return null
+            return MatrixCursor(arrayOf(OpenableColumns.SIZE)).apply { addRow(arrayOf(partial.length())) }
+        }
 
         override fun openFile(
             uri: Uri,
@@ -436,8 +500,8 @@ class PatternPdfExporterTest {
             selection: String?,
             selectionArgs: Array<out String>?,
         ): Int {
-            deletedAfterWrite = partial.length() > 0
-            return if (partial.delete()) 1 else 0
+            deleteAttemptedAfterWrite = partial.length() > 0
+            return if (allowDelete && partial.delete()) 1 else 0
         }
     }
 

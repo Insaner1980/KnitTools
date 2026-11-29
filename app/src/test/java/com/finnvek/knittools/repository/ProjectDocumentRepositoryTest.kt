@@ -322,15 +322,31 @@ class ProjectDocumentRepositoryTest {
             val secondary = document(id = 11L, order = 1, uri = URI_B, key = "local:b")
             coEvery { documentDao.getById(11L) } returns secondary
             coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(primary, secondary)
-            coEvery { savedPatternRepository.deleteLocalPatternFileIfUnused(URI_B) } throws
-                IllegalStateException("cleanup failed")
+            val failures = listOf(IllegalStateException("cleanup failed"), CancellationException("cleanup cancelled"))
+            for (failure in failures) {
+                coEvery { savedPatternRepository.deleteLocalPatternFileIfUnused(URI_B) } throws failure
 
-            val result = repository.remove(PROJECT_ID, 11L)
+                val result = repository.remove(PROJECT_ID, 11L)
 
-            assertTrue(result is ProjectDocumentMutationResult.Removed)
-            assertEquals(10L, (result as ProjectDocumentMutationResult.Removed).newPrimary?.id)
-            assertTrue(result.newPrimary?.isPrimary == true)
+                assertTrue(result is ProjectDocumentMutationResult.Removed)
+                assertEquals(10L, (result as ProjectDocumentMutationResult.Removed).newPrimary?.id)
+                assertTrue(result.newPrimary?.isPrimary == true)
+            }
             coVerify(exactly = 0) { documentDao.clearPrimary(any(), any()) }
+        }
+
+    @Test
+    fun `attachment preparation failures become persistence failures without inserting documents`() =
+        runTest {
+            coEvery { documentDao.getBySavedPatternId(PROJECT_ID, 8L) } throws IllegalStateException("DAO unavailable")
+            coEvery { availability.isAvailable(URI_A) } throws IllegalStateException("storage unavailable")
+
+            assertEquals(ProjectDocumentMutationResult.PersistenceFailure, repository.addSavedPattern(PROJECT_ID, 8L))
+            assertEquals(
+                ProjectDocumentMutationResult.PersistenceFailure,
+                repository.addImportedPdf(PROJECT_ID, URI_A, "Chart"),
+            )
+            coVerify(exactly = 0) { documentDao.insert(any()) }
         }
 
     @Test

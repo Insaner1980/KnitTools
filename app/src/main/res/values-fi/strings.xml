@@ -1444,6 +1444,7 @@
     </plurals>
 
     <string name="backup_title">Varmuuskopiointi ja palautus</string>
+    <string name="backup_recovery">KnitTools ei voinut avata tietojasi. Kun palautat varmuuskopion, sen sisältö otetaan käyttöön ja vioittunut tietokanta säilyy tällä laitteella.</string>
     <string name="backup_description">Tallenna projektit, muistiinpanot, ohjeet ja paikalliset kuvat yhteen varmuuskopiotiedostoon.</string>
     <string name="backup_privacy">Varmuuskopiota ei salata. Se voi sisältää yksityisiä muistiinpanoja, kuvia ja PDF-ohjeita. Tallenna se luotettavaan paikkaan.</string>
     <string name="backup_exclusions">Laitteen asetukset ja kieli säilyvät ennallaan. Kokeilua, ostoja, kirjautumisia ja widgettejä ei siirretä. Aktiivinen työistunto on tarkistettava palautuksen jälkeen.</string>

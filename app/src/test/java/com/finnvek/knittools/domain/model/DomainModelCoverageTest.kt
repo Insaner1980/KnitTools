@@ -94,6 +94,7 @@ class DomainModelCoverageTest {
         val prefix = "x".repeat(MAIN_COUNTER_CUSTOM_LABEL_MAX_LENGTH - 1)
 
         assertEquals(prefix, sanitizeMainCounterCustomLabel(prefix + "\uD83E\uDDF6"))
+        assertEquals(prefix, sanitizeMainCounterCustomLabel(prefix + "a\u0308"))
         val fittingLabel = "x".repeat(MAIN_COUNTER_CUSTOM_LABEL_MAX_LENGTH - 2) + "\uD83E\uDDF6"
         assertEquals(fittingLabel, sanitizeMainCounterCustomLabel(fittingLabel))
     }

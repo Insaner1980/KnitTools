@@ -99,8 +99,8 @@ private fun PasteInstructionAction(
         enabled = canPaste || pasteAccess == ProActionAccess.Locked,
         colors =
             ButtonDefaults.textButtonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f),
-                contentColor = MaterialTheme.colorScheme.tertiary,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             ),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth(),

@@ -4,9 +4,16 @@ import com.google.gms.googleservices.GoogleServicesTask
 import groovy.json.JsonException
 import groovy.json.JsonSlurper
 import org.gradle.api.GradleException
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.logging.Logging
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.io.File
 import java.io.StringReader
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 import java.util.Base64
 import java.util.Properties
 
@@ -24,6 +31,58 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.stability.analyzer)
     jacoco
+}
+
+abstract class AppBuildLock :
+    BuildService<AppBuildLock.Parameters>,
+    AutoCloseable {
+    interface Parameters : BuildServiceParameters {
+        val lockFile: RegularFileProperty
+    }
+
+    private var channel: FileChannel? = null
+
+    @Synchronized
+    fun acquire() {
+        if (channel != null) return
+        val path =
+            parameters.lockFile
+                .get()
+                .asFile
+                .toPath()
+        Files.createDirectories(path.parent)
+        val opened = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+        try {
+            if (opened.tryLock() == null) {
+                Logging
+                    .getLogger(AppBuildLock::class.java)
+                    .lifecycle("Waiting for another KnitTools build in this checkout.")
+                opened.lock()
+            }
+            channel = opened
+        } catch (failure: Exception) {
+            opened.close()
+            throw failure
+        }
+    }
+
+    override fun close() {
+        channel?.close()
+    }
+}
+
+val appBuildLock =
+    gradle.sharedServices.registerIfAbsent("knitToolsAppBuildLock", AppBuildLock::class) {
+        parameters.lockFile.set(rootProject.layout.projectDirectory.file(".gradle/knittools-app-build.lock"))
+    }
+tasks.configureEach {
+    val lock = appBuildLock
+    usesService(lock)
+    // Take the lock before Gradle can restore or remove task outputs.
+    onlyIf {
+        lock.get().acquire()
+        true
+    }
 }
 
 composeStabilityAnalyzer {
@@ -56,10 +115,11 @@ val posthogTokenValid = posthogProjectToken.map { it.matches(Regex("phc_[A-Za-z0
 val baseApplicationId = "com.finnvek.knittools"
 val optimizedSmoke = providers.gradleProperty("knittools.optimizedSmoke").orNull == "true"
 val isolatedProfileVariants = setOf("benchmarkRelease", "nonMinifiedRelease")
-// tc -Full invokes the connected task directly. Keep its fixtures out of the normal app.
+// The connected test entry points must keep their fixtures out of the normal app.
+val connectedDebugTestTaskNames = setOf("connectedAndroidTest", "connectedDebugAndroidTest", "connectedCheck")
 val runsConnectedDebugTests =
     gradle.startParameter.taskNames.any {
-        it.substringAfterLast(':') in setOf("connectedAndroidTest", "connectedDebugAndroidTest")
+        it.removePrefix(":").removePrefix("app:") in connectedDebugTestTaskNames
     }
 val isolatedTestProfile: String? =
     providers.gradleProperty("knittools.isolatedTest").orNull ?: "activepolicy".takeIf { runsConnectedDebugTests }
@@ -88,8 +148,8 @@ val isolatedTestPackageSuffix: String? =
         }
     }
 val isolatedTestManifest = layout.projectDirectory.file("src/isolatedTest/AndroidManifest.xml")
-if (isolatedTestProfile == "onboarding") {
-    layout.buildDirectory.set(layout.projectDirectory.dir("build/onboarding"))
+if (isolatedTestProfile != null) {
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/$isolatedTestProfile"))
 }
 
 // Variantit, jotka eivät päädy jakeluun ja joille riittää paikallinen placeholder-config.
@@ -169,6 +229,20 @@ object GoogleServicesJsonTaskActions {
             }
 
         val config = decodedConfig.toString(Charsets.UTF_8)
+        if (config.contains(PLACEHOLDER_API_KEY) || !hasRequiredFields(config, applicationId)) {
+            throw GradleException(
+                "$envName ei sisällä kelvollista Firebase-konfiguraatiota sovellukselle $applicationId.",
+            )
+        }
+        targetFile.parentFile.mkdirs()
+        targetFile.writeBytes(decodedConfig)
+    }
+
+    private fun hasRequiredFields(
+        config: String,
+        applicationId: String,
+    ): Boolean {
+        if (config.isBlank()) return false
         val json =
             try {
                 JsonSlurper().parseText(config) as? Map<*, *>
@@ -188,18 +262,11 @@ object GoogleServicesJsonTaskActions {
         val apiKeys = matchingClient?.get("api_key") as? List<*>
         val hasApiKey =
             apiKeys?.any { ((it as? Map<*, *>)?.get("current_key") as? String).orEmpty().isNotBlank() } == true
-        if (projectInfo?.get("project_number") == null ||
-            (projectInfo["project_id"] as? String).isNullOrBlank() ||
-            (clientInfo?.get("mobilesdk_app_id") as? String).isNullOrBlank() ||
-            !hasApiKey ||
-            config.contains(PLACEHOLDER_API_KEY)
-        ) {
-            throw GradleException(
-                "$envName ei sisällä kelvollista Firebase-konfiguraatiota sovellukselle $applicationId.",
-            )
-        }
-        targetFile.parentFile.mkdirs()
-        targetFile.writeBytes(decodedConfig)
+        val projectNumber = projectInfo?.get("project_number")?.toString().orEmpty()
+        return projectNumber.isNotEmpty() && projectNumber.all { it in '0'..'9' } &&
+            !(projectInfo?.get("project_id") as? String).isNullOrBlank() &&
+            !(clientInfo?.get("mobilesdk_app_id") as? String).isNullOrBlank() &&
+            hasApiKey
     }
 
     fun writePlaceholder(
@@ -223,7 +290,10 @@ object GoogleServicesJsonTaskActions {
         targetFile.writeText(placeholderJson, Charsets.UTF_8)
     }
 
-    fun verify(googleServicesJsonFile: File) {
+    fun verify(
+        googleServicesJsonFile: File,
+        applicationId: String,
+    ) {
         if (!googleServicesJsonFile.isFile) {
             error(
                 "Android Firebase -build vaatii tiedoston app/google-services.json. " +
@@ -231,8 +301,15 @@ object GoogleServicesJsonTaskActions {
                     "KNITTOOLS_GOOGLE_SERVICES_JSON_BASE64 -salaisuudesta.",
             )
         }
-        if (googleServicesJsonFile.readText(Charsets.UTF_8).contains(PLACEHOLDER_API_KEY)) {
+        val config = googleServicesJsonFile.readText(Charsets.UTF_8)
+        if (config.contains(PLACEHOLDER_API_KEY)) {
             error("Release Firebase -konfiguraatio ei saa olla paikallinen debug-placeholder.")
+        }
+        if (!hasRequiredFields(config, applicationId)) {
+            error(
+                "app/google-services.json ei sisällä kelvollista Firebase-konfiguraatiota " +
+                    "sovellukselle $applicationId.",
+            )
         }
     }
 }
@@ -315,7 +392,7 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        if (runsConnectedDebugTests) {
+        if (isolatedTestProfile != null) {
             // These dedicated layout and TalkBack checks run only on explicit request.
             testInstrumentationRunnerArguments["notClass"] =
                 providers
@@ -325,6 +402,13 @@ android {
                     .lineSequence()
                     .filter { it.isNotBlank() && !it.startsWith("#") }
                     .joinToString(",")
+        }
+    }
+
+    bundle {
+        language {
+            // The in-app picker can select any supported language while offline.
+            enableSplit = false
         }
     }
 
@@ -614,6 +698,14 @@ tasks.matching { it.name in setOf("dependencyCheckAnalyze", "dependencyCheckAggr
 }
 
 gradle.taskGraph.whenReady {
+    // Gradle also accepts abbreviations and tasks that pull connected tests in as dependencies.
+    if (isolatedTestProfile == null && allTasks.any { it.path == ":app:connectedDebugAndroidTest" }) {
+        error(
+            "Connected app tests require an isolated profile. " +
+                "Use :app:connectedDebugAndroidTest or set -Pknittools.isolatedTest.",
+        )
+    }
+
     val appReleaseArtifactTasks =
         setOf(
             ":app:assembleRelease",
@@ -766,11 +858,13 @@ val verifyGoogleServicesJson =
         dependsOn(writeGoogleServicesJsonFromEnv)
 
         val targetFile = googleServicesJsonConfigFile.asFile
+        val applicationId = baseApplicationId
 
         inputs.files(targetFile).withPropertyName("googleServicesJsonFile")
+        inputs.property("applicationId", applicationId)
 
         doLast {
-            GoogleServicesJsonTaskActions.verify(targetFile)
+            GoogleServicesJsonTaskActions.verify(targetFile, applicationId)
         }
     }
 

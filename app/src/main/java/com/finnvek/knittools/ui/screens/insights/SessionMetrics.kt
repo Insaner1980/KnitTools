@@ -136,13 +136,14 @@ internal object SessionMetrics {
         val overlapEnd = maxOf(overlapStart, ended)
         if (overlapEnd <= overlapStart) return null
 
-        val fraction =
-            sessionMillisBetween(overlapStart, overlapEnd) / sessionMillisBetween(started, ended).coerceAtLeast(1.0)
-        val seconds = scaledSeconds(activeSeconds, fraction)
+        val excludedFraction =
+            sessionMillisBetween(started, overlapStart) / sessionMillisBetween(started, ended).coerceAtLeast(1.0)
+        val seconds = activeSeconds - scaledSeconds(activeSeconds, excludedFraction)
         if (seconds <= 0L) return null
+        val rows = workedRows()
         return SessionContribution(
             seconds = seconds,
-            rows = scaledRows(workedRows(), fraction),
+            rows = rows - scaledRows(rows, excludedFraction),
         )
     }
 
@@ -326,9 +327,10 @@ internal fun addSessionSeconds(
     seconds: Long,
 ): Long = total + seconds.coerceIn(0L, Long.MAX_VALUE - total)
 
+// Sessions that record a start zone already store the exact counter progress.
 private fun KnitSession.workedRows(): Int =
     when {
-        rowsWorked != 0 -> rowsWorked
+        zoneId != null || rowsWorked != 0 -> rowsWorked
         endRow > startRow -> (endRow.toLong() - startRow.toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         else -> 0
     }

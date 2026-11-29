@@ -2,6 +2,7 @@ package com.finnvek.knittools.repository
 
 import android.content.Context
 import com.finnvek.knittools.data.local.CounterProjectEntity
+import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.YarnCardEntity
 import com.finnvek.knittools.domain.model.YARN_CARD_IDS_MAX_TOKENS
@@ -10,6 +11,7 @@ import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -134,6 +136,7 @@ class YarnCardRepositoryDomainApiTest {
             val yarnDao = FakeYarnCardDao(yarnCards = listOf(existing))
             val proManager = mockk<ProManager>()
             coEvery { proManager.hasFeatureAfterInitialLoad(ProFeature.UNLIMITED_YARN) } returns false
+            every { proManager.hasCurrentFeature(ProFeature.UNLIMITED_YARN) } returns false
             val repository =
                 YarnCardRepository(
                     yarnDao,
@@ -147,6 +150,33 @@ class YarnCardRepositoryDomainApiTest {
             assertNull(repository.saveCard(YarnCard(yarnName = "New")))
             assertEquals(5L, repository.saveCard(YarnCard(id = 5L, yarnName = "Edited")))
             assertEquals("Edited", yarnDao.lastUpserted?.yarnName)
+        }
+
+    @Test
+    fun `new card uses ownership confirmed while waiting for the transaction`() =
+        runTest {
+            val yarnDao = FakeYarnCardDao()
+            val proManager = mockk<ProManager>()
+            var entitled = false
+            coEvery { proManager.hasFeatureAfterInitialLoad(ProFeature.UNLIMITED_YARN) } answers { entitled }
+            every { proManager.hasCurrentFeature(ProFeature.UNLIMITED_YARN) } answers { entitled }
+            val repository =
+                YarnCardRepository(
+                    yarnDao,
+                    RepositoryDomainFakeCounterProjectDao(),
+                    context,
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            entitled = true
+                            return block()
+                        }
+                    },
+                    UnconfinedTestDispatcher(testScheduler),
+                    proManager = proManager,
+                )
+
+            assertEquals(88L, repository.saveCard(YarnCard(yarnName = "New")))
+            assertEquals("New", yarnDao.lastUpserted?.yarnName)
         }
 
     @Test

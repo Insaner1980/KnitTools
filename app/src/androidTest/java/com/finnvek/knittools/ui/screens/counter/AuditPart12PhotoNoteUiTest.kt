@@ -126,7 +126,7 @@ class AuditPart12PhotoNoteUiTest(
                             onBack = {},
                             onSeePro = {},
                             actions =
-                                PhotoGalleryActions({}, {}, { _, _ -> }, {}, { _, _ -> false }, {}, { id, note ->
+                                PhotoGalleryActions({ false }, {}, { _, _ -> }, {}, { _, _ -> false }, {}, { id, note ->
                                     runBlocking {
                                         repository.updatePhotoNote(id, note)
                                         photo =

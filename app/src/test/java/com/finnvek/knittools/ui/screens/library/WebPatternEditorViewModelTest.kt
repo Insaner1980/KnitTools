@@ -401,7 +401,8 @@ class WebPatternEditorViewModelTest {
     fun `edit load failure stops loading and preserves draft typed while loading`() =
         runTest {
             coEvery { patterns.getById(9L) } throws IllegalStateException("read failed")
-            val model = model(routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L))
+            val handle = routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L)
+            val model = model(handle)
             model.updateTitle("Recovered draft")
             model.updateUrl("https://example.com/recovered")
 
@@ -411,6 +412,17 @@ class WebPatternEditorViewModelTest {
             assertEquals("Recovered draft", model.uiState.value.title)
             assertEquals("https://example.com/recovered", model.uiState.value.url)
             assertEquals(WebPatternEditorError.PatternUnavailable, model.uiState.value.error)
+
+            assertFalse(model.uiState.value.canAttemptSave)
+            coEvery { patterns.getById(9L) } returns webPattern(9L)
+            val restored = model(handle.restoredCopy())
+            advanceUntilIdle()
+            assertEquals("Recovered draft", restored.uiState.value.title)
+            assertEquals("https://example.com/recovered", restored.uiState.value.url)
+            assertEquals("Designer", restored.uiState.value.designer)
+            assertEquals(5L, restored.uiState.value.expectedUpdatedAt)
+            assertTrue(restored.uiState.value.canSave)
+            assertNull(restored.uiState.value.error)
         }
 
     @Test

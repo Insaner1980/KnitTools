@@ -32,6 +32,22 @@ class ProgressPhotoStorageTest {
     }
 
     @Test
+    fun `external path to a directory is unreachable and a readable file remains available`() {
+        val context = mockk<Context>()
+        every { context.filesDir } returns temporaryFolder.newFolder()
+        val externalDirectory = temporaryFolder.newFolder()
+        val externalFile = externalDirectory.resolve("photo.jpg").apply { writeText("photo") }
+        val storage = ProgressPhotoStorage()
+
+        withParsedFileUri(externalDirectory) { uri ->
+            assertEquals(PhotoAvailability.Unreachable, storage.photoAvailability(context, uri))
+        }
+        withParsedFileUri(externalFile) { uri ->
+            assertEquals(PhotoAvailability.Available, storage.photoAvailability(context, uri))
+        }
+    }
+
+    @Test
     fun `deletePhoto removes only a file owned by the requested project`() {
         val filesDir = temporaryFolder.newFolder()
         val ownedFile = filesDir.resolve("progress_photos/7/owned.jpg")

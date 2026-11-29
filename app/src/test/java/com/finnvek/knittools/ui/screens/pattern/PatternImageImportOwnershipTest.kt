@@ -14,6 +14,7 @@ import com.finnvek.knittools.data.storage.PatternImageInfo
 import com.finnvek.knittools.data.storage.PatternImageStageBatch
 import com.finnvek.knittools.data.storage.PatternImageStageException
 import com.finnvek.knittools.data.storage.PatternImageStageFailure
+import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.ProjectDocumentMutationResult
@@ -73,6 +74,7 @@ class PatternImageImportOwnershipTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { proManager.initialStateReady } returns MutableStateFlow(false)
+        every { proManager.hasCurrentFeature(ProFeature.PATTERN_CAMERA_SCAN) } returns true
         every { storage.hasCreationSpace(any(), any()) } returns true
         every { storage.restoreStagedSelection(any(), any(), any(), any()) } answers { arg(3) }
         coEvery { storage.stageSelectedImages(any(), any(), any(), any(), any()) } coAnswers {

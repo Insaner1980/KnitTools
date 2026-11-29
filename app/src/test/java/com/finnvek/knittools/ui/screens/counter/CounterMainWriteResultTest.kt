@@ -1,5 +1,7 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import com.finnvek.knittools.analytics.UsageAnalytics
+import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
 import com.finnvek.knittools.domain.model.ActiveWorkSession
 import com.finnvek.knittools.domain.model.CounterProject
@@ -30,6 +32,46 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterMainWriteResultTest : CounterViewModelFixture() {
     @Test
+    fun `stop actions from the old dialog cannot confirm the refreshed summary`() =
+        runTest {
+            val original = activeSession().copy(projectId = 7L)
+            val updated = original.copy(trustedRowsWorked = 1, trustedLastObservedRow = 1)
+            val active = MutableStateFlow(original)
+            observeSession(active)
+            coEvery { repository.refreshActiveSession() } coAnswers { active.value }
+            coEvery { repository.activeSessionDurationSeconds(original) } returns 60L
+            coEvery { repository.activeSessionDurationSeconds(updated) } returns 61L
+            coEvery { repository.stopSession(original.sessionToken, 60L, 0, 0) } returns StopSessionResult.StaleAction
+            coEvery { repository.stopSession(original.sessionToken, 61L, 1, 1) } returns StopSessionResult.Saved(1L)
+            val viewModel = viewModel()
+            runCurrent()
+            viewModel.stopWorkSession()
+            runCurrent()
+            val oldSummary = requireNotNull(viewModel.uiState.value.sessionStopSummary)
+            val oldSave = { viewModel.saveStoppedWorkSession(oldSummary) }
+            val oldDiscard = { viewModel.discardStoppedWorkSession(oldSummary) }
+
+            active.value = updated
+            runCurrent()
+            oldSave()
+            runCurrent()
+            val refreshedSummary = requireNotNull(viewModel.uiState.value.sessionStopSummary)
+            assertEquals(1, refreshedSummary.rowsWorked)
+
+            oldSave()
+            oldDiscard()
+            runCurrent()
+
+            assertEquals(refreshedSummary, viewModel.uiState.value.sessionStopSummary)
+            coVerify(exactly = 0) { repository.stopSession(original.sessionToken, 61L, 1, 1) }
+            coVerify(exactly = 0) { repository.discardActiveSession(any()) }
+
+            viewModel.saveStoppedWorkSession(refreshedSummary)
+            runCurrent()
+            coVerify(exactly = 1) { repository.stopSession(original.sessionToken, 61L, 1, 1) }
+        }
+
+    @Test
     fun `current stop recovery result adopts its review and closes its summary`() =
         runTest {
             val original = activeSession().copy(projectId = 7L)
@@ -48,7 +90,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.stopWorkSession()
             runCurrent()
-            viewModel.saveStoppedWorkSession()
+            viewModel.saveStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
             advanceUntilIdle()
 
             assertEquals(recovery, viewModel.uiState.value.activeSession)
@@ -231,7 +273,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.stopWorkSession()
             runCurrent()
-            viewModel.discardStoppedWorkSession()
+            viewModel.discardStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
             runCurrent()
             // A replacement can be observed before the committed operation's UI continuation resumes.
             active.value = original.copy(sessionToken = "new-session")
@@ -307,6 +349,25 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `stopping an empty session does not report a saved session`() =
+        runTest {
+            val active = activeSession().copy(projectId = 7L)
+            every { repository.observeActiveSession() } returns flowOf(active)
+            coEvery { repository.refreshActiveSession() } returns active
+            coEvery { repository.activeSessionDurationSeconds(active) } returns 0L
+            coEvery { repository.stopSession(active.sessionToken, 0L, 0, 0) } returns StopSessionResult.Saved(null)
+            val events = mutableListOf<UsageEvent>()
+            val viewModel = viewModel(analytics = UsageAnalytics { events.add(it) })
+            advanceUntilIdle()
+            viewModel.stopWorkSession()
+            runCurrent()
+            viewModel.saveStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
+            advanceUntilIdle()
+            coVerify(exactly = 1) { repository.stopSession(active.sessionToken, 0L, 0, 0) }
+            assertTrue(UsageEvent.WORK_SESSION_SAVED !in events)
+        }
+
+    @Test
     fun `session total refresh failure does not repeat a committed stop`() =
         runTest {
             val active = activeSession().copy(projectId = 7L)
@@ -320,12 +381,13 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.stopWorkSession()
             runCurrent()
-            viewModel.saveStoppedWorkSession()
+            val summary = requireNotNull(viewModel.uiState.value.sessionStopSummary)
+            viewModel.saveStoppedWorkSession(summary)
             advanceUntilIdle()
 
             assertEquals(null, viewModel.uiState.value.sessionStopSummary)
             assertEquals(null, viewModel.uiState.value.workSessionErrorRes)
-            viewModel.saveStoppedWorkSession()
+            viewModel.saveStoppedWorkSession(summary)
             advanceUntilIdle()
             coVerify(exactly = 1) { repository.stopSession(active.sessionToken, 60L, 0, 0) }
         }
@@ -348,7 +410,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.stopWorkSession()
             runCurrent()
-            viewModel.saveStoppedWorkSession()
+            viewModel.saveStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
             runCurrent()
             assertEquals(11, viewModel.uiState.value.totalSessionMinutes)
 
@@ -375,7 +437,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.stopWorkSession()
             runCurrent()
-            viewModel.saveStoppedWorkSession()
+            viewModel.saveStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
             runCurrent()
             active.value = original.copy(sessionToken = "new-session")
             runCurrent()
@@ -430,6 +492,45 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             assertEquals(6, viewModel.uiState.value.counter.count)
             assertEquals(6, published.last().count)
+        }
+
+    @Test
+    fun `committed count changes recover through observation when a follow-up read fails`() =
+        runTest {
+            val published = captureWidgetUpdates()
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val errors = collectErrors(viewModel.projectContentErrors)
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.getProject(7L) } throws IOException("synthetic follow-up read failure")
+
+            viewModel.increment()
+            advanceUntilIdle()
+            observedProject.value = observedProject.value.copy(count = 1)
+            advanceUntilIdle()
+
+            assertTrue(errors.isEmpty())
+            assertEquals(1, viewModel.uiState.value.counter.count)
+            assertEquals(1, published.last().count)
+        }
+
+    @Test
+    fun `committed undo recovers through observation when a follow-up read fails`() =
+        runTest {
+            observedProject.value = observedProject.value.copy(count = 2)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val errors = collectErrors(viewModel.projectContentErrors)
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Undo) } returns true
+            coEvery { repository.getProject(7L) } throws IOException("synthetic follow-up read failure")
+
+            viewModel.undo()
+            advanceUntilIdle()
+            observedProject.value = observedProject.value.copy(count = 1)
+            advanceUntilIdle()
+
+            assertTrue(errors.isEmpty())
+            assertEquals(1, viewModel.uiState.value.counter.count)
         }
 
     @Test
@@ -490,7 +591,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
         advanceUntilIdle()
         viewModel.stopWorkSession()
         runCurrent()
-        viewModel.saveStoppedWorkSession()
+        viewModel.saveStoppedWorkSession(requireNotNull(viewModel.uiState.value.sessionStopSummary))
         runCurrent()
         return viewModel to reply
     }

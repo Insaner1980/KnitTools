@@ -1,12 +1,15 @@
 package com.finnvek.knittools.ui.screens.ravelry
 
 import android.Manifest
+import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.PatternMatcher
 import android.os.SystemClock
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebBackForwardList
@@ -23,7 +26,9 @@ import androidx.test.runner.lifecycle.Stage
 import androidx.webkit.WebViewFeature
 import androidx.window.layout.WindowMetricsCalculator
 import com.finnvek.knittools.MainActivity
+import com.finnvek.knittools.R
 import com.finnvek.knittools.ui.navigation.awaitAdaptivePlatformTransition
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
@@ -332,9 +337,50 @@ class RavelryBrowserNavigationTest {
     }
 
     @Test
+    fun checkoutDocumentMissedByRequestFiltersOpensOnlyThePatternOnce() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val patternIntent =
+            IntentFilter(Intent.ACTION_VIEW).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+                addDataScheme("https")
+                addDataAuthority("www.ravelry.com", null)
+                addDataPath("/patterns/library/restoration-first", PatternMatcher.PATTERN_LITERAL)
+            }
+        val monitor = instrumentation.addMonitor(patternIntent, Instrumentation.ActivityResult(0, null), true)
+        try {
+            launchBrowser(installHistoryFixture = false).use { scenario ->
+                val view = browser(scenario)
+                val checkout = "https://www.ravelry.com/carts/1/checkout"
+                // Supply the final document offline. Chromium dispatches the page callbacks itself,
+                // as it does when a 307/308 skips both request filters at the redirect destination.
+                onMain {
+                    view.loadDataWithBaseURL(checkout, "<p>Checkout form</p>", "text/html", "UTF-8", null)
+                }
+                waitUntil { monitor.hits == 1 }
+                awaitUrl(scenario, PURCHASE_NOTICE_URL)
+                val expected = JSONObject.quote(view.context.getString(R.string.ravelry_purchase_in_browser))
+                var notice: String? = null
+                onMain { view.evaluateJavascript("document.body.innerText") { notice = it } }
+                waitUntil {
+                    var shown = false
+                    onMain { shown = notice == expected }
+                    shown
+                }
+                assertEquals(1, monitor.hits)
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
+    @Test
     fun blockedHistoryCannotBeSavedAndBackSkipsItWithoutLooping() {
         launchBrowser().use { scenario ->
-            loadPage(scenario, "https://www.ravelry.com/carts/1/checkout")
+            // Give the ineligible entry its own document without starting a new checkout.
+            val checkout = "https://www.ravelry.com/carts/1/checkout"
+            loadPage(scenario, SECOND)
+            onMain { browser(scenario).evaluateJavascript("history.replaceState(null, '', '$checkout')", null) }
+            awaitUrl(scenario, checkout)
             loadPage(scenario, THIRD)
             onMain {
                 val view = browser(scenario)
@@ -384,7 +430,7 @@ class RavelryBrowserNavigationTest {
         }
     }
 
-    private fun launchBrowser(): ActivityScenario<MainActivity> {
+    private fun launchBrowser(installHistoryFixture: Boolean = true): ActivityScenario<MainActivity> {
         assertEquals("com.finnvek.knittools.activepolicytest", context().packageName)
         assertEquals(PackageManager.PERMISSION_DENIED, context().checkSelfPermission(Manifest.permission.INTERNET))
         return ActivityScenario.launch<MainActivity>(launcherIntent()).also { scenario ->
@@ -394,8 +440,10 @@ class RavelryBrowserNavigationTest {
                 it.intent = launcherIntent()
             }
             awaitUrl(scenario, FIRST)
-            loadPage(scenario, FIRST)
-            onMain { browser(scenario).clearHistory() }
+            if (installHistoryFixture) {
+                loadPage(scenario, FIRST)
+                onMain { browser(scenario).clearHistory() }
+            }
         }
     }
 

@@ -29,17 +29,7 @@ class ProPromptSourceTest {
             source
                 .substringAfter("CollectWithLifecycleEffect({ viewModel.trialStartResults })")
                 .substringBefore("ModalBottomSheet(")
-        val successfulTrialBranch =
-            trialResultHandler
-                .substringAfter("TrialStartResult.Started")
-                .substringBefore("TrialStartResult.AlreadyExpired")
-        val unavailableTrialBranch =
-            trialResultHandler
-                .substringAfter("TrialStartResult.AlreadyExpired")
-                .substringBefore("TrialStartResult.Failed")
-
-        assertTrue(successfulTrialBranch.contains("resumePendingAction()"))
-        assertFalse(unavailableTrialBranch.contains("resumePendingAction()"))
+        assertFalse(trialResultHandler.contains("resumePendingAction()"))
     }
 
     @Test

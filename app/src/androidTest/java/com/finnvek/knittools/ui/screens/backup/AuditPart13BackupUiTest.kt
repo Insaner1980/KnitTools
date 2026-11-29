@@ -103,7 +103,7 @@ class AuditPart13BackupUiTest {
                 }
             }
         }
-        for (locale in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "it", "nb", "da", "nl")) {
+        for (locale in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "nb", "da", "nl")) {
             for (night in listOf(false, true)) {
                 val config =
                     Configuration(

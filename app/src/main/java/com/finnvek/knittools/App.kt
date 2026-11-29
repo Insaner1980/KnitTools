@@ -106,17 +106,19 @@ class App : Application() {
         initializeOnboarding()
         applicationScope.launch {
             try {
-                backupRepository.get().recoverInterruptedOperations()
-                yarnCardRepository.get().pruneUnreferencedPhotoFiles()
+                if (!backupRepository.get().recoverInterruptedOperations()) return@launch
+                val preserved = backupRepository.get().preservedAttachmentUris()
+                yarnCardRepository.get().pruneUnreferencedPhotoFiles(preserved)
                 // Perehdytysluonnoksen PDF on DataStoressa eikä tietokannassa, joten se säilytetään erikseen.
                 val onboardingPdf =
                     onboardingStateRepository
                         .get()
                         .draft
                         .first()
+                        ?.takeUnless { it.completed }
                         ?.pdfUri
                 savedPatternRepository.get().pruneUnreferencedStagedPdfs(
-                    keepUris = setOfNotNull(onboardingPdf, pendingSharedPdfAtStartup.await()),
+                    keepUris = setOfNotNull(onboardingPdf, pendingSharedPdfAtStartup.await()) + preserved,
                 )
             } catch (e: CancellationException) {
                 throw e

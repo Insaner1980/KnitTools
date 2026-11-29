@@ -84,7 +84,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import java.util.Date
 
 data class PhotoGalleryActions(
-    val authorizePhotoCreation: () -> Unit,
+    val authorizePhotoCreation: (Long) -> Boolean,
     val cancelPhotoCreation: () -> Unit,
     val createPhotoCaptureTarget: (Long, (PhotoCaptureTarget?) -> Unit) -> Unit,
     val deletePendingPhotoFile: (String?) -> Unit,
@@ -182,14 +182,11 @@ fun PhotoGalleryScreen(
     fun launchCamera() {
         if (creatingCapture || pendingPhotoUriString != null) return
         val ownerProjectId = projectId ?: return
-        requestPhotoCapture(
-            canCreatePhoto = canCreatePhoto,
-            actions = actions,
-            onAuthorized = {
-                startCameraCapture(ownerProjectId)
-            },
-            onProRequired = { pendingProProjectId = ownerProjectId },
-        )
+        if (canCreatePhoto && actions.authorizePhotoCreation(ownerProjectId)) {
+            startCameraCapture(ownerProjectId)
+        } else {
+            pendingProProjectId = ownerProjectId
+        }
     }
 
     pendingProProjectId?.takeIf { it == projectId }?.let { ownerProjectId ->
@@ -201,8 +198,7 @@ fun PhotoGalleryScreen(
             onDismiss = { pendingProProjectId = null },
             onTrialStarted = {
                 pendingProProjectId = null
-                if (currentProjectId == ownerProjectId) {
-                    actions.authorizePhotoCreation()
+                if (currentProjectId == ownerProjectId && actions.authorizePhotoCreation(ownerProjectId)) {
                     startCameraCapture(ownerProjectId)
                 }
             },
@@ -285,20 +281,6 @@ fun PhotoGalleryScreen(
             onPhotoLongClick = { renamingPhotoId = it.id },
             gridState = gridState,
         )
-    }
-}
-
-private fun requestPhotoCapture(
-    canCreatePhoto: Boolean,
-    actions: PhotoGalleryActions,
-    onAuthorized: () -> Unit,
-    onProRequired: () -> Unit,
-) {
-    if (canCreatePhoto) {
-        actions.authorizePhotoCreation()
-        onAuthorized()
-    } else {
-        onProRequired()
     }
 }
 

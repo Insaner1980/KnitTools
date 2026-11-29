@@ -47,7 +47,7 @@
     <string name="tools_title">Strumenti</string>
     <string name="library_title">Libreria</string>
     <string name="saved_patterns_title">Modelli salvati</string>
-    <string name="empty_saved_patterns_title">Nessun schema salvato</string>
+    <string name="empty_saved_patterns_title">Nessuno schema salvato</string>
     <string name="empty_saved_patterns_body">Salva qui un link a uno schema. Qui trovi anche i PDF allegati ai progetti o aperti con KnitTools.</string>
     <string name="my_yarn_title">Il mio filato</string>
     <string name="empty_my_yarn_title">Nessun filato salvato</string>
@@ -1189,6 +1189,7 @@
     </plurals>
 
     <string name="backup_title">Backup e ripristino</string>
+    <string name="backup_recovery">KnitTools non ha potuto aprire i tuoi dati. Il ripristino usa il contenuto del backup e conserva il database danneggiato su questo dispositivo.</string>
     <string name="backup_description">Salva progetti, note, modelli e foto locali in un unico file di backup.</string>
     <string name="backup_privacy">Il backup non è crittografato. Può contenere note private, foto e modelli PDF. Salvalo in un luogo sicuro.</string>
     <string name="backup_exclusions">Le impostazioni e la lingua del dispositivo restano invariate. Prove, acquisti, accessi e widget non vengono trasferiti. Una sessione di lavoro attiva dovrà essere verificata dopo il ripristino.</string>

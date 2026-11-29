@@ -45,6 +45,7 @@ import java.util.UUID
 fun BackupScreen(
     onBack: () -> Unit,
     onRestored: () -> Unit,
+    onRetryOpen: (() -> Unit)? = null,
 ) {
     val viewModel: BackupViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -53,6 +54,7 @@ fun BackupScreen(
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), viewModel::prepare)
     BackupContent(
         state = state,
+        onRetryOpen = onRetryOpen,
         onBack = onBack,
         onExport = {
             if (viewModel.select()) {
@@ -91,7 +93,9 @@ internal fun BackupContent(
     onConfirm: (UUID) -> Unit,
     onCancel: () -> Unit,
     onRestored: () -> Unit,
+    onRetryOpen: (() -> Unit)? = null,
 ) {
+    val recovery = onRetryOpen != null
     var confirmationSelection by rememberSaveable { mutableStateOf<String?>(null) }
     val previewSelectionId = state.previewSelectionId
     BackHandler(state.busy || state.preview != null) { onCancel() }
@@ -124,19 +128,26 @@ internal fun BackupContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.backup_description))
-            Text(stringResource(R.string.backup_privacy), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(if (recovery) R.string.backup_recovery else R.string.backup_description))
+            if (!recovery) Text(stringResource(R.string.backup_privacy), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.backup_exclusions), style = MaterialTheme.typography.bodySmall)
             val enabled =
                 !state.busy &&
                     state.phase != BackupPhase.SELECTING &&
                     state.preview == null &&
                     state.phase != BackupPhase.RESTORED
-            Button(onExport, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
-                Text(stringResource(R.string.backup_export))
+            if (!recovery) {
+                Button(onExport, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
+                    Text(stringResource(R.string.backup_export))
+                }
             }
             OutlinedButton(onSelectRestore, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
                 Text(stringResource(R.string.backup_restore))
+            }
+            if (onRetryOpen != null && enabled) {
+                OutlinedButton(onRetryOpen, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.retry))
+                }
             }
             if (state.busy) {
                 BackupProgress(state.phase, onCancel)
@@ -183,7 +194,7 @@ internal fun BackupContent(
         // Palautus korvaa nykyiset tiedot, joten vahvistus on punainen kuten muut tuhoavat toiminnot.
         ConfirmationDialog(
             title = stringResource(R.string.backup_confirm_title),
-            message = stringResource(R.string.backup_confirm_message),
+            message = stringResource(if (recovery) R.string.backup_recovery else R.string.backup_confirm_message),
             confirmText = stringResource(R.string.backup_replace),
             isDestructive = true,
             onConfirm = {

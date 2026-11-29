@@ -1189,6 +1189,7 @@
     </plurals>
 
     <string name="backup_title">Sauvegarde et restauration</string>
+    <string name="backup_recovery">KnitTools ne peut pas ouvrir vos données. La restauration active le contenu de la sauvegarde et conserve la base de données endommagée sur cet appareil.</string>
     <string name="backup_description">Enregistrez vos projets, notes, modèles et photos locales dans un fichier de sauvegarde.</string>
     <string name="backup_privacy">La sauvegarde n’est pas chiffrée. Elle peut contenir des notes privées, des photos et des modèles PDF. Enregistrez-la dans un emplacement de confiance.</string>
     <string name="backup_exclusions">Les réglages et la langue de cet appareil restent inchangés. Les essais, achats, connexions et widgets ne sont pas transférés. Une session de travail active devra être vérifiée après la restauration.</string>

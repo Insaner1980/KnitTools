@@ -10,8 +10,6 @@ import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.ShapePayload
 import com.finnvek.knittools.domain.model.TextBoxPayload
-import io.mockk.coVerify
-import io.mockk.spyk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,20 +27,22 @@ class PatternAnnotationRepositoryTest {
                         payload = TextBoxPayload(NormalizedPatternBounds(0.1f, 0.1f, 0.9f, 0.9f), "Before", 18f, 1),
                         updatedAt = timestamp,
                     )
-                val dao = spyk(FakePatternAnnotationDao(listOf(original.toEntity())))
+                val dao = FakePatternAnnotationDao(listOf(original.toEntity()))
                 val repository = PatternAnnotationRepository(dao)
 
                 val result = runCatching { repository.updateText(owner, original, "After") }
 
                 if (timestamp == Long.MAX_VALUE) {
                     assertTrue(result.exceptionOrNull() is ArithmeticException)
-                    coVerify(exactly = 0) { dao.update(any()) }
+                    assertEquals(0, dao.updateWriteCount)
+                    assertEquals(original.toEntity(), dao.getPageBounded(original.layerId, original.page).single())
                 } else {
                     val updated = result.getOrThrow()
                     assertTrue(updated.updatedAt > timestamp)
                     assertEquals("After", (updated.payload as TextBoxPayload).text)
                     assertEquals(original.copy(payload = updated.payload, updatedAt = updated.updatedAt), updated)
-                    coVerify(exactly = 1) { dao.update(any()) }
+                    assertEquals(1, dao.updateWriteCount)
+                    assertEquals(updated.toEntity(), dao.getPageBounded(original.layerId, original.page).single())
                 }
             }
         }

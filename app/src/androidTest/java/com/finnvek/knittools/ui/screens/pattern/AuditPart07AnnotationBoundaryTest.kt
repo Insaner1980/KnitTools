@@ -535,6 +535,13 @@ private class AnnotationBoundaryDao(
     override suspend fun updateUnchecked(annotation: PatternAnnotationEntity): Unit =
         error("Public write delegates to Room")
 
+    override suspend fun getCompatiblePayload(
+        id: Long,
+        kind: String,
+        payloadVersion: Int,
+        maxPayloadBytes: Int,
+    ): String? = error("Public write delegates to Room")
+
     override suspend fun deleteForPageUnchecked(
         layerId: Long,
         page: Int,

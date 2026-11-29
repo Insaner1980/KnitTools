@@ -1,5 +1,7 @@
 # Ravelry Firebase Backend And Saved Patterns Plan
 
+**Historical plan.** The backend source and deployment configuration were removed from the repository. The Android app now opens Ravelry's website in its in-app browser. See [current security decisions](config/security-decisions.md#in-app-ravelry-browser-and-pdf-downloads).
+
 ## Summary
 - Scope: implement the backend/data/auth plan, with UI integration points aligned to the local `codex_ravelry_ui_plan.md`.
 - Current audited state: KnitTools uses Ravelry OAuth2 Authorization Code + PKCE, but Android exchanges tokens itself, stores tokens in `EncryptedSharedPreferences`, and embeds Ravelry OAuth2/Basic Auth credentials through `BuildConfig`.

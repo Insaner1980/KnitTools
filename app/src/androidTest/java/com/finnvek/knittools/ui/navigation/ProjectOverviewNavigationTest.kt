@@ -73,6 +73,20 @@ class ProjectOverviewNavigationTest {
     }
 
     @Test
+    fun delayedProjectClosureCannotPopTheNewWorkspace() {
+        setup()
+        rule.runOnIdle { nav.navigate(Screen.ProjectOverview(7L).route) }
+        val closeOldProject = rule.runOnIdle { projectWorkspaceActions(nav, {}).onProjectClosed }
+
+        rule.runOnIdle { nav.navigate(Screen.ProjectOverview(8L).route) }
+        rule.runOnIdle { closeOldProject() }
+        rule.runOnIdle {
+            assertEquals(Screen.ProjectOverview.ROUTE, nav.currentDestination?.route)
+            assertEquals(8L, nav.currentBackStackEntry?.arguments?.getLong("projectId"))
+        }
+    }
+
+    @Test
     fun closingProjectFromOverviewRemovesItsCounterFromBackStack() {
         setup()
         openOverviewFromCounter()

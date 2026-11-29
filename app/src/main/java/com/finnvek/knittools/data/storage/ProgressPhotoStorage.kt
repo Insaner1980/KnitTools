@@ -100,7 +100,8 @@ class ProgressPhotoStorage
             val readable =
                 when (uri.scheme) {
                     "file" -> {
-                        uri.path?.let(::File)?.exists() == true
+                        val file = uri.path?.let(::File)
+                        file?.isFile == true && runCatching { file.inputStream().use { true } }.getOrDefault(false)
                     }
 
                     "content" -> {

@@ -1,13 +1,16 @@
 package com.finnvek.knittools.ui.screens.counter
 
 import com.finnvek.knittools.ui.components.extraCounterStepperColors
+import com.finnvek.knittools.ui.theme.LightPrimaryReadable
 import com.finnvek.knittools.ui.theme.LightSurfaceHigh
 import com.finnvek.knittools.ui.theme.LightSurfaceHighest
 import com.finnvek.knittools.ui.theme.LightTextSecondary
-import com.finnvek.knittools.ui.theme.Primary
+import com.finnvek.knittools.ui.theme.PrimaryReadable
 import com.finnvek.knittools.ui.theme.SurfaceHigh
 import com.finnvek.knittools.ui.theme.TextSecondary
+import com.finnvek.knittools.ui.theme.contrastRatio
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CounterStepperButtonColorsTest {
@@ -17,7 +20,7 @@ class CounterStepperButtonColorsTest {
             extraCounterStepperColors(
                 isLightTheme = true,
                 isIncrement = true,
-                primary = Primary,
+                primaryReadable = LightPrimaryReadable,
                 neutralContent = LightTextSecondary,
                 surfaceVariant = LightSurfaceHigh,
                 surfaceContainerHighest = LightSurfaceHighest,
@@ -26,16 +29,18 @@ class CounterStepperButtonColorsTest {
             extraCounterStepperColors(
                 isLightTheme = true,
                 isIncrement = false,
-                primary = Primary,
+                primaryReadable = LightPrimaryReadable,
                 neutralContent = LightTextSecondary,
                 surfaceVariant = LightSurfaceHigh,
                 surfaceContainerHighest = LightSurfaceHighest,
             )
 
         assertEquals(LightSurfaceHighest, plus.container)
-        assertEquals(Primary, plus.content)
+        assertEquals(LightPrimaryReadable, plus.content)
         assertEquals(LightSurfaceHighest, minus.container)
         assertEquals(LightTextSecondary, minus.content)
+        assertTrue(contrastRatio(plus.content, plus.container) >= 3.0)
+        assertTrue(contrastRatio(minus.content, minus.container) >= 3.0)
     }
 
     @Test
@@ -44,7 +49,7 @@ class CounterStepperButtonColorsTest {
             extraCounterStepperColors(
                 isLightTheme = false,
                 isIncrement = true,
-                primary = Primary,
+                primaryReadable = PrimaryReadable,
                 neutralContent = TextSecondary,
                 surfaceVariant = SurfaceHigh,
                 surfaceContainerHighest = LightSurfaceHighest,
@@ -53,15 +58,17 @@ class CounterStepperButtonColorsTest {
             extraCounterStepperColors(
                 isLightTheme = false,
                 isIncrement = false,
-                primary = Primary,
+                primaryReadable = PrimaryReadable,
                 neutralContent = TextSecondary,
                 surfaceVariant = SurfaceHigh,
                 surfaceContainerHighest = LightSurfaceHighest,
             )
 
         assertEquals(SurfaceHigh, plus.container)
-        assertEquals(Primary, plus.content)
+        assertEquals(PrimaryReadable, plus.content)
         assertEquals(SurfaceHigh, minus.container)
         assertEquals(TextSecondary, minus.content)
+        assertTrue(contrastRatio(plus.content, plus.container) >= 3.0)
+        assertTrue(contrastRatio(minus.content, minus.container) >= 3.0)
     }
 }

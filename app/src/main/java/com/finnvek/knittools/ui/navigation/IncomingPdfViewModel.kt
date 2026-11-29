@@ -119,11 +119,11 @@ class IncomingPdfViewModel
         val proAccessReady get() = proManager.initialStateReady
 
         val choices: StateFlow<IncomingPdfChoices?> =
-            combine(counterRepository.getActiveProjects(), proManager.proState, proManager.initialControlsReady) {
-                projects,
-                state,
-                ready,
-                ->
+            combine(
+                counterRepository.getActiveProjects(),
+                proManager.proState,
+                proManager.initialControlsReady,
+            ) { projects, state, ready ->
                 if (ready) {
                     IncomingPdfChoices(
                         projects,

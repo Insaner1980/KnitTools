@@ -52,6 +52,28 @@ class PatternReadingAssistanceComposeTest {
     val composeRule = createComposeRule()
 
     @Test
+    fun libraryPageControlsWaitForTheRendererPageCount() {
+        val pageCount = mutableIntStateOf(0)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        composeRule.setContent {
+            MaterialTheme {
+                LibraryPatternViewerBottomBar(1, pageCount.intValue, {}, {})
+            }
+        }
+        val previous = composeRule.onNodeWithContentDescription(context.getString(R.string.pattern_previous_page))
+        val next = composeRule.onNodeWithContentDescription(context.getString(R.string.pattern_next_page))
+        composeRule.onNodeWithText(context.getString(R.string.pattern_page_indicator, 2, 1)).assertDoesNotExist()
+        previous.assertIsNotEnabled()
+        next.assertIsNotEnabled()
+
+        composeRule.runOnIdle { pageCount.intValue = 3 }
+
+        composeRule.onNodeWithText(context.getString(R.string.pattern_page_indicator, 2, 3)).assertIsDisplayed()
+        previous.assertIsEnabled()
+        next.assertIsEnabled()
+    }
+
+    @Test
     fun readerClampsPageChangesAfterRendererHasOpened() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val source = File.createTempFile("reader-page-boundary-", ".pdf", context.cacheDir)

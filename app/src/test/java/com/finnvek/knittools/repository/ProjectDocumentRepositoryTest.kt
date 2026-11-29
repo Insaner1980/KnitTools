@@ -6,6 +6,7 @@ import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ProjectDocumentDao
 import com.finnvek.knittools.data.local.ProjectDocumentEntity
+import com.finnvek.knittools.data.local.ProjectDocumentProgress
 import com.finnvek.knittools.domain.model.PatternAnnotationLayer
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.SavedPattern
@@ -13,9 +14,12 @@ import com.finnvek.knittools.domain.model.SavedPatternSource
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -31,6 +35,27 @@ class ProjectDocumentRepositoryTest {
     private lateinit var layerRepository: PatternAnnotationLayerRepository
     private lateinit var availability: ProjectDocumentFileAvailability
     private lateinit var repository: ProjectDocumentRepository
+
+    @Test
+    fun `automatic page events require a row and page change on the same followed document`() =
+        runTest {
+            val start = ProjectDocumentProgress(documentId = 1L, rowCount = 1, page = 0, followsCurrentRow = true)
+            val followed = start.copy(rowCount = 3, page = 2)
+            val otherDocument = followed.copy(documentId = 2L, rowCount = 6, page = 5)
+            every { documentDao.observeActiveDocumentProgress(PROJECT_ID) } returns
+                flowOf(
+                    start,
+                    start.copy(rowCount = 2),
+                    start.copy(rowCount = 2, page = 1),
+                    followed,
+                    followed.copy(rowCount = 4, page = 3, followsCurrentRow = false),
+                    otherDocument,
+                    null,
+                    start,
+                )
+
+            assertEquals(listOf(followed), repository.observeAutomaticPageChanges(PROJECT_ID).toList())
+        }
 
     @Before
     fun setUp() {

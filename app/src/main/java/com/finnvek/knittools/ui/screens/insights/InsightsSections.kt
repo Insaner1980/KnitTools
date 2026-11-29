@@ -72,9 +72,7 @@ import com.finnvek.knittools.ui.theme.insightsStatValue
 import com.finnvek.knittools.ui.theme.insightsTrend
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import com.finnvek.knittools.ui.theme.yarnColorForId
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
@@ -439,7 +437,7 @@ internal fun InsightsProjectRow(
                 text =
                     stringResource(
                         R.string.insights_last_worked_format,
-                        relativeDayText(project.lastSessionAt, today),
+                        relativeDayText(project.lastSessionDate, today),
                     ),
                 style = MaterialTheme.typography.insightsProjectSub,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
@@ -475,7 +473,7 @@ internal fun InsightsLastWorkedNote(
         text =
             stringResource(
                 R.string.insights_last_worked_format,
-                relativeDayText(project.lastSessionAt, today),
+                relativeDayText(project.lastSessionDate, today),
             ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.knitToolsColors.onSurfaceMuted,
@@ -560,20 +558,16 @@ internal fun InsightsProjectMixBar(
  */
 @Composable
 internal fun relativeDayText(
-    timestamp: Long,
+    sessionDate: LocalDate,
     today: LocalDate,
 ): String {
-    val sessionDate =
-        remember(timestamp) {
-            Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDate()
-        }
-    val days = ChronoUnit.DAYS.between(sessionDate, today).toInt()
+    val days = ChronoUnit.DAYS.between(sessionDate, today)
     return when {
         days <= 0 -> {
             stringResource(R.string.relative_time_today)
         }
 
-        days == 1 -> {
+        days == 1L -> {
             stringResource(R.string.relative_time_yesterday)
         }
 
@@ -586,7 +580,7 @@ internal fun relativeDayText(
         }
 
         else -> {
-            val months = days / 30
+            val months = (days / 30).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             pluralStringResource(R.plurals.relative_time_months_ago, months, months)
         }
     }

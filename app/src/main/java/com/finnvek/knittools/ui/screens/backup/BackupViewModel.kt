@@ -20,6 +20,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -199,7 +200,9 @@ class BackupViewModel
                             else -> {}
                         }
                     } catch (failure: CancellationException) {
-                        throw failure
+                        if (phase != BackupPhase.VALIDATING || !currentCoroutineContext().isActive) throw failure
+                        selectionId = null
+                        mutableState.value = BackupUiState()
                     } catch (failure: BackupException) {
                         currentCoroutineContext().ensureActive()
                         analytics.track(

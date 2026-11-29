@@ -35,7 +35,6 @@ Todennettu Pixel 9:llä oikealla tilillä ostamatta. WebView-debuggauksella kirj
 Kaikki kolme pysäytetään sovelluksessa. Käyttäjän selain avaa sivun, jolta osto alkoi, koska
 selaimessa ei ole sovelluksen kirjautumista ja kassaosoite näytti siellä virhe- tai kirjautumissivun.
 Ostoskorin ja kassan jälkeinen polku (`/carts/<id>`, `paypal.com/checkoutnow`) kulki selaimessa.
-Ravelryn kirjallinen lupa sovelluksen selaimelle pyydetään yhä ennen Play-julkaisua.
 
 ## 2. Laitetestit (ajamatta)
 

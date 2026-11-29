@@ -153,6 +153,37 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `late count and undo reads preserve the newly saved step`() =
+        runTest {
+            val model = viewModel()
+            advanceUntilIdle()
+            for (change in listOf(MainCounterChange.Increment, MainCounterChange.Undo)) {
+                val staleProject =
+                    observedProject.value.copy(count = 17, stepSize = model.uiState.value.counter.stepSize)
+                val readStarted = CompletableDeferred<Unit>()
+                val releaseRead = CompletableDeferred<Unit>()
+                val newerStep = staleProject.stepSize + 1
+                coEvery { repository.applyMainCounterChange(7L, change) } returns true
+                coEvery { repository.getProject(7L) } coAnswers {
+                    readStarted.complete(Unit)
+                    releaseRead.await()
+                    staleProject
+                }
+                coEvery { repository.updateProjectStepSize(7L, newerStep) } returns true
+
+                if (change == MainCounterChange.Increment) model.increment() else model.undo()
+                runCurrent()
+                assertTrue(readStarted.isCompleted)
+                assertTrue(model.awaitStepSize(newerStep))
+                releaseRead.complete(Unit)
+                runCurrent()
+
+                assertEquals(newerStep, model.uiState.value.counter.stepSize)
+                assertEquals(17, model.uiState.value.counter.count)
+            }
+        }
+
+    @Test
     fun `late result cannot change another project or a reopened selection`() =
         runTest {
             val release = deferStepWrite()

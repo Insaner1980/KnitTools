@@ -74,11 +74,12 @@ class PatternImagePdfPipelineTest {
 
         val result =
             runBlocking {
-                storage.convertImagesToPdf(context, projectId, listOf(page(transparent, "transparent")), "white.pdf") {
-                    _,
-                    _,
-                    ->
-                }
+                storage.convertImagesToPdf(
+                    context,
+                    projectId,
+                    listOf(page(transparent, "transparent")),
+                    "white.pdf",
+                ) { _, _ -> }
             }
         val resultUri = result.first.toUri()
         val pdfFile = File(resultUri.path ?: "")

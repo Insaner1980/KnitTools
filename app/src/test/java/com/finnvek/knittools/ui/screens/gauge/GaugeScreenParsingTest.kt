@@ -124,16 +124,24 @@ class GaugeScreenParsingTest {
     }
 
     @Test
-    fun `parsed per inch and four inch gauges reach the calculator with the same density`() {
-        listOf(
-            "Gauge: 5.5 stitches and 7 rows per inch",
-            "5.5 stitches per inch, 7 rows per inch",
-            "22 stitches and 28 rows per 4 inches",
-        ).forEach { instruction ->
-            viewModel.onAction(GaugeAction.Paste(InstructionParser.parse(instruction)))
-            assertEquals(22.0 / 101.6, requireNotNull(viewModel.state.value.stitchDensity), 1e-12)
-            assertEquals(28.0 / 101.6, requireNotNull(viewModel.state.value.rowDensity), 1e-12)
-        }
+    fun `per inch gauge reaches both axes`() {
+        assertParsedImperialGauge("Gauge: 5.5 stitches and 7 rows per inch")
+    }
+
+    @Test
+    fun `separately specified per inch values reach both axes`() {
+        assertParsedImperialGauge("5.5 stitches per inch, 7 rows per inch")
+    }
+
+    @Test
+    fun `four inch gauge reaches both axes`() {
+        assertParsedImperialGauge("22 stitches and 28 rows per 4 inches")
+    }
+
+    private fun assertParsedImperialGauge(instruction: String) {
+        viewModel.onAction(GaugeAction.Paste(InstructionParser.parse(instruction)))
+        assertEquals(22.0 / 101.6, requireNotNull(viewModel.state.value.stitchDensity), 1e-12)
+        assertEquals(28.0 / 101.6, requireNotNull(viewModel.state.value.rowDensity), 1e-12)
     }
 
     @Test

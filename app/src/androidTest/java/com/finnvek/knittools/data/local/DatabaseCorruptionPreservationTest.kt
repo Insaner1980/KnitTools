@@ -1,16 +1,101 @@
 package com.finnvek.knittools.data.local
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.util.UUID
 
 class DatabaseCorruptionPreservationTest {
+    @Test
+    fun existingEmptyFileAndSidecarsSurviveColdOpenAndRetry() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val name = "empty-preservation-${UUID.randomUUID()}.db"
+        val file = context.getDatabasePath(name)
+
+        fun withColdHelper(block: (RecoverableOpenHelper) -> Unit) {
+            val database =
+                Room
+                    .databaseBuilder(context, KnitToolsDatabase::class.java, name)
+                    .openHelperFactory(::RecoverableOpenHelper)
+                    .build()
+            try {
+                block(database.openHelper as RecoverableOpenHelper)
+            } finally {
+                database.close()
+            }
+        }
+
+        try {
+            assertFalse(file.exists())
+            withColdHelper { assertTrue(it.writableDatabase.version > 0) }
+            withColdHelper { assertTrue(it.readableDatabase.version > 0) }
+            file.writeBytes(byteArrayOf())
+            val sidecars =
+                listOf("-wal", "-shm", "-journal").associate { suffix ->
+                    File(file.path + suffix) to "original $suffix".encodeToByteArray()
+                }
+            sidecars.forEach { (sidecar, bytes) -> sidecar.writeBytes(bytes) }
+            withColdHelper { helper ->
+                assertThrows(SQLiteDatabaseCorruptException::class.java) { helper.readableDatabase }
+                assertTrue(helper.failedInitialOpen)
+                helper.retryInitialOpen()
+                assertThrows(SQLiteDatabaseCorruptException::class.java) { helper.writableDatabase }
+                assertTrue(helper.failedInitialOpen)
+            }
+            assertArrayEquals(byteArrayOf(), file.readBytes())
+            sidecars.forEach { (sidecar, bytes) -> assertArrayEquals(bytes, sidecar.readBytes()) }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun cancellationAtPublicationKeepsOriginalDatabaseAndSidecars() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val directory = File(context.cacheDir, "cancel-recovery-${UUID.randomUUID()}")
+        check(directory.mkdir())
+        val original = File(directory, "live.db")
+        val db =
+            Room
+                .databaseBuilder(context, KnitToolsDatabase::class.java, original.path)
+                .openHelperFactory(::RecoverableOpenHelper)
+                .build()
+        try {
+            original.writeBytes(ByteArray(4096) { 0x5a })
+            val helper = db.openHelper as RecoverableOpenHelper
+            assertThrows(Exception::class.java) { helper.writableDatabase }
+            assertTrue(helper.failedInitialOpen)
+
+            val originals =
+                listOf("", "-wal", "-shm", "-journal").associate { suffix ->
+                    val file = File(directory, original.name + suffix)
+                    if (suffix.isNotEmpty()) file.writeText("original $suffix")
+                    file to file.readBytes()
+                }
+            val staged = File(directory, "candidate.db")
+            staged.writeText("staged bytes")
+            assertThrows(CancellationException::class.java) {
+                helper.install(staged) { throw CancellationException("Cancelled before publication") }
+            }
+            originals.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+            assertFalse(File(directory, "live.db.recovered-1").exists())
+            assertTrue(helper.failedInitialOpen)
+        } finally {
+            db.close()
+            directory.deleteRecursively()
+        }
+    }
+
     @Test
     fun validDatabaseReopensAndCorruptDatabaseIsNotReplaced() =
         runBlocking {

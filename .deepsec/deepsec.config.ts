@@ -40,10 +40,10 @@ export default defineConfig({
       root: "..",
       infoMarkdown: fs.readFileSync(path.join(here, "data", "knittools", "INFO.md"), "utf-8"),
       promptAppend:
-        "Prioritize exported Android components, OAuth callback handling, FileProvider URI grants, widget mutations, Ravelry credential handling, and sensitive logging.",
+        "Prioritize exported Android components, Ravelry browser navigation and PDF downloads, FileProvider URI grants, widget mutations, and sensitive logging.",
       priorityPaths: [
         "app/src/main/AndroidManifest.xml",
-        "app/src/main/java/com/finnvek/knittools/auth/",
+        "app/src/main/java/com/finnvek/knittools/ui/screens/ravelry/",
         "app/src/main/java/com/finnvek/knittools/widget/",
         "app/src/main/java/com/finnvek/knittools/data/storage/",
       ],

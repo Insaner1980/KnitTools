@@ -1045,7 +1045,6 @@ Acceptance:
 | Tips annoy | Strict caps, behavior triggers, never over counter controls, reset available |
 | Starting count corrupts history | Initial state only, no history row, tests |
 | English-only UI in other locales during development | Dedicated resource file, release gate in Phase 10 |
-| Ravelry guide item before Ravelry permission | Item hidden with the same condition that hides Tools → Ravelry if that entry is ever disabled |
 | Debug build opens all Pro gates | Marker tests run in the isolated `activepolicy` profile |
 | `PendingProjectCreation` version change | Safe deserialization fallback |
 | Widget pinning unsupported | Manual instructions string |

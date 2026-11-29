@@ -532,9 +532,7 @@ class ProjectYarnUsageRepositoryTest {
                 try {
                     database.projectYarnUsageDao().insert(duplicate)
                     fail("Expected constraint")
-                } catch (
-                    _: android.database.sqlite.SQLiteConstraintException,
-                ) {
+                } catch (_: android.database.sqlite.SQLiteConstraintException) {
                 }
             }
             assertTrue(

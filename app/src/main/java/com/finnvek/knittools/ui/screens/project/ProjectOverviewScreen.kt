@@ -285,8 +285,9 @@ private fun ProjectOverviewPhoto(
     projectId: Long,
     onClick: () -> Unit,
 ) {
-    val photo = state.latestPhotos.firstOrNull()
-    if (photo == null) {
+    val photoUri = state.latestPhotos.firstOrNull()?.photoUri
+    var photoFailed by remember(photoUri) { mutableStateOf(false) }
+    if (photoUri.isNullOrBlank() || photoFailed) {
         // Sama tilkku ja väri kuin projektikortin pikkukuvassa, joten kortti ja näkymä tunnistaa samaksi.
         FabricPhotoPlaceholder(
             kind = if (state.craftType == CraftType.CROCHET) FabricKind.CROCHET else FabricKind.KNIT,
@@ -297,9 +298,10 @@ private fun ProjectOverviewPhoto(
         return
     }
     OverviewHeroPhoto(
-        model = photo.photoUri,
+        model = photoUri,
         onClickLabel = stringResource(R.string.project_overview_open_photos),
         onClick = onClick,
+        onError = { photoFailed = true },
     )
 }
 

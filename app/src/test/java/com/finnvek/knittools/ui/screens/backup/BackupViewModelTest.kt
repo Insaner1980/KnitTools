@@ -65,6 +65,19 @@ class BackupViewModelTest {
 
     @Test fun validationCancellationWaitsForCleanupBeforeReturningToIdle() = cancellation(BackupPhase.VALIDATING)
 
+    @Test fun supersededPreparationReturnsToIdleAndAllowsRetry() =
+        runTest(dispatcher) {
+            val model = BackupViewModel(repository, onboarding)
+            store.put("backup", model)
+            coEvery { repository.prepare(uri, any()) } throws CancellationException("Backup selection was replaced")
+
+            model.prepare(uri)
+            runCurrent()
+
+            assertEquals(BackupUiState(), model.state.value)
+            assertTrue(model.select())
+        }
+
     @Test fun completedExportSuppressesBackupNotice() =
         runTest(dispatcher) {
             val viewModel = BackupViewModel(repository, onboarding)

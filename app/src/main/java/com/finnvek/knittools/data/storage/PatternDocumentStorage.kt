@@ -303,6 +303,17 @@ class PatternDocumentStorage
             file.parentFile?.let(::deleteEmptySessionDirectory)
         }
 
+        internal fun hasGeneratedPdf(
+            context: Context,
+            projectId: Long,
+            uri: String,
+        ): Boolean =
+            runCatching {
+                val file = AppFileStorage.resolveAppOwnedFile(context, uri.toUri())?.canonicalFile ?: return false
+                val directory = File(context.filesDir, "pattern_pdfs/$projectId").canonicalFile
+                file.parentFile == directory && file.isFile && file.length() > 0L
+            }.getOrDefault(false)
+
         internal fun deleteGeneratedPdf(
             context: Context,
             uri: String,
@@ -353,7 +364,7 @@ class PatternDocumentStorage
                     directory = File(context.filesDir, "pattern_pdfs/$projectId"),
                     fileName = fileName,
                 ) { target ->
-                    DataOutputStream(target.outputStream().buffered()).use { output ->
+                    DataOutputStream(PatternImageStagingFiles.openSpaceCheckedOutput(target).buffered()).use { output ->
                         val writer = ImagePagePdfWriter(output)
                         pages.forEachIndexed { index, page ->
                             conversionContext.ensureActive()
@@ -754,8 +765,8 @@ internal object PatternDocumentFiles {
 
     private fun String.avoidReservedDeviceName(): String {
         val stem = substringBeforeLast(PDF_EXTENSION)
-        val deviceName = stem.substringBefore('.').uppercase(Locale.US)
-        if (deviceName !in WINDOWS_RESERVED_DEVICE_NAMES) return this
-        return "${stem}_$PDF_EXTENSION"
+        val firstPart = stem.substringBefore('.')
+        if (firstPart.trimEnd().uppercase(Locale.US) !in WINDOWS_RESERVED_DEVICE_NAMES) return this
+        return firstPart + "_" + removePrefix(firstPart)
     }
 }

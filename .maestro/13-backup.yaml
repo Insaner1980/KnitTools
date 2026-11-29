@@ -20,9 +20,12 @@ name: Backup export and replacement restore
 - tapOn: "Backup & Restore"
 - tapOn: "Export backup"
 - tapOn: "Show roots"
-- tapOn: "Downloads"
 - tapOn:
-    point: "45%, 95%"
+    text: "Downloads"
+    enabled: true
+- tapOn:
+    id: "android:id/title"
+    text: 'KnitTools-backup-\d{4}-\d{2}-\d{2}\.knittools-backup'
 - longPressOn:
     id: "android:id/title"
     focused: true
@@ -49,16 +52,20 @@ name: Backup export and replacement restore
 - tapOn: "Backup & Restore"
 - tapOn: "Restore backup"
 - tapOn: "Show roots"
-- tapOn: "Downloads"
+- tapOn:
+    text: "Downloads"
+    enabled: true
 - tapOn: ${output.backupFile}
 - scrollUntilVisible:
     element:
       text: "Restore backup"
       enabled: true
+      below: "Backup date: .*"
     direction: DOWN
 - tapOn:
     text: "Restore backup"
     enabled: true
+    below: "Backup date: .*"
 - tapOn: "Replace and restore"
 - assertVisible: "Backup restored."
 - launchApp

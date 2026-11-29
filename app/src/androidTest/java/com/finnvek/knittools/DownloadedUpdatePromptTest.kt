@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
@@ -41,6 +42,27 @@ class DownloadedUpdatePromptTest {
         composeRule.onNodeWithText(message).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.restart)).performClick()
         composeRule.runOnIdle { assertEquals(1, installs) }
+    }
+
+    @Test
+    fun downloadedPromptCanBeDismissedWithoutInstalling() {
+        var installs = 0
+        composeRule.runOnUiThread {
+            composeRule.activity.setContent {
+                val host = remember { SnackbarHostState() }
+                KnitToolsTheme {
+                    DownloadedUpdatePromptEffect(1L, host) { installs += 1 }
+                    SnackbarHost(host)
+                }
+            }
+        }
+
+        val message = context.getString(R.string.update_downloaded)
+        composeRule.onNodeWithText(message).assertIsDisplayed()
+        val dismiss = composeRule.activity.getString(androidx.compose.material3.R.string.m3c_snackbar_dismiss)
+        composeRule.onNodeWithContentDescription(dismiss).performClick()
+        composeRule.onNodeWithText(message).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, installs) }
     }
 
     @Test

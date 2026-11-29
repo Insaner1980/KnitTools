@@ -5,6 +5,13 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+data class ProjectDocumentProgress(
+    val documentId: Long,
+    val rowCount: Int,
+    val page: Int,
+    val followsCurrentRow: Boolean,
+)
+
 @Dao
 interface ProjectDocumentDao :
     ProjectDocumentObservations,
@@ -20,6 +27,21 @@ interface ProjectDocumentObservations {
 
     @Query("SELECT * FROM project_documents WHERE projectId = :projectId AND isPrimary = 1 LIMIT 1")
     fun observePrimary(projectId: Long): Flow<ProjectDocumentEntity?>
+
+    @Query(
+        """
+        SELECT document.id AS documentId, MAX(project.count, 0) AS rowCount,
+            MAX(document.currentPage, 0) AS page, document.readingLineFollowCurrentRow AS followsCurrentRow
+        FROM counter_projects AS project
+        JOIN project_documents AS document ON document.projectId = project.id
+        LEFT JOIN pattern_annotation_layers AS layer ON layer.projectId = project.id
+            AND layer.documentKey = document.documentKey AND layer.isActive = 1
+        WHERE project.id = :projectId AND (layer.id IS NOT NULL OR document.isPrimary = 1)
+        ORDER BY layer.id IS NULL, document.id
+        LIMIT 1
+        """,
+    )
+    fun observeActiveDocumentProgress(projectId: Long): Flow<ProjectDocumentProgress?>
 }
 
 interface ProjectDocumentQueries {

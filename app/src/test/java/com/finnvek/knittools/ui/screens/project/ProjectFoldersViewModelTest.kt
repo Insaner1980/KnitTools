@@ -19,6 +19,7 @@ import com.finnvek.knittools.domain.model.ProjectSortOrder
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.repository.CounterRepository
+import com.finnvek.knittools.repository.OnboardingState
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.repository.ProjectDocumentRepository
 import com.finnvek.knittools.repository.ProjectFolderMutationResult
@@ -177,10 +178,12 @@ class ProjectFoldersViewModelTest {
     @Test
     fun `empty folder remains selected without a hero and hidden completion is distinct`() =
         runTest {
-            val vm = viewModel()
+            val vm = viewModel(onboardingState = OnboardingState(initializedVersion = 1, firstUseEpochDay = 42L))
             vm.selectFolder(ProjectFolderFilter.Folder(3))
+            vm.refreshBackupNoticeDay(49L)
             assertTrue(vm.activeProjects.value.isEmpty())
             assertEquals(4, vm.content.value.activeProjectCount)
+            assertTrue(vm.content.value.showBackupNotice)
             assertNull(vm.continueKnittingProject.value)
             assertFalse(vm.hasHiddenCompletedProjects.value)
             assertEquals(ProjectFolderFilter.Folder(3), vm.selectedFolderFilter.value)
@@ -445,6 +448,27 @@ class ProjectFoldersViewModelTest {
         }
 
     @Test
+    fun `retrying a failed bulk move repeats the original Unfiled request`() =
+        runTest {
+            val vm = viewModel()
+            vm.enterMultiSelectMode(1L)
+            vm.toggleProjectSelection(2L)
+            val ids = setOf(1L, 2L)
+            coEvery { folderRepository.moveProjects(ids, null) } returnsMany
+                listOf(
+                    ProjectFolderMutationResult.PersistenceFailure,
+                    ProjectFolderMutationResult.ProjectsMoved(ids, null),
+                )
+
+            vm.moveSelectedProjects(null)
+            assertEquals(ProjectFolderMutationResult.PersistenceFailure, vm.folderState.value.mutationError)
+            vm.retryFolderMove()
+
+            coVerify(exactly = 2) { folderRepository.moveProjects(ids, null) }
+            assertFalse(vm.isMultiSelectMode.value)
+        }
+
+    @Test
     fun `stale rename sends its stable folder id rather than the current filter`() =
         runTest {
             val vm = viewModel()
@@ -497,6 +521,7 @@ class ProjectFoldersViewModelTest {
     private fun TestScope.viewModel(
         state: SavedStateHandle = SavedStateHandle(),
         emitSnapshot: Boolean = true,
+        onboardingState: OnboardingState = OnboardingState(),
     ): ProjectListViewModel {
         if (emitSnapshot) organization.tryEmit(snapshot)
         val vm =
@@ -512,11 +537,7 @@ class ProjectFoldersViewModelTest {
                 savedStateHandle = state,
                 onboardingStateRepository =
                     mockk(relaxed = true) {
-                        every { this@mockk.state } returns
-                            flowOf(
-                                com.finnvek.knittools.repository
-                                    .OnboardingState(),
-                            )
+                        every { this@mockk.state } returns flowOf(onboardingState)
                     },
             )
         ViewModelStore().also {

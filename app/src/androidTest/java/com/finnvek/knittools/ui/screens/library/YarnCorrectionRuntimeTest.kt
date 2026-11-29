@@ -91,6 +91,8 @@ class YarnCorrectionRuntimeTest {
         fields()[0].performTextReplacement(prefix)
         fields()[2].performTextReplacement("0")
         node(R.string.save).assertIsNotEnabled()
+        fields()[2].performTextReplacement("2.5")
+        node(R.string.save).assertIsNotEnabled()
         assertTrue(rows().isEmpty())
         fields()[2].performTextReplacement("3")
         node(R.string.save).performScrollTo().assertIsEnabled().performClick()

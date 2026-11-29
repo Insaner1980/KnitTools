@@ -131,7 +131,7 @@ val MaterialTheme.knitToolsColors: KnitToolsExtendedColors
 
 // === Dark color scheme ===
 
-private val KnitToolsDarkColorScheme =
+internal val KnitToolsDarkColorScheme =
     darkColorScheme(
         primary = Primary,
         onPrimary = OnPrimary,
@@ -156,8 +156,8 @@ private val KnitToolsDarkColorScheme =
         onSurfaceVariant = TextSecondary,
         background = Background,
         onBackground = TextPrimary,
-        error = Error,
-        onError = OnPrimary,
+        error = DarkError,
+        onError = OnAccent,
         errorContainer = ErrorContainer,
         onErrorContainer = TextPrimary,
         outline = TextMuted,
@@ -185,7 +185,7 @@ internal val DarkExtendedColors =
             ),
         selectedCardContainer = Primary.copy(alpha = SELECTED_CARD_ALPHA),
         actionContainer = ActionContainer,
-        sectionLabel = DustyRose,
+        sectionLabel = DarkRoseTitle,
         tableHeaderContainer = SurfaceHighest,
         inputFieldContainer = SurfaceHighest,
         segmentedTrackOnDialog = DarkSurfaceDialogTrack,
@@ -214,7 +214,7 @@ private const val SELECTED_CARD_ALPHA = 0.07f
 
 // === Light color scheme ===
 
-private val KnitToolsLightColorScheme =
+internal val KnitToolsLightColorScheme =
     lightColorScheme(
         primary = Primary,
         onPrimary = OnPrimary,
@@ -239,7 +239,7 @@ private val KnitToolsLightColorScheme =
         onSurfaceVariant = LightTextSecondary,
         background = LightBackground,
         onBackground = LightTextPrimary,
-        error = Error,
+        error = LightError,
         onError = OnPrimary,
         errorContainer = LightErrorContainer,
         onErrorContainer = LightTextPrimary,

@@ -11,6 +11,37 @@ import java.time.ZonedDateTime
 
 class SessionMetricsTest {
     @Test
+    fun `partial session rounding agrees with activity and pace at the range start`() {
+        val zone = ZoneId.of("UTC")
+        val date = LocalDate.of(2026, 1, 5)
+        val rangeStart = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val sessions =
+            listOf(
+                KnitSession(
+                    id = 1L,
+                    projectId = 1L,
+                    startedAt = rangeStart - 30_500L,
+                    endedAt = rangeStart + 30_500L,
+                    startRow = 0,
+                    endRow = 1,
+                    durationMinutes = 1,
+                    durationSeconds = 61L,
+                    rowsWorked = 1,
+                ),
+            )
+
+        val summary = SessionMetrics.summarize(sessions, rangeStart, zone)
+        val activity = SessionMetrics.dailyActivitySeconds(sessions, date, zone)
+        val pace = SessionMetrics.paceBuckets(sessions, rangeStart, PaceGroupingInterval.DAY, zone).getValue(date)
+
+        assertEquals(30L, summary.totalSeconds)
+        assertEquals(0L, summary.totalRows)
+        assertEquals(summary.totalSeconds, activity.getValue(date))
+        assertEquals(summary.totalSeconds, pace.totalSeconds)
+        assertEquals(summary.totalRows, pace.totalRows)
+    }
+
+    @Test
     fun `repeated midnight splits both activity and pace into the correct dates`() {
         val zone = ZoneId.of("America/St_Johns")
         val start = Instant.parse("2009-11-01T03:00:00Z").toEpochMilli()

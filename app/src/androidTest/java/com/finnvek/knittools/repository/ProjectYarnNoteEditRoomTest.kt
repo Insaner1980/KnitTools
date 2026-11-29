@@ -22,6 +22,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -253,6 +254,8 @@ class ProjectYarnNoteEditRoomTest {
             assertNotNull(cardId)
             val before = database.auditSnapshot()
             assertEquals(ProjectYarnNoteEditResult.Saved, repository().edit(original, draft()))
+            database.close()
+            database = openDatabase()
             assertEdited(savedCard = cardId)
             assertUnrelated(before)
             assertEquals(cardId, repository().saveToMyYarn(4))
@@ -300,8 +303,14 @@ class ProjectYarnNoteEditRoomTest {
                     }
                 }
             val pending = async(Dispatchers.IO) { repository(gated).edit(original, draft()) }
-            reached.await()
-            pending.cancelAndJoin()
+            try {
+                val boundary = if (afterCommit) "after commit" else "before commit"
+                check(withTimeoutOrNull(10_000) { reached.await() } != null) {
+                    "Yarn note edit did not reach the cancellation gate $boundary"
+                }
+            } finally {
+                pending.cancelAndJoin()
+            }
             if (afterCommit) {
                 assertEdited()
                 val committed = database.auditSnapshot()

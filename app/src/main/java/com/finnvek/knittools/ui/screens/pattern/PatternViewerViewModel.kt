@@ -112,6 +112,7 @@ class PatternViewerViewModel
         private val analytics: UsageAnalytics = UsageAnalytics.NONE,
     ) : ViewModel() {
         private val projectId = savedStateHandle.get<Long>(PROJECT_ID_KEY) ?: 0L
+        internal val automaticPageChanges by lazy { documentRepository.observeAutomaticPageChanges(projectId) }
         private val selectedBookmarkId = MutableStateFlow<Long?>(null)
         private val operationState = MutableStateFlow(PatternBookmarkOperationState())
         private val observedBookmarks =

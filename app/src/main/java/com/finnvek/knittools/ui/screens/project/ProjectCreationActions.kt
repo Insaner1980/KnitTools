@@ -208,10 +208,8 @@ internal class ProjectCreationActions(
             projectCreationInFlight = false
             val reconsider = creationReconciliationRequested
             creationReconciliationRequested = false
-            if (limited &&
-                (reconsiderLimit || reconsider) &&
-                pendingProjectCreation == request
-            ) {
+            val shouldReconsiderLimit = limited && (reconsiderLimit || reconsider)
+            if (pendingCreationOpening || (shouldReconsiderLimit && pendingProjectCreation == request)) {
                 reconcilePendingCreation()
             }
         }
@@ -224,13 +222,12 @@ internal class ProjectCreationActions(
         when (result) {
             is ProjectCreationResult.Created -> {
                 analytics.track(UsageEvent.PROJECT_CREATED)
-                val shouldNavigate = pendingProjectCreation == request
-                if (shouldNavigate) {
-                    pendingProjectCreation = null
-                    _projectCreationPromptCount.value = null
-                }
                 persistCreationPreferences(request, result.projectId, result.wasFirstProject)
-                if (shouldNavigate) onCreated(result.projectId)
+                if (pendingProjectCreation == request) {
+                    _projectCreationPromptCount.value = null
+                    onCreated(result.projectId)
+                    if (pendingProjectCreation == request) pendingProjectCreation = null
+                }
             }
 
             ProjectCreationResult.LimitReached -> {

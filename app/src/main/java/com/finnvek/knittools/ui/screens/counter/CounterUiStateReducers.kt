@@ -33,6 +33,7 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
         secondaryCounterUsed = project.secondaryCounterUsed,
         notes = project.notes,
         notesCreated = project.notesCreated,
+        notesSaveFailed = false,
         canUseNotes = canCreateNotes || project.notesCreated,
         canUseSecondaryCounter = canCreateSecondaryCounter || project.secondaryCounterUsed,
         sectionName = project.sectionName,

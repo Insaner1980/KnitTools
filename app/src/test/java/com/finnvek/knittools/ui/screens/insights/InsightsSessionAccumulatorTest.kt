@@ -165,6 +165,20 @@ class InsightsSessionAccumulatorTest {
         assertEquals(18_000L, accumulator.summary.totalSeconds)
     }
 
+    @Test fun lastWorkedDateUsesTheSameZoneAsTheCalendar() {
+        val session = session(today.minusDays(1), 2, 60, 1, ZoneId.of("UTC"))
+        val facts = SessionInsightsFacts(true, listOf(SessionProjectActivity(2, session.startedAt)))
+
+        fun lastWorkedDate(zone: String): LocalDate {
+            val accumulator = InsightsSessionAccumulator(params(TimeRange.ALL_TIME).copy(zone = ZoneId.of(zone)), facts)
+            accumulator.add(session)
+            return accumulator.timePerProject(emptyList()).single().lastSessionDate
+        }
+
+        assertEquals(today.minusDays(1), lastWorkedDate("UTC"))
+        assertEquals(today, lastWorkedDate("Asia/Tokyo"))
+    }
+
     private fun params(range: TimeRange): InsightsQueryParams =
         InsightsQueryParams(
             timeRange = range,

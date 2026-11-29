@@ -39,7 +39,9 @@ internal fun CounterDestination(
     var unavailableLaunchId by remember { mutableStateOf<String?>(null) }
     var loadedLaunchId by remember { mutableStateOf<String?>(null) }
     var unavailableEntryProjectId by remember(backStackEntry) { mutableStateOf<Long?>(null) }
-    val entryProjectId = backStackEntry.savedStateHandle.get<Long>(COUNTER_ENTRY_PROJECT_ID)
+    val entryProjectId by backStackEntry.savedStateHandle
+        .getStateFlow<Long?>(COUNTER_ENTRY_PROJECT_ID, null)
+        .collectAsStateWithLifecycle()
     val currentLaunchRequest by rememberUpdatedState(counterLaunchRequest)
     val isCurrentLaunch by rememberUpdatedState(isCurrentCounterLaunch)
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -68,7 +70,7 @@ internal fun CounterDestination(
             }
         }
     }
-    LaunchedEffect(counterLaunchRequest?.requestId, entryProjectId, currentEntry?.id) {
+    LaunchedEffect(counterLaunchRequest?.requestId, entryProjectId, currentEntry?.id, counterState.projectId) {
         val projectId = entryProjectId ?: return@LaunchedEffect
         val canSelect = {
             currentLaunchRequest == null && navController.currentBackStackEntry?.id == backStackEntry.id

@@ -28,7 +28,7 @@ abstract class PatternAnnotationDao {
         expected: PatternAnnotation,
         text: String,
     ): PatternAnnotation {
-        requireTextEditLayer(owner, expected.layerId)
+        getTextEditLayer(expected.layerId).requireTextEditOwner(owner)
         val current =
             getPageBounded(expected.layerId, expected.page).firstOrNull { it.id == expected.id }
                 ?: throw PatternAnnotationTextConflict()
@@ -52,21 +52,9 @@ abstract class PatternAnnotationDao {
                         Math.addExact(current.updatedAt, 1L),
                     ),
             )
-        update(updated)
+        updateUnchecked(updated)
+        getPageBounded(updated.layerId, updated.page)
         return checkNotNull(updated.toDomain())
-    }
-
-    private suspend fun requireTextEditLayer(
-        owner: PatternAnnotationOwner,
-        layerId: Long,
-    ) {
-        val layer = getTextEditLayer(layerId) ?: throw PatternAnnotationTextConflict()
-        val editable =
-            when (owner) {
-                is PatternAnnotationOwner.Project -> layer.projectId == owner.projectId && layer.isActive
-                is PatternAnnotationOwner.SavedPattern -> layer.savedPatternId == owner.savedPatternId
-            }
-        if (!editable || layer.documentKey != owner.documentKey) throw PatternAnnotationTextConflict()
     }
 
     suspend fun getForLayers(layerIds: List<Long>): List<PatternAnnotationEntity> =
@@ -185,6 +173,20 @@ abstract class PatternAnnotationDao {
     @Update
     protected abstract suspend fun updateUnchecked(annotation: PatternAnnotationEntity)
 
+    @Query(
+        """
+        SELECT payloadJson FROM pattern_annotations
+        WHERE id = :id AND kind = :kind AND payloadVersion = :payloadVersion
+            AND LENGTH(CAST(payloadJson AS BLOB)) <= :maxPayloadBytes
+        """,
+    )
+    protected abstract suspend fun getCompatiblePayload(
+        id: Long,
+        kind: String,
+        payloadVersion: Int,
+        maxPayloadBytes: Int,
+    ): String?
+
     @Transaction
     open suspend fun insert(annotation: PatternAnnotationEntity): Long {
         requireEditableLayer(annotation.layerId)
@@ -197,7 +199,7 @@ abstract class PatternAnnotationDao {
     open suspend fun update(annotation: PatternAnnotationEntity) {
         requireEditableLayer(annotation.layerId)
         getAnnotationLayerId(annotation.id)?.let { requireEditableLayer(it) }
-        updateUnchecked(annotation)
+        updateUnchecked(preserveStoredPayloadFields(annotation))
         getPageBounded(annotation.layerId, annotation.page)
     }
 
@@ -208,11 +210,25 @@ abstract class PatternAnnotationDao {
             getAnnotationLayerId(id)?.let(editableLayers::add)
         }
         editableLayers.forEach { requireEditableLayer(it) }
-        restoreUnchecked(annotations)
+        restoreUnchecked(annotations.map { preserveStoredPayloadFields(it) })
         // Tarkistetaan REPLACE-erän lopputila myös toistuvilla ID-arvoilla ja sivun tai tason vaihtuessa.
         annotations.map { it.layerId to it.page }.distinct().forEach { (layerId, page) ->
             getPageBounded(layerId, page)
         }
+    }
+
+    private suspend fun preserveStoredPayloadFields(annotation: PatternAnnotationEntity): PatternAnnotationEntity {
+        val storedJson =
+            getCompatiblePayload(
+                annotation.id,
+                annotation.kind,
+                annotation.payloadVersion,
+                PatternAnnotationPayloadCodec.MAX_PAYLOAD_BYTES,
+            ) ?: return annotation
+        if (storedJson == annotation.payloadJson) return annotation
+        return annotation.copy(
+            payloadJson = PatternAnnotationPayloadCodec.preserveUnknownFields(storedJson, annotation.payloadJson),
+        )
     }
 
     @Query("DELETE FROM pattern_annotations WHERE layerId = :layerId AND page = :page")
@@ -244,11 +260,21 @@ abstract class PatternAnnotationDao {
         requireEditableLayer(layerId)
         deleteByIdUnchecked(id)
     }
+}
 
-    private suspend fun requireEditableLayer(layerId: Long) {
-        val layer = checkNotNull(getTextEditLayer(layerId)) { "Annotation layer no longer exists" }
-        check(layer.projectId == null || layer.isActive) { "Annotation layer is not editable" }
-    }
+private suspend fun PatternAnnotationDao.requireEditableLayer(layerId: Long) {
+    val layer = checkNotNull(getTextEditLayer(layerId)) { "Annotation layer no longer exists" }
+    check(layer.projectId == null || layer.isActive) { "Annotation layer is not editable" }
+}
+
+private fun PatternAnnotationLayerEntity?.requireTextEditOwner(owner: PatternAnnotationOwner) {
+    val layer = this ?: throw PatternAnnotationTextConflict()
+    val editable =
+        when (owner) {
+            is PatternAnnotationOwner.Project -> layer.projectId == owner.projectId && layer.isActive
+            is PatternAnnotationOwner.SavedPattern -> layer.savedPatternId == owner.savedPatternId
+        }
+    if (!editable || layer.documentKey != owner.documentKey) throw PatternAnnotationTextConflict()
 }
 
 private fun validatePages(annotations: List<PatternAnnotationEntity>) {

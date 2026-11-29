@@ -32,9 +32,10 @@ name: Extra counter and reminder
 - tapOn: "Reminders"
 - tapOn: "Add"
 - tapOn:
-    text: "Counter value"
+    text: "Remind at row"
     index: 1
 - inputText: "2"
+- hideKeyboard
 - tapOn:
     text: "Message"
     index: 1
@@ -49,6 +50,8 @@ name: Extra counter and reminder
       text: "Add row"
     direction: UP
 - tapOn: "Add row"
+- assertVisible: "Row 1"
+- assertNotVisible: "Change yarn at row two"
 - tapOn: "Add row"
 - scrollUntilVisible:
     element:

@@ -3,6 +3,9 @@ name: Local Pro trial without Play billing
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
 - tapOn: "SETTINGS"
 - scrollUntilVisible:
     element:
@@ -14,12 +17,24 @@ name: Local Pro trial without Play billing
       text: "Start 14-day free trial"
     direction: DOWN
 - tapOn: "Start 14-day free trial"
-- assertVisible: "Trial, 14 days left"
+- extendedWaitUntil:
+    visible: "Trial, 14 days left|Your Pro Trial Has Started"
+    timeout: 30000
 - assertNotVisible: "Start 14-day free trial"
 - takeScreenshot: pro-trial
-- tapOn: "Back"
+- runFlow:
+    when:
+      visible: "Your Pro Trial Has Started"
+    commands:
+      - scrollUntilVisible:
+          element: "Close"
+          direction: DOWN
+      - tapOn: "Close"
 - assertVisible: "Trial, 14 days left"
 - launchApp
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000
 - tapOn: "SETTINGS"
 - assertVisible: "Trial, 14 days left"
 - scrollUntilVisible:

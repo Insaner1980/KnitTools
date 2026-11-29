@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.knitToolsColors
 
 enum class StatusMessageType {
     Info,
@@ -44,10 +45,8 @@ fun StatusMessage(
 ) {
     val accentColor =
         when (type) {
-            StatusMessageType.Info,
-            StatusMessageType.Success,
-            -> MaterialTheme.colorScheme.primary
-
+            StatusMessageType.Info -> MaterialTheme.knitToolsColors.primaryReadable
+            StatusMessageType.Success -> MaterialTheme.colorScheme.secondary
             StatusMessageType.Error -> MaterialTheme.colorScheme.error
         }
     val icon =

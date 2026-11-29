@@ -1,6 +1,7 @@
 package com.finnvek.knittools.data.storage
 
 import android.content.Context
+import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
@@ -42,7 +43,8 @@ internal object IncompleteDestination {
                     context.contentResolver
                         .query(destination, arrayOf(OpenableColumns.SIZE), null, null, null)
                         ?.use { cursor ->
-                            cursor.moveToFirst() && !cursor.isNull(0) && cursor.getLong(0) == 0L
+                            cursor.moveToFirst() &&
+                                cursor.getType(0) == Cursor.FIELD_TYPE_INTEGER && cursor.getLong(0) == 0L
                         } == true
                 }.getOrDefault(false)
             }

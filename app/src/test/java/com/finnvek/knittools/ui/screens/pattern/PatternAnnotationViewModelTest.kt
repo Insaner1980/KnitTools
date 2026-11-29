@@ -1824,6 +1824,28 @@ class PatternAnnotationWriteFeedbackTest {
     fun `clear failure preserves observed content and selection until deliberate recovery`() =
         verifyMutationFailure { it.clearEditablePage() }
 
+    @Test
+    fun `clear uses committed rows when the observed page is still empty`() =
+        runTest {
+            val fixture = WriteFixture()
+            val vm = fixture.vm
+            advanceUntilIdle()
+
+            fixture.seedShape()
+            val committed = fixture.rows.value
+            val observed = vm.uiState.value.projectAnnotations
+            assertTrue(observed.isEmpty())
+            vm.clearEditablePage()
+            advanceUntilIdle()
+            assertTrue(fixture.rows.value.isEmpty())
+
+            vm.clearEditablePage()
+            advanceUntilIdle()
+            vm.undo()
+            advanceUntilIdle()
+            assertEquals(committed, fixture.rows.value)
+        }
+
     private fun verifyMutationFailure(action: (PatternAnnotationViewModel) -> Unit) =
         runTest {
             val fixture = WriteFixture()

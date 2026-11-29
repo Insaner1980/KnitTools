@@ -21,9 +21,8 @@ name: Crochet project completion reactivation and deletion
 - tapOn: "Maestro Crochet"
 - tapOn: "Project actions"
 - tapOn: "Complete"
-- tapOn:
-    text: "Complete"
-    index: 1
+- assertVisible: 'Complete project\?'
+- tapOn: "Complete"
 - assertVisible: "Fastened Off!"
 - tapOn: "Close"
 - tapOn: "More options"
@@ -33,12 +32,15 @@ name: Crochet project completion reactivation and deletion
       text: "Maestro Crochet"
     direction: DOWN
 - tapOn: "Maestro Crochet"
+- assertVisible: "Round 9"
 - tapOn: "Project actions"
 - tapOn: "Reactivate"
+- tapOn: "Continue Maestro Crochet"
+- assertVisible: "Round 9"
+- tapOn: "Maestro Crochet"
 - tapOn: "Project actions"
 - tapOn: "Delete"
-- tapOn:
-    text: "Delete"
-    index: 1
+- assertVisible: 'Delete project\?'
+- tapOn: "Delete"
 - assertNotVisible: "Maestro Crochet"
 - assertVisible: "Forest Cardigan"

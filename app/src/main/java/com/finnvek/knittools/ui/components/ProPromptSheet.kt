@@ -134,7 +134,6 @@ fun ProPromptSheet(
             TrialStartResult.AlreadyActive,
             -> {
                 startFailed = false
-                resumePendingAction()
             }
 
             TrialStartResult.AlreadyExpired,

@@ -65,7 +65,7 @@ class ProFeatureGateSourceTest {
         assertTrue(overview.contains("ProjectOverviewNotes(state) { actions.onNotesEditor(projectId) }"))
         assertFalse(overview.contains("canUseProgressPhotos"))
         assertFalse(overview.contains("canUseNotes"))
-        assertTrue(navGraph.contains("navController.navigateSingleTopTo(Screen.PhotoGallery.route)"))
+        assertTrue(navGraph.contains("navController.openPhotoGallery(originBackStackEntryId)"))
         assertTrue(navGraph.contains("navController.navigateSingleTopTo(Screen.NotesEditor(projectId).route)"))
         assertFalse(navGraph.contains("if (!state.canUseProgressPhotos)"))
         assertFalse(navGraph.contains("if (!state.canUseNotes)"))

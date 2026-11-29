@@ -56,12 +56,14 @@ class AppStartupSourceTest {
             app.contains(
                 "applicationScope.launch {\n" +
                     "            try {\n" +
-                    "                backupRepository.get().recoverInterruptedOperations()\n" +
-                    "                yarnCardRepository.get().pruneUnreferencedPhotoFiles()",
+                    "                if (!backupRepository.get().recoverInterruptedOperations()) return@launch\n" +
+                    "                val preserved = backupRepository.get().preservedAttachmentUris()\n" +
+                    "                yarnCardRepository.get().pruneUnreferencedPhotoFiles(preserved)",
             ),
         )
-        // Jaettujen PDF-kopioiden siivous ei saa poistaa perehdytysluonnoksen PDF:ää.
-        val onboardingPdfAssignment = "val onboardingPdf = onboardingStateRepository.get().draft.first()?.pdfUri"
+        // Unfinished onboarding drafts still own their staged PDF.
+        val onboardingPdfAssignment =
+            "val onboardingPdf = onboardingStateRepository.get().draft.first()?.takeUnless { it.completed }?.pdfUri"
         assertTrue(app.filterNot(Char::isWhitespace).contains(onboardingPdfAssignment.filterNot(Char::isWhitespace)))
         val onboardingPdfKeep = "pruneUnreferencedStagedPdfs(keepUris=setOfNotNull(onboardingPdf"
         assertTrue(app.filterNot(Char::isWhitespace).contains(onboardingPdfKeep))
@@ -74,7 +76,7 @@ class AppStartupSourceTest {
         val activity = ProjectSourceFiles.read(MAIN_ACTIVITY).filterNot(Char::isWhitespace)
 
         assertTrue(activity.contains("onIncomingPdfStateRestored(incomingPdfViewModel.pending.value?.localUri)"))
-        val keptDrafts = "keepUris=setOfNotNull(onboardingPdf,pendingSharedPdfAtStartup.await())"
+        val keptDrafts = "keepUris=setOfNotNull(onboardingPdf,pendingSharedPdfAtStartup.await())+preserved"
         assertTrue(app.contains("pruneUnreferencedStagedPdfs($keptDrafts"))
     }
 

@@ -1189,6 +1189,7 @@
     </plurals>
 
     <string name="backup_title">Cópia de segurança e restauro</string>
+    <string name="backup_recovery">O KnitTools não conseguiu abrir os seus dados. Ao restaurar uma cópia de segurança, o respetivo conteúdo passa a ser usado e a base de dados danificada é mantida neste dispositivo.</string>
     <string name="backup_description">Guarde projetos, notas, padrões e fotografias locais num ficheiro de cópia de segurança.</string>
     <string name="backup_privacy">A cópia não está encriptada. Pode conter notas privadas, fotografias e padrões PDF. Guarde-a num local de confiança.</string>
     <string name="backup_exclusions">As definições e o idioma do dispositivo não mudam. Períodos de teste, compras, sessões de conta e widgets não são transferidos. Uma sessão de trabalho ativa terá de ser revista após o restauro.</string>

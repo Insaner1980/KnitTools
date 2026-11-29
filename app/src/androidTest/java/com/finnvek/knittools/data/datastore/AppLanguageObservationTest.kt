@@ -20,6 +20,34 @@ import org.junit.Test
 class AppLanguageObservationTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.TIRAMISU)
+    fun startupReconcilesTheMirrorWithThePersistedPlatformLocale() =
+        runBlocking {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val manager = PreferencesManager(context)
+            manager.applyStoredAppLanguage()
+            val before = manager.preferences.first().appLanguage
+            val locales = checkNotNull(context.getSystemService(LocaleManager::class.java))
+            val beforeLocales = locales.applicationLocales
+            try {
+                manager.setAppLanguage(AppLanguage.FINNISH)
+                for (platformLanguage in listOf(AppLanguage.SWEDISH, AppLanguage.SYSTEM)) {
+                    // Simulate a stop after Android applied the choice and before the mirror was written.
+                    withContext(Dispatchers.Main) {
+                        locales.applicationLocales = LocaleList.forLanguageTags(platformLanguage.languageTag.orEmpty())
+                    }
+                    val restartedManager = PreferencesManager(context)
+                    restartedManager.applyStoredAppLanguage()
+                    assertEquals(platformLanguage, restartedManager.preferences.first().appLanguage)
+                    assertEquals(platformLanguage.languageTag.orEmpty(), locales.applicationLocales.toLanguageTags())
+                }
+            } finally {
+                manager.setAppLanguage(before)
+                withContext(Dispatchers.Main) { locales.applicationLocales = beforeLocales }
+            }
+        }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.TIRAMISU)
     fun activeObserverReceivesSelectionsAndExternalLocaleSync() =
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()

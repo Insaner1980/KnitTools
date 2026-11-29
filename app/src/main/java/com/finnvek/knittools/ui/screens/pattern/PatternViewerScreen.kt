@@ -198,6 +198,7 @@ fun PatternViewerScreen(
     counterViewModelProvider: @Composable () -> CounterViewModel,
     patternViewerViewModelProvider: @Composable () -> PatternViewerViewModel,
     annotationViewModelProvider: @Composable () -> PatternAnnotationViewModel,
+    isCurrentEntry: Boolean = true,
 ) {
     val counterViewModel = counterViewModelProvider()
     val patternViewerViewModel = patternViewerViewModelProvider()
@@ -303,23 +304,24 @@ fun PatternViewerScreen(
         }
     }
 
-    LaunchedEffect(documentState.isLoading, documentState.documents.isEmpty()) {
-        if (!documentState.isLoading && documentState.documents.isEmpty()) onBack()
+    LaunchedEffect(documentState.isLoading, documentState.documents.isEmpty(), isCurrentEntry) {
+        if (isCurrentEntry && !documentState.isLoading && documentState.documents.isEmpty()) onBack()
     }
 
+    CollectWithLifecycleEffect({ patternViewerViewModel.automaticPageChanges }) { change ->
+        if (change.documentId != selectedDocument?.id) return@CollectWithLifecycleEffect
+        accessibilityAnnouncement =
+            resources.getString(
+                R.string.pattern_follow_page_announcement,
+                change.rowCount,
+                change.page + 1,
+                renderState.renderer?.pageCount ?: (change.page + 1),
+            )
+    }
     CollectWithLifecycleEffect({ counterViewModel.viewerEvents }) { event ->
         when (event) {
-            is CounterViewerEvent.AutomaticReadingLinePageChanged -> {
-                accessibilityAnnouncement =
-                    resources.getString(
-                        R.string.pattern_follow_page_announcement,
-                        event.row,
-                        event.page + 1,
-                        renderState.renderer?.pageCount ?: (event.page + 1),
-                    )
-            }
-
             is CounterViewerEvent.ReadingLineFollowingResumed -> {
+                if (event.documentId != selectedDocument?.id) return@CollectWithLifecycleEffect
                 accessibilityAnnouncement =
                     resources.getString(
                         if (event.calibrated) {
@@ -414,10 +416,10 @@ fun PatternViewerScreen(
                             counterViewModel.setReadingLineEnabled(enabled, selectedDocument?.id)
                         },
                         onReadingLineFollowToggle = { enabled ->
-                            counterViewModel.setReadingLineFollowCurrentRow(enabled, selectedDocument?.id)
+                            selectedDocument?.let { counterViewModel.setReadingLineFollowCurrentRow(enabled, it.id) }
                         },
                         onReturnToCurrentRow = {
-                            counterViewModel.returnReadingLineToCurrentRow(selectedDocument?.id)
+                            selectedDocument?.let { counterViewModel.returnReadingLineToCurrentRow(it.id) }
                         },
                         onVerticalReadingGuideToggle = { enabled ->
                             counterViewModel.setVerticalReadingGuideEnabled(enabled, selectedDocument?.id)
@@ -526,12 +528,12 @@ fun PatternViewerScreen(
                     onRowInputChange = { input ->
                         rowCalibrationState =
                             calibrationState.copy(
-                                rowInput = input.filter(Char::isDigit),
+                                rowInput = input,
                                 showInvalidRowError = false,
                             )
                     },
                     onSaveFirst = {
-                        val firstRow = calibrationState.rowInput.toIntOrNull()
+                        val firstRow = calibrationState.parsedRow
                         rowCalibrationState =
                             if (firstRow == null) {
                                 calibrationState.copy(showInvalidRowError = true)
@@ -1298,6 +1300,8 @@ private data class RowCalibrationState(
     val showInvalidRowError: Boolean = false,
     val expectedMapping: String? = null,
 ) {
+    val parsedRow: Int? get() = rowInput.toIntOrNull()?.takeIf { it >= 0 }
+
     companion object {
         val Saver =
             listSaver<RowCalibrationState?, Any>(
@@ -1373,7 +1377,7 @@ private fun RowCalibrationState.toCalibrationMarkers(
     currentYFraction: Float,
 ): List<RowMarker>? {
     val firstMarker = firstMarker ?: return null
-    val lastRow = rowInput.toIntOrNull() ?: return null
+    val lastRow = parsedRow ?: return null
     val markers =
         createCalibrationRowMarkers(
             firstRow = firstMarker.row,
@@ -1449,7 +1453,7 @@ private fun RowCalibrationPanel(
                 CancelButton(onClick = onCancel)
                 TextButton(
                     onClick = state.saveAction(onSaveFirst, onSaveLast),
-                    enabled = state.rowInput.toIntOrNull() != null,
+                    enabled = state.parsedRow != null,
                 ) {
                     Text(
                         text = stringResource(R.string.save),
@@ -1788,7 +1792,7 @@ internal fun PatternViewerTopBar(
             )
         },
         navigationIcon = {
-            BackIconButton(onClick = actions.onBack)
+            BackIconButton(onClick = if (state.annotationMode) actions.onToggleAnnotationMode else actions.onBack)
         },
         actions = {
             if (!state.annotationMode && state.totalPages > 0) {
@@ -1868,7 +1872,7 @@ internal fun PatternViewerTopBar(
             },
         )
     }
-    if (showPageJumpDialog) {
+    if (showPageJumpDialog && state.totalPages > 0) {
         PatternPageJumpDialog(
             currentPage = state.currentPage,
             totalPages = state.totalPages,
@@ -2114,7 +2118,7 @@ private fun PatternPageJumpDialog(
     // Syöte alustetaan dialogin avautuessa; lukulinjan sivunvaihto ei saa nollata kirjoitettua numeroa.
     var pageInput by rememberSaveable(totalPages) { mutableStateOf((currentPage + 1).toString()) }
     val parsedPage = pageInput.toIntOrNull()
-    val isValidPage = parsedPage != null && parsedPage in 1..totalPages.coerceAtLeast(1)
+    val isValidPage = parsedPage != null && parsedPage in 1..totalPages
 
     ScrollableFormDialog(
         onDismissRequest = onDismiss,
@@ -2122,14 +2126,14 @@ private fun PatternPageJumpDialog(
         text = {
             NumberInputField(
                 value = pageInput,
-                onValueChange = { value -> pageInput = value.filter(Char::isDigit) },
+                onValueChange = { pageInput = it },
                 label = stringResource(R.string.pattern_page_number),
                 options = NumberInputOptions(isLast = true, preserveRawInput = true),
                 supportingText =
                     stringResource(
                         R.string.pattern_page_indicator,
                         currentPage + 1,
-                        totalPages.coerceAtLeast(1),
+                        totalPages,
                     ),
             )
         },
@@ -2148,7 +2152,7 @@ private fun PatternPageJumpDialog(
 }
 
 @Composable
-private fun LibraryPatternViewerBottomBar(
+internal fun LibraryPatternViewerBottomBar(
     currentPage: Int,
     totalPages: Int,
     onPreviousPage: () -> Unit,
@@ -2172,25 +2176,22 @@ private fun LibraryPatternViewerBottomBar(
         ) {
             IconButton(
                 onClick = onPreviousPage,
-                enabled = currentPage > 0,
+                enabled = totalPages > 0 && currentPage > 0,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.pattern_previous_page),
                 )
             }
-            Text(
-                text =
-                    stringResource(
-                        R.string.pattern_page_indicator,
-                        currentPage + 1,
-                        totalPages.coerceAtLeast(1),
-                    ),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            if (totalPages > 0) {
+                Text(
+                    text = stringResource(R.string.pattern_page_indicator, currentPage + 1, totalPages),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
             IconButton(
                 onClick = onNextPage,
-                enabled = currentPage < totalPages - 1,
+                enabled = totalPages > 0 && currentPage < totalPages - 1,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -2541,12 +2542,7 @@ internal fun PatternAnnotationViewModel.patternToolbarActions() =
         onBringSelectedForward = ::bringSelectedForward,
         onSendSelectedBackward = ::sendSelectedBackward,
         onAddTextBox = { text, draftId -> addTextBox(text, draftId = draftId) },
-        onAddCallout = {
-            title,
-            description,
-            symbol,
-            draftId,
-            ->
+        onAddCallout = { title, description, symbol, draftId ->
             addCallout(title, description, symbol, draftId = draftId)
         },
         onAddChartTracker = ::addChartTrackerFromSelected,

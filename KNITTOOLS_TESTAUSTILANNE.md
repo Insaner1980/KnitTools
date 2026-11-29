@@ -149,7 +149,6 @@ Vanhan käynnistystestin yhteydessä havaittu prosessin selittämätön palaamin
 | Tiedostosiivouksen ohje | Sovitaan ohjeen sanamuoto suhteessa toteutuksen turvalliseen tietokantatapahtumaan. Tämä ei itsessään vaadi uutta siivoustoimintoa. Koonnin D1. |
 | Lisälaskurin pitkä teksti | Päätetään, kuuluuko teksti rivittää vai katkaista. Vanha testiodotus ja nykyinen käyttöliittymä ovat ristiriidassa. Sen jälkeen korjataan vain väärä odotus tai sovittu toiminta. D2. |
 | Vanhan Ravelry-taustapalvelun odotusaika | Säilytetyn taustapalvelun 24 sekunnin virhepaluu odottaa mahdollista tuoteratkaisua. Android ei enää käytä tätä API/OAuth-polkua; siitä ei tehdä Android-julkaisun uutta testikampanjaa. D3. |
-| Ravelry-lupa | Dokumenteissa mainitun kirjallisen luvan todellinen tilanne pitää vahvistaa julkaisuvalmistelussa. Tässä ei päätellä luvan nykytilaa eikä lähetetä viestejä. E4. |
 | Kauppa- ja tietosuojatiedot | Kuvauksien ja ilmoitusten pitää vastata lopullisen sovelluksen todellista tietojen käyttöä. Paikallinen testitulos ei korvaa tätä valmistelua. E4. |
 
 ## 7. Kun Play Console on valmisteltu — ennen julkista julkaisua

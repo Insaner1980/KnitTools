@@ -713,6 +713,48 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
     @Test
+    fun `bulk delete includes visible completed projects from the screen content`() =
+        runTest {
+            every { preferencesManager.preferences } returns flowOf(AppPreferences(showCompletedProjects = true))
+            val completed = CounterProject(id = 2L, name = "Completed", isCompleted = true)
+            every { repository.getCompletedProjects(ProjectSortOrder.UPDATED) } returns flowOf(listOf(completed))
+            coEvery { repository.deleteProjectResolvingActiveSession(2L, false) } returns ProjectDeletionResult.Deleted
+            val vm = createViewModel()
+            runCurrent()
+            vm.enterMultiSelectMode()
+            vm.selectAllProjects()
+            assertEquals(setOf(2L), vm.selectedProjectIds.value)
+
+            vm.deleteSelectedProjects()
+            runCurrent()
+
+            coVerify(exactly = 1) { repository.deleteProjectResolvingActiveSession(2L, false) }
+            assertFalse(vm.isMultiSelectMode.value)
+        }
+
+    @Test
+    fun `bulk completion reports a missing middle project after keeping the completed prefix`() =
+        runTest {
+            val projects = (1L..3L).map { CounterProject(id = it, name = "Project $it") }
+            every { repository.getActiveProjects(ProjectSortOrder.UPDATED) } returns flowOf(projects)
+            coEvery { repository.getProject(1L) } returns projects.first()
+            coEvery { repository.getProject(2L) } returns null
+            coEvery { repository.completeProjectWithSessionChoice(1L, null) } returns ProjectCompletionResult.Completed
+            coEvery { repository.completeProjectWithSessionChoice(2L, null) } returns
+                ProjectCompletionResult.ProjectUnavailable
+            val vm = createViewModel()
+            runCurrent()
+            vm.enterMultiSelectMode()
+            vm.selectAllProjects()
+            vm.completeSelectedProjects()
+            runCurrent()
+
+            assertEquals(setOf(2L, 3L), vm.selectedProjectIds.value)
+            coVerify(exactly = 0) { repository.completeProjectWithSessionChoice(3L, any()) }
+            assertEquals(R.string.generic_error_unknown, withTimeoutOrNull(1) { vm.sessionErrors.first() })
+        }
+
+    @Test
     fun `bulk completion stops when a new selection includes a remaining project`() =
         runTest {
             val projects = (1L..2L).map { CounterProject(id = it, name = "Project $it") }
@@ -803,7 +845,7 @@ class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
             vm.exitMultiSelectMode()
             deletion.complete(ProjectDeletionResult.NeedsActiveSessionDiscard(session))
             runCurrent()
-            vm.resolvePendingDeletion()
+            vm.resolvePendingDeletion(session)
             runCurrent()
 
             assertEquals(null, vm.pendingDeletionSessionAction.value)
@@ -882,13 +924,13 @@ class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
             vm.enterMultiSelectMode()
             vm.selectAllProjects()
             vm.deleteSelectedProjects()
-            vm.resolvePendingDeletion()
+            vm.resolvePendingDeletion(session)
             runCurrent()
             assertEquals(setOf(2L, 3L), vm.selectedProjectIds.value)
             assertEquals(setOf(2L, 3L), vm.pendingDeletionSessionAction.value?.projectIds)
             coVerify(exactly = 0) { repository.deleteProjectResolvingActiveSession(3L, any(), any()) }
 
-            vm.resolvePendingDeletion()
+            vm.resolvePendingDeletion(session)
             runCurrent()
 
             coVerify(exactly = 1) { repository.deleteProjectResolvingActiveSession(1L, true, session) }
@@ -914,7 +956,7 @@ class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
             projects.value = projects.value.filter { it.id == 2L }
             runCurrent()
             assertEquals(setOf(2L), vm.pendingDeletionSessionAction.value?.projectIds)
-            vm.resolvePendingDeletion()
+            vm.resolvePendingDeletion(session)
             runCurrent()
 
             coVerify(exactly = 0) { repository.deleteProjectResolvingActiveSession(1L, any(), any()) }

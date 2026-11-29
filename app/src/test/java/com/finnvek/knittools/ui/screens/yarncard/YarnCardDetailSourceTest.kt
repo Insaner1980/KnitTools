@@ -110,6 +110,17 @@ class YarnCardDetailSourceTest {
     }
 
     @Test
+    fun `washing temperatures include Celsius in every app language`() {
+        ProjectSourceFiles.configuredResourceDirectories().forEach { directory ->
+            val strings = ProjectSourceFiles.textResources(directory)
+            listOf(30, 40, 60).forEach { temperature ->
+                val label = strings["care_wash_$temperature"]?.textContent.orEmpty()
+                assertTrue("$directory: $label", label.contains(Regex("""$temperature\s*°C""")))
+            }
+        }
+    }
+
+    @Test
     fun `yarn detail empty copy is localized with practical manual wording`() {
         ProjectSourceFiles.localizedStringFiles().forEach { file ->
             val text = ProjectSourceFiles.read(file)

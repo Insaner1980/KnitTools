@@ -182,6 +182,10 @@ class AuditPart08CommitRuntimeTest(
                             val saved = photos.getAllPhotosOnce().single { it.id != photoId }
                             assertTrue(File(Uri.parse(saved.photoUri).path!!).isFile)
                         }
+
+                        else -> {
+                            error(operation)
+                        }
                     }
                 }
             } finally {

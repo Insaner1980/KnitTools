@@ -92,6 +92,9 @@ class WebPatternUrlTest {
         assertFalse(validUrl("https://www.ravelry.com/patterns%2Flibrary/cozy-hat").isRavelryPattern)
         assertFalse(validUrl("https://www.ravelry.com/patterns/library/cozy%2Fhat").isRavelryPattern)
         assertFalse(validUrl("https://www.ravelry.com/patterns/library/cozy%5Chat").isRavelryPattern)
+        for (segment in listOf(".", "..", "%2e", ".%2E")) {
+            assertFalse(validUrl("https://www.ravelry.com/patterns/library/$segment").isRavelryPattern)
+        }
     }
 
     @Test

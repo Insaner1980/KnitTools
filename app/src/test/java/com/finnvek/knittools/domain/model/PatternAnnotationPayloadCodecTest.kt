@@ -9,6 +9,16 @@ import org.junit.Test
 
 class PatternAnnotationPayloadCodecTest {
     @Test
+    fun `editing geometry preserves unknown point fields but replaces resized arrays`() {
+        val original = """{"points":[{"x":1,"pressure":0.5}],"tags":["old"],"style":{"future":1},"version":2}"""
+        val updated = """{"points":[{"x":3,"y":4}],"tags":[],"style":"plain","color":7}"""
+        val expected = """{"points":[{"x":3,"y":4,"pressure":0.5}],"tags":[],"style":"plain","color":7,"version":2}"""
+        val merged = PatternAnnotationPayloadCodec.preserveUnknownFields(original, updated)
+        assertEquals(Json.parseToJsonElement(expected), Json.parseToJsonElement(merged))
+        assertEquals(updated, PatternAnnotationPayloadCodec.preserveUnknownFields("{", updated))
+    }
+
+    @Test
     fun `text replacement preserves unknown fields and rejects unsupported or invalid payloads`() {
         val payload = TextBoxPayload(NormalizedPatternBounds(0.1f, 0.2f, 0.8f, 0.4f), "Original", 18f, 123)
         val encoded = checkNotNull(PatternAnnotationPayloadCodec.encode(PatternAnnotationKind.TEXT_BOX, payload))

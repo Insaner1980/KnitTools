@@ -15,7 +15,6 @@ Suuren näytön asettelun voi tarkistaa myöhemmin Android 17 -tabletilla. Myös
 
 ## Ennen Play-julkaisua
 
-- [ ] Tarkista Ravelryn kirjallinen lupa sovelluksen sisäiseen selaimeen. Asia on kirjattu [projektin päätöksiin](config/security-decisions.md).
 - [ ] Allekirjoita lopullinen sovelluspaketti omalla Play-latausavaimella ja tarkista asennus Playn sisäisestä testistä.
 
 ## Kun ensimmäinen kaatumisraportti saapuu

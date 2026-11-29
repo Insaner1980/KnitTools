@@ -23,13 +23,43 @@ import org.junit.Test
 /** Injected callback coverage: detects any state/history operation after a view becomes unusable. */
 class RavelryBrowserStateTest {
     @Test
-    fun mainFramePostRequestsAreFilteredWithoutReplayingTheBody() =
+    fun paymentFramesAreBlockedWithoutOpeningAnExternalBrowser() =
         onMain {
             val state = RavelryBrowserState("request")
             val view = GuardedWebView(context())
             var externalActions = 0
             try {
                 view.configureRavelryBrowser(state, {}, { _, _ -> externalActions++ }, "checkout")
+                state.restoreOrLoad(view, FIRST) {}
+                val client = view.webViewClient
+                assertTrue(client.shouldOverrideUrlLoading(view, request(CHECKOUT, mainFrame = false)))
+                assertEquals(0, externalActions)
+                val response =
+                    requireNotNull(
+                        client.shouldInterceptRequest(view, request(CHECKOUT, method = "POST", mainFrame = false)),
+                    )
+                assertEquals(403, response.statusCode)
+                response.data.close()
+                assertTrue(view.postedActions.isEmpty())
+                assertNull(client.shouldInterceptRequest(view, request(PDF, mainFrame = false)))
+            } finally {
+                state.release(view)
+            }
+        }
+
+    @Test
+    fun mainFramePostRequestsAreFilteredWithoutReplayingTheBody() =
+        onMain {
+            val state = RavelryBrowserState("request")
+            val view = GuardedWebView(context())
+            val externalActions = mutableListOf<Pair<String, String?>>()
+            try {
+                view.configureRavelryBrowser(
+                    browserState = state,
+                    onPdfDownload = {},
+                    openOutside = { url, message -> externalActions += url to message },
+                    purchaseMessage = "checkout",
+                )
                 state.restoreOrLoad(view, FIRST) {}
                 val client = view.webViewClient
                 for (address in listOf(
@@ -54,7 +84,10 @@ class RavelryBrowserStateTest {
                     client.shouldInterceptRequest(view, request("https://asset.example/image.png", mainFrame = false)),
                 )
                 assertEquals(listOf(FIRST), view.loads)
-                assertEquals(0, externalActions)
+                assertTrue(externalActions.isEmpty())
+                client.onPageStarted(view, "https://www.paypal.com/checkout", null)
+                client.onPageStarted(view, CHECKOUT, null)
+                assertEquals(listOf(FIRST to "checkout", FIRST to "checkout"), externalActions)
             } finally {
                 state.release(view)
             }
@@ -109,7 +142,7 @@ class RavelryBrowserStateTest {
                     state.updateProgress(replacement, 41)
 
                     // All of these callbacks may already be queued when the old renderer exits.
-                    client.onPageStarted(old, FIRST, null)
+                    client.onPageStarted(old, CHECKOUT, null)
                     client.doUpdateVisitedHistory(old, FIRST, false)
                     chrome.onProgressChanged(old, 99)
                     download.onDownloadStart(PDF, "fixture", null, "application/pdf", 1)
@@ -236,7 +269,13 @@ class RavelryBrowserStateTest {
         var reads = 0
         var unusableAccesses = 0
         val loads = mutableListOf<String>()
+        val postedActions = mutableListOf<Runnable>()
         var download: DownloadListener? = null
+
+        override fun post(action: Runnable): Boolean {
+            postedActions += action
+            return true
+        }
 
         override fun setDownloadListener(listener: DownloadListener?) {
             download = listener

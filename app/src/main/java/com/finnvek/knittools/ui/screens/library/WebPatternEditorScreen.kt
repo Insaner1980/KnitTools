@@ -143,12 +143,7 @@ internal fun WebPatternEditorContent(
                 onClick = { attemptSave() },
                 // Harmaa kunnes pakolliset kentät on täytetty, kuten muissa lisäyslomakkeissa.
                 // Virheellinen osoite tarkistetaan yhä tallennusyrityksellä, jotta syy näkyy kentän alla.
-                enabled =
-                    !state.isLoading &&
-                        (!state.didPersist || state.pendingAttachmentId != null) &&
-                        state.pendingReplacement == null &&
-                        state.route != null &&
-                        state.hasRequiredFields,
+                enabled = state.canAttemptSave,
                 busy = state.isSaving,
             ),
     ) {
@@ -217,7 +212,7 @@ private fun WebPatternEditorFields(
     focus: WebPatternEditorFocus,
     callbacks: WebPatternEditorFieldCallbacks,
 ) {
-    val editable = !state.isSaving && !state.didPersist
+    val editable = state.route != null && !state.isSaving && !state.didPersist
     if (state.route?.origin == WebPatternEditorOrigin.Share) {
         Text(
             text = stringResource(R.string.web_pattern_shared_link),

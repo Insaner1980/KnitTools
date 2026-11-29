@@ -78,13 +78,11 @@ class AuditPart12PhotoRuntimeTest {
             try {
                 for (y in 0 until 40) {
                     for (x in 0 until 80) {
+                        val colorIndex = (y / 20) * 2 + x / 40
                         bitmap.setPixel(
                             x,
                             y,
-                            listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)[
-                                (y / 20) * 2 +
-                                    x / 40,
-                            ],
+                            listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)[colorIndex],
                         )
                     }
                 }

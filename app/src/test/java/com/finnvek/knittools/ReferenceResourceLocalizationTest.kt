@@ -106,10 +106,7 @@ class ReferenceResourceLocalizationTest {
         Regex("""%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])""")
             .findAll(text)
             .filter { it.groupValues[2] != "%" }
-            .mapIndexed {
-                index,
-                match,
-                ->
+            .mapIndexed { index, match ->
                 "${match.groupValues[1].ifEmpty { (index + 1).toString() }}:${match.groupValues[2]}"
             }.sorted()
             .toList()

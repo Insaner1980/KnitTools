@@ -1156,7 +1156,7 @@ private fun PatternRepeatButton(
 ) {
     val contentColor =
         if (symbol == CounterStepSymbol.Plus) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.knitToolsColors.primaryReadable
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         }

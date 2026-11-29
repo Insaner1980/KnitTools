@@ -107,6 +107,7 @@ class ProjectListViewModel
         private val _folderState = MutableStateFlow(ProjectFoldersState())
         val folderState: StateFlow<ProjectFoldersState> = _folderState.asStateFlow()
         private var folderObservation: Job? = null
+        private var failedFolderMove: Pair<Set<Long>, Long?>? = null
 
         private val folderEventChannel = Channel<ProjectFolderMutationResult>(Channel.BUFFERED)
         val folderEvents = folderEventChannel.receiveAsFlow()
@@ -350,7 +351,10 @@ class ProjectListViewModel
 
         fun completeSelectedProjects() {
             launchSelectedProjectAction { selectedIds, active, generation ->
-                val activeIds = activeProjects.value.map { it.id }.toSet()
+                val activeIds =
+                    content.value.active
+                        .map { it.id }
+                        .toSet()
                 val ids = selectedIds.intersect(_selectedProjectIds.value).intersect(activeIds)
                 val celebrate = selectedIds.size == 1 && ids.size == 1
                 if (active != null && active.projectId in ids) {
@@ -367,7 +371,8 @@ class ProjectListViewModel
 
         fun deleteSelectedProjects() {
             launchSelectedProjectAction { selectedIds, active, generation ->
-                val visibleIds = (activeProjects.value + completedProjects.value).map { it.id }.toSet()
+                val visible = content.value
+                val visibleIds = (visible.active + visible.completed).map { it.id }.toSet()
                 val ids = selectedIds.intersect(_selectedProjectIds.value).intersect(visibleIds)
                 if (active != null && active.projectId in ids) {
                     _pendingDeletionSessionAction.value = PendingProjectListSessionAction(active, ids)
@@ -380,8 +385,8 @@ class ProjectListViewModel
 
         private fun launchSelectedProjectAction(action: suspend (Set<Long>, ActiveWorkSession?, Long) -> Unit) {
             val generation = selectionGeneration
+            val selectedIds = _selectedProjectIds.value
             viewModelScope.launch {
-                val selectedIds = _selectedProjectIds.value
                 val active =
                     try {
                         repository.refreshActiveSession()
@@ -442,43 +447,12 @@ class ProjectListViewModel
 
         fun retryPendingProjectCreation() = creationActions.retryPendingProjectCreation()
 
-        @Suppress("kotlin:S1871") // Molemmat aktiivisen session tarkistuspolut avaavat saman jatkotoiminnon.
         fun archiveProject(id: Long) {
             viewModelScope.launch {
-                when (
-                    val result =
-                        repository.completeProjectWithSessionChoice(
-                            projectId = id,
-                            choice = null,
-                        )
-                ) {
-                    is ProjectCompletionResult.NeedsActiveSessionChoice -> {
-                        _pendingCompletionSessionAction.value =
-                            PendingProjectListSessionAction(result.session, setOf(id))
-                    }
-
-                    is ProjectCompletionResult.NeedsRecoveryReview -> {
-                        _pendingCompletionSessionAction.value =
-                            PendingProjectListSessionAction(result.session, setOf(id))
-                    }
-
-                    ProjectCompletionResult.Completed,
-                    ProjectCompletionResult.ProjectUnavailable,
-                    -> {
-                        Unit
-                    }
-
-                    is ProjectCompletionResult.CompletedNow -> {
-                        analytics.track(UsageEvent.PROJECT_COMPLETED)
-                    }
-
-                    ProjectCompletionResult.PersistenceFailure -> {
-                        sessionErrorChannel.trySend(R.string.generic_error_unknown)
-                    }
-
-                    ProjectCompletionResult.HistoryLimitReached -> {
-                        sessionErrorChannel.trySend(R.string.work_session_history_full)
-                    }
+                val result = repository.completeProjectWithSessionChoice(projectId = id, choice = null)
+                if (result is ProjectCompletionResult.CompletedNow) analytics.track(UsageEvent.PROJECT_COMPLETED)
+                if (result != ProjectCompletionResult.ProjectUnavailable) {
+                    handleProjectCompletionResult(result, setOf(id), id, celebrateCompletion = false)
                 }
             }
         }
@@ -502,8 +476,11 @@ class ProjectListViewModel
             }
         }
 
-        fun resolvePendingCompletion(saveSession: Boolean) {
-            val pending = _pendingCompletionSessionAction.value ?: return
+        fun resolvePendingCompletion(
+            saveSession: Boolean,
+            expectedSession: ActiveWorkSession,
+        ) {
+            val pending = _pendingCompletionSessionAction.value?.takeIf { it.session == expectedSession } ?: return
             val selectedOnly = isMultiSelectMode.value
             val generation = selectionGeneration
             viewModelScope.launch {
@@ -536,8 +513,8 @@ class ProjectListViewModel
             _pendingCompletionSessionAction.value = null
         }
 
-        fun resolvePendingDeletion() {
-            val pending = _pendingDeletionSessionAction.value ?: return
+        fun resolvePendingDeletion(expectedSession: ActiveWorkSession) {
+            val pending = _pendingDeletionSessionAction.value?.takeIf { it.session == expectedSession } ?: return
             val selectedOnly = isMultiSelectMode.value
             val generation = selectionGeneration
             viewModelScope.launch {
@@ -559,7 +536,9 @@ class ProjectListViewModel
             id: Long,
             generation: Long,
             selectedOnly: Boolean,
-        ): Boolean = generation == selectionGeneration && (!selectedOnly || id in selectedProjectIds.value)
+        ): Boolean =
+            generation == selectionGeneration &&
+                (!selectedOnly || (id in selectedProjectIds.value && isVisibleProject(id)))
 
         private suspend fun completeProjects(
             projectIds: Set<Long>,
@@ -570,18 +549,13 @@ class ProjectListViewModel
             celebrateCompletion: Boolean = false,
         ): Boolean {
             projectIds.forEach { id ->
-                val project = repository.getProject(id) ?: return false
                 if (!canActOnProject(id, generation, selectedOnly)) return false
                 val result =
-                    if (project.isCompleted) {
-                        ProjectCompletionResult.Completed
-                    } else {
-                        repository.completeProjectWithSessionChoice(
-                            projectId = id,
-                            choice = choice.takeIf { expectedSession?.projectId == id },
-                            expectedSession = expectedSession?.takeIf { it.projectId == id },
-                        )
-                    }
+                    repository.completeProjectWithSessionChoice(
+                        projectId = id,
+                        choice = choice.takeIf { expectedSession?.projectId == id },
+                        expectedSession = expectedSession?.takeIf { it.projectId == id },
+                    )
                 if (result is ProjectCompletionResult.CompletedNow) analytics.track(UsageEvent.PROJECT_COMPLETED)
                 if (generation != selectionGeneration) return false
                 val successful =
@@ -621,7 +595,9 @@ class ProjectListViewModel
                         return
                     }
 
-                    ProjectCompletionResult.PersistenceFailure -> {
+                    ProjectCompletionResult.PersistenceFailure,
+                    ProjectCompletionResult.ProjectUnavailable,
+                    -> {
                         sessionErrorChannel.trySend(R.string.generic_error_unknown)
                         return
                     }
@@ -720,6 +696,7 @@ class ProjectListViewModel
         }
 
         fun clearFolderError() {
+            failedFolderMove = null
             _folderState.update { it.copy(mutationError = null) }
         }
 
@@ -750,11 +727,25 @@ class ProjectListViewModel
             val generation = selectionGeneration
             mutateFolder {
                 folderRepository.moveProjects(ids, folderId).also { result ->
+                    if (generation == selectionGeneration) {
+                        failedFolderMove = if (result.isSuccess) null else ids to folderId
+                    }
                     if (result.isSuccess) {
                         analytics.track(UsageEvent.PROJECTS_MOVED)
                         if (generation == selectionGeneration) exitMultiSelectMode()
                     }
                 }
+            }
+        }
+
+        fun retryFolderMove() {
+            val failed = failedFolderMove
+            if (folderState.value.readFailed || failed == null) {
+                retryFolderLoading()
+            } else if (failed.first == selectedProjectIds.value && failed.first.all(::isVisibleProject)) {
+                moveSelectedProjects(failed.second)
+            } else {
+                clearFolderError()
             }
         }
 

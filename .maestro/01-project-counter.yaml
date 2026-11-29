@@ -28,11 +28,10 @@ name: Project creation and counter persistence
 - tapOn: "Add row"
 - tapOn: "Add row"
 - launchApp
-- runFlow:
-    when:
-      visible: "Continue Maestro Scarf"
-    commands:
-      - tapOn: "Continue Maestro Scarf"
+- extendedWaitUntil:
+    visible: "Continue Maestro Scarf"
+    timeout: 30000
+- tapOn: "Continue Maestro Scarf"
 - assertVisible: "Row 2"
 - tapOn: "Project actions"
 - tapOn: "Stop work session"
@@ -44,4 +43,4 @@ name: Project creation and counter persistence
       text: "Session History"
     direction: DOWN
 - tapOn: "Session History"
-- assertVisible: "Counter: 0 → 2"
+- assertVisible: "Counter 0 → 2"

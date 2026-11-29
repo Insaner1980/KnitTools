@@ -2,7 +2,9 @@ package com.finnvek.knittools.ui.screens.onboarding
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
@@ -30,6 +33,7 @@ import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -115,6 +119,21 @@ class OnboardingNavigationTest {
             compose.onAllNodes(hasContentDescription(undo) and isNotEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("Onboarding test").onFirst().assertIsDisplayed()
+        compose.onNode(hasText("Onboarding test") and hasClickAction()).performClick()
+        val workTime = hasText(compose.activity.getString(R.string.project_setup_session))
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(workTime)
+        compose.onNode(workTime).performClick()
+        waitForText(R.string.work_session_start)
+        val app = ApplicationProvider.getApplicationContext<App>()
+        assertNull(
+            runBlocking(Dispatchers.IO) {
+                app.database
+                    .get()
+                    .sessionDao()
+                    .getActiveSession()
+            },
+        )
+        Espresso.pressBack()
         Espresso.pressBack()
         compose.onNodeWithTag("onboarding").assertDoesNotExist()
         compose.onAllNodesWithText("Onboarding test").onFirst().assertIsDisplayed()

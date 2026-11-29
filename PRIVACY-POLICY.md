@@ -22,7 +22,7 @@ When you select a PDF download, the app requests it over HTTPS with cookies appr
 
 User-added web patterns store local metadata. Opening their website launches an external browser; KnitTools does not implement general offline website capture. Remote pattern thumbnails may be loaded from their HTTPS image hosts. Those hosts receive the image requests; thumbnail loading is distinct from storing your project photos.
 
-The repository retains historical Firebase Ravelry backend code, but the current Android app does not call it. It is not an active app account/token-storage service for this implementation.
+The historical Firebase Ravelry backend has been removed. KnitTools uses the website session for Ravelry sign-in and PDF downloads.
 
 ## Release Crash Reporting
 

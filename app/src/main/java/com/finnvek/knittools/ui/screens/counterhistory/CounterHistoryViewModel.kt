@@ -93,11 +93,11 @@ class CounterHistoryViewModel
             if (projectId == null) {
                 flowOf(CounterHistoryUiState(loading = false, projectMissing = true))
             } else {
-                combine(repository.observeProject(projectId), repository.observeCounterHistory(projectId), format) {
-                    project,
-                    events,
-                    currentFormat,
-                    ->
+                combine(
+                    repository.observeProject(projectId),
+                    repository.observeCounterHistory(projectId),
+                    format,
+                ) { project, events, currentFormat ->
                     when {
                         project == null -> {
                             CounterHistoryUiState(loading = false, projectMissing = true)

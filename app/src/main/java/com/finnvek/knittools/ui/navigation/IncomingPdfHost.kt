@@ -25,7 +25,8 @@ internal fun NavHostController.openIncomingPdfOutcome(outcome: IncomingPdfOutcom
 
         is IncomingPdfOutcome.OpenSavedPattern -> {
             navigateToTopLevel(TopLevelDestination.Library)
-            navigateSingleTopTo(Screen.SavedPatternDetail(outcome.savedPatternId).route)
+            val route = Screen.SavedPatternDetail(outcome.savedPatternId).route
+            if (!popBackStack(route, inclusive = false)) navigateSingleTopTo(route)
         }
 
         IncomingPdfOutcome.OpenFailed,

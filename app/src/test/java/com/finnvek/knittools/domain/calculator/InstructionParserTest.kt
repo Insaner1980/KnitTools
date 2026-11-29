@@ -17,7 +17,7 @@ class InstructionParserTest {
 
     @Test
     fun `gauge accepts abbreviated singular and plural inches with numeric boundaries`() {
-        listOf("4in", "4 in", "4 inch", "4 inches").forEach { unit ->
+        listOf("4in", "4 in", "4 inch", "4 inches", "4.0 inches").forEach { unit ->
             assertEquals(
                 ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),
                 InstructionParser.parse("gauge: 20 / 28 over $unit"),
@@ -300,6 +300,24 @@ class InstructionParserTest {
         assertEquals(
             ParsedInstruction.GaugeSwatch(4.0, 22, lengthUnit = ParsedInstruction.LengthUnit.INCHES),
             InstructionParser.parse("10 cm reference. Width 4 in; 22 stitches"),
+        )
+        assertEquals(
+            ParsedInstruction.GaugeSwatch(4.0, 20, lengthUnit = ParsedInstruction.LengthUnit.INCHES),
+            InstructionParser.parse("Swatch: 4 in, 20 stitches (10 cm swatch instructions below)"),
+        )
+    }
+
+    @Test
+    fun `invalid every nth instruction is not treated as an even decrease`() {
+        for (interval in listOf("0th", "2147483648th")) {
+            assertTrue(
+                InstructionParser.parse("Decrease 1 stitch every $interval stitch across 40 stitches") is
+                    ParsedInstruction.Failure,
+            )
+        }
+        assertEquals(
+            ParsedInstruction.IncreaseDecrease(40, 1, false),
+            InstructionParser.parse("Decrease 1 stitch evenly across 40 stitches"),
         )
     }
 

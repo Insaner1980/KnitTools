@@ -47,7 +47,8 @@ class PatternDocumentFilesTest {
     @Test
     fun `safe PDF name avoids reserved device names`() {
         assertEquals("CON_.pdf", PatternDocumentFiles.safePdfFileName("CON.pdf"))
-        assertEquals("com1.txt_.pdf", PatternDocumentFiles.safePdfFileName("com1.txt"))
+        assertEquals("com1_.txt.pdf", PatternDocumentFiles.safePdfFileName("com1.txt"))
+        assertEquals("CON_.notes.pdf", PatternDocumentFiles.safePdfFileName("CON.notes.pdf"))
     }
 
     @Test

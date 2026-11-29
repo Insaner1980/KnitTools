@@ -72,29 +72,23 @@ class YarnCardRepository
                 .map { it.toDomain() }
 
         suspend fun saveCard(card: YarnCard): Long? {
-            val canCreateNewCard = card.id != 0L || canCreateNewCards()
+            if (card.id == 0L) awaitNewCardAccess()
             return transactionRunner.run {
-                saveCardInCurrentTransaction(card, canCreateNewCard)
+                saveCardInCurrentTransaction(card)
             }
         }
 
         /**
-         * Pro-tilan alkulataus odotetaan ennen transaktiota. Luontioikeus tarkistetaan uudelleen
-         * transaktiossa, koska kokeilu voi päättyä transaktiovuoroa odotettaessa.
+         * Wait for initial entitlement outside Room. Admission uses the current state inside Room.
          */
-        internal suspend fun canCreateNewCards(): Boolean =
-            proManager?.hasFeatureAfterInitialLoad(ProFeature.UNLIMITED_YARN) ?: true
+        internal suspend fun awaitNewCardAccess() {
+            proManager?.hasFeatureAfterInitialLoad(ProFeature.UNLIMITED_YARN)
+        }
 
-        internal suspend fun saveCardInCurrentTransaction(
-            card: YarnCard,
-            canCreateNewCard: Boolean,
-        ): Long? {
+        internal suspend fun saveCardInCurrentTransaction(card: YarnCard): Long? {
             val existingCard = card.id.takeIf { it != 0L }?.let { dao.getCard(it) }
             if (card.id != 0L && existingCard == null) return null
-            if (
-                existingCard == null &&
-                (!canCreateNewCard || proManager?.hasCurrentFeature(ProFeature.UNLIMITED_YARN) == false)
-            ) {
+            if (existingCard == null && proManager?.hasCurrentFeature(ProFeature.UNLIMITED_YARN) == false) {
                 return null
             }
             if (card.quantityInStash < 0) return null
@@ -203,7 +197,7 @@ class YarnCardRepository
                 updated
             }
 
-        suspend fun pruneUnreferencedPhotoFiles() {
+        suspend fun pruneUnreferencedPhotoFiles(keepUris: Set<String> = emptySet()) {
             photoStorageMutex.withLock {
                 val referencedPhotoUris =
                     dao
@@ -213,7 +207,7 @@ class YarnCardRepository
                         .filter { photoUri -> photoUri.isNotBlank() }
                         .toSet()
                 withContext(ioDispatcher) {
-                    yarnPhotoStorage.pruneUnreferencedPhotos(context, referencedPhotoUris)
+                    yarnPhotoStorage.pruneUnreferencedPhotos(context, referencedPhotoUris + keepUris)
                 }
             }
         }

@@ -170,7 +170,7 @@ class SessionRecoveryBackgroundTest : CounterActivityTestFixture() {
         rule.waitUntil(10_000) {
             runBlocking(Dispatchers.IO) { database.sessionDao().getActiveSession() == null }
         }
-        rule.runOnIdle { model.saveStoppedWorkSession() }
+        rule.runOnIdle { model.saveStoppedWorkSession(summary) }
         runBlocking(Dispatchers.IO) {
             val saved = repository.getSessionsForProject(projectId).first().single()
             assertEquals(summary.durationSeconds, saved.durationSeconds)

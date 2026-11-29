@@ -18,6 +18,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -30,8 +31,14 @@ class CounterRepositoryMainCounterChangeTest {
     @Test
     fun `undo restores actual linked changes across clamping and repository recreation`() =
         runTest {
-            for (change in listOf(MainCounterChange.Reset, MainCounterChange.Decrement, MainCounterChange.Increment)) {
-                val initialLinkedCount = if (change == MainCounterChange.Increment) Int.MAX_VALUE else 2
+            val cases =
+                listOf(
+                    MainCounterChange.Reset to 2,
+                    MainCounterChange.Decrement to 2,
+                    MainCounterChange.Increment to Int.MAX_VALUE,
+                    MainCounterChange.Increment to Int.MIN_VALUE,
+                )
+            for ((change, initialLinkedCount) in cases) {
                 var project = CounterProjectEntity(id = 7L, name = "Undo", count = 7, stepSize = 5)
                 var linked =
                     ProjectCounterEntity(
@@ -50,6 +57,7 @@ class CounterRepositoryMainCounterChangeTest {
                 projectDao.recordCounterHistory(7L, history) { project = project.copy(count = it) }
 
                 assertTrue(buildRepository(projectDao, counterDao).applyMainCounterChange(7L, change))
+                if (initialLinkedCount == Int.MIN_VALUE) assertEquals(5, linked.count)
                 val addedLater = linked.copy(id = 21L, count = 9)
                 every { counterDao.getCountersForProject(7L) } answers { flowOf(listOf(linked, addedLater)) }
                 val manualDelta = if (change == MainCounterChange.Reset) 1 else 0
@@ -58,7 +66,7 @@ class CounterRepositoryMainCounterChangeTest {
                 assertTrue(buildRepository(projectDao, counterDao).applyMainCounterChange(7L, MainCounterChange.Undo))
 
                 assertEquals(7, project.count)
-                assertEquals(initialLinkedCount + manualDelta, linked.count)
+                assertEquals(initialLinkedCount.coerceAtLeast(0) + manualDelta, linked.count)
                 coVerify(exactly = 0) { counterDao.updateCount(21L, any()) }
             }
         }
@@ -272,6 +280,36 @@ class CounterRepositoryMainCounterChangeTest {
                 )
             val repository = buildRepository(projectDao, linkedCounterDao(7L, 0, 0))
 
+            assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+
+            coVerify(exactly = 0) {
+                projectDao.updateCount(any(), any(), any())
+                projectDao.deleteHistoryById(any())
+            }
+        }
+
+    @Test
+    fun `undo is unavailable for negative restored counts and inconsistent action direction`() =
+        runTest {
+            val projectDao = mockk<CounterProjectDao>(relaxed = true)
+            var project = CounterProjectEntity(id = 7L, name = "Socks", count = -1)
+            var history =
+                CounterHistoryEntity(id = 55L, projectId = 7L, action = "decrement", previousValue = 3, newValue = -1)
+            every { projectDao.observeProject(7L) } answers { flowOf(project) }
+            coEvery { projectDao.getProject(7L) } answers { project }
+            coEvery { projectDao.getLatestHistory(7L) } answers { history }
+            val repository = buildRepository(projectDao, linkedCounterDao(7L, 0, 0))
+
+            assertFalse(repository.observeCanUndo(7L).first())
+            assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+
+            history = history.copy(newValue = 0)
+            assertFalse(repository.observeCanUndo(7L).first())
+            assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+
+            project = project.copy(count = 4)
+            history = history.copy(newValue = 4)
+            assertFalse(repository.observeCanUndo(7L).first())
             assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
 
             coVerify(exactly = 0) {

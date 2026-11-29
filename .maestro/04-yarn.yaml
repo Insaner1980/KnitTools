@@ -6,9 +6,14 @@ name: Yarn creation and persistence
 - tapOn: "LIBRARY"
 - tapOn: "My Yarn"
 - tapOn: "Add Yarn"
-- tapOn: "Yarn name"
+- tapOn:
+    text: "Yarn name"
+    index: 1
 - inputText: "Maestro Merino"
-- tapOn: "Brand"
+- hideKeyboard
+- tapOn:
+    text: "Brand"
+    index: 1
 - inputText: "Test Mill"
 - hideKeyboard
 - scrollUntilVisible:

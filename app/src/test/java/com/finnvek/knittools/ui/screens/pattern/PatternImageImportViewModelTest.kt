@@ -9,10 +9,12 @@ import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PatternImageInfo
+import com.finnvek.knittools.data.storage.PatternImageInsufficientSpaceException
 import com.finnvek.knittools.data.storage.PatternImageStageBatch
 import com.finnvek.knittools.data.storage.PatternImageStageException
 import com.finnvek.knittools.data.storage.PatternImageStageFailure
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
@@ -46,21 +48,22 @@ import org.junit.Test
 import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PatternImageImportViewModelTest {
-    private val dispatcher = StandardTestDispatcher()
+abstract class PatternImageImportTestFixture {
+    protected val dispatcher = StandardTestDispatcher()
     private val applicationScope = CoroutineScope(dispatcher)
-    private val proManager = mockk<ProManager>()
-    private val onboardingStateRepository = mockk<OnboardingStateRepository>(relaxed = true)
-    private val analytics = mockk<UsageAnalytics>(relaxed = true)
-    private lateinit var storage: PatternDocumentStorage
-    private lateinit var repository: CounterRepository
-    private lateinit var context: Context
-    private lateinit var savedStateHandle: SavedStateHandle
+    protected val proManager = mockk<ProManager>()
+    protected val onboardingStateRepository = mockk<OnboardingStateRepository>(relaxed = true)
+    protected val analytics = mockk<UsageAnalytics>(relaxed = true)
+    protected lateinit var storage: PatternDocumentStorage
+    protected lateinit var repository: CounterRepository
+    protected lateinit var context: Context
+    protected lateinit var savedStateHandle: SavedStateHandle
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { proManager.initialStateReady } returns MutableStateFlow(false)
+        every { proManager.hasCurrentFeature(ProFeature.PATTERN_CAMERA_SCAN) } returns true
         storage = mockk(relaxed = true)
         every { storage.restoreStagedSelection(any(), any(), any(), any()) } answers { arg(3) }
         repository = mockk(relaxed = true)
@@ -79,6 +82,53 @@ class PatternImageImportViewModelTest {
         Dispatchers.resetMain()
     }
 
+    internal fun viewModel(
+        handle: SavedStateHandle = savedStateHandle,
+        settleRestoration: Boolean = true,
+    ) = PatternImageImportViewModel(
+        storage = storage,
+        repository = repository,
+        context = context,
+        ioDispatcher = dispatcher,
+        savedStateHandle = handle,
+        proManager = proManager,
+        onboardingStateRepository = onboardingStateRepository,
+        applicationScope = applicationScope,
+        analytics = analytics,
+    ).also { if (settleRestoration) dispatcher.scheduler.runCurrent() }
+
+    internal fun readyTrialImport(origin: PatternImageImportOrigin): PatternImageImportViewModel {
+        val page = page("trial")
+        val handle =
+            SavedStateHandle(
+                mapOf(
+                    "pattern_image_project_id" to 7L,
+                    "pattern_image_session_id" to "session-a",
+                    "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
+                    "pattern_image_origin" to origin.name,
+                ),
+            )
+        every { storage.hasCreationSpace(context, page.byteCount) } returns true
+        coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } returns
+            ("file:///pattern_pdfs/7/trial.pdf" to "trial.pdf")
+        return viewModel(handle)
+    }
+
+    internal fun page(id: String) =
+        StagedPatternPage(
+            id = id,
+            sourceUri = "content://$id",
+            stagedPath = "build/test-pattern-import/pattern_captures/7/session-a/$id.img",
+            byteCount = 10L,
+            width = 100,
+            height = 200,
+        )
+
+    protected fun uri(value: String): Uri = mockk<Uri>().also { uri -> every { uri.toString() } returns value }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
     // CPD-OFF: Tuontitestien skenaariokohtainen asetelma pidetaan testien yhteydessa.
     @Test
     fun `pending picker result waits for restored private pages before appending`() =
@@ -350,6 +400,23 @@ class PatternImageImportViewModelTest {
         }
 
     @Test
+    fun `low storage while writing a PDF keeps the selected pages for retry`() =
+        runTest {
+            val viewModel = readyTrialImport(PatternImageImportOrigin.GALLERY)
+            val pages = viewModel.uiState.value.selection.pages
+            coEvery { storage.convertImagesToPdf(context, 7L, pages, any(), any()) } throws
+                PatternImageInsufficientSpaceException()
+
+            viewModel.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.ERROR, viewModel.uiState.value.phase)
+            assertEquals(PatternImageImportError.LOW_STORAGE, viewModel.uiState.value.error)
+            assertEquals(pages, viewModel.uiState.value.selection.pages)
+            coVerify(exactly = 0) { repository.attachPattern(any(), any(), any(), any(), any(), any()) }
+        }
+
+    @Test
     fun `attachment failure keeps staged pages and removes unreferenced output`() =
         runTest {
             val page = page("first")
@@ -404,6 +471,66 @@ class PatternImageImportViewModelTest {
             assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
             verify(exactly = 0) { storage.deleteGeneratedPdf(context, outputUri) }
             verify { storage.deleteImportSession(context, 7L, "session-a") }
+        }
+
+    @Test
+    fun `missing restored pdf can be regenerated from the surviving staged pages`() =
+        runTest {
+            val page = page("first")
+            val missingUri = "file:///pattern_pdfs/7/missing.pdf"
+            val replacementUri = "file:///pattern_pdfs/7/replacement.pdf"
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
+                        "pattern_image_pending_output" to arrayListOf(missingUri, "missing.pdf"),
+                    ),
+                )
+            every { storage.hasCreationSpace(context, page.byteCount) } returns true
+            coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } returns
+                (replacementUri to "replacement.pdf")
+            val viewModel = viewModel(handle)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.attachmentPending)
+            assertEquals(listOf(page), viewModel.uiState.value.selection.pages)
+            viewModel.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
+            coVerify(exactly = 0) { repository.attachPattern(7L, missingUri, any(), 0, null, true) }
+            coVerify(exactly = 1) { repository.attachPattern(7L, replacementUri, any(), 0, null, true) }
+        }
+
+    @Test
+    fun `restored generated pdf remains attachable after staged pages disappear`() =
+        runTest {
+            val outputUri = "file:///pattern_pdfs/7/generated.pdf"
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page("first"))),
+                        "pattern_image_pending_output" to arrayListOf(outputUri, "generated.pdf"),
+                    ),
+                )
+            every { storage.hasGeneratedPdf(context, 7L, outputUri) } returns true
+            every { storage.restoreStagedSelection(context, 7L, "session-a", any()) } returns null
+            val viewModel = viewModel(handle)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.attachmentPending)
+            assertEquals(PatternImageImportError.ATTACHMENT, viewModel.uiState.value.error)
+            assertEquals("session-a", viewModel.uiState.value.sessionId)
+            viewModel.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
+            coVerify(exactly = 0) { storage.convertImagesToPdf(any(), any(), any(), any(), any()) }
+            coVerify(exactly = 1) { repository.attachPattern(7L, outputUri, any(), 0, null, true) }
         }
 
     @Test
@@ -574,7 +701,10 @@ class PatternImageImportViewModelTest {
             }
             assertEquals(PatternImageImportPhase.SUCCESS, vm.uiState.value.phase)
         }
+}
 
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternImageImportTrialTest : PatternImageImportTestFixture() {
     @Test
     fun `successful camera and gallery pdfs mark the active trial after attachment`() =
         runTest {
@@ -662,49 +792,17 @@ class PatternImageImportViewModelTest {
             coVerify(exactly = 0) { onboardingStateRepository.markTrialPhotoPdfCreated(any()) }
         }
 
-    private fun readyTrialImport(origin: PatternImageImportOrigin): PatternImageImportViewModel {
-        val page = page("trial")
-        val handle =
-            SavedStateHandle(
-                mapOf(
-                    "pattern_image_project_id" to 7L,
-                    "pattern_image_session_id" to "session-a",
-                    "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
-                    "pattern_image_origin" to origin.name,
-                ),
-            )
-        every { storage.hasCreationSpace(context, page.byteCount) } returns true
-        coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } returns
-            ("file:///pattern_pdfs/7/trial.pdf" to "trial.pdf")
-        return viewModel(handle)
-    }
+    @Test
+    fun `new camera and gallery admission reject an expired trial even with an old active presentation`() =
+        runTest(dispatcher) {
+            every { proManager.proState } returns MutableStateFlow(ProState(ProStatus.TRIAL_ACTIVE))
+            every { proManager.hasCurrentFeature(ProFeature.PATTERN_CAMERA_SCAN) } returns false
+            val model = viewModel()
 
-    private fun viewModel(
-        handle: SavedStateHandle = savedStateHandle,
-        settleRestoration: Boolean = true,
-    ) = PatternImageImportViewModel(
-        storage = storage,
-        repository = repository,
-        context = context,
-        ioDispatcher = dispatcher,
-        savedStateHandle = handle,
-        proManager = proManager,
-        onboardingStateRepository = onboardingStateRepository,
-        applicationScope = applicationScope,
-        analytics = analytics,
-    ).also { if (settleRestoration) dispatcher.scheduler.runCurrent() }
-
-    private fun page(id: String) =
-        StagedPatternPage(
-            id = id,
-            sourceUri = "content://$id",
-            stagedPath = "build/test-pattern-import/pattern_captures/7/session-a/$id.img",
-            byteCount = 10L,
-            width = 100,
-            height = 200,
-        )
-
-    private fun uri(value: String): Uri = mockk<Uri>().also { uri -> every { uri.toString() } returns value }
+            assertEquals(null, model.authorizeCameraCapture(7L))
+            assertEquals(null, model.authorizeGalleryPicker(7L))
+            assertEquals(null, model.uiState.value.sessionId)
+        }
 }
 
 private const val PHOTO_LABEL = "Forest Cardigan pattern photos"

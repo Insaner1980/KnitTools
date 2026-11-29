@@ -15,6 +15,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -209,6 +211,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
 
             assertEquals("Draft", viewModel.uiState.value.notes)
             assertEquals(1, errors.size)
+            assertTrue(viewModel.uiState.value.notesSaveFailed)
             coEvery { repository.saveProjectNotes(7L, any(), any(), any()) } answers {
                 ProjectNotesSaveResult.Saved(
                     project.copy(notes = mergeProjectNotes(secondArg(), thirdArg(), project.notes)),
@@ -217,6 +220,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             viewModel.setNotes("Draft")
             advanceUntilIdle()
             assertEquals("Draft", viewModel.uiState.value.notes)
+            assertFalse(viewModel.uiState.value.notesSaveFailed)
             assertEquals(1, errors.size)
             coVerify(exactly = 2) { repository.saveProjectNotes(7L, "Base", "Draft", any()) }
         }

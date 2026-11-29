@@ -849,7 +849,9 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                                 onSeePro = {},
                                 actions =
                                     PhotoGalleryActions(
-                                        authorizePhotoCreation = { model.value!!.authorizeProgressPhotoCreation() },
+                                        authorizePhotoCreation = { owner ->
+                                            model.value!!.authorizeProgressPhotoCreation(owner)
+                                        },
                                         cancelPhotoCreation = { model.value!!.cancelProgressPhotoCreation() },
                                         createPhotoCaptureTarget = { id, callback ->
                                             model.value!!.createPhotoCaptureTarget(id, callback)

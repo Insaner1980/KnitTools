@@ -263,14 +263,14 @@ fun KnitToolsNavHost(
             readyEntryId = entry.id.takeIf { ready }
         }
     }
+    val surfaceReady =
+        if (showWidgetProPrompt) {
+            startupGatesReady
+        } else {
+            isStartupDestinationReady(currentRoute, navBackStackEntry?.id, readyEntryId, destinationLifecycle)
+        }
     SideEffect {
         val needsProGate = currentRoute != Screen.RavelryBrowser.ROUTE && currentRoute != Screen.WebPatternEditor.ROUTE
-        val surfaceReady =
-            if (showWidgetProPrompt) {
-                startupGatesReady
-            } else {
-                isStartupDestinationReady(currentRoute, navBackStackEntry?.id, readyEntryId, destinationLifecycle)
-            }
         onStartupReady(
             surfaceReady &&
                 (!needsProGate || startupGatesReady) &&
@@ -425,7 +425,12 @@ fun KnitToolsNavHost(
                         onPurchase = actions.onPurchasePro,
                         onStartupReady = { destinationReady(entry, it) },
                         personalLine = trialPersonalLine(trialJourney.status, trialJourney.facts),
-                        journeySteps = journeySteps.takeIf { trialJourney.status == ProStatus.TRIAL_ACTIVE }.orEmpty(),
+                        journeySteps =
+                            if (trialJourney.status == ProStatus.TRIAL_ACTIVE) {
+                                trialJourney.facts?.steps(widgetInstalled).orEmpty()
+                            } else {
+                                emptyList()
+                            },
                         onJourneyAction = onJourneyAction,
                     )
                 }
@@ -657,7 +662,9 @@ private fun NavGraphBuilder.projectsGraph(
             }
             CompositionLocalProvider(LocalAdaptiveModalWindow provides true) {
                 PatternViewerScreen(
-                    onBack = { navController.popBackStack() },
+                    onBack = {
+                        if (navController.currentBackStackEntry?.id == backStackEntry.id) navController.popBackStack()
+                    },
                     onOpenProjectNotes = {
                         navController.navigateSingleTopTo(Screen.NotesEditor(projectId).route)
                     },
@@ -673,6 +680,7 @@ private fun NavGraphBuilder.projectsGraph(
                     patternViewerViewModelProvider = { patternViewerViewModel },
                     // CPD-OFF: Reittikohtainen argumenttien kasittely pidetaan reitin yhteydessa.
                     annotationViewModelProvider = { annotationViewModel },
+                    isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
                 )
             }
         }
@@ -687,6 +695,7 @@ private fun NavGraphBuilder.projectsGraph(
                 return@composable
             }
             SessionHistoryScreen(
+                isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
                 onBack = {
                     if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                         navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Projects)
@@ -1173,17 +1182,20 @@ private fun rememberLibraryYarnCardDetailReady(
     var cardRouteReady by remember(cardId) { mutableStateOf(false) }
     val cardFlow = remember(cardId, yarnCardViewModel) { yarnCardViewModel.observeCardForDetail(cardId) }
 
-    CollectWithLifecycleEffect({ cardFlow }) { card ->
-        if (navController.currentBackStackEntry?.id != backStackEntryId) return@CollectWithLifecycleEffect
-        if (card == null) {
-            cardRouteReady = false
-            yarnCardViewModel.clearFormState()
-            if (!isDeleteInProgress) {
-                navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Library)
+    val currentEntry by navController.currentBackStackEntryAsState()
+    if (currentEntry?.id == backStackEntryId) {
+        CollectWithLifecycleEffect({ cardFlow }) { card ->
+            if (navController.currentBackStackEntry?.id != backStackEntryId) return@CollectWithLifecycleEffect
+            if (card == null) {
+                cardRouteReady = false
+                yarnCardViewModel.clearFormState()
+                if (!isDeleteInProgress) {
+                    navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Library)
+                }
+            } else {
+                yarnCardViewModel.loadFromCard(card)
+                cardRouteReady = true
             }
-        } else {
-            yarnCardViewModel.loadFromCard(card)
-            cardRouteReady = true
         }
     }
 
@@ -1272,6 +1284,7 @@ private fun NavGraphBuilder.insightsGraph(
                 return@composable
             }
             SessionHistoryScreen(
+                isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
                 onBack = {
                     if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                         navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Insights)
@@ -1369,8 +1382,11 @@ private fun NavGraphBuilder.counterHistoryDestination(navController: NavHostCont
             return@composable
         }
         CounterHistoryScreen(
+            isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
             onBack = { navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Projects) },
-            onProjectMissing = { navController.returnToProjectList() },
+            onProjectMissing = {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) navController.returnToProjectList()
+            },
         )
     }
 }
@@ -1411,7 +1427,9 @@ internal fun projectWorkspaceActions(
 ): CounterScreenActions =
     CounterScreenActions(
         onBack = { navController.popBackStack() },
-        onProjectClosed = { navController.returnToProjectList() },
+        onProjectClosed = {
+            if (navController.currentBackStackEntry?.id == originBackStackEntryId) navController.returnToProjectList()
+        },
         onGuide = { navController.navigateSingleTopTo(Screen.Guide.route) },
         onOpenCounter = { navController.openCounterFromOverview() },
         onOpenCounterWithWorkSessionActions = { projectId ->
@@ -1434,7 +1452,7 @@ internal fun projectWorkspaceActions(
             navController.navigateSingleTopTo(Screen.SessionHistory(projectId).route)
         },
         onPhotoGallery = {
-            navController.navigateSingleTopTo(Screen.PhotoGallery.route)
+            navController.openPhotoGallery(originBackStackEntryId)
         },
         onPatternViewer = { projectId, documentId ->
             if (navController.currentBackStackEntry?.id == originBackStackEntryId) {
@@ -1468,7 +1486,7 @@ internal fun projectWorkspaceActions(
     )
 
 @Composable
-private fun rememberRouteProjectReady(
+internal fun rememberRouteProjectReady(
     projectId: Long,
     viewModelProvider: @Composable () -> CounterViewModel,
     navControllerProvider: @Composable () -> NavHostController,

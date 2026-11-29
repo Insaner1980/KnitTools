@@ -34,7 +34,10 @@ import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 
 @Composable
-fun SessionHistoryScreen(onBack: () -> Unit) {
+fun SessionHistoryScreen(
+    onBack: () -> Unit,
+    isCurrentEntry: Boolean,
+) {
     val viewModel: SessionHistoryViewModel = hiltViewModel()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     val projectMissing by viewModel.projectMissing.collectAsStateWithLifecycle()
@@ -48,8 +51,8 @@ fun SessionHistoryScreen(onBack: () -> Unit) {
         snackbarHostState.showSnackbar(deleteErrorMessage)
     }
 
-    LaunchedEffect(projectMissing) {
-        if (projectMissing) {
+    LaunchedEffect(projectMissing, isCurrentEntry) {
+        if (projectMissing && isCurrentEntry) {
             onBack()
         }
     }

@@ -29,10 +29,10 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,24 +59,45 @@ class OnboardingViewModelTest {
     private val analytics = mockk<UsageAnalytics>(relaxed = true)
 
     @Test
-    fun `cancelling draft persistence still finishes cleanup of the new PDF`() =
+    fun `cancelled draft write still finishes cleanup of the new PDF`() =
         runTest {
             preparePdfReplacement()
             var deleted = false
-            coEvery { state.saveDraft(match { it.pdfUri == "copied-uri" }) } coAnswers { awaitCancellation() }
+            coEvery { state.saveDraft(match { it.pdfUri == "copied-uri" }) } throws CancellationException()
             coEvery { patterns.deleteLocalPatternFileIfUnused("copied-uri") } coAnswers {
                 delay(1)
                 deleted = true
             }
             val vm = viewModel()
             vm.selectPdf("new-uri", "pdf")
-            runCurrent()
-            store.clear()
             advanceUntilIdle()
             verify(exactly = 0) { analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.SOURCE_ONBOARDING) }
             assertTrue(deleted)
             assertEquals("old-uri", saved.value?.pdfUri)
             coVerify(exactly = 0) { patterns.deleteLocalPatternFileIfUnused("old-uri") }
+        }
+
+    @Test
+    fun `clearing the ViewModel while DataStore acknowledges a replacement keeps the committed PDF`() =
+        runTest {
+            preparePdfReplacement()
+            val acknowledgeWrite = CompletableDeferred<Unit>()
+            coEvery { state.saveDraft(match { it.pdfUri == "copied-uri" }) } coAnswers {
+                saved.value = firstArg()
+                acknowledgeWrite.await()
+                true
+            }
+            val vm = viewModel()
+            vm.selectPdf("new-uri", "pdf")
+            runCurrent()
+            assertEquals("copied-uri", saved.value?.pdfUri)
+
+            store.clear()
+            acknowledgeWrite.complete(Unit)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { patterns.deleteLocalPatternFileIfUnused("copied-uri") }
+            coVerify(exactly = 1) { patterns.deleteLocalPatternFileIfUnused("old-uri") }
         }
 
     private val dispatcher = StandardTestDispatcher()
@@ -190,6 +211,22 @@ class OnboardingViewModelTest {
                 vm.state.value.draft
                     ?.projectId,
             )
+            coVerify(exactly = 0) { projects.createOnboardingProject(any(), any()) }
+        }
+
+    @Test
+    fun `another project abandons the draft and releases its unused PDF`() =
+        runTest {
+            saved.value =
+                OnboardingDraft("abandoned", step = OnboardingStep.Project, pdfUri = "old-uri", pdfName = "Pattern")
+            coEvery { projects.hasAnyProject() } returns true
+            val vm = viewModel()
+
+            assertEquals(false, vm.state.value.required)
+            assertTrue(saved.value!!.completed)
+            assertNull(saved.value?.pdfUri)
+            assertNull(saved.value?.pdfName)
+            coVerify(exactly = 1) { patterns.deleteLocalPatternFileIfUnused("old-uri") }
             coVerify(exactly = 0) { projects.createOnboardingProject(any(), any()) }
         }
 
@@ -418,6 +455,26 @@ class OnboardingViewModelTest {
             assertEquals("My socks", saved.value?.name)
             assertTrue(saved.value?.completed == true)
             assertFalse(vm.state.value.required!!)
+        }
+
+    @Test
+    fun `only a changed saved step records a transition with its originating step`() =
+        runTest {
+            saved.value = OnboardingDraft("counter", step = OnboardingStep.Counter)
+            val vm = viewModel()
+            vm.skip()
+            runCurrent()
+            vm.skip()
+            runCurrent()
+            vm.previous()
+            runCurrent()
+            vm.next()
+            runCurrent()
+
+            assertEquals(OnboardingStep.Price, saved.value?.step)
+            coVerify(exactly = 1) { state.saveDraft(any()) }
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_SKIPPED, UsageDetail.STEP_COUNTER) }
+            verify(exactly = 0) { analytics.track(any(), UsageDetail.STEP_PRICE) }
         }
 
     @Test fun `exit acknowledgement finishes persistence after ViewModel is cleared`() =

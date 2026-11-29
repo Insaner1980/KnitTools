@@ -274,6 +274,36 @@ class WebPatternEditorScreenTest {
     }
 
     @Test
+    fun invalidRouteDisablesDraftFieldsAndSave() {
+        composeRule.setContent {
+            KnitToolsTheme(isDarkTheme = false) {
+                WebPatternEditorContent(
+                    state =
+                        WebPatternEditorUiState(
+                            route = null,
+                            title = "Incomplete route",
+                            url = "https://example.com/pattern",
+                            error = WebPatternEditorError.PatternUnavailable,
+                        ),
+                    onBack = {},
+                    onTitleChange = {},
+                    onDesignerChange = {},
+                    onUrlChange = {},
+                    onSave = { error("Invalid route cannot save") },
+                    onKeepDraft = {},
+                    onUseSharedLink = {},
+                    onDismissReplacement = {},
+                    onConfirmReplacement = {},
+                )
+            }
+        }
+        composeRule.onNodeWithTag(WEB_PATTERN_TITLE_FIELD_TAG).assertIsNotEnabled()
+        composeRule.onNodeWithTag(WEB_PATTERN_URL_FIELD_TAG).assertIsNotEnabled()
+        composeRule.onNodeWithTag(WEB_PATTERN_DESIGNER_FIELD_TAG).assertIsNotEnabled()
+        composeRule.onNodeWithText(context.getString(R.string.save)).assertIsNotEnabled()
+    }
+
+    @Test
     fun cancelLeavesValidDraftWithoutSaving() {
         var cancellations = 0
         var saves = 0

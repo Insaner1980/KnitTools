@@ -138,6 +138,8 @@ class ProjectYarnNoteEditUiTest(
         assertFields("Merino", "Silk blend", "3", "Hold double")
         input("name").performScrollTo().performTextReplacement("  Edited wool  ")
         input("description").performScrollTo().performTextReplacement("  Cashmere  ")
+        input("quantity").performScrollTo().performTextReplacement("2.5")
+        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsNotEnabled()
         input("quantity").performScrollTo().performTextReplacement("6")
         input("notes").performScrollTo().performTextReplacement("  Sleeves  ")
         save()
@@ -372,12 +374,7 @@ class ProjectYarnNoteEditUiTest(
                             YarnManagementSheetActions(
                                 onUnlinkYarn = {},
                                 onAddYarn = {},
-                                onSaveProjectYarnNote = {
-                                    _,
-                                    _,
-                                    _,
-                                    _,
-                                    ->
+                                onSaveProjectYarnNote = { _, _, _, _ ->
                                     kotlinx.coroutines.CompletableDeferred(
                                         com.finnvek.knittools.repository.ProjectYarnNoteEditResult.Saved,
                                     )

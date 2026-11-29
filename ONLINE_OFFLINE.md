@@ -21,7 +21,7 @@ This document distinguishes local app work, website/service requests, and Androi
 | Ravelry | Previously saved metadata and downloaded private PDFs remain usable | WebView pages/sign-in and selected HTTPS PDF downloads use the website and hosted services |
 | Backup/restore | Logical ZIP creation/validation and confirmed local replacement | Selected SAF provider can be local or cloud-backed; no automatic sync |
 | Widget | App-owned state and repository counter updates | Initial trial/Play entitlement must resolve; no separate widget data server |
-| Settings/language/theme | Local preferences and Android per-app locales | External Help and Guide opens a website |
+| Settings/language/theme | Local preferences, Android per-app locales, and the bundled How to Use KnitTools guide | Online help opens a website |
 | Trial/Play features | Trial timing is local and user-started | Purchase/restore, review and updates use Google Play; offline Play availability is not guaranteed |
 | Diagnostics/analytics | Local product work does not require sending usage content | Release Crashlytics; optional release PostHog; configured debug Sentry |
 

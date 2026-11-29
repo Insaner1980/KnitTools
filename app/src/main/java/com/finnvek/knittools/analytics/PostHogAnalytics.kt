@@ -35,6 +35,7 @@ class PostHogAnalytics
             private set
         private var retryJob: Job? = null
         private var client: PostHogConsentClient? = null
+        private var deliveryGate: AnalyticsDeliveryGate? = null
         private val retiredClients = mutableListOf<PostHogConsentClient>()
         private val clientWorkLock = Any()
         private var foreground = false
@@ -80,7 +81,7 @@ class PostHogAnalytics
             allowed: Boolean,
             generation: String?,
         ): Long? {
-            val revokedClient: PostHogConsentClient?
+            val revokedGate: AnalyticsDeliveryGate?
             val revision =
                 synchronized(this) {
                     if (allowed == requestedEnabled && generation == consentGeneration) return null
@@ -92,16 +93,15 @@ class PostHogAnalytics
                     enabled = false
                     foregroundStarted = null
                     screenStarted = null
-                    revokedClient = client
-                    revokedClient?.let {
-                        it.blockDelivery()
-                        retiredClients.add(it)
-                    }
+                    revokedGate = deliveryGate
+                    revokedGate?.blockDelivery()
+                    deliveryGate = null
+                    client?.let(retiredClients::add)
                     client = null
                     consentRevision.takeIf { allowed || retiredClients.isNotEmpty() }
                 }
 
-            revokedClient?.let { safely { it.cancelDelivery() } }
+            revokedGate?.let { safely { it.retire() } }
             return revision
         }
 
@@ -138,10 +138,19 @@ class PostHogAnalytics
         }
 
         private fun initializeClient(revision: Long): Boolean {
+            val gate =
+                synchronized(this) {
+                    if (revision != consentRevision || !requestedEnabled) return true
+                    // The SDK can start HTTP work before the factory returns a client.
+                    AnalyticsDeliveryGate().also { deliveryGate = it }
+                }
             val initialized =
                 try {
-                    clients.create()
+                    clients.create(gate)
                 } catch (_: RuntimeException) {
+                    synchronized(this) {
+                        if (deliveryGate === gate) deliveryGate = null
+                    }
                     return false
                 }
             val accepted =

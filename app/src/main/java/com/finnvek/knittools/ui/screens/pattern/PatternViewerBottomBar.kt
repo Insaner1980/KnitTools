@@ -101,26 +101,35 @@ internal fun PatternViewerBottomBar(
         ) {
             val textMeasurer = rememberTextMeasurer()
             val style = MaterialTheme.typography.bodyMedium
+            val countLabel = mainCounterCountText(state.countSlot)
+            val pageLabel =
+                if (state.totalPages > 0) {
+                    stringResource(R.string.pattern_page_indicator_compact, state.currentPage + 1, state.totalPages)
+                } else {
+                    ""
+                }
             val countSample = mainCounterCountText(state.countSlot.copy(count = 99_999))
             val pageSample = stringResource(R.string.pattern_page_indicator_compact, 999, 999)
-            val labelWidth =
+
+            fun labelWidth(label: String) = textMeasurer.measure(label, style, maxLines = 1).size.width
+
+            val controlsWidth =
                 with(LocalDensity.current) {
-                    (
-                        textMeasurer.measure(countSample, style, maxLines = 1).size.width +
-                            textMeasurer.measure(pageSample, style, maxLines = 1).size.width
-                    ).toDp()
+                    PatternViewerDimens.BottomBarButtonSize.roundToPx() * 5 +
+                        PatternViewerDimens.BottomBarCountSpacing.roundToPx()
                 }
             val minimumWidth =
-                labelWidth + PatternViewerDimens.BottomBarButtonSize * 5 + PatternViewerDimens.BottomBarCountSpacing
-            if (maxWidth >= minimumWidth) {
+                maxOf(labelWidth(countLabel), labelWidth(countSample)) +
+                    maxOf(labelWidth(pageLabel), labelWidth(pageSample)) + controlsWidth
+            if (constraints.maxWidth >= minimumWidth) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BottomBarCountControls(state = state, actions = actions, modifier = Modifier.weight(1f))
-                    BottomBarPageControls(state = state, actions = actions)
+                    BottomBarCountControls(label = countLabel, actions = actions, modifier = Modifier.weight(1f))
+                    BottomBarPageControls(state = state, label = pageLabel, actions = actions)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(PatternViewerDimens.BottomBarRowSpacing)) {
-                    BottomBarCountControls(state = state, actions = actions)
-                    BottomBarPageControls(state = state, actions = actions)
+                    BottomBarCountControls(label = countLabel, actions = actions)
+                    BottomBarPageControls(state = state, label = pageLabel, actions = actions)
                 }
             }
         }
@@ -129,7 +138,7 @@ internal fun PatternViewerBottomBar(
 
 @Composable
 private fun BottomBarCountControls(
-    state: PatternViewerBottomBarState,
+    label: String,
     actions: PatternViewerBottomBarActions,
     modifier: Modifier = Modifier,
 ) {
@@ -138,7 +147,7 @@ private fun BottomBarCountControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = mainCounterCountText(state.countSlot),
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -169,6 +178,7 @@ private fun BottomBarCountControls(
 @Composable
 private fun BottomBarPageControls(
     state: PatternViewerBottomBarState,
+    label: String,
     actions: PatternViewerBottomBarActions,
 ) {
     val page = state.currentPage + 1
@@ -187,7 +197,7 @@ private fun BottomBarPageControls(
         if (total > 0) {
             val pageDescription = stringResource(R.string.pattern_page_indicator, page, total)
             Text(
-                text = stringResource(R.string.pattern_page_indicator_compact, page, total),
+                text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

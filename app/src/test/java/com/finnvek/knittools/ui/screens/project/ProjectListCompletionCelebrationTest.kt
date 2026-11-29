@@ -69,7 +69,7 @@ class ProjectListCompletionCelebrationTest : ProjectListViewModelFixture() {
             runCurrent()
             assertTrue(vm.pendingCompletionSessionAction.value?.celebrateCompletion == true)
             assertNull(vm.pendingCompletion.value)
-            vm.resolvePendingCompletion(saveSession = true)
+            vm.resolvePendingCompletion(saveSession = true, expectedSession = session)
             runCurrent()
 
             assertEquals(
@@ -110,7 +110,7 @@ class ProjectListCompletionCelebrationTest : ProjectListViewModelFixture() {
             assertEquals(setOf(2L), vm.pendingCompletionSessionAction.value?.projectIds)
             assertFalse(vm.pendingCompletionSessionAction.value?.celebrateCompletion ?: true)
             assertNull(vm.pendingCompletion.value)
-            vm.resolvePendingCompletion(saveSession = false)
+            vm.resolvePendingCompletion(saveSession = false, expectedSession = session)
             runCurrent()
 
             assertNull(vm.pendingCompletion.value)

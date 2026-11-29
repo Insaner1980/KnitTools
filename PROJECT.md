@@ -2236,7 +2236,7 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 
 | Tool/library | Current declared version | Role |
 | --- | --- | --- |
-| Android Gradle Plugin | 9.5.2 | App/test plugin, built-in Kotlin toolchain |
+| Android Gradle Plugin | 9.5.3 | App/test plugin, built-in Kotlin toolchain |
 | Kotlin Compose/serialization plugin | 2.4.21 | Compose compiler and serialization |
 | KSP | 2.3.14 | Room/Hilt code generation |
 | Compose BOM | 2026.11.01 | UI, Foundation, Animation, Material 3, tooling/tests |

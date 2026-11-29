@@ -135,6 +135,17 @@ Use [`CLAUDE.md`](/home/emma/dev/KnitTools/CLAUDE.md) when product wording, visu
 - Never commit generated `reports/`
 
 
+## Android-check-manifesti
+
+- `config/android-check.json` omistaa vakaan projektitunnuksen, `:app`- ja
+  `:baselineprofile`-laajuudet sekä `bc`-debug-koonti- ja
+  `tc`-yksikkötestisuunnitelmat.
+- `bc -PlanOnly` ja `tc -PlanOnly` näyttävät suunnitelman käynnistämättä
+  Gradlea. Keskitetty Android-check-profiili tarjoaa aliasreitit, joten
+  paikallisia `bc`/`tc`-wrappereita ei tarvita.
+- Käyttäjä ajaa `lc`- ja `sc`-komennot erikseen pyytäessään; manifestin
+  validointi ei käynnistä niitä.
+
 <claude-mem-context>
 # Memory Context
 

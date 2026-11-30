@@ -1171,6 +1171,11 @@
     <string name="web_pattern_already_saved">Ce modèle est déjà enregistré</string>
     <string name="web_pattern_save_failed">Impossible d’enregistrer le modèle en ligne</string>
     <string name="web_pattern_update_failed">Impossible de mettre à jour le modèle en ligne</string>
+    <string name="web_pattern_review_changes">Vérifier les modifications</string>
+    <string name="web_pattern_review_message">Le modèle a été modifié pendant votre saisie. Choisissez les valeurs à enregistrer.</string>
+    <string name="web_pattern_draft_value">Votre brouillon</string>
+    <string name="web_pattern_saved_value">Valeur enregistrée</string>
+    <string name="web_pattern_empty_value">(vide)</string>
     <string name="web_pattern_delete_failed">Impossible de supprimer le modèle en ligne</string>
     <string name="web_pattern_open_failed">Impossible d’ouvrir le site web</string>
     <string name="web_pattern_no_browser">Aucun navigateur disponible</string>

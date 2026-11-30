@@ -1427,6 +1427,11 @@
     <string name="web_pattern_already_saved">Tämä ohje on jo tallennettu</string>
     <string name="web_pattern_save_failed">Verkko-ohjeen tallentaminen epäonnistui</string>
     <string name="web_pattern_update_failed">Verkko-ohjeen päivittäminen epäonnistui</string>
+    <string name="web_pattern_review_changes">Tarkista muutokset</string>
+    <string name="web_pattern_review_message">Ohje muuttui muokkauksen aikana. Valitse tallennettavat arvot.</string>
+    <string name="web_pattern_draft_value">Oma luonnos</string>
+    <string name="web_pattern_saved_value">Tallennettu arvo</string>
+    <string name="web_pattern_empty_value">(tyhjä)</string>
     <string name="web_pattern_delete_failed">Verkko-ohjeen poistaminen epäonnistui</string>
     <string name="web_pattern_open_failed">Verkkosivun avaaminen epäonnistui</string>
     <string name="web_pattern_no_browser">Selainta ei ole saatavilla</string>

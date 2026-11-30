@@ -1397,6 +1397,11 @@
     <string name="web_pattern_already_saved">This pattern is already saved</string>
     <string name="web_pattern_save_failed">Could not save web pattern</string>
     <string name="web_pattern_update_failed">Could not update web pattern</string>
+    <string name="web_pattern_review_changes">Review Changes</string>
+    <string name="web_pattern_review_message">This pattern changed while you were editing. Choose which values to save.</string>
+    <string name="web_pattern_draft_value">Your draft</string>
+    <string name="web_pattern_saved_value">Saved value</string>
+    <string name="web_pattern_empty_value">(empty)</string>
     <string name="web_pattern_delete_failed">Could not delete web pattern</string>
     <string name="web_pattern_open_failed">Could not open website</string>
     <string name="web_pattern_no_browser">No browser available</string>

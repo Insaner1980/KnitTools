@@ -1143,6 +1143,11 @@
     <string name="web_pattern_already_saved">Dit patroon is al opgeslagen</string>
     <string name="web_pattern_save_failed">Het webpatroon kon niet worden opgeslagen</string>
     <string name="web_pattern_update_failed">Het webpatroon kon niet worden bijgewerkt</string>
+    <string name="web_pattern_review_changes">Wijzigingen controleren</string>
+    <string name="web_pattern_review_message">Het patroon is gewijzigd terwijl je het bewerkte. Kies welke waarden je wilt opslaan.</string>
+    <string name="web_pattern_draft_value">Je concept</string>
+    <string name="web_pattern_saved_value">Opgeslagen waarde</string>
+    <string name="web_pattern_empty_value">(leeg)</string>
     <string name="web_pattern_delete_failed">Het webpatroon kon niet worden verwijderd</string>
     <string name="web_pattern_open_failed">De website kon niet worden geopend</string>
     <string name="web_pattern_no_browser">Geen browser beschikbaar</string>

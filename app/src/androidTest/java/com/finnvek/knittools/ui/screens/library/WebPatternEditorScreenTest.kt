@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,8 @@ import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.repository.SavedPatternRepository
+import com.finnvek.knittools.repository.WebPatternInput
+import com.finnvek.knittools.repository.WebPatternMutationResult
 import com.finnvek.knittools.ui.navigation.Screen
 import com.finnvek.knittools.ui.navigation.WebPatternEditorOrigin
 import com.finnvek.knittools.ui.navigation.WebPatternEditorRoute
@@ -61,6 +64,92 @@ class WebPatternEditorScreenTest {
     val composeRule = createComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun reviewWarnsForHttpInEitherCandidateAndLeavesHttpsUnmarked() {
+        val https = "https://example.com/pattern"
+        val http = "http://example.com/pattern"
+        val draftUrl = mutableStateOf(https)
+        val savedUrl = mutableStateOf(http)
+        composeRule.setContent {
+            val state = WebPatternEditorUiState(route = null, title = "Pattern", url = draftUrl.value)
+            val base = WebPatternEditVersion(1L, state.title, "", https)
+            val review = WebPatternEditReview.compare(base, state, base.copy(updatedAt = 2L, url = savedUrl.value))
+            KnitToolsTheme(isDarkTheme = false) {
+                WebPatternEditReviewSheet(state, review, onChoose = { _, _ -> }, onSave = {}, onDismiss = {})
+            }
+        }
+
+        val warning = composeRule.onNodeWithText(context.getString(R.string.web_pattern_http_warning))
+        warning.performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { savedUrl.value = https }
+        warning.assertDoesNotExist()
+        composeRule.runOnIdle { draftUrl.value = http }
+        warning.performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { savedUrl.value = http }
+        warning.performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun conflictingTitleCanBeReviewedAndSavedFromTheEditor() {
+        assumeTrue(context.packageName == "com.finnvek.knittools.activepolicytest")
+        val app = context.applicationContext as App
+        val database = app.database.get()
+        val patterns =
+            SavedPatternRepository(
+                database.savedPatternDao(),
+                app,
+                database.counterProjectDao(),
+                RoomDatabaseTransactionRunner(database),
+                Dispatchers.IO,
+            )
+        val input = WebPatternInput("Original title", "Original designer", "https://example.com/${UUID.randomUUID()}")
+        val id = runBlocking { (patterns.createWebPattern(input) as WebPatternMutationResult.Created).patternId }
+        try {
+            val model =
+                composeRule.runOnIdle {
+                    WebPatternEditorViewModel(
+                        patterns,
+                        EntryPointAccessors.fromApplication(app, WidgetEntryPoint::class.java).counterRepository(),
+                        SavedStateHandle(
+                            mapOf(
+                                Screen.WebPatternEditor.ARG_ORIGIN to WebPatternEditorOrigin.Edit.persistedValue,
+                                Screen.WebPatternEditor.ARG_PATTERN_ID to id,
+                            ),
+                        ),
+                    )
+                }
+            var openedId: Long? = null
+            composeRule.setContent {
+                KnitToolsTheme(isDarkTheme = false) {
+                    WebPatternEditorScreen(null, {}, {}, { openedId = it }, {}, {}, viewModelProvider = { model })
+                }
+            }
+            composeRule.waitUntil(5_000) { model.uiState.value.expectedUpdatedAt != null }
+            composeRule.onNodeWithTag(WEB_PATTERN_TITLE_FIELD_TAG).performTextReplacement("My title")
+            runBlocking {
+                val revision = requireNotNull(model.uiState.value.expectedUpdatedAt)
+                assertEquals(
+                    WebPatternMutationResult.Updated(id),
+                    patterns.updateWebPattern(id, revision, input.copy(title = "Other title")),
+                )
+            }
+            val save = composeRule.onNodeWithText(context.getString(R.string.save))
+            save.performScrollTo().performClick()
+            composeRule.waitUntil(5_000) { model.uiState.value.editReview != null }
+            val mine = context.getString(R.string.web_pattern_draft_value)
+            val saved = context.getString(R.string.web_pattern_saved_value)
+            composeRule.onNodeWithText("$mine\nMy title").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("$saved\nOther title").performScrollTo().assertIsDisplayed()
+            save.performScrollTo().assertIsNotEnabled()
+            composeRule.onNodeWithText(mine).performScrollTo().performClick()
+            save.performScrollTo().assertIsEnabled().performClick()
+            composeRule.waitUntil(5_000) { openedId == id }
+            assertEquals("My title", runBlocking { patterns.getById(id)?.name })
+        } finally {
+            runBlocking { database.savedPatternDao().deleteById(id) }
+        }
+    }
 
     @Test
     fun completionWaitsForStartedOwnerAndNavigatesOnce() {

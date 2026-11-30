@@ -1171,6 +1171,11 @@
     <string name="web_pattern_already_saved">Esta receita já está salva</string>
     <string name="web_pattern_save_failed">Não foi possível salvar a receita online</string>
     <string name="web_pattern_update_failed">Não foi possível atualizar a receita online</string>
+    <string name="web_pattern_review_changes">Revisar alterações</string>
+    <string name="web_pattern_review_message">A receita mudou enquanto você a editava. Escolha os valores que deseja salvar.</string>
+    <string name="web_pattern_draft_value">Seu rascunho</string>
+    <string name="web_pattern_saved_value">Valor salvo</string>
+    <string name="web_pattern_empty_value">(vazio)</string>
     <string name="web_pattern_delete_failed">Não foi possível excluir a receita online</string>
     <string name="web_pattern_open_failed">Não foi possível abrir o site</string>
     <string name="web_pattern_no_browser">Nenhum navegador disponível</string>

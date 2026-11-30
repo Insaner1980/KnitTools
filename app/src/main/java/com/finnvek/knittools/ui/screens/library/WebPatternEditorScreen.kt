@@ -29,12 +29,15 @@ import com.finnvek.knittools.domain.model.WEB_PATTERN_TEXT_MAX_LENGTH
 import com.finnvek.knittools.domain.model.WebPatternDesignerValidation
 import com.finnvek.knittools.domain.model.WebPatternTitleValidation
 import com.finnvek.knittools.domain.model.WebPatternUrlValidation
+import com.finnvek.knittools.domain.model.validateWebPatternUrl
 import com.finnvek.knittools.ui.components.CollectWithLifecycleEffect
 import com.finnvek.knittools.ui.components.ConfirmationDialog
 import com.finnvek.knittools.ui.components.FormSheet
 import com.finnvek.knittools.ui.components.FormSheetConfirm
 import com.finnvek.knittools.ui.components.LabelWithInfo
 import com.finnvek.knittools.ui.components.LabeledTextField
+import com.finnvek.knittools.ui.components.SegmentedToggle
+import com.finnvek.knittools.ui.components.SegmentedToggleSurface
 import com.finnvek.knittools.ui.navigation.PatternShareImportRequest
 import com.finnvek.knittools.ui.navigation.WebPatternEditorOrigin
 
@@ -58,7 +61,8 @@ fun WebPatternEditorScreen(
     val incomingShare = state.pendingIncomingShare
     SideEffect { onStartupReady(request == null && !state.isLoading) }
 
-    LaunchedEffect(request?.requestId, state.pendingIncomingShare?.requestId, state.isLoading, state.isSaving) {
+    val review = state.editReview
+    LaunchedEffect(request?.requestId, incomingShare?.requestId, state.isLoading, state.isSaving, review != null) {
         val currentRequest = request ?: return@LaunchedEffect
         if (viewModel.offerSharedRequest(currentRequest) == WebPatternShareAcceptResult.Stored) {
             onRequestStored(currentRequest.requestId)
@@ -74,6 +78,16 @@ fun WebPatternEditorScreen(
         }
     }
 
+    if (review != null) {
+        WebPatternEditReviewSheet(
+            state = state,
+            review = review,
+            onChoose = viewModel::chooseEditValue,
+            onSave = { viewModel.saveReviewedEdit(review.latest.updatedAt) },
+            onDismiss = viewModel::dismissEditReview,
+        )
+        return
+    }
     WebPatternEditorContent(
         state = state,
         onBack = onBack,
@@ -86,6 +100,62 @@ fun WebPatternEditorScreen(
         onDismissReplacement = viewModel::dismissReplacement,
         onConfirmReplacement = viewModel::confirmReplacement,
     )
+}
+
+@Composable
+internal fun WebPatternEditReviewSheet(
+    state: WebPatternEditorUiState,
+    review: WebPatternEditReview,
+    onChoose: (WebPatternEditorField, WebPatternValueChoice) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val draftLabel = stringResource(R.string.web_pattern_draft_value)
+    val savedLabel = stringResource(R.string.web_pattern_saved_value)
+    FormSheet(
+        title = stringResource(R.string.web_pattern_review_changes),
+        description = stringResource(R.string.web_pattern_review_message),
+        confirm = FormSheetConfirm(stringResource(R.string.save), onSave, enabled = review.ready),
+        onDismiss = onDismiss,
+    ) {
+        for (field in WebPatternEditorField.entries) {
+            val label =
+                when (field) {
+                    WebPatternEditorField.Title -> R.string.web_pattern_title_label
+                    WebPatternEditorField.Url -> R.string.web_pattern_url_label
+                    WebPatternEditorField.Designer -> R.string.web_pattern_designer_label
+                }
+            LabelWithInfo(label = stringResource(label), info = null)
+            val draft = state[field]
+            val saved = review.latest[field]
+            if (draft == saved) {
+                WebPatternReviewValue(field, saved)
+            } else {
+                WebPatternReviewValue(field, draft, draftLabel)
+                WebPatternReviewValue(field, saved, savedLabel)
+                SegmentedToggle(
+                    options = listOf(draftLabel, savedLabel),
+                    selectedIndex = WebPatternValueChoice.entries.indexOf(review.choices[field]),
+                    onSelect = { onChoose(field, WebPatternValueChoice.entries[it]) },
+                    surface = SegmentedToggleSurface.Dialog,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WebPatternReviewValue(
+    field: WebPatternEditorField,
+    value: String,
+    label: String? = null,
+) {
+    val display = value.ifEmpty { stringResource(R.string.web_pattern_empty_value) }
+    Text(text = if (label == null) display else "$label\n$display", style = MaterialTheme.typography.bodyMedium)
+    if (field == WebPatternEditorField.Url) {
+        val url = validateWebPatternUrl(value) as? WebPatternUrlValidation.Valid
+        if (url?.value?.isSecure == false) WebPatternHttpWarning()
+    }
 }
 
 @Composable
@@ -259,11 +329,7 @@ private fun WebPatternEditorFields(
         Text(text = host, style = MaterialTheme.typography.bodyMedium)
     }
     if (state.showsHttpWarning) {
-        Text(
-            text = stringResource(R.string.web_pattern_http_warning),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
+        WebPatternHttpWarning()
     }
     Text(
         text = stringResource(R.string.web_pattern_offline_note),
@@ -277,6 +343,15 @@ private fun WebPatternEditorFields(
             color = MaterialTheme.colorScheme.error,
         )
     }
+}
+
+@Composable
+private fun WebPatternHttpWarning() {
+    Text(
+        text = stringResource(R.string.web_pattern_http_warning),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+    )
 }
 
 @Composable

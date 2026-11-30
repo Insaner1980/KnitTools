@@ -1171,6 +1171,11 @@
     <string name="web_pattern_already_saved">Este patrón ya está guardado</string>
     <string name="web_pattern_save_failed">No se pudo guardar el patrón web</string>
     <string name="web_pattern_update_failed">No se pudo actualizar el patrón web</string>
+    <string name="web_pattern_review_changes">Revisar cambios</string>
+    <string name="web_pattern_review_message">El patrón cambió mientras lo editabas. Elige qué valores guardar.</string>
+    <string name="web_pattern_draft_value">Tu borrador</string>
+    <string name="web_pattern_saved_value">Valor guardado</string>
+    <string name="web_pattern_empty_value">(vacío)</string>
     <string name="web_pattern_delete_failed">No se pudo eliminar el patrón web</string>
     <string name="web_pattern_open_failed">No se pudo abrir el sitio web</string>
     <string name="web_pattern_no_browser">No hay ningún navegador disponible</string>

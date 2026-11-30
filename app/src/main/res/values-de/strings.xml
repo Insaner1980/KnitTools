@@ -1143,6 +1143,11 @@
     <string name="web_pattern_already_saved">Dieses Muster ist bereits gespeichert</string>
     <string name="web_pattern_save_failed">Webanleitung konnte nicht gespeichert werden</string>
     <string name="web_pattern_update_failed">Webanleitung konnte nicht aktualisiert werden</string>
+    <string name="web_pattern_review_changes">Änderungen prüfen</string>
+    <string name="web_pattern_review_message">Die Anleitung wurde während der Bearbeitung geändert. Wähle aus, welche Werte du speichern möchtest.</string>
+    <string name="web_pattern_draft_value">Dein Entwurf</string>
+    <string name="web_pattern_saved_value">Gespeicherter Wert</string>
+    <string name="web_pattern_empty_value">(leer)</string>
     <string name="web_pattern_delete_failed">Webanleitung konnte nicht gelöscht werden</string>
     <string name="web_pattern_open_failed">Website konnte nicht geöffnet werden</string>
     <string name="web_pattern_no_browser">Kein Browser verfügbar</string>

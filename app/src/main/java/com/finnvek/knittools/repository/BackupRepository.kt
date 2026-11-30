@@ -592,27 +592,29 @@ class BackupRepository
                     val candidate = File(directory, RECOVERY_DATABASE)
                     if (!File(payload, BackupRestoreFiles.JOURNAL).exists()) {
                         directory.deleteRecursively()
-                    } else if (candidate.isFile) {
+                        return@withContentLocks
+                    }
+                    if (candidate.isFile) {
                         // An unpublished recovery candidate only journals new files. The old DB may still be unreadable.
                         if (BackupRestoreFiles.cleanup(context, payload, emptySet())) directory.deleteRecursively()
-                    } else {
-                        // WAL NORMAL can lose a recent commit after a power loss.
-                        // Keep the journal and both file sets if SQLite cannot complete the checkpoint.
-                        val checkpointed =
-                            database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use {
-                                it.moveToFirst() && it.getInt(0) == 0 && it.getLong(1) == it.getLong(2)
-                            }
-                        if (!checkpointed) return@withContentLocks
-                        database.withTransaction {
-                            val sql = database.openHelper.writableDatabase
-                            if (BackupRestoreFiles.cleanup(
-                                    context,
-                                    payload,
-                                    BackupTables.references(sql) + database.preservedAttachmentUris(context, sql),
-                                )
-                            ) {
-                                directory.deleteRecursively()
-                            }
+                        return@withContentLocks
+                    }
+                    // WAL NORMAL can lose a recent commit after a power loss.
+                    // Keep the journal and both file sets if SQLite cannot complete the checkpoint.
+                    val checkpointed =
+                        database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use {
+                            it.moveToFirst() && it.getInt(0) == 0 && it.getLong(1) == it.getLong(2)
+                        }
+                    if (!checkpointed) return@withContentLocks
+                    database.withTransaction {
+                        val sql = database.openHelper.writableDatabase
+                        if (BackupRestoreFiles.cleanup(
+                                context,
+                                payload,
+                                BackupTables.references(sql) + database.preservedAttachmentUris(context, sql),
+                            )
+                        ) {
+                            directory.deleteRecursively()
                         }
                     }
                 }
@@ -660,7 +662,7 @@ private fun KnitToolsDatabase.preservedAttachmentUris(
         if (inventory.baseFile.exists()) {
             BackupFormat.json.decodeFromString<List<String>>(inventory.readFully().decodeToString())
         } else {
-            val restored =
+            val restored: Set<File> =
                 BackupTables.references(sql).mapNotNullTo(mutableSetOf()) {
                     AppFileStorage.resolveAppOwnedFile(context, it.toUri())?.canonicalFile
                 }

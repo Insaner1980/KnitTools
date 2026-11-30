@@ -154,25 +154,23 @@ class BillingManager
                 object : BillingClientStateListener {
                     override fun onBillingSetupFinished(result: BillingResult) {
                         if (billingClient !== client) return
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                            connectionAttempt = 0
-                            connectionRetryJob?.cancel()
-                            connectionRetryJob = null
-                            scope.launch {
-                                if (inFlightPurchaseQueryGeneration == null) {
-                                    queryPurchases()
-                                }
-                                retryProductDetails()
-                            }
-                            initialConnectionReady.value = true
-                        } else {
-                            if (scheduleConnectionRetry()) {
-                                return
-                            }
+                        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                            if (scheduleConnectionRetry()) return
                             connectionAttempt = 0
                             _purchaseQueryFailed.value = !_purchaseStateReady.value
                             resetProductDetails(unavailable = result.toUserMessage())
+                            return
                         }
+                        connectionAttempt = 0
+                        connectionRetryJob?.cancel()
+                        connectionRetryJob = null
+                        scope.launch {
+                            if (inFlightPurchaseQueryGeneration == null) {
+                                queryPurchases()
+                            }
+                            retryProductDetails()
+                        }
+                        initialConnectionReady.value = true
                     }
 
                     override fun onBillingServiceDisconnected() {

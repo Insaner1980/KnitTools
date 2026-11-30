@@ -5,7 +5,8 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules">
+        android:fullBackupContent="@xml/backup_rules"
+        android:usesCleartextTraffic="false">
         <!-- Sentry alustetaan debugissä käsin SentryInit-luokasta. -->
         <meta-data
             android:name="io.sentry.auto-init"

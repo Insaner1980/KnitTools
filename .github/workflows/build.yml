@@ -54,7 +54,7 @@ jobs:
 
       - name: Prepare Sonar analysis inputs
         if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        run: ./gradlew :app:jacocoDebugUnitTestReport :app:compileDebugAndroidTestJavaWithJavac
+        run: ./gradlew :app:jacocoDebugUnitTestReport :app:compileDebugAndroidTestJavaWithJavac :app:prepareSonarLibraries
 
       - name: Upload analysis inputs
         if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -67,6 +67,7 @@ jobs:
             app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes/
             app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/
             app/build/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes/
+            app/build/sonar-libraries/
             app/build/reports/jacoco/jacocoDebugUnitTestReport/jacocoDebugUnitTestReport.xml
 
       - name: Preserve test and lint reports
@@ -97,6 +98,7 @@ jobs:
           sparse-checkout: |
             /.github/
             /build.gradle.kts
+            /gradle/verification-metadata.xml
             /settings.gradle.kts
             /app/build.gradle.kts
             /app/src/
@@ -116,6 +118,17 @@ jobs:
           name: sonar-inputs
           path: analysis-inputs
 
+      - name: Resolve Kotlin analysis classpath
+        id: classpath
+        shell: bash
+        run: |
+          shopt -s failglob
+          jars=("$GITHUB_WORKSPACE"/analysis-inputs/sonar-libraries/*/*.jar)
+          for jar in "${jars[@]}"; do
+            [[ ${jar#"$GITHUB_WORKSPACE"/analysis-inputs/sonar-libraries/} =~ ^[0-9a-f-]{36}/[A-Za-z0-9_.+-]+\.jar$ ]] || exit 1
+          done
+          (IFS=,; echo "jars=${jars[*]}") >> "$GITHUB_OUTPUT"
+
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
         id: auth
         with:
@@ -129,10 +142,13 @@ jobs:
         with:
           projectBaseDir: source
           args: >-
-            -Dsonar.sources=.github,build.gradle.kts,settings.gradle.kts,app/build.gradle.kts,app/src/main/java,app/src/main/res,app/src/main/AndroidManifest.xml,app/src/debug/java,app/src/debug/res,app/src/debug/AndroidManifest.xml,app/src/debugShared/kotlin
+            -Dsonar.sources=.github,build.gradle.kts,gradle/verification-metadata.xml,settings.gradle.kts,app/build.gradle.kts,app/src/main/java,app/src/main/res,app/src/main/AndroidManifest.xml,app/src/debug/java,app/src/debug/res,app/src/debug/AndroidManifest.xml,app/src/debugShared/kotlin
             -Dsonar.tests=app/src/test/java,app/src/testDebug/java,app/src/androidTest/java,app/src/androidTest/AndroidManifest.xml,app/src/sharedTest/kotlin
-            -Dsonar.java.binaries=../analysis-inputs/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes,../analysis-inputs/intermediates/javac/debug/compileDebugJavaWithJavac/classes
-            -Dsonar.java.test.binaries=../analysis-inputs/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes
+            -Dsonar.java.binaries=${{ github.workspace }}/analysis-inputs/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes,${{ github.workspace }}/analysis-inputs/intermediates/javac/debug/compileDebugJavaWithJavac/classes
+            -Dsonar.java.test.binaries=${{ github.workspace }}/analysis-inputs/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes
+            -Dsonar.java.source=17
+            -Dsonar.java.libraries=${{ steps.classpath.outputs.jars }}
+            -Dsonar.java.test.libraries=${{ steps.classpath.outputs.jars }}
             -Dsonar.coverage.jacoco.xmlReportPaths=../analysis-inputs/reports/jacoco/jacocoDebugUnitTestReport/jacocoDebugUnitTestReport.xml
             -Dsonar.qualitygate.wait=true
 

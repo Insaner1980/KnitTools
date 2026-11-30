@@ -1143,6 +1143,11 @@
     <string name="web_pattern_already_saved">Dette mønsteret er allerede lagret</string>
     <string name="web_pattern_save_failed">Kunne ikke lagre nettmønsteret</string>
     <string name="web_pattern_update_failed">Kunne ikke oppdatere nettmønsteret</string>
+    <string name="web_pattern_review_changes">Se gjennom endringene</string>
+    <string name="web_pattern_review_message">Oppskriften ble endret mens du redigerte den. Velg hvilke verdier du vil lagre.</string>
+    <string name="web_pattern_draft_value">Ditt utkast</string>
+    <string name="web_pattern_saved_value">Lagret verdi</string>
+    <string name="web_pattern_empty_value">(tom)</string>
     <string name="web_pattern_delete_failed">Kunne ikke slette nettmønsteret</string>
     <string name="web_pattern_open_failed">Kunne ikke åpne nettstedet</string>
     <string name="web_pattern_no_browser">Ingen nettleser er tilgjengelig</string>

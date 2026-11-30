@@ -1,8 +1,12 @@
 package com.finnvek.knittools.ui.screens.library
 
 import androidx.lifecycle.SavedStateHandle
+import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
+import com.finnvek.knittools.data.local.SavedPatternDao
+import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
+import com.finnvek.knittools.domain.model.webPatternUrlOrNull
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
 import com.finnvek.knittools.repository.SavedPatternRepository
@@ -552,6 +556,113 @@ class WebPatternEditorViewModelTest {
         }
 
     private fun model(handle: SavedStateHandle) = WebPatternEditorViewModel(patterns, projects, handle)
+
+    private fun concurrentEditorsRepository(): SavedPatternRepository {
+        var row = webPattern(9L).toEntity()
+        val dao = mockk<SavedPatternDao>()
+        coEvery { dao.getById(9L) } coAnswers { row }
+        coEvery { dao.getByCanonicalUrlExcludingId(any(), 9L) } returns null
+        coEvery { dao.getAllOnce() } coAnswers { listOf(row) }
+        coEvery { dao.update(any()) } coAnswers { row = firstArg() }
+        return SavedPatternRepository(
+            dao,
+            mockk(),
+            mockk(relaxed = true),
+            ImmediateDatabaseTransactionRunner,
+            dispatcher,
+        )
+    }
+
+    private fun editHandle() = routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L)
+
+    @Test
+    fun `two editors can save independent edits after reviewing without losing the draft`() =
+        runTest {
+            val repository = concurrentEditorsRepository()
+            val handle = editHandle()
+            val first = WebPatternEditorViewModel(repository, projects, editHandle())
+            val second = WebPatternEditorViewModel(repository, projects, handle)
+            runCurrent()
+            assertEquals(5L, first.uiState.value.expectedUpdatedAt)
+            assertEquals(5L, second.uiState.value.expectedUpdatedAt)
+            first.updateTitle("Saved title")
+            first.save()
+            runCurrent()
+            second.updateDesigner("")
+            second.save()
+            runCurrent()
+
+            val review = requireNotNull(second.uiState.value.editReview)
+            assertEquals("Saved title", review.latest.title)
+            assertEquals(WebPatternValueChoice.Saved, review.choices[WebPatternEditorField.Title])
+            assertEquals(WebPatternValueChoice.Draft, review.choices[WebPatternEditorField.Designer])
+            second.dismissEditReview()
+            assertEquals("Pattern", second.uiState.value.title)
+            assertEquals("", second.uiState.value.designer)
+            assertEquals(5L, second.uiState.value.expectedUpdatedAt)
+            val restored = WebPatternEditorViewModel(repository, projects, handle.restoredCopy())
+            restored.save()
+            runCurrent()
+            assertEquals(review, restored.uiState.value.editReview)
+            restored.saveReviewedEdit(review.latest.updatedAt)
+            runCurrent()
+            val result = requireNotNull(repository.getById(9L))
+            assertEquals("Saved title", result.name)
+            assertEquals("", result.designerName)
+            assertTrue(restored.uiState.value.completion is WebPatternEditorCompletion.OpenDetail)
+        }
+
+    @Test
+    fun `conflicting choices survive recreation and a third edit requires a fresh decision`() =
+        runTest {
+            val repository = concurrentEditorsRepository()
+            val handle = editHandle()
+            val first = WebPatternEditorViewModel(repository, projects, editHandle())
+            val second = WebPatternEditorViewModel(repository, projects, handle)
+            runCurrent()
+            first.updateTitle("First title")
+            first.save()
+            runCurrent()
+            second.updateTitle("Draft title")
+            second.updateUrl("https://example.com/draft")
+            second.save()
+            runCurrent()
+            val firstReview = requireNotNull(second.uiState.value.editReview)
+            assertNull(firstReview.choices[WebPatternEditorField.Title])
+            val revision = firstReview.latest.updatedAt
+            second.save()
+            second.saveReviewedEdit(revision)
+            runCurrent()
+            assertEquals("First title", repository.getById(9L)?.name)
+            assertEquals(firstReview, second.uiState.value.editReview)
+            second.chooseEditValue(WebPatternEditorField.Title, WebPatternValueChoice.Draft)
+            val restored = WebPatternEditorViewModel(repository, projects, handle.restoredCopy())
+            assertEquals(second.uiState.value.editReview, restored.uiState.value.editReview)
+
+            val third = WebPatternEditorViewModel(repository, projects, editHandle())
+            runCurrent()
+            third.updateTitle("Third title")
+            third.save()
+            runCurrent()
+            restored.saveReviewedEdit(revision)
+            runCurrent()
+            val nextReview = requireNotNull(restored.uiState.value.editReview)
+            assertEquals("Third title", nextReview.latest.title)
+            assertEquals("Draft title", restored.uiState.value.title)
+            assertFalse(nextReview.ready)
+            assertEquals("Third title", repository.getById(9L)?.name)
+            restored.chooseEditValue(WebPatternEditorField.Title, WebPatternValueChoice.Saved)
+            restored.saveReviewedEdit(revision)
+            runCurrent()
+            assertNull(restored.uiState.value.completion)
+            restored.saveReviewedEdit(nextReview.latest.updatedAt)
+            runCurrent()
+
+            val result = requireNotNull(repository.getById(9L))
+            assertEquals("Third title", result.name)
+            assertEquals("https://example.com/draft", result.webPatternUrlOrNull?.originalUrl)
+            assertTrue(restored.uiState.value.completion is WebPatternEditorCompletion.OpenDetail)
+        }
 
     private fun routeHandle(
         origin: WebPatternEditorOrigin,

@@ -1171,6 +1171,11 @@
     <string name="web_pattern_already_saved">Questo modello è già salvato</string>
     <string name="web_pattern_save_failed">Impossibile salvare il modello web</string>
     <string name="web_pattern_update_failed">Impossibile aggiornare il modello web</string>
+    <string name="web_pattern_review_changes">Rivedi le modifiche</string>
+    <string name="web_pattern_review_message">Il modello è cambiato durante la modifica. Scegli i valori da salvare.</string>
+    <string name="web_pattern_draft_value">La tua bozza</string>
+    <string name="web_pattern_saved_value">Valore salvato</string>
+    <string name="web_pattern_empty_value">(vuoto)</string>
     <string name="web_pattern_delete_failed">Impossibile eliminare il modello web</string>
     <string name="web_pattern_open_failed">Impossibile aprire il sito web</string>
     <string name="web_pattern_no_browser">Nessun browser disponibile</string>

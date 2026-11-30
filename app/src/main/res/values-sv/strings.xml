@@ -1160,6 +1160,11 @@
     <string name="web_pattern_already_saved">Det här mönstret är redan sparat</string>
     <string name="web_pattern_save_failed">Det gick inte att spara webbmönstret</string>
     <string name="web_pattern_update_failed">Det gick inte att uppdatera webbmönstret</string>
+    <string name="web_pattern_review_changes">Granska ändringarna</string>
+    <string name="web_pattern_review_message">Mönstret ändrades medan du redigerade det. Välj vilka värden du vill spara.</string>
+    <string name="web_pattern_draft_value">Ditt utkast</string>
+    <string name="web_pattern_saved_value">Sparat värde</string>
+    <string name="web_pattern_empty_value">(tomt)</string>
     <string name="web_pattern_delete_failed">Det gick inte att ta bort webbmönstret</string>
     <string name="web_pattern_open_failed">Det gick inte att öppna webbplatsen</string>
     <string name="web_pattern_no_browser">Ingen webbläsare är tillgänglig</string>

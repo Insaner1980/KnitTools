@@ -1171,6 +1171,11 @@
     <string name="web_pattern_already_saved">Este modelo já está guardado</string>
     <string name="web_pattern_save_failed">Não foi possível guardar o modelo online</string>
     <string name="web_pattern_update_failed">Não foi possível atualizar o modelo online</string>
+    <string name="web_pattern_review_changes">Rever alterações</string>
+    <string name="web_pattern_review_message">O modelo foi alterado enquanto o editava. Escolha os valores a guardar.</string>
+    <string name="web_pattern_draft_value">O seu rascunho</string>
+    <string name="web_pattern_saved_value">Valor guardado</string>
+    <string name="web_pattern_empty_value">(vazio)</string>
     <string name="web_pattern_delete_failed">Não foi possível eliminar o modelo online</string>
     <string name="web_pattern_open_failed">Não foi possível abrir o site</string>
     <string name="web_pattern_no_browser">Nenhum navegador disponível</string>

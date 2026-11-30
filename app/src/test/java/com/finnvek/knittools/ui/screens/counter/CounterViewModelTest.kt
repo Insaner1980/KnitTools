@@ -295,6 +295,29 @@ class CounterViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `linked pattern update preserves an uncommitted counter step`() =
+        runTest {
+            val original = savedPattern(9L, "Original")
+            val patterns = MutableStateFlow(listOf(original))
+            observedProject.value = observedProject.value.copy(linkedPatternId = original.id)
+            val increment = pendingIncrement(1)
+            val viewModel = viewModel(patterns)
+            runCurrent()
+
+            viewModel.increment()
+            runCurrent()
+            assertEquals(1, viewModel.uiState.value.counter.count)
+            val updated = original.copy(name = "Updated")
+            patterns.value = listOf(updated)
+            runCurrent()
+
+            assertEquals(updated, viewModel.uiState.value.linkedPattern)
+            assertEquals(1, viewModel.uiState.value.counter.count)
+            increment.complete(true)
+            runCurrent()
+        }
+
+    @Test
     fun `linked pattern attach edit and removal refresh the open project without reopening`() =
         runTest {
             val patterns = MutableStateFlow<List<SavedPattern>>(emptyList())

@@ -158,6 +158,29 @@ class ProjectCreationPolicyTest : ProjectListViewModelFixture() {
         }
 
     @Test
+    fun `closing the creation sheet prevents a failed draft from being retried automatically`() =
+        runTest {
+            val active = MutableStateFlow(listOf(CounterProject(id = 9L, name = "Active")))
+            every { repository.getActiveProjects() } returns active
+            every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns true
+            coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), options = any()) } throws
+                IllegalStateException("Write failed")
+            val handle = SavedStateHandle()
+            val vm = createViewModel(handle)
+            vm.createProject("Draft", CROCHET, CUSTOM, "Rounds")
+            runCurrent()
+
+            vm.projectCreationDismissed()
+            active.value = emptyList()
+            runCurrent()
+
+            assertEquals(null, handle.get<PendingProjectCreation>("pending_project_creation"))
+            coVerify(exactly = 1) {
+                repository.createProject(any(), any(), any(), any(), any(), any(), options = any())
+            }
+        }
+
+    @Test
     fun `dismissal clears draft while zero reconciliation is queued`() =
         runTest {
             val active = MutableStateFlow(listOf(CounterProject(id = 9L, name = "Active")))

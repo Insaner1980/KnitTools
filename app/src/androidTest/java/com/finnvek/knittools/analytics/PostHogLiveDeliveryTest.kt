@@ -99,7 +99,7 @@ class PostHogLiveDeliveryTest {
                             val results = JSONObject(response.peekBody(64 * 1024L).string()).getJSONObject("results")
                             names.forEach { (uuid, name) ->
                                 val result = results.optJSONObject(uuid)?.optString("result")
-                                if (result != "retry" && result != "drop") {
+                                if (result == "ok" || result == "warning") {
                                     delivered.add(name)
                                     acknowledged.countDown()
                                 }

@@ -234,6 +234,14 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             runCurrent()
             billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
             verify(exactly = 2) { client.launchBillingFlow(activity, any()) }
+
+            billing.onPurchaseHostPaused()
+            connection.onBillingServiceDisconnected()
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE)
+            billing.refreshPurchasesOnResume()
+            advanceUntilIdle()
+            assertFalse(billing.purchaseFlowInFlight.value)
         }
 
     @Test

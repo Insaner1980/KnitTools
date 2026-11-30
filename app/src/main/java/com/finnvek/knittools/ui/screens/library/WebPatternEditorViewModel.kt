@@ -7,10 +7,13 @@ import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.domain.model.SavedPattern
+import com.finnvek.knittools.domain.model.WEB_PATTERN_TEXT_MAX_LENGTH
+import com.finnvek.knittools.domain.model.WEB_PATTERN_URL_MAX_LENGTH
 import com.finnvek.knittools.domain.model.WebPatternDesignerValidation
 import com.finnvek.knittools.domain.model.WebPatternTitleValidation
 import com.finnvek.knittools.domain.model.WebPatternUrlValidation
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.domain.model.validateWebPatternDesigner
 import com.finnvek.knittools.domain.model.validateWebPatternTitle
 import com.finnvek.knittools.domain.model.validateWebPatternUrl
@@ -193,11 +196,14 @@ class WebPatternEditorViewModel
             }
         }
 
-        fun updateTitle(value: String) = updateDraft { it.copy(title = value, error = null) }
+        fun updateTitle(value: String) =
+            updateDraft { it.copy(title = value.boundEditorField(WEB_PATTERN_TEXT_MAX_LENGTH), error = null) }
 
-        fun updateDesigner(value: String) = updateDraft { it.copy(designer = value, error = null) }
+        fun updateDesigner(value: String) =
+            updateDraft { it.copy(designer = value.boundEditorField(WEB_PATTERN_TEXT_MAX_LENGTH), error = null) }
 
-        fun updateUrl(value: String) = updateDraft { it.copy(url = value, error = null) }
+        fun updateUrl(value: String) =
+            updateDraft { it.copy(url = value.boundEditorField(WEB_PATTERN_URL_MAX_LENGTH), error = null) }
 
         fun offerSharedRequest(request: PatternShareImportRequest): WebPatternShareAcceptResult {
             val state = mutableUiState.value
@@ -594,6 +600,9 @@ class WebPatternEditorViewModel
             savedStateHandle.saveWebPatternEditorState(mutableUiState.value)
         }
     }
+
+private fun String.boundEditorField(limit: Int): String =
+    if (length <= limit + 2) this else trim().takeWithoutSplittingSurrogatePair(limit + 2)
 
 private fun PatternShareError.toEditorError(): WebPatternEditorError =
     when (this) {

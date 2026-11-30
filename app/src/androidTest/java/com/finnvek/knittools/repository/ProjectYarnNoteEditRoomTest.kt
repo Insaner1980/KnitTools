@@ -44,7 +44,10 @@ class ProjectYarnNoteEditRoomTest {
     @Before
     fun setUp(): Unit =
         runBlocking {
-            check(context.packageName == "com.finnvek.knittools.activepolicytest")
+            check(
+                context.packageName == "com.finnvek.knittools.activepolicytest" ||
+                    context.packageName == "com.finnvek.knittools.notestest",
+            )
             database = openDatabase()
             database.counterProjectDao().insert(CounterProjectEntity(id = 1, name = "Owner", count = 7, updatedAt = 10))
             database.counterProjectDao().insert(

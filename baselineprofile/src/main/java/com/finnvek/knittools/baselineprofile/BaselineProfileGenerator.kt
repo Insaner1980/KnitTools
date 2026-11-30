@@ -37,7 +37,7 @@ class BaselineProfileGenerator {
 
     private fun startup(populated: Boolean) {
         ui.prepareStartupFixture(populated)
-        val readyText = if (populated) "Startup cardigan" else ui.string("no_active_projects")
+        val readyText = if (populated) "Startup cardigan" else ui.string("start_compact_title_knitting")
         val beforeSession = ui.startupSessionIdentity()
         ui.device.pressHome()
         ui.removeCounterWidget()

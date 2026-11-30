@@ -627,6 +627,10 @@ class CounterViewModel
                 handleMissingSelectedProject(projectId, selectionVersion)
                 return previousObservedProject
             }
+            if (project == previousObservedProject) {
+                updateSelectedProjectState(projectId, selectionVersion) { it.copy(linkedPattern = linkedPattern) }
+                return project
+            }
 
             pendingReactivation?.let { pending ->
                 if (pending.projectId != project.id ||

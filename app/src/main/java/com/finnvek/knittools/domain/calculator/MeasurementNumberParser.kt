@@ -32,7 +32,13 @@ object MeasurementNumberParser {
         val magnitude = if (negative) trimmed.drop(1) else trimmed
         if (magnitude.isEmpty() && allowNegative) return MeasurementNumberResult(incomplete = true)
         val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
-        val normalized = magnitude.replace(separator, '.')
+        val normalized =
+            buildString(magnitude.length) {
+                magnitude.forEach { character ->
+                    val digit = character.digitToIntOrNull()
+                    append(if (character == separator) '.' else digit?.digitToChar() ?: character)
+                }
+            }
         val pattern = if (integer) integerPattern else decimalPattern
         return when {
             !pattern.matches(normalized) -> MeasurementNumberResult(error = MeasurementNumberError.INVALID_NUMBER)

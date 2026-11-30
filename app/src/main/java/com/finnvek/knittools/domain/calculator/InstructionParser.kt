@@ -55,6 +55,7 @@ object InstructionParser {
     private val gaugeRowsPattern = Regex("""^\s*(?:AND|[,/&X])?\s*($DECIMAL)\s*$ROWS""")
     private val perInchStitches = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES\s*$PER_INCH""")
     private val perInchRows = Regex("""$NUMBER_START($DECIMAL)\s*$ROWS\s*$PER_INCH""")
+    private val bareGaugePerInchSuffix = Regex("""^\s*$PER_INCH""")
     private val bareGaugePair = Regex("""\b(?:GAUGE|TENSION)\s*+:?\s*+($DECIMAL)\s*(?:[/,X]|PER\b)?\s*($DECIMAL)""")
 
     fun parse(instruction: String): ParsedInstruction = parseWithRegex(instruction)
@@ -175,7 +176,8 @@ object InstructionParser {
         // "increase/decrease X stitches evenly across/over Y stitches"
         val incDecAcross =
             Regex(
-                """\b(INCREASE|DECREASE|INC|DEC)\s+($INTEGER).*?(?:ACROSS|OVER|FROM|IN|ON)\s+($INTEGER)\s*$STITCHES""",
+                """\b(INCREASE|DECREASE|INC|DEC)\s+($INTEGER)[\s\S]*?""" +
+                    """(?:ACROSS|OVER|FROM|IN|ON)\s+($INTEGER)\s*$STITCHES""",
             )
         val match = incDecAcross.find(upper) ?: return null
         val isIncrease = match.groupValues[1].startsWith("INC")
@@ -301,10 +303,14 @@ object InstructionParser {
         val match = bareGaugePair.find(upper) ?: return null
         val stitches = match.groupValues[1].toDoubleOrNull() ?: return null
         val rows = match.groupValues[2].toDoubleOrNull() ?: return null
+        val suffix = upper.substring(match.range.last + 1)
+        if (bareGaugePerInchSuffix.containsMatchIn(suffix)) {
+            return ParsedInstruction.Gauge(stitches * 4, rows * 4, ParsedInstruction.GaugeUnit.PER_4_INCHES)
+        }
         return ParsedInstruction.Gauge(
             stitchesPer10cm = stitches,
             rowsPer10cm = rows,
-            unit = detectGaugeUnit(upper.substring(match.range.last + 1)),
+            unit = detectGaugeUnit(suffix),
         )
     }
 
@@ -430,7 +436,8 @@ object InstructionParser {
         // "I got X sts in Y cm"
         val gotSts =
             Regex(
-                """\b(?:GOT|GET|GETTING|HAVE)\s+($INTEGER)\s*$STITCHES\s+(?:IN|OVER|PER|ACROSS)\s+($DECIMAL)""",
+                """\b(?:GOT|GET|GETTING|HAVE)\s+($INTEGER)\s*$STITCHES\s+""" +
+                    """(?:IN|OVER|PER|ACROSS)\s+($DECIMAL)\s*$LENGTH_UNIT""",
             )
         gotSts.find(upper)?.let { m ->
             val sts = m.groupValues[1].toIntOrNull()
@@ -439,7 +446,7 @@ object InstructionParser {
                 return ParsedInstruction.GaugeSwatch(
                     width = width,
                     stitches = sts,
-                    lengthUnit = detectLengthUnit(upper),
+                    lengthUnit = detectLengthUnit(m.value),
                 )
             }
         }

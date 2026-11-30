@@ -427,6 +427,22 @@ class InstructionParserTest {
     }
 
     @Test
+    fun `a wrapped increase retains the stitch count`() {
+        val singleLine = InstructionParser.parse("Increase 10 stitches evenly across 100 stitches")
+        assertTrue(singleLine !is ParsedInstruction.Failure)
+        assertEquals(singleLine, InstructionParser.parse("Increase 10 stitches evenly\nacross 100 stitches"))
+    }
+
+    @Test
+    fun `a bare gauge retains the per inch basis and a row count is not a width`() {
+        assertEquals(
+            ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),
+            InstructionParser.parse("Gauge: 5 / 7 per inch"),
+        )
+        assertTrue(InstructionParser.parse("I have 100 stitches in 2 rows") is ParsedInstruction.Failure)
+    }
+
+    @Test
     fun `regex - I got 22 sts in 10cm`() {
         val result = InstructionParser.parseWithRegex("I GOT 22 STS IN 10CM")
         assertTrue("Expected GaugeSwatch but got $result", result is ParsedInstruction.GaugeSwatch)

@@ -28,6 +28,17 @@ class MeasurementNumberParserTest {
     }
 
     @Test
+    fun `native decimal digits follow the locale separator and integer rules`() {
+        val arabic = Locale.forLanguageTag("ar-EG")
+        assertEquals(12.5, requireNotNull(MeasurementNumberParser.parse("١٢٫٥", arabic).value), 0.0)
+        assertEquals(12.0, requireNotNull(MeasurementNumberParser.parse("١٢", arabic, integer = true).value), 0.0)
+        assertEquals(
+            MeasurementNumberError.INVALID_NUMBER,
+            MeasurementNumberParser.parse("١٢٫٥", arabic, integer = true).error,
+        )
+    }
+
+    @Test
     fun `empty and trailing decimal separators stay incomplete without a value or error`() {
         listOf("", " ", ".", ",", "12.", "12,").forEach {
             val result = MeasurementNumberParser.parse(it, finnish)

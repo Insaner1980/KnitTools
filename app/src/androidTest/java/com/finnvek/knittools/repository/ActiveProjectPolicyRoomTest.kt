@@ -22,6 +22,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -397,14 +398,14 @@ class ActiveProjectPolicyRoomTest {
                 async(Dispatchers.IO) {
                     newCounterRepository(pausedDao).completeProjectWithSessionChoice(id, null, 200L)
                 }
-            read.await()
+            withTimeout(10_000) { read.await() }
             val attempted = CompletableDeferred<Unit>()
             val second =
                 async(Dispatchers.IO) {
                     attempted.complete(Unit)
                     repository.completeProjectWithSessionChoice(id, null, 300L)
                 }
-            attempted.await()
+            withTimeout(10_000) { attempted.await() }
             assertFalse(second.isCompleted)
             resume.complete(Unit)
             assertTrue(first.await() is ProjectCompletionResult.CompletedNow)

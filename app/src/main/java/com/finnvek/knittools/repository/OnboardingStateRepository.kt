@@ -94,7 +94,11 @@ class OnboardingStateRepository internal constructor(
     suspend fun saveDraft(draft: OnboardingDraft): Boolean =
         dataStore.editPreferencesSafely { prefs ->
             prefs[KEY_JOURNEY_DRAFT] = draftJson.encodeToString(draft)
-            if (draft.projectId != null) prefs[KEY_STARTER_PROJECT_ID] = draft.projectId
+            if (draft.projectId != null && draft.projectId != prefs[KEY_STARTER_PROJECT_ID]) {
+                prefs[KEY_STARTER_PROJECT_ID] = draft.projectId
+                prefs.remove(KEY_PROJECT_SETUP_HIDDEN)
+                prefs.remove(KEY_PROJECT_SETUP_CELEBRATED)
+            }
             if (draft.completed) prefs[KEY_WELCOME_DISMISSED] = true
         }
 

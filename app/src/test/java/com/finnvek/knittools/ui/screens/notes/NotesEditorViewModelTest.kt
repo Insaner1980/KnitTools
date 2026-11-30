@@ -672,6 +672,7 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
             val projects = MutableStateFlow(project)
             val result = CompletableDeferred<ProjectNotesSaveResult>()
             every { repository.observeProject(1L) } returns projects
+            coEvery { repository.getProject(1L) } answers { projects.value }
             coEvery { repository.saveProjectNotes(any(), any(), any(), any()) } coAnswers { result.await() }
             val viewModel = createEditor()
             runCurrent()
@@ -683,6 +684,7 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
             result.complete(ProjectNotesSaveResult.Saved(project.copy(notes = "Saved earlier")))
             runCurrent()
 
+            assertEquals("Saved later by another editor", viewModel.uiState.value.notes)
             viewModel.onNotesChanged("Abandoned edit")
             viewModel.discardChanges()
             advanceUntilIdle()
@@ -794,6 +796,39 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         assertNull(restoreNotesDraftPatch("invalid", base))
         assertNull(encodeNotesDraftPatch(base, "x".repeat(513), 512))
     }
+
+    @Test
+    fun `editing an older field snapshot preserves newer stored lines`() =
+        runTest {
+            val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
+            val projects = MutableStateFlow(project)
+            every { repository.observeProject(1L) } returns projects
+            val editor = createEditor()
+            runCurrent()
+            projects.value = project.copy(notes = "Base\nRemote line")
+            runCurrent()
+
+            editor.onNotesChanged("Local line\nBase", editorBase = "Base")
+            assertEquals("Local line\nBase\nRemote line", editor.uiState.value.notes)
+        }
+
+    @Test
+    fun `retry retains a recovery patch when neither the base nor a fallback exists`() =
+        runTest {
+            val project = CounterProject(id = 1L, name = "Test", notes = "Changed elsewhere", notesCreated = true)
+            every { repository.observeProject(1L) } returns flowOf(project)
+            val patch = requireNotNull(encodeNotesDraftPatch("Original", "Draft", 512))
+            val handle = SavedStateHandle(mapOf("projectId" to 1L, "notesDraftPatch" to patch))
+            val editor = createEditor(handle)
+            advanceUntilIdle()
+
+            editor.saveImmediately()
+            advanceUntilIdle()
+
+            assertTrue(editor.uiState.value.saveFailed)
+            assertEquals(patch, handle.get<String>("notesDraftPatch"))
+            coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
+        }
 
     @Test
     fun `a recovery patch with a changed database base requires an explicit retry`() =

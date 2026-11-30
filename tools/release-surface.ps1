@@ -154,12 +154,12 @@ function Compare-SetValues {
         [string[]]$Expected
     )
 
-    $actualSorted = @($Actual | Sort-Object -Unique)
-    $expectedSorted = @($Expected | Sort-Object -Unique)
+    $actualSorted = @($Actual | Sort-Object -CaseSensitive -Unique)
+    $expectedSorted = @($Expected | Sort-Object -CaseSensitive -Unique)
     [pscustomobject]@{
-        Missing = @($expectedSorted | Where-Object { $_ -notin $actualSorted })
-        Extra = @($actualSorted | Where-Object { $_ -notin $expectedSorted })
-        Matches = (@(Compare-Object -ReferenceObject $expectedSorted -DifferenceObject $actualSorted).Count -eq 0)
+        Missing = @($expectedSorted | Where-Object { $_ -cnotin $actualSorted })
+        Extra = @($actualSorted | Where-Object { $_ -cnotin $expectedSorted })
+        Matches = (@(Compare-Object -ReferenceObject $expectedSorted -DifferenceObject $actualSorted -CaseSensitive).Count -eq 0)
     }
 }
 
@@ -294,7 +294,7 @@ function Test-ManifestPermissions {
             $unrestricted = @($permissionNodes |
                 Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
                 ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
-            if (@($expected | Where-Object { $_ -notin $unrestricted }).Count -gt 0) {
+            if (@($expected | Where-Object { $_ -cnotin $unrestricted }).Count -gt 0) {
                 Add-Fail -Check $check -Message "required app permissions must apply without an SDK cap" -RelativePath $relativePath
                 return
             }
@@ -305,9 +305,9 @@ function Test-ManifestPermissions {
                     $permission = Get-AndroidAttribute -Node $node -Name "name"
                     $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
                     if ($operation -eq "removeAll" -or
-                        ($operation -eq "remove" -and $permission -in $expected) -or
-                        ($operation -ne "remove" -and $permission -in $expected -and (Get-AndroidAttribute -Node $node -Name "maxSdkVersion")) -or
-                        ($operation -ne "remove" -and $permission -notin $expected)) {
+                        ($operation -eq "remove" -and $permission -cin $expected) -or
+                        ($operation -ne "remove" -and $permission -cin $expected -and (Get-AndroidAttribute -Node $node -Name "maxSdkVersion")) -or
+                        ($operation -ne "remove" -and $permission -cnotin $expected)) {
                         Add-Fail -Check $check -Message "release source overlay changes the app permission contract: $permission" -RelativePath $overlay
                         return
                     }
@@ -321,8 +321,8 @@ function Test-ManifestPermissions {
                 $builtUnrestricted = @($builtNodes |
                     Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
                     ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
-                $missing = @($expected | Where-Object { $_ -notin $builtUnrestricted })
-                if ($missing.Count -gt 0 -or "android.permission.RECORD_AUDIO" -in $builtPermissions) {
+                $missing = @($expected | Where-Object { $_ -cnotin $builtUnrestricted })
+                if ($missing.Count -gt 0 -or "android.permission.RECORD_AUDIO" -cin $builtPermissions) {
                     Add-Fail -Check $check -Message "built release is missing an unrestricted required permission or declares forbidden RECORD_AUDIO" -RelativePath $built
                     return
                 }
@@ -334,7 +334,7 @@ function Test-ManifestPermissions {
         }
 
         $parts = @()
-        if ("android.permission.RECORD_AUDIO" -in $actual) {
+        if ("android.permission.RECORD_AUDIO" -cin $actual) {
             $parts += "RECORD_AUDIO is forbidden because voice features were removed by product decision"
         }
         if ($comparison.Missing.Count -gt 0) {
@@ -516,27 +516,40 @@ function Test-FileProviderRoots {
         if (Test-Path -LiteralPath (Join-RepoPath $releasePaths)) {
             $pathsPath = $releasePaths
         }
-        $manifest = Read-XmlFile $manifestPath
-        $application = $manifest.DocumentElement.SelectSingleNode("application")
-        $provider = @($application.SelectNodes("provider")) |
-            Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -eq "androidx.core.content.FileProvider" } |
-            Select-Object -First 1
-
         $problems = @()
         $firstPath = $pathsPath
         $firstLine = $null
-        if ($null -eq $provider) {
-            $problems += "FileProvider declaration missing"
-            $firstPath = $manifestPath
-        } else {
-            $metadata = @($provider.SelectNodes("meta-data")) |
-                Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -eq "android.support.FILE_PROVIDER_PATHS" } |
+        $overlay = "app/src/release/AndroidManifest.xml"
+        $manifestPaths = @($manifestPath)
+        if (Test-Path -LiteralPath (Join-RepoPath $overlay)) { $manifestPaths += $overlay }
+        $built = Get-BuiltReleaseManifestPath
+        if ($built) { $manifestPaths += $built }
+        $toolsNamespace = "http://schemas.android.com/tools"
+        foreach ($currentPath in $manifestPaths) {
+            $manifest = Read-XmlFile $currentPath
+            $provider = @($manifest.DocumentElement.SelectNodes("application/provider")) |
+                Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -ceq "androidx.core.content.FileProvider" } |
                 Select-Object -First 1
+            if ($null -eq $provider) {
+                if ($currentPath -ne $overlay) {
+                    $problems += "FileProvider declaration missing in $currentPath"
+                    $firstPath = $currentPath
+                }
+                continue
+            }
+
+            $metadata = @($provider.SelectNodes("meta-data")) |
+                Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -ceq "android.support.FILE_PROVIDER_PATHS" } |
+                Select-Object -First 1
+            if ($currentPath -eq $overlay -and $null -eq $metadata -and
+                $provider.GetAttribute("node", $toolsNamespace) -notin @("remove", "removeAll", "replace")) { continue }
             $resource = Get-AndroidAttribute -Node $metadata -Name "resource"
-            if ($resource -ne "@xml/file_paths") {
-                $problems += "FileProvider metadata expected '@xml/file_paths' but was '$resource'"
-                $firstPath = $manifestPath
-                $firstLine = Get-LineNumber -RelativePath $manifestPath -Pattern "FILE_PROVIDER_PATHS|file_paths"
+            $removed = $provider.GetAttribute("node", $toolsNamespace) -in @("remove", "removeAll") -or
+                ($null -ne $metadata -and $metadata.GetAttribute("node", $toolsNamespace) -in @("remove", "removeAll"))
+            if ($removed -or $resource -cne "@xml/file_paths") {
+                $problems += "FileProvider must select '@xml/file_paths' in $currentPath"
+                $firstPath = $currentPath
+                $firstLine = Get-LineNumber -RelativePath $currentPath -Pattern "FILE_PROVIDER_PATHS|file_paths"
             }
         }
 
@@ -1096,9 +1109,14 @@ function Get-RegisteredManualMigrationEdges {
     $registrationFound = $false
     $spreadListProcessed = $false
 
-    foreach ($file in Get-RelativeFiles -RelativeDirectory $SourceRoot -Filter "*.kt") {
-        $codeText = ((Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n")
-        foreach ($registration in [regex]::Matches($codeText, '(?s)\.addMigrations\s*\((.*?)\)')) {
+    $file = "$SourceRoot/com/finnvek/knittools/di/DatabaseModule.kt"
+    $codeText = ((Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n") -replace '(?s)/\*.*?\*/', ''
+    $builder = [regex]::Match(
+        $codeText,
+        '(?s)\bfun\s+provideDatabase\s*\([^)]*\)\s*:\s*KnitToolsDatabase\s*=\s*Room\s*\.databaseBuilder\s*\([^)]*\)(.*?)\.build\s*\(\s*\)'
+    )
+    if ($builder.Success) {
+        foreach ($registration in [regex]::Matches($builder.Groups[1].Value, '(?s)\.addMigrations\s*\((.*?)\)')) {
             $registrationFound = $true
             $arguments = $registration.Groups[1].Value
 
@@ -1117,7 +1135,8 @@ function Get-RegisteredManualMigrationEdges {
                 if (-not $manualMigrations.Success) {
                     $problems += "ALL_MANUAL_MIGRATIONS could not be parsed"
                 } else {
-                    foreach ($match in [regex]::Matches($manualMigrations.Groups[1].Value, '\bMIGRATION_(\d+)_(\d+)\b')) {
+                    $activeEntries = $manualMigrations.Groups[1].Value -replace '(?m)//[^\r\n]*', ''
+                    foreach ($match in [regex]::Matches($activeEntries, '\bMIGRATION_(\d+)_(\d+)\b')) {
                         $edges += [pscustomobject]@{ From = [int]$match.Groups[1].Value; To = [int]$match.Groups[2].Value }
                     }
                 }

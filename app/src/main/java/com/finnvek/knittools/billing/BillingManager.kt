@@ -471,8 +471,12 @@ class BillingManager
             if (billingClient !== client || generation != purchaseQueryGeneration) return PurchaseQueryResult.Failure
             if (result == null || result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 _purchaseQueryFailed.value = !_purchaseStateReady.value
-                if (checkoutToReconcile != null && checkoutToReconcile == returnedDisconnectedPurchaseFlow) {
-                    retryCheckoutReconciliation(checkoutToReconcile)
+                returnedDisconnectedPurchaseFlow?.let { returnedCheckout ->
+                    if (checkoutToReconcile == returnedCheckout) {
+                        retryCheckoutReconciliation(returnedCheckout)
+                    } else {
+                        refreshPurchaseOwnership()
+                    }
                 }
                 return PurchaseQueryResult.Failure
             }
@@ -499,6 +503,7 @@ class BillingManager
         private fun retryCheckoutReconciliation(checkout: Long) {
             if (checkoutRetryJob?.isActive == true) return
             if (checkoutRetryCount >= CHECKOUT_MAX_RETRIES) {
+                finishPurchaseFlow()
                 _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_UNAVAILABLE)
                 return
             }

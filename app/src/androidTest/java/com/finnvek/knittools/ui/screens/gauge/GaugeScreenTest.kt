@@ -64,6 +64,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.domain.model.MeasurementUnit
+import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
@@ -499,11 +500,12 @@ class GaugeScreenTest {
             .onNodeWithContentDescription(localized.getString(R.string.pro_badge_locked_description))
             .assertDoesNotExist()
         composeRule.runOnIdle { state.value = state.value.copy(proAccessReady = true) }
-        composeRule
-            .onNodeWithContentDescription(
+        val lockedPaste =
+            composeRule.onNodeWithContentDescription(
                 localized.getString(R.string.pro_badge_locked_description),
                 substring = true,
-            ).assertIsDisplayed()
+            )
+        if (ProPolicyTestControl.isActive) lockedPaste.assertIsDisplayed() else lockedPaste.assertDoesNotExist()
         composeRule.runOnIdle {
             state.value = state.value.copy(proState = ProState(status = ProStatus.PRO_PURCHASED))
         }

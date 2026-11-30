@@ -69,13 +69,16 @@ class BackupRepository
         private val providerIo: BackupProviderIo,
     ) {
         private val operation = Mutex()
+        private val exportOperation = Mutex()
         private val root get() = File(context.noBackupFilesDir, "manual-backup").apply { mkdirs() }
         private val activeDirectories = mutableSetOf<File>()
 
         @Volatile private var pending: File? = null
         private var latestSelectionId: UUID? = null
 
-        suspend fun export(destination: Uri) =
+        suspend fun export(destination: Uri) = exportOperation.withLock { exportToDestination(destination) }
+
+        private suspend fun exportToDestination(destination: Uri) =
             withContext(ioDispatcher) {
                 val coroutine = currentCoroutineContext()
                 val check = { coroutine.ensureActive() }

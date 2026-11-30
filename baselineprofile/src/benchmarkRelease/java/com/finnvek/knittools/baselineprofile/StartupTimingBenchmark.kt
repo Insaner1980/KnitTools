@@ -54,7 +54,7 @@ class StartupTimingBenchmark {
         assertTrue(info.flags and ApplicationInfo.FLAG_TEST_ONLY != 0)
         assertTrue(info.isProfileableByShell)
         ui.prepareStartupFixture(populated)
-        val readyText = if (populated) "Startup cardigan" else ui.string("no_active_projects")
+        val readyText = if (populated) "Startup cardigan" else ui.string("start_compact_title_knitting")
         ui.text(readyText)
         val beforeSession = if (ui.shell("getprop ro.kernel.qemu").trim() == "1") ui.startupSessionIdentity() else null
         if (beforeSession != null) {

@@ -107,8 +107,9 @@ fun NotesEditorScreen(
         val notes = editorState.text.toString()
         val changed = notes != synchronizedNotes && viewModel.uiState.value.canEditNotes
         if (changed) {
+            val editorBase = synchronizedNotes
             synchronizedNotes = notes
-            viewModel.onNotesChanged(notes)
+            viewModel.onNotesChanged(notes, editorBase)
         }
         changed
     }

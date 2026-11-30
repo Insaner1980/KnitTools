@@ -7,6 +7,9 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+if not __debug__:
+    raise SystemExit('Run without Python optimization so audit validation remains active.')
+
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / 'config/language-audit/it'
 BASE = 'app/src/main/java/com/finnvek/knittools/'
@@ -134,15 +137,20 @@ for key, (path, e) in target.items():
         q = [x[0] for x in variants(e)]
         assert len(q) == len(set(q)) and 'other' in q
         assert set(q) == {'one', 'many', 'other'}, (key, q)
+    default_variants = dict(variants(d))
     for variant, value in variants(e):
+        format_value = value
         if value.startswith('@string/'):
             dest = value[8:]
             assert dest in target and target[dest][1].tag == 'string'
-            assert not content(target[dest][1]).startswith('@')
+            format_value = content(target[dest][1])
+            assert not format_value.startswith('@')
             aliases.append([key, dest])
-        else:
-            defvalue = content(d) if d.tag == 'string' else content(next(i for i in d if i.get('quantity') == 'other'))
-            assert signature(value) == signature(defvalue), (key, variant, value, defvalue)
+        defvalue = default_variants[variant] if variant in default_variants else default_variants['other']
+        if defvalue.startswith('@string/'):
+            defvalue = content(default[defvalue[8:]][1])
+            assert not defvalue.startswith('@')
+        assert signature(format_value) == signature(defvalue), (key, variant, value, defvalue)
         assert '\ufffd' not in value and "l\\'ferro" not in value, key
         refs = ';'.join(callers.get(key, []))
         note = notes[membership[key]]
@@ -260,7 +268,6 @@ for key,(path,e) in target.items():
         note=note,context='plural-matrix',refs=';'.join(callers.get(key,[])),findings=finding_ids.get(key,''))
 
 assert len({x['item_id'] for x in rows}) == len(rows)
-tsv('coverage.tsv',rows,fields)
 
 # Every resource diff must be individually justified by the correction register.
 actual_changes=[]
@@ -275,8 +282,6 @@ for path, original in start['italian_before'].items():
 recorded={(x['key'],x['variant'],x['original'],x['final']) for x in corrections}
 assert set(actual_changes)==recorded, (set(actual_changes)-recorded,recorded-set(actual_changes))
 serious = {'abbr_ssk_desc','abbr_s2kp_meaning','abbr_wyif_desc','abbr_wyib_desc'}
-tsv('corrections.tsv', [{**x,'classification':'CONFIRMED_DEFECT','severity':'S1' if x['key'] in serious else ('S2' if x['category'] in ('FACT','CONTEXT','TERM') else 'S3'),'state':'VERIFIED','why_minimal':'Only the named semantic/grammar problem is changed; valid alternatives elsewhere retained.'} for x in corrections],
-    ['finding_id','batch','key','variant','file','classification','category','severity','state','original','problem','final','why_minimal'])
 
 # Latest applicable raw shared receipts, not other locales' approval decisions.
 receipts={}
@@ -292,7 +297,6 @@ for p,(prior,receipt) in receipts.items():
     if not p.startswith('app/src/main/java/'): continue
     current=digest(p)
     shared.append(dict(path=p,prior_sha256=prior,current_sha256=current,result='MATCH' if prior==current else 'CHANGED',receipt=receipt))
-tsv('shared-evidence-reconciliation.tsv',shared,['path','prior_sha256','current_sha256','result','receipt'])
 
 inputs={x['resource_path'] for x in rows}
 for refs in callers.values():
@@ -303,12 +307,17 @@ inputs.update(x['path'] for x in shared)
 inputs.update([BASE+'repository/CounterRepository.kt',BASE+'repository/ProjectFolderRepository.kt',BASE+'repository/BackupRepository.kt',BASE+'repository/SavedPatternRepository.kt',BASE+'repository/ProjectDocumentRepository.kt',BASE+'pro/ProState.kt',BASE+'pro/TrialManager.kt',BASE+'ui/screens/counter/YarnUsagePresentation.kt'])
 inputs.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'app/src/test').rglob('*SourceTest.kt') if p.name in ('CountPluralResourcesSourceTest.kt',))
 inputs.add('app/src/test/java/com/finnvek/knittools/ReferenceResourceLocalizationTest.kt')
-dump('input-hashes.json',{p:digest(p) for p in sorted(inputs)})
+input_hashes = {p:digest(p) for p in sorted(inputs)}
 changed_unrelated=[p for p,h in start['files'].items() if not p.startswith(('app/src/main/res/values-it/','config/language-audit/it/')) and (not (ROOT/p).is_file() or digest(p)!=h)]
 summary=dict(keys=len(target),strings=sum(e.tag=='string' for _,e in target.values()),plurals=sum(e.tag=='plurals' for _,e in target.values()),resource_variants=resource_rows,
     rows=len(rows),by_kind=dict(collections.Counter(x['kind'] for x in rows)),by_batch=dict(sorted(collections.Counter(x['batch'] for x in rows).items())),
     changed_variants=len(actual_changes),changed_keys=len({x[0] for x in actual_changes}),changed_files=sorted({x['file'] for x in corrections}),
     aliases=aliases,needle_rows=len(needles),size_rows=size_count,abbreviation_tokens=len(abbr),yarn_categories=len(weights),chart_symbols=len(symbols),care_symbols=len(care),
     shared_inputs=len(shared),shared_changes=[x['path'] for x in shared if x['result']!='MATCH'],unrelated_changes_since_start=changed_unrelated,input_files=len(inputs),structural_result='PASS')
+tsv('coverage.tsv',rows,fields)
+tsv('corrections.tsv', [{**x,'classification':'CONFIRMED_DEFECT','severity':'S1' if x['key'] in serious else ('S2' if x['category'] in ('FACT','CONTEXT','TERM') else 'S3'),'state':'VERIFIED','why_minimal':'Only the named semantic/grammar problem is changed; valid alternatives elsewhere retained.'} for x in corrections],
+    ['finding_id','batch','key','variant','file','classification','category','severity','state','original','problem','final','why_minimal'])
+tsv('shared-evidence-reconciliation.tsv',shared,['path','prior_sha256','current_sha256','result','receipt'])
+dump('input-hashes.json',input_hashes)
 dump('inventory-summary.json',summary)
 print(json.dumps(summary,ensure_ascii=False,indent=2))

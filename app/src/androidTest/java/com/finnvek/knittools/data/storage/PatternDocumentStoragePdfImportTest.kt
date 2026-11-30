@@ -15,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
@@ -133,7 +132,7 @@ class PatternDocumentStoragePdfImportTest {
                         )
                     }
                 }
-            val testStorage = PatternDocumentStorage(StandardTestDispatcher(testScheduler))
+            val testStorage = PatternDocumentStorage(Dispatchers.IO)
             val shared = async { testStorage.copyPdfToInternal(sourceContext, 0L, PROVIDER_URI, "shared.pdf") }
             val project =
                 ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { writer ->

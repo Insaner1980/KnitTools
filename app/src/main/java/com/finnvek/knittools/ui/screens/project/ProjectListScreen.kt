@@ -557,7 +557,9 @@ fun ProjectListScreen(
             completion != null,
             snackbarHostState.currentSnackbarData != null,
         ).any { it }
-    val creationDataReady = !content.isLoading && !folderState.isLoading && folderState.snapshot != null
+    val folderCreationReady =
+        selectedFolderFilter !is ProjectFolderFilter.Folder || (!folderState.isLoading && folderState.snapshot != null)
+    val creationDataReady = !content.isLoading && folderCreationReady
     val creationReady = lifecycle == Lifecycle.State.RESUMED && creationDataReady && proAccessReady
     val creationBlocked = modalOpen || LocalEntryActionsBlocked.current || folderState.isMutating
     LaunchedEffect(createProjectRequestId, creationReady, creationBlocked) {

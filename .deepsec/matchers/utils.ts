@@ -50,10 +50,27 @@ export function regexCandidates(
 }
 
 export function kotlinStructuralCode(content: string): string {
-  return content.replace(
-    /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"""[\s\S]*?"""|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
-    (text) => text.replace(/[^\r\n]/g, " "),
-  );
+  const tokens = /\/\*|\/\/[^\r\n]*|"""[\s\S]*?"""|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
+  let code = "";
+  let cursor = 0;
+  for (let match = tokens.exec(content); match; match = tokens.exec(content)) {
+    const end = match[0] === "/*" ? kotlinBlockCommentEnd(content, match.index) : match.index + match[0].length;
+    code += content.slice(cursor, match.index) + content.slice(match.index, end).replace(/[^\r\n]/g, " ");
+    cursor = end;
+    tokens.lastIndex = end;
+  }
+  return code + content.slice(cursor);
+}
+
+function kotlinBlockCommentEnd(content: string, start: number): number {
+  const delimiters = /\/\*|\*\//g;
+  delimiters.lastIndex = start + 2;
+  let depth = 1;
+  for (let match = delimiters.exec(content); match; match = delimiters.exec(content)) {
+    depth += match[0] === "/*" ? 1 : -1;
+    if (depth === 0) return delimiters.lastIndex;
+  }
+  return content.length;
 }
 
 export function kotlinClassHeaderCode(content: string): string {

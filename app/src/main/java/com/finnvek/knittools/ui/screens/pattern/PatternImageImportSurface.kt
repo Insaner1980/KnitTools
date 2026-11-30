@@ -158,12 +158,7 @@ internal fun PatternImageImportSurface(
                 }
                 Button(
                     onClick = onCreate,
-                    enabled =
-                        !busy &&
-                            (
-                                state.attachmentPending ||
-                                    (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
-                            ),
+                    enabled = state.canBeginConversion,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.pattern_image_create_pdf))

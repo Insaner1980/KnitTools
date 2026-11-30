@@ -60,6 +60,26 @@ test("ClipData must contain the same URI as EXTRA_STREAM", () => {
     productionPath), []);
 });
 
+test("share protection must remain active on the same intent", () => {
+  const adjacent = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri) }; " +
+    'Intent().apply { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("PDF", uri) }';
+  const removed = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri); " +
+    'addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("PDF", uri); ' +
+    "removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }";
+  const commented = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri); " +
+    '/* Example /* label */ addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("PDF", uri) */ }';
+  for (const content of [adjacent, removed, commented]) {
+    assert.deepEqual(androidUriShareWithoutClipData.match(content, productionPath)
+      .map((match) => match.matchedPattern), ["EXTRA_STREAM content URI share without FLAG_GRANT_READ_URI_PERMISSION"]);
+  }
+});
+
+test("recognizes a typed parcelable extra read", () => {
+  assert.deepEqual(androidIntentInputSurface.match(
+    "val page = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)", productionPath)
+    .map((match) => match.matchedPattern), ["Android intent extra read"]);
+});
+
 for (const [base, label] of [
   ["AppCompatActivity", "Android activity entry point"],
   ["GlanceAppWidgetReceiver", "Glance app widget receiver entry point"],

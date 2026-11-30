@@ -405,6 +405,7 @@ class ProjectListViewModel
         fun requestProjectCreation() = creationActions.requestProjectCreation()
 
         fun projectCreationDismissed() {
+            creationActions.dismissPendingProjectCreation()
             creationActions.clearProjectCreationError()
             analytics.track(UsageEvent.PROJECT_CREATION_CANCELLED)
         }

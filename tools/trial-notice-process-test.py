@@ -203,9 +203,10 @@ def main():
             tap(wait_text("Continue free", "continue-free")[0])
             wait_text(EMPTY_PROJECTS, "dismissed-ui")
         require(not visible_text(layout(f"{name}-no-dialog"), TITLE), "Notice reappeared after consumption")
-    # Recheck after initialization has settled; absence alone is insufficient, so Projects was required above.
     time.sleep(3)
-    require(not visible_text(layout("final-no-dialog"), TITLE), "Consumed notice returned")
+    final_layout = layout("final-no-dialog")
+    require(visible_text(final_layout, EMPTY_PROJECTS), "Projects was not visible in the final capture")
+    require(not visible_text(final_layout, TITLE), "Consumed notice returned")
     preferences("final", claimed=True)
     save("result.json", json.dumps({"result": "PASS", "serial": args.serial, "avd": args.avd, "initial_pid": initial_pid, "cycles": cycles}, indent=2))
     print(json.dumps({"result": "PASS", "cycles": cycles}))

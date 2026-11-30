@@ -165,14 +165,18 @@ class NotesEditorViewModel
             }
         }
 
-        fun onNotesChanged(text: String) {
+        fun onNotesChanged(
+            text: String,
+            editorBase: String = _uiState.value.notes,
+        ) {
             val loadedProjectId = projectId ?: return
             val state = _uiState.value
             if (state.isMissingProject || !state.isLoaded || !state.canEditNotes) return
             restoredDraftNeedsReview = false
-            _uiState.update { it.copy(notes = text, exitRequested = false) }
+            val notes = mergeProjectNotes(editorBase, text, state.notes)
+            _uiState.update { it.copy(notes = notes, exitRequested = false) }
             submittedWrite()?.takeIf { it.job.isActive }?.let { interruptedWrite = it }
-            hasLocalEdits = text != persistedNotes || interruptedWrite != null
+            hasLocalEdits = notes != persistedNotes || interruptedWrite != null
             saveJob?.cancel()
             if (!hasLocalEdits) {
                 persistedNotes = latestStoredNotes
@@ -180,7 +184,7 @@ class NotesEditorViewModel
                 _uiState.update { it.copy(notes = persistedNotes, saveFailed = false) }
                 return
             }
-            saveDraft(text, persistedNotes)
+            saveDraft(notes, persistedNotes)
             scheduleSave(loadedProjectId)
         }
 
@@ -203,7 +207,6 @@ class NotesEditorViewModel
                 if (exitAfterSave) requestExit()
                 return
             }
-            restoredDraftNeedsReview = false
             val write = activeWrite
             if (write != null && saveJob?.isActive == true) {
                 if (exitAfterSave) write.exitAfterSave = true
@@ -229,6 +232,7 @@ class NotesEditorViewModel
             requestedNotes: String,
         ): Boolean {
             val observationVersion = notesObservationVersion
+            val notesBeforeWrite = latestStoredNotes
             val result =
                 repository.saveProjectNotes(
                     id = loadedProjectId,
@@ -262,8 +266,15 @@ class NotesEditorViewModel
                 analytics.track(UsageEvent.NOTES_SAVED)
             }
             if (interruptedWrite?.job === currentCoroutineContext()[Job]) interruptedWrite = null
-            persistedNotes = savedProject.notes
-            if (observationVersion == notesObservationVersion) latestStoredNotes = savedProject.notes
+            persistedNotes =
+                if (observationVersion != notesObservationVersion &&
+                    latestStoredNotes != notesBeforeWrite && latestStoredNotes != savedProject.notes
+                ) {
+                    readStoredNotes(loadedProjectId).getOrNull() ?: latestStoredNotes
+                } else {
+                    savedProject.notes
+                }
+            latestStoredNotes = persistedNotes
             if (savedProject.notesCreated) {
                 savedStateHandle.remove<Boolean>(NOTES_CREATION_AUTHORIZED_KEY)
             }
@@ -304,6 +315,7 @@ class NotesEditorViewModel
                     if (debounce) delay(DEBOUNCE_MS)
                     activeWrite = write
                     try {
+                        if (restoredDraftNeedsReview && !retryDraftRecovery(loadedProjectId)) return@launch
                         if (!reconcileInterruptedWrite(loadedProjectId)) return@launch
                         val requestedNotes = _uiState.value.notes
                         write.submittedNotes = requestedNotes
@@ -320,6 +332,17 @@ class NotesEditorViewModel
                         if (activeWrite === write) activeWrite = null
                     }
                 }
+        }
+
+        private suspend fun retryDraftRecovery(loadedProjectId: Long): Boolean {
+            val storedNotes = latestStoredNotes
+            val draft = restoreDraft(loadedProjectId, storedNotes) ?: return false
+            restoredDraftNeedsReview = false
+            persistedNotes = draft.baseNotes ?: storedNotes
+            hasLocalEdits = draft.notes != storedNotes
+            if (!hasLocalEdits) clearSavedDraft()
+            _uiState.update { it.copy(notes = draft.notes, saveFailed = hasLocalEdits) }
+            return true
         }
 
         private fun submittedWrite(job: Job? = saveJob): InterruptedNotesWrite? {

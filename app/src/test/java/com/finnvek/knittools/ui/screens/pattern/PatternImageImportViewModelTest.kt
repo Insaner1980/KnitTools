@@ -474,6 +474,43 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
         }
 
     @Test
+    fun `restored selection needs replacement pages before conversion starts`() =
+        runTest {
+            val first = page("first")
+            val missing = page("missing")
+            val replacement = page("replacement")
+            val picked = uri("content://replacement")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first, missing)),
+                    ),
+                )
+            val surviving = PatternImageSelection(listOf(first))
+            every { storage.restoreStagedSelection(context, 7L, "session-a", any()) } returns surviving
+            coEvery { storage.stageSelectedImages(context, 7L, "session-a", surviving, listOf(picked)) } returns
+                PatternImageStageBatch(listOf(replacement), 0)
+            val vm = viewModel(handle)
+            advanceUntilIdle()
+
+            vm.createPatternPdf()
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.canBeginConversion)
+            assertEquals(PatternImageImportError.UNREADABLE, vm.uiState.value.error)
+            coVerify(exactly = 0) { storage.convertImagesToPdf(any(), any(), any(), any(), any()) }
+
+            val request = requireNotNull(vm.authorizeGalleryPicker(7L))
+            assertTrue(vm.markGalleryPickerLaunched(request))
+            vm.onGalleryPickerResult(request, listOf(picked))
+            advanceUntilIdle()
+
+            assertEquals(listOf(first, replacement), vm.uiState.value.selection.pages)
+            assertTrue(vm.uiState.value.canBeginConversion)
+        }
+
+    @Test
     fun `missing restored pdf can be regenerated from the surviving staged pages`() =
         runTest {
             val page = page("first")

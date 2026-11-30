@@ -280,6 +280,12 @@ try {
             $text = Get-Content -Raw -LiteralPath $path
             Set-FileText $path ($text.Replace('android:name="android.permission.INTERNET"', 'android:name="android.permission.INTERNET" android:maxSdkVersion="30"'))
         }
+        Test-Mutation -Name "wrong-case-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "Required permission names are case-sensitive" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace('android.permission.INTERNET', 'android.permission.internet'))
+        }
         Test-Mutation -Name "aliased-sentry-plugin" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "renamed catalog Sentry plugin is detected" -Mutate {
             param($fixture)
             Add-Content -LiteralPath (Join-Path $fixture "gradle/libs.versions.toml") -Value 'diagnostics = { id = "io.sentry.android.gradle", version = "1.0" }'
@@ -391,6 +397,19 @@ try {
             $text = Get-Content -Raw -LiteralPath $source
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
             Set-FileText $target ($text.Replace('</paths>', '<files-path name="yarn_photos" path="yarn_photos/" /></paths>'))
+        }
+
+        Test-Mutation -Name "release-file-provider-metadata" -ExpectedStatus "FAIL" -ExpectedCheck "file-provider-roots" -PassMessage "Release overlay cannot redirect FileProvider metadata" -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture "app/src/release/AndroidManifest.xml") @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="androidx.core.content.FileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/other_paths" />
+        </provider>
+    </application>
+</manifest>
+'@
         }
 
         Test-Mutation -Name "release-source-export" -ExpectedStatus "FAIL" -ExpectedCheck "exported-components" -ExpectedDetail "app/src/release/AndroidManifest.xml" -PassMessage "release source overlay cannot add an exported receiver" -Mutate {
@@ -609,12 +628,12 @@ try {
             -Name "room-migration-edge" `
             -ExpectedStatus "FAIL" `
             -ExpectedCheck "room-schema" `
-            -PassMessage "Room migration edge mutation detected" `
+            -PassMessage "A commented Room migration does not register its edge" `
             -Mutate {
                 param($fixture)
                 $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt"
                 $text = Get-Content -Raw -LiteralPath $path
-                $mutated = [regex]::Replace($text, '(?m)^\s*MIGRATION_16_17,\s*\r?\n', "", 1)
+                $mutated = [regex]::Replace($text, '(?m)^([ \t]*)(MIGRATION_16_17,)', '$1// $2')
                 if ($mutated -ceq $text) {
                     throw "Room migration edge not found"
                 }
@@ -625,7 +644,7 @@ try {
             -Name "room-migration-registration" `
             -ExpectedStatus "FAIL" `
             -ExpectedCheck "room-schema" `
-            -PassMessage "Room migration registration-call mutation detected" `
+            -PassMessage "An unrelated Room builder does not register production migrations" `
             -Mutate {
                 param($fixture)
                 $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt"
@@ -635,6 +654,8 @@ try {
                     throw "Room migration registration call not found"
                 }
                 Set-FileText -Path $path -Text $mutated
+                $otherPath = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/di/OtherDatabaseBuilder.kt"
+                Set-FileText $otherPath 'fun otherDatabase(context: Context) = Room.databaseBuilder(context, KnitToolsDatabase::class.java, "other.db").addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS).build()'
             }
 
         Test-Mutation `

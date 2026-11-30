@@ -29,6 +29,7 @@ import com.finnvek.knittools.domain.model.WEB_PATTERN_TEXT_MAX_LENGTH
 import com.finnvek.knittools.domain.model.WebPatternDesignerValidation
 import com.finnvek.knittools.domain.model.WebPatternTitleValidation
 import com.finnvek.knittools.domain.model.WebPatternUrlValidation
+import com.finnvek.knittools.domain.model.validateWebPatternUrl
 import com.finnvek.knittools.ui.components.CollectWithLifecycleEffect
 import com.finnvek.knittools.ui.components.ConfirmationDialog
 import com.finnvek.knittools.ui.components.FormSheet
@@ -102,7 +103,7 @@ fun WebPatternEditorScreen(
 }
 
 @Composable
-private fun WebPatternEditReviewSheet(
+internal fun WebPatternEditReviewSheet(
     state: WebPatternEditorUiState,
     review: WebPatternEditReview,
     onChoose: (WebPatternEditorField, WebPatternValueChoice) -> Unit,
@@ -111,7 +112,6 @@ private fun WebPatternEditReviewSheet(
 ) {
     val draftLabel = stringResource(R.string.web_pattern_draft_value)
     val savedLabel = stringResource(R.string.web_pattern_saved_value)
-    val empty = stringResource(R.string.web_pattern_empty_value)
     FormSheet(
         title = stringResource(R.string.web_pattern_review_changes),
         description = stringResource(R.string.web_pattern_review_message),
@@ -129,10 +129,10 @@ private fun WebPatternEditReviewSheet(
             val draft = state[field]
             val saved = review.latest[field]
             if (draft == saved) {
-                Text(saved.ifEmpty { empty }, style = MaterialTheme.typography.bodyMedium)
+                WebPatternReviewValue(field, saved)
             } else {
-                Text(text = "$draftLabel\n${draft.ifEmpty { empty }}", style = MaterialTheme.typography.bodyMedium)
-                Text(text = "$savedLabel\n${saved.ifEmpty { empty }}", style = MaterialTheme.typography.bodyMedium)
+                WebPatternReviewValue(field, draft, draftLabel)
+                WebPatternReviewValue(field, saved, savedLabel)
                 SegmentedToggle(
                     options = listOf(draftLabel, savedLabel),
                     selectedIndex = WebPatternValueChoice.entries.indexOf(review.choices[field]),
@@ -141,6 +141,20 @@ private fun WebPatternEditReviewSheet(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WebPatternReviewValue(
+    field: WebPatternEditorField,
+    value: String,
+    label: String? = null,
+) {
+    val display = value.ifEmpty { stringResource(R.string.web_pattern_empty_value) }
+    Text(text = if (label == null) display else "$label\n$display", style = MaterialTheme.typography.bodyMedium)
+    if (field == WebPatternEditorField.Url) {
+        val url = validateWebPatternUrl(value) as? WebPatternUrlValidation.Valid
+        if (url?.value?.isSecure == false) WebPatternHttpWarning()
     }
 }
 
@@ -315,11 +329,7 @@ private fun WebPatternEditorFields(
         Text(text = host, style = MaterialTheme.typography.bodyMedium)
     }
     if (state.showsHttpWarning) {
-        Text(
-            text = stringResource(R.string.web_pattern_http_warning),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
+        WebPatternHttpWarning()
     }
     Text(
         text = stringResource(R.string.web_pattern_offline_note),
@@ -333,6 +343,15 @@ private fun WebPatternEditorFields(
             color = MaterialTheme.colorScheme.error,
         )
     }
+}
+
+@Composable
+private fun WebPatternHttpWarning() {
+    Text(
+        text = stringResource(R.string.web_pattern_http_warning),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+    )
 }
 
 @Composable

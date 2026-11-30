@@ -66,6 +66,31 @@ class WebPatternEditorScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
+    fun reviewWarnsForHttpInEitherCandidateAndLeavesHttpsUnmarked() {
+        val https = "https://example.com/pattern"
+        val http = "http://example.com/pattern"
+        val draftUrl = mutableStateOf(https)
+        val savedUrl = mutableStateOf(http)
+        composeRule.setContent {
+            val state = WebPatternEditorUiState(route = null, title = "Pattern", url = draftUrl.value)
+            val base = WebPatternEditVersion(1L, state.title, "", https)
+            val review = WebPatternEditReview.compare(base, state, base.copy(updatedAt = 2L, url = savedUrl.value))
+            KnitToolsTheme(isDarkTheme = false) {
+                WebPatternEditReviewSheet(state, review, onChoose = { _, _ -> }, onSave = {}, onDismiss = {})
+            }
+        }
+
+        val warning = composeRule.onNodeWithText(context.getString(R.string.web_pattern_http_warning))
+        warning.performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { savedUrl.value = https }
+        warning.assertDoesNotExist()
+        composeRule.runOnIdle { draftUrl.value = http }
+        warning.performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { savedUrl.value = http }
+        warning.performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun conflictingTitleCanBeReviewedAndSavedFromTheEditor() {
         assumeTrue(context.packageName == "com.finnvek.knittools.activepolicytest")
         val app = context.applicationContext as App

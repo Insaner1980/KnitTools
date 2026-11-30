@@ -16,6 +16,7 @@ import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 import java.util.Base64
 import java.util.Properties
+import java.util.UUID
 
 plugins {
     alias(libs.plugins.android.application)
@@ -502,6 +503,20 @@ android {
 }
 
 androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val platform = sdkComponents.bootClasspath
+        tasks.register<Sync>("prepareSonarLibraries") {
+            group = "verification"
+            description = "Collects the Android and debug compile classpath for Sonar analysis."
+            from(platform)
+            from(variant.compileClasspath.filter { it.extension == "jar" })
+            eachFile {
+                // Different classpath entries can have the same JAR name.
+                path = "${UUID.nameUUIDFromBytes(file.parent.toByteArray())}/$name"
+            }
+            into(layout.buildDirectory.dir("sonar-libraries"))
+        }
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         // The stability plugin adds its tracing runtime to implementation even when tracing is off.
         variant.runtimeConfiguration.exclude(group = "com.github.skydoves", module = "compose-stability-runtime")

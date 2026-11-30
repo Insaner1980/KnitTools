@@ -188,6 +188,22 @@ fun KnitToolsNavHost(
                 }
             }
     val effectiveCounterLaunch = requests.counterLaunch ?: internalCounterLaunch ?: onboardingLaunch
+    val onCounterLaunchHandled: (String) -> Unit = { requestId ->
+        when {
+            requests.counterLaunch?.requestId == requestId -> {
+                actions.onCounterLaunchHandled(requestId)
+            }
+
+            internalCounterLaunch?.requestId == requestId -> {
+                internalCounterLaunch = null
+            }
+
+            onboardingLaunch?.requestId == requestId -> {
+                handledOnboardingLaunchId = onboardingLaunch.requestId
+                onboardingViewModel.acknowledgeExit(onboardingLaunch.requestId)
+            }
+        }
+    }
     SideEffect {
         if (externalEntry) deferOnboarding = true
     }
@@ -351,22 +367,7 @@ fun KnitToolsNavHost(
                         effectiveCounterLaunch?.requestId == requestId &&
                             (requests.counterLaunch == null || actions.isCurrentExternalCounterLaunch(requestId))
                     },
-                    onCounterLaunchHandled = { requestId ->
-                        when {
-                            requests.counterLaunch?.requestId == requestId -> {
-                                actions.onCounterLaunchHandled(requestId)
-                            }
-
-                            internalCounterLaunch?.requestId == requestId -> {
-                                internalCounterLaunch = null
-                            }
-
-                            onboardingLaunch?.requestId == requestId -> {
-                                handledOnboardingLaunchId = onboardingLaunch.requestId
-                                onboardingViewModel.acknowledgeExit(onboardingLaunch.requestId)
-                            }
-                        }
-                    },
+                    onCounterLaunchHandled = onCounterLaunchHandled,
                     onStartupReady = destinationReady,
                     setupVisitGeneration = setupVisitGeneration,
                     onLaunchCounter = { projectId ->

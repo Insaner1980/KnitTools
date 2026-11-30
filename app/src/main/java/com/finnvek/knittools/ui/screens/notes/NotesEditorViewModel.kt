@@ -310,16 +310,23 @@ class NotesEditorViewModel
                         val saved = !hasLocalEdits || persistNotes(loadedProjectId, requestedNotes)
                         if (saved && isActive && write.exitAfterSave) requestExit()
                     } catch (cancelled: CancelledNotesMerge) {
-                        write.cancelledMerge = cancelled
-                        // ViewModel scope cancellation may finish before onCleared reads the active write.
-                        if (activeWrite === write && hasLocalEdits) {
-                            interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
-                        }
+                        recordCancelledMerge(write, cancelled)
                         throw cancelled
                     } finally {
                         if (activeWrite === write) activeWrite = null
                     }
                 }
+        }
+
+        private suspend fun recordCancelledMerge(
+            write: NotesWrite,
+            cancelled: CancelledNotesMerge,
+        ) {
+            write.cancelledMerge = cancelled
+            // ViewModel scope cancellation may finish before onCleared reads the active write.
+            if (activeWrite === write && hasLocalEdits) {
+                interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
+            }
         }
 
         private fun submittedWrite(job: Job? = saveJob): InterruptedNotesWrite? {

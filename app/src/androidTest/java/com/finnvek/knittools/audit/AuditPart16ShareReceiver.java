@@ -47,12 +47,14 @@ public class AuditPart16ShareReceiver extends Activity {
 
     private void readAndFinish() {
         try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            byte[] buffer = new byte[1024];
-            int count;
-            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
-            input.close();
-            input = null;
+            byte[] contents;
+            try (InputStream stream = input; ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                input = null;
+                byte[] buffer = new byte[1024];
+                int count;
+                while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+                contents = bytes.toByteArray();
+            }
             boolean denied = false;
             try (InputStream other = getContentResolver().openInputStream(Uri.parse(getIntent().getStringExtra("other")))) {
                 if (other != null) other.read();
@@ -62,7 +64,7 @@ public class AuditPart16ShareReceiver extends Activity {
             try (android.os.ParcelFileDescriptor ignored = getContentResolver().openFileDescriptor(shared, "rw")) {
                 // Opening is sufficient to detect an unintended write grant.
             } catch (SecurityException expected) { writeDenied = true; }
-            reply("read", bytes.toByteArray(), null, denied, writeDenied);
+            reply("read", contents, null, denied, writeDenied);
         } catch (Exception failure) {
             reply("failed", null, failure.getClass().getSimpleName(), false, false);
         } finally { finish(); }

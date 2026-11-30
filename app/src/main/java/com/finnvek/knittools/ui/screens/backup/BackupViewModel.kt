@@ -187,18 +187,7 @@ class BackupViewModel
                         val result = block()
                         currentCoroutineContext().ensureActive()
                         mutableState.value = result
-                        when (result.phase) {
-                            BackupPhase.EXPORTED -> {
-                                analytics.track(UsageEvent.BACKUP_EXPORT_SUCCEEDED)
-                                recordBackupCreated()
-                            }
-
-                            BackupPhase.RESTORED -> {
-                                analytics.track(UsageEvent.BACKUP_RESTORE_SUCCEEDED)
-                            }
-
-                            else -> {}
-                        }
+                        recordSuccess(result.phase)
                     } catch (failure: CancellationException) {
                         if (phase != BackupPhase.VALIDATING || !currentCoroutineContext().isActive) throw failure
                         selectionId = null
@@ -218,6 +207,21 @@ class BackupViewModel
                         mutableState.value = BackupUiState(error = failure.error)
                     }
                 }
+        }
+
+        private suspend fun recordSuccess(phase: BackupPhase) {
+            when (phase) {
+                BackupPhase.EXPORTED -> {
+                    analytics.track(UsageEvent.BACKUP_EXPORT_SUCCEEDED)
+                    recordBackupCreated()
+                }
+
+                BackupPhase.RESTORED -> {
+                    analytics.track(UsageEvent.BACKUP_RESTORE_SUCCEEDED)
+                }
+
+                else -> {}
+            }
         }
     }
 

@@ -254,7 +254,6 @@ fun SavedPatternDetailScreen(
                     .verticalScroll(scrollTitle.scrollState)
                     .padding(
                         start = ProjectOverviewDimens.ScreenHorizontalPadding,
-                        top = ProjectOverviewDimens.TopContentGap,
                         end = ProjectOverviewDimens.ScreenHorizontalPadding,
                         bottom = ProjectOverviewDimens.ContentBottomPadding,
                     ),
@@ -262,7 +261,7 @@ fun SavedPatternDetailScreen(
             SavedPatternDetailHeader(
                 pattern = pattern,
                 showImage = !isWebPattern,
-                modifier = scrollTitle.headerModifier,
+                modifier = scrollTitle.headerModifier.padding(top = ProjectOverviewDimens.TopContentGap),
             )
             if (webUrl != null && isWebPattern) {
                 SavedPatternPrimaryAction(

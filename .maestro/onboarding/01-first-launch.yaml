@@ -3,8 +3,8 @@ name: First launch crochet onboarding
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Welcome to KnitTools"
-- tapOn: "Let's get started"
+- assertVisible: 'What will you make with your yarn\?'
+- tapOn: "Continue"
 - tapOn: "I crochet"
 - tapOn: "Which round I'm on"
 - tapOn: "Try the counter"
@@ -27,6 +27,6 @@ name: First launch crochet onboarding
 - tapOn: "Continue with the free version"
 - assertVisible: "Maestro First Crochet"
 - launchApp
-- assertNotVisible: "Welcome to KnitTools"
+- assertNotVisible: 'What will you make with your yarn\?'
 - assertVisible: "Maestro First Crochet"
 - takeScreenshot: onboarding-complete

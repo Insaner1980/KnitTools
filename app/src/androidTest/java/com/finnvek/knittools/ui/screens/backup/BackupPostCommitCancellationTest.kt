@@ -150,6 +150,7 @@ class BackupPostCommitCancellationTest {
             assertEquals(1L, projectCount(databaseFile))
             assertNotEquals(1L, committed.projectId)
             assertEquals(committed.projectId, committed.documentProjectId)
+            assertArrayEquals(expectedBytes, original.readBytes())
             assertEquals(BackupPhase.RESTORING, vm.state.value.phase)
             rule.onNodeWithText(app.getString(R.string.backup_restoring)).performScrollTo().assertIsDisplayed()
 

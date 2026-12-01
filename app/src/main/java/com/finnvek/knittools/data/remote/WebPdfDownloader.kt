@@ -3,11 +3,11 @@ package com.finnvek.knittools.data.remote
 import android.content.Context
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -40,6 +40,7 @@ class WebPdfDownloader
     ) {
         suspend fun download(download: WebPdfDownload): File? {
             val completedDownload = AtomicReference<File?>()
+            var delivered = false
             try {
                 return withContext(ioDispatcher) {
                     var url = download.url
@@ -47,7 +48,7 @@ class WebPdfDownloader
                         coroutineContext.ensureActive()
                         if (!url.startsWith("https://", ignoreCase = true)) return@withContext null
                         val connection = open(url, download)
-                        try {
+                        Closeable { connection.disconnect() }.use {
                             when (connection.responseCode) {
                                 in HttpURLConnection.HTTP_MULT_CHOICE..HTTP_LAST_REDIRECT -> {
                                     val location = connection.getHeaderField("Location") ?: return@withContext null
@@ -62,19 +63,17 @@ class WebPdfDownloader
                                     return@withContext null
                                 }
                             }
-                        } finally {
-                            connection.disconnect()
                         }
                     }
                     null
-                }
-            } catch (cancellation: CancellationException) {
-                completedDownload.get()?.let { file ->
+                }.also { delivered = true }
+            } finally {
+                val file = completedDownload.get()
+                if (!delivered && file != null) {
                     withContext(NonCancellable + ioDispatcher) {
                         if (file.exists() && !file.delete()) file.deleteOnExit()
                     }
                 }
-                throw cancellation
             }
         }
 

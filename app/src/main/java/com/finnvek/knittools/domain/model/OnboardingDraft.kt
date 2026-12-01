@@ -57,6 +57,8 @@ data class OnboardingDraft(
     val completed: Boolean = false,
     val exitPending: Boolean = false,
     val projectCraft: CraftType? = null,
+    // Old Price drafts do not tell us whether the person used Skip.
+    val skipped: Boolean? = null,
 ) {
     val craftType: CraftType
         get() = if (craft == OnboardingCraft.Crochet) CraftType.CROCHET else CraftType.KNITTING

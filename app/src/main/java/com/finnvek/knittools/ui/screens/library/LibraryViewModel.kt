@@ -153,9 +153,11 @@ class LibraryViewModel
                         .associate { it.id to it.name }
                 }
 
-        fun loadSavedPattern(id: Long): Flow<SavedPattern?> =
-            flow { emit(savedPatternRepository.getById(id)) }
-                .retryOnRepositoryReadFailure()
+        fun loadReadablePattern(id: Long): Flow<SavedPattern?> =
+            flow {
+                val pattern = savedPatternRepository.getById(id)
+                emit(pattern?.takeIf { savedPatternRepository.isLocalPdfAvailable(it) })
+            }.retryOnRepositoryReadFailure()
 
         @OptIn(ExperimentalCoroutinesApi::class)
         internal fun observeSavedPatternDetail(id: Long): Flow<SavedPatternDetail?> =
@@ -198,8 +200,11 @@ class LibraryViewModel
         fun deleteSelectedPhotos() {
             deleteSelected(
                 selectedIds = _selectedPhotoIds,
-                exitSelectMode = ::exitPhotoSelectMode,
-                deleteByIds = progressPhotoRepository::deletePhotos,
+                finishSelection = { exitPhotoSelectMode() },
+                deleteByIds = { ids ->
+                    progressPhotoRepository.deletePhotos(ids)
+                    true
+                },
                 onError = photoDeleteError::report,
             )
         }
@@ -227,8 +232,11 @@ class LibraryViewModel
         fun deleteSelectedPatterns() {
             deleteSelected(
                 selectedIds = _selectedPatternIds,
-                exitSelectMode = ::exitPatternSelectMode,
-                deleteByIds = savedPatternRepository::deleteByIds,
+                finishSelection = { deleted -> if (deleted) exitPatternSelectMode() },
+                deleteByIds = { ids ->
+                    savedPatternRepository.deleteByIds(ids)
+                    true
+                },
                 onError = patternDeleteError::report,
             )
         }
@@ -305,10 +313,8 @@ class LibraryViewModel
         fun deleteSelectedYarn() {
             deleteSelected(
                 selectedIds = _selectedYarnIds,
-                exitSelectMode = ::exitYarnSelectMode,
-                deleteByIds = { ids ->
-                    if (!yarnCardRepository.deleteCards(ids)) yarnDeleteError.report()
-                },
+                finishSelection = { deleted -> if (deleted) exitYarnSelectMode() },
+                deleteByIds = yarnCardRepository::deleteCards,
                 onError = yarnDeleteError::report,
             )
         }
@@ -403,23 +409,22 @@ class LibraryViewModel
 
         private fun deleteSelected(
             selectedIds: StateFlow<Set<Long>>,
-            exitSelectMode: () -> Unit,
-            deleteByIds: suspend (List<Long>) -> Unit,
+            finishSelection: (deleted: Boolean) -> Unit,
+            deleteByIds: suspend (List<Long>) -> Boolean,
             onError: () -> Unit = {},
         ) {
+            val ids = selectedIds.value
             viewModelScope.launch {
-                try {
-                    val ids = selectedIds.value.toList()
-                    if (ids.isNotEmpty()) {
-                        deleteByIds(ids)
+                val deleted =
+                    try {
+                        ids.isEmpty() || deleteByIds(ids.toList())
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (_: Exception) {
+                        false
                     }
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    onError()
-                } finally {
-                    exitSelectMode()
-                }
+                if (!deleted) onError()
+                if (selectedIds.value == ids) finishSelection(deleted)
             }
         }
     }

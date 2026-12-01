@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -117,6 +118,7 @@ class CounterViewModelRestorationTest {
             val restored = completedSelectionSnapshot()
             val vm = viewModel(restored)
             val states = recordStates(vm)
+            vm.allPhotos.launchIn(backgroundScope)
             runCurrent()
 
             assertEquals(7L, vm.uiState.value.projectId)
@@ -125,7 +127,7 @@ class CounterViewModelRestorationTest {
             assertEquals(42, vm.uiState.value.counter.count)
             assertFalse(states.any { it.projectId == 8L })
             assertEquals(70, vm.uiState.value.totalSessionMinutes)
-            assertEquals(listOf(7L), vm.allPhotos.value.map { it.projectId })
+            assertEquals(listOf(7L), vm.allPhotos.value?.map { it.projectId })
             repository.assertRestorationOnlyReads()
         }
 
@@ -258,6 +260,7 @@ class CounterViewModelRestorationTest {
             val vm = viewModel(restored)
             val states = recordStates(vm)
             val closed = recordClosedEvents(vm)
+            vm.allPhotos.launchIn(backgroundScope)
             runCurrent()
             vm.selectProjectByIdForLaunch(8L)
             runCurrent()
@@ -275,7 +278,7 @@ class CounterViewModelRestorationTest {
             assertEquals(8L, selected.projectId)
             assertEquals(13, selected.counter.count)
             assertEquals(80, selected.totalSessionMinutes)
-            assertEquals(listOf(8L), photos.map { it.projectId })
+            assertEquals(listOf(8L), photos?.map { it.projectId })
             assertEquals(selected, vm.uiState.value)
             assertEquals(photos, vm.allPhotos.value)
             assertFalse(states.any { it.projectId == 7L })
@@ -333,6 +336,7 @@ class CounterViewModelRestorationTest {
             val restored = completedSelectionSnapshot()
             every { repository.observeProject(7L) } returns flowOf(null)
             val vm = viewModel(restored)
+            vm.allPhotos.launchIn(backgroundScope)
             runCurrent()
             assertNull(vm.uiState.value.projectId)
             var loaded = false
@@ -348,7 +352,7 @@ class CounterViewModelRestorationTest {
             assertEquals(13, selected.counter.count)
             assertEquals(selected, vm.uiState.value)
             assertEquals(8L, restored.get<Long>("counter.selected_project_id"))
-            assertEquals(listOf(8L), vm.allPhotos.value.map { it.projectId })
+            assertEquals(listOf(8L), vm.allPhotos.value?.map { it.projectId })
         }
 
     @Test

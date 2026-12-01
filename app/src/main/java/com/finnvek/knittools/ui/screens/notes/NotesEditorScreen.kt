@@ -107,8 +107,9 @@ fun NotesEditorScreen(
         val notes = editorState.text.toString()
         val changed = notes != synchronizedNotes && viewModel.uiState.value.canEditNotes
         if (changed) {
+            val displayedNotes = synchronizedNotes
             synchronizedNotes = notes
-            viewModel.onNotesChanged(notes)
+            viewModel.onNotesChanged(notes, displayedNotes)
         }
         changed
     }
@@ -194,12 +195,21 @@ fun NotesEditorScreen(
                     if (state.saveFailed) {
                         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                             Text(
-                                text = stringResource(R.string.notes_save_failed),
+                                text =
+                                    stringResource(
+                                        if (state.draftRecoveryFailed) {
+                                            R.string.notes_draft_recovery_failed
+                                        } else {
+                                            R.string.notes_save_failed
+                                        },
+                                    ),
                                 color = MaterialTheme.colorScheme.error,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { viewModel.saveImmediately() }) {
-                                    Text(stringResource(R.string.retry))
+                                if (!state.draftRecoveryFailed) {
+                                    TextButton(onClick = { viewModel.saveImmediately() }) {
+                                        Text(stringResource(R.string.retry))
+                                    }
                                 }
                                 TextButton(onClick = { showDiscardConfirmation = true }) {
                                     Text(stringResource(R.string.notes_discard_action))

@@ -1,6 +1,6 @@
 # KnitTools Online / Offline Capabilities
 
-**Last checked against source:** 2026-10-11
+**General source review:** 2026-10-11. Privacy and telemetry sections updated 2026-11-30.
 
 This document distinguishes local app work, website/service requests, and Android document-provider operations. It describes implementation, not a newly executed offline/device campaign. [PROJECT.md](PROJECT.md) contains the detailed ownership and evidence boundaries.
 
@@ -23,7 +23,7 @@ This document distinguishes local app work, website/service requests, and Androi
 | Widget | App-owned state and repository counter updates | Initial trial/Play entitlement must resolve; no separate widget data server |
 | Settings/language/theme | Local preferences, Android per-app locales, and the bundled How to Use KnitTools guide | Online help opens a website |
 | Trial/Play features | Trial timing is local and user-started | Purchase/restore, review and updates use Google Play; offline Play availability is not guaranteed |
-| Diagnostics/analytics | Local product work does not require sending usage content | Release Crashlytics; optional release PostHog; configured debug Sentry |
+| Diagnostics/analytics | Usage statistics and crash reporting are off until independently enabled in Welcome or Settings. | Optional release PostHog and Firebase Crashlytics, independently configured debug Sentry and Google Play’s platform services |
 
 “Local” assumes required private files exist and the requested operation passes its entitlement/data checks. It does not promise every Pro operation works before Play state loads. The app waits for initial Pro/Billing readiness for widget gates; this is not an independent permanent offline purchase cache guarantee.
 
@@ -73,7 +73,9 @@ There is no Drive/Dropbox SDK, storage-provider OAuth, continuous background syn
 
 Google Play manages `knittools_pro` purchase/restore, review and flexible updates. The trial is evaluated locally from wall/elapsed/boot anchors. Reaching a local review threshold does not guarantee Play displays review UI; live service/product availability was not checked here.
 
-Release builds enable automatic crash and application-not-responding (ANR) reporting through Crashlytics. The optional usage-analytics setting controls PostHog. PostHog is release-only and off by default. After consent it sends predefined usage/lifecycle events and normalized screen names to the configured EU endpoint. No project content/IDs, URLs, notes, search text or billing state are supplied by that app event interface. Turning it off stops future app capture. The service handles previously received records under its retention policy.
+KnitTools starts Firebase for release crash diagnostics only after a saved grant. Crash and freeze reports can be sent to Google, along with installation and session information even during normal use. Withdrawal blocks new report transfers and an active transfer may finish. Full shutdown takes effect on the next app start, and re-enabling can require a restart. Play Billing and Android vitals operate independently. Release R8 mapping upload occurs during the build.
+
+Release PostHog starts only after a persisted usage grant. Welcome saves the choice on Continue, and Settings saves it when changed. The EU endpoint receives predefined feature events, screen visits, durations and SDK installation/session and device context. Project content and purchase data stay out of usage events. A local queue can hold events temporarily. Withdrawal blocks new capture and delivery from the old queue. An in-flight request may finish and previously received records can remain with the provider. Re-grant retains the random installation identifier.
 
 Debug Sentry is initialized only with a configured DSN; release has a no-op implementation and no Sentry dependency. Network failures and telemetry capture are not a remote authority for project/session persistence. Startup applies local language asynchronously, initializes trial/Billing state and recovers/prunes owned files; it does not initialize Firebase anonymous Ravelry authentication, App Check or an AI service.
 
@@ -81,4 +83,4 @@ Debug Sentry is initialized only with a configured DSN; release has a no-op impl
 
 Voice/microphone, SpeechRecognizer/TextToSpeech, model-backed instruction parsing, journal processing, yarn-label interpretation, cloud project-content processing, release Sentry and session replay are absent. Old specifications do not turn those features into active implementations.
 
-See [PRIVACY-POLICY.md](PRIVACY-POLICY.md) for the current technical privacy draft and [PROJECT.md](PROJECT.md#testing-and-evidence) for source-bound historical evidence. No new device/offline, provider, Ravelry, Play or telemetry run was performed for this document update.
+The publisher’s replacement text describes the user-visible choices. Dated test records identify the source and artifact checked. [Privacy text](PRIVACY-POLICY.md) and [test evidence](PROJECT.md#testing-and-evidence).

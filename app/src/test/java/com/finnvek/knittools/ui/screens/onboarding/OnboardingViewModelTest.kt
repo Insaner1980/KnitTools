@@ -9,6 +9,7 @@ import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.data.datastore.AppPreferences
 import com.finnvek.knittools.data.datastore.PreferencesManager
+import com.finnvek.knittools.data.datastore.PrivacyChoices
 import com.finnvek.knittools.data.storage.OnboardingPdfStorage
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.OnboardingDraft
@@ -19,7 +20,7 @@ import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.repository.CounterRepository
-import com.finnvek.knittools.repository.OnboardingState
+import com.finnvek.knittools.repository.OnboardingCreateTransactionException
 import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.repository.SavedPatternRepository
@@ -37,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -116,8 +118,10 @@ class OnboardingViewModelTest {
     @Before fun setup() {
         Dispatchers.setMain(dispatcher)
         every { preferences.preferences } returns MutableStateFlow(AppPreferences())
+        every { preferences.privacyChoices } returns MutableStateFlow(PrivacyChoices())
+        coEvery { preferences.skipWelcome() } returns true
         every { state.draft } returns saved
-        every { state.state } returns MutableStateFlow(OnboardingState())
+        coEvery { state.isWelcomeDismissed() } returns false
         coEvery { state.saveDraft(any()) } coAnswers {
             saved.value = firstArg()
             true
@@ -158,6 +162,16 @@ class OnboardingViewModelTest {
             runCurrent()
         }
 
+    @Test fun `returning Welcome reads a later withdrawal with no screen observer`() =
+        runTest {
+            val consent = MutableStateFlow(PrivacyChoices(usage = true))
+            every { preferences.privacyChoices } returns consent
+            val vm = viewModel()
+            assertTrue(vm.welcomeUsageAllowed.first())
+            consent.value = PrivacyChoices(usage = false, revision = 1)
+            assertFalse(vm.welcomeUsageAllowed.first())
+        }
+
     @Test fun `fresh launch creates durable empty draft but existing users are not interrupted`() =
         runTest {
             val vm = viewModel()
@@ -170,29 +184,137 @@ class OnboardingViewModelTest {
             assertNull(saved.value)
         }
 
-    @Test fun `analytics remains off until a successful explicit preference write`() =
+    @Test fun `first Welcome skip exits into Projects without a price step or measurement`() =
         runTest {
-            val storedPreferences = MutableStateFlow(AppPreferences())
-            every { preferences.preferences } returns storedPreferences
-            coEvery { preferences.setUsageAnalyticsEnabled(true) } returns false
             val vm = viewModel()
-            backgroundScope.launch { vm.usageAnalyticsEnabled.collect() }
-            runCurrent()
-            assertFalse(vm.usageAnalyticsEnabled.value)
-            coVerify(exactly = 0) { preferences.setUsageAnalyticsEnabled(any()) }
-            vm.setUsageAnalyticsEnabled(true)
-            runCurrent()
-            assertFalse(vm.usageAnalyticsEnabled.value)
-            assertEquals(R.string.generic_error_unknown, vm.state.value.messageRes)
+            vm.skip()
+            advanceUntilIdle()
+            assertTrue(saved.value!!.completed)
+            assertFalse(vm.state.value.required!!)
+            verify(exactly = 0) { analytics.track(any()) }
+            verify(exactly = 0) { analytics.track(any(), *anyVararg()) }
+            coVerify(exactly = 0) { projects.createOnboardingProject(any(), any()) }
+        }
 
-            coEvery { preferences.setUsageAnalyticsEnabled(true) } coAnswers {
-                storedPreferences.value = storedPreferences.value.copy(usageAnalyticsEnabled = true)
+    @Test fun `failed Welcome confirmation retains the step and a successful retry moves once`() =
+        runTest {
+            val expected = PrivacyChoices()
+            coEvery { preferences.confirmWelcome(expected, true, false) } returns false
+            val vm = viewModel()
+            vm.confirmWelcome(expected, true, false)
+            runCurrent()
+            assertEquals(OnboardingStep.Welcome, saved.value?.step)
+            assertEquals(R.string.journey_save_failed, vm.state.value.messageRes)
+            coEvery { preferences.confirmWelcome(expected, true, false) } returns true
+            coEvery { state.saveDraft(match { it.step == OnboardingStep.Craft }) } returns false
+            vm.confirmWelcome(expected, true, false)
+            runCurrent()
+            assertEquals(
+                OnboardingStep.Welcome,
+                vm.state.value.draft
+                    ?.step,
+            )
+            coEvery { state.saveDraft(match { it.step == OnboardingStep.Craft }) } coAnswers {
+                saved.value = firstArg()
                 true
             }
-            vm.setUsageAnalyticsEnabled(true)
+            vm.confirmWelcome(expected, true, false)
+            vm.confirmWelcome(expected, true, false)
             runCurrent()
-            assertTrue(vm.usageAnalyticsEnabled.value)
-            coVerify(exactly = 2) { preferences.setUsageAnalyticsEnabled(true) }
+            assertEquals(OnboardingStep.Craft, saved.value?.step)
+            coVerify(exactly = 3) { preferences.confirmWelcome(expected, true, false) }
+            verify(exactly = 0) { analytics.track(UsageEvent.ONBOARDING_CONTINUED, UsageDetail.STEP_WELCOME) }
+        }
+
+    @Test fun `demo measures only first saved change under existing consent across undo and restore`() =
+        runTest {
+            val consent = MutableStateFlow(PrivacyChoices(usage = true))
+            every { preferences.privacyChoices } returns consent
+            saved.value = OnboardingDraft("demo", step = OnboardingStep.Counter)
+            val vm = viewModel()
+            backgroundScope.launch { vm.privacyChoices.collect() }
+            runCurrent()
+            vm.edit { it.changeDemo(-1) }
+            runCurrent()
+            verify(exactly = 0) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+            vm.edit { it.changeDemo(1) }
+            vm.edit { it.undoDemo() }
+            runCurrent()
+            store.clear()
+            val resumed = viewModel()
+            backgroundScope.launch { resumed.privacyChoices.collect() }
+            runCurrent()
+            resumed.edit { it.changeDemo(1) }
+            runCurrent()
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+        }
+
+    @Test fun `grant after first demo use never backfills the interaction`() =
+        runTest {
+            val consent = MutableStateFlow(PrivacyChoices())
+            every { preferences.privacyChoices } returns consent
+            saved.value = OnboardingDraft("demo", step = OnboardingStep.Counter)
+            val vm = viewModel()
+            backgroundScope.launch { vm.privacyChoices.collect() }
+            runCurrent()
+            vm.edit { it.changeDemo(1) }
+            runCurrent()
+            consent.value = PrivacyChoices(usage = true)
+            runCurrent()
+            vm.edit { it.undoDemo() }
+            vm.edit { it.changeDemo(1) }
+            runCurrent()
+            verify(exactly = 0) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+        }
+
+    @Test fun `completion distinguishes guided skipped and ambiguous restored Price`() =
+        runTest {
+            for (skipped in listOf(false, true, null)) {
+                saved.value = OnboardingDraft("path", step = OnboardingStep.Price, skipped = skipped)
+                viewModel().finish()
+                runCurrent()
+                assertTrue(saved.value!!.completed)
+            }
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_GUIDED) }
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_SKIPPED) }
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_COMPLETED) }
+        }
+
+    @Test fun `only unsuccessful onboarding creates get an allowlisted failure reason`() =
+        runTest {
+            saved.value = OnboardingDraft("create", step = OnboardingStep.Project, name = "Socks")
+            val vm = viewModel()
+            for ((result, reason) in listOf(
+                ProjectCreationResult.InvalidProject to UsageDetail.ERROR_INVALID,
+                ProjectCreationResult.LimitReached to UsageDetail.LIMIT_REACHED,
+            )) {
+                coEvery { projects.createOnboardingProject(any(), any()) } returns result
+                vm.createProject()
+                runCurrent()
+                verify(
+                    exactly = 1,
+                ) { analytics.track(UsageEvent.PROJECT_CREATION_FAILED, UsageDetail.SOURCE_ONBOARDING, reason) }
+            }
+            coEvery { projects.createOnboardingProject(any(), any()) } throws
+                OnboardingCreateTransactionException(IOException())
+            vm.createProject()
+            runCurrent()
+            coEvery { projects.createOnboardingProject(any(), any()) } throws CancellationException()
+            vm.createProject()
+            runCurrent()
+            coEvery { projects.createOnboardingProject(any(), any()) } throws
+                OnboardingCreateTransactionException(IOException())
+            coEvery { projects.findOnboardingProject("create") } returns 17L
+            vm.createProject()
+            runCurrent()
+            verify(exactly = 1) {
+                analytics.track(
+                    UsageEvent.PROJECT_CREATION_FAILED,
+                    UsageDetail.SOURCE_ONBOARDING,
+                    UsageDetail.ERROR_WRITE,
+                )
+            }
+            assertEquals(17L, saved.value!!.projectId)
         }
 
     @Test fun `committed receipt resumes price without creating another project`() =
@@ -504,6 +626,19 @@ class OnboardingViewModelTest {
             assertEquals(true, saved.value?.completed)
             assertEquals(7L, saved.value?.projectId)
             coVerify(exactly = 1) { state.saveDraft(match { !it.exitPending }) }
+        }
+
+    @Test fun `unread Welcome dismissal keeps startup undecided until retry`() =
+        runTest {
+            coEvery { state.isWelcomeDismissed() } throws IOException("unavailable")
+            val vm = viewModel()
+            assertNull(vm.state.value.required)
+            assertEquals(R.string.journey_save_failed, vm.state.value.messageRes)
+            coEvery { state.isWelcomeDismissed() } returns true
+            vm.load()
+            runCurrent()
+            assertEquals(false, vm.state.value.required)
+            coVerify(exactly = 0) { state.saveDraft(any()) }
         }
 
     @Test fun `read failure never starts a fresh draft`() =

@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Denne siden har for mange eller for komplekse markeringer til å vises trygt. Markeringene dine er bevart.</string>
     <string name="notes_save_failed">Kunne ikke lagre notatene. Endringene dine er fortsatt her. Prøv igjen.</string>
+    <string name="notes_draft_recovery_failed">Det siste notatutkastet kunne ikke gjenopprettes.</string>
     <string name="notes_discard_title">Forkaste ulagrede notater?</string>
     <string name="notes_discard_message">Endringene dine kunne ikke lagres. Hvis du forlater siden nå, forkastes ulagrede endringer.</string>
     <string name="notes_discard_action">Forkast endringer</string>
@@ -386,9 +387,7 @@
     <string name="use_imperial_units">Bruk britiske/amerikanske enheter</string>
     <string name="upgrade_to_pro">Oppgrader til Pro</string>
     <string name="restore_purchases">Gjenopprett kjøp</string>
-    <string name="privacy_summary">Prosjektdataene dine blir på enheten. Ravelry og Google Play bruker nettverkstjenester. Firebase Crashlytics sender krasjrapporter til Google. Bruksstatistikk er valgfritt. Ingen skysynkronisering.</string>
-    <string name="usage_analytics">Del bruksstatistikk</string>
-    <string name="usage_analytics_description">Når innstillingen er på, sender KnitTools skjermnavn, funksjonsbruk, brukstid og app- og enhetsinformasjon til PostHog i EU. Prosjektinnhold sendes ikke. Du kan slå av innsamlingen når som helst.</string>
+    <string name="privacy_summary">Prosjektene dine blir på enheten din. Ravelry og Google Play bruker nettjenester. Hvis du slår av deling av bruksstatistikk, stopper fremtidige sendinger. Data som allerede er sendt, blir ikke slettet.</string>
     <string name="pro_restored">Pro gjenopprettet</string>
     <string name="no_purchases_found">Ingen kjøp funnet</string>
     <string name="version_format">KnitTools %s</string>

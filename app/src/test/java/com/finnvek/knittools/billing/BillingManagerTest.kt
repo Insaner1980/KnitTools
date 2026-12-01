@@ -323,6 +323,32 @@ class BillingManagerTest {
         }
 
     @Test
+    fun `restore succeeds when a newer purchase callback confirms ownership`() =
+        runTest {
+            mockkStatic(TextUtils::class)
+            every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
+            mockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
+            val billingClient = mockk<BillingClient>(relaxed = true)
+            val queryResult = CompletableDeferred<PurchasesResult>()
+            coEvery { billingClient.queryPurchasesAsync(any()) } coAnswers { queryResult.await() }
+            val manager = createManager(billingClient)
+            try {
+                val restore = async { manager.restorePurchasesWithResult() }
+                runCurrent()
+                coVerify(exactly = 1) { billingClient.queryPurchasesAsync(any()) }
+                val ok = billingResult(BillingClient.BillingResponseCode.OK)
+                manager.onPurchasesUpdated(ok, listOf(proPurchase()))
+                queryResult.complete(PurchasesResult(ok, emptyList()))
+
+                assertEquals(RestorePurchasesResult.RESTORED, restore.await())
+                assertTrue(manager.isProPurchased.value)
+            } finally {
+                queryResult.cancel()
+                manager.destroy()
+            }
+        }
+
+    @Test
     fun `pending callback replaces the initial query and an older response cannot clear the pending purchase`() =
         runTest {
             mockkStatic(TextUtils::class)

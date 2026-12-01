@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -88,7 +89,7 @@ fun AllPhotosScreen(
 ) {
     var selectedProjectId by rememberSaveable { mutableStateOf<Long?>(null) }
     var viewingPhotoId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var showDeleteConfirmDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirmDialog by key(state.selectedPhotoIds) { rememberSaveable { mutableStateOf(false) } }
     val snackbarHostState = remember { SnackbarHostState() }
     val gridState = rememberLazyGridState()
     val deleteFailedMessage = stringResource(R.string.generic_error_unknown)
@@ -140,9 +141,6 @@ fun AllPhotosScreen(
             },
             onDismiss = { showDeleteConfirmDialog = false },
         )
-    }
-    LaunchedEffect(state.selectedPhotoIds.isEmpty()) {
-        if (state.selectedPhotoIds.isEmpty()) showDeleteConfirmDialog = false
     }
 
     Scaffold(

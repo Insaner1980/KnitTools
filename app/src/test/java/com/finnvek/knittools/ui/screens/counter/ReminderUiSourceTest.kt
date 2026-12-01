@@ -12,10 +12,12 @@ class ReminderUiSourceTest {
         val workspace = ProjectSourceFiles.read(COUNTER_WORKSPACE_SECTIONS)
         val reminderComponents = ProjectSourceFiles.read(REMINDER_COMPONENTS)
         val overviewSections = ProjectSourceFiles.read(PROJECT_OVERVIEW_SECTIONS)
+        val saveReminder = counterScreen.substringAfter("private fun saveReminder(").substringBefore("private fun ")
 
         assertTrue(workspace.contains("ReminderAlertCard("))
         assertTrue(counterScreen.contains("RemindersSheet("))
-        assertTrue(counterScreen.contains("viewModel.updateReminder("))
+        assertTrue(saveReminder.contains("runForCurrentProject(dependencies, viewModel)"))
+        assertTrue(saveReminder.contains("updateReminder(editingReminder,"))
         assertTrue(counterScreen.contains("viewModel.deleteReminder("))
         assertTrue(counterScreen.contains("onReminders = { openProjectContent { showRemindersSheet = true } }"))
         assertTrue(overviewSections.contains("actions.onReminders"))

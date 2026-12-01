@@ -220,6 +220,46 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
     }
 
     @Test
+    fun portraitCounterKeepsLargeDigitsAndStitchTrackerVisibleTogether() {
+        resize(384, 856)
+        openCounter()
+        val number = rule.onNodeWithTag("main-counter-value", useUnmergedTree = true)
+        val compactBounds = number.assertIsDisplayed().getUnclippedBoundsInRoot()
+        val height = compactBounds.bottom - compactBounds.top
+        // The reference handset's compact two-digit counter has an approximately 82 dp text box.
+        assertTrue("Main number height was $height", height >= 80.dp)
+        val viewport = list().getUnclippedBoundsInRoot()
+        val rowLabel = label(R.string.main_counter_rows)
+        val plus = text(label(R.string.counter_step_increase, 5, rowLabel))
+        val undo = text(R.string.counter_undo_last_change)
+        listOf(
+            text(label(R.string.counter_step_decrease, 5, rowLabel)),
+            plus,
+            undo,
+            rule.onNodeWithTag("counter-stitch-tracker", useUnmergedTree = true),
+        ).forEach { control ->
+            val bounds = control.assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue(
+                "Control clipped: $bounds in $viewport",
+                bounds.top >= viewport.top && bounds.bottom <= viewport.bottom,
+            )
+        }
+        plus.performClick()
+        waitCount(25)
+        undo.performClick()
+        waitCount(20)
+
+        resize(411, 923)
+        val withoutTracker = project().copy(count = 131, targetRows = 220, stepSize = 1, stitchTrackingEnabled = false)
+        runBlocking(Dispatchers.IO) { db.counterProjectDao().update(withoutTracker) }
+        val trackers = rule.onAllNodes(hasTestTag("counter-stitch-tracker"), useUnmergedTree = true)
+        rule.waitUntil(10_000) { trackers.fetchSemanticsNodes().isEmpty() }
+        val fullBounds = number.assertIsDisplayed().getUnclippedBoundsInRoot()
+        val fullHeight = fullBounds.bottom - fullBounds.top
+        assertTrue("Three-digit number height was $fullHeight", fullHeight >= 130.dp)
+    }
+
+    @Test
     fun activeWorkSessionKeepsRepeatAndTargetInPlaceAtDefaultFontScale() {
         resize(411, 780)
         assertEquals(1f, rule.activity.resources.configuration.fontScale, 0.01f)

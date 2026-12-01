@@ -116,6 +116,17 @@ class ReminderRepositoryTest {
         }
 
     @Test
+    fun `delete from stale confirmation preserves the edited reminder`() =
+        runTest {
+            val displayed = fakeDao.reminder(5L).toDomain()
+            val edited = displayed.copy(message = "Edited elsewhere")
+            repository.update(1L, edited)
+
+            assertEquals(ReminderMutationResult.StaleAction, repository.delete(1L, 5L, displayed))
+            assertEquals(edited, fakeDao.reminder(5L).toDomain())
+        }
+
+    @Test
     fun `completion from current snapshot preserves every other field`() =
         runTest {
             val original = fakeDao.reminder(5L).toDomain().copy(repeatInterval = null)

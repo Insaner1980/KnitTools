@@ -281,6 +281,19 @@ class ProjectYarnUsageRepositoryTest {
         }
 
     @Test
+    fun movedCardCannotStartUsageThroughItsOldProjectsNoteUnlessTheNoteIsRequested() =
+        runTest {
+            seed(pair = true)
+            assertTrue(yarnRepository.updateLinkedProjectId(3, 2))
+            assertEquals(
+                YarnUsageResult.SourceNotOwnedByProject,
+                repository.create(1, YarnUsageSource(yarnCardId = 3), amounts, "Wool"),
+            )
+            assertTrue(requireNotNull(database.projectYarnUsageDao().getProject(1)).usages.isEmpty())
+            assertEquals(YarnUsageSource(3, 4), create().source)
+        }
+
+    @Test
     fun invalidAmountsAndConversionPairsCannotBePersisted() =
         runTest {
             seed()

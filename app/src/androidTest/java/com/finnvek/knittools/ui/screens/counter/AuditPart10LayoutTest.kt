@@ -122,36 +122,18 @@ class AuditPart10LayoutTest(
                     for (count in listOf(0, 9, 99, 999, Int.MAX_VALUE)) {
                         val value = formatIntegerForDisplay(count.toLong(), locale)
                         val font =
-                            counterMainNumberFittedFontSize(
-                                CounterDimens.CounterMainNumberFontSize,
-                                CounterDimens.CounterMainNumberMinimumFontSize,
+                            measurer.fitCounterNumber(
+                                value,
+                                style.copy(fontSize = CounterDimens.CounterMainNumberFontSize),
                                 available,
-                            ) { size ->
-                                value.sumOf {
-                                    measurer
-                                        .measure(
-                                            it.toString(),
-                                            style.copy(fontSize = size),
-                                            softWrap = false,
-                                            maxLines = 1,
-                                        ).size.width
-                                }
-                            }
+                            )
                         val width =
-                            value.sumOf {
-                                measurer
-                                    .measure(
-                                        it.toString(),
-                                        style.copy(fontSize = font),
-                                        softWrap = false,
-                                        maxLines = 1,
-                                    ).size.width
-                            }
-                        if (width >
-                            available
-                        ) {
+                            measurer
+                                .measure(value, style.copy(fontSize = font), softWrap = false, maxLines = 1)
+                                .size.width
+                        if (width > available) {
                             failures.add(
-                                "$language step=$step count=$count font=$font digitWidth=$width available=$available",
+                                "$language step=$step count=$count font=$font width=$width available=$available",
                             )
                         }
                     }

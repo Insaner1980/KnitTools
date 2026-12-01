@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Esta página contém demasiadas anotações ou anotações demasiado complexas para serem apresentadas em segurança. As suas anotações foram preservadas.</string>
     <string name="notes_save_failed">Não foi possível guardar as notas. As suas alterações continuam aqui. Tente novamente.</string>
+    <string name="notes_draft_recovery_failed">Não foi possível recuperar o último rascunho das notas.</string>
     <string name="notes_discard_title">Descartar notas não guardadas?</string>
     <string name="notes_discard_message">Não foi possível guardar as suas alterações. Se sair agora, as alterações não guardadas serão descartadas.</string>
     <string name="notes_discard_action">Descartar alterações</string>
@@ -393,9 +394,7 @@
     <string name="use_imperial_units">Usar unidades imperiais</string>
     <string name="upgrade_to_pro">Atualizar para Pro</string>
     <string name="restore_purchases">Restaurar compras</string>
-    <string name="privacy_summary">Os dados dos seus projetos ficam no dispositivo. O Ravelry e o Google Play usam serviços de rede. O Firebase Crashlytics envia relatórios de falhas para a Google. As estatísticas de utilização são opcionais. Sem sincronização na nuvem.</string>
-    <string name="usage_analytics">Partilhar estatísticas de utilização</string>
-    <string name="usage_analytics_description">Quando ativada, esta opção envia nomes de ecrãs, utilização de funcionalidades, duração de utilização e informações da aplicação e do dispositivo para o PostHog na UE. O conteúdo dos projetos é excluído. Pode desativar a recolha a qualquer momento.</string>
+    <string name="privacy_summary">Os seus projetos ficam no seu dispositivo. O Ravelry e o Google Play utilizam serviços online. Desativar a partilha de estatísticas de utilização interrompe os envios futuros. Os dados já enviados não são eliminados.</string>
     <string name="pro_restored">Pro restaurado</string>
     <string name="no_purchases_found">Nenhuma compra encontrada</string>
     <string name="version_format">KnitTools %s</string>

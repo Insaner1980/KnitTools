@@ -59,11 +59,11 @@ fun GaugeScreen(
     CollectWithLifecycleEffect({ viewModel.events }) { event ->
         when (event) {
             is GaugeUiEvent.Copy -> {
-                context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-                    ClipData.newPlainText(resources.getString(R.string.measurement_title), event.text),
-                )
-                viewModel.resultCopied(event.task)
-                scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.measurement_copied)) }
+                val clip = ClipData.newPlainText(resources.getString(R.string.measurement_title), event.text)
+                val copied = writeMeasurementClip(context.getSystemService(ClipboardManager::class.java), clip)
+                if (copied) viewModel.resultCopied(event.task)
+                val message = if (copied) R.string.measurement_copied else R.string.generic_error_unknown
+                scope.launch { snackbarHostState.showSnackbar(resources.getString(message)) }
             }
 
             is GaugeUiEvent.Message -> {
@@ -81,6 +81,19 @@ fun GaugeScreen(
         onSeePro = onSeePro,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     )
+}
+
+internal fun writeMeasurementClip(
+    clipboard: ClipboardManager?,
+    clip: ClipData,
+): Boolean {
+    if (clipboard == null) return false
+    return try {
+        clipboard.setPrimaryClip(clip)
+        true
+    } catch (_: RuntimeException) {
+        false
+    }
 }
 
 @Composable

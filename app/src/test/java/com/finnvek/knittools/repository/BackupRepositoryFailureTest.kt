@@ -99,6 +99,10 @@ class BackupRepositoryFailureTest {
                     assertEquals(setOf(originalUri), repository.preservedAttachmentUris())
                     File(pdfs, "later.pdf").writeText("new attachment")
                     assertEquals(setOf(originalUri), repository.preservedAttachmentUris())
+                    inventory.writeText(
+                        """["pattern_pdfs/1/original.pdf","pattern_pdfs/1/../1/later.pdf","../outside","/outside"]""",
+                    )
+                    assertEquals(setOf(originalUri), repository.preservedAttachmentUris())
                     verify(exactly = 1) { BackupTables.references(sql) }
 
                     every { sql.path } returns File(active.parentFile, "knittools.db").absolutePath

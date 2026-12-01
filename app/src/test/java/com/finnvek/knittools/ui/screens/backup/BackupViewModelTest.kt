@@ -199,49 +199,48 @@ class BackupViewModelTest {
             coEvery { repository.cancelPreview(any()) } coAnswers { previewCleanup.await() }
             val viewModel = BackupViewModel(repository, onboarding)
             store.put("backup", viewModel)
-            viewModel.export(uri)
-            runCurrent()
+            try {
+                viewModel.export(uri)
+                runCurrent()
 
-            viewModel.cancel()
-            viewModel.cancel()
-            runCurrent()
-            viewModel.cancel()
-            viewModel.export(null)
-            viewModel.prepare(null)
-            runCurrent()
-            assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
-            assertFalse(viewModel.select())
-            coVerify(exactly = 1) { repository.cancelPreview(null) }
-            viewModel.cancel()
-            runCurrent()
-            previewCleanup.complete(Unit)
-            runCurrent()
-            val cancelled = BackupUiState(error = BackupError.WRITE)
-            assertEquals(cancelled, viewModel.state.value)
-            viewModel.cancel()
-            runCurrent()
-            assertEquals(cancelled, viewModel.state.value)
-            coVerify(exactly = 1) { repository.cancelPreview(any()) }
+                viewModel.cancel()
+                viewModel.cancel()
+                runCurrent()
+                viewModel.export(uri)
+                viewModel.prepare(null)
+                runCurrent()
+                assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
+                assertFalse(viewModel.select())
+                coVerify(exactly = 1) { repository.export(uri) }
+                coVerify(exactly = 0) { repository.cancelPreview(any()) }
 
-            val retry = CompletableDeferred<Unit>()
-            coEvery { repository.export(uri) } coAnswers { retry.await() }
-            assertTrue(viewModel.select())
-            assertEquals(BackupUiState(BackupPhase.SELECTING), viewModel.state.value)
-            viewModel.export(uri)
-            runCurrent()
-            assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
-            operationCleanup.complete(Unit)
-            runCurrent()
-            assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
-            retry.complete(Unit)
-            runCurrent()
-            assertEquals(BackupUiState(BackupPhase.EXPORTED), viewModel.state.value)
-            viewModel.cancel()
-            runCurrent()
-            assertEquals(BackupUiState(BackupPhase.EXPORTED), viewModel.state.value)
-            coVerify(exactly = 2) { repository.export(uri) }
-            coVerify(exactly = 0) { repository.prepare(any(), any()) }
-            coVerify(exactly = 0) { repository.restore(any()) }
+                operationCleanup.complete(Unit)
+                runCurrent()
+                assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
+                assertFalse(viewModel.select())
+                coVerify(exactly = 1) { repository.cancelPreview(null) }
+                previewCleanup.complete(Unit)
+                runCurrent()
+                val cancelled = BackupUiState(error = BackupError.WRITE)
+                assertEquals(cancelled, viewModel.state.value)
+                viewModel.cancel()
+                runCurrent()
+                assertEquals(cancelled, viewModel.state.value)
+                coVerify(exactly = 1) { repository.cancelPreview(any()) }
+
+                coEvery { repository.export(uri) } returns Unit
+                assertTrue(viewModel.select())
+                viewModel.export(uri)
+                runCurrent()
+                assertEquals(BackupUiState(BackupPhase.EXPORTED), viewModel.state.value)
+                coVerify(exactly = 2) { repository.export(uri) }
+                coVerify(exactly = 0) { repository.prepare(any(), any()) }
+                coVerify(exactly = 0) { repository.restore(any()) }
+            } finally {
+                operationCleanup.complete(Unit)
+                previewCleanup.complete(Unit)
+                runCurrent()
+            }
         }
 
     @Test fun nullExportPickerResultRemainsQuiet() = pickerCancellation(export = true)

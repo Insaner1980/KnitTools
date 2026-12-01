@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.data.local.toDomain
+import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitException
@@ -33,6 +35,7 @@ import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.ShapePayload
 import com.finnvek.knittools.domain.model.TextBoxPayload
 import com.finnvek.knittools.repository.CounterRepository
+import com.finnvek.knittools.repository.DeletedPatternAnnotations
 import com.finnvek.knittools.repository.PatternAnnotationLayerRepository
 import com.finnvek.knittools.repository.PatternAnnotationRepository
 import com.finnvek.knittools.repository.ProjectCounterRepository
@@ -720,6 +723,8 @@ class PatternAnnotationViewModelTest {
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
             every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } returns 61L
+            val removed = mockk<DeletedPatternAnnotations>()
+            coEvery { annotationRepository.deleteAnnotation(61L) } returns removed
             val viewModel =
                 PatternAnnotationViewModel(
                     SavedStateHandle(mapOf("savedPatternId" to 12L)),
@@ -750,11 +755,11 @@ class PatternAnnotationViewModelTest {
 
             viewModel.redo()
             advanceUntilIdle()
-            coVerify(exactly = 1) { annotationRepository.restoreBatch(match { it.single().id == 61L }) }
+            coVerify(exactly = 1) { annotationRepository.restoreDeleted(removed) }
         }
 
     @Test
-    fun `eraser deletes the topmost editable shape`() =
+    fun `eraser deletes the topmost shape and queues a second hit while saving`() =
         runTest {
             val layerRepository = mockk<PatternAnnotationLayerRepository>()
             val annotationRepository = mockk<PatternAnnotationRepository>(relaxed = true)
@@ -775,10 +780,25 @@ class PatternAnnotationViewModelTest {
                     zIndex = 3L,
                 )
             val topShape = lowerShape.copy(id = 61L, zIndex = 4L)
+            val separateShape =
+                lowerShape.copy(
+                    id = 62L,
+                    zIndex = 5L,
+                    payload =
+                        (lowerShape.payload as ShapePayload).copy(
+                            start = NormalizedPatternPoint(0.8f, 0.3f),
+                            end = NormalizedPatternPoint(0.9f, 0.8f),
+                        ),
+                )
+            val firstDelete = CompletableDeferred<Unit>()
+            coEvery { annotationRepository.deleteAnnotation(61L) } coAnswers {
+                firstDelete.await()
+                DeletedPatternAnnotations(listOf(topShape.toEntity()))
+            }
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
             every { annotationRepository.observePage(31L, 0) } returns
-                flowOf(listOf(lowerShape, topShape))
+                flowOf(listOf(lowerShape, topShape, separateShape))
             val viewModel =
                 PatternAnnotationViewModel(
                     SavedStateHandle(mapOf("savedPatternId" to 12L)),
@@ -793,10 +813,20 @@ class PatternAnnotationViewModelTest {
             runCurrent()
             assertEquals(61L, viewModel.uiState.value.selectedAnnotationId)
             viewModel.eraseStrokeAt(NormalizedPatternPoint(0.2f, 0.5f))
+            try {
+                runCurrent()
+                coVerify(exactly = 1) { annotationRepository.deleteAnnotation(61L) }
+                viewModel.eraseStrokeAt(NormalizedPatternPoint(0.8f, 0.5f))
+                runCurrent()
+                coVerify(exactly = 0) { annotationRepository.deleteAnnotation(62L) }
+            } finally {
+                firstDelete.complete(Unit)
+            }
             advanceUntilIdle()
 
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(61L) }
             coVerify(exactly = 0) { annotationRepository.deleteAnnotation(60L) }
+            coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
         }
 
     @Test
@@ -969,12 +999,8 @@ class PatternAnnotationOrderingViewModelTest {
         init {
             every { route.annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
             every { route.annotationRepository.observePage(41L, 0) } returns annotations
-            coEvery { route.annotationRepository.updateAnnotation(any()) } coAnswers {
-                val changed = firstArg<PatternAnnotation>()
-                annotations.value = annotations.value.map { if (it.id == changed.id) changed else it }
-            }
-            coEvery { route.annotationRepository.restoreBatch(any()) } coAnswers {
-                val changed = firstArg<List<PatternAnnotation>>().associateBy { it.id }
+            coEvery { route.annotationRepository.replaceIfUnchanged(any(), any()) } coAnswers {
+                val changed = secondArg<List<PatternAnnotation>>().associateBy { it.id }
                 annotations.value = annotations.value.map { changed[it.id] ?: it }
             }
             coEvery { route.annotationRepository.insertAnnotation(any()) } coAnswers {
@@ -1179,7 +1205,10 @@ class PatternAnnotationDocumentSelectionTest {
             val gate = CompletableDeferred<Unit>()
             every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
             coEvery { route.annotationRepository.insertAnnotation(any()) } returnsMany listOf(101L, 102L)
-            coEvery { route.annotationRepository.deleteAnnotation(101L) } coAnswers { gate.await() }
+            coEvery { route.annotationRepository.deleteAnnotation(101L) } coAnswers {
+                gate.await()
+                mockk<DeletedPatternAnnotations>()
+            }
             val viewModel = route.viewModel()
             advanceUntilIdle()
             viewModel.setActiveTool(PatternAnnotationTool.PEN)
@@ -1345,6 +1374,7 @@ class PatternAnnotationDocumentSelectionTest {
             coEvery { route.annotationRepository.insertAnnotation(any()) } answers { ++nextId }
             coEvery { route.annotationRepository.deleteAnnotation(any()) } answers {
                 deletedIds += firstArg<Long>()
+                mockk<DeletedPatternAnnotations>()
             }
             val viewModel = route.viewModel()
             advanceUntilIdle()
@@ -1778,6 +1808,52 @@ class PatternAnnotationWriteFeedbackTest {
         }
 
     @Test
+    fun `failed stroke retries only on its original page`() =
+        runTest {
+            val fixture = WriteFixture()
+            advanceUntilIdle()
+            fixture.nextWrite = { throw IOException("stroke rejected") }
+            fixture.stroke()
+            advanceUntilIdle()
+            fixture.vm.setCurrentPage(1)
+            advanceUntilIdle()
+            assertFalse(fixture.vm.uiState.value.canRetryStroke)
+            fixture.vm.retryFailedStroke()
+            advanceUntilIdle()
+            assertEquals(1, fixture.writeAttempts)
+            fixture.vm.setCurrentPage(0)
+            advanceUntilIdle()
+            fixture.vm.retryFailedStroke()
+            advanceUntilIdle()
+            val saved = fixture.rows.value.single()
+            assertEquals(0, saved.page)
+            assertFalse(fixture.vm.uiState.value.canRetryStroke)
+        }
+
+    @Test
+    fun `unchanged movement preserves redo`() =
+        runTest {
+            val fixture = WriteFixture()
+            fixture.seedShape()
+            advanceUntilIdle()
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
+            fixture.vm.moveSelected(-1f, 0f)
+            advanceUntilIdle()
+            fixture.vm.addTextBox("Temporary")
+            advanceUntilIdle()
+            fixture.vm.undo()
+            advanceUntilIdle()
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.1f, 0.3f))
+            advanceUntilIdle()
+            assertEquals(99L, fixture.vm.uiState.value.selectedAnnotationId)
+            val attempts = fixture.writeAttempts
+            fixture.vm.moveSelected(-0.02f, 0f)
+            advanceUntilIdle()
+            assertEquals(attempts, fixture.writeAttempts)
+            assertTrue(fixture.vm.uiState.value.canRedo)
+        }
+
+    @Test
     fun `finishing the next gesture after a failure does not acknowledge the failed stroke`() =
         runTest {
             val fixture = WriteFixture()
@@ -2093,14 +2169,16 @@ class PatternAnnotationWriteFeedbackTest {
                 rows.value += inserted
                 inserted.id
             }
-            coEvery { repository.updateAnnotation(any()) } coAnswers {
+            coEvery { repository.replaceIfUnchanged(any(), any()) } coAnswers {
                 beforeWrite()
-                val after = firstArg<PatternAnnotation>()
+                val after = secondArg<List<PatternAnnotation>>().single()
                 rows.value = rows.value.map { if (it.id == after.id) after else it }
             }
             coEvery { repository.deleteAnnotation(any()) } coAnswers {
                 beforeWrite()
-                rows.value = rows.value.filterNot { it.id == firstArg<Long>() }
+                val (removed, remaining) = rows.value.partition { it.id == firstArg<Long>() }
+                rows.value = remaining
+                DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
             }
             coEvery { repository.clearPage(any(), any()) } coAnswers {
                 beforeWrite()
@@ -2110,11 +2188,11 @@ class PatternAnnotationWriteFeedbackTest {
                             it.page == secondArg<Int>()
                     }
                 rows.value = remaining
-                removed
+                DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
             }
-            coEvery { repository.restoreBatch(any()) } coAnswers {
+            coEvery { repository.restoreDeleted(any()) } coAnswers {
                 beforeWrite()
-                val restored = firstArg<List<PatternAnnotation>>()
+                val restored = firstArg<DeletedPatternAnnotations>().rows.map { checkNotNull(it.toDomain()) }
                 rows.value = rows.value.filterNot { row -> restored.any { it.id == row.id } } + restored
             }
             coEvery { repository.updateText(any(), any(), any()) } coAnswers {
@@ -2576,7 +2654,7 @@ class PatternAnnotationExportOwnershipTest {
             freshGate.await()
         }
         val fresh = fixture.ready()
-        fixture.deliver(fresh)
+        fixture.deliver(fresh, destination = mockk())
         runCurrent()
         fixture.deliver(old, destination = null)
         oldGate.complete(Unit)
@@ -2600,7 +2678,7 @@ class PatternAnnotationExportOwnershipTest {
             runCurrent()
             fixture.switchToB()
             fixture.onExport = { throw IOException("current failure") }
-            fixture.deliver(fixture.ready())
+            fixture.deliver(fixture.ready(), destination = mockk())
             runCurrent()
             assertTrue(fixture.vm.uiState.value.exportFailed)
             gate.complete(Unit)
@@ -2810,6 +2888,29 @@ class PatternAnnotationExportDestinationTest {
             assertTrue(source.isFile)
             assertEquals("Existing PDF", existing.readText())
             assertFalse(empty.exists())
+        }
+
+    @Test
+    fun `same destination stays reserved until cancelled export cleanup finishes`() =
+        runTest {
+            val fixture = ExportFixture(this)
+            val cleanup = CompletableDeferred<Unit>()
+            fixture.onExport = { withContext(NonCancellable) { cleanup.await() } }
+            fixture.deliver(fixture.ready())
+            runCurrent()
+            fixture.switchToB()
+            fixture.onExport = {}
+            fixture.deliver(fixture.ready())
+            runCurrent()
+            assertEquals(1, fixture.exports.size)
+            assertTrue(fixture.vm.uiState.value.exportFailed)
+            coVerify(exactly = 0) { fixture.exporter.removeEmptyDestination(any(), any()) }
+            cleanup.complete(Unit)
+            runCurrent()
+            fixture.deliver(fixture.ready())
+            runCurrent()
+            assertEquals(2, fixture.exports.size)
+            assertFalse(fixture.vm.uiState.value.exportFailed)
         }
 
     private fun TestScope.realExporter(): PatternPdfExporter {

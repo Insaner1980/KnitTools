@@ -25,7 +25,7 @@ Odotetut sopimusarvot, varmistettu nykyisista lahdetiedostoista:
   yarn_photos, pattern_pdfs, broad files/cache/external roots ja external storage roots eivat kuulu jaettuun pintaan.
 - Release signing gate riippuu KNITTOOLS_* signing -ymparistomuuttujista.
 - Google Services -konfiguraatio on sallittu vain Firebase Crashlyticsia varten; Firebase Auth/Functions eivat kuulu Androidiin.
-  Firebase Crashlytics SDK ja Gradle-plugin ovat sallittuja julkaisuversion kaatumisraportointiin.
+  Crashlytics alustetaan vain tallennetulla luvalla. Release-koonnin R8-mapping on erillinen.
   app/google-services.json saa olla paikallinen ignoroitu tiedosto, ja debug-build voi luoda
   app/src/debug/google-services.json -placeholderin, mutta kumpikaan ei saa olla git-indexissa.
 - debug.credentials.properties on paikallinen, ignoroitu ja git-indexin ulkopuolella.
@@ -172,12 +172,41 @@ function Get-CodeLines {
     }
 
     $rawLines = @(Get-Content -LiteralPath $path)
+    $rawText = $rawLines -join "`n"
+    $lexemes = [regex]@'
+(?sx)""".*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*|//[^\r\n]*|\#[^\r\n]*
+'@
+    $blockMarkers = [regex]'/\*|\*/'
+    $codeText = [Text.StringBuilder]::new($rawText)
+    $offset = 0
+    while ($offset -lt $rawText.Length) {
+        $token = $lexemes.Match($rawText, $offset)
+        if (!$token.Success) { break }
+        $offset = $token.Index + $token.Length
+        if ($token.Value -eq '/*') {
+            $depth = 1
+            while ($depth -gt 0 -and $offset -lt $rawText.Length) {
+                $marker = $blockMarkers.Match($rawText, $offset)
+                if (!$marker.Success) {
+                    $offset = $rawText.Length
+                    break
+                }
+                $offset = $marker.Index + $marker.Length
+                if ($marker.Value -eq '/*') { $depth++ } else { $depth-- }
+            }
+        } elseif (!$token.Value.StartsWith('//') -and !$token.Value.StartsWith('#')) {
+            continue
+        }
+        $length = $offset - $token.Index
+        $masked = $rawText.Substring($token.Index, $length) -replace '[^\r\n]', ' '
+        [void]$codeText.Remove($token.Index, $length).Insert($token.Index, $masked)
+    }
+    $codeLines = $codeText.ToString() -split "`n"
     $result = @()
     for ($index = 0; $index -lt $rawLines.Count; $index++) {
-        $code = ($rawLines[$index] -replace '//.*$', '') -replace '#.*$', ''
         $result += [pscustomobject]@{
             Number = $index + 1
-            Text = $code
+            Text = $codeLines[$index]
             Raw = $rawLines[$index]
         }
     }
@@ -455,6 +484,7 @@ function Test-ExportedSurface {
                 $exported = Get-AndroidAttribute -Node $node -Name "exported"
                 $permission = Get-AndroidAttribute -Node $node -Name "permission"
                 $nodeOperation = $node.GetAttribute("node", $toolsNamespace)
+                $removedAttributes = @($node.GetAttribute("remove", $toolsNamespace) -split ',' | ForEach-Object { $_.Trim() -replace '^.*:', '' })
                 if ($name -and $name.StartsWith(".")) {
                     $key = "$($node.LocalName)|$package$name"
                 } elseif ($name -and !$name.Contains(".")) {
@@ -467,6 +497,8 @@ function Test-ExportedSurface {
                 if ($expected.ContainsKey($key)) {
                     if ($nodeOperation -in @("remove", "removeAll")) {
                         $problem = "expected component '$key' is removed"
+                    } elseif ('exported' -in $removedAttributes) {
+                        $problem = "component '$key' explicitly removes the required exported attribute"
                     } elseif ((!$inputManifest.Overlay -or $exported -or $nodeOperation -eq "replace") -and
                         $exported -ne $expected[$key]) {
                         $problem = "component '$key' exported expected '$($expected[$key])' but was '$exported'"
@@ -540,6 +572,41 @@ function Test-FileProviderRoots {
             }
         }
 
+        $releaseManifest = 'app/src/release/AndroidManifest.xml'
+        $builtManifest = Get-BuiltReleaseManifestPath
+        $toolsNamespace = 'http://schemas.android.com/tools'
+        foreach ($candidate in @($releaseManifest, $builtManifest) | Where-Object { $_ -and (Test-Path -LiteralPath (Join-RepoPath $_)) }) {
+            $release = Read-XmlFile $candidate
+            $releaseProvider = @($release.DocumentElement.SelectNodes('application/provider')) |
+                Where-Object { (Get-AndroidAttribute -Node $_ -Name 'name') -eq 'androidx.core.content.FileProvider' } |
+                Select-Object -First 1
+            if ($null -eq $releaseProvider) {
+                if ($candidate -eq $builtManifest) {
+                    $problems += "FileProvider is missing in $candidate"
+                    $firstPath = $candidate
+                }
+                continue
+            }
+            $releaseMetadata = @($releaseProvider.SelectNodes('meta-data')) |
+                Where-Object { (Get-AndroidAttribute -Node $_ -Name 'name') -eq 'android.support.FILE_PROVIDER_PATHS' } |
+                Select-Object -First 1
+            $releaseResource = Get-AndroidAttribute -Node $releaseMetadata -Name 'resource'
+            $isMerged = $candidate -eq $builtManifest
+            $providerReplacement = $releaseProvider.GetAttribute('node', $toolsNamespace) -in @('remove', 'removeAll', 'replace')
+            $metadataRemoval = @($releaseProvider.SelectNodes('meta-data')) | Where-Object {
+                $_.GetAttribute('node', $toolsNamespace) -eq 'removeAll' -or
+                    ($_ -eq $releaseMetadata -and ($_.GetAttribute('node', $toolsNamespace) -eq 'remove' -or
+                        @(($_.GetAttribute('remove', $toolsNamespace) -split ',') -match '\bresource\s*$').Count -gt 0))
+            }
+            $metadataReplacement = $null -ne $releaseMetadata -and $releaseMetadata.GetAttribute('node', $toolsNamespace) -eq 'replace'
+            if ($metadataRemoval -or (($isMerged -or $providerReplacement -or $metadataReplacement -or $releaseResource) -and
+                $releaseResource -ne '@xml/file_paths')) {
+                $problems += "FileProvider metadata in $candidate must preserve '@xml/file_paths'"
+                $firstPath = $candidate
+                $firstLine = Get-LineNumber -RelativePath $candidate -Pattern 'FILE_PROVIDER_PATHS|FileProvider'
+            }
+        }
+
         $xml = Read-XmlFile $pathsPath
         $expected = @{
             "files-path|progress_photos|progress_photos/" = $true
@@ -587,7 +654,7 @@ function Test-ReleaseGates {
     $relativePath = "app/build.gradle.kts"
 
     try {
-        $text = Read-TextFile $relativePath
+        $text = (Get-CodeLines $relativePath | ForEach-Object { $_.Text }) -join "`n"
         $requiredAnchors = @(
             "releaseSigningEnvNames",
             "releaseSigningAvailable",
@@ -614,7 +681,7 @@ function Test-ReleaseGates {
 
         $missing = @($requiredAnchors | Where-Object { -not $text.Contains($_) })
         if ($missing.Count -eq 0 -and $legacyRavelryAnchors.Count -eq 0) {
-            Add-Pass -Check $check -Message "release signing and Firebase config gates match contract"
+            Add-Pass -Check $check -Message "release signing and Firebase config anchors are present (static drift check)"
         } else {
             $parts = @()
             if ($missing.Count -gt 0) {
@@ -668,6 +735,24 @@ function Test-FirebaseBoundary {
             foreach ($file in $trackedVariantConfigs.Output | Where-Object { $_ -notin $googleServicesPaths }) {
                 $problems += "$file is tracked by git"
                 $firstPath = $file
+            }
+        }
+
+        $built = Get-BuiltReleaseManifestPath
+        if ($built) {
+            $app = (Read-XmlFile $built).DocumentElement.SelectSingleNode("application")
+            $meta = @($app.SelectNodes("meta-data") | Where-Object {
+                (Get-AndroidAttribute $_ "name") -eq "firebase_crashlytics_collection_enabled"
+            })
+            $providers = @($app.SelectNodes("provider") | ForEach-Object { Get-AndroidAttribute $_ "name" })
+            $cct = @($app.SelectNodes("service/meta-data") | Where-Object {
+                (Get-AndroidAttribute $_ "value") -eq "cct"
+            } | ForEach-Object { Get-AndroidAttribute $_ "name" })
+            if ($meta.Count -ne 1 -or (Get-AndroidAttribute $meta[0] "value") -ne "false" -or
+                "com.google.firebase.provider.FirebaseInitProvider" -in $providers -or
+                $cct.Count -ne 1 -or $cct[0] -ne "backend:com.finnvek.knittools.analytics.PrivacyTransportBackendFactory") {
+                $problems += "merged release must keep Firebase startup closed and route legacy CCT jobs through the privacy filter"
+                $firstPath = $built
             }
         }
 
@@ -751,12 +836,14 @@ function Test-SentryBoundary {
 
         foreach ($file in $gradleFiles) {
             foreach ($line in Get-CodeLines $file) {
-                $releaseDependency = $line.Text -match '^\s*(implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\('
-                $usesSentryAlias = $releaseDependency -and @(
-                    [regex]::Matches($line.Text, '\blibs\.([\w.]+)') |
-                        Where-Object { $_.Groups[1].Value -in $sentryAliases }
-                ).Count -gt 0
-                if (($releaseDependency -and $line.Text -match 'sentry|io\.sentry|libs\.sentry') -or $usesSentryAlias -or
+                $releaseCalls = [regex]::Matches($line.Text, '(?<![\w.])(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\([^;{}]*?\)')
+                $releaseSentry = $releaseCalls | Where-Object {
+                    $_.Value -match 'sentry' -or @(
+                        [regex]::Matches($_.Value, '\blibs\.([\w.]+)') |
+                            Where-Object { $_.Groups[1].Value -in $sentryAliases }
+                    ).Count -gt 0
+                }
+                if ($releaseSentry -or
                     $line.Text -match '\bid\s*(?:\(\s*|=\s*)["'']io\.sentry(?:\.[\w.-]+)?["'']|alias\s*\(\s*libs\.plugins\.sentry\b') {
                     $problems += "release-visible Sentry dependency in $file"
                     if ($null -eq $firstLine) {
@@ -1331,6 +1418,13 @@ function Test-WidgetOAuthBoundary {
             [pscustomobject]@{ Path = $requestPath; Text = $requestText; Pattern = "isOAuthCallback" },
             [pscustomobject]@{ Path = $manifestPath; Text = $manifestText; Pattern = "ravelry-auth-complete" }
         )
+        foreach ($releasePath in @('app/src/release/AndroidManifest.xml', (Get-BuiltReleaseManifestPath))) {
+            if ($releasePath -and (Test-Path -LiteralPath (Join-RepoPath $releasePath))) {
+                $oauthSurfaces += [pscustomobject]@{
+                    Path = $releasePath; Text = (Read-TextFile $releasePath); Pattern = 'ravelry-auth-complete'
+                }
+            }
+        }
         foreach ($surface in $oauthSurfaces) {
             if ($surface.Text.Contains($surface.Pattern)) {
                 $line = Get-LineNumber -RelativePath $surface.Path -Pattern ([regex]::Escape($surface.Pattern))

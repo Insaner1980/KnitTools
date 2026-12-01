@@ -38,6 +38,7 @@ class BrazilianPortugueseLocaleContractTest {
         base.filterValues { it.getAttribute("translatable") != "false" }.forEach { (name, original) ->
             if (name !in brazilian && name in deferred) return@forEach
             val localized = brazilian.getValue(name)
+            assertEquals(name, original.tagName, localized.tagName)
             val variants = if (localized.tagName == "plurals") items(localized) else listOf(localized)
             if (localized.tagName == "plurals") {
                 assertEquals(name, setOf("one", "many", "other"), variants.map { it.getAttribute("quantity") }.toSet())

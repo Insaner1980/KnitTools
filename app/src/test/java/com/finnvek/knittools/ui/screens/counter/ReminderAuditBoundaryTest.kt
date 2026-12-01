@@ -45,7 +45,7 @@ class ReminderAuditBoundaryTest : CounterViewModelFixture() {
         every { reminders.getRemindersForProject(7) } returns rows
         every { reminders.getRemindersForProject(8) } returns flowOf(listOf(other))
         val gate = CompletableDeferred<Unit>()
-        coEvery { reminders.delete(7, 1) } coAnswers {
+        coEvery { reminders.delete(7, 1, first) } coAnswers {
             gate.await()
             rows.value = rows.value.filterNot { it.id == 1L }
             ReminderMutationResult.Success(1)
@@ -65,7 +65,7 @@ class ReminderAuditBoundaryTest : CounterViewModelFixture() {
             model.uiState.value.activeAlert
                 ?.id,
         )
-        if (edit) model.updateReminder(1, 20, null, "Edited") else model.deleteReminder(1)
+        if (edit) model.updateReminder(first, 20, null, "Edited") else model.deleteReminder(first)
         runCurrent()
         if (switchProject) {
             val next = CounterProject(id = 8, name = "Other project", count = 10)
@@ -112,10 +112,10 @@ class ReminderAuditBoundaryTest : CounterViewModelFixture() {
             }
             assertEquals(20, rows.single { it.id == 1L }.targetRow)
         } else {
-            coVerify(exactly = 1) { reminders.delete(7, 1) }
+            coVerify(exactly = 1) { reminders.delete(7, 1, first) }
             assertEquals(false, rows.any { it.id == 1L })
         }
-        coVerify(exactly = 0) { reminders.delete(8, any()) }
+        coVerify(exactly = 0) { reminders.delete(8, any(), any()) }
         coVerify(exactly = 0) { reminders.update(8, any(), any()) }
     }
 }

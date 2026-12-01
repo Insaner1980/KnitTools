@@ -17,6 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -490,6 +491,19 @@ class BackupTablesTest {
         assertThrows(BackupException::class.java) {
             BackupTables.export(db, temporary.newFolder(), { _, _ -> }, BackupBudget(limits)) {}
         }
+    }
+
+    @Test fun tableExportKeepsTheDiskReserveBeforeWritingBufferedRows() {
+        val folder =
+            object : File(temporary.newFolder().path) {
+                override fun getUsableSpace() = BackupFormat.RESERVE
+            }
+        val failure =
+            assertThrows(BackupException::class.java) { BackupTables.export(database(), folder, { _, _ -> }) {} }
+        assertEquals(BackupError.SPACE, failure.error)
+        val table = File(folder, "tables/counter_projects.jsonl")
+        assertTrue(table.isFile)
+        assertEquals(0L, table.length())
     }
 
     @Test fun exportAndRestoreRejectTheSameOversizedTextField() {

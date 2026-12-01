@@ -134,6 +134,24 @@ class TrialNoticeRestorationTest {
     }
 
     @Test
+    fun resumedExpiredNoticeClearsAPriceChangeFromWhileItWasHidden() {
+        launch()
+        waitText(R.string.trial_ended_screen_title)
+        val host = checkNotNull(scenario)
+        host.moveToState(Lifecycle.State.CREATED)
+        val billing = app.billingManager.get()
+        val review = billing.javaClass.getDeclaredField("priceNeedsReview").apply { isAccessible = true }
+        instrumentation.runOnMainSync { review.setBoolean(billing, true) }
+        try {
+            host.moveToState(Lifecycle.State.RESUMED)
+            waitText(R.string.trial_ended_screen_title)
+            host.onActivity { assertFalse(review.getBoolean(billing)) }
+        } finally {
+            instrumentation.runOnMainSync { review.setBoolean(billing, false) }
+        }
+    }
+
+    @Test
     fun purchaseFeedbackSurvivesTheNoticeBeingHiddenDuringCheckout() {
         launch()
         waitText(R.string.trial_ended_screen_title)

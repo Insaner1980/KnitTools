@@ -152,6 +152,7 @@ import com.finnvek.knittools.ui.components.mainCounterCountTextInline
 import com.finnvek.knittools.ui.components.mainCounterLabelText
 import com.finnvek.knittools.ui.components.projectDocumentDisplayName
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.AdaptiveDropdownMenu
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
@@ -2116,7 +2117,7 @@ private fun PatternPageJumpDialog(
     onConfirm: (Int) -> Unit,
 ) {
     // Syöte alustetaan dialogin avautuessa; lukulinjan sivunvaihto ei saa nollata kirjoitettua numeroa.
-    var pageInput by rememberSaveable(totalPages) { mutableStateOf((currentPage + 1).toString()) }
+    var pageInput by rememberSaveableText((currentPage + 1).toString(), totalPages)
     val parsedPage = pageInput.toIntOrNull()
     val isValidPage = parsedPage != null && parsedPage in 1..totalPages
 

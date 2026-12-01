@@ -4,7 +4,7 @@ const val WEB_PATTERN_SHARED_TEXT_MAX_LENGTH = 16 * 1_024
 
 private const val WEB_PATTERN_SHARED_SUBJECT_MAX_LENGTH = 4 * 1_024
 private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*://[^\s<>\"]+""")
-private val POTENTIAL_UNSUPPORTED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*:[^\s]+""")
+private val POTENTIAL_UNSUPPORTED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*:[^\s<>\"]+""")
 
 sealed interface WebPatternShareParseResult {
     data class WebLink(
@@ -29,10 +29,10 @@ sealed interface WebPatternShareParseResult {
 // Syöterajat ja tyypitetyt virheet palautetaan ennen muuta käsittelyä.
 @Suppress("ReturnCount")
 fun parseWebPatternSharedText(
-    text: String?,
+    text: CharSequence?,
     subject: String?,
 ): WebPatternShareParseResult {
-    if (text.orEmpty().length > WEB_PATTERN_SHARED_TEXT_MAX_LENGTH ||
+    if ((text?.length ?: 0) > WEB_PATTERN_SHARED_TEXT_MAX_LENGTH ||
         subject.orEmpty().length > WEB_PATTERN_SHARED_SUBJECT_MAX_LENGTH
     ) {
         return WebPatternShareParseResult.TooLong
@@ -40,7 +40,9 @@ fun parseWebPatternSharedText(
     if (text.isNullOrBlank()) return WebPatternShareParseResult.Empty
     if (
         POTENTIAL_UNSUPPORTED_URL_PATTERN.findAll(text).any { match ->
-            match.value.length > WEB_PATTERN_URL_MAX_LENGTH
+            val precedingCharacter = text.getOrNull(match.range.first - 1)
+            match.value.length > WEB_PATTERN_URL_MAX_LENGTH &&
+                match.value.trimExplicitWrapper(precedingCharacter).length > WEB_PATTERN_URL_MAX_LENGTH
         }
     ) {
         return WebPatternShareParseResult.TooLong
@@ -56,7 +58,16 @@ fun parseWebPatternSharedText(
         val hasSurroundingText =
             firstTextIndex < match.range.first || lastTextIndex > match.range.last
         val precedingCharacter = text.getOrNull(match.range.first - 1)
-        val candidate = match.value.trimSharedUrlPunctuation(hasSurroundingText, precedingCharacter)
+        val followingCharacter = text.getOrNull(match.range.last + 1)
+        val pairedWrapper =
+            (precedingCharacter == '<' && followingCharacter == '>') ||
+                (precedingCharacter == '"' && followingCharacter == '"')
+        val candidate =
+            if (pairedWrapper) {
+                match.value
+            } else {
+                match.value.trimSharedUrlPunctuation(hasSurroundingText, precedingCharacter)
+            }
         val validation =
             validateWebPatternUrl(candidate) as? WebPatternUrlValidation.Valid
                 ?: return WebPatternShareParseResult.Invalid
@@ -89,19 +100,20 @@ private fun String.trimSharedUrlPunctuation(
     hasSurroundingText: Boolean,
     precedingCharacter: Char?,
 ): String {
+    val unwrapped = trimExplicitWrapper(precedingCharacter)
+    if (unwrapped != this) return unwrapped
+    if (!hasSurroundingText || '?' in this || '#' in this) return this
+    return dropUnmatchedClosingSuffix().trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
+}
+
+private fun String.trimExplicitWrapper(precedingCharacter: Char?): String {
     val openingDelimiterIndex = precedingCharacter?.let { SHARED_OPENING_DELIMITERS.indexOf(it) } ?: -1
-    val candidate =
-        when {
-            openingDelimiterIndex >= 0 -> dropUnmatchedClosingSuffix(openingDelimiterIndex)
-            hasSurroundingText && '?' !in this && '#' !in this -> dropUnmatchedClosingSuffix()
-            else -> this
-        }
+    if (openingDelimiterIndex >= 0) return dropUnmatchedClosingSuffix(openingDelimiterIndex)
     if (precedingCharacter == '\'') {
-        val quoted = candidate.trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
+        val quoted = trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
         if (quoted.endsWith('\'')) return quoted.dropLast(1)
     }
-    if (!hasSurroundingText || '?' in candidate || '#' in candidate) return candidate
-    return candidate.trimEnd { character -> character in SHARED_SENTENCE_PUNCTUATION }
+    return this
 }
 
 private fun String.dropUnmatchedClosingSuffix(wrapperIndex: Int? = null): String {

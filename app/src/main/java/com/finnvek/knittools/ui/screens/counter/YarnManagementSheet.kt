@@ -33,6 +33,8 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,6 +74,8 @@ import com.finnvek.knittools.ui.components.RowOverflowMenu
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.SheetOptionRow
 import com.finnvek.knittools.ui.components.SheetTitle
+import com.finnvek.knittools.ui.components.rememberBoundedEditorState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import com.finnvek.knittools.ui.theme.yarnColorForId
@@ -95,9 +99,8 @@ fun YarnManagementSheet(
     var pendingCreation by remember { mutableStateOf(actions.pendingProjectYarnNoteCreation()) }
     var createResult by remember { mutableStateOf<ProjectYarnNoteEditResult?>(null) }
     var showProjectYarnForm by rememberSaveable { mutableStateOf(false) }
-    var editingNote by rememberSaveable(
-        stateSaver = ProjectYarnNoteEditorSaver,
-    ) { mutableStateOf<ProjectYarnNote?>(null) }
+    var editingNote by rememberBoundedEditorState<ProjectYarnNote?>(null, ProjectYarnNoteEditorSaver)
+    var editGeneration by rememberSaveable { mutableIntStateOf(0) }
     val headingFocus = remember { FocusRequester() }
 
     LaunchedEffect(pendingCreation) {
@@ -170,7 +173,10 @@ fun YarnManagementSheet(
                     proState = proState,
                     proAccessReady = proAccessReady,
                     onDeleteProjectYarnNote = actions.onDeleteProjectYarnNote,
-                    onEditProjectYarnNote = { editingNote = it },
+                    onEditProjectYarnNote = {
+                        editGeneration++
+                        editingNote = it
+                    },
                     onSaveProjectYarnNoteToMyYarn = actions.onSaveProjectYarnNoteToMyYarn,
                     usageItems = usageItems,
                     onUsage = onUsage,
@@ -213,11 +219,13 @@ fun YarnManagementSheet(
         )
     }
     editingNote?.let { original ->
-        ProjectYarnNoteEditor(
-            original = original,
-            onSave = actions.onEditProjectYarnNote,
-            onDismiss = { editingNote = null },
-        )
+        key(editGeneration) {
+            ProjectYarnNoteEditor(
+                original = original,
+                onSave = actions.onEditProjectYarnNote,
+                onDismiss = { editingNote = null },
+            )
+        }
     }
 }
 
@@ -410,10 +418,10 @@ internal fun ProjectYarnForm(
     saving: Boolean = false,
     result: ProjectYarnNoteEditResult? = null,
 ) {
-    var name by rememberSaveable { mutableStateOf(initialNote?.name.orEmpty()) }
-    var description by rememberSaveable { mutableStateOf(initialNote?.description.orEmpty()) }
-    var quantity by rememberSaveable { mutableStateOf(initialNote?.quantity?.toString() ?: "1") }
-    var notes by rememberSaveable { mutableStateOf(initialNote?.notes.orEmpty()) }
+    var name by rememberSaveableText(initialNote?.name.orEmpty())
+    var description by rememberSaveableText(initialNote?.description.orEmpty())
+    var quantity by rememberSaveableText(initialNote?.quantity?.toString() ?: "1")
+    var notes by rememberSaveableText(initialNote?.notes.orEmpty())
     val parsedQuantity = if (quantity.isEmpty()) 1 else quantity.toIntOrNull()?.takeIf { it > 0 }
 
     FormSheet(
@@ -541,11 +549,13 @@ internal fun ProjectYarnNoteEditor(
     )
 }
 
+private const val MAX_SAVED_YARN_CHARS = 4_096
+
 private val ProjectYarnNoteEditorSaver =
     listSaver<ProjectYarnNote?, Any>(
         save = {
-            if (it ==
-                null
+            if (it == null ||
+                it.name.length.toLong() + it.description.length + it.notes.length > MAX_SAVED_YARN_CHARS
             ) {
                 emptyList()
             } else {

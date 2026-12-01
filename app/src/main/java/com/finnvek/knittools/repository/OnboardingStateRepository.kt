@@ -17,6 +17,7 @@ import com.finnvek.knittools.domain.model.OnboardingStep
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.SerializationException
@@ -30,7 +31,7 @@ import javax.inject.Singleton
 
 const val ONBOARDING_STATE_VERSION = 1
 
-private val Context.onboardingDataStore by preferencesDataStore(
+internal val Context.onboardingDataStore by preferencesDataStore(
     name = "onboarding_state",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
@@ -124,6 +125,8 @@ class OnboardingStateRepository internal constructor(
             prefs[KEY_INITIALIZED_VERSION] = ONBOARDING_STATE_VERSION
         }
     }
+
+    suspend fun isWelcomeDismissed(): Boolean = dataStore.data.first()[KEY_WELCOME_DISMISSED] == true
 
     suspend fun dismissWelcome() {
         dataStore.editPreferencesSafely { it[KEY_WELCOME_DISMISSED] = true }

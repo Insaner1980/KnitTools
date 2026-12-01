@@ -22,6 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import java.io.BufferedReader
 import java.io.File
+import java.io.FileOutputStream
 
 internal data class BackupColumn(
     val name: String,
@@ -89,7 +90,18 @@ internal object BackupTables {
                     budget.limits.maxTableBytes,
                     BackupError.VALIDATION,
                 )
-            file.bufferedWriter().use { output ->
+            val stream =
+                object : FileOutputStream(file) {
+                    override fun write(
+                        bytes: ByteArray,
+                        offset: Int,
+                        length: Int,
+                    ) {
+                        BackupFormat.space(directory, length.toLong())
+                        super.write(bytes, offset, length)
+                    }
+                }
+            stream.bufferedWriter().use { output ->
                 output.append(header).append('\n')
                 db.query("SELECT * FROM `$table`").use { cursor ->
                     while (cursor.moveToNext()) {

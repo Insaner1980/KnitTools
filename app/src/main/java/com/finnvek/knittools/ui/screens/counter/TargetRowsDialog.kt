@@ -8,8 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +21,7 @@ import com.finnvek.knittools.ui.components.NumberInputField
 import com.finnvek.knittools.ui.components.NumberInputOptions
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 
 @Composable
 fun TargetRowsDialog(
@@ -32,7 +31,7 @@ fun TargetRowsDialog(
     onConfirm: (Int) -> Unit,
     onRemove: () -> Unit,
 ) {
-    var text by rememberSaveable { mutableStateOf(currentTarget?.toString() ?: "") }
+    var text by rememberSaveableText(currentTarget?.toString() ?: "")
     val parsed = parseTargetRows(text)
     val locale = rememberCurrentLocale()
 

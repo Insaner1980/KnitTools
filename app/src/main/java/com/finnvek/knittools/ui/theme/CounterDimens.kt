@@ -49,6 +49,7 @@ object CounterDimens {
     @Suppress("MayBeConstant")
     val LargeHeroScale = 1.4f
     val CounterMainNumberFontSize = 115.sp
+    val CounterCompactNumberPreferredFontSize = 70.sp
     val CounterMainNumberMinimumFontSize = 48.sp
     val MainNumberMinHeight = 48.dp
 

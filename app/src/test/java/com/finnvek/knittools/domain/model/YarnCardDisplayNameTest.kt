@@ -8,6 +8,7 @@ class YarnCardDisplayNameTest {
     fun omitsBrandWhenNameAlreadyStartsWithIt() {
         assertEquals("Alpine Merino DK", displayName("Alpine", "Alpine Merino DK"))
         assertEquals("ALPINE Merino DK", displayName(" Alpine ", " ALPINE Merino DK "))
+        assertEquals("Alpine\tMerino DK", displayName("Alpine", "Alpine\tMerino DK"))
         assertEquals("alpine", displayName("Alpine", "alpine"))
     }
 

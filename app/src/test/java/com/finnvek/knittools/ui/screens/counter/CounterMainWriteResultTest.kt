@@ -479,6 +479,30 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `target save cannot publish a pending count or stitch reset to the widget`() =
+        runTest {
+            val project =
+                observedProject.value.copy(count = 4, stitchCount = 10, currentStitch = 3, stitchTrackingEnabled = true)
+            observedProject.value = project
+            val result = pendingIncrement(count = 4)
+            val published = captureWidgetUpdates()
+            val model = viewModel()
+            advanceUntilIdle()
+            model.increment()
+            runCurrent()
+            assertEquals(5, model.uiState.value.counter.count)
+            coEvery { repository.getProject(7L) } returns project.copy(targetRows = 20)
+            model.setTargetRows(20)
+            runCurrent()
+
+            assertEquals(20, published.last().targetRows)
+            assertEquals(4, published.last().count)
+            assertEquals(3, published.last().currentStitch)
+            result.complete(false)
+            advanceUntilIdle()
+        }
+
+    @Test
     fun `successful count publishes the committed count after a competing writer`() =
         runTest {
             val published = captureWidgetUpdates()

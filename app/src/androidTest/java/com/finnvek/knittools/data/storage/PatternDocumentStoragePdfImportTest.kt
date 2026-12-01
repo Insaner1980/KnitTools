@@ -113,6 +113,26 @@ class PatternDocumentStoragePdfImportTest {
             assertArrayEquals(pdf, File(requireNotNull(imported?.toUri()?.path)).readBytes())
         }
 
+    @Test
+    fun providerEndingBeforeDeclaredLengthDoesNotPublishAnOtherwiseReadablePdf() =
+        runTest {
+            val source = fixture.newFile("chart.pdf").also(::writeOnePagePdf)
+            val sourceContext =
+                providerContext {
+                    AssetFileDescriptor(
+                        ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY),
+                        0L,
+                        source.length() + 1L,
+                    )
+                }
+
+            val imported = storage.copyPdfToInternal(sourceContext, PROJECT_ID, PROVIDER_URI, source.name)
+
+            assertNull(imported)
+            assertTrue(targetDirectory.listFiles().orEmpty().isEmpty())
+            assertTrue(source.isFile)
+        }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun projectImportWaitsForSharedPipeCopyBeforeOpeningItsProvider() =

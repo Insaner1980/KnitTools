@@ -2,44 +2,7 @@
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        AndroidX Browser matchautuu virheellisesti geneeriseen android_browser-tuotteeseen.
-        Tämä ei kuvaa sovelluksen todellista hyökkäyspintaa.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/androidx\.browser/browser@1\.10\.0$</packageUrl>
-        <cve>CVE-2008-7298</cve>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        AndroidX SQLite -wrapperit eivät ole sama asia kuin geneerinen upstream SQLite.
-        Suppressoidaan virheellinen CPE-osuma kokonaan, jotta uusi SQLite-CVE ei riko auditia
-        samalla false positive -juurisyyllä.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/sqlite(?:-framework)?-android@2\.6\.2$</packageUrl>
-        <cpe>cpe:/a:sqlite:sqlite</cpe>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        AndroidX legacy-support-core-utils matchautuu geneeriseen utils_project:utils-tuotteeseen.
-        Kyseessä on Maven-artefaktin nimen aiheuttama false positive, ei sama upstream-tuote.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/androidx\.legacy/legacy-support-core-utils@1\.0\.0$</packageUrl>
-        <cpe>cpe:/a:utils_project:utils</cpe>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        Ktor utils ei ole fredsmith/utils screenshot_sync -projekti.
-        Tämä on artefaktin nimen aiheuttama CPE/CVE false positive.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.ktor/ktor-utils-jvm@3\.5\.2$</packageUrl>
-        <cve>CVE-2021-4277</cve>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
+    <suppress until="2027-02-24Z">
         <notes><![CDATA[
         Compose Stability Analyzer julkaistaan com.github.skydoves-ryhmällä, mutta artefakti
         ei ole GitHub Enterprise Server. Nämä CVE:t ovat geneerisen github-CPE:n false positiveja.
@@ -51,28 +14,7 @@
         <cve>CVE-2020-10517</cve>
     </suppress>
 
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        Daggerin lint-AAR käyttää artifact-kuvauksessa sanaa distribution, mutta artefakti ei ole
-        OCI registry distribution -palvelin. Nämä ovat väärän distribution-CPE:n false positiveja.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/com\.google\.dagger/dagger-lint-aar@2\.60\.1$</packageUrl>
-        <cpe>cpe:/a:distribution:distribution</cpe>
-        <cpe>cpe:/a:distribution_project:distribution</cpe>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
-        <notes><![CDATA[
-        Kotlin stdlib jdk8 runtime -JAR matchautuu JetBrains Kotlin -tuotteen CPE:hen.
-        CVE-2026-53914 koskee build cache -metadataa, ja CVE-2020-29582 koski ennen 1.4.21
-        korjattua tilapäistiedostojen luontia, joten nämä eivät kuvaa tätä runtime-artefaktia.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib-jdk8@1\.8\.0$</packageUrl>
-        <cve>CVE-2026-53914</cve>
-        <cve>CVE-2020-29582</cve>
-    </suppress>
-
-    <suppress until="2026-11-30Z">
+    <suppress until="2027-02-24Z">
         <notes><![CDATA[
         kotlinx-coroutines-play-services integroi coroutine-continuationit Play Services Task -APIin,
         mutta se ei ole Tasks.org Android-sovellus. Nämä ovat väärän tasks-CPE:n false positiveja.
@@ -118,7 +60,7 @@
         <cve>CVE-2023-2976</cve>
     </suppress>
 
-    <suppress until="2026-11-30Z">
+    <suppress until="2027-02-24Z">
         <notes><![CDATA[
         Compose Runtimein Android-artefaktit eivät ole JetBrains Runtime -JDK. CVE-2025-29903
         koskee JetBrains Runtimen macOS-latausasetuksia, ei Compose Android -runtimea.
@@ -127,7 +69,7 @@
         <cve>CVE-2025-29903</cve>
     </suppress>
 
-    <suppress until="2026-11-30Z">
+    <suppress until="2027-02-24Z">
         <notes><![CDATA[
         Kotlin stdlib jdk8 runtime -JAR ei ole haavoittuva kotlin-gradle-plugin. CVE-2026-53914
         koskee Gradle build cache -metadatan deserialisointia, ei sovelluksen stdlib-artefaktia.

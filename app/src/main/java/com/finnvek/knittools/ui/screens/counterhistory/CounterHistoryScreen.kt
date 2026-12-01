@@ -1,6 +1,5 @@
 package com.finnvek.knittools.ui.screens.counterhistory
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.CounterHistoryAction
+import com.finnvek.knittools.ui.components.LocalUse24HourTime
 import com.finnvek.knittools.ui.components.ProjectNameLabel
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.localizedDateTimePattern
@@ -43,7 +42,7 @@ fun CounterHistoryScreen(
     val viewModel: CounterHistoryViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val locale = rememberCurrentLocale()
-    val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val use24Hour = LocalUse24HourTime.current
     val zone = ZoneId.systemDefault()
     val format =
         remember(locale, use24Hour, zone) {

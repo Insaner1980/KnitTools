@@ -317,7 +317,7 @@ Component sources: [shared components](app/src/main/java/com/finnvek/knittools/u
 
 ### Counter and project workspace
 
-- On the main counter, let the localized number dominate. Use `displayMedium` with Bold, tabular figures (`tnum`) and a 115 sp regular target, fitted towards 48 sp when constrained. The rolling digits use `onSurface`. Give the hero 24 dp side padding. Keep the row or round label and relevant target or repeat information close to the number. Keep the active timing strip within the hero when present.
+- On the main counter, let the localized number dominate. Use `displayMedium` with Bold, tabular figures (`tnum`) and a 115 sp regular target, fitted towards 48 sp when constrained. Show the complete number in `onSurface` as soon as the count changes. Give the hero 24 dp side padding. Keep the row or round label and relevant target or repeat information close to the number. Keep the active timing strip within the hero when present.
 - The regular stack pairs the green minus on the left and orange plus on the right, with a clear mustard Undo beneath the controls. Plus uses 125 dp artwork, minus 123 dp shifted down 1 dp, and both have nominal 144 dp touch slots. Undo is normally 92 dp. The layout measures available height and text, choosing spacious stacked, compact stacked or side-by-side once both stacks cannot fit and at least 552 dp is available. In side-by-side the number and controls share a row and Undo fits between the buttons under the step ring. At 600 × 840 dp or larger use the large metric set at 1.4× where the metrics specify scaling. The stacked hero can expand at most 64 dp beyond its measured minimum.
 - Secondary steppers use flat circular faces and a drawn plus or minus. The line spans 76% of the symbol box and the rounded stroke is 14% of its size. In the extra-counter variant use `surfaceContainerHighest` in Light and `surfaceVariant` in Dark for the circle. Increment uses `primary` and decrement `onSurfaceVariant`. Both have a matching ring with the same width as the symbol stroke. The disabled symbol and outline use 38% alpha, subdued 64%. Minor step controls retain their own sizes from `CounterDimens` and `PatternViewerDimens`.
 - Keep extra counter cards around 88 dp minimum height with 16 dp corners, 22 dp horizontal and 18 dp vertical padding, 56 dp button targets, 42 dp button faces and 20 dp symbols. The project-content grid uses five stitched tiles in 2 + 2 + 1 up to a 360 dp grid width, or 3 + 2 using full width from 480 dp. Tile padding and gap are 12 dp. Set explicit minimum areas for the main controls before arranging supplemental content.
@@ -354,14 +354,13 @@ The welcome, toolbox, ready and Pro graphics are baked transparent clay-style il
 | Motion | KnitTools source treatment |
 | --- | --- |
 | Main image-button press | 90 ms tween to a 1.8% scale reduction and a 1.5 dp downward translation. Disabled artwork stays at 62% opacity. |
-| Rolling digits | Per-digit directional slide as the value changes, 200 ms `FastOutSlowInEasing`. |
 | Calculator result | 6 dp offset with fade, 200 ms enter and 150 ms exit using `FastOutSlowInEasing`. |
 | Counter step feedback | 900 ms display window with the fixed space in `CounterDimens`. |
 | Illustration and choices | One-off illustration entrance with 16 dp rise and 450 ms entrance token. Group entrance uses 10 dp rise, 320 ms duration, 120 ms base delay and 55 ms per indexed item. Selection token is 180 ms. |
 | Onboarding navigation | 320 ms horizontal transition across 15% of the container, plus fade. Outgoing fade uses half the duration. Demo count and reading line use 220 ms and 360 ms respectively. |
 | Cold splash exit | 760 ms in total, with a 640 ms drawing reveal and 120 ms fade. Outer sweep, inner wording and center monogram are layered by `SplashLogoDrawable`. |
 
-Sources: [CraftIllustration.kt](app/src/main/java/com/finnvek/knittools/ui/components/CraftIllustration.kt), [OnboardingMotion.kt](app/src/main/java/com/finnvek/knittools/ui/screens/onboarding/OnboardingMotion.kt), [ProUpgradeScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pro/ProUpgradeScreen.kt), [SplashLogoDrawable.kt](app/src/main/java/com/finnvek/knittools/ui/SplashLogoDrawable.kt), [RollingCounter.kt](app/src/main/java/com/finnvek/knittools/ui/components/RollingCounter.kt).
+Sources: [CraftIllustration.kt](app/src/main/java/com/finnvek/knittools/ui/components/CraftIllustration.kt), [OnboardingMotion.kt](app/src/main/java/com/finnvek/knittools/ui/screens/onboarding/OnboardingMotion.kt), [ProUpgradeScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pro/ProUpgradeScreen.kt), [SplashLogoDrawable.kt](app/src/main/java/com/finnvek/knittools/ui/SplashLogoDrawable.kt), [CounterImageButton.kt](app/src/main/java/com/finnvek/knittools/ui/components/CounterImageButton.kt).
 
 ## 7. Home-screen widget
 

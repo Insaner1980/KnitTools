@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Cette page contient trop d’annotations ou des annotations trop complexes pour être affichées en toute sécurité. Vos annotations sont conservées.</string>
     <string name="notes_save_failed">Impossible d’enregistrer les notes. Vos modifications sont toujours présentes. Réessayez.</string>
+    <string name="notes_draft_recovery_failed">Impossible de récupérer le dernier brouillon des notes.</string>
     <string name="notes_discard_title">Abandonner les notes non enregistrées ?</string>
     <string name="notes_discard_message">Vos modifications n’ont pas pu être enregistrées. Si vous quittez maintenant, les modifications non enregistrées seront perdues.</string>
     <string name="notes_discard_action">Abandonner les modifications</string>
@@ -393,9 +394,7 @@
     <string name="use_imperial_units">Utiliser les unités impériales</string>
     <string name="upgrade_to_pro">Passer à Pro</string>
     <string name="restore_purchases">Restaurer les achats</string>
-    <string name="privacy_summary">Les données de vos projets restent sur votre appareil. Ravelry et Google Play utilisent des services réseau. Firebase Crashlytics envoie des rapports de plantage à Google. Les statistiques d’utilisation sont facultatives. Pas de synchronisation cloud.</string>
-    <string name="usage_analytics">Partager les statistiques d’utilisation</string>
-    <string name="usage_analytics_description">Si cette option est activée, KnitTools envoie les noms des écrans, l’utilisation des fonctions, la durée d’utilisation et les informations sur l’application et l’appareil à PostHog dans l’UE. Le contenu des projets est exclu. Vous pouvez désactiver la collecte à tout moment.</string>
+    <string name="privacy_summary">Vos projets restent sur votre appareil. Ravelry et Google Play utilisent des services en ligne. Si vous désactivez le partage des statistiques d’utilisation, les envois cessent. Les données déjà transmises ne sont pas supprimées.</string>
     <string name="pro_restored">Pro restauré</string>
     <string name="no_purchases_found">Aucun achat trouvé</string>
     <string name="version_format">KnitTools %s</string>

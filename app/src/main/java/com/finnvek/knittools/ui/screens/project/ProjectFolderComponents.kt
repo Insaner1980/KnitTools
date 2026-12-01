@@ -69,6 +69,7 @@ import com.finnvek.knittools.ui.components.ScreenTitleSelector
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.SheetTitle
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 
@@ -236,7 +237,7 @@ fun ProjectFolderNameDialog(
     onDismiss: () -> Unit,
     onClearError: () -> Unit = {},
 ) {
-    var name by rememberSaveable(folderId) { mutableStateOf(initialName) }
+    var name by rememberSaveableText(initialName, folderId)
     var touched by rememberSaveable(folderId) { mutableStateOf(false) }
     val validation = validateProjectFolderName(name)
     val validationMessage = if (touched) validationErrorMessage(validation) else null

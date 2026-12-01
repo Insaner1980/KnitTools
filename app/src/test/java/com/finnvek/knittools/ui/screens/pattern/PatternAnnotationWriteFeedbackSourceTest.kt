@@ -36,7 +36,7 @@ class PatternAnnotationWriteFeedbackSourceTest {
             toolbar
                 .substringAfter("private fun PatternTextEditorDialog(")
                 .substringBefore("private fun PatternCalloutEditorDialog(")
-        assertTrue(dialog.contains("var text by rememberSaveable { mutableStateOf(initialText) }"))
+        assertTrue(dialog.contains("var text by rememberSaveableText(initialText)"))
         assertTrue(dialog.contains("R.string.pattern_annotation_write_failed"))
         assertTrue(dialog.contains("enabled = text.isNotBlank() && !isSaving && !textConflict"))
     }

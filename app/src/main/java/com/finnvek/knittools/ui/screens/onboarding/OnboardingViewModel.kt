@@ -9,6 +9,7 @@ import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.billing.BillingUserMessage
 import com.finnvek.knittools.data.datastore.PreferencesManager
+import com.finnvek.knittools.data.datastore.PrivacyChoices
 import com.finnvek.knittools.data.storage.OnboardingPdfStorage
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
@@ -20,6 +21,7 @@ import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.repository.CounterRepository
+import com.finnvek.knittools.repository.OnboardingCreateTransactionException
 import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.repository.SavedPatternRepository
@@ -94,10 +96,15 @@ class OnboardingViewModel
         val productStatus = billing.productStatus
         val purchaseInFlight = billing.purchaseFlowInFlight
         val purchasePending = billing.purchasePending
-        val usageAnalyticsEnabled =
-            preferences.preferences
-                .map { it.usageAnalyticsEnabled }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+        val privacyChoices =
+            preferences.privacyChoices.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+                null,
+            )
+
+        val welcomeUsageAllowed = preferences.privacyChoices.map { it?.usage == true }
+
         private val writes = Mutex()
 
         init {
@@ -139,9 +146,11 @@ class OnboardingViewModel
             withContext(ioDispatcher) {
                 val stored = stateRepository.draft.first()
                 if (stored == null) {
-                    val previous = stateRepository.state.first()
-                    if (previous.welcomeDismissed || projects.hasAnyProject()) return@withContext null
-                    return@withContext OnboardingDraft(UUID.randomUUID().toString()).also { persist(it) }
+                    if (stateRepository.isWelcomeDismissed() || projects.hasAnyProject()) return@withContext null
+                    return@withContext OnboardingDraft(
+                        UUID.randomUUID().toString(),
+                        skipped = false,
+                    ).also { persist(it) }
                 }
                 val created = projects.findOnboardingProject(stored.id)
                 when {
@@ -175,12 +184,21 @@ class OnboardingViewModel
         fun edit(transform: (OnboardingDraft) -> OnboardingDraft) {
             val current = _state.value
             if (current.busy || current.required != true) return
-            val draft = current.draft?.let(transform) ?: return
+            val before = current.draft ?: return
+            val draft = transform(before)
+            if (draft == before) return
+            val firstDemoChange =
+                before.step == OnboardingStep.Counter && before.demoIncrements == 0 &&
+                    before.demoHistory.isEmpty() && before.demoCount == 0 && draft.demoCount != before.demoCount
+            val demoConsent = privacyChoices.value?.takeIf { firstDemoChange && it.usage == true }
             _state.update { it.copy(draft = draft, messageRes = null) }
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 writes.withLock {
                     try {
                         persist(draft)
+                        if (demoConsent != null && demoConsent == privacyChoices.value) {
+                            analytics.track(UsageEvent.ONBOARDING_DEMO_USED)
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
@@ -190,26 +208,42 @@ class OnboardingViewModel
             }
         }
 
-        fun setUsageAnalyticsEnabled(enabled: Boolean) {
-            viewModelScope.launch {
-                if (!preferences.setUsageAnalyticsEnabled(enabled)) {
-                    _state.update { it.copy(messageRes = R.string.generic_error_unknown) }
-                }
-            }
+        fun confirmWelcome(
+            expected: PrivacyChoices,
+            usage: Boolean,
+            crash: Boolean,
+        ) = operate(step = OnboardingStep.Welcome) { draft ->
+            check(preferences.confirmWelcome(expected, usage, crash))
+            val next = draft.next().copy(skipped = false)
+            persist(next)
+            _state.update { it.copy(draft = next) }
         }
 
-        fun next() = changeStep(UsageEvent.ONBOARDING_CONTINUED) { it.next() }
+        fun next() =
+            changeStep(UsageEvent.ONBOARDING_CONTINUED) {
+                if (it.step == OnboardingStep.Welcome) it else it.next()
+            }
 
         fun previous() = changeStep(UsageEvent.ONBOARDING_BACK) { it.previous() }
 
-        fun skip() = changeStep(UsageEvent.ONBOARDING_SKIPPED) { it.copy(step = OnboardingStep.Price) }
+        fun skip() {
+            if (_state.value.draft?.step == OnboardingStep.Welcome) {
+                operate(step = OnboardingStep.Welcome) { draft ->
+                    check(preferences.skipWelcome())
+                    finishDraft(draft.copy(skipped = true), measure = privacyChoices.value?.usage == true)
+                }
+            } else {
+                changeStep(UsageEvent.ONBOARDING_SKIPPED) { it.copy(step = OnboardingStep.Price, skipped = true) }
+            }
+        }
 
         private fun changeStep(
             event: UsageEvent,
             transform: (OnboardingDraft) -> OnboardingDraft,
         ) = operate {
-            val next = transform(it)
-            if (next.step == it.step) return@operate
+            val changed = transform(it)
+            if (changed.step == it.step) return@operate
+            val next = if (changed.skipped == null) changed.copy(skipped = false) else changed
             persist(next)
             _state.update { state -> state.copy(draft = next) }
             analytics.track(event, it.step.analyticsDetail())
@@ -219,13 +253,9 @@ class OnboardingViewModel
             operate(step = OnboardingStep.Project) { draft ->
                 analytics.track(UsageEvent.PROJECT_CREATION_SUBMITTED, UsageDetail.SOURCE_ONBOARDING)
                 persist(draft)
-                when (
-                    val result =
-                        projects.createOnboardingProject(
-                            draft,
-                            proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS),
-                        )
-                ) {
+                val canCreateAdditional = proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS)
+                val result = createOrRecoverProject(draft, canCreateAdditional)
+                when (result) {
                     is ProjectCreationResult.Created -> {
                         analytics.track(UsageEvent.PROJECT_CREATED, UsageDetail.SOURCE_ONBOARDING)
                         val next = draft.copy(projectId = result.projectId, step = OnboardingStep.Ready)
@@ -241,6 +271,7 @@ class OnboardingViewModel
                     }
 
                     ProjectCreationResult.LimitReached -> {
+                        trackCreateFailure(UsageDetail.LIMIT_REACHED)
                         _state.update {
                             it.copy(
                                 messageRes = R.string.journey_project_limit,
@@ -249,10 +280,33 @@ class OnboardingViewModel
                     }
 
                     else -> {
+                        if (result ==
+                            ProjectCreationResult.InvalidProject
+                        ) {
+                            trackCreateFailure(UsageDetail.ERROR_INVALID)
+                        }
                         _state.update { it.copy(messageRes = R.string.journey_project_invalid) }
                     }
                 }
             }
+
+        private suspend fun createOrRecoverProject(
+            draft: OnboardingDraft,
+            canCreateAdditional: Boolean,
+        ): ProjectCreationResult =
+            try {
+                projects.createOnboardingProject(draft, canCreateAdditional)
+            } catch (failure: OnboardingCreateTransactionException) {
+                val committed = projects.findOnboardingProject(draft.id)
+                if (committed == null) {
+                    trackCreateFailure(UsageDetail.ERROR_WRITE)
+                    throw failure
+                }
+                ProjectCreationResult.Created(committed)
+            }
+
+        private fun trackCreateFailure(reason: UsageDetail) =
+            analytics.track(UsageEvent.PROJECT_CREATION_FAILED, UsageDetail.SOURCE_ONBOARDING, reason)
 
         fun selectPdf(
             source: String,
@@ -342,11 +396,18 @@ class OnboardingViewModel
         private suspend fun finishDraft(
             draft: OnboardingDraft,
             confirmedPurchase: Boolean = false,
+            measure: Boolean = true,
         ) {
             val projectId = draft.projectId?.takeIf { projects.getProject(it) != null }
             val next = draft.copy(completed = true, exitPending = projectId != null, projectId = projectId)
             persist(next)
-            analytics.track(UsageEvent.ONBOARDING_COMPLETED)
+            if (measure) {
+                when (draft.skipped) {
+                    true -> analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_SKIPPED)
+                    false -> analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_GUIDED)
+                    null -> analytics.track(UsageEvent.ONBOARDING_COMPLETED)
+                }
+            }
             _state.update {
                 it.copy(
                     required = false,

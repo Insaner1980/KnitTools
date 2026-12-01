@@ -22,6 +22,7 @@ import com.finnvek.knittools.ui.components.NumberInputField
 import com.finnvek.knittools.ui.components.NumberInputOptions
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.mainCounterStepTitle
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import kotlinx.coroutines.Job
 
 @Composable
@@ -34,7 +35,7 @@ internal fun MainCounterStepSheet(
 ) {
     val presets = listOf(1, 2, 5)
     var selectedPreset by rememberSaveable { mutableStateOf(stepSize.takeIf { it in presets }) }
-    var input by rememberSaveable { mutableStateOf(if (stepSize in presets) "" else stepSize.toString()) }
+    var input by rememberSaveableText(if (stepSize in presets) "" else stepSize.toString())
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
     var saveJob by remember { mutableStateOf<Job?>(null) }

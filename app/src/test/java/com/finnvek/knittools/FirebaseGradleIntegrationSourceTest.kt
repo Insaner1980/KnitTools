@@ -7,6 +7,36 @@ import java.nio.file.Files
 
 class FirebaseGradleIntegrationSourceTest {
     @Test
+    fun `cold startup cannot initialize Firebase or enable automatic crash reports`() {
+        val manifest = ProjectSourceFiles.read("app/src/main/AndroidManifest.xml")
+        val doc =
+            javax.xml.parsers.DocumentBuilderFactory
+                .newInstance()
+                .newDocumentBuilder()
+                .parse(manifest.byteInputStream())
+
+        fun attribute(
+            tag: String,
+            name: String,
+            attribute: String,
+        ): String? {
+            val nodes = doc.getElementsByTagName(tag)
+            return (0 until nodes.length)
+                .map { nodes.item(it) as org.w3c.dom.Element }
+                .singleOrNull { it.getAttribute("android:name") == name }
+                ?.getAttribute(attribute)
+        }
+        org.junit.Assert.assertEquals(
+            "false",
+            attribute("meta-data", "firebase_crashlytics_collection_enabled", "android:value"),
+        )
+        org.junit.Assert.assertEquals(
+            "remove",
+            attribute("provider", "com.google.firebase.provider.FirebaseInitProvider", "tools:node"),
+        )
+    }
+
+    @Test
     fun `gradle declares crashlytics bom and stable google services wiring`() {
         val versionCatalog = ProjectSourceFiles.read("gradle/libs.versions.toml")
         val rootBuild = ProjectSourceFiles.read("build.gradle.kts")

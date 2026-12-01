@@ -114,7 +114,7 @@ object AppFileStorage {
             }
         if (!deleted && file.exists()) {
             scheduleDeleteOnExit(file)
-            throw IOException("$failureMessagePrefix: ${file.absolutePath}")
+            throw IOException(failureMessagePrefix)
         }
     }
 

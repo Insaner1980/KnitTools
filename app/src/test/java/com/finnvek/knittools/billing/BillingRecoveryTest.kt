@@ -41,6 +41,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -183,36 +184,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
     @Test
     fun `disconnected checkout unlocks only after host return and ownership reconciliation`() =
         runTest(dispatcher) {
-            mockkStatic(TextUtils::class)
-            every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
-            val activity = mockk<Activity>()
-            val ok = result(BillingClient.BillingResponseCode.OK)
-            every { client.launchBillingFlow(activity, any()) } returns ok
-            val offer =
-                mockk<ProductDetails.OneTimePurchaseOfferDetails>(relaxed = true) {
-                    every { offerId } returns null
-                    every { formattedPrice } returns "EUR 9.99"
-                    every { priceAmountMicros } returns 9_990_000L
-                    every { priceCurrencyCode } returns "EUR"
-                    every { validTimeWindow } returns null
-                    every { limitedQuantityInfo } returns null
-                    every { fullPriceMicros } returns null
-                    every { rentalDetails } returns null
-                    every { preorderDetails } returns null
-                }
-            val product =
-                mockk<ProductDetails>(relaxed = true) {
-                    every { productId } returns BillingManager.PRODUCT_ID
-                    every { productType } returns BillingClient.ProductType.INAPP
-                    every { oneTimePurchaseOfferDetailsList } returns listOf(offer)
-                }
-            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
-            coEvery { client.queryProductDetails(any()) } returns ProductDetailsResult(ok, listOf(product))
-            connection.onBillingSetupFinished(ok)
-            runCurrent()
-            billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
-            assertTrue(billing.purchaseFlowInFlight.value)
-
+            val activity = startCheckout()
             billing.onPurchaseHostPaused()
             connection.onBillingServiceDisconnected()
             billing.restorePurchasesWithResult()
@@ -235,6 +207,68 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
             verify(exactly = 2) { client.launchBillingFlow(activity, any()) }
         }
+
+    @Test
+    fun `failed query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(false)
+
+    @Test
+    fun `cancelled query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(true)
+
+    private fun checkInterruptedQuery(cancel: Boolean) =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            connection.onBillingServiceDisconnected()
+            val response = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { response.await() }
+            val restore = async { billing.restorePurchasesWithResult() }
+            runCurrent()
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+            if (cancel) {
+                restore.cancelAndJoin()
+            } else {
+                response.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
+                assertEquals(RestorePurchasesResult.FAILED, restore.await())
+            }
+            assertTrue(billing.purchaseFlowInFlight.value)
+            advanceUntilIdle()
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    private fun TestScope.startCheckout(): Activity {
+        mockkStatic(TextUtils::class)
+        every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
+        val activity = mockk<Activity>()
+        val ok = result(BillingClient.BillingResponseCode.OK)
+        every { client.launchBillingFlow(activity, any()) } returns ok
+        val offer =
+            mockk<ProductDetails.OneTimePurchaseOfferDetails>(relaxed = true) {
+                every { offerId } returns null
+                every { formattedPrice } returns "EUR 9.99"
+                every { priceAmountMicros } returns 9_990_000L
+                every { priceCurrencyCode } returns "EUR"
+                every { validTimeWindow } returns null
+                every { limitedQuantityInfo } returns null
+                every { fullPriceMicros } returns null
+                every { rentalDetails } returns null
+                every { preorderDetails } returns null
+            }
+        val product =
+            mockk<ProductDetails>(relaxed = true) {
+                every { productId } returns BillingManager.PRODUCT_ID
+                every { productType } returns BillingClient.ProductType.INAPP
+                every { oneTimePurchaseOfferDetailsList } returns listOf(offer)
+            }
+        coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+        coEvery { client.queryProductDetails(any()) } returns ProductDetailsResult(ok, listOf(product))
+        connection.onBillingSetupFinished(ok)
+        runCurrent()
+        billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
+        assertTrue(billing.purchaseFlowInFlight.value)
+        return activity
+    }
 
     @Test
     fun `cancelling the latest restore exposes recovery for unresolved initial ownership`() =
@@ -519,6 +553,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             connection.onBillingSetupFinished(result(BillingClient.BillingResponseCode.OK))
             val preferences = mockk<PreferencesManager>()
             every { preferences.preferences } returns MutableStateFlow(AppPreferences())
+            every { preferences.privacyChoices } returns MutableStateFlow(null)
             val settings = SettingsViewModel(preferences, billing, pro)
             viewModels.put("settings", settings)
             coEvery { client.queryPurchasesAsync(any()) } returns

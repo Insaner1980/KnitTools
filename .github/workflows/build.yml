@@ -176,10 +176,6 @@ jobs:
       - name: Install Android compile platform
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"'
 
-      # No signing or production service secrets are passed to this PR job.
-      - name: Build optimized test target and external driver
-        run: ./gradlew --no-daemon -Pknittools.optimizedSmoke=true :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
-
       - name: Free runner disk space for emulator
         run: |
           df -h /
@@ -194,7 +190,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run deterministic smoke on a disposable emulator
+      - name: Build and test the optimized app and driver on a disposable emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36

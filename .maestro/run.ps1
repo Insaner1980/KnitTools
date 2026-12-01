@@ -54,8 +54,14 @@ try {
     }
     $reportDir = "reports/maestro/runs/$suite-$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff')"
     New-Item -ItemType Directory -Path $reportDir | Out-Null
-    & maestro --device $Device test --no-reinstall-driver --test-output-dir $reportDir --format junit --output "$reportDir/result.xml" @flows
-    if ($LASTEXITCODE -ne 0) { throw "Maestro $suite suite failed. See $reportDir/." }
+    try {
+        & maestro --device $Device test --no-reinstall-driver --test-output-dir $reportDir --format junit --output "$reportDir/result.xml" @flows
+        if ($LASTEXITCODE -ne 0) { throw "Maestro $suite suite failed. See $reportDir/." }
+    } finally {
+        # Release the Android UiAutomation connection held by Maestro's instrumentation target.
+        & adb -s $Device shell am force-stop dev.mobile.maestro
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not stop the Maestro driver on $Device." }
+    }
     Write-Output "Maestro $suite suite passed. See $reportDir/."
 }
 finally {

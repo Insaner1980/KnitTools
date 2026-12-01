@@ -9,6 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.finnvek.knittools.ui.components.LocalUse24HourTime
+import com.finnvek.knittools.ui.components.observeUse24HourTime
 
 internal enum class TitleAccent {
     Primary,
@@ -300,7 +302,10 @@ fun KnitToolsTheme(
     val colorScheme = if (isDarkTheme) KnitToolsDarkColorScheme else KnitToolsLightColorScheme
     val extendedColors = if (isDarkTheme) DarkExtendedColors else LightExtendedColors
 
-    CompositionLocalProvider(LocalKnitToolsColors provides extendedColors) {
+    CompositionLocalProvider(
+        LocalKnitToolsColors provides extendedColors,
+        LocalUse24HourTime provides observeUse24HourTime(),
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AppTypography,

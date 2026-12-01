@@ -51,6 +51,7 @@ import com.finnvek.knittools.ui.components.OverviewTextAction
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.SheetTitle
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.AdaptiveDropdownMenu
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
@@ -341,7 +342,7 @@ private fun PatternBookmarkNameDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var name by rememberSaveable(initialName) { mutableStateOf(initialName) }
+    var name by rememberSaveableText(initialName, initialName)
     var touched by rememberSaveable(initialName) { mutableStateOf(false) }
     val trimmedName = name.trim()
     val empty = trimmedName.isEmpty()

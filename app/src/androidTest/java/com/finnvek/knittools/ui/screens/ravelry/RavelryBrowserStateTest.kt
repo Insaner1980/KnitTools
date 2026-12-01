@@ -172,6 +172,26 @@ class RavelryBrowserStateTest {
         }
 
     @Test
+    fun failedPageReadKeepsLastSafePageAndReleasesView() =
+        onMain {
+            val state = RavelryBrowserState("request")
+            val old = GuardedWebView(context())
+            try {
+                state.restoreOrLoad(old, FIRST) {}
+                state.visited(old, SECOND)
+                old.unusable = true
+                assertEquals(SECOND, state.save().getString("fallback"))
+                state.release(old)
+                assertNull(state.webView)
+                assertEquals(1, old.destroys)
+                assertEquals(SECOND, state.save().getString("fallback"))
+            } finally {
+                old.unusable = false
+                state.release(old)
+            }
+        }
+
+    @Test
     fun normalReleaseSavesBeforeDestroyAndStaleReleaseCannotClearNewView() =
         onMain {
             val state = RavelryBrowserState("request")

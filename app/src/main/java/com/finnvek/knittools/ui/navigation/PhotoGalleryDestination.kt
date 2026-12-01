@@ -63,7 +63,11 @@ internal fun NavGraphBuilder.photoGalleryDestination(navController: NavHostContr
         CompositionLocalProvider(LocalAdaptiveModalWindow provides true) {
             PhotoGalleryScreen(
                 errorsProvider = { counterViewModel.photoErrors },
-                photos = remember(allPhotos, projectId) { allPhotos.filter { it.projectId == projectId } },
+                photos =
+                    remember(allPhotos, state.latestPhotos, projectId) {
+                        allPhotos?.filter { it.projectId == projectId }
+                            ?: state.latestPhotos.filter { it.projectId == projectId }.takeIf { it.isNotEmpty() }
+                    },
                 projectId = projectId,
                 canCreatePhoto = state.canUseProgressPhotos,
                 proState = state.proState,
@@ -98,7 +102,8 @@ private fun photoGalleryActions(
         updateNote = { photoId, note ->
             if (navController.currentBackStackEntry?.id == entryId &&
                 counterViewModel.uiState.value.projectId == projectId &&
-                counterViewModel.allPhotos.value.any { it.id == photoId && it.projectId == projectId }
+                (counterViewModel.allPhotos.value ?: counterViewModel.uiState.value.latestPhotos)
+                    .any { it.id == photoId && it.projectId == projectId }
             ) {
                 counterViewModel.updatePhotoNote(photoId, note)
             }

@@ -291,7 +291,7 @@ class InsightsViewModel
                 .flowOn(ioDispatcher)
                 .stateIn(
                     viewModelScope,
-                    SharingStarted.WhileSubscribed(5000),
+                    SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000, replayExpirationMillis = 0),
                     InsightsUiState(timeRange = timeRange.value, selectedProjectId = selectedProjectId.value),
                 )
 

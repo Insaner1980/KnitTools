@@ -109,6 +109,7 @@ import com.finnvek.knittools.ui.components.YarnCardPickerSheet
 import com.finnvek.knittools.ui.components.cardTextFieldColors
 import com.finnvek.knittools.ui.components.mainCounterLabelText
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.components.workSessionDurationText
 import com.finnvek.knittools.ui.findActivity
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
@@ -277,7 +278,7 @@ fun ProjectContentHost(
     var showYarnManagementSheet by rememberSaveable { mutableStateOf(false) }
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
     var showAddReminder by rememberSaveable { mutableStateOf(false) }
-    var editingReminderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editingReminder by rememberSaveable { mutableStateOf<RowReminder?>(null) }
     var showAddCounter by rememberSaveable { mutableStateOf(false) }
     var addCounterInitialType by rememberSaveable { mutableStateOf(ProjectCounterType.COUNT_UP) }
     var showStitchDialog by rememberSaveable { mutableStateOf(false) }
@@ -343,7 +344,7 @@ fun ProjectContentHost(
         showYarnManagementSheet = false
         showRemindersSheet = false
         showAddReminder = false
-        editingReminderId = null
+        editingReminder = null
         showAddCounter = false
         addCounterInitialType = ProjectCounterType.COUNT_UP
         showStitchDialog = false
@@ -510,11 +511,11 @@ fun ProjectContentHost(
         CounterDialogActionDependencies(
             projectId = projectActionTargetId,
             enableStitchTrackingOnConfirm = enableStitchTrackingOnConfirm,
-            editingReminderId = editingReminderId,
+            editingReminder = editingReminder,
             onBack = onBack,
             onHideAddReminder = {
                 showAddReminder = false
-                editingReminderId = null
+                editingReminder = null
             },
             onHideAddCounter = { showAddCounter = false },
             onHideResetDialog = { showResetDialog = false },
@@ -627,16 +628,12 @@ fun ProjectContentHost(
                 onResolveSessionRecovery = viewModel::showRecoveryPrompt,
             )
         }
-    val reminderBeingEdited =
-        remember(editingReminderId, state.reminders) {
-            state.reminders.find { it.id == editingReminderId }
-        }
 
     CounterScreenDialogs(
         state =
             CounterDialogState(
                 showAddReminder = showAddReminder,
-                editingReminder = reminderBeingEdited,
+                editingReminder = editingReminder,
                 reminderLabel = MainCounterLabelSlot(state.mainCounterLabelType, state.mainCounterCustomLabel),
                 showAddCounter = showAddCounter && projectActionTargetId == state.projectId,
                 initialCounterType = addCounterInitialType,
@@ -961,7 +958,7 @@ fun ProjectContentHost(
             proAccessReady = state.proAccessReady,
             onAdd = {
                 showRemindersSheet = false
-                editingReminderId = null
+                editingReminder = null
                 if (state.canUseRowReminders) {
                     showAddReminder = true
                 } else {
@@ -970,10 +967,10 @@ fun ProjectContentHost(
             },
             onEdit = { reminder ->
                 showRemindersSheet = false
-                editingReminderId = reminder.id
+                editingReminder = reminder
                 showAddReminder = true
             },
-            onDelete = { reminderId -> viewModel.deleteReminder(reminderId) },
+            onDelete = { reminder -> viewModel.deleteReminder(reminder) },
             onDismiss = { showRemindersSheet = false },
         )
     }
@@ -1169,7 +1166,7 @@ fun ProjectContentHost(
             showYarnManagementSheet,
             showRemindersSheet,
             showAddReminder,
-            editingReminderId != null,
+            editingReminder != null,
             showAddCounter,
             showStitchDialog,
             showPatternPicker,
@@ -1307,7 +1304,7 @@ fun ProjectContentHost(
                     onReminders = { openProjectContent { showRemindersSheet = true } },
                     onAddReminder = {
                         openProjectContent {
-                            editingReminderId = null
+                            editingReminder = null
                             if (state.canUseRowReminders) {
                                 showAddReminder = true
                             } else {
@@ -1422,8 +1419,8 @@ internal fun SessionRecoveryDialog(
     val initialHours = (suggestedTotal / 3_600L).toString()
     val initialMinutes = ((suggestedTotal % 3_600L) / 60L).toString()
     var editing by rememberSaveable(recoveryIntervalToken) { mutableStateOf(false) }
-    var hoursText by rememberSaveable(recoveryIntervalToken) { mutableStateOf(initialHours) }
-    var minutesText by rememberSaveable(recoveryIntervalToken) { mutableStateOf(initialMinutes) }
+    var hoursText by rememberSaveableText(initialHours, recoveryIntervalToken)
+    var minutesText by rememberSaveableText(initialMinutes, recoveryIntervalToken)
     val durationSeconds =
         parseRecoveryDurationSeconds(hoursText, minutesText)?.let { editedSeconds ->
             if (hoursText == initialHours && minutesText == initialMinutes) suggestedTotal else editedSeconds
@@ -1869,9 +1866,7 @@ internal fun StitchCountDialog(
     onConfirm: (Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var stitchInput by rememberSaveable {
-        mutableStateOf(currentStitchCount?.toString() ?: "")
-    }
+    var stitchInput by rememberSaveableText(currentStitchCount?.toString() ?: "")
     val parsedStitchCount = stitchInput.toIntOrNull()?.takeIf { it > 0 }
     ScrollableFormDialog(
         onDismissRequest = onDismiss,
@@ -2108,7 +2103,7 @@ private fun CounterTopBarTitle(
 private data class CounterDialogActionDependencies(
     val projectId: Long?,
     val enableStitchTrackingOnConfirm: Boolean,
-    val editingReminderId: Long?,
+    val editingReminder: RowReminder?,
     val onBack: () -> Unit,
     val onHideAddReminder: () -> Unit,
     val onHideAddCounter: () -> Unit,
@@ -2320,17 +2315,16 @@ private fun saveReminder(
     repeatInterval: Int?,
     message: String,
 ) {
-    val editingReminderId = dependencies.editingReminderId
-    if (editingReminderId != null) {
-        viewModel.updateReminder(editingReminderId, targetRow, repeatInterval, message)
-        dependencies.onHideAddReminder()
-        return
-    }
-
-    if (viewModel.addReminder(targetRow, repeatInterval, message)) {
-        dependencies.onHideAddReminder()
-    } else {
-        dependencies.onReminderProRequired()
+    runForCurrentProject(dependencies, viewModel) {
+        val editingReminder = dependencies.editingReminder
+        if (editingReminder != null) {
+            updateReminder(editingReminder, targetRow, repeatInterval, message)
+            dependencies.onHideAddReminder()
+        } else if (addReminder(targetRow, repeatInterval, message)) {
+            dependencies.onHideAddReminder()
+        } else {
+            dependencies.onReminderProRequired()
+        }
     }
 }
 

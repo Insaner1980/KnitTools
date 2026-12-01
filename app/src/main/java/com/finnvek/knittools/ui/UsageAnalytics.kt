@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.finnvek.knittools.analytics.UsageAnalytics
@@ -20,7 +20,7 @@ internal fun TrackCalculatorResult(
     hasResult: Boolean,
 ) {
     val analytics = LocalUsageAnalytics.current
-    var reported by remember(tool) { mutableStateOf(false) }
+    var reported by rememberSaveable(tool) { mutableStateOf(false) }
     LaunchedEffect(hasResult, tool) {
         if (hasResult && !reported) {
             reported = true

@@ -1,9 +1,11 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.model.FreehandPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
+import com.finnvek.knittools.repository.DeletedPatternAnnotations
 import com.finnvek.knittools.repository.PatternAnnotationRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -20,6 +22,8 @@ class PatternAnnotationCommandTest {
             val original = annotation(id = 0L)
             coEvery { repository.insertAnnotation(original) } returns 42L
 
+            val removed = DeletedPatternAnnotations(listOf(original.copy(id = 42L).toEntity()))
+            coEvery { repository.deleteAnnotation(42L) } returns removed
             val delete = PatternAnnotationCommand.Insert(original).apply(repository)
             val restore = delete.apply(repository)
             val deleteAgain = restore.apply(repository)
@@ -29,7 +33,7 @@ class PatternAnnotationCommandTest {
             assertTrue(restore is PatternAnnotationCommand.Restore)
             assertTrue(deleteAgain is PatternAnnotationCommand.Delete)
             coVerify(exactly = 2) { repository.deleteAnnotation(42L) }
-            coVerify(exactly = 1) { repository.restoreBatch(listOf(original.copy(id = 42L))) }
+            coVerify(exactly = 1) { repository.restoreDeleted(removed) }
         }
 
     @Test
@@ -43,15 +47,15 @@ class PatternAnnotationCommandTest {
             val redo = undo.apply(repository)
             redo.apply(repository)
 
-            coVerify(exactly = 2) { repository.updateAnnotation(after) }
-            coVerify(exactly = 1) { repository.updateAnnotation(before) }
+            coVerify(exactly = 2) { repository.replaceIfUnchanged(listOf(before), listOf(after)) }
+            coVerify(exactly = 1) { repository.replaceIfUnchanged(listOf(after), listOf(before)) }
         }
 
     @Test
     fun `clear page forward undo and redo restore the complete batch`() =
         runTest {
             val repository = mockk<PatternAnnotationRepository>(relaxed = true)
-            val removed = listOf(annotation(1L), annotation(2L))
+            val removed = DeletedPatternAnnotations(listOf(annotation(1L).toEntity(), annotation(2L).toEntity()))
             coEvery { repository.clearPage(3L, 4) } returns removed
 
             val undo = PatternAnnotationCommand.ClearPage(3L, 4).apply(repository)
@@ -62,7 +66,7 @@ class PatternAnnotationCommandTest {
             assertTrue(redo is PatternAnnotationCommand.ClearPage)
             assertTrue(undoAgain is PatternAnnotationCommand.RestorePage)
             coVerify(exactly = 2) { repository.clearPage(3L, 4) }
-            coVerify(exactly = 1) { repository.restoreBatch(removed) }
+            coVerify(exactly = 1) { repository.restoreDeleted(removed) }
         }
 
     // CPD-OFF: Testidatan annotaatiorakenne pidetaan testin yhteydessa.

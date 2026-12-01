@@ -155,7 +155,10 @@ class IncomingPdfViewModel
         }
 
         fun receive(uri: Uri) {
-            if (!incomingReceiveActive.compareAndSet(false, true)) return
+            if (!incomingReceiveActive.compareAndSet(false, true)) {
+                if (uri != interruptedSourceUri) postOutcome(IncomingPdfOutcome.OpenFailed)
+                return
+            }
             analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_SHARED)
             val requestVersion = ++incomingRequestVersion
             savedStateHandle[KEY_SOURCE_URI] = uri
@@ -291,7 +294,7 @@ class IncomingPdfViewModel
                         patternName = documentLabel(pdf, name),
                     )
                 if (result is ProjectCreationResult.Created) {
-                    analytics.track(UsageEvent.PROJECT_CREATED, pdf.source)
+                    if (!result.alreadyExisted) analytics.track(UsageEvent.PROJECT_CREATED, pdf.source)
                     analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, pdf.source)
                     setPending(null)
                     postOutcome(IncomingPdfOutcome.OpenProject(result.projectId))

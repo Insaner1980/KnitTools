@@ -188,7 +188,14 @@ class BackupRepository
                             restoreValidated(directory)
                         }
                         // Korvattujen projektien keskeneräiset muistiinpanot eivät kuulu palautettuun dataan.
-                        runCatching { NotesDraftStorage.deleteAllDrafts(context) }
+                        runCatching {
+                            NotesDraftStorage.deleteOrphanedDrafts(context) { id ->
+                                val sql = database.openHelper.readableDatabase
+                                sql.query("SELECT 1 FROM counter_projects WHERE id = ?", arrayOf(id)).use {
+                                    it.moveToFirst()
+                                }
+                            }
+                        }
                     } finally {
                         withContext(NonCancellable) {
                             cleanup(directory)
@@ -240,6 +247,7 @@ class BackupRepository
                             try {
                                 // Old widget and navigation IDs cannot be read from the damaged database.
                                 replace(candidate, Random.nextLong(1L shl 40, 1L shl 52))
+                                preservedAttachmentUris(context, candidate.openHelper.readableDatabase, staged)
                             } finally {
                                 candidate.close()
                             }
@@ -655,8 +663,15 @@ private fun KnitToolsDatabase.preservedAttachmentUris(
     val active = File(checkNotNull(sql.path))
     if (active.name == File(helper.databaseName).name) return emptySet()
 
-    // The old database cannot tell us which files it owns. Snapshot once, before either pruner runs.
-    val inventory = AtomicFile(File(active.parentFile, "${active.name}.attachments.json"))
+    return preservedAttachmentUris(context, sql, active)
+}
+
+private fun preservedAttachmentUris(
+    context: Context,
+    sql: SupportSQLiteDatabase,
+    active: File,
+): Set<String> {
+    val inventory = AtomicFile(RecoverableOpenHelper.attachmentInventory(active))
     val root = context.filesDir.canonicalFile
     val paths =
         if (inventory.baseFile.exists()) {
@@ -688,7 +703,14 @@ private fun KnitToolsDatabase.preservedAttachmentUris(
             }
             existing
         }
-    return paths.mapTo(mutableSetOf()) { File(root, it).toUri().toString() }
+    return paths.mapNotNullTo(mutableSetOf()) { path ->
+        if ('/' !in path || path.substringBefore('/') !in BackupFiles.roots) return@mapNotNullTo null
+        val file = File(root, path)
+        if (file != file.canonicalFile || file.relativeTo(root).invariantSeparatorsPath != path) {
+            return@mapNotNullTo null
+        }
+        file.toUri().toString()
+    }
 }
 
 private suspend fun <T> operationResult(

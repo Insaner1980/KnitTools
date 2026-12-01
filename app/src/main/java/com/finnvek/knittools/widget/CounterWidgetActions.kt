@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.IOException
 
 class CounterWidgetActions : BroadcastReceiver() {
     override fun onReceive(
@@ -37,12 +36,12 @@ class CounterWidgetActions : BroadcastReceiver() {
         }
     }
 
-    private suspend fun handleAction(
+    internal suspend fun handleAction(
         context: Context,
         action: String,
         renderedProjectId: Long?,
+        entryPoint: WidgetEntryPoint = widgetEntryPoint(context),
     ) {
-        val entryPoint = widgetEntryPoint(context)
         if (action == ACTION_RETRY) {
             withTimeoutOrNull(RETRY_TIMEOUT_MS) {
                 entryPoint.billingManager().restorePurchasesWithResult()
@@ -62,11 +61,13 @@ class CounterWidgetActions : BroadcastReceiver() {
                 renderedProjectId > 0L &&
                 renderedProjectId == shared.projectId &&
                 repository.applyWidgetCountChange(renderedProjectId, widgetAction.increments)
-        val latestShared = CounterWidgetState.load(context)
-        val resolved = repository.resolveWidgetDisplayData(context, listOf(latestShared))
         try {
+            val latestShared = CounterWidgetState.load(context)
+            val resolved = repository.resolveWidgetDisplayData(context, listOf(latestShared))
             CounterWidgetState.replaceIfCurrent(context, latestShared, resolved)
-        } catch (_: IOException) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             // Refresh can render the committed count directly from the repository.
         }
         CounterWidgetState.refreshAll(context)

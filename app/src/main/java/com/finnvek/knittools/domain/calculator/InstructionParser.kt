@@ -50,12 +50,15 @@ object InstructionParser {
     private val everyNthWithLeadingCount =
         Regex("""$NUMBER_START(?<total>$INTEGER)\s*$STITCHES\s*+[,;:]?\s*+$EVERY_NTH_CHANGE""")
     private val explicitGaugeBasis = Regex("""(?:\b(?:PER|OVER|TO|IN|ACROSS)\s+|[=/]\s*)($DECIMAL)\s*($LENGTH_UNIT)""")
+    private val unitOnlyGaugeBasis = Regex("""(?:\b(?:PER|OVER|TO|IN|ACROSS)\s+|[=/]\s*)$LENGTH_UNIT""")
     private val measuredLength = Regex("""$NUMBER_START($DECIMAL)\s*($LENGTH_UNIT)""")
+    private val commaDecimalMeasurement = Regex("""\d,\d++\s*(?!IN\s+\d)(?:$STITCHES|$ROWS|$LENGTH_UNIT)""")
     private val gaugeStitchesPattern = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES""")
     private val gaugeRowsPattern = Regex("""^\s*(?:AND|[,/&X])?\s*($DECIMAL)\s*$ROWS""")
     private val perInchStitches = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES\s*$PER_INCH""")
     private val perInchRows = Regex("""$NUMBER_START($DECIMAL)\s*$ROWS\s*$PER_INCH""")
     private val bareGaugePair = Regex("""\b(?:GAUGE|TENSION)\s*+:?\s*+($DECIMAL)\s*(?:[/,X]|PER\b)?\s*($DECIMAL)""")
+    private val extraBareCount = Regex("""^\s*[/,X]\s*(?!$DECIMAL\s*$LENGTH_UNIT)\d""")
 
     fun parse(instruction: String): ParsedInstruction = parseWithRegex(instruction)
 
@@ -144,6 +147,9 @@ object InstructionParser {
     internal fun parseWithRegex(text: String): ParsedInstruction {
         oversizedInputFailure(text)?.let { return it }
         val upper = fixTypos(text.uppercase())
+        if (commaDecimalMeasurement.containsMatchIn(upper)) {
+            return ParsedInstruction.Failure("parse_failed", ParsedInstruction.ErrorType.PARSE_FAILED)
+        }
 
         // Yritetään jokaista kategoriaa järjestyksessä
         return parseIncreaseDecrease(upper)
@@ -231,6 +237,7 @@ object InstructionParser {
     private fun parseGauge(upper: String): ParsedInstruction? {
         val explicit = parseGaugeStandard(upper) ?: parseGaugePerInch(upper) ?: parseGaugeSwatch(upper)
         if (explicit != null) return explicit
+        if (unitOnlyGaugeBasis.containsMatchIn(upper)) return null
         if (explicitGaugeBasis.findAll(upper).any { basis ->
                 val standardLength = if (basis.groupValues[2] == "CM") 10.0 else 4.0
                 basis.groupValues[1].toDoubleOrNull() != standardLength
@@ -299,12 +306,14 @@ object InstructionParser {
     private fun parseGaugeBareNumbers(upper: String): ParsedInstruction.Gauge? {
         if (perInchStitches.containsMatchIn(upper) || perInchRows.containsMatchIn(upper)) return null
         val match = bareGaugePair.find(upper) ?: return null
+        val suffix = upper.substring(match.range.last + 1)
+        if (extraBareCount.containsMatchIn(suffix)) return null
         val stitches = match.groupValues[1].toDoubleOrNull() ?: return null
         val rows = match.groupValues[2].toDoubleOrNull() ?: return null
         return ParsedInstruction.Gauge(
             stitchesPer10cm = stitches,
             rowsPer10cm = rows,
-            unit = detectGaugeUnit(upper.substring(match.range.last + 1)),
+            unit = detectGaugeUnit(suffix),
         )
     }
 

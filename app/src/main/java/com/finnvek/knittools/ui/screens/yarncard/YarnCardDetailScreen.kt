@@ -195,7 +195,7 @@ fun YarnCardDetailScreen(
             form = form,
             linkedProjectName = linkedProjectName,
             actions = contentActions,
-            headerModifier = scrollTitle.headerModifier,
+            headerModifier = scrollTitle.headerModifier.padding(top = ProjectOverviewDimens.TopContentGap),
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -203,7 +203,6 @@ fun YarnCardDetailScreen(
                     .verticalScroll(scrollTitle.scrollState)
                     .padding(
                         start = ProjectOverviewDimens.ScreenHorizontalPadding,
-                        top = ProjectOverviewDimens.TopContentGap,
                         end = ProjectOverviewDimens.ScreenHorizontalPadding,
                         bottom = ProjectOverviewDimens.ContentBottomPadding,
                     ),

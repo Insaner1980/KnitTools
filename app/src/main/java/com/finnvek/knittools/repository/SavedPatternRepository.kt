@@ -327,7 +327,15 @@ class SavedPatternRepository
                 .map { it.patternUrl }
                 .filter { it.isNotBlank() }
                 .distinct()
-                .forEach { patternUrl -> deleteLocalPatternFileIfUnused(patternUrl) }
+                .forEach { patternUrl ->
+                    try {
+                        deleteLocalPatternFileIfUnused(patternUrl)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (_: Exception) {
+                        // The committed removal still owns cleanup of the remaining files.
+                    }
+                }
         }
 
         private suspend fun deleteSingleWebPattern(id: Long): SavedPatternDeleteResult {

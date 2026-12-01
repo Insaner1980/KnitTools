@@ -36,6 +36,12 @@ class SettingsViewModel
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = AppPreferences(),
             )
+        val privacyChoices =
+            preferencesManager.privacyChoices.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+                null,
+            )
         val proState: StateFlow<ProState> = proManager.proState
         val proStateReady: StateFlow<Boolean> = proManager.initialStateReady
 
@@ -51,6 +57,14 @@ class SettingsViewModel
         fun setUsageAnalyticsEnabled(enabled: Boolean) {
             viewModelScope.launch {
                 if (!preferencesManager.setUsageAnalyticsEnabled(enabled)) {
+                    messageChannel.send(R.string.generic_error_unknown)
+                }
+            }
+        }
+
+        fun setCrashReportsEnabled(enabled: Boolean) {
+            viewModelScope.launch {
+                if (!preferencesManager.setCrashReportsEnabled(enabled)) {
                     messageChannel.send(R.string.generic_error_unknown)
                 }
             }

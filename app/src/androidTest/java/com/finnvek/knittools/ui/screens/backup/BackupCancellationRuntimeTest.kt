@@ -114,7 +114,6 @@ class BackupCancellationRuntimeTest {
             rule.runOnUiThread { vm.export(Uri.fromFile(target)) }
             runBlocking { withTimeout(10_000) { started.await() } }
             rule.onNodeWithContentDescription(app.getString(R.string.back)).performClick()
-            rule.runOnUiThread { vm.cancel() }
             rule.waitUntil(5_000) { vm.state.value.phase == BackupPhase.IDLE }
             rule.onNodeWithText(app.getString(R.string.backup_error_write)).assertIsDisplayed()
             assertEquals(BackupError.WRITE, vm.state.value.error)

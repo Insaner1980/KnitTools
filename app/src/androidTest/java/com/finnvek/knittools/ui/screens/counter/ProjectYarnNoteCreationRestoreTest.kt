@@ -1,9 +1,18 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import android.os.Parcel
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +27,7 @@ import com.finnvek.knittools.repository.ProjectYarnNoteEditResult
 import com.finnvek.knittools.repository.ProjectYarnNoteRepository
 import com.finnvek.knittools.repository.RoomCounterTestFixture
 import com.finnvek.knittools.repository.auditDatabase
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -32,7 +42,54 @@ import org.junit.Rule
 import org.junit.Test
 
 class ProjectYarnNoteCreationRestoreTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun longDraftSurvivesActivityRecreation() {
+        lateinit var field: MutableState<String>
+        val content: @Composable () -> Unit = {
+            val current = rememberSaveableText()
+            SideEffect { field = current }
+        }
+        compose.runOnUiThread { compose.activity.setContent(content = content) }
+        val large = "a".repeat(524_289)
+        compose.runOnIdle { field.value = large }
+        compose.activityRule.scenario.recreate()
+        compose.runOnUiThread { compose.activity.setContent(content = content) }
+        compose.runOnIdle { assertTrue(field.value == large) }
+    }
+
+    @Test
+    fun oversizedNoteDoesNotGrowTheSavedForm() {
+        val registry = SaveableStateRegistry(null) { true }
+        var submitted = ""
+        compose.setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    ProjectYarnForm(onSave = { _, _, _, notes -> submitted = notes }, onCancel = {})
+                }
+            }
+        }
+        compose.onNodeWithTag("project-yarn-name").performTextReplacement("Synthetic wool")
+        val sizeBefore = compose.runOnIdle { parcelSize(registry) }
+        val longText = "wool ".repeat(2_000)
+        compose.onNodeWithTag("project-yarn-notes").performTextReplacement(longText)
+        val sizeAfter = compose.runOnIdle { parcelSize(registry) }
+        assertTrue("Saved state grew from $sizeBefore to $sizeAfter bytes", sizeAfter <= sizeBefore + 1024)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(longText, submitted) }
+    }
+
+    private fun parcelSize(registry: SaveableStateRegistry): Int {
+        val parcel = Parcel.obtain()
+        return try {
+            parcel.writeMap(registry.performSave())
+            parcel.dataSize()
+        } finally {
+            parcel.recycle()
+        }
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Test

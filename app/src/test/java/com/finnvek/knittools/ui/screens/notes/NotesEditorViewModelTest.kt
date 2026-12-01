@@ -672,6 +672,7 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
             val projects = MutableStateFlow(project)
             val result = CompletableDeferred<ProjectNotesSaveResult>()
             every { repository.observeProject(1L) } returns projects
+            coEvery { repository.getProject(1L) } coAnswers { projects.value }
             coEvery { repository.saveProjectNotes(any(), any(), any(), any()) } coAnswers { result.await() }
             val viewModel = createEditor()
             runCurrent()
@@ -682,6 +683,7 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
             runCurrent()
             result.complete(ProjectNotesSaveResult.Saved(project.copy(notes = "Saved earlier")))
             runCurrent()
+            assertEquals("Saved later by another editor", viewModel.uiState.value.notes)
 
             viewModel.onNotesChanged("Abandoned edit")
             viewModel.discardChanges()
@@ -689,6 +691,46 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
 
             assertEquals("Saved later by another editor", viewModel.uiState.value.notes)
             coVerify(exactly = 1) { repository.saveProjectNotes(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun `typing into the displayed buffer preserves a concurrent line merged by the last save`() =
+        runTest {
+            val editor = vm(notes = "Base")
+            val displayed = "Base\nFirst edit"
+            val merged = "$displayed\nConcurrent line"
+            val savedProject = CounterProject(id = 1L, name = "Test", notes = merged, notesCreated = true)
+            coEvery { repository.saveProjectNotes(1L, "Base", displayed, false) } returns
+                ProjectNotesSaveResult.Saved(savedProject)
+            runCurrent()
+            editor.onNotesChanged(displayed)
+            editor.saveImmediately()
+            runCurrent()
+            assertEquals(merged, editor.uiState.value.notes)
+
+            editor.onNotesChanged("$displayed\nSecond edit", displayedNotes = displayed)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                repository.saveProjectNotes(1L, merged, match { "Concurrent line" in it && "Second edit" in it }, false)
+            }
+        }
+
+    @Test
+    fun `missing recovery text does not retry by saving the current stored notes`() =
+        runTest {
+            vm(notes = "Stored notes")
+            val handle = SavedStateHandle(mapOf("projectId" to 1L, "notesDraftPatch" to ""))
+            val editor = createEditor(handle)
+            advanceUntilIdle()
+            assertTrue(editor.uiState.value.draftRecoveryFailed)
+            assertEquals("Stored notes", editor.uiState.value.notes)
+
+            editor.saveImmediately()
+            advanceUntilIdle()
+
+            assertTrue(editor.uiState.value.draftRecoveryFailed)
+            coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
         }
 
     @Test

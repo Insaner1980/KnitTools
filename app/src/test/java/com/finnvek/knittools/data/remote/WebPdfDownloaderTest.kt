@@ -65,6 +65,26 @@ class WebPdfDownloaderTest {
         }
 
     @Test
+    fun `disconnect failure preserves the read failure and cleans unclaimed completed files`() =
+        runTest {
+            val readFailure = IOException("read failed")
+            val disconnectFailure = IllegalStateException("disconnect failed")
+            for (failRead in listOf(true, false)) {
+                val connection = connection(ByteArrayInputStream(byteArrayOf(1)))
+                if (failRead) every { connection.inputStream } throws readFailure
+                every { connection.disconnect() } throws disconnectFailure
+                val operation = downloader(connection, StandardTestDispatcher(testScheduler))
+                val failure = runCatching { operation.download(download) }.exceptionOrNull()
+                val expected = if (failRead) readFailure else disconnectFailure
+                assertEquals(expected.javaClass, failure?.javaClass)
+                assertEquals(expected.message, failure?.message)
+                if (failRead) assertTrue(disconnectFailure in readFailure.suppressed)
+                assertTrue(File(temporaryFolder.root, "web_pdf_downloads").listFiles().orEmpty().isEmpty())
+                verify(exactly = 1) { connection.disconnect() }
+            }
+        }
+
+    @Test
     fun `read failure and cancellation remove partial files and preserve original failure`() =
         runTest {
             listOf(IOException("read failed"), CancellationException("download cancelled")).forEach { failure ->

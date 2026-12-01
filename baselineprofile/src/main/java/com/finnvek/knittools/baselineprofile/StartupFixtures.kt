@@ -42,14 +42,19 @@ internal fun SmokeDevice.startupSessionIdentity(): String {
     val query = File(context.cacheDir, "startup-session.sql")
     query.writeText(
         "SELECT sessionToken, projectId, startedAtWallMillis, startRow FROM active_sessions; " +
-            "SELECT count(*) FROM sessions;",
+            "SELECT id, projectId, startedAt, endedAt, startRow, endRow, durationSeconds, rowsWorked, zoneId " +
+            "FROM sessions ORDER BY id; SELECT count(*) FROM sessions; SELECT 'query-complete';",
     )
     return try {
         // UiAutomation splits command arguments without interpreting shell quotes.
-        shell(
-            "su 0 sqlite3 -readonly -init ${query.absolutePath} " +
-                "/data/user/0/${SmokeDevice.PACKAGE}/databases/knittools.db .quit",
-        ).trim().also { check(it.isNotBlank() && !it.contains("Error", ignoreCase = true)) }
+        val privilege = if (shell("id -u").trim() == "0") "" else "su 0 "
+        val lines =
+            shell(
+                "${privilege}sqlite3 -bail -readonly -init ${query.absolutePath} " +
+                    "/data/user/0/${SmokeDevice.PACKAGE}/databases/knittools.db .quit",
+            ).trim().lines()
+        check(lines.lastOrNull() == "query-complete") { "Could not read the startup session fixture" }
+        lines.dropLast(1).joinToString("\n")
     } finally {
         query.delete()
     }

@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Tämän sivun merkintöjä on liikaa tai ne ovat liian monimutkaisia näytettäviksi turvallisesti. Merkintäsi on säilytetty.</string>
     <string name="notes_save_failed">Muistiinpanoja ei voitu tallentaa. Muutoksesi ovat yhä tässä. Yritä uudelleen.</string>
+    <string name="notes_draft_recovery_failed">Viimeisintä muistiinpanoluonnosta ei voitu palauttaa.</string>
     <string name="notes_discard_title">Hylätäänkö tallentamattomat muistiinpanot?</string>
     <string name="notes_discard_message">Muutoksiasi ei voitu tallentaa. Jos poistut nyt, tallentamattomat muutokset hylätään.</string>
     <string name="notes_discard_action">Hylkää muutokset</string>
@@ -386,9 +387,7 @@
     <string name="use_imperial_units">Käytä imperiaalisia mittayksiköitä</string>
     <string name="upgrade_to_pro">Päivitä Prohon</string>
     <string name="restore_purchases">Palauta ostot</string>
-    <string name="privacy_summary">Projektitietosi pysyvät laitteellasi. Ravelry ja Google Play käyttävät verkkopalveluita. Firebase Crashlytics lähettää kaatumisraportteja Googlelle. Käyttötilastojen jakaminen on vapaaehtoista. Ei pilvisynkronointia.</string>
-    <string name="usage_analytics">Jaa käyttötilastoja</string>
-    <string name="usage_analytics_description">Kun asetus on päällä, KnitTools lähettää näyttöjen nimet, ominaisuuksien käytön, käyttöajan sekä sovellus- ja laitetiedot PostHogin EU-palveluun. Projektien sisältöjä ei lähetetä. Voit poistaa keruun käytöstä milloin tahansa.</string>
+    <string name="privacy_summary">Projektisi säilyvät laitteellasi. Ravelry ja Google Play käyttävät verkkopalveluja. Kun poistat käyttötilastojen jakamisen käytöstä, uusia tietoja ei enää lähetetä. Jo lähetetyt tiedot eivät poistu.</string>
     <string name="pro_restored">Pro palautettu</string>
     <string name="no_purchases_found">Ostoja ei löytynyt</string>
     <string name="version_format">KnitTools %s</string>

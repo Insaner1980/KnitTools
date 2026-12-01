@@ -221,7 +221,7 @@ internal class ProjectCreationActions(
     ): Boolean {
         when (result) {
             is ProjectCreationResult.Created -> {
-                analytics.track(UsageEvent.PROJECT_CREATED)
+                if (!result.alreadyExisted) analytics.track(UsageEvent.PROJECT_CREATED)
                 persistCreationPreferences(request, result.projectId, result.wasFirstProject)
                 if (pendingProjectCreation == request) {
                     _projectCreationPromptCount.value = null

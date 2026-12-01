@@ -86,8 +86,9 @@ class ReminderRepository
         suspend fun delete(
             projectId: Long,
             id: Long,
+            expectedReminder: RowReminder? = null,
         ): ReminderMutationResult =
-            mutateOwnedReminder(projectId, id) {
+            mutateOwnedReminder(projectId, id, expectedReminder) {
                 dao.delete(id)
             }
 

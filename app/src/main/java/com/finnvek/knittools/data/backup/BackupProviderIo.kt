@@ -88,7 +88,11 @@ internal class ContentResolverBackupProviderIo internal constructor(
     ) {
         transfer(endpoint.request(source, "r"), { FileOutputStream(target) }) { handle, deadline, output ->
             val input = deadline.call { handle.inputStream() }
-            copyFromProvider(input, output, maxBytes, deadline, check)
+            val bytesRead = copyFromProvider(input, output, maxBytes, deadline, check)
+            val declaredLength = handle.declaredLength
+            BackupFormat.requireValid(
+                declaredLength == AssetFileDescriptor.UNKNOWN_LENGTH || bytesRead == declaredLength,
+            )
             deadline.call { handle.checkError() }
             deadline.call { input.close() }
         }
@@ -183,7 +187,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         maxBytes: Long,
         deadline: ProviderDeadline,
         check: () -> Unit,
-    ) {
+    ): Long {
         BackupFormat.requireValid(maxBytes >= 0L)
         var total = 0L
         var resetDeadline = true
@@ -191,7 +195,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         while (true) {
             check()
             val count = deadline.call(resetDeadline) { input.read(buffer) }
-            if (count < 0) return
+            if (count < 0) return total
             if (count == 0) {
                 resetDeadline = false
                 continue
@@ -256,6 +260,8 @@ internal interface BackupProviderRequest {
 }
 
 internal interface BackupProviderHandle : Closeable {
+    val declaredLength: Long get() = AssetFileDescriptor.UNKNOWN_LENGTH
+
     fun inputStream(): InputStream
 
     fun outputStream(): OutputStream
@@ -319,6 +325,8 @@ private class AndroidBackupProviderHandle(
     private val readAsset: AssetFileDescriptor?,
 ) : BackupProviderHandle,
     Closeable by descriptor {
+    override val declaredLength: Long get() = readAsset?.declaredLength ?: AssetFileDescriptor.UNKNOWN_LENGTH
+
     override fun inputStream(): InputStream = checkNotNull(readAsset).createInputStream()
 
     override fun outputStream(): OutputStream = ParcelFileDescriptor.AutoCloseOutputStream(descriptor)

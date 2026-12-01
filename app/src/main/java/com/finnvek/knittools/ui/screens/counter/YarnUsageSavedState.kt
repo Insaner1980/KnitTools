@@ -5,9 +5,24 @@ import com.finnvek.knittools.domain.calculator.MeasurementNumberError
 import com.finnvek.knittools.domain.model.YarnUsageSource
 import com.finnvek.knittools.domain.model.YarnUsageUnit
 
-internal fun SavedStateHandle.saveYarnUsage(draft: YarnUsageDraft?) {
+internal fun SavedStateHandle.saveYarnUsage(current: YarnUsageDraft?) {
+    val draft =
+        current?.takeIf { candidate ->
+            candidate.name.length.toLong() +
+                YarnUsageField.entries.sumOf {
+                    candidate
+                        .input(it)
+                        .text.length
+                        .toLong()
+                } <=
+                8_192
+        }
     this["yarnUsageProject"] = draft?.projectId
-    if (draft == null) return
+    if (draft == null) {
+        remove<String>("yarnUsageName")
+        YarnUsageField.entries.forEach { remove<String>("yarnUsage${it}Text") }
+        return
+    }
     this["yarnUsageCard"] = draft.source.yarnCardId
     this["yarnUsageNote"] = draft.source.projectYarnNoteId
     this["yarnUsageName"] = draft.name

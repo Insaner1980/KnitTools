@@ -33,6 +33,7 @@ class ContentResolverBackupProviderIoTest {
             val asset =
                 mockk<AssetFileDescriptor> {
                     every { parcelFileDescriptor } returns descriptor
+                    every { declaredLength } returns source.length()
                     every { createInputStream() } answers { source.inputStream() }
                 }
             every { resolver.openAssetFileDescriptor(uri, "r", any()) } returns null andThen asset

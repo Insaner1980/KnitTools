@@ -41,6 +41,7 @@ class SettingsViewModelTest {
         preferencesManager = mockk(relaxed = true)
         billingManager = mockk(relaxed = true)
         proManager = mockk(relaxed = true)
+        every { preferencesManager.privacyChoices } returns kotlinx.coroutines.flow.flowOf(null)
         every { preferencesManager.preferences } returns
             kotlinx.coroutines.flow.flowOf(
                 com.finnvek.knittools.data.datastore
@@ -70,6 +71,16 @@ class SettingsViewModelTest {
             val vm = createViewModel()
             vm.setUsageAnalyticsEnabled(true)
             assertEquals(com.finnvek.knittools.R.string.generic_error_unknown, vm.messages.first())
+        }
+
+    @Test
+    fun `failed crash consent withdrawal reports an error`() =
+        runTest {
+            coEvery { preferencesManager.setCrashReportsEnabled(false) } returns false
+            val vm = createViewModel()
+            vm.setCrashReportsEnabled(false)
+            assertEquals(com.finnvek.knittools.R.string.generic_error_unknown, vm.messages.first())
+            coVerify(exactly = 0) { preferencesManager.setUsageAnalyticsEnabled(any()) }
         }
 
     @Test

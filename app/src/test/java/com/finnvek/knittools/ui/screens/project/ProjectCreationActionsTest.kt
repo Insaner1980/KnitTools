@@ -1,6 +1,8 @@
 package com.finnvek.knittools.ui.screens.project
 
 import androidx.lifecycle.SavedStateHandle
+import com.finnvek.knittools.analytics.UsageAnalytics
+import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.domain.calculator.ProjectStartValues
 import com.finnvek.knittools.domain.model.CraftType
@@ -273,12 +275,14 @@ class ProjectCreationActionsTest {
     fun `restored committed attempt replays even when the free slot is now occupied`() =
         runTest {
             val draft = request()
-            val receipt = ProjectCreationResult.Created(7L, wasFirstProject = true)
+            val receipt = ProjectCreationResult.Created(7L, wasFirstProject = true, alreadyExisted = true)
             val restored = SavedStateHandle(mapOf(PENDING_KEY to draft)).serializedCopy()
             every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns false
             coEvery { repository.getActiveProjectCount() } returns 1
             coEvery { repository.findProjectCreationResult(draft.attemptId) } returns receipt
-            val actions = actions(restored)
+            coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), any()) } returns receipt
+            val events = mutableListOf<UsageEvent>()
+            val actions = actions(restored, UsageAnalytics { events += it })
             runCurrent()
 
             coVerify(exactly = 1) {
@@ -294,6 +298,7 @@ class ProjectCreationActionsTest {
             }
             assertEquals(listOf(7L), createdIds)
             assertNull(actions.projectCreationPromptCount.value)
+            assertEquals(listOf(UsageEvent.PROJECT_CREATION_SUBMITTED), events)
             assertNull(restored.get<PendingProjectCreation>(PENDING_KEY))
         }
 
@@ -309,17 +314,20 @@ class ProjectCreationActionsTest {
             attemptId = "blanket-attempt",
         )
 
-    private fun TestScope.actions(handle: SavedStateHandle = SavedStateHandle()) =
-        ProjectCreationActions(
-            repository = repository,
-            proManager = proManager,
-            savedStateHandle = handle,
-            scope = backgroundScope,
-            preferencesManager = preferences,
-            onboardingStateRepository = onboarding,
-            onCreated = { createdIds += it },
-            onFailure = { failures += it },
-        )
+    private fun TestScope.actions(
+        handle: SavedStateHandle = SavedStateHandle(),
+        analytics: UsageAnalytics = UsageAnalytics.NONE,
+    ) = ProjectCreationActions(
+        repository = repository,
+        proManager = proManager,
+        savedStateHandle = handle,
+        scope = backgroundScope,
+        preferencesManager = preferences,
+        onboardingStateRepository = onboarding,
+        analytics = analytics,
+        onCreated = { createdIds += it },
+        onFailure = { failures += it },
+    )
 
     private companion object {
         const val PENDING_KEY = "pending_project_creation"

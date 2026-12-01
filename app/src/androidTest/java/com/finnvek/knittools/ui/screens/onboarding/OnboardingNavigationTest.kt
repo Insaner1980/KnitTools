@@ -2,6 +2,10 @@ package com.finnvek.knittools.ui.screens.onboarding
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -9,6 +13,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -16,10 +21,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
 import com.finnvek.knittools.App
@@ -30,9 +37,13 @@ import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.setTestProStatus
 import com.finnvek.knittools.repository.OnboardingStateRepository
+import com.finnvek.knittools.repository.onboardingDataStore
 import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +58,15 @@ class OnboardingNavigationTest {
                 check(ProPolicyTestControl.isActive && app.packageName == "com.finnvek.knittools.activepolicytest")
                 runBlocking(Dispatchers.IO) {
                     app.database.get().clearAllTables()
+                    app.onboardingDataStore.edit { it.clear() }
+                    val preferences = app.preferencesManager.get()
+                    val choices = preferences.privacyChoices.first()
+                    if (choices?.usage == true) {
+                        check(preferences.setUsageAnalyticsEnabled(false))
+                    }
+                    if (choices?.crash == true) {
+                        check(preferences.setCrashReportsEnabled(false))
+                    }
                     check(OnboardingStateRepository(app).saveDraft(OnboardingDraft("navigation-test")))
                 }
             }
@@ -139,7 +159,135 @@ class OnboardingNavigationTest {
         compose.onAllNodesWithText("Onboarding test").onFirst().assertIsDisplayed()
     }
 
+    @Test fun skipOnWelcomeDiscardsAnUnconfirmedGrantAndSettingsCanGrantThenRevoke() {
+        waitForStep(R.string.journey_welcome_title)
+        val usage = compose.onNodeWithText(compose.activity.getString(R.string.usage_analytics))
+        val crash = compose.onNodeWithText(compose.activity.getString(R.string.crash_reports))
+        usage
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+            .assertIsOn()
+        crash
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+            .assertIsOn()
+        skipAndAwaitProjects()
+        val app = ApplicationProvider.getApplicationContext<App>()
+        runBlocking(Dispatchers.IO) {
+            val choices =
+                requireNotNull(
+                    app.preferencesManager
+                        .get()
+                        .privacyChoices
+                        .first(),
+                )
+            assertEquals(false, choices.usage)
+            assertEquals(false, choices.crash)
+            assertEquals(
+                0,
+                app.database
+                    .get()
+                    .counterProjectDao()
+                    .getActiveProjectCount(),
+            )
+        }
+        compose.onNode(tab(R.string.tab_settings), useUnmergedTree = true).performClick()
+        crash.performScrollTo().assertIsOff().performClick()
+        val crashGrant =
+            runBlocking {
+                withTimeout(5_000) {
+                    app.preferencesManager
+                        .get()
+                        .privacyChoices
+                        .first { it?.crash == true }
+                }
+            }
+        assertEquals(false, crashGrant?.usage)
+        usage.performScrollTo().assertIsOff().performClick()
+        runBlocking {
+            withTimeout(5_000) {
+                app.preferencesManager
+                    .get()
+                    .privacyChoices
+                    .first { it?.usage == true }
+            }
+        }
+        usage.assertIsOn().performClick()
+        val afterUsageWithdrawal =
+            runBlocking {
+                withTimeout(5_000) {
+                    app.preferencesManager
+                        .get()
+                        .privacyChoices
+                        .first { it?.usage == false }
+                }
+            }
+        assertEquals(true, afterUsageWithdrawal?.crash)
+        crash.performScrollTo().assertIsOn().performClick()
+        val afterCrashWithdrawal =
+            runBlocking {
+                withTimeout(5_000) {
+                    app.preferencesManager
+                        .get()
+                        .privacyChoices
+                        .first { it?.crash == false }
+                }
+            }
+        assertEquals(false, afterCrashWithdrawal?.usage)
+        crash.assertIsOff()
+    }
+
+    @Test fun backToWelcomeRestoresConfirmedGrantAndSkipDiscardsOnlyTheNewEdit() {
+        waitForStep(R.string.journey_welcome_title)
+        val usage = compose.onNodeWithText(compose.activity.getString(R.string.usage_analytics))
+        val crash = compose.onNodeWithText(compose.activity.getString(R.string.crash_reports))
+        usage.performScrollTo().assertIsOff().performClick()
+        crash.performScrollTo().assertIsOff().performClick()
+        nextTo(R.string.journey_craft_title)
+        compose.onNodeWithTag("onboarding_back").performClick()
+        waitForStep(R.string.journey_welcome_title)
+        usage
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
+            .assertIsOff()
+        crash
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
+            .assertIsOff()
+        skipAndAwaitProjects()
+        val app = ApplicationProvider.getApplicationContext<App>()
+        runBlocking(Dispatchers.IO) {
+            val choices =
+                app.preferencesManager
+                    .get()
+                    .privacyChoices
+                    .first()
+            assertEquals(true, choices?.usage)
+            assertEquals(true, choices?.crash)
+        }
+    }
+
+    private fun skipAndAwaitProjects() {
+        compose.onNodeWithText(compose.activity.getString(R.string.journey_skip)).performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("onboarding").fetchSemanticsNodes().isEmpty() }
+        val projects = tab(R.string.tab_projects)
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(projects, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(projects, useUnmergedTree = true).assertIsSelected()
+    }
+
+    private fun tab(label: Int) =
+        isSelectable() and hasAnyDescendant(hasText(compose.activity.getString(label).uppercase()))
+
     private fun nextTo(title: Int) {
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag("onboarding_next") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("onboarding_next").performClick()
         waitForStep(title)
     }
@@ -154,6 +302,14 @@ class OnboardingNavigationTest {
     }
 
     private fun waitForStep(title: Int) {
+        if (title == R.string.journey_welcome_title) {
+            compose.waitUntil(15_000) {
+                compose
+                    .onAllNodes(hasText(compose.activity.getString(R.string.usage_analytics)) and isEnabled())
+                    .fetchSemanticsNodes(atLeastOneRootRequired = false)
+                    .isNotEmpty()
+            }
+        }
         compose.waitUntil(15_000) {
             compose.onAllNodesWithText(compose.activity.getString(title)).fetchSemanticsNodes().isNotEmpty() &&
                 compose

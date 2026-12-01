@@ -45,21 +45,21 @@ import org.junit.Test
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class LibraryViewModelTest {
+abstract class LibraryViewModelTestFixture {
     private val testDispatcher = StandardTestDispatcher()
 
-    private lateinit var savedPatternRepository: SavedPatternRepository
-    private lateinit var yarnCardRepository: YarnCardRepository
-    private lateinit var progressPhotoRepository: ProgressPhotoRepository
+    protected lateinit var savedPatternRepository: SavedPatternRepository
+    protected lateinit var yarnCardRepository: YarnCardRepository
+    protected lateinit var progressPhotoRepository: ProgressPhotoRepository
     private lateinit var counterRepository: CounterRepository
     private lateinit var proManager: ProManager
 
-    private lateinit var savedPatterns: MutableStateFlow<List<SavedPattern>>
-    private lateinit var yarnCards: MutableStateFlow<List<YarnCard>>
-    private lateinit var photos: MutableStateFlow<List<ProgressPhoto>>
+    protected lateinit var savedPatterns: MutableStateFlow<List<SavedPattern>>
+    protected lateinit var yarnCards: MutableStateFlow<List<YarnCard>>
+    protected lateinit var photos: MutableStateFlow<List<ProgressPhoto>>
     private lateinit var projects: MutableStateFlow<List<CounterProject>>
     private lateinit var progressPhotosFeature: MutableStateFlow<Boolean>
-    private lateinit var yarnCardsFeature: MutableStateFlow<Boolean>
+    protected lateinit var yarnCardsFeature: MutableStateFlow<Boolean>
 
     @Before
     fun setup() {
@@ -96,7 +96,7 @@ class LibraryViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
+    protected fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
         LibraryViewModel(
             savedPatternRepository = savedPatternRepository,
             yarnCardRepository = yarnCardRepository,
@@ -105,7 +105,10 @@ class LibraryViewModelTest {
             counterRepository = counterRepository,
             savedStateHandle = savedStateHandle,
         )
+}
 
+@OptIn(ExperimentalCoroutinesApi::class)
+class LibraryViewModelTest : LibraryViewModelTestFixture() {
     @Test
     fun restoredLibraryDeliversUnseenErrorsOnceAndContinuesYarnSuccessIds() =
         runTest {
@@ -169,13 +172,15 @@ class LibraryViewModelTest {
         runTest {
             val pending = CompletableDeferred<SavedPattern?>()
             coEvery { savedPatternRepository.getById(7L) } coAnswers { pending.await() }
-            coEvery { savedPatternRepository.getById(8L) } returns savedPattern(8L)
+            val readable = savedPattern(8L).copy(localPdfUri = "content://fixture/readable.pdf")
+            coEvery { savedPatternRepository.getById(8L) } returns readable
+            coEvery { savedPatternRepository.isLocalPdfAvailable(readable) } returns true
             val viewModel = createViewModel()
             var previousRouteCalled = false
 
             val previousRoute =
                 launch {
-                    viewModel.loadSavedPattern(7L).first()
+                    viewModel.loadReadablePattern(7L).first()
                     previousRouteCalled = true
                 }
             advanceUntilIdle()
@@ -184,7 +189,7 @@ class LibraryViewModelTest {
             advanceUntilIdle()
 
             assertFalse(previousRouteCalled)
-            val currentPatternId = viewModel.loadSavedPattern(8L).first()?.id
+            val currentPatternId = viewModel.loadReadablePattern(8L).first()?.id
             advanceUntilIdle()
             assertEquals(8L, currentPatternId)
         }
@@ -193,7 +198,8 @@ class LibraryViewModelTest {
     fun `transient pattern route read failure retries before delivering the row`() =
         runTest {
             var attempts = 0
-            val pattern = savedPattern(7L)
+            val pattern = savedPattern(7L).copy(localPdfUri = "content://fixture/readable.pdf")
+            coEvery { savedPatternRepository.isLocalPdfAvailable(pattern) } returns true
             coEvery { savedPatternRepository.getById(7L) } coAnswers {
                 if (++attempts == 1) throw IOException("transient read failure")
                 pattern
@@ -201,11 +207,21 @@ class LibraryViewModelTest {
             val results = mutableListOf<SavedPattern?>()
             val viewModel = createViewModel()
 
-            launch { results += viewModel.loadSavedPattern(7L).first() }
+            launch { results += viewModel.loadReadablePattern(7L).first() }
             advanceUntilIdle()
 
             assertEquals(listOf(pattern), results)
             assertEquals(2, attempts)
+        }
+
+    @Test
+    fun `reader rejects a saved URI whose PDF can no longer be opened`() =
+        runTest {
+            val missing =
+                savedPattern(7L).copy(localPdfUri = "content://fixture/removed.pdf", isAvailableOffline = true)
+            coEvery { savedPatternRepository.getById(7L) } returns missing
+            coEvery { savedPatternRepository.isLocalPdfAvailable(missing) } returns false
+            assertEquals(null, createViewModel().loadReadablePattern(7L).first())
         }
 
     @Test
@@ -214,7 +230,7 @@ class LibraryViewModelTest {
             coEvery { savedPatternRepository.getById(7L) } throws IOException("transient read failure")
             val results = mutableListOf<SavedPattern?>()
             val viewModel = createViewModel()
-            val loading = launch { results += viewModel.loadSavedPattern(7L).first() }
+            val loading = launch { results += viewModel.loadReadablePattern(7L).first() }
             runCurrent()
 
             loading.cancel()
@@ -247,7 +263,7 @@ class LibraryViewModelTest {
         }
 
     @Test
-    fun `failed pattern delete clears selection and delivers its error once after recreation`() =
+    fun `failed pattern delete keeps selection for retry and delivers its error once after recreation`() =
         runTest {
             coEvery { savedPatternRepository.deleteByIds(listOf(1L)) } throws RuntimeException("delete failed")
             val handle = SavedStateHandle()
@@ -257,8 +273,14 @@ class LibraryViewModelTest {
             viewModel.deleteSelectedPatterns()
             advanceUntilIdle()
 
+            assertTrue(viewModel.isPatternSelectMode.value)
+            assertEquals(setOf(1L), viewModel.selectedPatternIds.value)
+            coEvery { savedPatternRepository.deleteByIds(listOf(1L)) } returns Unit
+            viewModel.deleteSelectedPatterns()
+            advanceUntilIdle()
             assertFalse(viewModel.isPatternSelectMode.value)
             assertTrue(viewModel.selectedPatternIds.value.isEmpty())
+            coVerify(exactly = 2) { savedPatternRepository.deleteByIds(listOf(1L)) }
             assertEquals(1L, viewModel.patternDeleteErrorId.value)
             val restoredHandle = SavedStateHandle(handle.keys().associateWith { handle.get<Long>(it) })
             val restored = createViewModel(restoredHandle)
@@ -366,7 +388,7 @@ class LibraryViewModelTest {
         }
 
     @Test
-    fun `failed yarn delete clears selection state`() =
+    fun `failed yarn delete keeps the selection available for retry`() =
         runTest {
             coEvery { yarnCardRepository.deleteCards(listOf(2L)) } throws RuntimeException("delete failed")
             val viewModel = createViewModel()
@@ -375,9 +397,17 @@ class LibraryViewModelTest {
             viewModel.deleteSelectedYarn()
             advanceUntilIdle()
 
+            assertTrue(viewModel.isYarnSelectMode.value)
+            assertEquals(setOf(2L), viewModel.selectedYarnIds.value)
+            assertEquals(1L, viewModel.yarnDeleteError.id.value)
+
+            coEvery { yarnCardRepository.deleteCards(listOf(2L)) } returns true
+            viewModel.deleteSelectedYarn()
+            advanceUntilIdle()
+
             assertFalse(viewModel.isYarnSelectMode.value)
             assertTrue(viewModel.selectedYarnIds.value.isEmpty())
-            assertEquals(1L, viewModel.yarnDeleteError.id.value)
+            coVerify(exactly = 2) { yarnCardRepository.deleteCards(listOf(2L)) }
         }
 
     @Test
@@ -457,6 +487,155 @@ class LibraryViewModelTest {
             coVerify(exactly = 0) { yarnCardRepository.saveCard(any()) }
         }
 
+    @Test
+    fun `rejected yarn deletion reports an error and permits retry`() =
+        runTest {
+            coEvery { yarnCardRepository.deleteCards(listOf(3L)) } returns false
+            val viewModel = createViewModel()
+
+            viewModel.enterYarnSelectMode(3L)
+            viewModel.deleteSelectedYarn()
+            advanceUntilIdle()
+
+            assertEquals(1L, viewModel.yarnDeleteError.id.value)
+            assertTrue(viewModel.isYarnSelectMode.value)
+            assertEquals(setOf(3L), viewModel.selectedYarnIds.value)
+
+            coEvery { yarnCardRepository.deleteCards(listOf(3L)) } returns true
+            viewModel.deleteSelectedYarn()
+            advanceUntilIdle()
+
+            coVerify(exactly = 2) { yarnCardRepository.deleteCards(listOf(3L)) }
+            assertEquals(1L, viewModel.yarnDeleteError.id.value)
+        }
+
+    @Test
+    fun `failed photo delete clears selection state`() =
+        runTest {
+            coEvery { progressPhotoRepository.deletePhotos(listOf(3L)) } throws RuntimeException("delete failed")
+            val viewModel = createViewModel()
+
+            viewModel.enterPhotoSelectMode(3L)
+            viewModel.deleteSelectedPhotos()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.isPhotoSelectMode.value)
+            assertTrue(viewModel.selectedPhotoIds.value.isEmpty())
+            assertEquals(1L, viewModel.photoDeleteError.id.value)
+        }
+
+    @Test
+    fun `failed single photo delete emits error state`() =
+        runTest {
+            val photo = progressPhoto(4L)
+            coEvery { progressPhotoRepository.deletePhoto(photo) } throws RuntimeException("delete failed")
+            val viewModel = createViewModel()
+
+            viewModel.deletePhoto(photo)
+            advanceUntilIdle()
+
+            assertEquals(1L, viewModel.photoDeleteError.id.value)
+        }
+
+    @Test
+    fun `pattern refresh removes missing selected ids and exits when none remain`() =
+        runTest {
+            savedPatterns.value = listOf(savedPattern(1L), savedPattern(2L))
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.savedPatterns.collect()
+            }
+
+            viewModel.enterPatternSelectMode(1L)
+            viewModel.togglePatternSelection(2L)
+            savedPatterns.value = listOf(savedPattern(2L))
+            advanceUntilIdle()
+
+            assertEquals(setOf(2L), viewModel.selectedPatternIds.value)
+
+            savedPatterns.value = emptyList()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.isPatternSelectMode.value)
+            assertTrue(viewModel.selectedPatternIds.value.isEmpty())
+        }
+
+    @Test
+    fun `yarn refresh removes missing selected ids and exits when none remain`() =
+        runTest {
+            yarnCards.value = listOf(YarnCard(id = 1L), YarnCard(id = 2L))
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.yarnCards.collect()
+            }
+
+            viewModel.enterYarnSelectMode(1L)
+            viewModel.toggleYarnSelection(2L)
+            yarnCards.value = listOf(YarnCard(id = 2L))
+            advanceUntilIdle()
+
+            assertEquals(setOf(2L), viewModel.selectedYarnIds.value)
+
+            yarnCards.value = emptyList()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.isYarnSelectMode.value)
+            assertTrue(viewModel.selectedYarnIds.value.isEmpty())
+        }
+
+    @Test
+    fun `photo refresh removes missing selected ids and exits when none remain`() =
+        runTest {
+            photos.value = listOf(progressPhoto(1L), progressPhoto(2L))
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.allPhotos.collect()
+            }
+
+            viewModel.enterPhotoSelectMode(1L)
+            viewModel.togglePhotoSelection(2L)
+            photos.value = listOf(progressPhoto(2L))
+            advanceUntilIdle()
+
+            assertEquals(setOf(2L), viewModel.selectedPhotoIds.value)
+
+            photos.value = emptyList()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.isPhotoSelectMode.value)
+            assertTrue(viewModel.selectedPhotoIds.value.isEmpty())
+        }
+
+    private fun savedPattern(id: Long) =
+        SavedPattern(
+            id = id,
+            source = SavedPatternSource.Ravelry,
+            ravelryPatternId = id.toInt(),
+            name = "Pattern $id",
+            designerName = "Designer",
+        )
+
+    private fun webPattern(id: Long) =
+        SavedPattern(
+            id = id,
+            source = SavedPatternSource.WebLink,
+            name = "Web pattern $id",
+            designerName = "",
+            originalUrl = "https://example.com/pattern-$id",
+            canonicalUrl = "https://example.com/pattern-$id",
+        )
+
+    private fun progressPhoto(id: Long) =
+        ProgressPhoto(
+            id = id,
+            projectId = 1L,
+            photoUri = "file://photo-$id.jpg",
+            rowNumber = id.toInt(),
+        )
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LibraryViewModelYarnRetryTest : LibraryViewModelTestFixture() {
     @Test
     fun `manual yarn retry without input reports no submission from a fresh owner`() =
         runTest {
@@ -600,151 +779,4 @@ class LibraryViewModelTest {
             }
             coVerify(exactly = 0) { yarnCardRepository.saveCard(any()) }
         }
-
-    @Test
-    fun `rejected yarn deletion reports an error and permits retry`() =
-        runTest {
-            coEvery { yarnCardRepository.deleteCards(listOf(3L)) } returns false
-            val viewModel = createViewModel()
-
-            viewModel.enterYarnSelectMode(3L)
-            viewModel.deleteSelectedYarn()
-            advanceUntilIdle()
-
-            assertEquals(1L, viewModel.yarnDeleteError.id.value)
-            assertFalse(viewModel.isYarnSelectMode.value)
-            assertTrue(viewModel.selectedYarnIds.value.isEmpty())
-
-            coEvery { yarnCardRepository.deleteCards(listOf(3L)) } returns true
-            viewModel.enterYarnSelectMode(3L)
-            viewModel.deleteSelectedYarn()
-            advanceUntilIdle()
-
-            coVerify(exactly = 2) { yarnCardRepository.deleteCards(listOf(3L)) }
-            assertEquals(1L, viewModel.yarnDeleteError.id.value)
-        }
-
-    @Test
-    fun `failed photo delete clears selection state`() =
-        runTest {
-            coEvery { progressPhotoRepository.deletePhotos(listOf(3L)) } throws RuntimeException("delete failed")
-            val viewModel = createViewModel()
-
-            viewModel.enterPhotoSelectMode(3L)
-            viewModel.deleteSelectedPhotos()
-            advanceUntilIdle()
-
-            assertFalse(viewModel.isPhotoSelectMode.value)
-            assertTrue(viewModel.selectedPhotoIds.value.isEmpty())
-            assertEquals(1L, viewModel.photoDeleteError.id.value)
-        }
-
-    @Test
-    fun `failed single photo delete emits error state`() =
-        runTest {
-            val photo = progressPhoto(4L)
-            coEvery { progressPhotoRepository.deletePhoto(photo) } throws RuntimeException("delete failed")
-            val viewModel = createViewModel()
-
-            viewModel.deletePhoto(photo)
-            advanceUntilIdle()
-
-            assertEquals(1L, viewModel.photoDeleteError.id.value)
-        }
-
-    @Test
-    fun `pattern refresh removes missing selected ids and exits when none remain`() =
-        runTest {
-            savedPatterns.value = listOf(savedPattern(1L), savedPattern(2L))
-            val viewModel = createViewModel()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.savedPatterns.collect()
-            }
-
-            viewModel.enterPatternSelectMode(1L)
-            viewModel.togglePatternSelection(2L)
-            savedPatterns.value = listOf(savedPattern(2L))
-            advanceUntilIdle()
-
-            assertEquals(setOf(2L), viewModel.selectedPatternIds.value)
-
-            savedPatterns.value = emptyList()
-            advanceUntilIdle()
-
-            assertFalse(viewModel.isPatternSelectMode.value)
-            assertTrue(viewModel.selectedPatternIds.value.isEmpty())
-        }
-
-    @Test
-    fun `yarn refresh removes missing selected ids and exits when none remain`() =
-        runTest {
-            yarnCards.value = listOf(YarnCard(id = 1L), YarnCard(id = 2L))
-            val viewModel = createViewModel()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.yarnCards.collect()
-            }
-
-            viewModel.enterYarnSelectMode(1L)
-            viewModel.toggleYarnSelection(2L)
-            yarnCards.value = listOf(YarnCard(id = 2L))
-            advanceUntilIdle()
-
-            assertEquals(setOf(2L), viewModel.selectedYarnIds.value)
-
-            yarnCards.value = emptyList()
-            advanceUntilIdle()
-
-            assertFalse(viewModel.isYarnSelectMode.value)
-            assertTrue(viewModel.selectedYarnIds.value.isEmpty())
-        }
-
-    @Test
-    fun `photo refresh removes missing selected ids and exits when none remain`() =
-        runTest {
-            photos.value = listOf(progressPhoto(1L), progressPhoto(2L))
-            val viewModel = createViewModel()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.allPhotos.collect()
-            }
-
-            viewModel.enterPhotoSelectMode(1L)
-            viewModel.togglePhotoSelection(2L)
-            photos.value = listOf(progressPhoto(2L))
-            advanceUntilIdle()
-
-            assertEquals(setOf(2L), viewModel.selectedPhotoIds.value)
-
-            photos.value = emptyList()
-            advanceUntilIdle()
-
-            assertFalse(viewModel.isPhotoSelectMode.value)
-            assertTrue(viewModel.selectedPhotoIds.value.isEmpty())
-        }
-
-    private fun savedPattern(id: Long) =
-        SavedPattern(
-            id = id,
-            source = SavedPatternSource.Ravelry,
-            ravelryPatternId = id.toInt(),
-            name = "Pattern $id",
-            designerName = "Designer",
-        )
-
-    private fun webPattern(id: Long) =
-        SavedPattern(
-            id = id,
-            source = SavedPatternSource.WebLink,
-            name = "Web pattern $id",
-            designerName = "",
-            originalUrl = "https://example.com/pattern-$id",
-            canonicalUrl = "https://example.com/pattern-$id",
-        )
-
-    private fun progressPhoto(id: Long) =
-        ProgressPhoto(
-            id = id,
-            projectId = 1L,
-            photoUri = "file://photo-$id.jpg",
-            rowNumber = id.toInt(),
-        )
 }

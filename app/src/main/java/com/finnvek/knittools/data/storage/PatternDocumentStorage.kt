@@ -324,15 +324,7 @@ class PatternDocumentStorage
         internal fun hasCreationSpace(
             context: Context,
             stagedBytes: Long,
-        ): Boolean =
-            try {
-                val storageManager = context.getSystemService(StorageManager::class.java)
-                val storageUuid = storageManager.getUuidForPath(context.filesDir)
-                storageManager.getAllocatableBytes(storageUuid) >=
-                    stagedBytes + PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
-            } catch (_: IOException) {
-                false
-            }
+        ): Boolean = context.filesDir.usableSpace - stagedBytes >= PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
 
         internal fun inspectStagedImage(file: File): PatternImageInfo {
             val bitmap = decodeBoundedBitmap(file)
@@ -425,7 +417,7 @@ class PatternDocumentStorage
 
         /**
          * Kopioi ulkoisen content URI:n PDF sovelluksen sisäiseen tallennustilaan.
-         * Palauttaa sisäisen content URI:n tai null jos kopiointi epäonnistuu.
+         * Palauttaa sovelluksen sisäisen file://-URI:n tai null, jos kopiointi epäonnistuu.
          */
         suspend fun copyPdfToInternal(
             context: Context,

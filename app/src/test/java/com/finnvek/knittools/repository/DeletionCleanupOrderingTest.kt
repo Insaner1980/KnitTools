@@ -20,10 +20,12 @@ import com.finnvek.knittools.data.storage.ProgressPhotoStorage
 import com.finnvek.knittools.domain.model.ActiveWorkSession
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.SavedPatternSource
+import com.finnvek.knittools.widget.CounterWidgetState
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +42,31 @@ import java.io.IOException
 class DeletionCleanupOrderingTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun `only a committed deletion refreshes widgets and a refresh failure still leaves deletion successful`() =
+        runTest {
+            mockkObject(CounterWidgetState) {
+                val failed = projectFixture(databaseFailure = IOException("database failed"))
+                val deleted = projectFixture()
+                coEvery { CounterWidgetState.refreshAll(any()) } coAnswers {
+                    assertEquals("transaction-commit", deleted.events.last())
+                    throw IOException("widget unavailable")
+                }
+
+                assertEquals(
+                    ProjectDeletionResult.PersistenceFailure,
+                    failed.repository.deleteProjectResolvingActiveSession(PROJECT_ID, false),
+                )
+                coVerify(exactly = 0) { CounterWidgetState.refreshAll(any()) }
+                assertEquals(
+                    ProjectDeletionResult.Deleted,
+                    deleted.repository.deleteProjectResolvingActiveSession(PROJECT_ID, false),
+                )
+                coVerify(exactly = 1) { CounterWidgetState.refreshAll(deleted.context) }
+                deleted.assertDatabaseDeletePrecedesCleanup()
+            }
+        }
 
     @Test
     fun `ordinary project deletion commits before every physical cleanup`() =

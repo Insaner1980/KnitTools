@@ -86,7 +86,11 @@ class YarnCardDetailSourceTest {
         assertTrue(source.contains("val scrollTitle = rememberScrollTitleState()"))
         assertTrue(source.contains("showTitle = scrollTitle.showTitle,"))
         assertTrue(source.contains(".verticalScroll(scrollTitle.scrollState)"))
-        assertTrue(source.contains("headerModifier = scrollTitle.headerModifier,"))
+        assertTrue(
+            source.contains(
+                "headerModifier = scrollTitle.headerModifier.padding(top = ProjectOverviewDimens.TopContentGap)",
+            ),
+        )
     }
 
     @Test

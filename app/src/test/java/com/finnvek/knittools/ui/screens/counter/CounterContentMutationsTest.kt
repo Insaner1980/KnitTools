@@ -42,7 +42,8 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
             val original = RowReminder(id = 19L, projectId = 7L, targetRow = 4, message = "Original")
             var stored = original.toEntity()
             val reminderDao = mockk<RowReminderDao>()
-            every { reminderDao.getRemindersForProject(7L) } returns flowOf(listOf(stored))
+            val observedReminders = MutableStateFlow(listOf(stored))
+            every { reminderDao.getRemindersForProject(7L) } returns observedReminders
             coEvery { reminderDao.getReminder(19L) } answers { stored }
             coEvery { reminderDao.update(any()) } answers {
                 stored = firstArg()
@@ -65,7 +66,7 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
             val errors = collectErrors(model.projectContentErrors)
             advanceUntilIdle()
 
-            model.updateReminder(19L, 8, null, "Older pending edit")
+            model.updateReminder(original, 8, null, "Older pending edit")
             entered.await()
             val newer = original.copy(targetRow = 24, message = "Newer edit").toEntity()
             stored = newer
@@ -74,6 +75,16 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
 
             assertEquals(newer, stored)
             assertEquals(1, errors.size)
+
+            observedReminders.value = listOf(newer)
+            advanceUntilIdle()
+            val displayedReminders = model.uiState.value.reminders
+            assertEquals("Newer edit", displayedReminders.single().message)
+            model.updateReminder(original, 8, null, "Still open in the editor")
+            advanceUntilIdle()
+
+            assertEquals(newer, stored)
+            assertEquals(2, errors.size)
             coVerify(exactly = 0) { reminderDao.update(any()) }
         }
 
@@ -125,7 +136,7 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
             coEvery {
                 reminders.update(7L, any(), expectedReminder = reminder)
             } returns ReminderMutationResult.StaleAction
-            coEvery { reminders.delete(7L, 19L) } returns ReminderMutationResult.PersistenceFailure
+            coEvery { reminders.delete(7L, 19L, reminder) } returns ReminderMutationResult.PersistenceFailure
             val viewModel = viewModel(reminderRepositoryOverride = reminders, proManagerOverride = purchasedPro())
             val errors = mutableListOf<Unit>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -135,9 +146,9 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
             val before = viewModel.uiState.value
             assertNotNull(before.activeAlert)
             assertTrue(viewModel.addReminder(4, null, "New"))
-            viewModel.updateReminder(19L, 2, null, "Edited")
+            viewModel.updateReminder(reminder, 2, null, "Edited")
             viewModel.dismissReminder(19L)
-            viewModel.deleteReminder(19L)
+            viewModel.deleteReminder(reminder)
             advanceUntilIdle()
 
             assertEquals(4, errors.size)

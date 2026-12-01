@@ -16,11 +16,14 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.ProjectSortOrder
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -47,10 +50,11 @@ data class AppPreferences(
     val useImperial: Boolean = false,
     val showCompletedProjects: Boolean = false,
     val projectSortOrder: ProjectSortOrder = ProjectSortOrder.DEFAULT,
-    val usageAnalyticsEnabled: Boolean = false,
-    val usageAnalyticsGeneration: String? = null,
+    val privacyChoices: PrivacyChoices = PrivacyChoices(),
     val lastProjectCraftType: CraftType = CraftType.KNITTING,
-)
+) {
+    val usageAnalyticsEnabled: Boolean get() = privacyChoices.usage == true
+}
 
 @Singleton
 class PreferencesManager
@@ -75,11 +79,39 @@ class PreferencesManager
                     useImperial = prefs[KEY_USE_IMPERIAL] ?: false,
                     showCompletedProjects = prefs[KEY_SHOW_COMPLETED] ?: false,
                     projectSortOrder = ProjectSortOrder.fromPersistedValue(prefs[KEY_SORT_ORDER]),
-                    usageAnalyticsEnabled = prefs[USAGE_ANALYTICS_ENABLED] ?: false,
-                    usageAnalyticsGeneration = prefs[USAGE_ANALYTICS_GENERATION],
+                    privacyChoices = prefs.readPrivacyChoices(),
                     lastProjectCraftType = CraftType.fromPersistedValue(prefs[KEY_LAST_PROJECT_CRAFT]),
                 )
             }
+
+        val privacyChoices: Flow<PrivacyChoices?> =
+            context.dataStore.data
+                .map<Preferences, PrivacyChoices?> { it.readPrivacyChoices() }
+                .retryWhen { error, attempt ->
+                    if (error !is java.io.IOException) return@retryWhen false
+                    emit(null)
+                    delay(100L shl attempt.coerceAtMost(5L).toInt())
+                    true
+                }.distinctUntilChanged()
+
+        val showPrivacyUpdate: Flow<Boolean> =
+            privacyChoices.map {
+                it != null && it.crash == null &&
+                    !it.updateDismissed
+            }
+
+        suspend fun dismissPrivacyUpdate(): Boolean =
+            context.dataStore.editPreferencesSafely { it[PRIVACY_UPDATE_DISMISSED] = true }
+
+        suspend fun confirmWelcome(
+            expected: PrivacyChoices,
+            usage: Boolean,
+            crash: Boolean,
+        ): Boolean = context.dataStore.writeWelcomeChoices(expected, usage, crash)
+
+        suspend fun skipWelcome(): Boolean = context.dataStore.declineUndecidedWelcomeChoices()
+
+        suspend fun setCrashReportsEnabled(enabled: Boolean): Boolean = context.dataStore.writeCrashConsent(enabled)
 
         suspend fun setUsageAnalyticsEnabled(enabled: Boolean): Boolean =
             context.dataStore.writeUsageAnalyticsConsent(enabled)

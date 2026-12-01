@@ -31,6 +31,7 @@ object CounterLaunchTokenStore {
         return launchId.takeIf { prefs.replaceLaunchTokens(previousTokens, launchTokens) }
     }
 
+    @Synchronized
     fun consumeLaunchId(
         context: Context,
         launchId: String?,

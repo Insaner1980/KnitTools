@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="notes_save_failed">Could not save notes. Your changes are still here. Try again.</string>
+    <string name="notes_draft_recovery_failed">The latest notes draft could not be recovered.</string>
     <string name="notes_discard_title">Discard unsaved notes?</string>
     <string name="notes_discard_message">Your changes could not be saved. Leaving now will discard unsaved changes.</string>
     <string name="notes_discard_action">Discard changes</string>
@@ -397,9 +398,7 @@
     <string name="upgrade_to_pro">Upgrade to Pro</string>
     <string name="restore_purchases">Restore purchases</string>
     <string name="restore_purchases_checking">Checking purchases…</string>
-    <string name="privacy_summary">Project data stays on your device. Ravelry and Google Play use network services. Firebase Crashlytics sends crash reports to Google. Usage statistics are optional. No cloud sync.</string>
-    <string name="usage_analytics">Share usage statistics</string>
-    <string name="usage_analytics_description">When enabled, KnitTools sends screen names, feature usage, usage duration, and app and device information to PostHog in the EU. Project contents are excluded. You can turn this off at any time.</string>
+    <string name="privacy_summary">Your projects stay on your device. Ravelry and Google Play use network services. Turning off usage statistics stops future sharing. It does not delete data already sent.</string>
     <string name="pro_restored">Pro restored</string>
     <string name="no_purchases_found">No purchases found</string>
     <string name="version_format">KnitTools %s</string>

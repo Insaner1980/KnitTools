@@ -5,6 +5,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InstructionParserTest {
+    @Test
+    fun commaDecimalsInMeasurementsCannotBecomeDifferentGaugeValues() {
+        val ambiguous =
+            listOf(
+                "20,5 sts and 28 rows per 10 cm",
+                "Gauge: 20 sts and 28,5 rows per 10 cm",
+                "Gauge: 20 / 28,5",
+                "Gauge: 20,5 / 28",
+            )
+        for (input in ambiguous) {
+            assertTrue(InstructionParser.parse(input) is ParsedInstruction.Failure)
+        }
+        assertEquals(ParsedInstruction.Gauge(20.5, 28.0), InstructionParser.parse("20.5 sts and 28 rows per 10 cm"))
+        assertEquals(ParsedInstruction.Gauge(20.0, 28.0), InstructionParser.parse("gauge: 20,28"))
+        for (basis in listOf("in 4 inches", "/ 4 in")) {
+            assertEquals(
+                ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),
+                InstructionParser.parse("gauge: 20,28 $basis"),
+            )
+        }
+    }
+
     @Test(timeout = 3_000)
     fun `long unmatched numeric and whitespace runs finish parsing`() {
         listOf("9".repeat(10_000), "TENSION " + " ".repeat(9_992)).forEach { input ->
@@ -383,8 +405,13 @@ class InstructionParserTest {
 
     @Test
     fun `unsupported explicit gauge basis cannot use the default basis`() {
-        val result = InstructionParser.parse("Gauge: 20 sts and 30 rows per 5 cm")
-        assertTrue(result is ParsedInstruction.Failure)
+        listOf(
+            "Gauge: 20 sts and 30 rows per 5 cm",
+            "Gauge 2 stitches and 3 rows per cm",
+            "Gauge 2 3 per inch",
+        ).forEach {
+            assertTrue(it, InstructionParser.parse(it) is ParsedInstruction.Failure)
+        }
     }
 
     @Test

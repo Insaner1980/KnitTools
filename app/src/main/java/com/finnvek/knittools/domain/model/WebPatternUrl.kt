@@ -82,6 +82,7 @@ fun validateWebPatternUrl(input: String): WebPatternUrlValidation {
             }
         }
 
+    if (canonicalUrl.length > WEB_PATTERN_URL_MAX_LENGTH) return WebPatternUrlValidation.Invalid
     return WebPatternUrlValidation.Valid(
         WebPatternUrl(
             originalUrl = originalUrl,

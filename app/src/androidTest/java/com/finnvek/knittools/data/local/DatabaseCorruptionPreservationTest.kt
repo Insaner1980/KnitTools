@@ -2,7 +2,11 @@ package com.finnvek.knittools.data.local
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -84,17 +88,87 @@ class DatabaseCorruptionPreservationTest {
                 }
             val staged = File(directory, "candidate.db")
             staged.writeText("staged bytes")
+            RecoverableOpenHelper.attachmentInventory(staged).writeText("[]")
+            val next = File(directory, "live.db.recovered-1")
+            val inventory = RecoverableOpenHelper.attachmentInventory(next)
             assertThrows(CancellationException::class.java) {
-                helper.install(staged) { throw CancellationException("Cancelled before publication") }
+                helper.install(staged) {
+                    if (inventory.exists()) {
+                        assertFalse(next.exists())
+                        throw CancellationException("Cancelled before publication")
+                    }
+                }
             }
             originals.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
-            assertFalse(File(directory, "live.db.recovered-1").exists())
+            assertFalse(next.exists())
+            assertFalse(inventory.exists())
             assertTrue(helper.failedInitialOpen)
         } finally {
             db.close()
             directory.deleteRecursively()
         }
     }
+
+    @Test
+    fun publishedReplacementOpensWhenSyncAndRollbackFail() =
+        runBlocking {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val directory = File(context.cacheDir, "failed-recovery-rollback-${UUID.randomUUID()}")
+            check(directory.mkdir())
+            val original = File(directory, "live.db")
+            val staged = File(directory, "candidate.db")
+            val published = File(directory, "live.db.recovered-1")
+            val originalBytes = ByteArray(4096) { 0x5a }
+            var rollbackAttempted = false
+            val database =
+                Room
+                    .databaseBuilder(context, KnitToolsDatabase::class.java, original.path)
+                    .openHelperFactory { configuration ->
+                        RecoverableOpenHelper(
+                            configuration,
+                            syncDirectory = {
+                                if (published.isFile) throw ErrnoException("fsync", OsConstants.EIO)
+                                Os.fsync(it)
+                            },
+                            renameFile = { from, to ->
+                                if (from == published.path) {
+                                    rollbackAttempted = true
+                                    throw ErrnoException("rename", OsConstants.EIO)
+                                }
+                                Os.rename(from, to)
+                            },
+                        )
+                    }.build()
+            try {
+                val candidate =
+                    Room
+                        .databaseBuilder(context, KnitToolsDatabase::class.java, staged.path)
+                        .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
+                        .build()
+                val projectId =
+                    try {
+                        candidate.counterProjectDao().insert(CounterProjectEntity(name = "Recovered fixture"))
+                    } finally {
+                        candidate.close()
+                    }
+                RecoverableOpenHelper.attachmentInventory(staged).writeText("[]")
+                original.writeBytes(originalBytes)
+                val helper = database.openHelper as RecoverableOpenHelper
+                assertThrows(Exception::class.java) { helper.writableDatabase }
+                assertTrue(helper.failedInitialOpen)
+
+                helper.install(staged) {}
+
+                assertTrue(rollbackAttempted)
+                assertFalse(helper.failedInitialOpen)
+                assertArrayEquals(originalBytes, original.readBytes())
+                assertEquals("[]", RecoverableOpenHelper.attachmentInventory(published).readText())
+                assertEquals("Recovered fixture", database.counterProjectDao().getProject(projectId)?.name)
+            } finally {
+                database.close()
+                directory.deleteRecursively()
+            }
+        }
 
     @Test
     fun validDatabaseReopensAndCorruptDatabaseIsNotReplaced() =

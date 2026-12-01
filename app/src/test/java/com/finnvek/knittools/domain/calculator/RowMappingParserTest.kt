@@ -129,6 +129,21 @@ class RowMappingParserTest {
     }
 
     @Test
+    fun `largest accepted marker list remains readable after encoding`() {
+        val input =
+            (0 until ROW_MAPPING_MAX_MARKERS).joinToString(prefix = "[", postfix = "]", separator = ",") { index ->
+                val coordinate = Int.MAX_VALUE - index
+                """{"row":$coordinate,"page":$coordinate,"yPosition":117549435e-46}"""
+            }
+        val accepted = parseMapping(input)
+        assertEquals(ROW_MAPPING_MAX_MARKERS, accepted.size)
+
+        val encoded = serializeMapping(accepted)
+        assertTrue(encoded.length <= ROW_MAPPING_MAX_JSON_LENGTH)
+        assertEquals(accepted, parseMapping(encoded))
+    }
+
+    @Test
     fun `mapping input limit counts UTF-8 bytes in unknown fields`() {
         val prefix = """[{"row":2,"page":0,"yPosition":0.5,"ignored":""" + "\""
         val suffix = "\"}]"

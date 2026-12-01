@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.screens.pattern
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.TextBoxPayload
+import com.finnvek.knittools.repository.DeletedPatternAnnotations
 import com.finnvek.knittools.repository.PatternAnnotationRepository
 
 sealed interface PatternAnnotationCommand {
@@ -31,17 +32,16 @@ sealed interface PatternAnnotationCommand {
     data class Delete(
         val annotation: PatternAnnotation,
     ) : PatternAnnotationCommand {
-        override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            repository.deleteAnnotation(annotation.id)
-            return Restore(annotation)
-        }
+        override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand =
+            Restore(annotation, repository.deleteAnnotation(annotation.id))
     }
 
     data class Restore(
         val annotation: PatternAnnotation,
+        val deleted: DeletedPatternAnnotations,
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            repository.restoreBatch(listOf(annotation))
+            repository.restoreDeleted(deleted)
             return Delete(annotation)
         }
     }
@@ -51,7 +51,7 @@ sealed interface PatternAnnotationCommand {
         val after: PatternAnnotation,
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            repository.updateAnnotation(after)
+            repository.replaceIfUnchanged(listOf(before), listOf(after))
             return Update(before = after, after = before)
         }
     }
@@ -61,7 +61,7 @@ sealed interface PatternAnnotationCommand {
         val after: List<PatternAnnotation>,
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            repository.restoreBatch(after)
+            repository.replaceIfUnchanged(before, after)
             return UpdateBatch(before = after, after = before)
         }
     }
@@ -79,10 +79,10 @@ sealed interface PatternAnnotationCommand {
     data class RestorePage(
         val layerId: Long,
         val page: Int,
-        val annotations: List<PatternAnnotation>,
+        val annotations: DeletedPatternAnnotations,
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            repository.restoreBatch(annotations)
+            repository.restoreDeleted(annotations)
             return ClearPage(layerId, page)
         }
     }

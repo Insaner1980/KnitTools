@@ -46,6 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,6 +122,7 @@ fun ProjectListScreen(
     onStartupReady: (Boolean) -> Unit = {},
     onOpenTools: () -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     counterCompletion: ProjectCompletionCelebration? = null,
     onConsumeCounterCompletion: (Long) -> Unit = {},
     createProjectRequestId: String? = null,
@@ -128,6 +130,7 @@ fun ProjectListScreen(
 ) {
     val viewModel = viewModelProvider()
     val content by viewModel.content.collectAsStateWithLifecycle()
+    val privacyUpdate by viewModel.showPrivacyUpdate.collectAsStateWithLifecycle(initialValue = false)
     val proState by viewModel.proState.collectAsStateWithLifecycle()
     val proAccessReady by viewModel.proAccessReady.collectAsStateWithLifecycle()
     val listCompletion by viewModel.pendingCompletion.collectAsStateWithLifecycle()
@@ -305,12 +308,11 @@ fun ProjectListScreen(
     var showOverflowMenu by rememberSaveable { mutableStateOf(false) }
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
     var showMultiCompleteDialog by rememberSaveable { mutableStateOf(false) }
-    var showMultiDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showMultiDeleteDialog by key(selectedProjectIds) { rememberSaveable { mutableStateOf(false) } }
     val hasSelection = selectedProjectIds.isNotEmpty()
     LaunchedEffect(hasSelection) {
         if (!hasSelection) {
             showMultiCompleteDialog = false
-            showMultiDeleteDialog = false
             showMoveSheet = false
         }
     }
@@ -584,7 +586,11 @@ fun ProjectListScreen(
     // Matalassa ikkunassa luontipainike on yläpalkissa; kelluvana se peitti listan ainoan näkyvän rivin.
     val createButtonInTopBar = LocalAdaptiveContentSize.current.isCompactHeight
     val showCreateButton = !isMultiSelectMode && !showFullWelcome
-    val showFloatingCreateButton = showCreateButton && !createButtonInTopBar
+    val showBackupNotice = content.showBackupNotice && !modalOpen
+    val showPrivacyUpdate =
+        privacyUpdate && lifecycle == Lifecycle.State.RESUMED && !creationBlocked && createProjectRequestId == null
+    val createButtonInFooter = showCreateButton && !createButtonInTopBar && (showBackupNotice || showPrivacyUpdate)
+    val showFloatingCreateButton = showCreateButton && !createButtonInTopBar && !createButtonInFooter
     Scaffold(
         modifier = Modifier.fillMaxSize().wrapContentWidth().contentWidth(ContentWidthPolicy.ListDetail),
         containerColor = MaterialTheme.colorScheme.background,
@@ -651,17 +657,26 @@ fun ProjectListScreen(
             )
         },
         bottomBar = {
-            MultiSelectBottomBar(
-                isMultiSelectMode = isMultiSelectMode,
-                hasSelection = selectedProjectIds.isNotEmpty(),
-                hasActiveSelection = selectedActiveCount > 0,
-                onMove = {
-                    viewModel.clearFolderError()
-                    showMoveSheet = true
-                },
-                onComplete = { showMultiCompleteDialog = true },
-                onDelete = { showMultiDeleteDialog = true },
-            )
+            if (createButtonInFooter) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomEnd) {
+                    newProjectButton(
+                        ProjectListDimens.CreateButtonVisualSize,
+                        Modifier.padding(ProjectListDimens.CreateButtonMargin),
+                    )
+                }
+            } else {
+                MultiSelectBottomBar(
+                    isMultiSelectMode = isMultiSelectMode,
+                    hasSelection = selectedProjectIds.isNotEmpty(),
+                    hasActiveSelection = selectedActiveCount > 0,
+                    onMove = {
+                        viewModel.clearFolderError()
+                        showMoveSheet = true
+                    },
+                    onComplete = { showMultiCompleteDialog = true },
+                    onDelete = { showMultiDeleteDialog = true },
+                )
+            }
         },
     ) { padding ->
         Box(
@@ -691,7 +706,8 @@ fun ProjectListScreen(
                         hasHiddenCompletedProjects = hasHiddenCompletedProjects,
                         isLoading = content.isLoading,
                         hasAnyProject = content.hasAnyProject,
-                        showBackupNotice = content.showBackupNotice && !modalOpen,
+                        showBackupNotice = showBackupNotice,
+                        showPrivacyUpdate = showPrivacyUpdate,
                         welcomeDismissed = content.welcomeDismissed,
                         lastCraftType = content.preferences.lastProjectCraftType,
                         proState = proState,
@@ -711,6 +727,11 @@ fun ProjectListScreen(
                         onOpenPro = onUpgradeToPro,
                         onOpenBackup = onOpenBackup,
                         onDismissBackupNotice = viewModel::dismissBackupNotice,
+                        onDismissPrivacyUpdate = viewModel::dismissPrivacyUpdate,
+                        onPrivacySettings = {
+                            viewModel.dismissPrivacyUpdate()
+                            onOpenSettings()
+                        },
                         onDeleteSwipe = { id, name ->
                             menuProjectId = id
                             menuProjectName = name
@@ -1091,6 +1112,7 @@ data class ProjectListContentState(
     val isLoading: Boolean = false,
     val hasAnyProject: Boolean = true,
     val showBackupNotice: Boolean = false,
+    val showPrivacyUpdate: Boolean = false,
     val welcomeDismissed: Boolean = false,
     val lastCraftType: CraftType = CraftType.KNITTING,
     val proState: ProState = ProState(),
@@ -1113,6 +1135,8 @@ data class ProjectListContentActions(
     val onOpenPro: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
     val onDismissBackupNotice: () -> Unit = {},
+    val onDismissPrivacyUpdate: () -> Unit = {},
+    val onPrivacySettings: () -> Unit = {},
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1169,6 +1193,7 @@ private fun ProjectListContent(
                         proAccessReady = state.proAccessReady,
                     )
                 }
+                privacyUpdateItem(state, actions)
                 return@LazyVerticalGrid
             }
             if (state.selectedFolderFilter != ProjectFolderFilter.AllProjects &&
@@ -1188,6 +1213,7 @@ private fun ProjectListContent(
                         BackupNotice(actions.onDismissBackupNotice, actions.onOpenBackup)
                     }
                 }
+                privacyUpdateItem(state, actions)
                 return@LazyVerticalGrid
             }
             // Continue Knitting -herokortti (ei multi-select-tilassa)
@@ -1273,6 +1299,8 @@ private fun ProjectListContent(
                 }
             }
 
+            privacyUpdateItem(state, actions)
+
             // Completed-osio (näytetään vain kun toggle päällä)
             if (state.showCompleted) {
                 fullWidthItem {
@@ -1312,6 +1340,22 @@ private fun ProjectListContent(
                     }
                 }
             }
+        }
+    }
+}
+
+private fun LazyGridScope.privacyUpdateItem(
+    state: ProjectListContentState,
+    actions: ProjectListContentActions,
+) {
+    if (state.showPrivacyUpdate) {
+        fullWidthItem(key = "privacy-update") {
+            ContextualNotice(
+                message = R.string.projects_privacy_update,
+                action = R.string.settings,
+                onDismiss = actions.onDismissPrivacyUpdate,
+                onAction = actions.onPrivacySettings,
+            )
         }
     }
 }

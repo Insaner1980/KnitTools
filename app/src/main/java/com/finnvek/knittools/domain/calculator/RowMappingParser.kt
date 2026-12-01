@@ -64,14 +64,22 @@ fun parseMapping(json: String?): List<RowMarker> {
     }.getOrDefault(emptyList())
 }
 
-fun serializeMapping(markers: List<RowMarker>): String =
-    rowMappingJson.encodeToString(
-        markers
-            .filter(RowMarker::isValid)
-            .distinctBy { it.row to it.page }
-            .take(ROW_MAPPING_MAX_MARKERS)
-            .sortedWith(rowMarkerOrder),
-    )
+fun serializeMapping(markers: List<RowMarker>): String {
+    val json =
+        rowMappingJson.encodeToString(
+            markers
+                .filter(RowMarker::isValid)
+                .distinctBy { it.row to it.page }
+                .take(ROW_MAPPING_MAX_MARKERS)
+                .sortedWith(rowMarkerOrder),
+        )
+    if (json.length <= ROW_MAPPING_MAX_JSON_LENGTH) return json
+    // The generated JSON is ASCII. An integer significand saves space without rounding the coordinate.
+    return Regex("""\d\.\d+[eE]-\d+""").replace(json) { match ->
+        val decimal = match.value.toBigDecimal()
+        "${decimal.unscaledValue()}e-${decimal.scale()}"
+    }
+}
 
 fun createCalibrationRowMarkers(
     firstRow: Int,

@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +87,8 @@ import com.finnvek.knittools.ui.components.CraftIllustration
 import com.finnvek.knittools.ui.components.CrossStitchGlyph
 import com.finnvek.knittools.ui.components.CrossStitchIcon
 import com.finnvek.knittools.ui.components.IllustrationEntrance
+import com.finnvek.knittools.ui.components.PrivacyChoiceRow
+import com.finnvek.knittools.ui.components.PrivacyPolicyLink
 import com.finnvek.knittools.ui.components.cardContainerColor
 import com.finnvek.knittools.ui.components.mainCounterLabelText
 import com.finnvek.knittools.ui.components.projectNextUpText
@@ -103,80 +106,76 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun JourneyWelcome(
-    usageAnalyticsEnabled: Boolean = false,
-    onUsageAnalyticsChanged: (Boolean) -> Unit = {},
+    usageEnabled: Boolean,
+    crashEnabled: Boolean,
+    choicesReady: Boolean,
+    onUsageChanged: (Boolean) -> Unit,
+    onCrashChanged: (Boolean) -> Unit,
 ) {
-    // Kaikki keskitetään: leimalogo on brändin pääkuva, ja kuvitus, otsikko ja hyödyt seuraavat sen alla.
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ComponentDimens.LargeContentPadding),
+        verticalArrangement = Arrangement.spacedBy(ComponentDimens.ContentSpacing),
     ) {
-        // Leimalogossa lukee KnitTools; sama logo kuin käynnistysruudussa, joten ensivaikutelma jatkuu siitä.
-        Image(
-            painter = painterResource(R.drawable.splash_logo),
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .size(IllustrationDimens.LogoSize)
-                    .staggeredEntrance(rememberStaggeredEntrance(0)),
-        )
-        journeyIllustrationHeight(IllustrationDimens.WelcomeHeight)?.let { height ->
-            CraftIllustration(R.drawable.onboarding_welcome_hero, height = height)
+        journeyIllustrationHeight(IllustrationDimens.WelcomeHeaderHeight)?.let { height ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.splash_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(height).staggeredEntrance(rememberStaggeredEntrance(0)),
+                )
+                CraftIllustration(
+                    R.drawable.onboarding_welcome_hero,
+                    modifier = Modifier.size(width = IllustrationDimens.WelcomeArtworkWidth, height = height),
+                    height = height,
+                )
+            }
         }
-        JourneyTitle(
+        Text(
             stringResource(R.string.journey_welcome_title),
-            Modifier.staggeredEntrance(rememberStaggeredEntrance(1)),
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
         Text(
             stringResource(R.string.journey_welcome_body),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().staggeredEntrance(rememberStaggeredEntrance(2)),
         )
-        // Hyödyt pelkkänä tekstinä: hiusviivoilla erotetut rivit näyttivät napautettavilta listariveiltä.
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing),
-        ) {
-            listOf(
-                R.string.journey_welcome_point_count,
-                R.string.journey_welcome_point_pattern,
-                R.string.journey_welcome_point_return,
-            ).forEachIndexed { index, point ->
-                Text(
-                    stringResource(point),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().staggeredEntrance(rememberStaggeredEntrance(index + 3)),
-                )
-            }
-        }
+    }
+    Column(Modifier.fillMaxWidth()) {
         Text(
-            stringResource(R.string.welcome_trust),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().staggeredEntrance(rememberStaggeredEntrance(6)),
+            stringResource(R.string.journey_privacy_heading),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
         )
-        val analyticsLabel = stringResource(R.string.usage_analytics)
-        Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.usage_analytics),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                androidx.compose.material3.Switch(
-                    checked = usageAnalyticsEnabled,
-                    onCheckedChange = onUsageAnalyticsChanged,
-                    modifier = Modifier.semantics { contentDescription = analyticsLabel },
-                )
-            }
-            Text(stringResource(R.string.usage_analytics_description), style = MaterialTheme.typography.bodySmall)
-        }
+        PrivacyChoiceRow(
+            label = stringResource(R.string.usage_analytics),
+            description = stringResource(R.string.usage_analytics_description),
+            checked = usageEnabled,
+            enabled = choicesReady,
+            onCheckedChange = onUsageChanged,
+        )
+        HorizontalDivider()
+        PrivacyChoiceRow(
+            label = stringResource(R.string.crash_reports),
+            description = stringResource(R.string.crash_reports_description),
+            checked = crashEnabled,
+            enabled = choicesReady,
+            onCheckedChange = onCrashChanged,
+        )
+        HorizontalDivider()
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.journey_privacy_optional),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+        PrivacyPolicyLink()
     }
 }
 

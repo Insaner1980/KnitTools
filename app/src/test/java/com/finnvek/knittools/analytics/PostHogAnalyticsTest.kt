@@ -174,6 +174,7 @@ class PostHogAnalyticsTest {
 
         analytics.setEnabled(true)
         onboardingEvents.forEach(analytics::track)
+        verify(exactly = events.size) { client.capture(any(), properties = any()) }
         events.forEach { event ->
             verify(exactly = 1) { client.capture(event, properties = mapOf("\$geoip_disable" to true)) }
         }

@@ -33,6 +33,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -54,16 +55,30 @@ class CounterViewModelTest : CounterViewModelFixture() {
             val model = viewModel()
             every { photoRepository.getPhotosForProject(7L) } returns photos
             advanceUntilIdle()
+            assertEquals(0, photos.subscriptionCount.value)
+            val gallery = model.allPhotos.launchIn(backgroundScope)
+            runCurrent()
             assertEquals(photos.value, model.allPhotos.value)
+            gallery.cancel()
+            runCurrent()
+            assertEquals(0, photos.subscriptionCount.value)
+            assertNull(model.allPhotos.value)
+            model.allPhotos.launchIn(backgroundScope)
+            runCurrent()
+            assertEquals(photos.value, model.allPhotos.value)
+
+            photos.value = emptyList()
+            runCurrent()
+            assertEquals(emptyList<ProgressPhoto>(), model.allPhotos.value)
 
             selected.value = null
             advanceUntilIdle()
 
             assertNull(model.uiState.value.projectId)
-            assertTrue(model.allPhotos.value.isEmpty())
+            assertNull(model.allPhotos.value)
             photos.value = listOf(ProgressPhoto(2L, 7L, "content://photos/2", 4))
             advanceUntilIdle()
-            assertTrue(model.allPhotos.value.isEmpty())
+            assertNull(model.allPhotos.value)
         }
 
     @Test

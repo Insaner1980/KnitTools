@@ -109,6 +109,36 @@ class SavedPatternsWebScreenTest {
         composeRule.onNodeWithText(message).assertDoesNotExist()
     }
 
+    @Test
+    fun changingSelectionDismissesThePendingDeletion() {
+        val selected = mutableStateOf(setOf(7L, 8L))
+        val patterns = listOf(webPattern(), webPattern().copy(id = 8L))
+        var deletions = 0
+        composeRule.setContent {
+            KnitToolsTheme {
+                SavedPatternsScreen(
+                    state =
+                        state(patterns).copy(
+                            isSelectMode = selected.value.isNotEmpty(),
+                            selectedPatternIds = selected.value,
+                        ),
+                    actions = actions().copy(onDeleteSelected = { deletions++ }),
+                )
+            }
+        }
+        val delete = composeRule.onNodeWithText(context.getString(R.string.delete))
+        val title = composeRule.onNodeWithText(context.getString(R.string.delete_pattern))
+        delete.performClick()
+        title.assertIsDisplayed()
+        composeRule.runOnIdle { selected.value = setOf(8L) }
+        title.assertDoesNotExist()
+        delete.performClick()
+        title.assertIsDisplayed()
+        composeRule.runOnIdle { selected.value = emptySet() }
+        title.assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, deletions) }
+    }
+
     // BadgePill näyttää lähteen versaalina.
     private val webLabel
         get() =

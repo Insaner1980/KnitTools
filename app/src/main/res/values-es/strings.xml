@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Esta página tiene demasiadas anotaciones o son demasiado complejas para mostrarlas de forma segura. Tus anotaciones se han conservado.</string>
     <string name="notes_save_failed">No se pudieron guardar las notas. Tus cambios siguen aquí. Inténtalo de nuevo.</string>
+    <string name="notes_draft_recovery_failed">No se pudo recuperar el último borrador de las notas.</string>
     <string name="notes_discard_title">¿Descartar las notas sin guardar?</string>
     <string name="notes_discard_message">No se pudieron guardar tus cambios. Si sales ahora, se perderán los cambios sin guardar.</string>
     <string name="notes_discard_action">Descartar cambios</string>
@@ -334,7 +335,7 @@
     <string name="rows_in_pattern">Vueltas del patrón</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Ancho deseado</string>
+    <string name="desired_width">Ancho deseado sin puntos de borde</string>
     <string name="stitch_gauge">Densidad de puntos</string>
     <string name="pattern_repeat_optional">Repetición del patrón (opcional)</string>
     <string name="edge_stitches_optional">Puntos de borde totales</string>
@@ -393,9 +394,7 @@
     <string name="use_imperial_units">Usar unidades imperiales</string>
     <string name="upgrade_to_pro">Actualizar a Pro</string>
     <string name="restore_purchases">Restaurar compras</string>
-    <string name="privacy_summary">Los datos de tus proyectos permanecen en tu dispositivo. Ravelry y Google Play usan servicios de red. Firebase Crashlytics envía informes de fallos a Google. Las estadísticas de uso son opcionales. Sin sincronización en la nube.</string>
-    <string name="usage_analytics">Compartir estadísticas de uso</string>
-    <string name="usage_analytics_description">Si se activa, KnitTools envía nombres de pantallas, uso de funciones, duración de uso e información de la aplicación y del dispositivo a PostHog en la UE. El contenido de los proyectos queda excluido. Puedes desactivar la recopilación en cualquier momento.</string>
+    <string name="privacy_summary">Tus proyectos permanecen en tu dispositivo. Ravelry y Google Play usan servicios en línea. Si dejas de compartir estadísticas de uso, se interrumpen los envíos futuros. Los datos ya enviados no se eliminan.</string>
     <string name="pro_restored">Pro restaurado</string>
     <string name="no_purchases_found">No se encontraron compras</string>
     <string name="version_format">KnitTools %s</string>

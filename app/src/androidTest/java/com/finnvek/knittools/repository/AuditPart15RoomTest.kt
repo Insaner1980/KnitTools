@@ -84,10 +84,11 @@ class AuditPart15RoomTest {
                 repository.createProject("Blanket", canCreateAdditionalProjects = false, options = firstAttempt)
                     as ProjectCreationResult.Created
             assertTrue(first.wasFirstProject)
+            assertFalse(first.alreadyExisted)
             assertEquals(1, repository.getProjectCount())
 
             assertEquals(
-                first,
+                first.copy(alreadyExisted = true),
                 repository.createProject("Blanket", canCreateAdditionalProjects = false, options = firstAttempt),
             )
             assertEquals(1, repository.getProjectCount())

@@ -113,15 +113,22 @@ internal class RavelryBrowserState(
     fun save(): Bundle {
         val view = webView
         if (view == null) return restored ?: metadata()
-        visited(view, view.url)
-        return saveBrowserState(view, metadata())
+        return try {
+            restorableRavelryPageOrNull(view.url)?.let { fallbackUrl = it }
+            saveBrowserState(view, metadata())
+        } catch (_: RuntimeException) {
+            metadata()
+        }
     }
 
     fun release(view: WebView) {
         if (webView !== view) return
-        restored = save()
-        CookieManager.getInstance().flush()
-        dispose(view)
+        try {
+            restored = save()
+            CookieManager.getInstance().flush()
+        } finally {
+            dispose(view)
+        }
     }
 
     fun rendererGone(view: WebView) {

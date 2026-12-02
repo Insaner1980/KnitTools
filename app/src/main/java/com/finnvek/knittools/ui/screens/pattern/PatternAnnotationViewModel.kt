@@ -598,7 +598,7 @@ class PatternAnnotationViewModel
                     val (target, context) = pendingErases.removeFirst()
                     if (context == currentEditContext()) {
                         savingEraseId = target.id
-                        interaction.update { it.copy(isSaving = true, writeError = PatternAnnotationWriteError.NONE) }
+                        interaction.update { it.copy(isSaving = true) }
                         persistCommand(PatternAnnotationCommand.Delete(target), context) { it }
                         break
                     }
@@ -628,7 +628,7 @@ class PatternAnnotationViewModel
             tolerance: Float = PatternAnnotationTokens.ERASER_HIT_TOLERANCE,
         ) {
             if (!isEditableLayerVisible || uiState.value.loadError == PatternAnnotationLoadError.PAGE_LIMIT) return
-            val queuedIds = pendingErases.mapTo(mutableSetOf()) { it.first.id }
+            val queuedIds = pendingErases.map { it.first.id }.toSet()
             val annotations = editableAnnotations().filterNot { it.id == savingEraseId || it.id in queuedIds }
             val hitId = topmostEditableGeometryAt(annotations, point, tolerance)?.id ?: return
             val hit = annotations.first { it.id == hitId }

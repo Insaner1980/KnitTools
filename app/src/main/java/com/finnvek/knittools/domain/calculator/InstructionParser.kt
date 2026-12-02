@@ -313,7 +313,7 @@ object InstructionParser {
         return ParsedInstruction.Gauge(
             stitchesPer10cm = stitches,
             rowsPer10cm = rows,
-            unit = detectGaugeUnit(suffix),
+            unit = detectGaugeUnit(upper.replaceRange(match.range, " ")),
         )
     }
 

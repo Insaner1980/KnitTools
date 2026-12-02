@@ -89,6 +89,7 @@ class InAppReviewManagerTest {
             val persisted = MutableStateFlow<Preferences>(preferencesOf(actionCount to 20))
             val allowWrites = CompletableDeferred<Unit>()
             val writes = Mutex()
+            var writeAttempts = 0
             val context = mockk<Context>(relaxed = true)
             every { context.applicationContext } returns context
             mockkStatic("com.finnvek.knittools.data.datastore.PreferencesDataStoreSafetyKt")
@@ -96,6 +97,7 @@ class InAppReviewManagerTest {
             coEvery { any<DataStore<Preferences>>().editPreferencesSafely(any()) } coAnswers {
                 val transform = secondArg<suspend (MutablePreferences) -> Unit>()
                 allowWrites.await()
+                if (++writeAttempts == 1) return@coAnswers false
                 writes.withLock {
                     val next = persisted.value.toMutablePreferences()
                     transform(next)

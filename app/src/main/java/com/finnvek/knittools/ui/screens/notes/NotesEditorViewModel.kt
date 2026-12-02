@@ -280,16 +280,22 @@ class NotesEditorViewModel
             if (interruptedWrite?.job === currentCoroutineContext()[Job]) interruptedWrite = null
             val storedNotes =
                 if (observationVersion != notesObservationVersion && latestStoredNotes != savedProject.notes) {
-                    readStoredNotes(loadedProjectId).getOrElse { latestStoredNotes }
+                    readStoredNotes(loadedProjectId).getOrElse {
+                        activeWrite?.committed = true
+                        interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
+                        _uiState.update { it.copy(saveFailed = true) }
+                        return false
+                    }
                 } else {
                     savedProject.notes
                 }
-            if (storedNotes == null) {
+            return if (storedNotes == null) {
                 _uiState.update { it.copy(isMissingProject = true) }
-                return false
+                false
+            } else {
+                applySavedNotes(savedProject, requestedNotes, storedNotes)
+                true
             }
-            applySavedNotes(savedProject, requestedNotes, storedNotes)
-            return true
         }
 
         private fun applySavedNotes(
@@ -579,6 +585,7 @@ class NotesEditorViewModel
             var exitAfterSave: Boolean,
             var submittedNotes: String? = null,
             var cancelledMerge: CancelledNotesMerge? = null,
+            var committed: Boolean = false,
         )
 
         private data class InterruptedNotesWrite(
@@ -592,6 +599,7 @@ class NotesEditorViewModel
                 stored: String,
                 observed: String,
             ): Pair<String, String> {
+                if (write.committed) return stored to mergeProjectNotes(submittedNotes, requested, stored)
                 val merge = write.cancelledMerge
                 if (merge != null) {
                     val current = if (stored == merge.mergedNotes) merge.previousNotes else stored

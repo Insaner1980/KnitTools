@@ -59,7 +59,7 @@ fun validateWebPatternUrl(input: String): WebPatternUrlValidation {
             ?: return WebPatternUrlValidation.Invalid
     val port = authority.port
     val canonicalPort =
-        if ((scheme == "http" && port == 80) || (scheme == "https" && port == 443)) null else port
+        port.takeUnless { it == if (scheme == "https") 443 else 80 }
     val canonicalHost = if (authority.isIpv6Literal) "[$host]" else host
     val canonicalPath = uri.rawPath?.ifEmpty { "/" } ?: "/"
     val canonicalUrl =

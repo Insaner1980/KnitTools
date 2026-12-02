@@ -19,6 +19,10 @@ class InstructionParserTest {
         }
         assertEquals(ParsedInstruction.Gauge(20.5, 28.0), InstructionParser.parse("20.5 sts and 28 rows per 10 cm"))
         assertEquals(ParsedInstruction.Gauge(20.0, 28.0), InstructionParser.parse("gauge: 20,28"))
+        assertEquals(
+            ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),
+            InstructionParser.parse("Over 4 inches, gauge 20/28"),
+        )
         for (basis in listOf("in 4 inches", "/ 4 in")) {
             assertEquals(
                 ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),

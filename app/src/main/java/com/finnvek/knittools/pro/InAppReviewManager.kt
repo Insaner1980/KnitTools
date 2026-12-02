@@ -34,7 +34,8 @@ class InAppReviewManager
         @param:ApplicationContext private val context: Context,
     ) {
         private val requestMutex = Mutex()
-        private var launchedInProcess = false
+
+        @Volatile private var launchedInProcess = false
 
         val reviewEligibility: Flow<Boolean> =
             context.reviewDataStore.safePreferencesData
@@ -52,6 +53,7 @@ class InAppReviewManager
         suspend fun recordAction() {
             context.reviewDataStore.editPreferencesSafely { prefs ->
                 prefs[KEY_ACTION_COUNT] = nextActionCount(prefs[KEY_ACTION_COUNT] ?: 0)
+                if (launchedInProcess) prefs[KEY_REVIEW_REQUESTED] = true
             }
         }
 
@@ -79,7 +81,7 @@ class InAppReviewManager
                 manager.launchReviewFlow(activity, reviewInfo)
                 launchedInProcess = true
                 withContext(NonCancellable) {
-                    context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }
+                    if (!recordReviewLaunch()) recordReviewLaunch()
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -89,6 +91,9 @@ class InAppReviewManager
                 requestMutex.unlock()
             }
         }
+
+        private suspend fun recordReviewLaunch(): Boolean =
+            context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }
 
         companion object {
             private val Context.reviewDataStore by preferencesDataStore(

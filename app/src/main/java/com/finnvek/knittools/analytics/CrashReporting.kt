@@ -13,7 +13,9 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 
-internal object CrashReporting {
+internal val processCrashReporting = CrashReporting()
+
+internal class CrashReporting {
     @Volatile
     var captureGeneration: String? = null
         private set

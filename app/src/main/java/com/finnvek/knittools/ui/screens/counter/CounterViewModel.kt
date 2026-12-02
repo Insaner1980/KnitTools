@@ -3432,21 +3432,23 @@ class CounterViewModel
                         if (projectSelectionJob === currentCoroutineContext()[Job]) {
                             _uiState.update { it.copy(isRestoringProject = false) }
                             if (!loaded) {
-                                projectSelectionJob = null
-                                val state = _uiState.value
-                                if (state.projectId != null) {
-                                    observeSelectedProject(state.projectId)
-                                } else if (savedStateHandle.get<Long>(KEY_SELECTED_PROJECT_ID) != null) {
-                                    restoreSelectedProject()
-                                } else if (state.projectsLoaded && pendingReactivation == null) {
-                                    openProjectFromActiveList(state.projects)
-                                }
+                                resumeProjectAfterFailedLaunch()
                             }
                         }
                     }
                 }
             projectSelectionJob = selectionJob
             selectionJob.start()
+        }
+
+        private suspend fun resumeProjectAfterFailedLaunch() {
+            projectSelectionJob = null
+            val state = _uiState.value
+            when {
+                state.projectId != null -> observeSelectedProject(state.projectId)
+                savedStateHandle.get<Long>(KEY_SELECTED_PROJECT_ID) != null -> restoreSelectedProject()
+                state.projectsLoaded && pendingReactivation == null -> openProjectFromActiveList(state.projects)
+            }
         }
 
         private suspend fun loadProjectForLaunch(

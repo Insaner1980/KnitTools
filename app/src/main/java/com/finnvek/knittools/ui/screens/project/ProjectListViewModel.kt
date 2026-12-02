@@ -648,12 +648,10 @@ class ProjectListViewModel
                             projectIds.intersect(selectedProjectIds.value) + id,
                         )
                 }
-                if (result != ProjectDeletionResult.Deleted) {
-                    if (result == ProjectDeletionResult.PersistenceFailure) {
-                        sessionErrorChannel.trySend(R.string.generic_error_unknown)
-                    }
-                    return false
+                if (result == ProjectDeletionResult.PersistenceFailure) {
+                    sessionErrorChannel.trySend(R.string.generic_error_unknown)
                 }
+                if (result != ProjectDeletionResult.Deleted) return false
                 _selectedProjectIds.update { it - id }
                 _pendingDeletionSessionAction.update { it?.copy(projectIds = it.projectIds - id) }
             }

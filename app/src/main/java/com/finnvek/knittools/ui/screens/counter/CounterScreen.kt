@@ -388,6 +388,7 @@ fun ProjectContentHost(
         }
     }
     val requestRowReminders = {
+        projectActionTargetId = state.projectId
         showRemindersSheet = true
     }
     val requestNotes: () -> Unit = {

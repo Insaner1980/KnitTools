@@ -772,7 +772,12 @@ class PatternAnnotationGestureTest {
         }
 
     @Test
-    fun `eraser deletes the topmost shape and queues a second hit while saving`() =
+    fun `eraser deletes the topmost shape and queues a second hit while saving`() = verifyQueuedErase(false)
+
+    @Test
+    fun `a queued erase preserves the preceding delete failure`() = verifyQueuedErase(true)
+
+    private fun verifyQueuedErase(failFirst: Boolean) =
         runTest {
             val layerRepository = mockk<PatternAnnotationLayerRepository>()
             val annotationRepository = mockk<PatternAnnotationRepository>(relaxed = true)
@@ -780,9 +785,12 @@ class PatternAnnotationGestureTest {
             val lowerShape = eraserRectangle(60L, 3L, 0.2f, 0.7f)
             val topShape = lowerShape.copy(id = 61L, zIndex = 4L)
             val separateShape = eraserRectangle(62L, 5L, 0.8f, 0.9f)
+            coEvery { annotationRepository.deleteAnnotation(62L) } returns
+                DeletedPatternAnnotations(listOf(separateShape.toEntity()))
             val firstDelete = CompletableDeferred<Unit>()
             coEvery { annotationRepository.deleteAnnotation(61L) } coAnswers {
                 firstDelete.await()
+                if (failFirst) throw IllegalStateException("delete failed")
                 DeletedPatternAnnotations(listOf(topShape.toEntity()))
             }
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
@@ -817,6 +825,8 @@ class PatternAnnotationGestureTest {
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(61L) }
             coVerify(exactly = 0) { annotationRepository.deleteAnnotation(60L) }
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
+            val expected = if (failFirst) PatternAnnotationWriteError.WRITE_FAILED else PatternAnnotationWriteError.NONE
+            assertEquals(expected, viewModel.uiState.value.writeError)
         }
 
     private fun eraserRectangle(

@@ -16,6 +16,8 @@ class ReminderUiSourceTest {
 
         assertTrue(workspace.contains("ReminderAlertCard("))
         assertTrue(counterScreen.contains("RemindersSheet("))
+        val openReminders = counterScreen.substringAfter("val requestRowReminders = {").substringBefore("}")
+        assertTrue(openReminders.contains("projectActionTargetId = state.projectId"))
         assertTrue(saveReminder.contains("runForCurrentProject(dependencies, viewModel)"))
         assertTrue(saveReminder.contains("updateReminder(editingReminder,"))
         assertTrue(counterScreen.contains("viewModel.deleteReminder("))

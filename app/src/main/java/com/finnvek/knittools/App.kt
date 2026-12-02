@@ -7,8 +7,8 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.network.ktor3.KtorNetworkFetcherFactory
-import com.finnvek.knittools.analytics.CrashReporting
 import com.finnvek.knittools.analytics.PostHogAnalytics
+import com.finnvek.knittools.analytics.processCrashReporting
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
@@ -158,7 +158,7 @@ class App :
         if (BuildConfig.CRASH_REPORTING_ENABLED) {
             applicationScope.launch(ioDispatcher) {
                 preferencesManager.get().privacyChoices.map { it?.crashGeneration }.distinctUntilChanged().collect {
-                    CrashReporting.applyConsent(this@App, it)
+                    processCrashReporting.applyConsent(this@App, it)
                 }
             }
         }

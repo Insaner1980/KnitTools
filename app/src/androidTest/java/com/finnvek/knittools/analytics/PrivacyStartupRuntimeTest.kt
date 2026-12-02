@@ -104,10 +104,10 @@ class PrivacyStartupRuntimeTest {
                     val sameGrant = requireNotNull(preferences.privacyChoices.first()?.crashGeneration)
                     awaitActiveGrant(sameGrant)
                     assertFalse(preConsent.exists())
-                    CrashReporting.applyConsent(app, null)
-                    assertNull(CrashReporting.captureGeneration)
-                    CrashReporting.applyConsent(app, sameGrant)
-                    assertEquals(sameGrant, CrashReporting.captureGeneration)
+                    processCrashReporting.applyConsent(app, null)
+                    assertNull(processCrashReporting.captureGeneration)
+                    processCrashReporting.applyConsent(app, sameGrant)
+                    assertEquals(sameGrant, processCrashReporting.captureGeneration)
                     // Model the cached response a connected installation normally receives from Firebase.
                     folder.resolve("com.crashlytics.settings.json").writeText(
                         """{"settings_version":3,"features":{"collect_reports":true,"collect_anrs":true}}""",
@@ -118,7 +118,7 @@ class PrivacyStartupRuntimeTest {
                     val original = requireNotNull(preferences.privacyChoices.first()?.crashGeneration)
                     awaitActiveGrant(original)
                     assertTrue(preferences.setCrashReportsEnabled(false))
-                    withTimeout(5_000) { while (CrashReporting.captureGeneration != null) delay(50) }
+                    withTimeout(5_000) { while (processCrashReporting.captureGeneration != null) delay(50) }
                     assertNull(preferences.privacyChoices.first()?.crashGeneration)
                 }
 
@@ -133,7 +133,7 @@ class PrivacyStartupRuntimeTest {
                     assertTrue(preferences.setCrashReportsEnabled(true))
                     val next = requireNotNull(preferences.privacyChoices.first()?.crashGeneration)
                     assertFalse(current == next)
-                    withTimeout(5_000) { while (CrashReporting.captureGeneration != null) delay(50) }
+                    withTimeout(5_000) { while (processCrashReporting.captureGeneration != null) delay(50) }
                 }
 
                 "resumed" -> {
@@ -150,7 +150,7 @@ class PrivacyStartupRuntimeTest {
 
     private suspend fun awaitActiveGrant(generation: String) {
         withTimeout(20_000) {
-            while (CrashReporting.captureGeneration != generation ||
+            while (processCrashReporting.captureGeneration != generation ||
                 FirebaseApp.getApps(context).isEmpty() ||
                 !FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled
             ) {

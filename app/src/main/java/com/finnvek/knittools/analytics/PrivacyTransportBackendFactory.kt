@@ -17,7 +17,7 @@ import java.io.IOException
 @Keep
 class PrivacyTransportBackendFactory : BackendFactory {
     override fun create(context: CreationContext): TransportBackend =
-        PrivacyTransportBackend(CctBackendFactory().create(context), { CrashReporting.captureGeneration }) {
+        PrivacyTransportBackend(CctBackendFactory().create(context), { processCrashReporting.captureGeneration }) {
             // DataTransport calls send on its worker, including for jobs resumed before the first activity.
             if (BuildConfig.CRASH_REPORTING_ENABLED) {
                 val app = context.applicationContext.applicationContext as App

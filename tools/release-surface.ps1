@@ -835,20 +835,17 @@ function Test-SentryBoundary {
         )
 
         foreach ($file in $gradleFiles) {
-            foreach ($line in Get-CodeLines $file) {
-                $releaseCalls = [regex]::Matches($line.Text, '(?<![\w.])(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\([^;{}]*?\)')
-                $releaseSentry = $releaseCalls | Where-Object {
-                    $_.Value -match 'sentry' -or @(
-                        [regex]::Matches($_.Value, '\blibs\.([\w.]+)') |
-                            Where-Object { $_.Groups[1].Value -in $sentryAliases }
-                    ).Count -gt 0
-                }
-                if ($releaseSentry -or
-                    $line.Text -match '\bid\s*(?:\(\s*|=\s*)["'']io\.sentry(?:\.[\w.-]+)?["'']|alias\s*\(\s*libs\.plugins\.sentry\b') {
+            $code = (@(Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n")
+            $releaseCallPattern = '(?<![\w.])(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\([^;{}]*?\)'
+            $pluginPattern = '\bid\s*(?:\(\s*|=\s*)["'']io\.sentry(?:\.[\w.-]+)?["'']|alias\s*\(\s*libs\.plugins\.sentry\b'
+            foreach ($match in [regex]::Matches($code, "$releaseCallPattern|$pluginPattern")) {
+                $hasSentryAlias = [regex]::Matches($match.Value, '\blibs\.([\w.]+)') |
+                    Where-Object { $_.Groups[1].Value -in $sentryAliases }
+                if ($match.Value -match 'sentry' -or $hasSentryAlias) {
                     $problems += "release-visible Sentry dependency in $file"
                     if ($null -eq $firstLine) {
                         $firstPath = $file
-                        $firstLine = $line.Number
+                        $firstLine = 1 + [regex]::Matches($code.Substring(0, $match.Index), "`n").Count
                     }
                 }
             }

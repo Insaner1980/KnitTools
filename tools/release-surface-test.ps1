@@ -653,7 +653,7 @@ try {
                 $text = Get-Content -LiteralPath $catalog -Raw
                 Set-FileText $catalog ($text.Replace('[libraries]', "`n[libraries]`n" + 'vendor-crash = { module = "io.sentry:sentry-android-core", version = "9.0.0" }'))
                 $build = Join-Path $fixture "app/build.gradle.kts"
-                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(libs.vendor.crash)`n}"
+                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(`n        libs.vendor.crash`n    )`n}"
             }
 
         Test-Mutation `

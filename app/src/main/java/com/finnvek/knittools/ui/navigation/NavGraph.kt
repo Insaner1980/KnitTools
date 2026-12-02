@@ -1486,7 +1486,7 @@ internal fun rememberRouteProjectReady(
     val navController = navControllerProvider()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
-    var ready by remember(projectId) { mutableStateOf(false) }
+    var ready by remember(projectId) { mutableStateOf(state.projectId == projectId) }
     LaunchedEffect(projectId, state.projectId, currentEntry?.id) {
         if (state.projectId == projectId) {
             ready = true

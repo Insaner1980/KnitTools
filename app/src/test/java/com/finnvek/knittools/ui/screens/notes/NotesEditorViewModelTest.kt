@@ -697,6 +697,36 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `failed post-save read preserves the draft until retry reads the committed notes`() =
+        runTest {
+            val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
+            val observations = MutableStateFlow(project)
+            val saved = CompletableDeferred<ProjectNotesSaveResult>()
+            every { repository.observeProject(1L) } returns observations
+            coEvery { repository.saveProjectNotes(any(), any(), any(), any()) } coAnswers { saved.await() }
+            coEvery { repository.getProject(1L) } throws IllegalStateException("read failed")
+            val editor = createEditor()
+            runCurrent()
+            editor.onNotesChanged("Local")
+            editor.saveImmediately(exitAfterSave = true)
+            runCurrent()
+            observations.value = project.copy(notes = "Earlier observation")
+            runCurrent()
+            val committed = project.copy(notes = "Merged notes")
+            saved.complete(ProjectNotesSaveResult.Saved(committed))
+            runCurrent()
+            assertTrue(editor.uiState.value.saveFailed)
+            assertFalse(editor.consumeExitRequest())
+            assertEquals("Local", editor.uiState.value.notes)
+            coEvery { repository.getProject(1L) } returns committed
+            editor.saveImmediately()
+            advanceUntilIdle()
+            assertEquals(committed.notes, editor.uiState.value.notes)
+            assertFalse(editor.uiState.value.saveFailed)
+            coVerify(exactly = 1) { repository.saveProjectNotes(any(), any(), any(), any()) }
+        }
+
+    @Test
     fun `typing into the displayed buffer preserves a concurrent line merged by the last save`() =
         runTest {
             val editor = vm(notes = "Base")

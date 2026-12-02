@@ -13,9 +13,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -319,18 +321,7 @@ fun OnboardingScreen(
                                     if (centered) Alignment.CenterVertically else Alignment.Top,
                                 ),
                         ) {
-                            messageRes?.let {
-                                Text(
-                                    stringResource(it),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                )
-                                if (canRetryFinish) {
-                                    Button(onClick = actions.finish, enabled = !busy) {
-                                        Text(stringResource(R.string.retry))
-                                    }
-                                }
-                            }
+                            JourneyMessage(messageRes, canRetryFinish, busy, actions.finish)
                             when (step) {
                                 OnboardingStep.Welcome -> {
                                     JourneyWelcome(
@@ -371,24 +362,50 @@ fun OnboardingScreen(
                                 }
                             }
                         }
-                        // Vieritetty sisältö katkesi terävästi otsikkoalueen alle; ohut viiva erottaa ne.
-                        if (scroll.canScrollBackward) {
-                            HorizontalDivider(
-                                Modifier.align(Alignment.TopCenter),
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
-                        }
-                        // Sama viiva alareunassa kertoo, että sisältöä on vielä kiinteiden toimintojen alla.
-                        if (scroll.canScrollForward) {
-                            HorizontalDivider(
-                                Modifier.align(Alignment.BottomCenter).testTag("onboarding_more_below"),
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
-                        }
+                        JourneyScrollDividers(scroll)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun JourneyMessage(
+    messageRes: Int?,
+    canRetryFinish: Boolean,
+    busy: Boolean,
+    onRetry: () -> Unit,
+) {
+    messageRes?.let {
+        Text(
+            stringResource(it),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (canRetryFinish) {
+            Button(onClick = onRetry, enabled = !busy) {
+                Text(stringResource(R.string.retry))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.JourneyScrollDividers(scroll: ScrollState) {
+    // Vieritetty sisältö katkesi terävästi otsikkoalueen alle; ohut viiva erottaa ne.
+    if (scroll.canScrollBackward) {
+        HorizontalDivider(
+            Modifier.align(Alignment.TopCenter),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+    }
+    // Sama viiva alareunassa kertoo, että sisältöä on vielä kiinteiden toimintojen alla.
+    if (scroll.canScrollForward) {
+        HorizontalDivider(
+            Modifier.align(Alignment.BottomCenter).testTag("onboarding_more_below"),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
     }
 }
 

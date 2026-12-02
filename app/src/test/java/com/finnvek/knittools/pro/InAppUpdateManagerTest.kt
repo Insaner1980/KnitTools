@@ -245,7 +245,10 @@ class InAppUpdateManagerTest {
                 assertEquals(1L, awaitItem())
                 manager.completeUpdate(1L)
                 assertEquals(0L, awaitItem())
+                val recheck = pendingTask<AppUpdateInfo>()
+                every { appUpdateManager.appUpdateInfo } returns recheck.task
                 install.fail(IllegalStateException("install failed"))
+                recheck.fail(IllegalStateException("status unavailable"))
                 assertEquals(2L, awaitItem())
             }
         }

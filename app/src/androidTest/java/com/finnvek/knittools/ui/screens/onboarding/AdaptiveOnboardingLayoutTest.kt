@@ -1,8 +1,13 @@
 package com.finnvek.knittools.ui.screens.onboarding
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -56,13 +61,15 @@ class AdaptiveOnboardingLayoutTest {
             ) {
                 KnitToolsTheme {
                     DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size.value)) {
-                        OnboardingScreen(
-                            draft.value,
-                            OnboardingPriceState(ready = true),
-                            busy = false,
-                            messageRes = null,
-                            actions = OnboardingActions(startTrial = { trials++ }),
-                        )
+                        Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing)) {
+                            OnboardingScreen(
+                                draft.value,
+                                OnboardingPriceState(ready = true),
+                                busy = false,
+                                messageRes = null,
+                                actions = OnboardingActions(startTrial = { trials++ }),
+                            )
+                        }
                     }
                 }
             }

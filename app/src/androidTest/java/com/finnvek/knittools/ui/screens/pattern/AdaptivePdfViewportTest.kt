@@ -21,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.ui.pinchZoomIn
@@ -60,7 +59,12 @@ class AdaptivePdfViewportTest {
             }
         }
         val reader = rule.onNodeWithTag("reader")
-        reader.performTouchInput { swipeUp() }
+        reader.performTouchInput {
+            down(center)
+            moveTo(center - Offset(0f, height * 0.2f))
+            advanceEventTime(250)
+            up()
+        }
         val scrollMatcher =
             androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
                 SemanticsProperties.VerticalScrollAxisRange,

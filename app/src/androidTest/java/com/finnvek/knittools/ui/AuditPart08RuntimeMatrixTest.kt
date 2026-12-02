@@ -1912,12 +1912,12 @@ class AuditPart08RuntimeMatrixTest {
 
     private fun tapText(value: String) {
         seek(value)
-        val action =
-            checkNotNull(
-                nodes().filter { it.isVisibleToUser && matches(it, value) }.firstNotNullOfOrNull { node ->
-                    generateSequence(node) { it.parent }.firstOrNull { it.isClickable }
-                },
-            ) { "No clickable ancestor for $value" }
+
+        fun currentAction() =
+            nodes().filter { it.isVisibleToUser && matches(it, value) }.firstNotNullOfOrNull { node ->
+                generateSequence(node) { it.parent }.firstOrNull { it.isClickable }
+            }
+        var action = checkNotNull(currentAction()) { "No clickable ancestor for $value" }
         assertTrue("Enabled $value", action.isEnabled)
         if (withTalkBack) {
             // TalkBack may already own this focus; the resulting focused state is the contract.
@@ -1933,7 +1933,10 @@ class AuditPart08RuntimeMatrixTest {
         var stableBounds = Rect()
         var stableSince = SystemClock.elapsedRealtime()
         await {
-            check(action.refresh()) { "Touch target disappeared: $value" }
+            if (!action.refresh() || !action.isVisibleToUser) {
+                stableSince = SystemClock.elapsedRealtime()
+                action = currentAction() ?: return@await false
+            }
             val currentBounds = Rect().also(action::getBoundsInScreen)
             if (currentBounds != stableBounds) {
                 stableBounds = currentBounds

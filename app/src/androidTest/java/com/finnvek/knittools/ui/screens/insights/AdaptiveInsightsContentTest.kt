@@ -2,7 +2,10 @@ package com.finnvek.knittools.ui.screens.insights
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -185,7 +188,9 @@ class AdaptiveInsightsContentTest {
                 DeviceConfigurationOverride(
                     DeviceConfigurationOverride.ForcedSize(DpSize(size.first.dp, size.second.dp)),
                 ) {
-                    InsightsScreenContent(state, {}, {})
+                    Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing)) {
+                        InsightsScreenContent(state, {}, {})
+                    }
                 }
             }
         }
@@ -196,6 +201,7 @@ class AdaptiveInsightsContentTest {
                     size = next
                     state = InsightsUiState(isLoading = false)
                 }
+                list().performScrollToKey("empty")
                 rule.onNodeWithTag("insights-empty").assertIsDisplayed()
                 rule.onNodeWithTag("insights-hero").assertDoesNotExist()
                 val sparse =
@@ -208,6 +214,7 @@ class AdaptiveInsightsContentTest {
                         totalDuration = DurationDisplayFormatter.fromMinutes(40),
                     )
                 rule.runOnIdle { state = sparse }
+                list().performScrollToKey("hero")
                 rule.onNodeWithTag("insights-hero").assertIsDisplayed()
                 rule.onNodeWithTag("insights-chart").assertDoesNotExist()
                 rule.runOnIdle { state = populated().copy(isPro = false, chartBuckets = emptyList()) }

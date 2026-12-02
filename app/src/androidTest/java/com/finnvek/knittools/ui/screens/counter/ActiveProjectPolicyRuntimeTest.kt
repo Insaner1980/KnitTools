@@ -592,22 +592,29 @@ class ActiveProjectPolicyRuntimeTest {
     }
 
     private fun scrollToText(label: Int) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.waitForIdle(300, 5_000)
         waitFor {
-            val target = findText(text(label)) ?: findNode { it.contentDescription?.toString() == text(label) }
-            if (target?.isVisibleToUser == true) {
+            val nodes = currentNodes()
+            val expandable =
+                nodes.firstOrNull { node ->
+                    node.actionList.any {
+                        it.id ==
+                            AccessibilityNodeInfo.ACTION_EXPAND
+                    }
+                }
+            val value = text(label)
+            if (expandable?.performAction(AccessibilityNodeInfo.ACTION_EXPAND) == true) {
+                automation.waitForIdle(300, 5_000)
+                false
+            } else if (nodes.any {
+                    it.isVisibleToUser &&
+                        (it.text?.toString() == value || it.contentDescription?.toString() == value)
+                }
+            ) {
                 true
             } else {
-                val expandable =
-                    currentNodes().firstOrNull { node ->
-                        node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_EXPAND }
-                    }
-                if (expandable != null) {
-                    expandable.performAction(AccessibilityNodeInfo.ACTION_EXPAND)
-                } else {
-                    currentNodes().lastOrNull { it.isScrollable }?.performAction(
-                        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,
-                    )
-                }
+                nodes.lastOrNull { it.isScrollable }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
                 false
             }
         }

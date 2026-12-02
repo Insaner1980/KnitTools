@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -190,7 +191,7 @@ fun ReminderList(
     modifier: Modifier = Modifier,
     label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
 ) {
-    var deleteTargetId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteTarget by rememberSaveable(stateSaver = ReminderDeleteTargetSaver) { mutableStateOf<RowReminder?>(null) }
 
     LazyColumn(modifier = modifier.fillMaxWidth().heightIn(max = 320.dp)) {
         items(items = reminders, key = { it.id }) { reminder ->
@@ -199,14 +200,14 @@ fun ReminderList(
                 currentRow = currentRow,
                 label = label,
                 onClick = { onEdit(reminder) },
-                onDeleteClick = { deleteTargetId = reminder.id },
+                onDeleteClick = { deleteTarget = reminder },
             )
         }
     }
 
-    val targetReminder = reminders.firstOrNull { it.id == deleteTargetId }
-    LaunchedEffect(deleteTargetId, targetReminder) {
-        if (deleteTargetId != null && targetReminder == null) deleteTargetId = null
+    val targetReminder = deleteTarget?.takeIf { it in reminders }
+    LaunchedEffect(deleteTarget, targetReminder) {
+        if (deleteTarget != null && targetReminder == null) deleteTarget = null
     }
     targetReminder?.let { reminder ->
         ConfirmationDialog(
@@ -216,12 +217,18 @@ fun ReminderList(
             isDestructive = true,
             onConfirm = {
                 onDelete(reminder)
-                deleteTargetId = null
+                deleteTarget = null
             },
-            onDismiss = { deleteTargetId = null },
+            onDismiss = { deleteTarget = null },
         )
     }
 }
+
+private val ReminderDeleteTargetSaver =
+    Saver<RowReminder?, Any>(
+        save = { target -> target?.takeIf { it.message.length <= ReminderLogic.MESSAGE_MAX_LENGTH } },
+        restore = { it as? RowReminder },
+    )
 
 /**
  * Hiusviivarivi kuten istuntohistoriassa: viesti otsikkona, rivi ja toisto sen alla, muokkaus ja poisto

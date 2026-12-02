@@ -24,7 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
@@ -36,7 +36,6 @@ import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.setTestProStatus
-import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.onboardingDataStore
 import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +66,13 @@ class OnboardingNavigationTest {
                     if (choices?.crash == true) {
                         check(preferences.setCrashReportsEnabled(false))
                     }
-                    check(OnboardingStateRepository(app).saveDraft(OnboardingDraft("navigation-test")))
+                    val onboarding = app.onboardingStateRepository.get()
+                    onboarding.initializeIfNeeded(
+                        java.time.LocalDate
+                            .now()
+                            .toEpochDay(),
+                    )
+                    check(onboarding.saveDraft(OnboardingDraft("navigation-test")))
                 }
             }
         }
@@ -141,8 +146,13 @@ class OnboardingNavigationTest {
         compose.onAllNodesWithText("Onboarding test").onFirst().assertIsDisplayed()
         compose.onNode(hasText("Onboarding test") and hasClickAction()).performClick()
         val workTime = hasText(compose.activity.getString(R.string.project_setup_session))
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(workTime)
-        compose.onNode(workTime).performClick()
+        val overviewActions = compose.activity.getString(R.string.project_actions_title)
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithContentDescription(overviewActions).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToKey("project-setup")
+        waitForText(R.string.project_setup_session)
+        compose.onNode(workTime).performScrollTo().performClick()
         waitForText(R.string.work_session_start)
         val app = ApplicationProvider.getApplicationContext<App>()
         assertNull(

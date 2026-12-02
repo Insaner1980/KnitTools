@@ -165,13 +165,15 @@ class PostHogAndroidConsentRuntimeTest {
                 restarted.drain()
                 assertTrue(restarted.queuedNames().isEmpty())
                 assertEquals(0, restarted.queue.size)
-                assertEquals(listOf(listOf(C)), harness.deliveries.toList())
                 assertFalse(old.directory.exists())
                 assertEquals(
                     listOf(false to null, true to null, false to generation, true to generation),
                     first.observed.toList(),
                 )
                 assertEquals(listOf(true to generation), recreated.observed.toList())
+                recreated.close()
+                harness.stopSdkWorkers()
+                assertEquals(listOf(listOf(C)), harness.deliveries.toList())
                 assertEquals(0, harness.inFlight.get())
                 assertEquals(0, harness.dnsAttempts.get())
                 evidence(

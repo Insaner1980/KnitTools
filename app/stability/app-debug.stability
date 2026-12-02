@@ -1661,6 +1661,15 @@ public fun com.finnvek.knittools.ui.navigation.NavigationBarItemContent.ItemLabe
     - selected: STABLE (primitive type)
 
 @Composable
+internal fun com.finnvek.knittools.ui.navigation.OnboardingScreenViewEffect(step: com.finnvek.knittools.domain.model.OnboardingStep?, viewModel: com.finnvek.knittools.ui.screens.onboarding.OnboardingViewModel, onScreenViewed: kotlin.Function1<kotlin.String?, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (class with no mutable properties)
+    - viewModel: UNSTABLE (has mutable properties or unstable members)
+    - onScreenViewed: STABLE (function type)
+
+@Composable
 internal fun com.finnvek.knittools.ui.navigation.RouteArgumentFallback(navControllerProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.navigation.NavHostController>, destination: com.finnvek.knittools.ui.navigation.TopLevelDestination): kotlin.Unit
   skippable: true
   restartable: true
@@ -4067,11 +4076,29 @@ public fun com.finnvek.knittools.ui.screens.notes.NotesEditorScreen(onBack: kotl
     - viewModelProvider: STABLE (composable function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.notes.NotesSaveFailure(draftRecoveryFailed: kotlin.Boolean, onRetry: kotlin.Function0<kotlin.Unit>, onDiscard: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draftRecoveryFailed: STABLE (primitive type)
+    - onRetry: STABLE (function type)
+    - onDiscard: STABLE (function type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.onboarding.JourneyAttachedPdf(pdfName: kotlin.String, busy: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.onboarding.OnboardingActions): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - pdfName: STABLE (String is immutable)
+    - busy: STABLE (primitive type)
+    - actions: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.onboarding.JourneyBackHandler(step: com.finnvek.knittools.domain.model.OnboardingStep, busy: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.onboarding.OnboardingActions): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (class with no mutable properties)
     - busy: STABLE (primitive type)
     - actions: STABLE (class with no mutable properties)
 
@@ -4159,6 +4186,16 @@ private fun com.finnvek.knittools.ui.screens.onboarding.JourneyHeader(step: com.
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.onboarding.JourneyMessage(messageRes: kotlin.Int?, canRetryFinish: kotlin.Boolean, busy: kotlin.Boolean, onRetry: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - messageRes: STABLE (class with no mutable properties)
+    - canRetryFinish: STABLE (primitive type)
+    - busy: STABLE (primitive type)
+    - onRetry: STABLE (function type)
+
+@Composable
 internal fun com.finnvek.knittools.ui.screens.onboarding.JourneyNeeds(draft: com.finnvek.knittools.domain.model.OnboardingDraft, busy: kotlin.Boolean, edit: kotlin.Function1<kotlin.Function1<com.finnvek.knittools.domain.model.OnboardingDraft, com.finnvek.knittools.domain.model.OnboardingDraft>, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -4237,6 +4274,13 @@ private fun com.finnvek.knittools.ui.screens.onboarding.JourneyReadyRow(glyph: c
   params:
     - glyph: STABLE (class with no mutable properties)
     - text: STABLE (String is immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.onboarding.JourneyScrollDividers(scroll: androidx.compose.foundation.ScrollState): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - scroll: STABLE (marked @Stable or @Immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.onboarding.JourneySelectionCheck(selected: kotlin.Boolean): kotlin.Unit

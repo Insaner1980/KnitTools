@@ -632,6 +632,9 @@ class PatternAnnotationViewModel
             val annotations = editableAnnotations().filterNot { it.id == savingEraseId || it.id in queuedIds }
             val hitId = topmostEditableGeometryAt(annotations, point, tolerance)?.id ?: return
             val hit = annotations.first { it.id == hitId }
+            interaction.update { state ->
+                if (state.failedStrokes.isEmpty()) state.copy(writeError = PatternAnnotationWriteError.NONE) else state
+            }
             pendingErases.addLast(hit to currentEditContext())
             persistNextStroke()
         }

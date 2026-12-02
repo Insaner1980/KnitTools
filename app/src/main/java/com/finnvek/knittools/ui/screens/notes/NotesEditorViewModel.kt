@@ -8,6 +8,7 @@ import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.NotesDraft
 import com.finnvek.knittools.data.storage.NotesDraftStorage
 import com.finnvek.knittools.di.ApplicationScope
+import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.repository.CancelledNotesMerge
@@ -287,6 +288,15 @@ class NotesEditorViewModel
                 _uiState.update { it.copy(isMissingProject = true) }
                 return false
             }
+            applySavedNotes(savedProject, requestedNotes, storedNotes)
+            return true
+        }
+
+        private fun applySavedNotes(
+            savedProject: CounterProject,
+            requestedNotes: String,
+            storedNotes: String,
+        ) {
             persistedNotes = storedNotes
             latestStoredNotes = storedNotes
             if (savedProject.notesCreated) {
@@ -313,7 +323,6 @@ class NotesEditorViewModel
                     saveFailed = false,
                 )
             }
-            return true
         }
 
         private fun scheduleSave(

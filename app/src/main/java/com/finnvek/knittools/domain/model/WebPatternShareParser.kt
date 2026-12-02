@@ -55,19 +55,7 @@ fun parseWebPatternSharedText(
     var foundMatch = false
     for (match in SHARED_URL_PATTERN.findAll(text)) {
         foundMatch = true
-        val hasSurroundingText =
-            firstTextIndex < match.range.first || lastTextIndex > match.range.last
-        val precedingCharacter = text.getOrNull(match.range.first - 1)
-        val followingCharacter = text.getOrNull(match.range.last + 1)
-        val pairedWrapper =
-            (precedingCharacter == '<' && followingCharacter == '>') ||
-                (precedingCharacter == '"' && followingCharacter == '"')
-        val candidate =
-            if (pairedWrapper) {
-                match.value
-            } else {
-                match.value.trimSharedUrlPunctuation(hasSurroundingText, precedingCharacter)
-            }
+        val candidate = match.sharedUrlCandidate(text, firstTextIndex, lastTextIndex)
         val validation =
             validateWebPatternUrl(candidate) as? WebPatternUrlValidation.Valid
                 ?: return WebPatternShareParseResult.Invalid
@@ -88,6 +76,25 @@ fun parseWebPatternSharedText(
         WebPatternShareParseResult.Ravelry(url, titleSuggestion)
     } else {
         WebPatternShareParseResult.WebLink(url, titleSuggestion)
+    }
+}
+
+private fun MatchResult.sharedUrlCandidate(
+    text: CharSequence,
+    firstTextIndex: Int,
+    lastTextIndex: Int,
+): String {
+    val hasSurroundingText =
+        firstTextIndex < range.first || lastTextIndex > range.last
+    val precedingCharacter = text.getOrNull(range.first - 1)
+    val followingCharacter = text.getOrNull(range.last + 1)
+    val pairedWrapper =
+        (precedingCharacter == '<' && followingCharacter == '>') ||
+            (precedingCharacter == '"' && followingCharacter == '"')
+    return if (pairedWrapper) {
+        value
+    } else {
+        value.trimSharedUrlPunctuation(hasSurroundingText, precedingCharacter)
     }
 }
 

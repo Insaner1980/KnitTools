@@ -494,7 +494,13 @@ class WebPatternEditorViewModel
                 WebPatternMutationResult.InvalidUrl,
                 WebPatternMutationResult.PersistenceFailure,
                 -> {
-                    setMutationError(currentRoute, WebPatternEditorError.SaveFailed, WebPatternEditorError.UpdateFailed)
+                    val error =
+                        if (currentRoute.origin == WebPatternEditorOrigin.Edit) {
+                            WebPatternEditorError.UpdateFailed
+                        } else {
+                            WebPatternEditorError.SaveFailed
+                        }
+                    setError(error)
                 }
 
                 WebPatternMutationResult.PatternMissing -> {
@@ -590,14 +596,6 @@ class WebPatternEditorViewModel
                 )
             }
             persistState()
-        }
-
-        private fun setMutationError(
-            route: WebPatternEditorRoute,
-            createError: WebPatternEditorError,
-            updateError: WebPatternEditorError,
-        ) {
-            setError(if (route.origin == WebPatternEditorOrigin.Edit) updateError else createError)
         }
 
         private fun setError(error: WebPatternEditorError) {

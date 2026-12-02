@@ -265,7 +265,10 @@ class NotesEditorViewModelTest : NotesEditorTestFixture() {
             assertNull(savedStateHandle.get<String>("notesDraft"))
             assertNull(savedStateHandle.get<String>("notesDraftBase"))
         }
+}
 
+@OptIn(ExperimentalCoroutinesApi::class)
+class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
     @Test
     fun `correcting a word during a committed save does not restore the old word`() =
         runTest {

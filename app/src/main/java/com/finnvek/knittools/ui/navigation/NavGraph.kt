@@ -46,7 +46,6 @@ import androidx.navigation.navigation
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
 import com.finnvek.knittools.data.remote.WebPdfDownload
 import com.finnvek.knittools.domain.model.CraftType
-import com.finnvek.knittools.domain.model.OnboardingStep
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialJourneyAction
 import com.finnvek.knittools.ui.components.CollectWithLifecycleEffect
@@ -84,7 +83,6 @@ import com.finnvek.knittools.ui.screens.library.WebPatternEditorScreen
 import com.finnvek.knittools.ui.screens.needles.NeedleSizeScreen
 import com.finnvek.knittools.ui.screens.notes.NotesEditorScreen
 import com.finnvek.knittools.ui.screens.onboarding.OnboardingRoute
-import com.finnvek.knittools.ui.screens.onboarding.OnboardingUiState
 import com.finnvek.knittools.ui.screens.onboarding.OnboardingViewModel
 import com.finnvek.knittools.ui.screens.pattern.LibraryPatternViewerScreen
 import com.finnvek.knittools.ui.screens.pattern.PatternAnnotationViewModel
@@ -454,36 +452,6 @@ fun KnitToolsNavHost(
                 navController.navigateSingleTopTo(Screen.ProUpgrade.route)
             },
         )
-    }
-}
-
-private fun OnboardingUiState.canShowOnRoute(route: String?): Boolean =
-    required != false && (route == null || route == Screen.ProjectList.route)
-
-private fun OnboardingUiState.pendingCounterLaunch(
-    externalEntry: Boolean,
-    handledLaunchId: String?,
-): CounterLaunchRequest? {
-    val draft = draft ?: return null
-    if (externalEntry || required != false || !draft.exitPending || handledLaunchId == draft.id) return null
-    val projectId = draft.projectId ?: return null
-    return CounterLaunchRequest(requestId = draft.id, projectId = projectId)
-}
-
-@Composable
-private fun OnboardingScreenViewEffect(
-    step: OnboardingStep?,
-    viewModel: OnboardingViewModel,
-    onScreenViewed: (String?) -> Unit,
-) {
-    LaunchedEffect(step) {
-        if (step == OnboardingStep.Welcome) {
-            onScreenViewed(null)
-            // Sample once per entry so a later Continue tap cannot create a Welcome impression.
-            if (viewModel.welcomeUsageAllowed.first()) onScreenViewed("onboarding/Welcome")
-        } else {
-            onScreenViewed(step?.let { "onboarding/${it.name}" })
-        }
     }
 }
 

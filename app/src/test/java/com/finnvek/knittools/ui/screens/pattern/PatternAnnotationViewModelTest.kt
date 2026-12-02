@@ -467,6 +467,19 @@ class PatternAnnotationViewModelTest {
             assertEquals(31L, viewModel.uiState.value.editableLayerId)
         }
     // CPD-ON
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternAnnotationGestureTest {
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `pointer moves stay in memory and gesture end persists one pressure stroke`() =
@@ -764,32 +777,9 @@ class PatternAnnotationViewModelTest {
             val layerRepository = mockk<PatternAnnotationLayerRepository>()
             val annotationRepository = mockk<PatternAnnotationRepository>(relaxed = true)
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
-            val lowerShape =
-                PatternAnnotation(
-                    id = 60L,
-                    layerId = 31L,
-                    page = 0,
-                    kind = PatternAnnotationKind.RECTANGLE,
-                    payload =
-                        ShapePayload(
-                            start = NormalizedPatternPoint(0.2f, 0.3f),
-                            end = NormalizedPatternPoint(0.7f, 0.8f),
-                            strokeArgb = 0xFF000000.toInt(),
-                            strokeWidth = 2f,
-                        ),
-                    zIndex = 3L,
-                )
+            val lowerShape = eraserRectangle(60L, 3L, 0.2f, 0.7f)
             val topShape = lowerShape.copy(id = 61L, zIndex = 4L)
-            val separateShape =
-                lowerShape.copy(
-                    id = 62L,
-                    zIndex = 5L,
-                    payload =
-                        (lowerShape.payload as ShapePayload).copy(
-                            start = NormalizedPatternPoint(0.8f, 0.3f),
-                            end = NormalizedPatternPoint(0.9f, 0.8f),
-                        ),
-                )
+            val separateShape = eraserRectangle(62L, 5L, 0.8f, 0.9f)
             val firstDelete = CompletableDeferred<Unit>()
             coEvery { annotationRepository.deleteAnnotation(61L) } coAnswers {
                 firstDelete.await()
@@ -828,6 +818,26 @@ class PatternAnnotationViewModelTest {
             coVerify(exactly = 0) { annotationRepository.deleteAnnotation(60L) }
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
         }
+
+    private fun eraserRectangle(
+        id: Long,
+        zIndex: Long,
+        left: Float,
+        right: Float,
+    ) = PatternAnnotation(
+        id = id,
+        layerId = 31L,
+        page = 0,
+        kind = PatternAnnotationKind.RECTANGLE,
+        payload =
+            ShapePayload(
+                start = NormalizedPatternPoint(left, 0.3f),
+                end = NormalizedPatternPoint(right, 0.8f),
+                strokeArgb = 0xFF000000.toInt(),
+                strokeWidth = 2f,
+            ),
+        zIndex = zIndex,
+    )
 
     @Test
     @Suppress("LongMethod")

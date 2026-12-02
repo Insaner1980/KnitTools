@@ -95,7 +95,7 @@ class ProjectYarnUsageRepository
                         }
                     }
                 if (existingUsage != null) return@mutate YarnUsageResult.AlreadyExists(existingUsage)
-                if (item.source.projectYarnNoteId == null && snapshot.cards.none { it.id == item.source.yarnCardId }) {
+                if (source.projectYarnNoteId == null && snapshot.cards.none { it.id == source.yarnCardId }) {
                     return@mutate YarnUsageResult.SourceNotOwnedByProject
                 }
                 val name = item.name.ifBlank { fallbackName.trim() }

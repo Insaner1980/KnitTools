@@ -75,6 +75,10 @@ function Assert-OptimizedArtifactIdentity(
 if ((Invoke-Adb @('shell', 'getprop', 'ro.kernel.qemu')).Trim() -ne '1') {
     throw 'The selected device is not an emulator.'
 }
+# Both driver variants have the same manifest identity. Let Gradle verify the actual pair before installation.
+$wrapper = if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) { 'gradlew.bat' } else { 'gradlew' }
+& (Join-Path $root $wrapper) -p $root --no-daemon '-Pknittools.optimizedSmoke=true' ':app:assembleBenchmarkRelease' ':baselineprofile:assembleBenchmarkRelease'
+if ($LASTEXITCODE -ne 0) { throw 'Could not build the matching optimized app and driver.' }
 $appDir = Join-Path $root 'app/build/outputs/apk/benchmarkRelease'
 $driverDir = Join-Path $root 'baselineprofile/build/outputs/apk/benchmarkRelease'
 $appMetadata = Get-Content (Join-Path $appDir 'output-metadata.json') -Raw | ConvertFrom-Json

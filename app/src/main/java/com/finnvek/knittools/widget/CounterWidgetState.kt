@@ -138,12 +138,13 @@ object CounterWidgetState {
         context: Context,
         beforeUpdate: suspend (GlanceId) -> Unit,
     ) {
-        val widget = CounterWidget()
         val glanceIds =
             withContext(AppDispatchers.IO) {
                 // Glance 1.1.1 queries AppWidgetManager synchronously, even in its suspend API.
                 GlanceAppWidgetManager(context).getGlanceIds(CounterWidget::class.java)
             }
+        if (glanceIds.isEmpty()) return
+        val widget = CounterWidget()
         glanceIds.forEach { glanceId ->
             try {
                 beforeUpdate(glanceId)

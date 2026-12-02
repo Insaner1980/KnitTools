@@ -2,10 +2,14 @@ package com.finnvek.knittools.ui.screens.counter
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.Room
@@ -14,6 +18,7 @@ import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.RowReminderEntity
 import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.repository.RoomCounterTestFixture
 import com.finnvek.knittools.repository.isolatedRoomTestContext
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
@@ -52,6 +57,28 @@ class ReminderDismissalRuntimeTest {
             applicationScope.cancel()
             if (::database.isInitialized) database.close()
         }
+
+    @Test
+    fun changingOnlyTheTargetRowRequiresFreshDeleteConfirmation() {
+        val original = RowReminder(id = 1, projectId = 1, targetRow = 5, message = "Sleeve")
+        var displayed by mutableStateOf(original)
+        var deleted: RowReminder? = null
+        compose.setContent {
+            KnitToolsTheme {
+                ReminderList(listOf(displayed), currentRow = 0, onEdit = {}, onDelete = { deleted = it })
+            }
+        }
+        val title = context.getString(R.string.delete_reminder_title)
+        compose.onNodeWithText(original.message).performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.runOnIdle { displayed = original.copy(targetRow = 12) }
+        compose.onNodeWithText(title).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(null, deleted) }
+
+        compose.onNodeWithText(original.message).performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithText(context.getString(R.string.delete)).performClick()
+        compose.runOnIdle { assertEquals(displayed, deleted) }
+    }
 
     @Test
     fun dismissingTwoMatchingAlertsSurvivesRoomRefreshAndAllowsTheNextOccurrence() =

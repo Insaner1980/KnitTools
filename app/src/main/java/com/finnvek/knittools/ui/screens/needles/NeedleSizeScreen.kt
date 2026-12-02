@@ -34,6 +34,7 @@ import com.finnvek.knittools.ui.components.InfoNote
 import com.finnvek.knittools.ui.components.SearchTextField
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.text.DecimalFormatSymbols
@@ -42,7 +43,7 @@ import java.util.Locale
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NeedleSizeScreen(onBack: () -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveableText()
     var selectedMm by rememberSaveable { mutableStateOf<Double?>(null) }
     val results = remember(query) { NeedleSizeData.search(query) }
 

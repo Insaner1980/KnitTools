@@ -1,5 +1,7 @@
 package com.finnvek.knittools.ui.screens.gauge
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
@@ -44,6 +46,16 @@ import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GaugeViewModelTest {
+    @Test
+    fun `denied clipboard write can be retried with the same result`() {
+        val clipboard = mockk<ClipboardManager>()
+        val clip = mockk<ClipData>()
+        every { clipboard.setPrimaryClip(clip) } throws SecurityException("Clipboard unavailable")
+        assertFalse(writeMeasurementClip(clipboard, clip))
+        every { clipboard.setPrimaryClip(clip) } returns Unit
+        assertTrue(writeMeasurementClip(clipboard, clip))
+    }
+
     private val preferences = MutableStateFlow(AppPreferences())
     private val pro = MutableStateFlow(ProState())
     private val proReady = MutableStateFlow(false)
@@ -85,6 +97,29 @@ class GaugeViewModelTest {
     private fun GaugeViewModel.swatch() {
         edit(GaugeField.SWATCH_WIDTH, "14")
         edit(GaugeField.SWATCH_STITCHES, "33")
+    }
+
+    @Test
+    fun oversizedInputStaysEditableWithoutRestoringAnOlderValue() {
+        val handle = SavedStateHandle()
+        val vm = model(handle)
+        vm.edit(GaugeField.SWATCH_WIDTH, "12")
+        val large = "0".repeat(524_288) + "3"
+        vm.edit(GaugeField.SWATCH_WIDTH, large)
+        assertEquals(
+            large,
+            vm.state.value.fields[GaugeField.SWATCH_WIDTH]
+                ?.text,
+        )
+        assertNull(handle.get<String>("measurement.SWATCH_WIDTH.text"))
+        assertNull(model(handle).state.value.fields[GaugeField.SWATCH_WIDTH])
+        vm.edit(GaugeField.SWATCH_WIDTH, "13")
+        assertEquals(
+            "13",
+            model(handle)
+                .state.value.fields[GaugeField.SWATCH_WIDTH]
+                ?.text,
+        )
     }
 
     @Test

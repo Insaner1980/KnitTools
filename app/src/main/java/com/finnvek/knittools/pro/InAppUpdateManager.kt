@@ -112,6 +112,7 @@ class InAppUpdateManager
                     if (completingPromptId == promptId) {
                         completingPromptId = 0L
                         notifyUpdateDownloaded()
+                        checkDownloadedOnResume()
                     }
                 }
         }

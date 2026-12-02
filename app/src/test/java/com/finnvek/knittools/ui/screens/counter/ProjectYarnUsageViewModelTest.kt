@@ -70,6 +70,22 @@ class ProjectYarnUsageViewModelTest {
 
     private fun ProjectYarnUsageViewModel.draft(): YarnUsageDraft = requireNotNull(editor.value.draft)
 
+    @Test
+    fun oversizedUsageDraftStaysLiveAndOnlyRestoresAfterItFitsAgain() =
+        runTest {
+            val handle = SavedStateHandle()
+            val vm = model(handle)
+            vm.open(note, note.name)
+            vm.edit(YarnUsageField.PLANNED, "12")
+            val large = "0".repeat(524_288) + "3"
+            vm.edit(YarnUsageField.PLANNED, large)
+            assertEquals(large, vm.draft().planned.text)
+            assertNull(handle.restoreYarnUsage())
+            assertFalse(handle.contains("yarnUsagePLANNEDText"))
+            vm.edit(YarnUsageField.PLANNED, "13")
+            assertEquals("13", handle.restoreYarnUsage()?.planned?.text)
+        }
+
     private fun usage(source: YarnUsageSource = note.source): ProjectYarnUsage =
         ProjectYarnUsage(
             4,

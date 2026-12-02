@@ -48,6 +48,7 @@ import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.ToolInputCard
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.screens.home.HomeViewModel
 
 @Composable
@@ -58,8 +59,8 @@ fun IncreaseDecreaseScreen(
 ) {
     val proState by homeViewModel.proState.collectAsStateWithLifecycle()
     val proAccessReady by homeViewModel.proAccessReady.collectAsStateWithLifecycle()
-    var currentStitches by rememberSaveable { mutableStateOf("") }
-    var changeBy by rememberSaveable { mutableStateOf("") }
+    var currentStitches by rememberSaveableText()
+    var changeBy by rememberSaveableText()
     var mode by rememberSaveable { mutableStateOf(IncreaseDecreaseMode.INCREASE) }
     var style by rememberSaveable { mutableStateOf(KnittingStyle.FLAT) }
     val locale = rememberCurrentLocale()

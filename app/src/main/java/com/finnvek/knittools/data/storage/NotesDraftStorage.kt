@@ -2,6 +2,7 @@ package com.finnvek.knittools.data.storage
 
 import android.content.Context
 import android.util.AtomicFile
+import android.util.Log
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -10,7 +11,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.UUID
 import javax.inject.Inject
 
@@ -32,7 +37,7 @@ class NotesDraftStorage
         ): NotesDraft? =
             withContext(ioDispatcher) {
                 try {
-                    Json.decodeFromString<NotesDraft>(file(projectId, id).readFully().decodeToString())
+                    Json.decodeFromString<NotesDraft>(AtomicFile(file(projectId, id)).readFully().decodeToString())
                 } catch (_: IOException) {
                     null
                 } catch (_: SerializationException) {
@@ -46,19 +51,21 @@ class NotesDraftStorage
             draft: NotesDraft,
         ): Boolean =
             withContext(ioDispatcher) {
-                val file = file(projectId, id)
-                val output =
-                    try {
-                        file.startWrite()
-                    } catch (_: IOException) {
-                        return@withContext false
-                    }
+                val destination = file(projectId, id)
+                val staged = File(destination.path + ".new")
+                val legacyBackup = File(destination.path + ".bak")
                 try {
-                    output.write(Json.encodeToString(draft).encodeToByteArray())
-                    file.finishWrite(output)
+                    if (legacyBackup.exists()) {
+                        Files.move(legacyBackup.toPath(), destination.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+                    }
+                    FileOutputStream(staged).use { output ->
+                        output.write(Json.encodeToString(draft).encodeToByteArray())
+                        output.fd.sync()
+                    }
+                    Files.move(staged.toPath(), destination.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
                     true
                 } catch (_: IOException) {
-                    file.failWrite(output)
+                    deleteDraftFile(staged)
                     false
                 }
             }
@@ -67,13 +74,13 @@ class NotesDraftStorage
             projectId: Long,
             id: UUID,
         ) {
-            withContext(ioDispatcher) { file(projectId, id).delete() }
+            withContext(ioDispatcher) { AtomicFile(file(projectId, id)).delete() }
         }
 
         private fun file(
             projectId: Long,
             id: UUID,
-        ): AtomicFile = AtomicFile(File(context.noBackupFilesDir, "${projectPrefix(projectId)}$id.json"))
+        ): File = File(context.noBackupFilesDir, "${projectPrefix(projectId)}$id.json")
 
         companion object {
             private const val DRAFT_PREFIX = "notes-draft-"
@@ -89,8 +96,20 @@ class NotesDraftStorage
                 projectId: Long,
             ) = deleteDraftsWithPrefix(context, projectPrefix(projectId))
 
-            /** Palautus korvaa kaikki projektit, joten mikään aiempi luonnos ei enää kuulu niihin. */
-            fun deleteAllDrafts(context: Context) = deleteDraftsWithPrefix(context, DRAFT_PREFIX)
+            internal fun deleteOrphanedDrafts(
+                context: Context,
+                projectExists: (Long) -> Boolean,
+            ) {
+                context.noBackupFilesDir.listFiles().orEmpty().forEach { file ->
+                    if (!file.isFile || !file.name.startsWith(DRAFT_PREFIX)) return@forEach
+                    val projectId =
+                        file.name
+                            .removePrefix(DRAFT_PREFIX)
+                            .substringBefore('-')
+                            .toLongOrNull()
+                    if (projectId != null && !projectExists(projectId)) deleteDraftFile(file)
+                }
+            }
 
             private fun deleteDraftsWithPrefix(
                 context: Context,
@@ -98,7 +117,11 @@ class NotesDraftStorage
             ) {
                 context.noBackupFilesDir
                     .listFiles { file -> file.isFile && file.name.startsWith(prefix) }
-                    ?.forEach(File::delete)
+                    ?.forEach(::deleteDraftFile)
+            }
+
+            private fun deleteDraftFile(file: File) {
+                if (!file.delete() && file.exists()) Log.w("NotesDraftStorage", "Could not remove notes draft")
             }
         }
     }

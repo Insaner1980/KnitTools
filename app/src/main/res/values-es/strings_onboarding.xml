@@ -432,18 +432,30 @@
     <string name="pro_price_unavailable_trial">El precio de compra no está disponible ahora. Aun así puedes iniciar tu prueba gratuita.</string>
     <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
     <string name="pro_price_changed_review">El precio ha cambiado. Revisa el precio actual antes de comprar.</string>
-    <!-- Aloituspolku: tervetulonäkymän otsikko, sovelluksen nimi. -->
-    <string name="journey_welcome_title">Te damos la bienvenida a KnitTools</string>
-    <!-- Aloituspolku: lämmin yhden virkkeen esittely siitä, mikä KnitTools on. -->
-    <string name="journey_welcome_body">Un compañero tranquilo para tejer y hacer ganchillo.</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kerrosten laskeminen yhdellä napautuksella. -->
-    <string name="journey_welcome_point_count">Cuenta vueltas con un toque</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kohta ohjeessa säilyy (lukulinja). -->
-    <string name="journey_welcome_point_pattern">No pierdas tu punto en un patrón PDF</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, työtä voi jatkaa siitä mihin jäi. -->
-    <string name="journey_welcome_point_return">Retoma justo donde lo dejaste</string>
-    <!-- Aloituspolku: Aloitetaan -->
-    <string name="journey_begin">Empecemos</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">¿Qué vas a crear con tus hilos?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">Guarda los patrones que te enamoren. Busca en tu reserva el hilo que necesitas, calcula los puntos con una muestra de tensión y mira en las fotos cómo crece tu labor.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">Ayuda a mejorar KnitTools</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">Compartir estadísticas de uso</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">El servicio de PostHog en la UE recibe información sobre las funciones que usas y tu dispositivo. Un identificador aleatorio vincula tus visitas. No se envía el contenido de tus proyectos.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">Compartir informes de fallos</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">Google recibe informes técnicos sobre fallos y bloqueos. También se puede enviar información sobre la instalación y las sesiones cuando la aplicación funciona con normalidad.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">Al desactivar esta opción, se bloquean los nuevos envíos de informes. Un envío en curso puede completarse. Los informes de fallos se desactivan por completo la próxima vez que inicies la aplicación. Si vuelves a activar esta opción, quizá tengas que reiniciar la aplicación.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">Compartir estadísticas de uso es opcional. Puedes cambiar tu elección en Ajustes.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">Política de privacidad</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">Los informes de fallos están desactivados. Puedes elegir qué compartir en Ajustes.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">Privacidad</string>
     <!-- Aloituspolku: Ohita -->
     <string name="journey_skip">Omitir</string>
     <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->

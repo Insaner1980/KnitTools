@@ -13,9 +13,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
+import com.finnvek.knittools.data.datastore.PrivacyChoices
 import com.finnvek.knittools.domain.calculator.TargetInput
 import com.finnvek.knittools.domain.calculator.parseProjectStartCount
 import com.finnvek.knittools.domain.calculator.parseTargetRows
@@ -94,6 +98,7 @@ import com.finnvek.knittools.ui.theme.OnboardingDimens
 data class OnboardingActions(
     val edit: ((OnboardingDraft) -> OnboardingDraft) -> Unit = {},
     val next: () -> Unit = {},
+    val confirmWelcome: (PrivacyChoices, Boolean, Boolean) -> Unit = { _, _, _ -> },
     val previous: () -> Unit = {},
     val skip: () -> Unit = {},
     val create: () -> Unit = {},
@@ -118,7 +123,7 @@ fun OnboardingRoute(
     val productStatus by viewModel.productStatus.collectAsStateWithLifecycle()
     val purchaseBusy by viewModel.purchaseInFlight.collectAsStateWithLifecycle()
     val pending by viewModel.purchasePending.collectAsStateWithLifecycle()
-    val usageAnalyticsEnabled by viewModel.usageAnalyticsEnabled.collectAsStateWithLifecycle()
+    val privacyChoices by viewModel.privacyChoices.collectAsStateWithLifecycle()
     val readyProject by viewModel.readyProject.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val locale = rememberCurrentLocale()
@@ -157,6 +162,13 @@ fun OnboardingRoute(
         }
     }
     SideEffect { onStartupReady(draft != null || state.messageRes != null) }
+    val finishOnboarding: () -> Unit = {
+        if (draft?.step == OnboardingStep.Price && price.pro.status == ProStatus.PRO_PURCHASED) {
+            viewModel.finishWithPro(draft.id)
+        } else {
+            viewModel.finish()
+        }
+    }
     if (draft?.step == OnboardingStep.Price) {
         var automaticExitAttempted by remember(draft.id, price.mode, price.pro.status) { mutableStateOf(false) }
         LifecycleResumeEffect(viewModel) {
@@ -166,11 +178,7 @@ fun OnboardingRoute(
         LaunchedEffect(draft.id, price.mode, price.pro.status, state.busy) {
             if (price.mode == OnboardingPriceMode.Skip && !state.busy && !automaticExitAttempted) {
                 automaticExitAttempted = true
-                if (price.pro.status == ProStatus.PRO_PURCHASED) {
-                    viewModel.finishWithPro(draft.id)
-                } else {
-                    viewModel.finish()
-                }
+                finishOnboarding()
             }
         }
     }
@@ -191,12 +199,12 @@ fun OnboardingRoute(
             price = price,
             busy = state.busy,
             messageRes = state.messageRes,
-            usageAnalyticsEnabled = usageAnalyticsEnabled,
+            privacyChoices = privacyChoices,
             readyProject = readyProject?.takeIf { it.id == draft.projectId },
-            onUsageAnalyticsChanged = viewModel::setUsageAnalyticsEnabled,
             actions =
                 OnboardingActions(
                     edit = viewModel::edit,
+                    confirmWelcome = viewModel::confirmWelcome,
                     next = viewModel::next,
                     previous = viewModel::previous,
                     skip = viewModel::skip,
@@ -209,7 +217,7 @@ fun OnboardingRoute(
                     },
                     removePdf = viewModel::removePdf,
                     startTrial = viewModel::startTrial,
-                    finish = viewModel::finish,
+                    finish = finishOnboarding,
                     purchase = {
                         if (previewOffer != null) {
                             previewPurchaseVisible = true
@@ -241,22 +249,25 @@ fun OnboardingScreen(
     busy: Boolean,
     messageRes: Int?,
     actions: OnboardingActions,
-    usageAnalyticsEnabled: Boolean = false,
-    onUsageAnalyticsChanged: (Boolean) -> Unit = {},
+    privacyChoices: PrivacyChoices? = null,
     readyProject: CounterProject? = null,
 ) {
-    BackHandler(enabled = busy || draft.step != OnboardingStep.Welcome) {
-        if (!busy) {
-            when (draft.step) {
-                OnboardingStep.Price -> actions.finish()
-
-                // Luotu projekti ei palaa lomakkeeseen: takaisin-ele jatkaa hintavaiheeseen.
-                OnboardingStep.Ready -> actions.next()
-
-                else -> actions.previous()
+    val (pendingUsage, pendingCrash) =
+        if (draft.step == OnboardingStep.Welcome) {
+            key(draft.id) {
+                var lastRevision by rememberSaveable { mutableStateOf<Long?>(null) }
+                val revision = privacyChoices?.revision ?: lastRevision
+                SideEffect { lastRevision = revision }
+                key(revision) {
+                    val usage = rememberSaveable { mutableStateOf(privacyChoices?.usage == true) }
+                    val crash = rememberSaveable { mutableStateOf(privacyChoices?.crash == true) }
+                    usage to crash
+                }
             }
+        } else {
+            null to null
         }
-    }
+    JourneyBackHandler(draft.step, busy, actions)
     Scaffold(
         modifier = Modifier.fillMaxSize().imePadding().testTag("onboarding"),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -266,7 +277,16 @@ fun OnboardingScreen(
             }
         },
         bottomBar = {
-            JourneyFooter(draft, price, busy, actions)
+            JourneyFooter(
+                draft,
+                price,
+                busy || (draft.step == OnboardingStep.Welcome && privacyChoices == null),
+                actions,
+            ) {
+                if (privacyChoices != null && pendingUsage != null && pendingCrash != null) {
+                    actions.confirmWelcome(privacyChoices, pendingUsage.value, pendingCrash.value)
+                }
+            }
         },
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -280,6 +300,9 @@ fun OnboardingScreen(
                 ) { step ->
                     // Kuvitetut esittelyvaiheet keskitetään, jottei näkymän alaosaan jää tyhjää aluetta.
                     val centered = step == OnboardingStep.Welcome || step == OnboardingStep.Ready
+                    val canRetryFinish =
+                        step == OnboardingStep.Price && price.mode == OnboardingPriceMode.Skip &&
+                            messageRes == R.string.journey_save_failed
                     val scroll = rememberScrollState()
                     Box(contentAlignment = Alignment.TopCenter) {
                         Column(
@@ -298,41 +321,106 @@ fun OnboardingScreen(
                                     if (centered) Alignment.CenterVertically else Alignment.Top,
                                 ),
                         ) {
-                            messageRes?.let {
-                                Text(
-                                    stringResource(it),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                )
-                            }
+                            JourneyMessage(messageRes, canRetryFinish, busy, actions.finish)
                             when (step) {
-                                OnboardingStep.Welcome -> JourneyWelcome(usageAnalyticsEnabled, onUsageAnalyticsChanged)
-                                OnboardingStep.Craft -> JourneyCraft(draft, busy, actions)
-                                OnboardingStep.Needs -> JourneyNeeds(draft, busy, actions.edit)
-                                OnboardingStep.Counter -> JourneyCounter(draft, busy, actions.edit)
-                                OnboardingStep.Toolbox -> JourneyToolbox(draft.craftType, draft.needs)
-                                OnboardingStep.Project -> JourneyProject(draft, busy, actions)
-                                OnboardingStep.Ready -> readyProject?.let { JourneyReady(it) }
-                                OnboardingStep.Price -> JourneyPriceContent(draft, price, busy, actions.purchase)
+                                OnboardingStep.Welcome -> {
+                                    JourneyWelcome(
+                                        usageEnabled = pendingUsage?.value == true,
+                                        crashEnabled = pendingCrash?.value == true,
+                                        choicesReady = !busy && privacyChoices != null,
+                                        onUsageChanged = { pendingUsage?.value = it },
+                                        onCrashChanged = { pendingCrash?.value = it },
+                                    )
+                                }
+
+                                OnboardingStep.Craft -> {
+                                    JourneyCraft(draft, busy, actions)
+                                }
+
+                                OnboardingStep.Needs -> {
+                                    JourneyNeeds(draft, busy, actions.edit)
+                                }
+
+                                OnboardingStep.Counter -> {
+                                    JourneyCounter(draft, busy, actions.edit)
+                                }
+
+                                OnboardingStep.Toolbox -> {
+                                    JourneyToolbox(draft.craftType, draft.needs)
+                                }
+
+                                OnboardingStep.Project -> {
+                                    JourneyProject(draft, busy, actions)
+                                }
+
+                                OnboardingStep.Ready -> {
+                                    readyProject?.let { JourneyReady(it) }
+                                }
+
+                                OnboardingStep.Price -> {
+                                    if (!canRetryFinish) JourneyPriceContent(draft, price, busy, actions.purchase)
+                                }
                             }
                         }
-                        // Vieritetty sisältö katkesi terävästi otsikkoalueen alle; ohut viiva erottaa ne.
-                        if (scroll.canScrollBackward) {
-                            HorizontalDivider(
-                                Modifier.align(Alignment.TopCenter),
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
-                        }
-                        // Sama viiva alareunassa kertoo, että sisältöä on vielä kiinteiden toimintojen alla.
-                        if (scroll.canScrollForward) {
-                            HorizontalDivider(
-                                Modifier.align(Alignment.BottomCenter).testTag("onboarding_more_below"),
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
-                        }
+                        JourneyScrollDividers(scroll)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun JourneyMessage(
+    messageRes: Int?,
+    canRetryFinish: Boolean,
+    busy: Boolean,
+    onRetry: () -> Unit,
+) {
+    messageRes?.let {
+        Text(
+            stringResource(it),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (canRetryFinish) {
+            Button(onClick = onRetry, enabled = !busy) {
+                Text(stringResource(R.string.retry))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.JourneyScrollDividers(scroll: ScrollState) {
+    // Vieritetty sisältö katkesi terävästi otsikkoalueen alle; ohut viiva erottaa ne.
+    if (scroll.canScrollBackward) {
+        HorizontalDivider(
+            Modifier.align(Alignment.TopCenter),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+    }
+    // Sama viiva alareunassa kertoo, että sisältöä on vielä kiinteiden toimintojen alla.
+    if (scroll.canScrollForward) {
+        HorizontalDivider(
+            Modifier.align(Alignment.BottomCenter).testTag("onboarding_more_below"),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+    }
+}
+
+@Composable
+private fun JourneyBackHandler(
+    step: OnboardingStep,
+    busy: Boolean,
+    actions: OnboardingActions,
+) {
+    BackHandler(enabled = busy || step != OnboardingStep.Welcome) {
+        if (busy) return@BackHandler
+        when (step) {
+            OnboardingStep.Price -> actions.finish()
+            OnboardingStep.Ready -> actions.next()
+            else -> actions.previous()
         }
     }
 }
@@ -343,6 +431,7 @@ private fun JourneyFooter(
     price: OnboardingPriceState,
     busy: Boolean,
     actions: OnboardingActions,
+    onConfirmWelcome: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
         val screenHeight = maxHeight
@@ -369,7 +458,12 @@ private fun JourneyFooter(
                 JourneyPrimaryButton(
                     label = stringResource(nextLabel(draft.step)),
                     enabled = !busy && (draft.step != OnboardingStep.Project || canCreate),
-                    onClick = if (draft.step == OnboardingStep.Project) actions.create else actions.next,
+                    onClick =
+                        when (draft.step) {
+                            OnboardingStep.Welcome -> onConfirmWelcome
+                            OnboardingStep.Project -> actions.create
+                            else -> actions.next
+                        },
                     modifier = Modifier.testTag("onboarding_next"),
                 )
             }
@@ -499,7 +593,7 @@ internal fun JourneyPrimaryButton(
 
 private fun nextLabel(step: OnboardingStep): Int =
     when (step) {
-        OnboardingStep.Welcome -> R.string.journey_begin
+        OnboardingStep.Welcome -> R.string.journey_continue
 
         // Craft etenee laatan napautuksella, eikä sillä ole alapalkin painiketta.
         OnboardingStep.Craft -> R.string.journey_continue

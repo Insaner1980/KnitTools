@@ -127,8 +127,10 @@ class ActiveProjectPolicyRoomTest {
                 val restoredOwner = newCounterRepository()
 
                 assertTrue(created is ProjectCreationResult.Created)
-                assertEquals(created, restoredOwner.createProjectWithImportedPdf("Cardigan", false, firstUri, "Chart"))
-                assertEquals(created, restoredOwner.createProjectWithImportedPdf("Cardigan", true, firstUri, "Chart"))
+                val existing = (created as ProjectCreationResult.Created).copy(alreadyExisted = true)
+                assertFalse(created.alreadyExisted)
+                assertEquals(existing, restoredOwner.createProjectWithImportedPdf("Cardigan", false, firstUri, "Chart"))
+                assertEquals(existing, restoredOwner.createProjectWithImportedPdf("Cardigan", true, firstUri, "Chart"))
                 assertEquals(1, repository.getProjectCount())
                 assertEquals(
                     ProjectCreationResult.LimitReached,

@@ -61,6 +61,8 @@ import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.components.CollectWithLifecycleEffect
 import com.finnvek.knittools.ui.components.InfoTip
 import com.finnvek.knittools.ui.components.LabelWithInfo
+import com.finnvek.knittools.ui.components.PrivacyChoiceRow
+import com.finnvek.knittools.ui.components.PrivacyPolicyLink
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.SheetTitle
@@ -69,6 +71,7 @@ import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult
 import com.finnvek.knittools.ui.platform.openExternalWebLink
+import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +84,7 @@ fun SettingsScreen(
 ) {
     val viewModel = viewModelProvider()
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val privacyChoices by viewModel.privacyChoices.collectAsStateWithLifecycle()
     val proState by viewModel.proState.collectAsStateWithLifecycle()
     val proStateReady by viewModel.proStateReady.collectAsStateWithLifecycle()
     val isRestoring by viewModel.isRestoring.collectAsStateWithLifecycle()
@@ -219,15 +223,36 @@ fun SettingsScreen(
             )
 
             SettingsDivider()
-            SettingsInfoText(
-                text = stringResource(R.string.privacy_summary),
-            )
-            SwitchRow(
-                label = stringResource(R.string.usage_analytics),
-                checked = prefs.usageAnalyticsEnabled,
-                onCheckedChange = viewModel::setUsageAnalyticsEnabled,
-            )
-            SettingsInfoText(text = stringResource(R.string.usage_analytics_description))
+            SettingsSectionLabel(stringResource(R.string.settings_section_privacy))
+            Column(Modifier.fillMaxWidth().padding(horizontal = ComponentDimens.ContentPadding)) {
+                val choices = privacyChoices
+                if (choices == null) {
+                    CircularProgressIndicator(modifier = Modifier.size(ComponentDimens.StandardIconSize))
+                } else {
+                    PrivacyChoiceRow(
+                        label = stringResource(R.string.usage_analytics),
+                        description = stringResource(R.string.usage_analytics_description),
+                        checked = choices.usage == true,
+                        enabled = true,
+                        onCheckedChange = viewModel::setUsageAnalyticsEnabled,
+                    )
+                    HorizontalDivider()
+                    PrivacyChoiceRow(
+                        label = stringResource(R.string.crash_reports),
+                        description = stringResource(R.string.crash_reports_description),
+                        checked = choices.crash == true,
+                        enabled = true,
+                        onCheckedChange = viewModel::setCrashReportsEnabled,
+                    )
+                    Text(
+                        text = stringResource(R.string.crash_reports_setting_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                PrivacyPolicyLink()
+            }
+            SettingsInfoText(text = stringResource(R.string.privacy_summary))
             SettingsDivider()
             SettingsInfoText(
                 text = stringResource(R.string.version_format, BuildConfig.VERSION_NAME),

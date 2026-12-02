@@ -20,7 +20,7 @@ try {
         New-Item -ItemType Directory -Path $directory -Force | Out-Null
         foreach ($target in @('InvokeProjectCheck.ps1', 'InstallDebugToDevice.ps1')) {
             Set-Content -LiteralPath (Join-Path $directory $target) -Value @'
-$record = @{ Arguments = @($args | ForEach-Object { "$_" }); Tokens = $env:PMD_CPD_MINIMUM_TOKENS } | ConvertTo-Json -Depth 4
+$record = @{ Arguments = @($args | ForEach-Object { "$_" }); Tokens = $env:PMD_CPD_MINIMUM_TOKENS; Serial = $env:ANDROID_SERIAL } | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText($env:WRAPPER_TEST_RESULT, $record)
 $global:LASTEXITCODE = [int]$env:WRAPPER_TEST_EXIT
 '@
@@ -68,7 +68,8 @@ exit $LASTEXITCODE
                     $record = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
                     $source = Get-Content -LiteralPath (Join-Path $project "tools\$name.ps1") -Raw
                     if ($name -eq 'ad') {
-                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', 'True', '-NoBuild:', 'True', '-ApkPath', 'app path\sample.apk', '-s', 'serial with spaces')
+                        if ($record.Serial -cne 'serial with spaces') { throw "$name/$case lost the selected device" }
+                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', 'True', '-NoBuild:', 'True', '-ApkPath', 'app path\sample.apk')
                     } else {
                         $command = [regex]::Match($source, '\$ProjectCheckCommand = "([^"]+)"').Groups[1].Value
                         $expected = @('-ProjectCheckCommand', $command)

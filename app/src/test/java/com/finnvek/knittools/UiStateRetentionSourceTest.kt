@@ -59,8 +59,8 @@ class UiStateRetentionSourceTest {
     fun `target row dialog preserves in-progress numeric input`() {
         val dialog = ProjectSourceFiles.read(TARGET_ROWS_DIALOG)
 
-        assertTrue(dialog.contains("import androidx.compose.runtime.saveable.rememberSaveable"))
-        assertTrue(dialog.contains("var text by rememberSaveable"))
+        assertTrue(dialog.contains("import com.finnvek.knittools.ui.components.rememberSaveableText"))
+        assertTrue(dialog.contains("var text by rememberSaveableText(currentTarget?.toString() ?: \"\")"))
     }
 
     @Test

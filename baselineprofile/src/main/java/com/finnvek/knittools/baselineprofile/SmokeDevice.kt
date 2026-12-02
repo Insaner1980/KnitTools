@@ -26,6 +26,7 @@ import org.junit.runner.Description
 import java.io.File
 import java.util.Locale
 import java.util.regex.Pattern
+import java.util.zip.ZipFile
 
 /** External driver: no target classes, database access, entitlement injection or startup hooks. */
 internal class SmokeDevice : TestWatcher() {
@@ -80,7 +81,6 @@ internal class SmokeDevice : TestWatcher() {
         shell("settings put system user_rotation 0")
         launch()
         tap(string("journey_skip"))
-        tap(string("journey_continue_free"))
         text("Projects")
         find(By.descStartsWith(string("new_project")))
     }
@@ -301,20 +301,28 @@ internal class SmokeDevice : TestWatcher() {
             }
         val resolver = context.contentResolver
         val uri = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
-        val pdf = PdfDocument()
+        var published = false
         try {
-            repeat(2) { index ->
-                val page = pdf.startPage(PdfDocument.PageInfo.Builder(400, 600, index + 1).create())
-                page.canvas.drawColor(Color.WHITE)
-                page.canvas.drawText("Synthetic pattern page ${index + 1}", 20f, 35f, Paint().apply { textSize = 18f })
-                pdf.finishPage(page)
+            val pdf = PdfDocument()
+            try {
+                repeat(2) { index ->
+                    val page = pdf.startPage(PdfDocument.PageInfo.Builder(400, 600, index + 1).create())
+                    page.canvas.drawColor(Color.WHITE)
+                    val paint = Paint().apply { textSize = 18f }
+                    page.canvas.drawText("Synthetic pattern page ${index + 1}", 20f, 35f, paint)
+                    pdf.finishPage(page)
+                }
+                checkNotNull(resolver.openOutputStream(uri)).use(pdf::writeTo)
+            } finally {
+                pdf.close()
             }
-            checkNotNull(resolver.openOutputStream(uri)).use(pdf::writeTo)
+            val ready = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+            check(resolver.update(uri, ready, null, null) == 1)
+            published = true
+            return uri
         } finally {
-            pdf.close()
+            if (!published) runCatching { resolver.delete(uri, null, null) }
         }
-        resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-        return uri
     }
 
     fun downloads() {
@@ -333,9 +341,15 @@ internal class SmokeDevice : TestWatcher() {
         text("Backup exported.")
         evidence.mkdirs()
         val result = File(evidence, name)
-        shell("cp /sdcard/Download/$name ${result.absolutePath}")
-        check(result.isFile && result.length() > 0) { "Missing exported backup $name" }
-        return result
+        val staged = File.createTempFile("backup-", ".part", evidence)
+        try {
+            shell("cp /sdcard/Download/$name ${staged.absolutePath}")
+            ZipFile(staged).use { check(it.size() > 0) { "Missing exported backup entries for $name" } }
+            check(staged.renameTo(result)) { "Could not publish copied backup $name" }
+            return result
+        } finally {
+            staged.delete()
+        }
     }
 
     companion object {

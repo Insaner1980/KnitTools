@@ -65,6 +65,7 @@ import com.finnvek.knittools.ui.components.mainCounterCountText
 import com.finnvek.knittools.ui.components.mainCounterCountTextInline
 import com.finnvek.knittools.ui.components.mainCounterLabelText
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
@@ -79,7 +80,7 @@ fun RemindersSheet(
     proAccessReady: Boolean,
     onAdd: () -> Unit,
     onEdit: (RowReminder) -> Unit,
-    onDelete: (Long) -> Unit,
+    onDelete: (RowReminder) -> Unit,
     onDismiss: () -> Unit,
     label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
 ) {
@@ -185,11 +186,11 @@ fun ReminderList(
     reminders: List<RowReminder>,
     currentRow: Int,
     onEdit: (RowReminder) -> Unit,
-    onDelete: (Long) -> Unit,
+    onDelete: (RowReminder) -> Unit,
     modifier: Modifier = Modifier,
     label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
 ) {
-    var deleteTarget by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteTargetId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LazyColumn(modifier = modifier.fillMaxWidth().heightIn(max = 320.dp)) {
         items(items = reminders, key = { it.id }) { reminder ->
@@ -198,14 +199,14 @@ fun ReminderList(
                 currentRow = currentRow,
                 label = label,
                 onClick = { onEdit(reminder) },
-                onDeleteClick = { deleteTarget = reminder.id },
+                onDeleteClick = { deleteTargetId = reminder.id },
             )
         }
     }
 
-    val targetReminder = reminders.find { it.id == deleteTarget }
-    LaunchedEffect(deleteTarget, targetReminder) {
-        if (deleteTarget != null && targetReminder == null) deleteTarget = null
+    val targetReminder = reminders.firstOrNull { it.id == deleteTargetId }
+    LaunchedEffect(deleteTargetId, targetReminder) {
+        if (deleteTargetId != null && targetReminder == null) deleteTargetId = null
     }
     targetReminder?.let { reminder ->
         ConfirmationDialog(
@@ -214,10 +215,10 @@ fun ReminderList(
             confirmText = stringResource(R.string.delete),
             isDestructive = true,
             onConfirm = {
-                onDelete(reminder.id)
-                deleteTarget = null
+                onDelete(reminder)
+                deleteTargetId = null
             },
-            onDismiss = { deleteTarget = null },
+            onDismiss = { deleteTargetId = null },
         )
     }
 }
@@ -330,15 +331,11 @@ fun ReminderFormSheet(
     onDismiss: () -> Unit,
     label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
 ) {
-    var rowText by rememberSaveable(reminder?.id) {
-        mutableStateOf(reminder?.targetRow?.toString().orEmpty())
-    }
+    var rowText by rememberSaveableText(reminder?.targetRow?.toString().orEmpty(), reminder?.id)
     var selectedType by rememberSaveable(reminder?.id) {
         mutableIntStateOf(if (reminder?.repeatInterval != null) 1 else 0)
     }
-    var intervalText by rememberSaveable(reminder?.id) {
-        mutableStateOf(reminder?.repeatInterval?.toString().orEmpty())
-    }
+    var intervalText by rememberSaveableText(reminder?.repeatInterval?.toString().orEmpty(), reminder?.id)
     var message by rememberSaveable(reminder?.id) { mutableStateOf(reminder?.message.orEmpty()) }
 
     val form =

@@ -1,80 +1,49 @@
-# Privacy Policy
+# KnitTools for Android
 
-> **Draft:** Publisher contact information is still required before this policy is published. This document describes the current source implementation; it is not evidence of a deployed release or verified live provider payloads.
+## Your projects
 
-*Last checked against implementation: 2026-10-11*
+KnitTools keeps your projects, counters, notes, work sessions, patterns, PDFs, annotations, yarn records and progress photos in private storage on your device. You can use these features without a KnitTools account or usage statistics. Calculators and instruction parsing work on your device. KnitTools does not send your projects to a cloud sync or AI service.
 
-## Local Project Data
+## Optional usage statistics
 
-KnitTools stores projects, folders, counters/history, notes, work sessions/recovery state, completion events, saved-pattern metadata, PDF documents/annotations/bookmarks, yarn cards/notes/usage and progress photos in private app storage. Preferences, language selection, local trial timing and widget state are also stored on the device.
+You can help us understand which features people use, where they leave onboarding and which actions fail. **Share usage statistics** is off on a new installation. On the Welcome screen, **Continue** saves your choice. You can leave it off and continue, or use **Skip**. Changing the switch on Welcome or opening this policy does not send your choice. You can change the setting later under **Settings → Privacy**. An update keeps your previous usage-statistics choice.
 
-Local project work does not require a KnitTools account. There is no project-content cloud synchronization or app feature that uploads notes, PDFs or photos for AI analysis. Calculators and instruction paste parsing run locally; the parser uses selected regex rules rather than a model service.
+If you turn sharing on, KnitTools sends usage events to PostHog’s EU service. Examples include which screens you visit, how long they are visible, whether you use the counter demo, create a project, import a PDF, or reach a calculator result, and whether certain operations succeed or fail. Durations can include time when the app is visible but idle.
 
-Automatic Android app backup and device transfer are disabled. Manual backup is a separate user-selected operation described below.
+A random installation identifier lets us link visits from the same installation, including visits after you turn sharing off and back on. Events can also contain a session ID, the event time, app and Android versions, device model, screen size, app language, locale, time zone and network or carrier information. Like other internet services, the recipient can see the IP address of the connection. KnitTools disables location enrichment from IP addresses on these events.
 
-## Ravelry And External Websites
+Usage events exclude project names, project IDs, notes, counter values, pattern URLs, searches, images, files and purchase details. KnitTools does not identify a PostHog account for you, record your screen or send a replay of your session.
 
-Ravelry opens in an in-app WebView. Sign-in takes place on Ravelry's own website; WebView cookies and website storage retain that website session. KnitTools does not implement its own Ravelry password handler, OAuth token exchange, Firebase anonymous authentication or callable Ravelry API requests in Android.
+KnitTools can temporarily queue events in its private cache. Turning sharing off stops new measurements and retires the old queue. Turning it on again does not resend those queued events. A transfer already in progress may finish. The switch does not erase events PostHog has already received.
 
-The browser sends normal website requests, including applicable cookies and a user agent. Checkout/payment links open in an external browser. HTTPS redirects and embedded pages can involve other hosts; browsing is not restricted to one server. Website operators handle their own account, page and payment data.
+## Crash and freeze reports
 
-When you select a PDF download, the app requests it over HTTPS with cookies appropriate to each requested URL, validates it, and copies it into private storage for Save Pattern. Downloads can follow HTTPS redirects to hosted document services. A saved private PDF can be read locally afterward. This does not upload the PDF to a KnitTools backend.
+**Share crash reports** is off until you give permission. On Welcome, **Continue** saves your choice. You can change it in **Settings → Privacy** at any time, independently of usage statistics. The same app features are available with reporting off. Google Play’s Android vitals reporting operates separately.
 
-User-added web patterns store local metadata. Opening their website launches an external browser; KnitTools does not implement general offline website capture. Remote pattern thumbnails may be loaded from their HTTPS image hosts. Those hosts receive the image requests; thumbnail loading is distinct from storing your project photos.
+When sharing is on, Google Firebase can receive crash and freeze reports, installation identifiers and session information. Installation and session data can also be sent during normal use. Reports can include stack traces, app and device details, and error messages with incidental text such as a filename or path.
 
-The historical Firebase Ravelry backend has been removed. KnitTools uses the website session for Ravelry sign-in and PDF downloads.
+Turning off sharing blocks new report transfers. A transfer already in progress may finish. Crash reporting shuts down fully the next time you start the app. Turning sharing back on may require a restart. Reports from before the current permission are excluded from delivery. Reports Google already received remain with Google when you turn sharing off or update from a version that collected them automatically.
 
-## Release Crash Reporting
+Separately, developer debug builds can send diagnostics to Sentry when a developer configures that service. The release app does not include Sentry.
 
-Release builds enable automatic crash and application-not-responding (ANR) reporting through Firebase Crashlytics. The usage analytics setting controls PostHog only.
+## Ravelry and other websites
 
-Crash reports can include technical information such as stack traces and app/device diagnostics handled by the SDK. The app's restricted usage-event interface does not govern Crashlytics reports. R8 mapping upload is configured for release builds to support readable crash traces. Debug/profile-producer variants disable Crashlytics collection/upload.
+When you open Ravelry in KnitTools, you visit Ravelry’s own website. You sign in with Ravelry, and cookies and website storage keep that session on your device. KnitTools uses this website session for browsing and PDF downloads. It does not ask for your Ravelry password or use a Firebase sign-in or a KnitTools OAuth service for Ravelry.
 
-## Optional Usage Analytics
-
-Usage analytics is **off by default**. You can enable or disable it in Settings. It operates in release builds through PostHog with the configured EU ingestion endpoint. When you enable it, events can include the language KnitTools displays, such as Finnish.
-
-The app supplies predefined events for project creation, PDF import success/failure, counter increment/decrement and work-session actions. It also records app foreground/background and allowlisted screen visits/durations. Route parameters are removed before screen names are captured.
-
-The app does not supply project names/content/IDs, pattern URLs, notes, PDFs, photos, yarn content, numeric counter values, search text, billing state or user profiles to this usage-event interface. SDK-managed installation/session identifiers and app/device context may accompany events. GeoIP enrichment is disabled; using an EU endpoint is not a statement that every provider processing/retention detail has been verified.
-
-Automatic screen/lifecycle/deep-link capture, push capture, session replay, surveys, feature-flag loading and automatic error/native-crash capture are disabled in the PostHog configuration. Screen and lifecycle events are sent through the app's explicit limited interface.
-
-Disabling usage analytics stops future app capture. It does not request deletion of records already sent to the provider. This document does not invent provider retention periods or claim an in-app remote-data deletion facility.
+Ravelry, embedded content and PDF hosts receive ordinary website requests. When you select a PDF, KnitTools downloads it over HTTPS using the cookies that apply to each requested address and copies it to private storage. Checkout opens in an external browser. Opening a saved web pattern also opens the external browser. Online pattern thumbnails make a request to the image host. The website or payment provider handles the information you submit there.
 
 ## Google Play
 
-Google Play handles the one-time `knittools_pro` purchase, purchase restoration, review requests and app updates. Billing exchanges product/purchase information with Play to determine entitlement and acknowledge purchases. The current app has no separate backend purchase-validation service.
+Google Play handles purchases, restores, app updates and review requests. KnitTools exchanges product and purchase information with Play to show offers, recognize Pro access and acknowledge purchases. Play Billing can contact Google when the app starts, including when usage statistics are off. You enter payment details through Google Play. The optional 14-day trial begins when you request it and uses timing information stored on the device.
 
-The user-started 14-day trial is evaluated from locally stored timing/boot anchors. Trial and Play state are excluded from manual project backups. No payment-card form is implemented by KnitTools; Ravelry website checkout uses the external browser flow described above.
+## Documents, photos and backup
 
-## Imports, Exports And Manual Backup
+You choose documents, images and export destinations through Android. A selected cloud provider may use its own account and network connection. The app opens your device’s camera app when you choose to take a photo. It does not request camera or microphone permission or broad access to your files. The vibration permission supports optional haptic feedback. Copying a calculator result places the selected text on the system clipboard.
 
-You select source/destination documents with Android's Storage Access Framework or images with Photo Picker/the supported document-picker fallback. Providers can be local or cloud-backed and handle their own authentication/network behavior. Incoming PDFs and selected images are copied into app-owned storage for the app's workflows.
+Automatic Android app backup and device transfer are disabled. You can create a manual backup containing project records and referenced PDFs and photos. The backup is an unencrypted ZIP archive, so anyone with access to that file can read it. Backups exclude privacy choices, purchases, trial state, website cookies and widget configuration. Restoring replaces project content on the destination device. Exporting a marked-up PDF creates a copy in the location you choose.
 
-Manual `.knittools-backup` files include project records and referenced PDFs/progress/yarn photos. They are **unencrypted and unauthenticated** ZIP archives: anyone with access to an exported file can read its content. Backup excludes settings/analytics consent, trial/purchases, WebView cookies, credentials and widget configurations. Restore replaces current project content; it does not synchronize or merge devices.
+## Removing data and contacting us
 
-Marked-PDF export writes a user-selected copy; the original stays private unless separately exported. FileProvider grants expose only the app's pattern-capture and progress-photo paths for their intended operations. Calculator Copy places the selected result text in the system clipboard.
+You can delete local records in the app or clear the app’s storage on your device. Shared PDFs stay in private storage while another project or Library item still uses them. If file cleanup is interrupted, a file can remain in private storage after its record is deleted. Removing local data does not remove exported copies, cancel Play purchases or delete records held by websites or telemetry services.
 
-## Debug Diagnostics
-
-Debug builds can send diagnostics to Sentry only when a developer supplies a DSN. No DSN means no initialization. Automatic tracing/profiling, screenshots/view hierarchy and broad automatic collection are disabled. Release builds contain no Sentry dependency and use a no-op initialization path.
-
-## Permissions
-
-- **Internet:** website browsing/downloads, remote images, Play operations and configured telemetry.
-- **Vibration:** preference-controlled haptic feedback.
-
-KnitTools opens the device's camera app for user-started pattern and progress photo capture. Camera hardware is optional, and KnitTools does not request camera permission. The app does not request microphone permission or broad storage access. Document/image access uses the Android pickers and grants. There is no speech recognition, text-to-speech or conversational voice flow.
-
-## Retention And Deletion
-
-Local records remain until their applicable delete/replace action or app-data removal. Project deletion cascades project-owned records; shared PDFs remain while another Library/project reference uses them. Physical cleanup happens after the database mutation and is best effort, so an interrupted/failed cleanup can leave an orphan for its recovery/pruning path.
-
-Exported files and copies held by selected external providers are outside the app's private storage; deleting a local project does not delete those exports. Clearing/uninstalling app data does not revoke a Play purchase or delete data already held by website/telemetry operators. No universal remote-data deletion action is implemented in KnitTools.
-
-## Contact
-
-Publisher contact information has not been supplied in this repository. Supply the actual responsible publisher/contact channel before publishing this policy; no email address or retention/legal commitment is inferred here.
-
-For the engineering reference and verification limits, see [PROJECT.md](PROJECT.md#security-privacy-and-telemetry) and [ONLINE_OFFLINE.md](ONLINE_OFFLINE.md).
+For privacy questions or requests about data already sent, contact the publisher at [contact@finnvek.com](mailto:contact@finnvek.com).

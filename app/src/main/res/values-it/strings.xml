@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Questa pagina contiene troppe annotazioni o annotazioni troppo complesse per essere visualizzate in modo sicuro. Le tue annotazioni sono state conservate.</string>
     <string name="notes_save_failed">Impossibile salvare le note. Le tue modifiche sono ancora qui. Riprova.</string>
+    <string name="notes_draft_recovery_failed">Impossibile recuperare l’ultima bozza delle note.</string>
     <string name="notes_discard_title">Scartare le note non salvate?</string>
     <string name="notes_discard_message">Non è stato possibile salvare le modifiche. Se esci ora, le modifiche non salvate verranno scartate.</string>
     <string name="notes_discard_action">Scarta modifiche</string>
@@ -393,9 +394,7 @@
     <string name="use_imperial_units">Usa unità imperiali</string>
     <string name="upgrade_to_pro">Passa a Pro</string>
     <string name="restore_purchases">Ripristina acquisti</string>
-    <string name="privacy_summary">I dati dei tuoi progetti restano sul dispositivo. Ravelry e Google Play usano servizi di rete. Firebase Crashlytics invia rapporti sugli arresti anomali a Google. Le statistiche di utilizzo sono facoltative. Nessuna sincronizzazione cloud.</string>
-    <string name="usage_analytics">Condividi statistiche di utilizzo</string>
-    <string name="usage_analytics_description">Se attivata, questa opzione invia nomi delle schermate, utilizzo delle funzioni, durata di utilizzo e informazioni su app e dispositivo a PostHog nell’UE. Il contenuto dei progetti è escluso. Puoi disattivare la raccolta in qualsiasi momento.</string>
+    <string name="privacy_summary">I tuoi progetti restano sul dispositivo. Ravelry e Google Play usano servizi online. Se disattivi la condivisione delle statistiche di utilizzo, gli invii si interrompono. I dati già inviati non vengono eliminati.</string>
     <string name="pro_restored">Pro ripristinato</string>
     <string name="no_purchases_found">Nessun acquisto trovato</string>
     <string name="version_format">KnitTools %s</string>

@@ -14,8 +14,6 @@ internal const val ALL_TIME_MONTH_BUCKET_LIMIT = 12
 /** Tätä lyhyempi historia ryhmitellään viikkoihin, jottei kaavio ole kaksi pylvästä. */
 internal const val ALL_TIME_WEEK_BUCKET_MONTHS = 6
 
-internal const val ALL_TIME_WEEK_BUCKET_LIMIT = 26
-
 /** Yhden projektin osuus yhdestä pylväästä. Väri haetaan projektin id:llä. */
 data class InsightsChartSegment(
     val projectId: Long,
@@ -99,7 +97,7 @@ private fun dayAxis(
  * All Time kolmella tasolla. Kynnys kuukausiin oli aiemmin binaarinen: yksi kuukausi
  * historiaa antoi päiväpylväät, kaksi antoi tasan kaksi kuukausipylvästä. Puolen
  * vuoden alle jäävä historia ryhmitellään nyt viikkoihin, jolloin kaaviossa on
- * 9–26 pylvästä kahden sijaan.
+ * enemmän luettavia pylväitä kuin kuukauden tarkkuudella.
  */
 private fun weekAxis(
     firstSessionDate: LocalDate,
@@ -108,8 +106,7 @@ private fun weekAxis(
 ): InsightsChartAxis {
     val currentWeek = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
     val firstWeek = firstSessionDate.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
-    val earliestShownWeek = currentWeek.minusWeeks(ALL_TIME_WEEK_BUCKET_LIMIT - 1L)
-    val start = if (firstWeek.isAfter(earliestShownWeek)) firstWeek else earliestShownWeek
+    val start = minOf(firstWeek, currentWeek)
     val bucketCount = ChronoUnit.WEEKS.between(start, currentWeek).toInt() + 1
     return InsightsChartAxis(
         interval = PaceGroupingInterval.WEEK,

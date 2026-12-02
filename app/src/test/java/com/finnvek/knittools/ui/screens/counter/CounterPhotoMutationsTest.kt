@@ -16,6 +16,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,6 +57,8 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     fun `capture target failure reports once without writes and permits authorized retry`() =
         runTest {
             val viewModel = photoViewModel()
+            viewModel.allPhotos.launchIn(backgroundScope)
+            runCurrent()
             val errors = collectErrors(viewModel.photoErrors)
             advanceUntilIdle()
             val stateBefore = viewModel.uiState.value
@@ -206,6 +210,8 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             val other = CounterProject(id = 8L, name = "Other")
             every { repository.observeProject(8L) } returns MutableStateFlow(other)
             viewModel.selectProject(observedProject.value)
+            viewModel.allPhotos.launchIn(backgroundScope)
+            runCurrent()
             advanceUntilIdle()
             assertEquals(listOf(oldPhoto), viewModel.allPhotos.value)
             assertEquals(listOf(oldPhoto), viewModel.uiState.value.latestPhotos)
@@ -214,7 +220,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             advanceUntilIdle()
 
             assertEquals(8L, viewModel.uiState.value.projectId)
-            assertTrue(viewModel.allPhotos.value.isEmpty())
+            assertNull(viewModel.allPhotos.value)
             assertTrue(
                 viewModel.uiState.value.latestPhotos
                     .isEmpty(),

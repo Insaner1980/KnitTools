@@ -64,20 +64,18 @@ fun ProjectDetailsSheet(
     mode: ProjectDetailsMode = ProjectDetailsMode.Edit,
     showPreview: Boolean = false,
 ) {
-    var name by rememberSaveable { mutableStateOf(initialValues.name) }
+    var name by rememberSaveableText(initialValues.name)
     var craftType by rememberSaveable { mutableStateOf(initialValues.craftType) }
     var labelType by rememberSaveable { mutableStateOf(initialValues.mainCounterLabelType) }
-    var customLabel by rememberSaveable { mutableStateOf(initialValues.mainCounterCustomLabel.orEmpty()) }
+    var customLabel by rememberSaveableText(initialValues.mainCounterCustomLabel.orEmpty())
     var customLabelTouched by rememberSaveable { mutableStateOf(false) }
-    var startText by rememberSaveable {
-        mutableStateOf(
-            initialValues.initialCount
-                .takeIf { it != 0 }
-                ?.toString()
-                .orEmpty(),
-        )
-    }
-    var targetText by rememberSaveable { mutableStateOf(initialValues.targetRows?.toString().orEmpty()) }
+    var startText by rememberSaveableText(
+        initialValues.initialCount
+            .takeIf { it != 0 }
+            ?.toString()
+            .orEmpty(),
+    )
+    var targetText by rememberSaveableText(initialValues.targetRows?.toString().orEmpty())
     var initialFocusRequested by rememberSaveable { mutableStateOf(false) }
     val nameFocus = remember { FocusRequester() }
     val startFocus = remember { FocusRequester() }

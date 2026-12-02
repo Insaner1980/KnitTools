@@ -478,6 +478,16 @@ private class AnnotationBoundaryDao(
     override suspend fun restoreBatch(annotations: List<PatternAnnotationEntity>) =
         write { real.restoreBatch(annotations) }
 
+    override suspend fun getForDeletion(
+        id: Long,
+        maxBytes: Int,
+    ): PatternAnnotationEntity? = error("Public write delegates to Room")
+
+    override suspend fun replaceIfUnchanged(
+        expected: List<PatternAnnotationEntity>,
+        replacements: List<PatternAnnotationEntity>,
+    ) = write { real.replaceIfUnchanged(expected, replacements) }
+
     override suspend fun deleteById(id: Long) = write { real.deleteById(id) }
 
     override suspend fun deleteForPage(
@@ -519,12 +529,10 @@ private class AnnotationBoundaryDao(
         limit: Int,
     ): List<PatternAnnotationEntity> = error("Public read delegates to Room")
 
-    override suspend fun countForLayersLimited(
+    override suspend fun getExportStats(
         layerIds: List<Long>,
         limit: Int,
-    ): Int = error("Public read delegates to Room")
-
-    override suspend fun getExportPayloadBytes(layerIds: List<Long>): Long = error("Public read delegates to Room")
+    ): PatternAnnotationExportStats = error("Public read delegates to Room")
 
     override suspend fun insertUnchecked(annotation: PatternAnnotationEntity): Long =
         error("Public write delegates to Room")

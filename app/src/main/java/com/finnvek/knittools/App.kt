@@ -8,6 +8,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.finnvek.knittools.analytics.PostHogAnalytics
+import com.finnvek.knittools.analytics.processCrashReporting
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
@@ -103,19 +104,7 @@ class App :
     override fun onCreate() {
         super.onCreate()
         SentryInit.init(this)
-        if (BuildConfig.POSTHOG_ENABLED && BuildConfig.POSTHOG_PROJECT_TOKEN.isNotBlank()) {
-            ProcessLifecycleOwner.get().lifecycle.addObserver(analytics)
-            applicationScope.launch(ioDispatcher) {
-                preferencesManager
-                    .get()
-                    .preferences
-                    .map { it.usageAnalyticsEnabled to it.usageAnalyticsGeneration }
-                    .distinctUntilChanged()
-                    .collect { (enabled, generation) ->
-                        analytics.applyStoredConsent(enabled, generation)
-                    }
-            }
-        }
+        observePrivacyChoices()
         applicationScope.launch {
             preferencesManager.get().applyStoredAppLanguage()
         }
@@ -163,6 +152,29 @@ class App :
         billingManager.get().initialize()
         proManager.get().initialize()
         observeWidgetProState()
+    }
+
+    private fun observePrivacyChoices() {
+        if (BuildConfig.CRASH_REPORTING_ENABLED) {
+            applicationScope.launch(ioDispatcher) {
+                preferencesManager.get().privacyChoices.map { it?.crashGeneration }.distinctUntilChanged().collect {
+                    processCrashReporting.applyConsent(this@App, it)
+                }
+            }
+        }
+        if (BuildConfig.POSTHOG_ENABLED && BuildConfig.POSTHOG_PROJECT_TOKEN.isNotBlank()) {
+            ProcessLifecycleOwner.get().lifecycle.addObserver(analytics)
+            applicationScope.launch(ioDispatcher) {
+                preferencesManager
+                    .get()
+                    .privacyChoices
+                    .map { (it?.usage == true) to it?.usageGeneration }
+                    .distinctUntilChanged()
+                    .collect { (enabled, generation) ->
+                        analytics.applyStoredConsent(enabled, generation)
+                    }
+            }
+        }
     }
 
     private fun initializeOnboarding() {

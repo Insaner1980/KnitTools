@@ -39,6 +39,8 @@ class BaselineProfileGenerator {
         ui.prepareStartupFixture(populated)
         val readyText = if (populated) "Startup cardigan" else ui.string("no_active_projects")
         val beforeSession = ui.startupSessionIdentity()
+        assertEquals(if (populated) 2 else 1, beforeSession.lineSequence().count())
+        assertEquals("0", beforeSession.lineSequence().last())
         ui.device.pressHome()
         ui.removeCounterWidget()
         baselineProfileRule.collect(
@@ -61,7 +63,7 @@ class BaselineProfileGenerator {
         try {
             prepareCoreFixture()
             val beforeSession = ui.startupSessionIdentity()
-            assertEquals("3", beforeSession)
+            assertEquals("3", beforeSession.lineSequence().last())
             baselineProfileRule.collect(
                 packageName = SmokeDevice.PACKAGE,
                 includeInStartupProfile = false,

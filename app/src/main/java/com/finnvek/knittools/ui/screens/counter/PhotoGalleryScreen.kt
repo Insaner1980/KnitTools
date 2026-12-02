@@ -96,7 +96,7 @@ data class PhotoGalleryActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhotoGalleryScreen(
-    photos: List<ProgressPhoto>,
+    photos: List<ProgressPhoto>?,
     projectId: Long?,
     canCreatePhoto: Boolean,
     proState: ProState,
@@ -123,8 +123,8 @@ fun PhotoGalleryScreen(
     var pendingPhotoProjectId by rememberSaveable { mutableStateOf<Long?>(null) }
     var renamingPhotoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var viewingPhotoId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val renamingPhoto = remember(renamingPhotoId, photos) { photos.firstOrNull { it.id == renamingPhotoId } }
-    val viewingPhoto = remember(viewingPhotoId, photos) { photos.firstOrNull { it.id == viewingPhotoId } }
+    val renamingPhoto = remember(renamingPhotoId, photos) { photos?.firstOrNull { it.id == renamingPhotoId } }
+    val viewingPhoto = remember(viewingPhotoId, photos) { photos?.firstOrNull { it.id == viewingPhotoId } }
     var pendingProProjectId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     fun clearPendingCapture() {
@@ -273,6 +273,7 @@ fun PhotoGalleryScreen(
             )
         },
     ) { padding ->
+        if (photos == null) return@Scaffold
         PhotoGalleryContent(
             photos = photos,
             padding =

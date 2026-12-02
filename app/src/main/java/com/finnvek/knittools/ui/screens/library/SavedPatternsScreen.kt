@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -97,7 +98,7 @@ fun SavedPatternsScreen(
     actions: SavedPatternsActions,
 ) {
     val listState = rememberLazyListState()
-    var showDeleteConfirmDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirmDialog by key(state.selectedPatternIds) { rememberSaveable { mutableStateOf(false) } }
     val snackbarHostState = remember { SnackbarHostState() }
     val deleteFailedMessage = stringResource(R.string.generic_error_unknown)
 
@@ -107,7 +108,7 @@ fun SavedPatternsScreen(
 
     LibraryErrorSnackbarEffect(state.deleteErrorId, actions.deliverDeleteError, snackbarHostState, deleteFailedMessage)
 
-    if (showDeleteConfirmDialog) {
+    if (showDeleteConfirmDialog && state.selectedPatternIds.isNotEmpty()) {
         SavedPatternsDeleteDialog(
             selectedCount = state.selectedPatternIds.size,
             onConfirm = {

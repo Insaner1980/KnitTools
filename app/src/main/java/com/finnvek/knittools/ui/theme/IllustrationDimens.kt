@@ -14,7 +14,8 @@ object IllustrationDimens {
     val ShortHeight = 84.dp
     val ShortViewportHeight = 480.dp
     val HiddenBelowViewportHeight = 360.dp
-    val LogoSize = 128.dp
+    val WelcomeHeaderHeight = 76.dp
+    val WelcomeArtworkWidth = 114.dp
     val EmptyStateHeight = 140.dp
     val Rise = 16.dp
     val EntranceRise = 10.dp

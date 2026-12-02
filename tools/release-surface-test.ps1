@@ -10,8 +10,15 @@ $ScriptPath = Join-Path $PSScriptRoot "release-surface.ps1"
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("knittools-release-surface-" + [Guid]::NewGuid().ToString("N"))
 $Passed = 0
 $Failed = 0
-$OriginalRavelryClientSecret = [Environment]::GetEnvironmentVariable("KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET", "Process")
-$OriginalRavelrySecondarySecret = [Environment]::GetEnvironmentVariable("RAVELRY_CLIENT_SECRET", "Process")
+$RavelryVariableNames = @(
+    'KNITTOOLS_RAVELRY_BASIC_AUTH_USER',
+    'KNITTOOLS_RAVELRY_BASIC_AUTH_PASSWORD',
+    'KNITTOOLS_RAVELRY_OAUTH2_CLIENT_ID',
+    'KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET',
+    'RAVELRY_CLIENT_ID',
+    'RAVELRY_CLIENT_SECRET'
+)
+$OriginalRavelryEnvironment = @{}
 $OriginalGitEnvironment = @{}
 $GitLocalVariableNames = @(git rev-parse --local-env-vars)
 if ($LASTEXITCODE -ne 0) { throw "Could not determine Git's repository-local environment variables." }
@@ -250,6 +257,10 @@ try {
         Restore-ProcessEnvironmentVariable -Name $name -Value $null
     }
     New-Item -ItemType Directory -Force -Path $TempRoot | Out-Null
+    foreach ($name in $RavelryVariableNames) {
+        $OriginalRavelryEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        Restore-ProcessEnvironmentVariable -Name $name -Value $null
+    }
 
     if (-not (Test-Path -LiteralPath $ScriptPath)) {
         Add-SelfTestResult -Condition $false -Message "release-surface script exists" -Details $ScriptPath
@@ -263,6 +274,51 @@ try {
         Test-SecretScanReadFailure
         Test-ShortSecretRedaction
         Test-GitReadFailure
+
+        Test-Mutation -Name 'inline-release-sentry' -ExpectedStatus 'FAIL' -ExpectedCheck 'sentry-boundary' -PassMessage 'inline release dependency is detected' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/build.gradle.kts'
+            Add-Content -LiteralPath $path -Value 'dependencies { implementation(libs.sentry.android.core) }'
+        }
+        Test-Mutation -Name 'inline-debug-sentry' -ExpectedStatus 'PASS' -ExpectedCheck 'sentry-boundary' -PassMessage 'inline debug dependency is allowed' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/build.gradle.kts'
+            Add-Content -LiteralPath $path -Value 'dependencies { implementation(libs.androidx.core.ktx); debugImplementation(libs.sentry.android.core) }'
+        }
+        Test-Mutation -Name 'release-file-provider-metadata' -ExpectedStatus 'FAIL' -ExpectedCheck 'file-provider-roots' -PassMessage 'release metadata cannot override FileProvider paths' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application><provider android:name="androidx.core.content.FileProvider">
+    <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/other_paths" />
+  </provider></application>
+</manifest>
+'@
+        }
+        Test-Mutation -Name 'release-retired-callback' -ExpectedStatus 'FAIL' -ExpectedCheck 'widget-oauth-boundary' -PassMessage 'retired OAuth callback detected in the release overlay' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application><activity android:name=".MainActivity">
+    <intent-filter><data android:host="ravelry-auth-complete" /></intent-filter>
+  </activity></application>
+</manifest>
+'@
+        }
+        Test-Mutation -Name 'release-removes-exported' -ExpectedStatus 'FAIL' -ExpectedCheck 'exported-components' -PassMessage 'release overlay cannot remove an exported attribute' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application><activity android:name=".MainActivity" tools:remove="android:exported" /></application>
+</manifest>
+'@
+        }
+        Test-Mutation -Name 'commented-manual-migration-registration' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'commented manual registration is ignored' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('.addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)', '/* .addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS) */'))
+        }
 
         Test-Mutation -Name "sdk23-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "SDK-specific forbidden permission is detected" -Mutate {
             param($fixture)
@@ -408,10 +464,17 @@ try {
         $builtManifest = (Get-Content -Raw -LiteralPath (Join-Path $builtFixture "app/src/main/AndroidManifest.xml")).
             Replace('android:name=".MainActivity"', 'android:name="com.finnvek.knittools.MainActivity"').
             Replace('android:name=".widget.', 'android:name="com.finnvek.knittools.widget.')
+        [xml]$mergedFixture = $builtManifest
+        $namespaces = [System.Xml.XmlNamespaceManager]::new($mergedFixture.NameTable)
+        $namespaces.AddNamespace('tools', 'http://schemas.android.com/tools')
+        foreach ($node in @($mergedFixture.SelectNodes('//*[@tools:node="remove"]', $namespaces))) {
+            [void]$node.ParentNode.RemoveChild($node)
+        }
+        $builtManifest = $mergedFixture.OuterXml
         $guarded = '<service android:name="androidx.work.impl.background.systemjob.SystemJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />'
         Set-FileText $builtPath ($builtManifest.Replace("</application>", "$guarded</application>"))
         $builtResult = Run-ReleaseSurface -Fixture $builtFixture
-        Add-SelfTestResult -Condition ($builtResult.ExitCode -eq 0 -and $builtResult.Output.Contains($builtRelativePath)) -Message "packaged manifest accepts an expected permission-guarded dependency service"
+        Add-SelfTestResult -Condition ($builtResult.ExitCode -eq 0 -and $builtResult.Output.Contains($builtRelativePath)) -Message "packaged manifest accepts an expected permission-guarded dependency service" -Details $builtResult.Output
         Set-FileText $builtPath ($builtManifest.Replace("</application>", ($guarded -replace ' android:permission="[^"]+"', '') + "</application>"))
         $builtResult = Run-ReleaseSurface -Fixture $builtFixture
         Add-SelfTestResult -Condition ($builtResult.ExitCode -eq 1 -and
@@ -590,7 +653,7 @@ try {
                 $text = Get-Content -LiteralPath $catalog -Raw
                 Set-FileText $catalog ($text.Replace('[libraries]', "`n[libraries]`n" + 'vendor-crash = { module = "io.sentry:sentry-android-core", version = "9.0.0" }'))
                 $build = Join-Path $fixture "app/build.gradle.kts"
-                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(libs.vendor.crash)`n}"
+                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(`n        libs.vendor.crash`n    )`n}"
             }
 
         Test-Mutation `
@@ -732,14 +795,14 @@ try {
     foreach ($name in $OriginalGitEnvironment.Keys) {
         Restore-ProcessEnvironmentVariable -Name $name -Value $OriginalGitEnvironment[$name]
     }
-    Restore-ProcessEnvironmentVariable -Name "RAVELRY_CLIENT_SECRET" -Value $OriginalRavelrySecondarySecret
-    Restore-ProcessEnvironmentVariable `
-        -Name "KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET" `
-        -Value $OriginalRavelryClientSecret
+    foreach ($name in $OriginalRavelryEnvironment.Keys) {
+        Restore-ProcessEnvironmentVariable -Name $name -Value $OriginalRavelryEnvironment[$name]
+    }
     Add-SelfTestResult `
-        -Condition ([Environment]::GetEnvironmentVariable("KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET", "Process") -ceq $OriginalRavelryClientSecret) `
-        -Message "mutation environment restored" `
-        -Details "originalNull=$($null -eq $OriginalRavelryClientSecret); currentNull=$($null -eq [Environment]::GetEnvironmentVariable('KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET', 'Process'))"
+        -Condition (@($OriginalRavelryEnvironment.Keys | Where-Object {
+            [Environment]::GetEnvironmentVariable($_, 'Process') -cne $OriginalRavelryEnvironment[$_]
+        }).Count -eq 0) `
+        -Message 'mutation environment restored'
 
     if ($KeepTemp) {
         Write-Output "[WARN] selftest: kept temp fixture root $TempRoot"

@@ -50,6 +50,7 @@ import com.finnvek.knittools.ui.components.ToolInputCard
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.YarnCardPickerSheet
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.components.skeinCountText
 import com.finnvek.knittools.ui.screens.home.HomeViewModel
 import kotlinx.coroutines.launch
@@ -94,14 +95,23 @@ private fun YarnEstimatorContent(
 ) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var totalYarn by rememberSaveable { mutableStateOf("") }
-    var yarnPerSkein by rememberSaveable { mutableStateOf("") }
+    var totalYarn by rememberSaveableText()
+    var yarnPerSkein by rememberSaveableText()
+    var totalUsesImperial by rememberSaveable { mutableStateOf(useImperial) }
+    var skeinUsesImperial by rememberSaveable { mutableStateOf(useImperial) }
     var exactSkeinLength by rememberSaveable { mutableStateOf<Double?>(null) }
-    var weightPerSkein by rememberSaveable { mutableStateOf("") }
+    var weightPerSkein by rememberSaveableText()
     val locale = rememberCurrentLocale()
 
-    val result by remember(totalYarn, yarnPerSkein, weightPerSkein, locale, exactSkeinLength) {
-        derivedStateOf { calculateYarnEstimate(totalYarn, yarnPerSkein, weightPerSkein, locale, exactSkeinLength) }
+    val comparableSkeinLength =
+        if (totalUsesImperial == skeinUsesImperial) {
+            exactSkeinLength
+        } else {
+            val length = exactSkeinLength ?: MeasurementNumberParser.parse(yarnPerSkein, locale).value
+            length?.let { convertYarnLength(it, skeinUsesImperial, totalUsesImperial) }
+        }
+    val result by remember(totalYarn, yarnPerSkein, weightPerSkein, locale, comparableSkeinLength) {
+        derivedStateOf { calculateYarnEstimate(totalYarn, yarnPerSkein, weightPerSkein, locale, comparableSkeinLength) }
     }
 
     TrackCalculatorResult(UsageDetail.TOOL_YARN, result != null)
@@ -125,6 +135,7 @@ private fun YarnEstimatorContent(
                     scope.launch { snackbar.showSnackbar(missingValues) }
                 } else {
                     yarnPerSkein = fields.length
+                    skeinUsesImperial = useImperial
                     exactSkeinLength = fields.exactLength
                     weightPerSkein = fields.weight
                 }
@@ -145,13 +156,18 @@ private fun YarnEstimatorContent(
 
         ToolInputCard {
             YarnInputFields(
-                totalYarn = totalYarn,
-                yarnPerSkein = yarnPerSkein,
+                totalYarn = displayYarnLength(totalYarn, null, totalUsesImperial, useImperial, locale),
+                yarnPerSkein =
+                    displayYarnLength(yarnPerSkein, exactSkeinLength, skeinUsesImperial, useImperial, locale),
                 weightPerSkein = weightPerSkein,
                 useImperial = useImperial,
-                onTotalYarnChange = { totalYarn = it },
+                onTotalYarnChange = {
+                    totalYarn = it
+                    totalUsesImperial = useImperial
+                },
                 onYarnPerSkeinChange = {
                     yarnPerSkein = it
+                    skeinUsesImperial = useImperial
                     exactSkeinLength = null
                 },
                 onWeightPerSkeinChange = { weightPerSkein = it },
@@ -166,6 +182,30 @@ private fun YarnEstimatorContent(
         }
     }
 }
+
+private fun displayYarnLength(
+    input: String,
+    exactLength: Double?,
+    fromImperial: Boolean,
+    toImperial: Boolean,
+    locale: Locale,
+): String {
+    if (fromImperial == toImperial) return input
+    val length = exactLength ?: MeasurementNumberParser.parse(input, locale).value ?: return input
+    val converted = convertYarnLength(length, fromImperial, toImperial)
+    return formatDecimalForDisplay(converted, locale, 0, 2, useGrouping = false)
+}
+
+private fun convertYarnLength(
+    length: Double,
+    fromImperial: Boolean,
+    toImperial: Boolean,
+): Double =
+    when {
+        fromImperial == toImperial -> length
+        toImperial -> length / METERS_PER_YARD
+        else -> length * METERS_PER_YARD
+    }
 
 // Tekstitoiminto laatikkoikonin tilalla: ikonista ei voinut arvata, että se hakee langan My Yarnista.
 @Composable

@@ -14,9 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -40,6 +38,7 @@ import com.finnvek.knittools.ui.components.ResultPlaceholder
 import com.finnvek.knittools.ui.components.ToolInputCard
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.screens.home.HomeViewModel
 import java.util.Locale
 
@@ -50,10 +49,10 @@ fun CastOnScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
 ) {
     val useImperial by homeViewModel.useImperial.collectAsStateWithLifecycle()
-    var width by rememberSaveable { mutableStateOf("") }
-    var gauge by rememberSaveable { mutableStateOf("") }
-    var patternRepeat by rememberSaveable { mutableStateOf("") }
-    var edgeStitches by rememberSaveable { mutableStateOf("") }
+    var width by rememberSaveableText()
+    var gauge by rememberSaveableText()
+    var patternRepeat by rememberSaveableText()
+    var edgeStitches by rememberSaveableText()
     val locale = rememberCurrentLocale()
 
     val result by remember(width, gauge, patternRepeat, edgeStitches, useImperial, locale) {

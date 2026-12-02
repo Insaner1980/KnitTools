@@ -5,10 +5,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +31,7 @@ import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.SheetContentColumn
 import com.finnvek.knittools.ui.components.SheetOptionRow
 import com.finnvek.knittools.ui.components.SheetTitle
+import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.navigation.IncomingPdf
@@ -63,9 +66,11 @@ fun IncomingPdfSheet(
             needsEntitlement = projects.isNotEmpty(),
         )
     var name by key(pdf.localUri) { rememberSaveable { mutableStateOf(pdf.suggestedName) } }
+    val canDismiss by rememberUpdatedState(!busy)
     ModalBottomSheet(
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
-        onDismissRequest = { if (!busy) actions.onDismiss() },
+        onDismissRequest = { if (canDismiss) actions.onDismiss() },
+        sheetState = rememberExpandedModalSheetState { canDismiss || it != SheetValue.Hidden },
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         AdaptiveModalWindow()

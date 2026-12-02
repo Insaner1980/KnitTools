@@ -667,18 +667,21 @@ internal class FakePatternAnnotationDao(
         return patternAnnotations.filter { it.layerId in layerIds }.take(limit)
     }
 
-    override suspend fun countForLayersLimited(
+    override suspend fun getExportStats(
         layerIds: List<Long>,
         limit: Int,
-    ): Int = patternAnnotations.count { it.layerId in layerIds }.coerceAtMost(limit)
-
-    override suspend fun getExportPayloadBytes(layerIds: List<Long>): Long =
-        patternAnnotations.filter { it.layerId in layerIds }.sumOf {
-            it.payloadJson
-                .encodeToByteArray()
-                .size
-                .toLong()
-        }
+    ): PatternAnnotationExportStats {
+        val rows = patternAnnotations.filter { it.layerId in layerIds }.take(limit)
+        return PatternAnnotationExportStats(
+            rows.size.toLong(),
+            rows.sumOf {
+                it.payloadJson
+                    .encodeToByteArray()
+                    .size
+                    .toLong()
+            },
+        )
+    }
 
     override suspend fun insertUnchecked(annotation: PatternAnnotationEntity): Long {
         lastInserted = annotation
@@ -711,6 +714,12 @@ internal class FakePatternAnnotationDao(
     ) = Unit
 
     override suspend fun deleteByIdUnchecked(id: Long) = Unit
+
+    override suspend fun getForDeletion(
+        id: Long,
+        maxBytes: Int,
+    ): PatternAnnotationEntity? =
+        patternAnnotations.firstOrNull { it.id == id && it.payloadJson.encodeToByteArray().size <= maxBytes }
 
     override suspend fun getAnnotationLayerId(id: Long): Long? = patternAnnotations.firstOrNull { it.id == id }?.layerId
 }

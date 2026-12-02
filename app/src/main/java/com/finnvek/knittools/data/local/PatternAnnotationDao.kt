@@ -57,13 +57,6 @@ abstract class PatternAnnotationDao {
         return checkNotNull(updated.toDomain())
     }
 
-    suspend fun getForLayers(layerIds: List<Long>): List<PatternAnnotationEntity> =
-        getForLayersBounded(
-            layerIds,
-            PATTERN_PDF_EXPORT_MAX_ANNOTATIONS,
-            PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES,
-        )
-
     @Query("SELECT EXISTS(SELECT 1 FROM pattern_annotations WHERE layerId = :layerId AND page = :page)")
     protected abstract fun observePageChanges(
         layerId: Long,
@@ -129,22 +122,15 @@ abstract class PatternAnnotationDao {
 
     @Query(
         """
-        SELECT COUNT(*) FROM (SELECT id FROM pattern_annotations WHERE layerId IN (:layerIds) LIMIT :limit)
+        SELECT COUNT(*) AS annotationCount,
+            COALESCE(SUM(LENGTH(CAST(payloadJson AS BLOB))), 0) AS payloadBytes
+        FROM (SELECT payloadJson FROM pattern_annotations WHERE layerId IN (:layerIds) LIMIT :limit)
         """,
     )
-    protected abstract suspend fun countForLayersLimited(
+    protected abstract suspend fun getExportStats(
         layerIds: List<Long>,
         limit: Int,
-    ): Int
-
-    @Query(
-        """
-        SELECT COALESCE(SUM(LENGTH(CAST(payloadJson AS BLOB))), 0)
-        FROM pattern_annotations
-        WHERE layerId IN (:layerIds)
-        """,
-    )
-    protected abstract suspend fun getExportPayloadBytes(layerIds: List<Long>): Long
+    ): PatternAnnotationExportStats
 
     @Transaction
     open suspend fun getForLayersBounded(
@@ -154,10 +140,11 @@ abstract class PatternAnnotationDao {
     ): List<PatternAnnotationEntity> {
         require(maxAnnotations in 0..PATTERN_PDF_EXPORT_MAX_ANNOTATIONS)
         require(maxPayloadBytes in 0L..PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES)
-        check(countForLayersLimited(layerIds, maxAnnotations + 1) <= maxAnnotations) {
+        val stats = getExportStats(layerIds, maxAnnotations + 1)
+        check(stats.annotationCount <= maxAnnotations) {
             "Pattern annotation export limit exceeded"
         }
-        check(getExportPayloadBytes(layerIds) <= maxPayloadBytes) { "Pattern annotation export payload limit exceeded" }
+        check(stats.payloadBytes <= maxPayloadBytes) { "Pattern annotation export payload limit exceeded" }
         val annotations = getForLayersLimited(layerIds, maxAnnotations + 1)
         check(annotations.size <= maxAnnotations) { "Pattern annotation export limit exceeded" }
         validatePages(annotations)
@@ -201,6 +188,22 @@ abstract class PatternAnnotationDao {
         getAnnotationLayerId(annotation.id)?.let { requireEditableLayer(it) }
         updateUnchecked(preserveStoredPayloadFields(annotation))
         getPageBounded(annotation.layerId, annotation.page)
+    }
+
+    @Transaction
+    open suspend fun replaceIfUnchanged(
+        expected: List<PatternAnnotationEntity>,
+        replacements: List<PatternAnnotationEntity>,
+    ) {
+        require(expected.map { it.id }.toSet() == replacements.map { it.id }.toSet())
+        for ((location, snapshots) in expected.groupBy { it.layerId to it.page }) {
+            val current = getPageBounded(location.first, location.second).associateBy { it.id }
+            for (snapshot in snapshots) {
+                val stored = checkNotNull(current[snapshot.id]?.toDomain()) { "Annotation no longer exists" }
+                check(stored.copy(updatedAt = snapshot.updatedAt) == snapshot.toDomain()) { "Annotation changed" }
+            }
+        }
+        if (replacements.size == 1) update(replacements.single()) else restoreBatch(replacements)
     }
 
     @Transaction
@@ -254,11 +257,19 @@ abstract class PatternAnnotationDao {
         return annotations
     }
 
+    @Query("SELECT * FROM pattern_annotations WHERE id = :id AND LENGTH(CAST(payloadJson AS BLOB)) <= :maxBytes")
+    protected abstract suspend fun getForDeletion(
+        id: Long,
+        maxBytes: Int,
+    ): PatternAnnotationEntity?
+
     @Transaction
-    open suspend fun deleteById(id: Long) {
-        val layerId = getAnnotationLayerId(id) ?: return
-        requireEditableLayer(layerId)
+    open suspend fun deleteById(id: Long): PatternAnnotationEntity {
+        val row = checkNotNull(getForDeletion(id, PatternAnnotationPayloadCodec.MAX_PAYLOAD_BYTES))
+        requireEditableLayer(row.layerId)
+        checkNotNull(row.toDomain())
         deleteByIdUnchecked(id)
+        return row
     }
 }
 

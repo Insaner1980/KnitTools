@@ -26,9 +26,14 @@ fun YarnCard.displayName(fallbackName: (Long) -> String): String {
     val trimmedName = yarnName.trim()
     return when {
         trimmedBrand.isEmpty() -> trimmedName.ifEmpty { fallbackName(id) }
+
         trimmedName.isEmpty() -> trimmedBrand
+
         trimmedName.equals(trimmedBrand, ignoreCase = true) -> trimmedName
-        trimmedName.startsWith("$trimmedBrand ", ignoreCase = true) -> trimmedName
+
+        trimmedName.startsWith(trimmedBrand, ignoreCase = true) &&
+            trimmedName.getOrNull(trimmedBrand.length)?.isWhitespace() == true -> trimmedName
+
         else -> "$trimmedBrand $trimmedName"
     }
 }

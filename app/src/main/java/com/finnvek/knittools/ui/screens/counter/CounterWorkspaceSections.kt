@@ -43,9 +43,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -82,7 +84,6 @@ import com.finnvek.knittools.ui.components.CounterStepSymbol
 import com.finnvek.knittools.ui.components.MainCounterTargetStatus
 import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ProjectProgressBar
-import com.finnvek.knittools.ui.components.RollingCounter
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.StitchCounter
 import com.finnvek.knittools.ui.components.localizedUppercase
@@ -719,11 +720,17 @@ private fun CounterMainNumber(
                 maxWidthPx = (constraints.maxWidth - with(density) { feedbackSpace.roundToPx() } * 2).coerceAtLeast(0),
                 maxHeightPx = constraints.maxHeight,
             )
-        RollingCounter(
-            count = state.counter.count,
-            textStyle = baseTextStyle.copy(fontSize = fittedFontSize),
-            contentDescription = counterDescription,
-            modifier = Modifier.testTag("main-counter-value"),
+        Text(
+            text = countText,
+            style = baseTextStyle.copy(fontSize = fittedFontSize),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            modifier =
+                Modifier.testTag("main-counter-value").clearAndSetSemantics {
+                    contentDescription = counterDescription
+                    liveRegion = LiveRegionMode.Polite
+                },
         )
         if (stepDelta != null && state.counter.stepSize > 1 && inlineStepFeedback) {
             CounterStepFeedback(stepDelta, Modifier.align(Alignment.CenterEnd))
@@ -759,14 +766,8 @@ internal fun TextMeasurer.fitCounterNumber(
     maxHeightPx: Int = Constraints.Infinity,
 ): TextUnit =
     counterMainNumberFittedFontSize(style.fontSize, CounterDimens.CounterMainNumberMinimumFontSize) { candidate ->
-        val candidateStyle = style.copy(fontSize = candidate)
-        var width = 0
-        // RollingCounter measures each character separately, including grouping spaces.
-        text.all { character ->
-            val size = measure(character.toString(), candidateStyle, softWrap = false, maxLines = 1).size
-            width += size.width
-            width <= maxWidthPx && size.height <= maxHeightPx
-        }
+        val size = measure(text, style.copy(fontSize = candidate), softWrap = false, maxLines = 1).size
+        size.width <= maxWidthPx && size.height <= maxHeightPx
     }
 
 internal fun counterMainNumberFittedFontSize(

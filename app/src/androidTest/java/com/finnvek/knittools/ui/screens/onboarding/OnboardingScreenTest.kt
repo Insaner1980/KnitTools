@@ -33,6 +33,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
+import com.finnvek.knittools.data.datastore.PrivacyChoices
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.OnboardingStep
@@ -174,11 +175,13 @@ class OnboardingScreenTest(
                         OnboardingActions(
                             edit = { draft.value = it(draft.value) },
                             next = { draft.value = draft.value.next() },
+                            confirmWelcome = { _, _, _ -> draft.value = draft.value.next() },
                             previous = { draft.value = draft.value.previous() },
                             skip = { draft.value = draft.value.copy(step = OnboardingStep.Price) },
                             create = { created++ },
                             finish = { finished++ },
                         ),
+                        privacyChoices = PrivacyChoices(),
                         readyProject = CounterProject(id = 1L, name = "Committed project", count = 4),
                     )
                 }
@@ -192,6 +195,8 @@ class OnboardingScreenTest(
             }
             intactText(R.string.journey_welcome_title)
             capture("welcome", isDark)
+            compose.onNodeWithText(text(R.string.privacy_policy_link)).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("onboarding_next").assertIsDisplayed().assertIsEnabled()
             compose.onNodeWithTag("onboarding_next").performClick()
             intactText(R.string.journey_craft_title)
             compose.onNodeWithTag("onboarding_next").assertDoesNotExist()

@@ -268,6 +268,7 @@ class OnboardingStateRepositoryTest {
         runBlocking {
             val repository = OnboardingStateRepository(failingStore(IOException("unavailable")))
             assertEquals(OnboardingState(), repository.state.first())
+            assertTrue(runCatching { repository.isWelcomeDismissed() }.exceptionOrNull() is IOException)
             repository.initializeIfNeeded(today = 42L)
             repository.dismissWelcome()
             repository.markTrialChartSeen(100L)

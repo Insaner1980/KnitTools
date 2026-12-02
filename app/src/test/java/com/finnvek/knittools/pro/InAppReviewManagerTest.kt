@@ -34,18 +34,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InAppReviewManagerTest {
-    @Test fun cancellationBeforePlayLaunchReleasesThePersistedClaim() =
+    @Test fun cancellationBeforePlayLaunchLeavesReviewEligible() =
         runTest {
             val requested = booleanPreferencesKey("review_requested")
             val actionCount = intPreferencesKey("action_count")
-            var persisted = preferencesOf(actionCount to 20)
+            val persisted = MutableStateFlow<Preferences>(preferencesOf(actionCount to 20))
             val context = mockk<Context>(relaxed = true)
             every { context.applicationContext } returns context
             mockkStatic("com.finnvek.knittools.data.datastore.PreferencesDataStoreSafetyKt")
+            every { any<DataStore<Preferences>>().safePreferencesData } returns persisted
             coEvery { any<DataStore<Preferences>>().editPreferencesSafely(any()) } coAnswers {
-                val next = persisted.toMutablePreferences()
+                val next = persisted.value.toMutablePreferences()
                 secondArg<suspend (MutablePreferences) -> Unit>()(next)
-                persisted = next
+                persisted.value = next
                 true
             }
             val task = mockk<Task<ReviewInfo>>(relaxed = true)
@@ -57,9 +58,10 @@ class InAppReviewManagerTest {
             val manager = InAppReviewManager(context)
             val request = launch { manager.maybeRequestReview(mockk<Activity>()) }
             testScheduler.runCurrent()
-            assertTrue(persisted[requested] == true)
+            verify(exactly = 1) { play.requestReviewFlow() }
+            assertFalse(persisted.value[requested] == true)
             request.cancelAndJoin()
-            assertFalse(persisted[requested] == true)
+            assertFalse(persisted.value[requested] == true)
             verify(exactly = 0) { play.launchReviewFlow(any(), any()) }
             every { task.isComplete } returns true
             every { task.exception } returns null
@@ -67,11 +69,11 @@ class InAppReviewManagerTest {
             every { task.result } returns mockk<ReviewInfo>()
             val destroyedActivity = mockk<Activity>(relaxed = true) { every { isDestroyed } returns true }
             manager.maybeRequestReview(destroyedActivity)
-            assertFalse(persisted[requested] == true)
+            assertFalse(persisted.value[requested] == true)
             verify(exactly = 0) { play.launchReviewFlow(any(), any()) }
 
             manager.maybeRequestReview(mockk<Activity>(relaxed = true))
-            assertTrue(persisted[requested] == true)
+            assertTrue(persisted.value[requested] == true)
             verify(exactly = 3) { play.requestReviewFlow() }
             verify(exactly = 1) { play.launchReviewFlow(any(), any()) }
         }
@@ -87,6 +89,7 @@ class InAppReviewManagerTest {
             val persisted = MutableStateFlow<Preferences>(preferencesOf(actionCount to 20))
             val allowWrites = CompletableDeferred<Unit>()
             val writes = Mutex()
+            var writeAttempts = 0
             val context = mockk<Context>(relaxed = true)
             every { context.applicationContext } returns context
             mockkStatic("com.finnvek.knittools.data.datastore.PreferencesDataStoreSafetyKt")
@@ -94,6 +97,7 @@ class InAppReviewManagerTest {
             coEvery { any<DataStore<Preferences>>().editPreferencesSafely(any()) } coAnswers {
                 val transform = secondArg<suspend (MutablePreferences) -> Unit>()
                 allowWrites.await()
+                if (++writeAttempts == 1) return@coAnswers false
                 writes.withLock {
                     val next = persisted.value.toMutablePreferences()
                     transform(next)
@@ -115,9 +119,14 @@ class InAppReviewManagerTest {
 
             val first = launch { manager.maybeRequestReview(mockk<Activity>(relaxed = true)) }
             val second = launch { manager.maybeRequestReview(mockk<Activity>(relaxed = true)) }
-            testScheduler.runCurrent()
-            verify(exactly = 0) { play.requestReviewFlow() }
-            allowWrites.complete(Unit)
+            try {
+                testScheduler.runCurrent()
+                verify(exactly = 1) { play.requestReviewFlow() }
+                verify(exactly = 1) { play.launchReviewFlow(any(), any()) }
+                assertFalse(persisted.value[requested] == true)
+            } finally {
+                allowWrites.complete(Unit)
+            }
             first.join()
             second.join()
 

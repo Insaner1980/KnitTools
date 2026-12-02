@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Den här sidan har för många eller för komplexa markeringar för att visas säkert. Dina markeringar har bevarats.</string>
     <string name="notes_save_failed">Det gick inte att spara anteckningarna. Dina ändringar finns kvar. Försök igen.</string>
+    <string name="notes_draft_recovery_failed">Det gick inte att återställa det senaste anteckningsutkastet.</string>
     <string name="notes_discard_title">Kasta osparade anteckningar?</string>
     <string name="notes_discard_message">Dina ändringar kunde inte sparas. Om du lämnar nu förloras de osparade ändringarna.</string>
     <string name="notes_discard_action">Kasta ändringar</string>
@@ -386,9 +387,7 @@
     <string name="use_imperial_units">Använd brittiska/amerikanska mått</string>
     <string name="upgrade_to_pro">Uppgradera till Pro</string>
     <string name="restore_purchases">Återställ köp</string>
-    <string name="privacy_summary">Dina projektdata stannar på enheten. Ravelry och Google Play använder nätverkstjänster. Firebase Crashlytics skickar kraschrapporter till Google. Användningsstatistik är frivillig. Ingen molnsynkronisering.</string>
-    <string name="usage_analytics">Dela användningsstatistik</string>
-    <string name="usage_analytics_description">När inställningen är på skickar KnitTools skärmnamn, funktionsanvändning, användningstid samt app- och enhetsinformation till PostHog i EU. Projektinnehåll skickas inte. Du kan stänga av insamlingen när som helst.</string>
+    <string name="privacy_summary">Dina projekt stannar på enheten. Ravelry och Google Play använder nättjänster. Om du stänger av delningen av användningsstatistik upphör framtida överföringar. Data som redan har skickats raderas inte.</string>
     <string name="pro_restored">Pro återställd</string>
     <string name="no_purchases_found">Inga köp hittades</string>
     <string name="version_format">KnitTools %s</string>

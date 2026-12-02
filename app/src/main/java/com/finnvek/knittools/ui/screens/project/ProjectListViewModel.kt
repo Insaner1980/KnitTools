@@ -139,6 +139,14 @@ class ProjectListViewModel
             viewModelScope.launch { onboardingStateRepository.dismissBackupNotice() }
         }
 
+        val showPrivacyUpdate get() = preferencesManager.showPrivacyUpdate
+
+        fun dismissPrivacyUpdate() {
+            viewModelScope.launch {
+                if (!preferencesManager.dismissPrivacyUpdate()) sessionErrorChannel.send(R.string.generic_error_unknown)
+            }
+        }
+
         val showCompleted: StateFlow<Boolean> =
             content
                 .map { it.preferences.showCompletedProjects }
@@ -549,7 +557,8 @@ class ProjectListViewModel
             celebrateCompletion: Boolean = false,
         ): Boolean {
             projectIds.forEach { id ->
-                if (!canActOnProject(id, generation, selectedOnly)) return false
+                if (generation != selectionGeneration) return false
+                if (!canActOnProject(id, generation, selectedOnly)) return@forEach
                 val result =
                     repository.completeProjectWithSessionChoice(
                         projectId = id,
@@ -560,9 +569,8 @@ class ProjectListViewModel
                 if (generation != selectionGeneration) return false
                 val successful =
                     result == ProjectCompletionResult.Completed || result is ProjectCompletionResult.CompletedNow
-                if (successful || canActOnProject(id, generation, selectedOnly)) {
-                    handleProjectCompletionResult(result, projectIds, id, celebrateCompletion)
-                }
+                if (!successful && !canActOnProject(id, generation, selectedOnly)) return@forEach
+                handleProjectCompletionResult(result, projectIds, id, celebrateCompletion)
                 if (!successful) return false
                 _selectedProjectIds.update { it - id }
                 _pendingCompletionSessionAction.update { it?.copy(projectIds = it.projectIds - id) }
@@ -621,7 +629,8 @@ class ProjectListViewModel
             selectedOnly: Boolean = false,
         ): Boolean {
             projectIds.forEach { id ->
-                if (!canActOnProject(id, generation, selectedOnly)) return false
+                if (generation != selectionGeneration) return false
+                if (!canActOnProject(id, generation, selectedOnly)) return@forEach
                 val result =
                     repository.deleteProjectResolvingActiveSession(
                         id = id,
@@ -630,7 +639,7 @@ class ProjectListViewModel
                     )
                 if (generation != selectionGeneration) return false
                 if (selectedOnly && id !in selectedProjectIds.value && result != ProjectDeletionResult.Deleted) {
-                    return false
+                    return@forEach
                 }
                 if (result is ProjectDeletionResult.NeedsActiveSessionDiscard) {
                     _pendingDeletionSessionAction.value =
@@ -639,12 +648,10 @@ class ProjectListViewModel
                             projectIds.intersect(selectedProjectIds.value) + id,
                         )
                 }
-                if (result != ProjectDeletionResult.Deleted) {
-                    if (result == ProjectDeletionResult.PersistenceFailure) {
-                        sessionErrorChannel.trySend(R.string.generic_error_unknown)
-                    }
-                    return false
+                if (result == ProjectDeletionResult.PersistenceFailure) {
+                    sessionErrorChannel.trySend(R.string.generic_error_unknown)
                 }
+                if (result != ProjectDeletionResult.Deleted) return false
                 _selectedProjectIds.update { it - id }
                 _pendingDeletionSessionAction.update { it?.copy(projectIds = it.projectIds - id) }
             }

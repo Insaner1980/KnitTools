@@ -25,7 +25,6 @@ import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.CounterLogic
 import com.finnvek.knittools.domain.calculator.CounterState
-import com.finnvek.knittools.domain.calculator.CounterValueFormatter
 import com.finnvek.knittools.domain.calculator.MAX_MAIN_COUNTER_STEP_SIZE
 import com.finnvek.knittools.domain.calculator.MAX_TARGET_ROWS
 import com.finnvek.knittools.domain.calculator.RepeatSectionLogic
@@ -84,7 +83,7 @@ import com.finnvek.knittools.repository.YarnCardRepository
 import com.finnvek.knittools.ui.screens.project.ProjectCompletionCelebration
 import com.finnvek.knittools.ui.screens.project.ProjectSetupVisit
 import com.finnvek.knittools.widget.CounterWidgetState
-import com.finnvek.knittools.widget.WidgetData
+import com.finnvek.knittools.widget.toWidgetData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -92,6 +91,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -107,9 +107,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -364,8 +368,15 @@ class CounterViewModel
                 emptyList(),
             )
 
-        private val _allPhotos = MutableStateFlow<List<ProgressPhoto>>(emptyList())
-        val allPhotos: StateFlow<List<ProgressPhoto>> = _allPhotos.asStateFlow()
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val allPhotos: StateFlow<List<ProgressPhoto>?> =
+            uiState
+                .map { it.projectId }
+                .distinctUntilChanged()
+                .transformLatest { projectId ->
+                    emit(null)
+                    if (projectId != null) emitAll(photoRepository.getPhotosForProject(projectId))
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
 
         private var selectedProjectJob: Job? = null
         private var projectSelectionJob: Job? = null
@@ -378,7 +389,6 @@ class CounterViewModel
         private var photoCollectionJob: Job? = null
         private var projectYarnNoteCollectionJob: Job? = null
         private var projectDocumentCollectionJob: Job? = null
-        private var allPhotosJob: Job? = null
         private val selectedLinkedYarnIds = MutableStateFlow("")
         private var pendingSavedPatternAttachment: SavedPattern? = null
         private var pendingProjectCounterCreation: PendingProjectCounterCreation? = null
@@ -501,11 +511,15 @@ class CounterViewModel
                         clearSelectedProject()
                         return@collect
                     }
-                    val currentId = _uiState.value.projectId ?: savedStateHandle.get<Long>(KEY_SELECTED_PROJECT_ID)
-                    val targetProject = currentId?.let { id -> list.find { it.id == id } } ?: list.first()
-                    openProject(targetProject)
+                    openProjectFromActiveList(list)
                 }
             }
+        }
+
+        private suspend fun openProjectFromActiveList(projects: List<CounterProject>) {
+            val currentId = _uiState.value.projectId ?: savedStateHandle.get<Long>(KEY_SELECTED_PROJECT_ID)
+            val target = projects.firstOrNull { it.id == currentId } ?: projects.firstOrNull()
+            if (target != null) openProject(target)
         }
 
         private fun restoreSelectedProject() {
@@ -652,8 +666,8 @@ class CounterViewModel
                 syncRepeatSectionCounters(project.count, _uiState.value.projectCounters, persist = true)
             }
             selectedLinkedYarnIds.value = project.yarnCardIds
-            if (previousObservedProject != null && previousObservedProject.count != project.count) {
-                syncWidget(project.id, project.name, project.count)
+            if (previousObservedProject != null && previousObservedProject.toWidgetData() != project.toWidgetData()) {
+                syncWidget(project)
             }
             return project
         }
@@ -668,8 +682,6 @@ class CounterViewModel
                 if (state.projectId == projectId) state.copy(projectId = null) else state
             }
             if (wasSelected) {
-                allPhotosJob?.cancel()
-                _allPhotos.value = emptyList()
                 closeSelectedProject(selectionVersion)
             }
         }
@@ -889,7 +901,7 @@ class CounterViewModel
             observeLatestPhotos(project.id)
             observeProjectYarnNotes(project.id)
             observeProjectDocuments(project.id)
-            syncWidget()
+            syncWidget(project)
             attachPendingSavedPatternIfReady()
             loadTotalSessionMinutes(project.id)
         }
@@ -1791,13 +1803,15 @@ class CounterViewModel
                             )
                             true
                         }
+                    val readVersion = counterStateVersion
                     val persisted = repository.getProject(projectId) ?: return@withLock false
-                    if (requestVersion == targetRowsRequestVersion &&
-                        selectionVersion == projectSelectionVersion && _uiState.value.projectId == projectId
+                    if (requestVersion != targetRowsRequestVersion ||
+                        selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId
                     ) {
-                        _uiState.update { it.copy(targetRows = persisted.targetRows) }
-                        if (saved) syncWidget()
+                        return@withLock saved
                     }
+                    _uiState.update { it.copy(targetRows = persisted.targetRows) }
+                    if (saved && readVersion == counterStateVersion) syncWidget(persisted)
                     saved
                 }
             }
@@ -2137,7 +2151,7 @@ class CounterViewModel
                 }
                 syncRepeatSectionCounters(updatedProject.count, _uiState.value.projectCounters, persist = false)
                 if (selectionVersion == projectSelectionVersion && _uiState.value.projectId == projectId) {
-                    syncWidget(projectId, updatedProject.name, updatedProject.count)
+                    syncWidget(updatedProject)
                 }
                 true
             }
@@ -2409,14 +2423,13 @@ class CounterViewModel
         }
 
         fun updateReminder(
-            reminderId: Long,
+            reminder: RowReminder,
             targetRow: Int,
             repeatInterval: Int?,
             message: String,
         ) {
-            val state = _uiState.value
-            val projectId = state.projectId ?: return
-            val reminder = state.reminders.find { it.id == reminderId } ?: return
+            val projectId = _uiState.value.projectId ?: return
+            if (reminder.projectId != projectId) return
             launchProjectContentMutation {
                 reminderRepository.update(
                     projectId,
@@ -2454,29 +2467,22 @@ class CounterViewModel
             }
         }
 
-        fun deleteReminder(reminderId: Long) {
+        fun deleteReminder(reminder: RowReminder) {
             val projectId = _uiState.value.projectId ?: return
+            if (reminder.projectId != projectId) return
             launchProjectContentMutation {
-                reminderRepository.delete(projectId, reminderId) is ReminderMutationResult.Success
+                reminderRepository.delete(projectId, reminder.id, reminder) is ReminderMutationResult.Success
             }
         }
 
         // — Progress Photos —
 
         private fun observeLatestPhotos(projectId: Long) {
-            _allPhotos.value = emptyList()
             photoCollectionJob?.cancel()
             photoCollectionJob =
                 viewModelScope.launch {
                     photoRepository.getLatestPhotos(projectId).collect { photos ->
                         _uiState.update { it.copy(latestPhotos = photos) }
-                    }
-                }
-            allPhotosJob?.cancel()
-            allPhotosJob =
-                viewModelScope.launch {
-                    photoRepository.getPhotosForProject(projectId).collect { photos ->
-                        _allPhotos.value = photos
                     }
                 }
         }
@@ -2692,6 +2698,7 @@ class CounterViewModel
             val id = _uiState.value.projectId ?: return
             val selectionVersion = projectSelectionVersion
             launchProjectContentMutation {
+                val readVersion = counterStateVersion
                 val savedProject =
                     repository.updateProjectDetails(
                         id = id,
@@ -2712,8 +2719,8 @@ class CounterViewModel
                         state
                     }
                 }
-                if (_uiState.value.projectId == id && selectionVersion == projectSelectionVersion) {
-                    syncWidget(projectId = id, projectName = savedProject.name)
+                if (selectionVersion == projectSelectionVersion && readVersion == counterStateVersion) {
+                    syncWidget(savedProject)
                 }
                 true
             }
@@ -3351,7 +3358,7 @@ class CounterViewModel
                     selectionVersion == projectSelectionVersion &&
                     _uiState.value.projectId == projectId
                 ) {
-                    syncWidget(projectId, persisted.name, persisted.count)
+                    syncWidget(persisted)
                 }
             }
         }
@@ -3382,32 +3389,13 @@ class CounterViewModel
                 null
             }
 
-        private suspend fun syncWidget(
-            projectId: Long? = _uiState.value.projectId,
-            projectName: String = _uiState.value.projectName,
-            count: Int = _uiState.value.counter.count,
-        ) {
-            val resolvedProjectId = projectId ?: return
-            val state = _uiState.value
-            if (state.projectId != resolvedProjectId) return
-            val label =
-                CounterValueFormatter.mainCounterLabel(
-                    craftType = state.craftType,
-                    labelType = state.mainCounterLabelType,
-                    customLabel = state.mainCounterCustomLabel,
-                )
+        private suspend fun syncWidget(project: CounterProject) {
+            if (_uiState.value.projectId != project.id) return
             val widgetData =
-                WidgetData(
-                    projectName = projectName,
-                    count = count,
-                    projectId = resolvedProjectId,
-                    targetRows = state.targetRows?.takeIf { it > 0 },
-                    sectionName = state.sectionName?.takeIf { it.isNotBlank() },
-                    currentStitch = state.currentStitch,
-                    totalStitches = state.stitchCount?.takeIf { it > 0 },
-                    stitchTrackingEnabled = state.stitchTrackingEnabled,
-                    labelType = label.labelType,
-                    customLabel = label.customLabel,
+                project.toWidgetData().copy(
+                    targetRows = project.targetRows?.takeIf { it > 0 },
+                    sectionName = project.sectionName?.takeIf { it.isNotBlank() },
+                    totalStitches = project.stitchCount?.takeIf { it > 0 },
                 )
             try {
                 CounterWidgetState.syncAll(context, widgetData)
@@ -3442,16 +3430,25 @@ class CounterViewModel
                         onLoaded(false)
                     } finally {
                         if (projectSelectionJob === currentCoroutineContext()[Job]) {
-                            if (!loaded) {
-                                projectSelectionJob = null
-                                _uiState.value.projectId?.let(::observeSelectedProject)
-                            }
                             _uiState.update { it.copy(isRestoringProject = false) }
+                            if (!loaded) {
+                                resumeProjectAfterFailedLaunch()
+                            }
                         }
                     }
                 }
             projectSelectionJob = selectionJob
             selectionJob.start()
+        }
+
+        private suspend fun resumeProjectAfterFailedLaunch() {
+            projectSelectionJob = null
+            val state = _uiState.value
+            when {
+                state.projectId != null -> observeSelectedProject(state.projectId)
+                savedStateHandle.get<Long>(KEY_SELECTED_PROJECT_ID) != null -> restoreSelectedProject()
+                state.projectsLoaded && pendingReactivation == null -> openProjectFromActiveList(state.projects)
+            }
         }
 
         private suspend fun loadProjectForLaunch(

@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +70,7 @@ import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.components.YarnThumbnail
 import com.finnvek.knittools.ui.components.cardContainerColor
 import com.finnvek.knittools.ui.components.proMarkerDescription
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.components.skeinCountText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.contentWidth
@@ -126,7 +128,7 @@ fun MyYarnScreen(
     openAddOnEntry: Boolean = false,
 ) {
     val listState = rememberLazyListState()
-    var showDeleteConfirmDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirmDialog by key(state.selectedYarnIds) { rememberSaveable { mutableStateOf(false) } }
     var showManualYarnSheet by rememberSaveable { mutableStateOf(false) }
     var openAddPending by rememberSaveable { mutableStateOf(openAddOnEntry) }
     var pendingProAction by rememberSaveable { mutableStateOf<PendingYarnProAction?>(null) }
@@ -180,9 +182,6 @@ fun MyYarnScreen(
             },
             onDismiss = { showDeleteConfirmDialog = false },
         )
-    }
-    LaunchedEffect(state.selectedYarnIds.isEmpty()) {
-        if (state.selectedYarnIds.isEmpty()) showDeleteConfirmDialog = false
     }
 
     if (showManualYarnSheet) {
@@ -273,13 +272,13 @@ internal fun ManualYarnCardSheet(
     // Muokkauksessa ohje jätetään pois: "Aloita nimestä" ei päde, kun nimi on jo annettu.
     @StringRes bodyRes: Int? = R.string.manual_yarn_optional_details,
 ) {
-    var yarnName by rememberSaveable { mutableStateOf(initialInput.yarnName) }
-    var brand by rememberSaveable { mutableStateOf(initialInput.brand) }
-    var quantity by rememberSaveable { mutableStateOf(initialInput.quantity.coerceAtLeast(1).toString()) }
+    var yarnName by rememberSaveableText(initialInput.yarnName)
+    var brand by rememberSaveableText(initialInput.brand)
+    var quantity by rememberSaveableText(initialInput.quantity.coerceAtLeast(1).toString())
     var weightCategory by rememberSaveable { mutableStateOf(initialInput.weightCategory) }
-    var colorName by rememberSaveable { mutableStateOf(initialInput.colorName) }
-    var colorNumber by rememberSaveable { mutableStateOf(initialInput.colorNumber) }
-    var dyeLot by rememberSaveable { mutableStateOf(initialInput.dyeLot) }
+    var colorName by rememberSaveableText(initialInput.colorName)
+    var colorNumber by rememberSaveableText(initialInput.colorNumber)
+    var dyeLot by rememberSaveableText(initialInput.dyeLot)
 
     val validQuantity = if (showQuantity) parseManualYarnQuantity(quantity) else initialInput.quantity
     FormSheet(

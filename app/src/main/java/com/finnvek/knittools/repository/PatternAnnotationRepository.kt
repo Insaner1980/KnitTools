@@ -14,6 +14,12 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+class DeletedPatternAnnotations internal constructor(
+    internal val rows: List<PatternAnnotationEntity>,
+) {
+    val isEmpty: Boolean get() = rows.isEmpty()
+}
+
 @Singleton
 class PatternAnnotationRepository
     @Inject
@@ -67,12 +73,23 @@ class PatternAnnotationRepository
             text: String,
         ): PatternAnnotation = dao.updateText(owner, expected, text)
 
+        suspend fun replaceIfUnchanged(
+            expected: List<PatternAnnotation>,
+            replacements: List<PatternAnnotation>,
+        ) = dao.replaceIfUnchanged(
+            expected.map(PatternAnnotation::toEntity),
+            replacements.map(PatternAnnotation::toEntity),
+        )
+
         suspend fun clearPage(
             layerId: Long,
             page: Int,
-        ): List<PatternAnnotation> = dao.deleteForPage(layerId, page).mapNotNull { it.toDomain() }
+        ): DeletedPatternAnnotations = DeletedPatternAnnotations(dao.deleteForPage(layerId, page))
 
-        suspend fun deleteAnnotation(id: Long) = dao.deleteById(id)
+        suspend fun deleteAnnotation(id: Long): DeletedPatternAnnotations =
+            DeletedPatternAnnotations(listOf(dao.deleteById(id)))
+
+        suspend fun restoreDeleted(deleted: DeletedPatternAnnotations) = dao.restoreBatch(deleted.rows)
 
         suspend fun restoreBatch(annotations: List<PatternAnnotation>) =
             dao.restoreBatch(annotations.map(PatternAnnotation::toEntity))

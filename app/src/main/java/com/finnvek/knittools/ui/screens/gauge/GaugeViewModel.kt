@@ -379,7 +379,7 @@ class GaugeViewModel
             savedStateHandle["measurement.manualRows"] = current.manualRowGauge
             current.fields.forEach { (field, input) ->
                 val key = "measurement.${field.name}"
-                savedStateHandle["$key.text"] = input.text
+                savedStateHandle["$key.text"] = input.text.takeIf { it.length <= MAX_SAVED_NUMBER_CHARS }
                 savedStateHandle["$key.value"] = input.canonicalValue
                 savedStateHandle["$key.error"] = input.error?.name
                 savedStateHandle["$key.touched"] = input.touched
@@ -424,6 +424,10 @@ class GaugeViewModel
             key: String,
             default: T,
         ): T = enumValues<T>().firstOrNull { it.name == savedStateHandle.get<String>("measurement.$key") } ?: default
+
+        private companion object {
+            const val MAX_SAVED_NUMBER_CHARS = 1_024
+        }
     }
 
 internal fun optionalGaugeProjectId(value: Any?): Long? =

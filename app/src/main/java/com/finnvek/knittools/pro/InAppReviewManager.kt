@@ -19,7 +19,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -31,6 +33,10 @@ class InAppReviewManager
     constructor(
         @param:ApplicationContext private val context: Context,
     ) {
+        private val requestMutex = Mutex()
+
+        @Volatile private var launchedInProcess = false
+
         val reviewEligibility: Flow<Boolean> =
             context.reviewDataStore.safePreferencesData
                 .map { prefs ->
@@ -47,6 +53,7 @@ class InAppReviewManager
         suspend fun recordAction() {
             context.reviewDataStore.editPreferencesSafely { prefs ->
                 prefs[KEY_ACTION_COUNT] = nextActionCount(prefs[KEY_ACTION_COUNT] ?: 0)
+                if (launchedInProcess) prefs[KEY_REVIEW_REQUESTED] = true
             }
         }
 
@@ -59,26 +66,9 @@ class InAppReviewManager
          * oma käyttöraja estää liian aikaisen pyynnön ja turhat API-kutsut.
          */
         suspend fun maybeRequestReview(activity: Activity) {
-            var claimed = false
-            var launched = false
+            if (!requestMutex.tryLock()) return
             try {
-                withContext(NonCancellable) {
-                    val saved =
-                        context.reviewDataStore.editPreferencesSafely { prefs ->
-                            if (shouldRequestReview(
-                                    prefs[KEY_REVIEW_REQUESTED] == true,
-                                    prefs[KEY_ACTION_COUNT] ?: 0,
-                                )
-                            ) {
-                                prefs[KEY_REVIEW_REQUESTED] = true
-                                claimed = true
-                            }
-                        }
-                    if (!saved) claimed = false
-                }
-                if (!claimed) return
-
-                currentCoroutineContext().ensureActive()
+                if (launchedInProcess || !reviewEligibility.first()) return
                 val manager = ReviewManagerFactory.create(context)
                 val reviewInfo = manager.requestReviewFlow().await()
                 currentCoroutineContext().ensureActive()
@@ -89,19 +79,21 @@ class InAppReviewManager
                     return
                 }
                 manager.launchReviewFlow(activity, reviewInfo)
-                launched = true
+                launchedInProcess = true
+                withContext(NonCancellable) {
+                    if (!recordReviewLaunch()) recordReviewLaunch()
+                }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
                 // Play review is optional. Keep the app usable after a failed request.
             } finally {
-                if (claimed && !launched) {
-                    withContext(NonCancellable) {
-                        context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = false }
-                    }
-                }
+                requestMutex.unlock()
             }
         }
+
+        private suspend fun recordReviewLaunch(): Boolean =
+            context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }
 
         companion object {
             private val Context.reviewDataStore by preferencesDataStore(

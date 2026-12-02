@@ -107,8 +107,9 @@ fun NotesEditorScreen(
         val notes = editorState.text.toString()
         val changed = notes != synchronizedNotes && viewModel.uiState.value.canEditNotes
         if (changed) {
+            val displayedNotes = synchronizedNotes
             synchronizedNotes = notes
-            viewModel.onNotesChanged(notes)
+            viewModel.onNotesChanged(notes, displayedNotes)
         }
         changed
     }
@@ -192,20 +193,11 @@ fun NotesEditorScreen(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                     if (state.saveFailed) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                            Text(
-                                text = stringResource(R.string.notes_save_failed),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { viewModel.saveImmediately() }) {
-                                    Text(stringResource(R.string.retry))
-                                }
-                                TextButton(onClick = { showDiscardConfirmation = true }) {
-                                    Text(stringResource(R.string.notes_discard_action))
-                                }
-                            }
-                        }
+                        NotesSaveFailure(
+                            draftRecoveryFailed = state.draftRecoveryFailed,
+                            onRetry = { viewModel.saveImmediately() },
+                            onDiscard = { showDiscardConfirmation = true },
+                        )
                     }
                     TextField(
                         state = editorState,
@@ -313,6 +305,37 @@ fun NotesEditorScreen(
     LaunchedEffect(state.isLoaded, state.canEditNotes) {
         if (state.isLoaded && state.canEditNotes) {
             focusRequester.requestFocus()
+        }
+    }
+}
+
+@Composable
+private fun NotesSaveFailure(
+    draftRecoveryFailed: Boolean,
+    onRetry: () -> Unit,
+    onDiscard: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Text(
+            text =
+                stringResource(
+                    if (draftRecoveryFailed) {
+                        R.string.notes_draft_recovery_failed
+                    } else {
+                        R.string.notes_save_failed
+                    },
+                ),
+            color = MaterialTheme.colorScheme.error,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!draftRecoveryFailed) {
+                TextButton(onClick = onRetry) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
+            TextButton(onClick = onDiscard) {
+                Text(stringResource(R.string.notes_discard_action))
+            }
         }
     }
 }

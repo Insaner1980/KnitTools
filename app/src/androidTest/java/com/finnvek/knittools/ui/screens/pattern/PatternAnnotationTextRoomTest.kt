@@ -9,6 +9,7 @@ import com.finnvek.knittools.domain.model.TextBoxPayload
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -150,6 +151,38 @@ class PatternAnnotationTextRoomTest {
             main { fixture.vm.redo() }
             fixture.awaitState { !it.isSaving && it.canUndo }
             assertEquals("Edited", (fixture.annotation().payload as TextBoxPayload).text)
+        }
+
+    @Test fun deleteUndoRestoresTheCommittedRowIncludingUnknownFields() =
+        runBlocking {
+            val selected = fixture.annotation()
+            fixture.repository.updateText(fixture.owner, selected, "Changed after selection")
+            val committed = fixture.row()
+            val undo = PatternAnnotationCommand.Delete(selected).apply(fixture.repository)
+            undo.apply(fixture.repository)
+            assertEquals(committed, fixture.row())
+        }
+
+    @Test fun clearUndoPreservesTheOriginalPayloadBytes() =
+        runBlocking {
+            val committed = fixture.row()
+            val undo = PatternAnnotationCommand.ClearPage(fixture.layer, 0).apply(fixture.repository)
+            undo.apply(fixture.repository)
+            assertEquals(committed, fixture.row())
+        }
+
+    @Test fun rankUndoRejectsACompetingNeighborEditWithoutPartialWrites() =
+        runBlocking {
+            val first = fixture.annotation()
+            val nextId = fixture.repository.insertAnnotation(first.copy(id = 0L, zIndex = Long.MAX_VALUE))
+            val before = fixture.repository.observePage(fixture.layer, 0).first()
+            val after = before.reversed().mapIndexed { index, row -> row.copy(zIndex = index.toLong()) }
+            val undo = PatternAnnotationCommand.UpdateBatch(before, after).apply(fixture.repository)
+            val neighbor = after.single { it.id == nextId }
+            fixture.repository.updateText(fixture.owner, neighbor, "Newer content")
+            val committed = fixture.db.patternAnnotationDao().getPageBounded(fixture.layer, 0)
+            assertTrue(runCatching { undo.apply(fixture.repository) }.exceptionOrNull() is IllegalStateException)
+            assertEquals(committed, fixture.db.patternAnnotationDao().getPageBounded(fixture.layer, 0))
         }
 
     @Test fun staleUndoCannotOverwriteCompetingChange() =

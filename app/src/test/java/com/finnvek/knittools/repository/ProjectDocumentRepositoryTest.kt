@@ -249,15 +249,19 @@ class ProjectDocumentRepositoryTest {
             val tied = document(id = 9, order = 2, uri = "file:///patterns/tied.pdf", key = "local:tied")
             coEvery { documentDao.getById(10L) } returns removed
             coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(removed, tied, fallback)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns fallback.copy(sortOrder = 0, isPrimary = true)
 
             val result = repository.remove(PROJECT_ID, 10L)
 
             assertTrue(result is ProjectDocumentMutationResult.Removed)
             assertEquals(8L, (result as ProjectDocumentMutationResult.Removed).newPrimary?.id)
+            assertEquals(0, result.newPrimary?.sortOrder)
             coVerifyOrder {
                 documentDao.clearPrimary(PROJECT_ID, any())
                 documentDao.setPrimary(8L, PROJECT_ID, any())
                 documentDao.delete(10L, PROJECT_ID)
+                documentDao.updateSortOrder(8L, PROJECT_ID, 0, any())
+                documentDao.getPrimary(PROJECT_ID)
                 savedPatternRepository.deleteLocalPatternFileIfUnused(URI_A)
             }
         }
@@ -323,6 +327,7 @@ class ProjectDocumentRepositoryTest {
             val only = document(id = 10L, primary = true, key = "local:a")
             coEvery { documentDao.getById(10L) } returns only
             coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(only)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns null
             coEvery { layerRepository.getActiveProjectLayer(PROJECT_ID) } returns
                 PatternAnnotationLayer(
                     id = 2L,
@@ -347,6 +352,7 @@ class ProjectDocumentRepositoryTest {
             val secondary = document(id = 11L, order = 1, uri = URI_B, key = "local:b")
             coEvery { documentDao.getById(11L) } returns secondary
             coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(primary, secondary)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns primary
             val failures = listOf(IllegalStateException("cleanup failed"), CancellationException("cleanup cancelled"))
             for (failure in failures) {
                 coEvery { savedPatternRepository.deleteLocalPatternFileIfUnused(URI_B) } throws failure

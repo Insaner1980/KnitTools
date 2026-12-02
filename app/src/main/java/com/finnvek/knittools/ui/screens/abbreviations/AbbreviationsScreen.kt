@@ -27,6 +27,7 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.KnittingAbbreviation
 import com.finnvek.knittools.ui.components.SearchTextField
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
@@ -35,7 +36,7 @@ fun AbbreviationsScreen(
     craftType: CraftType = CraftType.KNITTING,
     onBack: () -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveableText()
     var expandedAbbreviation by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val results = remember(query, context, craftType) { AbbreviationData.search(context, query, craftType) }

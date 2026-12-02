@@ -42,7 +42,57 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class BillingManagerTest {
+abstract class BillingManagerTestFixture {
+    private val testDispatcher = UnconfinedTestDispatcher()
+    protected val context = mockk<Context>(relaxed = true)
+
+    @Before
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
+        unmockkStatic(TextUtils::class)
+        Dispatchers.resetMain()
+    }
+
+    protected fun createManager(billingClient: BillingClient): BillingManager =
+        BillingManager(context, CoroutineScope(Dispatchers.Main.immediate)).also { manager ->
+            every { billingClient.isReady } returns true
+            val field = BillingManager::class.java.getDeclaredField("billingClient")
+            field.isAccessible = true
+            field.set(manager, billingClient)
+        }
+
+    protected fun billingResult(responseCode: Int): BillingResult =
+        BillingResult
+            .newBuilder()
+            .setResponseCode(responseCode)
+            .setDebugMessage("test")
+            .build()
+
+    protected fun proPurchase(purchaseState: Int = 0): Purchase =
+        Purchase(
+            """
+            {
+              "orderId": "GPA.1234-5678-9012-34567",
+              "packageName": "com.finnvek.knittools",
+              "productId": "${BillingManager.PRODUCT_ID}",
+              "purchaseTime": 1700000000000,
+              "purchaseState": $purchaseState,
+              "purchaseToken": "token",
+              "quantity": 1,
+              "acknowledged": false
+            }
+            """.trimIndent(),
+            "signature",
+        )
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BillingManagerTest : BillingManagerTestFixture() {
     @Test
     fun `price refresh reconciles a cancelled pending purchase and destroy clears pending state`() =
         runTest {
@@ -62,21 +112,6 @@ class BillingManagerTest {
             manager.destroy()
             assertFalse(manager.purchasePending.value)
         }
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-    private val context = mockk<Context>(relaxed = true)
-
-    @Before
-    fun setup() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    @After
-    fun tearDown() {
-        unmockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
-        unmockkStatic(TextUtils::class)
-        Dispatchers.resetMain()
-    }
 
     @Test
     fun `billing client enables automatic service reconnection`() {
@@ -323,6 +358,32 @@ class BillingManagerTest {
         }
 
     @Test
+    fun `restore succeeds when a newer purchase callback confirms ownership`() =
+        runTest {
+            mockkStatic(TextUtils::class)
+            every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
+            mockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
+            val billingClient = mockk<BillingClient>(relaxed = true)
+            val queryResult = CompletableDeferred<PurchasesResult>()
+            coEvery { billingClient.queryPurchasesAsync(any()) } coAnswers { queryResult.await() }
+            val manager = createManager(billingClient)
+            try {
+                val restore = async { manager.restorePurchasesWithResult() }
+                runCurrent()
+                coVerify(exactly = 1) { billingClient.queryPurchasesAsync(any()) }
+                val ok = billingResult(BillingClient.BillingResponseCode.OK)
+                manager.onPurchasesUpdated(ok, listOf(proPurchase()))
+                queryResult.complete(PurchasesResult(ok, emptyList()))
+
+                assertEquals(RestorePurchasesResult.RESTORED, restore.await())
+                assertTrue(manager.isProPurchased.value)
+            } finally {
+                queryResult.cancel()
+                manager.destroy()
+            }
+        }
+
+    @Test
     fun `pending callback replaces the initial query and an older response cannot clear the pending purchase`() =
         runTest {
             mockkStatic(TextUtils::class)
@@ -429,15 +490,10 @@ class BillingManagerTest {
 
     private fun productResult(product: ProductDetails) =
         ProductDetailsResult(billingResult(BillingClient.BillingResponseCode.OK), listOf(product))
+}
 
-    private fun createManager(billingClient: BillingClient): BillingManager =
-        BillingManager(context, CoroutineScope(Dispatchers.Main.immediate)).also { manager ->
-            every { billingClient.isReady } returns true
-            val field = BillingManager::class.java.getDeclaredField("billingClient")
-            field.isAccessible = true
-            field.set(manager, billingClient)
-        }
-
+@OptIn(ExperimentalCoroutinesApi::class)
+class BillingManagerRestoreTest : BillingManagerTestFixture() {
     @Test
     fun `restore waits for initial billing connection before querying purchases`() =
         runTest {
@@ -682,30 +738,6 @@ class BillingManagerTest {
 
         assertFalse(manager.isProPurchased.value)
     }
-
-    private fun billingResult(responseCode: Int): BillingResult =
-        BillingResult
-            .newBuilder()
-            .setResponseCode(responseCode)
-            .setDebugMessage("test")
-            .build()
-
-    private fun proPurchase(purchaseState: Int = 0): Purchase =
-        Purchase(
-            """
-            {
-              "orderId": "GPA.1234-5678-9012-34567",
-              "packageName": "com.finnvek.knittools",
-              "productId": "${BillingManager.PRODUCT_ID}",
-              "purchaseTime": 1700000000000,
-              "purchaseState": $purchaseState,
-              "purchaseToken": "token",
-              "quantity": 1,
-              "acknowledged": false
-            }
-            """.trimIndent(),
-            "signature",
-        )
 
     private fun clientWithProPurchase(): BillingClient {
         val billingClient = mockk<BillingClient>(relaxed = true)

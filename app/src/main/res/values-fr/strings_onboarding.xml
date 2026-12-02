@@ -432,18 +432,30 @@
     <string name="pro_price_unavailable_trial">Le prix d’achat est indisponible pour le moment. Vous pouvez tout de même commencer votre essai gratuit.</string>
     <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
     <string name="pro_price_changed_review">Le prix a changé. Vérifiez le prix actuel avant d’acheter.</string>
-    <!-- Aloituspolku: tervetulonäkymän otsikko, sovelluksen nimi. -->
-    <string name="journey_welcome_title">Bienvenue dans KnitTools</string>
-    <!-- Aloituspolku: lämmin yhden virkkeen esittely siitä, mikä KnitTools on. -->
-    <string name="journey_welcome_body">Un compagnon apaisant pour le tricot et le crochet.</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kerrosten laskeminen yhdellä napautuksella. -->
-    <string name="journey_welcome_point_count">Comptez les rangs d\'un seul geste</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kohta ohjeessa säilyy (lukulinja). -->
-    <string name="journey_welcome_point_pattern">Gardez votre place dans un patron PDF</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, työtä voi jatkaa siitä mihin jäi. -->
-    <string name="journey_welcome_point_return">Reprenez exactement là où vous en étiez</string>
-    <!-- Aloituspolku: Aloitetaan -->
-    <string name="journey_begin">C\'est parti</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">Que créerez-vous avec vos fils ?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">Gardez les modèles qui vous plaisent. Trouvez le fil qui convient dans votre réserve, calculez le nombre de mailles à partir d’un échantillon et suivez votre ouvrage en photos.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">Aidez à améliorer KnitTools</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">Partager les statistiques d’utilisation</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">Le service européen de PostHog reçoit des informations sur les fonctionnalités que vous utilisez et sur votre appareil. Un identifiant aléatoire relie vos visites. Le contenu de vos projets n’est pas transmis.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">Partager les rapports de plantage</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">Google reçoit des rapports techniques sur les plantages et les blocages. Des informations sur l’installation et les sessions peuvent aussi être envoyées lorsque l’application fonctionne normalement.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">Désactiver le partage bloque les nouveaux envois de rapports. Un envoi en cours peut se terminer. La collecte des rapports s’arrête complètement au prochain démarrage de l’application. Si vous réactivez le partage, vous devrez peut-être redémarrer l’application.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">Le partage des statistiques d’utilisation est facultatif. Vous pouvez modifier votre choix dans les paramètres.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">Politique de confidentialité</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">Les rapports de plantage sont désactivés. Vous pouvez choisir les données à partager dans les paramètres.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">Confidentialité</string>
     <!-- Aloituspolku: Ohita -->
     <string name="journey_skip">Passer</string>
     <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->

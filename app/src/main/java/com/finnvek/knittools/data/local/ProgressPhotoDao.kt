@@ -13,8 +13,9 @@ data class ProjectPhotoCount(
 @Dao
 interface ProgressPhotoDao {
     @Query(
-        "SELECT p.* FROM progress_photos p WHERE p.id = " +
-            "(SELECT latest.id FROM progress_photos latest WHERE latest.projectId = p.projectId " +
+        "SELECT p.* FROM (SELECT DISTINCT projectId FROM progress_photos) projects " +
+            "JOIN progress_photos p ON p.id = " +
+            "(SELECT latest.id FROM progress_photos latest WHERE latest.projectId = projects.projectId " +
             "ORDER BY latest.createdAt DESC, latest.id DESC LIMIT 1)",
     )
     fun observeLatestPhotosPerProject(): Flow<List<ProgressPhotoEntity>>

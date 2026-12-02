@@ -626,9 +626,7 @@ class ProjectDocumentRepository
                     abortMutation(ProjectDocumentMutationResult.StaleAction)
                 }
                 normalizeOrder(projectId, remaining, now)
-                val resultingPrimary =
-                    if (target.isPrimary) fallback else remaining.firstOrNull(ProjectDocument::isPrimary)
-                return ProjectDocumentMutationResult.Removed(target, resultingPrimary?.copy(isPrimary = true))
+                return ProjectDocumentMutationResult.Removed(target, documentDao.getPrimary(projectId)?.toDomain())
             }
 
             private suspend fun updatePrimary(

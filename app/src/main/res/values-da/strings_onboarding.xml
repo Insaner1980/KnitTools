@@ -427,18 +427,30 @@
     <string name="pro_price_unavailable_trial">Købsprisen er ikke tilgængelig lige nu. Du kan stadig starte din gratis prøveperiode.</string>
     <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
     <string name="pro_price_changed_review">Prisen er ændret. Kontrollér den aktuelle pris, inden du køber.</string>
-    <!-- Aloituspolku: tervetulonäkymän otsikko, sovelluksen nimi. -->
-    <string name="journey_welcome_title">Velkommen til KnitTools</string>
-    <!-- Aloituspolku: lämmin yhden virkkeen esittely siitä, mikä KnitTools on. -->
-    <string name="journey_welcome_body">En rolig hjælper til strik og hækling.</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kerrosten laskeminen yhdellä napautuksella. -->
-    <string name="journey_welcome_point_count">Tæl pinde med ét tryk</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kohta ohjeessa säilyy (lukulinja). -->
-    <string name="journey_welcome_point_pattern">Hold styr på, hvor du er i en PDF-opskrift</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, työtä voi jatkaa siitä mihin jäi. -->
-    <string name="journey_welcome_point_return">Fortsæt lige dér, hvor du slap</string>
-    <!-- Aloituspolku: Aloitetaan -->
-    <string name="journey_begin">Lad os komme i gang</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">Hvad vil du lave med dit garn?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">Gem de opskrifter, du forelsker dig i. Find garn til dem i dit garnlager, beregn maskeantallet med en strikkeprøve, og se på billederne, hvordan dit projekt vokser.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">Hjælp med at forbedre KnitTools</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">Del brugsstatistik</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">PostHogs tjeneste i EU modtager oplysninger om de funktioner, du bruger, og om din enhed. Et tilfældigt id knytter dine besøg sammen. Indholdet af dine projekter bliver ikke sendt.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">Del nedbrudsrapporter</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">Google modtager tekniske rapporter om nedbrud og fastfrysninger. Oplysninger om installation og sessioner kan også sendes, når appen fungerer normalt.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">Når du slår deling fra, blokeres nye rapportoverførsler. En igangværende overførsel kan blive gennemført. Rapporteringen stopper helt, næste gang du starter appen. Hvis du slår deling til igen, kan det være nødvendigt at genstarte appen.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">Det er frivilligt at dele brugsstatistik. Du kan ændre dit valg i indstillingerne.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">Privatlivspolitik</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">Nedbrudsrapportering er slået fra. Du kan vælge, hvad du vil dele, i Indstillinger.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">Privatliv</string>
     <!-- Aloituspolku: Ohita -->
     <string name="journey_skip">Spring over</string>
     <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->

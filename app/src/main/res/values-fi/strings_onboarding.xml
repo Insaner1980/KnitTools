@@ -427,18 +427,30 @@
     <string name="pro_price_unavailable_trial">Ostohinta ei ole juuri nyt saatavilla. Voit silti aloittaa maksuttoman kokeilun.</string>
     <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
     <string name="pro_price_changed_review">Hinta on muuttunut. Tarkista nykyinen hinta ennen ostamista.</string>
-    <!-- Aloituspolku: tervetulonäkymän otsikko, sovelluksen nimi. -->
-    <string name="journey_welcome_title">Tervetuloa KnitToolsiin</string>
-    <!-- Aloituspolku: lämmin yhden virkkeen esittely siitä, mikä KnitTools on. -->
-    <string name="journey_welcome_body">Rauhallinen apulainen neulomiseen ja virkkaukseen.</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kerrosten laskeminen yhdellä napautuksella. -->
-    <string name="journey_welcome_point_count">Laske kerrokset yhdellä napautuksella</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kohta ohjeessa säilyy (lukulinja). -->
-    <string name="journey_welcome_point_pattern">Pidä kohtasi PDF-ohjeessa</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, työtä voi jatkaa siitä mihin jäi. -->
-    <string name="journey_welcome_point_return">Jatka juuri siitä, mihin jäit</string>
-    <!-- Aloituspolku: Aloitetaan -->
-    <string name="journey_begin">Aloitetaan</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">Mitä sinun langoistasi syntyy?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">Kerää talteen ohjeet, joihin ihastut. Löydä niille langat omasta varastostasi, laske silmukat mallitilkun avulla ja seuraa kuvista, miten työsi kasvaa.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">Auta kehittämään KnitToolsia</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">Jaa käyttötilastoja</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">PostHogin EU-palvelu saa tietoa käyttämistäsi toiminnoista ja laitteestasi. Satunnainen tunniste yhdistää käyttökerrat. Projektiesi sisältöä ei lähetetä.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">Jaa kaatumisraportteja</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">Google saa virhetietoja kaatumisista ja jumiutumisista. Asennus- ja käyttökertatietoja voidaan lähettää myös sovelluksen toimiessa normaalisti.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">Kun poistat jakamisen käytöstä, uusien raporttien lähetys estyy. Kesken oleva lähetys voi valmistua. Kaatumisraportointi sulkeutuu kokonaan, kun käynnistät sovelluksen seuraavan kerran. Jos otat jakamisen uudelleen käyttöön, sovellus on ehkä käynnistettävä uudelleen.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">Käyttötilastojen jakaminen on vapaaehtoista. Voit muuttaa valintaasi asetuksissa.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">Tietosuojaseloste</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">Kaatumisraportointi on pois käytöstä. Voit valita asetuksissa, mitä haluat jakaa.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">Tietosuoja</string>
     <!-- Aloituspolku: Ohita -->
     <string name="journey_skip">Ohita</string>
     <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->

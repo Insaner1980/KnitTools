@@ -4,14 +4,18 @@ import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import java.io.File
+import java.io.FileDescriptor
 import java.io.FileInputStream
 
 /** A completed replacement gets its own SQLite basename, leaving the old database and sidecars together. */
 internal class RecoverableOpenHelper(
     private val configuration: SupportSQLiteOpenHelper.Configuration,
+    private val syncDirectory: (FileDescriptor) -> Unit = Os::fsync,
+    private val renameFile: (String, String) -> Unit = Os::rename,
 ) : SupportSQLiteOpenHelper {
     override val databaseName = requireNotNull(configuration.name)
     private var generation = 0
@@ -89,15 +93,31 @@ internal class RecoverableOpenHelper(
         val next = path(generation + 1)
         check(!next.exists())
         val directory = Os.open(checkNotNull(next.parent), OsConstants.O_RDONLY, 0)
+        val inventory = attachmentInventory(next)
         try {
             helper?.close()
             checkCancellation()
-            Os.rename(staged.path, next.path)
+            Os.rename(attachmentInventory(staged).path, inventory.path)
             try {
-                Os.fsync(directory)
-            } catch (failure: ErrnoException) {
-                Os.rename(next.path, staged.path)
-                throw failure
+                syncDirectory(directory)
+                checkCancellation()
+                renameFile(staged.path, next.path)
+                try {
+                    syncDirectory(directory)
+                } catch (failure: ErrnoException) {
+                    try {
+                        renameFile(next.path, staged.path)
+                    } catch (rollbackFailure: ErrnoException) {
+                        failure.addSuppressed(rollbackFailure)
+                    }
+                    if (!next.isFile) throw failure
+                    // The published generation is the file that the next process will open too.
+                    Log.w("RecoverableOpenHelper", "Could not sync or roll back the published recovery database")
+                }
+            } finally {
+                if (!next.exists() && !inventory.delete() && inventory.exists()) {
+                    Log.w("RecoverableOpenHelper", "Could not remove unpublished attachment inventory")
+                }
             }
             generation++
             helper = null
@@ -105,5 +125,9 @@ internal class RecoverableOpenHelper(
         } finally {
             Os.close(directory)
         }
+    }
+
+    companion object {
+        fun attachmentInventory(database: File): File = File(database.parentFile, "${database.name}.attachments.json")
     }
 }

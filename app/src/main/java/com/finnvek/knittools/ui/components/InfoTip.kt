@@ -73,6 +73,7 @@ fun LabelWithInfo(
     ) {
         Text(
             text = label,
+            modifier = if (info == null) Modifier else Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

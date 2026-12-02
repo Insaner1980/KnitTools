@@ -378,22 +378,9 @@ class ProjectDocumentRuntimeIntegrationTest {
             requireNotNull(database.patternAnnotationLayerDao().getProjectLayer(projectId, documentA.documentKey))
         val layerB =
             requireNotNull(database.patternAnnotationLayerDao().getProjectLayer(projectId, documentB.documentKey))
-        assertEquals(
-            Color.RED.toLong(),
-            database
-                .patternAnnotationDao()
-                .getForLayers(listOf(layerA.id))
-                .single()
-                .zIndex,
-        )
-        assertEquals(
-            Color.BLUE.toLong(),
-            database
-                .patternAnnotationDao()
-                .getForLayers(listOf(layerB.id))
-                .single()
-                .zIndex,
-        )
+        val annotations = PatternAnnotationRepository(database.patternAnnotationDao())
+        assertEquals(Color.RED.toLong(), annotations.getForLayers(listOf(layerA.id)).single().zIndex)
+        assertEquals(Color.BLUE.toLong(), annotations.getForLayers(listOf(layerB.id)).single().zIndex)
     }
 
     private fun renderEach(vararg documents: ProjectDocument) {

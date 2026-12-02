@@ -1,6 +1,7 @@
 <resources>
     <string name="pattern_annotation_page_limit">Esta página contém anotações demais ou muito complexas para serem exibidas com segurança. Suas anotações foram preservadas.</string>
     <string name="notes_save_failed">Não foi possível salvar as notas. Suas alterações continuam aqui. Tente novamente.</string>
+    <string name="notes_draft_recovery_failed">Não foi possível recuperar o último rascunho das notas.</string>
     <string name="notes_discard_title">Descartar notas não salvas?</string>
     <string name="notes_discard_message">Não foi possível salvar suas alterações. Se sair agora, as alterações não salvas serão descartadas.</string>
     <string name="notes_discard_action">Descartar alterações</string>
@@ -393,9 +394,7 @@
     <string name="use_imperial_units">Usar unidades imperiais</string>
     <string name="upgrade_to_pro">Obter Pro</string>
     <string name="restore_purchases">Restaurar compras</string>
-    <string name="privacy_summary">Os dados dos seus projetos ficam no dispositivo. O Ravelry e o Google Play usam serviços de rede. O Firebase Crashlytics envia relatórios de falhas para o Google. As estatísticas de uso são opcionais. Sem sincronização na nuvem.</string>
-    <string name="usage_analytics">Compartilhar estatísticas de uso</string>
-    <string name="usage_analytics_description">Quando ativada, esta opção envia nomes de telas, uso de recursos, tempo de uso e informações do aplicativo e do dispositivo para o PostHog na UE. O conteúdo dos projetos é excluído. Você pode desativar a coleta a qualquer momento.</string>
+    <string name="privacy_summary">Seus projetos ficam no seu dispositivo. O Ravelry e o Google Play usam serviços on-line. Desativar o compartilhamento de estatísticas de uso interrompe os próximos envios. Os dados já enviados não são excluídos.</string>
     <string name="pro_restored">Pro restaurado</string>
     <string name="no_purchases_found">Nenhuma compra encontrada</string>
     <string name="version_format">KnitTools %s</string>

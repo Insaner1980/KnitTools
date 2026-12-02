@@ -78,6 +78,8 @@ class WebPatternTextTest {
         assertEquals("example.com", web.webPatternUrlOrNull?.host)
         assertTrue(legacy.isWebPatternCompatible)
         assertEquals("https://example.com/legacy", legacy.webPatternUrlOrNull?.originalUrl)
+        val invalidOriginal = legacy.copy(originalUrl = "legacy value")
+        assertEquals("https://example.com/legacy", invalidOriginal.webPatternUrlOrNull?.originalUrl)
     }
 
     @Test
@@ -183,12 +185,19 @@ class WebPatternTextTest {
         val prefix = "https://example.com/"
         val boundaryUrl = prefix + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - prefix.length)
 
-        val result = parseWebPatternSharedText(boundaryUrl, null)
+        listOf(boundaryUrl, "Pattern ($boundaryUrl)", "Pattern <$boundaryUrl>").forEach { input ->
+            val result = parseWebPatternSharedText(input, null) as WebPatternShareParseResult.WebLink
+            assertEquals(boundaryUrl, result.url.originalUrl)
+        }
+    }
 
-        assertEquals(
-            boundaryUrl,
-            (result as WebPatternShareParseResult.WebLink).url.originalUrl,
-        )
+    @Test
+    fun `explicit wrappers preserve the punctuation inside the URL`() {
+        val url = "https://example.com/design!"
+        listOf("Pattern <$url>", "Pattern ($url).", "Pattern \"$url\"").forEach { input ->
+            val result = parseWebPatternSharedText(input, null) as WebPatternShareParseResult.WebLink
+            assertEquals(url, result.url.originalUrl)
+        }
     }
 
     @Test
@@ -306,6 +315,19 @@ class WebPatternTextTest {
         result as WebPatternShareParseResult.Ravelry
         assertEquals("https://www.ravelry.com/patterns/library/cozy-hat?buy=1", result.url.originalUrl)
         assertEquals("Cozy Hat", result.titleSuggestion)
+    }
+
+    @Test
+    fun `share accepts formatted text and checks its length before reading it`() {
+        val url = "https://example.com/pattern"
+        assertEquals(parseWebPatternSharedText(url, null), parseWebPatternSharedText(StringBuilder(url), null))
+        val overLimit =
+            object : CharSequence by "" {
+                override val length = WEB_PATTERN_SHARED_TEXT_MAX_LENGTH + 1
+
+                override fun toString(): String = error("Oversized text must not be copied")
+            }
+        assertEquals(WebPatternShareParseResult.TooLong, parseWebPatternSharedText(overLimit, null))
     }
 
     @Test

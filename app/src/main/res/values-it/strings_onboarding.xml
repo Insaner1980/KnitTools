@@ -432,18 +432,30 @@
     <string name="pro_price_unavailable_trial">Il prezzo di acquisto non è disponibile al momento. Puoi comunque iniziare la prova gratuita.</string>
     <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
     <string name="pro_price_changed_review">Il prezzo è cambiato. Controlla il prezzo attuale prima di acquistare.</string>
-    <!-- Aloituspolku: tervetulonäkymän otsikko, sovelluksen nimi. -->
-    <string name="journey_welcome_title">Ti diamo il benvenuto in KnitTools</string>
-    <!-- Aloituspolku: lämmin yhden virkkeen esittely siitä, mikä KnitTools on. -->
-    <string name="journey_welcome_body">Un compagno tranquillo per maglia e uncinetto.</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kerrosten laskeminen yhdellä napautuksella. -->
-    <string name="journey_welcome_point_count">Conta i ferri con un tocco</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, kohta ohjeessa säilyy (lukulinja). -->
-    <string name="journey_welcome_point_pattern">Non perdere il segno in uno schema PDF</string>
-    <!-- Aloituspolku: tervetulonäkymän hyöty, työtä voi jatkaa siitä mihin jäi. -->
-    <string name="journey_welcome_point_return">Riprendi proprio da dove avevi interrotto</string>
-    <!-- Aloituspolku: Aloitetaan -->
-    <string name="journey_begin">Iniziamo</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">Cosa creerai con i tuoi filati?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">Salva i modelli di cui ti innamori. Cerca tra le tue scorte il filato giusto, calcola il numero di maglie con un campione e guarda il tuo lavoro crescere nelle foto.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">Aiuta a migliorare KnitTools</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">Condividi statistiche di utilizzo</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">Il servizio di PostHog nell’UE riceve informazioni sulle funzioni che usi e sul tuo dispositivo. Un identificatore casuale collega le tue visite. I contenuti dei tuoi progetti non vengono inviati.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">Condividi i rapporti sugli arresti anomali</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">Google riceve rapporti tecnici su arresti anomali e blocchi. Le informazioni sull’installazione e sulle sessioni possono essere inviate anche quando l’app funziona normalmente.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">Disattivando la condivisione si bloccano i nuovi invii di rapporti. Un invio in corso può essere completato. La raccolta dei rapporti si interrompe del tutto al prossimo avvio dell’app. Se riattivi la condivisione, potrebbe essere necessario riavviare l’app.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">La condivisione delle statistiche di utilizzo è facoltativa. Puoi cambiare la tua scelta nelle impostazioni.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">Informativa sulla privacy</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">I rapporti sugli arresti anomali sono disattivati. Puoi scegliere cosa condividere nelle impostazioni.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">Privacy</string>
     <!-- Aloituspolku: Ohita -->
     <string name="journey_skip">Salta</string>
     <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->

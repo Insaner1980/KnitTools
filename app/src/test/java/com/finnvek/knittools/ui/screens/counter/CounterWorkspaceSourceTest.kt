@@ -140,12 +140,18 @@ class CounterWorkspaceSourceTest {
     }
 
     @Test
-    fun `counter hero number measures available width before rolling digits`() {
+    fun `counter hero fits and displays the formatted number directly`() {
         val workspace = ProjectSourceFiles.read(COUNTER_WORKSPACE_SECTIONS)
         val dimens = ProjectSourceFiles.read(COUNTER_DIMENS)
         assertTrue(workspace.contains("import androidx.compose.foundation.layout.BoxWithConstraints"))
         assertTrue(workspace.contains("import androidx.compose.ui.text.rememberTextMeasurer"))
         assertTrue(workspace.contains("val countText = formatIntegerForDisplay(state.counter.count.toLong(), locale)"))
+        val number =
+            workspace
+                .substringAfter("private fun CounterMainNumber(")
+                .substringBefore("private fun CounterStepFeedback(")
+        assertTrue(Regex("""\bText\(\s*text = countText,""").containsMatchIn(number))
+        assertTrue(number.contains("liveRegion = LiveRegionMode.Polite"))
         assertTrue(workspace.contains("BoxWithConstraints("))
         assertTrue(workspace.contains("modifier = Modifier.fillMaxWidth()"))
         assertTrue(workspace.contains("contentAlignment = Alignment.Center"))

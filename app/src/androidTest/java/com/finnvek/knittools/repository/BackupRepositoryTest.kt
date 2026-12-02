@@ -669,6 +669,36 @@ class BackupRepositoryTest {
             assertEquals(12, db.counterProjectDao().getProject(restoredProject.id)?.count)
         }
 
+    @Test fun restoreCleansOnlyDraftsWithoutACurrentProject() =
+        runBlocking {
+            seed()
+            val oldId =
+                db
+                    .counterProjectDao()
+                    .getAllProjectsOnce()
+                    .single()
+                    .id
+            val nextId = number("SELECT seq FROM sqlite_sequence WHERE name = 'counter_projects'") + 1L
+            val archive = File(directory, "notes-drafts-backup")
+            repository.export(archive.toUri())
+            prepare(archive.toUri())
+
+            fun draft(id: Long) = File(context.noBackupFilesDir, "notes-draft-$id-${UUID.randomUUID()}.json")
+            val oldDraft = draft(oldId).apply { writeText("old") }
+            val currentDraft = draft(nextId).apply { writeText("current") }
+            repository.restore(selectionId)
+            assertEquals(
+                nextId,
+                db
+                    .counterProjectDao()
+                    .getAllProjectsOnce()
+                    .single()
+                    .id,
+            )
+            assertFalse(oldDraft.exists())
+            assertEquals("current", currentDraft.readText())
+        }
+
     @Test fun linkedCounterUndoSurvivesBackupIdentityRebasing() =
         runBlocking {
             seed()

@@ -169,11 +169,21 @@ internal fun rememberCounterHeroLayout(
         }
     if (compactNumberSpace >= minimumNumberHeight) {
         val stitchTrackerBelowHero = omitStitchTracker && state.visibleStitchTotal != null
+        val numberMaximumHeight =
+            if (omitStitchTracker) {
+                compactNumberSpace
+            } else {
+                // The list's end padding is below its last item. Use it for legibility when the hero is crowded.
+                val style = counterMainNumberStyle(CounterDimens.CounterCompactNumberPreferredFontSize)
+                val heightPx = rememberTextMeasurer().measure("0", style, maxLines = 1).size.height
+                val preferredHeight = with(LocalDensity.current) { heightPx.toDp() }
+                preferredHeight.coerceIn(compactNumberSpace, compactNumberSpace + CounterDimens.ContentBottomPadding)
+            }
         return CounterHeroLayout(
             CounterHeroArrangement.StackedCompact,
             metrics,
             minimumBodyHeight = if (stitchTrackerBelowHero) available.height - inlineStripHeight else inlineBodyHeight,
-            numberMaximumHeight = compactNumberSpace,
+            numberMaximumHeight = numberMaximumHeight,
             forceInlineSessionStrip = true,
             sessionStripSpace = inlineStripHeight,
             supportingControlsPlacement =

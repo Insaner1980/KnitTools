@@ -67,6 +67,7 @@ import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.counterExtraName
 import com.finnvek.knittools.ui.theme.counterExtraValue
@@ -371,14 +372,14 @@ fun AddCounterDialog(
     var selectedType by rememberSaveable {
         mutableIntStateOf(ProjectCounterType.entries.indexOf(initialCounterType))
     } // 0 = tavallinen, 1 = toistuva, 2 = muotoilu, 3 = kerrosjakso
-    var repeatAtText by rememberSaveable { mutableStateOf("") }
-    var stepSizeText by rememberSaveable { mutableStateOf("1") }
-    var startingStitchesText by rememberSaveable { mutableStateOf("") }
-    var stitchChangeText by rememberSaveable { mutableStateOf("") }
-    var shapeEveryNText by rememberSaveable { mutableStateOf("") }
-    var repeatStartRowText by rememberSaveable { mutableStateOf("") }
-    var repeatEndRowText by rememberSaveable { mutableStateOf("") }
-    var totalRepeatsText by rememberSaveable { mutableStateOf("") }
+    var repeatAtText by rememberSaveableText()
+    var stepSizeText by rememberSaveableText("1")
+    var startingStitchesText by rememberSaveableText()
+    var stitchChangeText by rememberSaveableText()
+    var shapeEveryNText by rememberSaveableText()
+    var repeatStartRowText by rememberSaveableText()
+    var repeatEndRowText by rememberSaveableText()
+    var totalRepeatsText by rememberSaveableText()
     var linkedToMainCounter by rememberSaveable { mutableStateOf(false) }
 
     val isRepeating = selectedType == 1

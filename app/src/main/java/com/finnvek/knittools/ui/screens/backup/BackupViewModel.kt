@@ -165,7 +165,7 @@ class BackupViewModel
             job =
                 viewModelScope.launch {
                     try {
-                        if (phase == BackupPhase.VALIDATING) cancelledJob?.join()
+                        if (phase == BackupPhase.VALIDATING || phase == BackupPhase.EXPORTING) cancelledJob?.join()
                         repository.cancelPreview(cancelledSelection)
                         mutableState.value =
                             BackupUiState(error = if (phase == BackupPhase.EXPORTING) BackupError.WRITE else null)

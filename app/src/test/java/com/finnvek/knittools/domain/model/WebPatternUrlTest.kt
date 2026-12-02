@@ -185,6 +185,8 @@ class WebPatternUrlTest {
         assertInvalid("https://%65xample.com/pattern")
         assertInvalid("https://example.com./pattern")
         assertInvalid("https://example.com/" + "a".repeat(2_100))
+        val compressedHost = "https://[2606:4700:4700::1111]/"
+        assertInvalid(compressedHost + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - compressedHost.length))
     }
 
     @Test

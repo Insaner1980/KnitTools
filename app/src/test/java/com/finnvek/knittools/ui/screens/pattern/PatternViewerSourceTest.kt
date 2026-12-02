@@ -19,8 +19,7 @@ class PatternViewerSourceTest {
     fun `page jump input is not reset when the reading line changes page`() {
         val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
 
-        assertTrue(source.contains("var pageInput by rememberSaveable(totalPages) {"))
-        assertFalse(source.contains("rememberSaveable(totalPages, currentPage)"))
+        assertTrue(source.contains("var pageInput by rememberSaveableText((currentPage + 1).toString(), totalPages)"))
     }
 
     @Test

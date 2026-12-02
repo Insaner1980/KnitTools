@@ -533,7 +533,6 @@ androidComponents {
         }
     }
     onVariants { variant ->
-        variant.manifestPlaceholders.put("crashlyticsCollectionEnabled", (variant.name == "release").toString())
         variant.buildConfigFields?.put(
             "ONBOARDING_TEST",
             BuildConfigField(
@@ -556,6 +555,14 @@ androidComponents {
                 val safeToken = token.takeIf { it.matches(Regex("phc_[A-Za-z0-9]+")) }.orEmpty()
                 BuildConfigField("String", "\"$safeToken\"", null)
             },
+        )
+        val enableCrashReports =
+            variant.name == "release" ||
+                (variant.name == "debug" && isolatedTestProfile == "activepolicy") ||
+                (optimizedSmoke && variant.name in isolatedProfileVariants)
+        variant.buildConfigFields?.put(
+            "CRASH_REPORTING_ENABLED",
+            BuildConfigField("boolean", enableCrashReports.toString(), null),
         )
         variant.buildConfigFields?.put(
             "POSTHOG_ENABLED",
@@ -1156,6 +1163,7 @@ dependencies {
     // Firebase Crashlytics
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.google.transport.cct)
     implementation(libs.posthog.android)
 
     // Baseline Profiles

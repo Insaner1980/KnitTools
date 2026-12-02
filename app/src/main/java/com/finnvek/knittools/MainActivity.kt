@@ -477,6 +477,12 @@ class MainActivity : AppCompatActivity() {
                             proState.status == ProStatus.TRIAL_ACTIVE &&
                             proState.trialDaysRemaining == 3
                     if ((trialEnded || trialEndingSoon) && noticeDataReady && noticeSurfaceReady) {
+                        if (trialEnded) {
+                            LifecycleResumeEffect(billingManager) {
+                                billingManager.onPriceViewResumed()
+                                onPauseOrDispose { }
+                            }
+                        }
                         TrialEndedDialog(
                             endingSoon = trialEndingSoon,
                             summary = trialSummaryText(currentTrialFacts, afterTrial = trialEnded),
@@ -683,7 +689,7 @@ class MainActivity : AppCompatActivity() {
 
         val payload =
             parseWebPatternSharedText(
-                text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+                text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT),
                 subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
             ).toPatternSharePayload()
         when (patternShareCoordinator.offer(payload)) {
@@ -903,10 +909,6 @@ internal fun TrialEndedDialog(
     onPurchase: (SelectedOneTimeOffer) -> Unit,
     purchaseMessage: Int?,
 ) {
-    LifecycleResumeEffect(endingSoon) {
-        if (!endingSoon) onRetry()
-        onPauseOrDispose { }
-    }
     val canBuy = !endingSoon && offer != null && productStatus == BillingProductStatus.Available
     AlertDialog(
         onDismissRequest = onContinueFree,

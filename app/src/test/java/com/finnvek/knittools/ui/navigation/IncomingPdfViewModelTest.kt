@@ -8,6 +8,8 @@ import android.webkit.URLUtil
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import com.finnvek.knittools.analytics.UsageAnalytics
+import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.remote.WebPdfDownloader
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.pro.ProManager
@@ -267,16 +269,20 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
 
             model.receive(older)
             runCurrent()
+            model.receive(older)
+            runCurrent()
+            assertTrue(outcomes.isEmpty())
             model.receive(newer)
             runCurrent()
             coVerify(exactly = 0) { storage.copyPdfToInternal(context, 0L, newer, "Newer.pdf") }
+            assertEquals(listOf(IncomingPdfOutcome.OpenFailed), outcomes)
 
             olderCopy.complete(null)
             runCurrent()
             model.receive(newer)
             advanceUntilIdle()
 
-            assertEquals(listOf(IncomingPdfOutcome.OpenFailed), outcomes)
+            assertEquals(listOf(IncomingPdfOutcome.OpenFailed, IncomingPdfOutcome.OpenFailed), outcomes)
             assertEquals(NEW_PDF_URI, model.pending.value?.localUri)
             assertFalse(model.receiving.value)
             coVerify(exactly = 1) { storage.copyPdfToInternal(context, 0L, newer, "Newer.pdf") }
@@ -341,6 +347,19 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
             }
 
             assertReplacementWaitsForSave(releaseSave) { it.attachToProject(7L, "A") }
+        }
+
+    @Test
+    fun `reopening an imported PDF succeeds without measuring another project creation`() =
+        runTest {
+            val events = mutableListOf<UsageEvent>()
+            val model = viewModel(handle(stagedUri), analytics = UsageAnalytics { events += it })
+            coEvery { counterRepository.createProjectWithImportedPdf(any(), any(), stagedUri, any()) } returns
+                ProjectCreationResult.Created(7L, alreadyExisted = true)
+            model.startNewProject("A")
+            advanceUntilIdle()
+            assertNull(model.pending.value)
+            assertEquals(listOf(UsageEvent.PDF_IMPORT_SUCCEEDED), events)
         }
 
     @Test
@@ -678,6 +697,7 @@ abstract class IncomingPdfTestFixture {
     protected fun TestScope.viewModel(
         handle: SavedStateHandle,
         downloader: WebPdfDownloader = mockk(),
+        analytics: UsageAnalytics = UsageAnalytics.NONE,
     ): IncomingPdfViewModel =
         IncomingPdfViewModel(
             savedStateHandle = handle,
@@ -689,6 +709,7 @@ abstract class IncomingPdfTestFixture {
             context = context,
             ioDispatcher = dispatcher,
             applicationScope = this,
+            analytics = analytics,
         ).also { models.put(models.keys().size.toString(), it) }
 
     protected fun handle(uri: Any): SavedStateHandle =

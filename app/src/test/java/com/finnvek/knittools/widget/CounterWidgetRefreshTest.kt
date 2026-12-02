@@ -13,6 +13,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import kotlinx.coroutines.CancellationException
@@ -40,6 +41,25 @@ import kotlin.coroutines.ContinuationInterceptor
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterWidgetRefreshTest {
+    @Test
+    fun committedActionRequestsRefreshWhenProjectReadbackFails() =
+        runTest {
+            val context = context()
+            val entryPoint = mockk<WidgetEntryPoint>(relaxed = true)
+            val repository = entryPoint.counterRepository()
+            mockkObject(CounterWidgetState)
+            coEvery { entryPoint.proManager().hasFeatureAfterInitialLoad(any()) } returns true
+            coEvery { CounterWidgetState.load(context) } returns WidgetData(projectId = 7L)
+            coEvery { repository.applyWidgetCountChange(7L, true) } returns true
+            coEvery { repository.getProject(7L) } throws IllegalStateException("Read unavailable")
+            coEvery { CounterWidgetState.refreshAll(context) } returns Unit
+
+            CounterWidgetActions().handleAction(context, "com.finnvek.knittools.widget.INCREMENT", 7L, entryPoint)
+
+            coVerify(exactly = 1) { repository.applyWidgetCountChange(7L, true) }
+            coVerify(exactly = 1) { CounterWidgetState.refreshAll(context) }
+        }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())

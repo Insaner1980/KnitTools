@@ -457,6 +457,7 @@
         "assertTrue(runCatching { sql.execSQL(\"UPDATE `$table` SET projectId = 99999\") }.isFailure)",
         "sql.execSQL( \"UPDATE project_yarn_notes SET name = ?, description = ?, quantity = 2147483647, notes = ?, \" + \"savedYarnCardId = 1, createdAt = ?, updatedAt = ?\", arrayOf<Any>(\"Ö yarn 🧶\", \"description\\n第二行\", \"note \".repeat(80), Long.MIN_VALUE, Long.MAX_VALUE), )",
         "sql.execSQL( \"UPDATE saved_patterns SET ravelryPatternId = 2147483647, name = ?, designerName = ?, \" + \"thumbnailUrl = 'https://example.invalid/image', difficulty = ?, \" + \"gaugeStitches = ?, gaugeRows = ?, \" + \"needleSize = '', yarnWeight = 'Imported', yardage = 2147483647, availability = 'paid', \" + \"originalUrl = 'https://example.invalid/original', \" + \"canonicalUrl = 'https://example.invalid/canonical', \" + \"isAvailableOffline = 1, savedAt = ?, updatedAt = ?, lastSyncedAt = ? WHERE id = 1\", arrayOf<Any>( \"Ohje 🧶\", \"Å designer\", Float.MAX_VALUE, Float.MIN_VALUE, -Float.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE, 17L, ), )",
+        "sql.execSQL( \"UPDATE saved_patterns SET thumbnailUrl = 'https://images4-f.ravelrycache.com/preview' WHERE id <> 1\", )",
         "sql.execSQL( \"UPDATE pattern_annotation_layers SET createdAt = ?, updatedAt = ?\", arrayOf(Long.MIN_VALUE, Long.MAX_VALUE), )",
         "sql.execSQL( \"UPDATE pattern_annotations SET page = 1, zIndex = ?, createdAt = ?, updatedAt = ?\", arrayOf(Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE), )",
         "sql.execSQL( \"UPDATE pattern_bookmarks SET name = 'Merkki 🧶', pageIndex = 1, yFraction = 0.875, createdAt = ?\", arrayOf(Long.MIN_VALUE), )",
@@ -479,6 +480,24 @@
         "db.openHelper.writableDatabase.execSQL(\"UPDATE project_yarn_notes SET savedYarnCardId = 999\")",
         "db.openHelper.writableDatabase.execSQL(\"DELETE FROM project_counters\")",
         "sql.execSQL( \"INSERT INTO `$table` (${columns.joinToString( \",\", ) { \"`${it.name}`\" }}) VALUES (${columns.joinToString(\",\") { \"?\" }})\", values.toTypedArray(), )"
+      ]
+    },
+    {
+      "id": "knittools-mobsf-privacy-startup-runtime-test-sql",
+      "tool": "mobsfscan",
+      "rule": "android_kotlin_sql_raw_query",
+      "scope": "Exact read-only SQLite queries in PrivacyStartupRuntimeTest.kt",
+      "reason": "The opt-in instrumentation test opens the isolated transport queue read-only. The first query binds fixture-derived extras, and the local count helper receives only the two literal predicates in the same test.",
+      "owner": "project-maintainers",
+      "added": "2026-12-01",
+      "expires": "2027-11-30",
+      "tracking": "local-review:knittools-mobsf-privacy-startup-runtime-test-sql",
+      "sourcePath": "app/src/androidTest/java/com/finnvek/knittools/analytics/PrivacyStartupRuntimeTest.kt",
+      "selector": "fun migratedTransportQueueDropsLegacyDiagnosticsAndPreservesBilling()",
+      "findingPath": "app/src/androidTest/java/com/finnvek/knittools/analytics/PrivacyStartupRuntimeTest.kt",
+      "findingSelectors": [
+        "db .rawQuery( \"SELECT _id FROM transport_contexts WHERE extras = ?\", arrayOf(extras), ).use { assertTrue(it.moveToFirst()) }",
+        "db.rawQuery(\"SELECT COUNT(*) FROM events WHERE $predicate\", null).use {"
       ]
     },
     {
@@ -2114,40 +2133,27 @@
       "id": "knittools-owasp-false-cpe-groups",
       "tool": "owasp-dependency-check",
       "rule": "false CPE and CVE mappings",
-      "scope": "12 suppress blocks scoped to package and version mappings in config/dependency-check-suppressions.xml",
-      "reason": "The registered Android and build libraries are not the unrelated products selected by heuristic CPE matching.",
+      "scope": "7 suppress blocks scoped to package and version mappings in config/dependency-check-suppressions.xml",
+      "reason": "Reviewed against the reported artifacts and the products or classes affected by their flagged CVEs.",
       "owner": "project-maintainers",
       "added": "2026-07-28",
-      "expires": "2027-11-30",
-      "tracking": "local-review:dependency-fix-20261031",
+      "expires": "2027-02-24",
+      "tracking": "local-review:dependency-fix-20261201",
       "sourcePath": "config/dependency-check-suppressions.xml",
-      "selector": "androidx\\.browser/browser@1\\.10\\.0"
+      "selector": "com\\.github\\.skydoves/compose-stability-runtime-android@0\\.15\\.0"
     },
     {
       "id": "knittools-osv-build-tool-metadata",
       "tool": "osv-scanner",
       "rule": "IgnoredVulns",
-      "scope": "79 advisory-specific build-tool findings in gradle/osv-scanner.toml",
-      "reason": "Reviewed on 2026-10-31 against resolved buildscript, app and benchmark classpaths. Affected versions are absent from app and benchmark runtime; active jose4j, JDOM and Bouncy Castle build-tool dependencies are upgraded separately. Historical checksums remain verified rather than selecting dependency versions.",
+      "scope": "67 advisory-specific verification metadata findings in gradle/osv-scanner.toml",
+      "reason": "The affected versions appeared only in verification metadata when reviewed against the resolved Gradle buildscript, app debug/release and benchmark runtime classpaths on 2026-12-01.",
       "owner": "project-maintainers",
       "added": "2026-07-28",
-      "expires": "2027-11-30",
-      "tracking": "local-review:dependency-fix-20261031",
+      "expires": "2027-02-24",
+      "tracking": "local-review:dependency-fix-20261201",
       "sourcePath": "gradle/osv-scanner.toml",
       "selector": "[[IgnoredVulns]]"
-    },
-    {
-      "id": "knittools-osv-jackson-core-ghsa-r7wm",
-      "tool": "osv-scanner",
-      "rule": "GHSA-r7wm-3cxj-wff9",
-      "scope": "jackson-core 2.21.3 in gradle/verification-metadata.xml",
-      "reason": "Static triage identified Jackson as an OWASP Dependency-Check build-tool dependency, not an Android runtime parser.",
-      "owner": "project-maintainers",
-      "added": "2026-07-28",
-      "expires": "2027-11-30",
-      "tracking": "local-review:dependency-fix-20261031",
-      "sourcePath": "gradle/osv-scanner.toml",
-      "selector": "GHSA-r7wm-3cxj-wff9"
     },
     {
       "id": "knittools-audit-non-secret-01",

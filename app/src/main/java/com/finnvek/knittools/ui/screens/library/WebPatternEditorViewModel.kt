@@ -166,6 +166,7 @@ class WebPatternEditorViewModel
                 patternId = savedStateHandle.get<Long>(Screen.WebPatternEditor.ARG_PATTERN_ID),
             )
         private val mutableUiState = MutableStateFlow(savedStateHandle.restoreWebPatternEditorState(route))
+        private var editBase = savedStateHandle.get<WebPatternEditVersion>(KEY_EDIT_BASE)
         val uiState = mutableUiState.asStateFlow()
 
         init {
@@ -226,7 +227,7 @@ class WebPatternEditorViewModel
                 is PatternSharePayload.WebLink -> {
                     val incoming =
                         PendingIncomingWebPatternShare(request.requestId, payload.url, payload.titleSuggestion)
-                    if (hasCurrentDraft()) {
+                    if (state.hasCurrentDraft()) {
                         mutableUiState.update { it.copy(pendingIncomingShare = incoming) }
                     } else {
                         applyIncomingShare(incoming)
@@ -342,9 +343,7 @@ class WebPatternEditorViewModel
                         }
 
                         SavedPatternMetadataMutationResult.PatternMissing -> {
-                            setError(
-                                WebPatternEditorError.PatternUnavailable,
-                            )
+                            resetMissingAttachment()
                         }
 
                         SavedPatternMetadataMutationResult.NotWebPattern,
@@ -384,7 +383,7 @@ class WebPatternEditorViewModel
             val state = mutableUiState.value
             val review = state.editReview ?: return
             if (!review.ready || review.latest.updatedAt != reviewedUpdatedAt) return
-            savedStateHandle[KEY_EDIT_BASE] = review.latest
+            rememberEditBase(review.latest)
             mutableUiState.value =
                 state.copy(
                     title = review.selectedValue(WebPatternEditorField.Title, state),
@@ -446,7 +445,7 @@ class WebPatternEditorViewModel
 
         private fun initializeEditDraft(pattern: SavedPattern) {
             val version = pattern.editVersion()
-            savedStateHandle[KEY_EDIT_BASE] = version
+            rememberEditBase(version)
             mutableUiState.update {
                 it.copy(
                     title = it.title.ifEmpty { version.title },
@@ -495,7 +494,13 @@ class WebPatternEditorViewModel
                 WebPatternMutationResult.InvalidUrl,
                 WebPatternMutationResult.PersistenceFailure,
                 -> {
-                    setMutationError(currentRoute, WebPatternEditorError.SaveFailed, WebPatternEditorError.UpdateFailed)
+                    val error =
+                        if (currentRoute.origin == WebPatternEditorOrigin.Edit) {
+                            WebPatternEditorError.UpdateFailed
+                        } else {
+                            WebPatternEditorError.SaveFailed
+                        }
+                    setError(error)
                 }
 
                 WebPatternMutationResult.PatternMissing -> {
@@ -512,13 +517,17 @@ class WebPatternEditorViewModel
             }
         }
 
+        private fun rememberEditBase(version: WebPatternEditVersion) {
+            editBase = version
+            savedStateHandle[KEY_EDIT_BASE] = version.takeIf { it.fitsSavedState() }
+        }
+
         private suspend fun reviewLatestEdit(patternId: Long) {
             val pattern =
                 savedPatternRepository.getById(patternId) ?: return setError(WebPatternEditorError.PatternUnavailable)
             if (!pattern.isWebPatternCompatible) return setError(WebPatternEditorError.NotEditable)
-            val base = savedStateHandle.get<WebPatternEditVersion>(KEY_EDIT_BASE)
             val latest = pattern.editVersion()
-            mutableUiState.update { it.copy(editReview = WebPatternEditReview.compare(base, it, latest)) }
+            mutableUiState.update { it.copy(editReview = WebPatternEditReview.compare(editBase, it, latest)) }
         }
 
         private suspend fun finishCreatedOrDuplicate(
@@ -561,7 +570,10 @@ class WebPatternEditorViewModel
                     persistState()
                 }
 
-                SavedPatternMetadataMutationResult.PatternMissing,
+                SavedPatternMetadataMutationResult.PatternMissing -> {
+                    resetMissingAttachment()
+                }
+
                 SavedPatternMetadataMutationResult.NotWebPattern,
                 SavedPatternMetadataMutationResult.StaleAction,
                 SavedPatternMetadataMutationResult.PersistenceFailure,
@@ -574,12 +586,16 @@ class WebPatternEditorViewModel
             }
         }
 
-        private fun setMutationError(
-            route: WebPatternEditorRoute,
-            createError: WebPatternEditorError,
-            updateError: WebPatternEditorError,
-        ) {
-            setError(if (route.origin == WebPatternEditorOrigin.Edit) updateError else createError)
+        private fun resetMissingAttachment() {
+            mutableUiState.update {
+                it.copy(
+                    didPersist = false,
+                    pendingAttachmentId = null,
+                    pendingReplacement = null,
+                    error = WebPatternEditorError.PatternUnavailable,
+                )
+            }
+            persistState()
         }
 
         private fun setError(error: WebPatternEditorError) {
@@ -607,14 +623,6 @@ class WebPatternEditorViewModel
             persistState()
         }
 
-        private fun hasCurrentDraft(): Boolean {
-            val state = mutableUiState.value
-            return state.route?.origin == WebPatternEditorOrigin.Edit ||
-                state.title.isNotBlank() ||
-                state.designer.isNotBlank() ||
-                state.url.isNotBlank()
-        }
-
         private fun applyIncomingShare(incoming: PendingIncomingWebPatternShare) {
             savedStateHandle[KEY_ACCEPTED_SHARE_REQUEST_ID] = incoming.requestId
             mutableUiState.update {
@@ -638,6 +646,12 @@ class WebPatternEditorViewModel
             savedStateHandle.saveWebPatternEditorState(mutableUiState.value)
         }
     }
+
+private fun WebPatternEditorUiState.hasCurrentDraft(): Boolean =
+    route?.origin == WebPatternEditorOrigin.Edit ||
+        title.isNotBlank() ||
+        designer.isNotBlank() ||
+        url.isNotBlank()
 
 private fun PatternShareError.toEditorError(): WebPatternEditorError =
     when (this) {
@@ -677,17 +691,26 @@ private const val COMPLETION_DETAIL = "detail"
 private const val COMPLETION_PROJECT = "project"
 private const val COMPLETION_RAVELRY = "ravelry"
 
+private const val MAX_SAVED_WEB_PATTERN_CHARS = 8_192
+
+private fun WebPatternEditVersion.fitsSavedState(): Boolean =
+    title.length.toLong() + designer.length + url.length <= MAX_SAVED_WEB_PATTERN_CHARS
+
 private fun SavedStateHandle.saveWebPatternEditorState(state: WebPatternEditorUiState) {
-    this[KEY_TITLE] = state.title
-    this[KEY_DESIGNER] = state.designer
-    this[KEY_URL] = state.url
+    val fits = state.title.length.toLong() + state.designer.length + state.url.length <= MAX_SAVED_WEB_PATTERN_CHARS
+    if (state.route?.origin == WebPatternEditorOrigin.Edit && !state.isLoading && state.expectedUpdatedAt != null) {
+        this[KEY_INITIALIZED] = fits || state.didPersist
+    }
+    this[KEY_TITLE] = state.title.takeIf { fits }
+    this[KEY_DESIGNER] = state.designer.takeIf { fits }
+    this[KEY_URL] = state.url.takeIf { fits }
     this[KEY_IS_LOADING] = state.isLoading
     this[KEY_IS_SAVING] = state.isSaving
     this[KEY_DID_PERSIST] = state.didPersist
     this[KEY_PENDING_ATTACHMENT_ID] = state.pendingAttachmentId
     this[KEY_ERROR] = state.error?.name
     this[KEY_EXPECTED_UPDATED_AT] = state.expectedUpdatedAt
-    this[KEY_EDIT_REVIEW] = state.editReview
+    this[KEY_EDIT_REVIEW] = state.editReview?.takeIf { fits && it.latest.fitsSavedState() }
     this[KEY_INCOMING_REQUEST_ID] = state.pendingIncomingShare?.requestId
     this[KEY_INCOMING_URL] = state.pendingIncomingShare?.url
     this[KEY_INCOMING_TITLE] = state.pendingIncomingShare?.titleSuggestion

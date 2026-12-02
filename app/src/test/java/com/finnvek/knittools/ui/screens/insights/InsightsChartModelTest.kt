@@ -111,6 +111,18 @@ class InsightsChartModelTest {
     }
 
     @Test
+    fun `all time keeps the first week when six calendar months span 27 weeks`() {
+        val first = LocalDate.of(2026, 6, 1)
+        val last = LocalDate.of(2026, 11, 30)
+        val axis = insightsChartAxis(TimeRange.ALL_TIME, last, first, monday)
+
+        assertEquals(PaceGroupingInterval.WEEK, axis.interval)
+        assertEquals(first, axis.bucketStarts.first())
+        assertEquals(last, axis.bucketStarts.last())
+        assertEquals(27, axis.bucketStarts.size)
+    }
+
+    @Test
     fun `all time starts at the first session month when history is long`() {
         val axis =
             insightsChartAxis(

@@ -175,18 +175,7 @@ fun KnitToolsNavHost(
     var deferOnboarding by rememberSaveable { mutableStateOf(false) }
     val externalEntry = requests.hasExternalEntry(externalEntryActive)
     var handledOnboardingLaunchId by rememberSaveable { mutableStateOf<String?>(null) }
-    val onboardingLaunch =
-        onboarding.draft
-            ?.takeIf { draft ->
-                !externalEntry &&
-                    onboarding.required == false &&
-                    draft.exitPending &&
-                    handledOnboardingLaunchId != draft.id
-            }?.let { draft ->
-                draft.projectId?.let { projectId ->
-                    CounterLaunchRequest(requestId = draft.id, projectId = projectId)
-                }
-            }
+    val onboardingLaunch = onboarding.pendingCounterLaunch(externalEntry, handledOnboardingLaunchId)
     val effectiveCounterLaunch = requests.counterLaunch ?: internalCounterLaunch ?: onboardingLaunch
     val onCounterLaunchHandled: (String) -> Unit = { requestId ->
         when {
@@ -208,21 +197,15 @@ fun KnitToolsNavHost(
         if (externalEntry) deferOnboarding = true
     }
     val showOnboarding =
-        launchRequestsReady &&
-            !externalEntry &&
-            !deferOnboarding &&
-            effectiveCounterLaunch == null &&
-            (currentRoute == null || currentRoute == Screen.ProjectList.route) &&
-            onboarding.required != false
+        launchRequestsReady && !externalEntry && !deferOnboarding && effectiveCounterLaunch == null &&
+            onboarding.canShowOnRoute(currentRoute)
     SideEffect { onOnboardingVisible(showOnboarding) }
     if (!launchRequestsReady) {
         SideEffect { onStartupReady(false) }
         return
     }
     if (showOnboarding) {
-        LaunchedEffect(onboarding.draft?.step) {
-            onScreenViewed(onboarding.draft?.step?.let { "onboarding/${it.name}" })
-        }
+        OnboardingScreenViewEffect(onboarding.draft?.step, onboardingViewModel, onScreenViewed)
         OnboardingRoute(onboardingViewModel, actions.onPurchasePro, onStartupReady)
         return
     }
@@ -482,7 +465,12 @@ private fun NavGraphBuilder.webPatternEditorDestination(
     // Dialogikohde: editori on lisäyssheet, ja edellinen näkymä jää näkyviin sen taakse.
     dialog(
         route = Screen.WebPatternEditor.ROUTE,
-        dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+        dialogProperties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
         arguments =
             listOf(
                 navArgument(Screen.WebPatternEditor.ARG_ORIGIN) {
@@ -568,6 +556,7 @@ private fun NavGraphBuilder.projectsGraph(
                 onStartupReady = { onStartupReady(backStackEntry, it) },
                 onOpenTools = { navController.navigateToTopLevel(TopLevelDestination.Tools) },
                 onOpenBackup = { navController.navigateSingleTopTo(Screen.Backup.route) },
+                onOpenSettings = { navController.navigateSingleTopTo(Screen.Settings.route) },
                 onOpenOverview = { projectId ->
                     navController.navigateSingleTopTo(Screen.ProjectOverview(projectId).route)
                 },
@@ -1012,7 +1001,7 @@ private fun NavGraphBuilder.libraryPatternViewerRoute(navController: NavHostCont
         var patternRouteState by remember(savedPatternId) { mutableStateOf<Pair<String, String>?>(null) }
         var patternRouteLoaded by remember(savedPatternId) { mutableStateOf(false) }
         LaunchedEffect(savedPatternId) {
-            val pattern = libraryViewModel.loadSavedPattern(savedPatternId).first()
+            val pattern = libraryViewModel.loadReadablePattern(savedPatternId).first()
             val localPdfUri = pattern?.localPdfUri?.takeIf { it.isNotBlank() }
             if (pattern != null && localPdfUri != null) patternRouteState = localPdfUri to pattern.name
             patternRouteLoaded = true
@@ -1497,7 +1486,7 @@ internal fun rememberRouteProjectReady(
     val navController = navControllerProvider()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
-    var ready by remember(projectId) { mutableStateOf(false) }
+    var ready by remember(projectId) { mutableStateOf(state.projectId == projectId) }
     LaunchedEffect(projectId, state.projectId, currentEntry?.id) {
         if (state.projectId == projectId) {
             ready = true

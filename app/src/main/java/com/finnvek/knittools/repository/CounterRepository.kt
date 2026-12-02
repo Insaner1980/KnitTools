@@ -52,6 +52,7 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.KnitSession
 import com.finnvek.knittools.domain.model.MainCounterChange
 import com.finnvek.knittools.domain.model.MainCounterLabelType
+import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.ProjectCompletion
 import com.finnvek.knittools.domain.model.ProjectCompletionSnapshot
 import com.finnvek.knittools.domain.model.ProjectCounterType
@@ -66,6 +67,7 @@ import com.finnvek.knittools.domain.model.sanitizeReadingGuideFraction
 import com.finnvek.knittools.domain.model.sanitizeReadingLineYFraction
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
+import com.finnvek.knittools.widget.CounterWidgetState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -94,10 +96,15 @@ data class ProjectCreationOptions(
     val attemptId: String? = null,
 )
 
+internal class OnboardingCreateTransactionException(
+    cause: Exception,
+) : Exception(cause)
+
 sealed interface ProjectCreationResult {
     data class Created(
         val projectId: Long,
         val wasFirstProject: Boolean = false,
+        val alreadyExisted: Boolean = false,
     ) : ProjectCreationResult
 
     data object LimitReached : ProjectCreationResult
@@ -252,8 +259,9 @@ class CounterRepository
 
         suspend fun findOnboardingProject(draftId: String): Long? = dao.findOnboardingProjectId(draftId)
 
+        @Suppress("TooGenericExceptionCaught") // The caller checks the receipt after any ambiguous transaction failure.
         suspend fun createOnboardingProject(
-            draft: com.finnvek.knittools.domain.model.OnboardingDraft,
+            draft: OnboardingDraft,
             canCreateAdditionalProjects: Boolean,
         ): ProjectCreationResult =
             withContext(ioDispatcher) {
@@ -262,55 +270,64 @@ class CounterRepository
                     dao.findOnboardingProjectId(draft.id)?.let {
                         return@withReferenceLock ProjectCreationResult.Created(it)
                     }
-                    val count =
-                        parseProjectStartCount(draft.initialCount)
-                            ?: return@withReferenceLock ProjectCreationResult.InvalidProject
-                    val target = parseTargetRows(draft.targetRows)
-                    if (draft.id.isBlank() || target == TargetInput.Invalid) {
-                        return@withReferenceLock ProjectCreationResult.InvalidProject
-                    }
+                    val startValues =
+                        onboardingStartValues(draft) ?: return@withReferenceLock ProjectCreationResult.InvalidProject
                     val pdfUri = draft.pdfUri
                     val pdfName = draft.pdfName.orEmpty()
                     if (pdfUri != null && projectDocumentRepository.preflightImportedPdf(pdfUri, pdfName) != null) {
                         return@withReferenceLock ProjectCreationResult.InvalidProject
                     }
-                    transactionRunner.run {
-                        dao.findOnboardingProjectId(draft.id)?.let { return@run ProjectCreationResult.Created(it) }
-                        val result =
-                            insertProjectInCurrentTransaction(
-                                name = draft.name,
-                                craftType = draft.projectCraftType,
-                                mainCounterLabelType = draft.projectCraftType.defaultMainCounterLabelType(),
-                                mainCounterCustomLabel = null,
-                                canCreateAdditionalProjects = canCreateAdditionalProjects,
-                                targetFolderId = null,
-                                startValues = ProjectStartValues(count, (target as? TargetInput.Valid)?.value),
-                            )
-                        if (result !is ProjectCreationResult.Created) return@run result
-                        pdfUri?.let { uri ->
-                            val added =
-                                projectDocumentRepository.addImportedPdfInCurrentTransaction(
-                                    result.projectId,
-                                    uri,
-                                    pdfName,
+                    try {
+                        transactionRunner.run {
+                            dao.findOnboardingProjectId(draft.id)?.let { return@run ProjectCreationResult.Created(it) }
+                            val result =
+                                insertProjectInCurrentTransaction(
+                                    name = draft.name,
+                                    craftType = draft.projectCraftType,
+                                    mainCounterLabelType = draft.projectCraftType.defaultMainCounterLabelType(),
+                                    mainCounterCustomLabel = null,
+                                    canCreateAdditionalProjects = canCreateAdditionalProjects,
+                                    targetFolderId = null,
+                                    startValues = startValues,
                                 )
-                            check(
-                                added is ProjectDocumentMutationResult.Added,
-                            ) { "Onboarding PDF attachment failed" }
-                            linkPrimaryDocumentPatternInTransaction(result.projectId, null, added)
+                            if (result !is ProjectCreationResult.Created) return@run result
+                            attachOnboardingPdfInCurrentTransaction(result.projectId, pdfUri, pdfName)
+                            dao.insertOnboardingProject(
+                                com.finnvek.knittools.data.local
+                                    .OnboardingProjectEntity(draft.id, result.projectId),
+                            )
+                            result
                         }
-                        dao.insertOnboardingProject(
-                            com.finnvek.knittools.data.local
-                                .OnboardingProjectEntity(draft.id, result.projectId),
-                        )
-                        result
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        throw OnboardingCreateTransactionException(failure)
                     }
                 }
             }
 
+        private suspend fun attachOnboardingPdfInCurrentTransaction(
+            projectId: Long,
+            pdfUri: String?,
+            pdfName: String,
+        ) {
+            if (pdfUri == null) return
+            val added = projectDocumentRepository.addImportedPdfInCurrentTransaction(projectId, pdfUri, pdfName)
+            check(added is ProjectDocumentMutationResult.Added) { "Onboarding PDF attachment failed" }
+            linkPrimaryDocumentPatternInTransaction(projectId, null, added)
+        }
+
+        private fun onboardingStartValues(draft: OnboardingDraft): ProjectStartValues? {
+            if (draft.id.isBlank()) return null
+            val count = parseProjectStartCount(draft.initialCount) ?: return null
+            val target = parseTargetRows(draft.targetRows)
+            if (target == TargetInput.Invalid) return null
+            return ProjectStartValues(count, (target as? TargetInput.Valid)?.value)
+        }
+
         suspend fun findProjectCreationResult(attemptId: String): ProjectCreationResult.Created? =
             dao.findProjectCreationReceipt(attemptId)?.let { receipt ->
-                ProjectCreationResult.Created(receipt.projectId, receipt.wasFirstProject)
+                ProjectCreationResult.Created(receipt.projectId, receipt.wasFirstProject, alreadyExisted = true)
             }
 
         suspend fun createProject(
@@ -380,7 +397,7 @@ class CounterRepository
                 transactionRunner.run {
                     // A restored save can retry the same staged file after the original transaction committed.
                     projectDocumentRepository.getFirstProjectIdByUri(patternUri)?.let { projectId ->
-                        return@run ProjectCreationResult.Created(projectId)
+                        return@run ProjectCreationResult.Created(projectId, alreadyExisted = true)
                     }
                     val created =
                         insertProjectInCurrentTransaction(
@@ -1418,7 +1435,7 @@ class CounterRepository
                 .getCountersForProject(projectId)
                 .first()
                 .filter { counter ->
-                    counter.linkedToMainCounter &&
+                    (counterDeltas?.containsKey(counter.id) ?: counter.linkedToMainCounter) &&
                         ProjectCounterLogic.canLinkToMainCounter(
                             ProjectCounterType.fromPersistedValue(counter.counterType),
                         )
@@ -1830,7 +1847,7 @@ class CounterRepository
                     ProjectDeletionResult.Deleted
                 }
             if (result == ProjectDeletionResult.Deleted) {
-                cleanup?.let { cleanupProjectFiles(it) }
+                cleanup?.let { finishProjectDeletion(it) }
             }
             return result
         }
@@ -1850,8 +1867,13 @@ class CounterRepository
             return ProjectFileCleanup(projectId = id, patternUris = patternUris)
         }
 
-        private suspend fun cleanupProjectFiles(cleanup: ProjectFileCleanup) {
+        private suspend fun finishProjectDeletion(cleanup: ProjectFileCleanup) {
             withContext(NonCancellable) {
+                try {
+                    CounterWidgetState.refreshAll(context)
+                } catch (_: Exception) {
+                    // A widget refresh failure must not undo the result or skip file cleanup.
+                }
                 withContext(ioDispatcher) {
                     runCatching { photoStorage.deleteProjectPhotos(context, cleanup.projectId) }
                     runCatching { patternDocumentStorage.deleteProjectCaptureImages(context, cleanup.projectId) }

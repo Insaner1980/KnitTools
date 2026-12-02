@@ -38,10 +38,9 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class WebPatternEditorViewModelTest {
-    private val dispatcher = StandardTestDispatcher()
-    private val patterns = mockk<SavedPatternRepository>()
-    private val projects = mockk<CounterRepository>()
+abstract class WebPatternEditorTestFixture {
+    protected val dispatcher = StandardTestDispatcher()
+    protected val projects = mockk<CounterRepository>()
 
     @Before
     fun setUp() {
@@ -52,6 +51,11 @@ class WebPatternEditorViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
+    private val patterns = mockk<SavedPatternRepository>()
 
     @Test
     fun savedPatternAttachmentRetriesAfterRecreationWithoutCreatingAnotherRow() =
@@ -96,6 +100,36 @@ class WebPatternEditorViewModelTest {
             assertEquals("https://example.com/bad url", restored.uiState.value.url)
             assertFalse(restored.uiState.value.canSave)
             coVerify(exactly = 0) { patterns.createWebPattern(any()) }
+        }
+
+    @Test
+    fun oversizedDraftCannotRestoreAPartiallySubmittablePattern() =
+        runTest {
+            val handle = routeHandle(WebPatternEditorOrigin.Manual)
+            val editor = model(handle)
+            editor.updateTitle("Draft")
+            editor.updateUrl("https://example.com/pattern")
+            val large = "a".repeat(524_289)
+            editor.updateDesigner(large)
+            assertEquals(large, editor.uiState.value.designer)
+            assertFalse(model(handle.restoredCopy()).uiState.value.canSave)
+            editor.updateDesigner("Designer")
+            assertTrue(model(handle.restoredCopy()).uiState.value.canSave)
+        }
+
+    @Test
+    fun oversizedEditReopensTheSavedPatternAfterProcessLoss() =
+        runTest {
+            val pattern = webPattern(9L)
+            coEvery { patterns.getById(9L) } returns pattern
+            val handle = routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L)
+            val editor = model(handle)
+            runCurrent()
+            editor.updateDesigner("a".repeat(524_289))
+            val restored = model(handle.restoredCopy())
+            runCurrent()
+            assertEquals(pattern.name, restored.uiState.value.title)
+            assertEquals(pattern.designerName.orEmpty(), restored.uiState.value.designer)
         }
 
     // CPD-OFF: Jaon ja korvauksen skenaariokohtainen asetelma pidetaan testien yhteydessa.
@@ -556,7 +590,10 @@ class WebPatternEditorViewModelTest {
         }
 
     private fun model(handle: SavedStateHandle) = WebPatternEditorViewModel(patterns, projects, handle)
+}
 
+@OptIn(ExperimentalCoroutinesApi::class)
+class WebPatternEditorConcurrentEditTest : WebPatternEditorTestFixture() {
     private fun concurrentEditorsRepository(): SavedPatternRepository {
         var row = webPattern(9L).toEntity()
         val dao = mockk<SavedPatternDao>()
@@ -663,30 +700,30 @@ class WebPatternEditorViewModelTest {
             assertEquals("https://example.com/draft", result.webPatternUrlOrNull?.originalUrl)
             assertTrue(restored.uiState.value.completion is WebPatternEditorCompletion.OpenDetail)
         }
-
-    private fun routeHandle(
-        origin: WebPatternEditorOrigin,
-        projectId: Long? = null,
-        patternId: Long? = null,
-    ) = SavedStateHandle(
-        buildMap<String, Any?> {
-            put(Screen.WebPatternEditor.ARG_ORIGIN, origin.persistedValue)
-            projectId?.let { put(Screen.WebPatternEditor.ARG_PROJECT_ID, it) }
-            patternId?.let { put(Screen.WebPatternEditor.ARG_PATTERN_ID, it) }
-        },
-    )
-
-    private fun SavedStateHandle.restoredCopy(): SavedStateHandle =
-        SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
-
-    private fun webPattern(id: Long) =
-        SavedPattern(
-            id = id,
-            source = SavedPatternSource.WebLink,
-            name = "Pattern",
-            designerName = "Designer",
-            originalUrl = "https://example.com/pattern",
-            canonicalUrl = "https://example.com/pattern",
-            updatedAt = 5L,
-        )
 }
+
+private fun routeHandle(
+    origin: WebPatternEditorOrigin,
+    projectId: Long? = null,
+    patternId: Long? = null,
+) = SavedStateHandle(
+    buildMap<String, Any?> {
+        put(Screen.WebPatternEditor.ARG_ORIGIN, origin.persistedValue)
+        projectId?.let { put(Screen.WebPatternEditor.ARG_PROJECT_ID, it) }
+        patternId?.let { put(Screen.WebPatternEditor.ARG_PATTERN_ID, it) }
+    },
+)
+
+private fun SavedStateHandle.restoredCopy(): SavedStateHandle =
+    SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
+
+private fun webPattern(id: Long) =
+    SavedPattern(
+        id = id,
+        source = SavedPatternSource.WebLink,
+        name = "Pattern",
+        designerName = "Designer",
+        originalUrl = "https://example.com/pattern",
+        canonicalUrl = "https://example.com/pattern",
+        updatedAt = 5L,
+    )

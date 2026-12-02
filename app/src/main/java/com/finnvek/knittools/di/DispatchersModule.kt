@@ -16,7 +16,7 @@ object AppDispatchers {
     val IO: CoroutineDispatcher = Dispatchers.IO
 
     @Suppress("kotlin:S6310")
-    val Main: CoroutineDispatcher = Dispatchers.Main.immediate
+    val Main: CoroutineDispatcher get() = Dispatchers.Main.immediate
 }
 
 @Qualifier

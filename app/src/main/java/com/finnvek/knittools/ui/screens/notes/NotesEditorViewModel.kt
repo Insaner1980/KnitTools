@@ -8,6 +8,7 @@ import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.NotesDraft
 import com.finnvek.knittools.data.storage.NotesDraftStorage
 import com.finnvek.knittools.di.ApplicationScope
+import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.repository.CancelledNotesMerge
@@ -44,6 +45,7 @@ data class NotesEditorUiState(
     val canEditNotes: Boolean = false,
     val isMissingProject: Boolean = false,
     val saveFailed: Boolean = false,
+    val draftRecoveryFailed: Boolean = false,
     val exitRequested: Boolean = false,
 )
 
@@ -135,7 +137,7 @@ class NotesEditorViewModel
                             } else {
                                 project.notes
                             }
-                        hasLocalEdits = hasRestoredDraft || restoredDraftNeedsReview
+                        hasLocalEdits = hasRestoredDraft
                     }
                     _uiState.update { state ->
                         state.copy(
@@ -151,6 +153,8 @@ class NotesEditorViewModel
                             canEditNotes = canEditNotes,
                             isMissingProject = false,
                             saveFailed = state.saveFailed || restoredDraftNeedsReview,
+                            draftRecoveryFailed =
+                                state.draftRecoveryFailed || (restoredDraftNeedsReview && !hasRestoredDraft),
                         )
                     }
                     if (hasRestoredDraft && !restoredDraftNeedsReview) {
@@ -165,14 +169,23 @@ class NotesEditorViewModel
             }
         }
 
-        fun onNotesChanged(text: String) {
+        fun onNotesChanged(
+            text: String,
+            displayedNotes: String? = null,
+        ) {
             val loadedProjectId = projectId ?: return
             val state = _uiState.value
             if (state.isMissingProject || !state.isLoaded || !state.canEditNotes) return
+            val editedNotes =
+                if (displayedNotes != null && displayedNotes != state.notes) {
+                    mergeProjectNotes(displayedNotes, text, state.notes)
+                } else {
+                    text
+                }
             restoredDraftNeedsReview = false
-            _uiState.update { it.copy(notes = text, exitRequested = false) }
+            _uiState.update { it.copy(notes = editedNotes, exitRequested = false, draftRecoveryFailed = false) }
             submittedWrite()?.takeIf { it.job.isActive }?.let { interruptedWrite = it }
-            hasLocalEdits = text != persistedNotes || interruptedWrite != null
+            hasLocalEdits = editedNotes != persistedNotes || interruptedWrite != null
             saveJob?.cancel()
             if (!hasLocalEdits) {
                 persistedNotes = latestStoredNotes
@@ -180,7 +193,7 @@ class NotesEditorViewModel
                 _uiState.update { it.copy(notes = persistedNotes, saveFailed = false) }
                 return
             }
-            saveDraft(text, persistedNotes)
+            saveDraft(editedNotes, persistedNotes)
             scheduleSave(loadedProjectId)
         }
 
@@ -190,7 +203,9 @@ class NotesEditorViewModel
         }
 
         fun cancelFirstNotesCreation() {
-            if (persistedNotes.isEmpty() && _uiState.value.notes.isEmpty()) {
+            if (persistedNotes.isEmpty() && _uiState.value.notes.isEmpty() &&
+                interruptedWrite == null && !hasLocalEdits
+            ) {
                 savedStateHandle.remove<Boolean>(NOTES_CREATION_AUTHORIZED_KEY)
                 _uiState.update { it.copy(canEditNotes = false) }
             }
@@ -203,6 +218,7 @@ class NotesEditorViewModel
                 if (exitAfterSave) requestExit()
                 return
             }
+            if (state.draftRecoveryFailed) return
             restoredDraftNeedsReview = false
             val write = activeWrite
             if (write != null && saveJob?.isActive == true) {
@@ -262,8 +278,33 @@ class NotesEditorViewModel
                 analytics.track(UsageEvent.NOTES_SAVED)
             }
             if (interruptedWrite?.job === currentCoroutineContext()[Job]) interruptedWrite = null
-            persistedNotes = savedProject.notes
-            if (observationVersion == notesObservationVersion) latestStoredNotes = savedProject.notes
+            val storedNotes =
+                if (observationVersion != notesObservationVersion && latestStoredNotes != savedProject.notes) {
+                    readStoredNotes(loadedProjectId).getOrElse {
+                        activeWrite?.committed = true
+                        interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
+                        _uiState.update { it.copy(saveFailed = true) }
+                        return false
+                    }
+                } else {
+                    savedProject.notes
+                }
+            return if (storedNotes == null) {
+                _uiState.update { it.copy(isMissingProject = true) }
+                false
+            } else {
+                applySavedNotes(savedProject, requestedNotes, storedNotes)
+                true
+            }
+        }
+
+        private fun applySavedNotes(
+            savedProject: CounterProject,
+            requestedNotes: String,
+            storedNotes: String,
+        ) {
+            persistedNotes = storedNotes
+            latestStoredNotes = storedNotes
             if (savedProject.notesCreated) {
                 savedStateHandle.remove<Boolean>(NOTES_CREATION_AUTHORIZED_KEY)
             }
@@ -288,7 +329,6 @@ class NotesEditorViewModel
                     saveFailed = false,
                 )
             }
-            return true
         }
 
         private fun scheduleSave(
@@ -388,7 +428,9 @@ class NotesEditorViewModel
             persistedNotes = latestStoredNotes
             hasLocalEdits = false
             clearSavedDraft()
-            _uiState.update { it.copy(notes = persistedNotes, saveFailed = false, exitRequested = false) }
+            _uiState.update {
+                it.copy(notes = persistedNotes, saveFailed = false, draftRecoveryFailed = false, exitRequested = false)
+            }
         }
 
         private fun saveDraft(
@@ -443,7 +485,7 @@ class NotesEditorViewModel
                 restoreNotesDraftPatch(patch, storedNotes)?.let { return it }
                 restoredDraftNeedsReview = true
             }
-            val diskDraft = draftFileId()?.let { draftStorage.read(loadedProjectId, it) }
+            val diskDraft = draftFileMutex.withLock { draftFileId()?.let { draftStorage.read(loadedProjectId, it) } }
             return diskDraft ?: savedStateHandle.get<String>(NOTES_DRAFT_KEY)?.let {
                 NotesDraft(it, savedStateHandle[NOTES_DRAFT_BASE_KEY])
             }
@@ -543,6 +585,7 @@ class NotesEditorViewModel
             var exitAfterSave: Boolean,
             var submittedNotes: String? = null,
             var cancelledMerge: CancelledNotesMerge? = null,
+            var committed: Boolean = false,
         )
 
         private data class InterruptedNotesWrite(
@@ -556,6 +599,7 @@ class NotesEditorViewModel
                 stored: String,
                 observed: String,
             ): Pair<String, String> {
+                if (write.committed) return stored to mergeProjectNotes(submittedNotes, requested, stored)
                 val merge = write.cancelledMerge
                 if (merge != null) {
                     val current = if (stored == merge.mergedNotes) merge.previousNotes else stored

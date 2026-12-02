@@ -57,7 +57,8 @@ internal fun PatternImageImportSurface(
     val canEditPages = !busy && !state.attachmentPending
     val cameraRetake =
         state.origin == PatternImageImportOrigin.CAMERA &&
-            state.phase == PatternImageImportPhase.ERROR &&
+            canEditPages &&
+            (state.phase == PatternImageImportPhase.IDLE || state.phase == PatternImageImportPhase.ERROR) &&
             state.selection.pages.isEmpty() &&
             !state.cameraCapturePending
     Column(

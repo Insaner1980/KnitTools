@@ -319,8 +319,9 @@ class InsightsViewModelTest {
             sessionRows.emit(emptyList())
             advanceUntilIdle()
 
-            assertFalse(viewModel.uiState.value.isLoading)
-            job.cancel()
+            assertEquals(listOf(true, false), observed.map { it.isLoading })
+            assertTrue(viewModel.uiState.value.isLoading)
+            job.join()
         }
 
     @Test

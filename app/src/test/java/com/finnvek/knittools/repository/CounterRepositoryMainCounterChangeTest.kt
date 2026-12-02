@@ -61,7 +61,7 @@ class CounterRepositoryMainCounterChangeTest {
                 val addedLater = linked.copy(id = 21L, count = 9)
                 every { counterDao.getCountersForProject(7L) } answers { flowOf(listOf(linked, addedLater)) }
                 val manualDelta = if (change == MainCounterChange.Reset) 1 else 0
-                linked = linked.copy(count = linked.count + manualDelta)
+                linked = linked.copy(count = linked.count + manualDelta, linkedToMainCounter = false)
 
                 assertTrue(buildRepository(projectDao, counterDao).applyMainCounterChange(7L, MainCounterChange.Undo))
 

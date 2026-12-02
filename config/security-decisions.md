@@ -25,25 +25,37 @@ Mitigations:
 
 ## Firebase Crashlytics
 
-Decision date: 2026-09-14
-Status: Approved by the user's explicit installation request
+The 2026-11-30 decision replaces the previous automatic-reporting configuration with independent opt-in release Crashlytics. Unknown and declined keep Firebase uninitialized. The merged manifest excludes `FirebaseInitProvider` and defaults collection to false. Application-owned initialization starts only after a committed grant loads. Firebase Installations and Sessions can also run with permission, including during normal app use.
 
-Automatic Firebase Crashlytics crash and ANR reporting is enabled for the release variant. The Crashlytics Gradle plugin uploads release R8 mapping files for readable stack traces. Debug and baseline-profile variants disable collection and mapping uploads; debug Sentry remains unchanged. Google Analytics, breadcrumbs, custom logs, user identifiers, and project metadata are not added.
+An upgrade can leave local session files, finalized reports or work already handed to Google DataTransport. The app clears prior Crashlytics sessions before a new consent period and checks queued diagnostic records at the shared CCT backend. Transport health metrics stay blocked. Other traffic, including Play Billing, continues through the delegate. Withdrawal blocks new report transfers. Transfers already in progress may finish, the SDK shuts down fully at the next app start, and re-enabling can require a restart. Reports already received remain with Google.
 
-The SDK uses the existing Firebase BoM and ignored `app/google-services.json` configuration. This is a narrow exception to the earlier Firebase and release crash-reporting restrictions. The in-app privacy summary discloses Crashlytics reporting.
-
-Setup follows https://firebase.google.com/docs/crashlytics/android/get-started and https://firebase.google.com/docs/crashlytics/android/get-deobfuscated-reports. Live verification requires the real Firebase config, a release build on a test device, a controlled test crash, app restart, and confirmation of the report in Firebase Console. Do not ship a test-crash trigger. Store privacy disclosures must account for the enabled SDK before publication.
+Release R8 mapping upload remains a build operation for deobfuscation. Debug and benchmark mapping uploads stay disabled. The existing Firebase BoM and Google Services configuration remain for the build. Debug-only Sentry retains its separate configuration. No Google Analytics, custom logs, project content or user identifiers have been added to diagnostics.
 
 ## PostHog usage analytics
 
 Decision date: 2026-09-14
 Status: Approved by the user's request for broad usage information and supplied project token
 
-Release builds may send predefined usage events to PostHog EU after the user enables Share usage statistics in Settings. The preference defaults to false. The SDK is lazy and is not initialized before consent; debug and benchmark variants never enable the controller. Disabling the setting stops new capture and opts the SDK out. Previously received reports are not deleted by the switch.
+Release builds may send predefined usage events to PostHog EU after a committed grant. Continue on Welcome saves the draft decision and Settings saves individual usage changes. A missing decision is off. An existing explicit grant or withdrawal retains its meaning. Debug and benchmark builds disable collection. Withdrawal blocks new capture and delivery from the old queue. An in-flight transfer can complete, and already received events remain subject to provider handling. The SDK retains its pseudonymous installation identity across withdrawal and re-grant.
 
 Events contain no project IDs, names, notes, pattern URLs, PDFs, photos, search text, counter values, billing state, or account identity. Screen names come from an explicit allowlist. The SDK supplies pseudonymous installation/session identifiers and app/device context; events set `$geoip_disable` to prevent IP geolocation enrichment. Session replay, automatic screen/deep-link/lifecycle capture, push capture, error capture, person profiles, and feature flags are disabled. The SDK may fetch its remote configuration after consent; optional capture features remain disabled locally. No PostHog logger is called.
 
 The public project token is stored in ignored local configuration or an environment variable and is embedded in the app as required by the SDK. Personal and project-secret API keys must never be embedded. This is a narrow exception to the previous analytics prohibition. See `config/posthog.md` for the event contract and verification limits.
+
+### Publisher handoff for the policy and Google Play
+
+The publisher’s KnitTools privacy section returned HTTP 200 with its anchor on 2026-11-30. It still described Ravelry OAuth through Firebase Auth/Functions and omitted PostHog. It listed contact@finnvek.com. The repository policy text covers opt-in crash reports and usage statistics. Verify the actual Store policy URL, responsible controller and contact authority, processor arrangements, retention, onward transfers and workable request/deletion channels with the publisher before adding assurances about them. [Public policy](https://finnvek.com/privacy#knittools) and [replacement text](../PRIVACY-POLICY.md).
+
+| Play Data safety field | Change for this Android artifact |
+| --- | --- |
+| App activity → App interactions | Declare optional collection for analytics through PostHog. Examples include onboarding steps, feature actions, app sessions, screen visits and durations. A fresh install can continue with usage sharing off. App activity collected independently by any other SDK must be reflected in the final category answer. |
+| Device or other IDs | Include PostHog’s pseudonymous installation ID and session linkage for analytics, and Firebase installation identifiers for optional crash diagnostics. Check Play SDKs and other recipients before choosing optional for the whole category. |
+| App info and performance → Crash logs | Include Crashlytics reports sent after opt-in for app stability. Compare this with older distributed builds and any other included SDK that collects crash logs. |
+| App info and performance → Diagnostics / Other app performance data | Include optional Firebase crash, freeze and session diagnostics. Review the remaining independent Google Play Billing diagnostics and SDK metadata used for troubleshooting, including bounded PostHog SDK diagnostics where applicable. |
+| Session activity | Include PostHog session-linked visits and associated pseudonymous IDs. Firebase quality sessions can include normal launches after a separate crash-report grant. Android vitals operates separately. |
+| Collection, sharing and security practices | Compare all versions currently distributed on the Play tracks covered by the form. If users cannot avoid a category on a covered version or through another integration, keep that category required. Classify sharing using actual service-provider agreements and onward uses. Verify all relevant transfers before selecting encryption in transit, and verify the real deletion process and URL before promising deletion. Keep independent Play purchase/restore, update/review and web flows in the existing inventory. |
+
+Play’s instructions explain collection through libraries, the service-provider exception for sharing and how versions are combined. Review the final signed artifact and covered distribution before submitting. [Play Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), [Android data-use guidance](https://developer.android.com/privacy-and-security/declare-data-use), [Firebase Android disclosure](https://firebase.google.com/docs/android/play-data-disclosure) and [Android vitals](https://developer.android.com/google/play/vitals).
 
 ## In-app Ravelry browser and PDF downloads
 
@@ -58,6 +70,6 @@ Mitigations:
 - A download is accepted only when the user taps a download link and it is a PDF (MIME type or file name). `WebPdfDownloader` follows redirects manually, accepts only HTTPS hops, sends each hop only the cookies the WebView holds for that exact URL (Ravelry cookies are not forwarded to file hosts), and caps the size at 100 MB.
 - The downloaded file goes to the app cache and is copied through `PatternDocumentStorage.copyPdfToInternal`, which validates that it is a readable PDF and enforces the storage budget; the cache copy is deleted afterwards. The same Tallenna ohje sheet is used as for PDFs opened from other apps.
 - Purchased or free patterns are downloaded only through the user's own signed-in Ravelry session, exactly as in a browser; KnitTools does not bypass Ravelry access control.
-- Recognized checkout and payment destinations are blocked in WebView. `isRavelryPurchaseUrl` recognizes Ravelry `checkout` and `purchase_gift` paths, a `checkout.` Ravelry host, and PayPal, Stripe, and Braintree hosts. The app opens the page where the purchase started in the user's browser or offers a link to open it. The Ravelry checkout paths were checked on a device with a real account on 2026-11-25. A purchased PDF can then be downloaded in the in-app browser.
+- WebView rejects intercepted requests to recognized checkout and payment destinations. `isRavelryPurchaseUrl` recognizes Ravelry `checkout` and `purchase_gift` paths, a `checkout.` Ravelry host, and PayPal, Stripe, and Braintree hosts. A 307 or 308 redirect can reach its destination before WebView reports the resulting document. The additional frame guard requires document-start script support. When checkout starts from the current main page, the app opens the last eligible Ravelry page in the user's browser. The Ravelry checkout paths were checked on a device with a real account on 2026-11-25. A purchased PDF can then be downloaded in the in-app browser.
 
 On 2026-11-28, the project owner removed the written-permission criterion from [KnitTools release planning](../JULKAISUTARKISTUKSET.md). Google Play's WebView spam policy applies to apps whose primary purpose is to provide a WebView of a site or drive affiliate traffic. KnitTools' primary purpose is to manage craft projects. [Google Play spam policy](https://support.google.com/googleplay/android-developer/answer/9899034)

@@ -61,6 +61,7 @@ import com.finnvek.knittools.ui.components.NumberInputOptions
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.SegmentedToggleSurface
+import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.theme.PatternAnnotationTokens
@@ -348,7 +349,7 @@ private fun PatternTextEditorDialog(
     @StringRes writeFailureRes: Int = R.string.generic_error_unknown,
     textConflict: Boolean = false,
 ) {
-    var text by rememberSaveable { mutableStateOf(initialText) }
+    var text by rememberSaveableText(initialText)
     ScrollableFormDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
         title = { Text(stringResource(titleRes)) },
@@ -386,8 +387,8 @@ private fun PatternCalloutEditorDialog(
     isSaving: Boolean,
     writeFailed: Boolean,
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var description by rememberSaveable { mutableStateOf("") }
+    var title by rememberSaveableText()
+    var description by rememberSaveableText()
     ScrollableFormDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
         title = { Text(stringResource(R.string.pattern_annotation_callout_editor_title)) },
@@ -432,9 +433,9 @@ private fun PatternChartTrackerDialog(
     isSaving: Boolean,
     writeFailed: Boolean,
 ) {
-    var rows by rememberSaveable { mutableStateOf(DEFAULT_CHART_DIMENSION.toString()) }
-    var columns by rememberSaveable { mutableStateOf(DEFAULT_CHART_DIMENSION.toString()) }
-    var gridStartIndex by rememberSaveable { mutableStateOf("0") }
+    var rows by rememberSaveableText(DEFAULT_CHART_DIMENSION.toString())
+    var columns by rememberSaveableText(DEFAULT_CHART_DIMENSION.toString())
+    var gridStartIndex by rememberSaveableText("0")
     var rowDirection by rememberSaveable { mutableStateOf(ChartRowDirection.BOTTOM_TO_TOP) }
     var columnDirection by rememberSaveable { mutableStateOf(ChartColumnDirection.LEFT_TO_RIGHT) }
     var trackingMode by rememberSaveable { mutableStateOf(ChartTrackingMode.ACTIVE_ROW) }

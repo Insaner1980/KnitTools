@@ -14,10 +14,23 @@ $checkerScript = Join-Path $checkerRoot "tools\InstallDebugToDevice.ps1"
 if (-not (Test-Path -LiteralPath $checkerScript -PathType Leaf)) {
     throw "Android-check script not found: $checkerScript (ANDROID_CHECK_ROOT)."
 }
-& $checkerScript `
-    -ProjectRoot (Resolve-Path "$PSScriptRoot\..") `
-    -ResolveOnly:$ResolveOnly `
-    -NoBuild:$NoBuild `
-    -ApkPath $ApkPath `
-    @AdbArgs
-exit $LASTEXITCODE
+$previousSerial = $env:ANDROID_SERIAL
+try {
+    if ($AdbArgs -and $AdbArgs[0] -ceq '-s') {
+        if ($AdbArgs.Count -lt 2 -or [string]::IsNullOrWhiteSpace($AdbArgs[1])) {
+            throw 'adb -s requires a device serial.'
+        }
+        # The shared installer forwards its remaining arguments to the install subcommand.
+        $env:ANDROID_SERIAL = $AdbArgs[1]
+        $AdbArgs = @($AdbArgs | Select-Object -Skip 2)
+    }
+    & $checkerScript `
+        -ProjectRoot (Resolve-Path "$PSScriptRoot\..") `
+        -ResolveOnly:$ResolveOnly `
+        -NoBuild:$NoBuild `
+        -ApkPath $ApkPath `
+        @AdbArgs
+    exit $LASTEXITCODE
+} finally {
+    $env:ANDROID_SERIAL = $previousSerial
+}

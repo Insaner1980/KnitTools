@@ -3553,8 +3553,10 @@ class CounterViewModel
             launchProjectContentMutation {
                 stitchSaveMutex.withLock {
                     val saved = tryProjectWrite(operation)
+                    val readVersion = counterStateVersion
                     val persisted = repository.getProject(projectId) ?: return@withLock false
                     if (actionVersion == stitchActionVersion &&
+                        readVersion == counterStateVersion &&
                         selectionVersion == projectSelectionVersion &&
                         _uiState.value.projectId == projectId
                     ) {

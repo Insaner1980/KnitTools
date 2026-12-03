@@ -16,6 +16,30 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterRemainingWriteResultTest : CounterViewModelFixture() {
     @Test
+    fun `a delayed stitch read cannot undo an observed main counter reset`() =
+        runTest {
+            val project = observedProject.value.copy(stitchCount = 10, stitchTrackingEnabled = true)
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            val vm = viewModel()
+            advanceUntilIdle()
+            val read = CompletableDeferred<Unit>()
+            coEvery { repository.applyStitchChange(7L, true) } returns true
+            coEvery { repository.getProject(7L) } coAnswers {
+                read.await()
+                project.copy(currentStitch = 1)
+            }
+            vm.incrementStitch()
+            advanceUntilIdle()
+            assertEquals(1, vm.uiState.value.currentStitch)
+            observedProject.value = project.copy(count = project.count + 1)
+            advanceUntilIdle()
+            read.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(0, vm.uiState.value.currentStitch)
+        }
+
+    @Test
     fun `earlier stitch save preserves the next optimistic increment`() =
         runTest {
             var stored = observedProject.value.copy(stitchCount = 10, currentStitch = 0, stitchTrackingEnabled = true)

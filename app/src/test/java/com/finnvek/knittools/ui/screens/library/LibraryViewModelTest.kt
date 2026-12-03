@@ -110,6 +110,25 @@ abstract class LibraryViewModelTestFixture {
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryViewModelTest : LibraryViewModelTestFixture() {
     @Test
+    fun `photo count refreshes provider availability and continues observing database changes`() =
+        runTest {
+            val beforeResume = MutableStateFlow(1)
+            val afterResume = MutableStateFlow(3)
+            every { progressPhotoRepository.getAllPhotoCount() } returnsMany listOf(beforeResume, afterResume)
+            val vm = createViewModel()
+            val counts = mutableListOf<Int>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.photoCount.collect { counts += it } }
+            runCurrent()
+            beforeResume.value = 2
+            runCurrent()
+            vm.refreshPhotoAvailability()
+            runCurrent()
+            afterResume.value = 4
+            runCurrent()
+            assertEquals(listOf(1, 2, 3, 4), counts)
+        }
+
+    @Test
     fun restoredLibraryDeliversUnseenErrorsOnceAndContinuesYarnSuccessIds() =
         runTest {
             val photo = progressPhoto(4L)

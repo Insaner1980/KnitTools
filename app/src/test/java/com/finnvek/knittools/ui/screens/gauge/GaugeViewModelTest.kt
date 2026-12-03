@@ -612,6 +612,24 @@ class GaugeViewModelTest {
         }
 
     @Test
+    fun `manual gauge text follows basis changes before and after the swatch is hidden`() {
+        val vm = model()
+        vm.onAction(GaugeAction.SwatchInput(false))
+        vm.edit(GaugeField.ACTUAL_STITCHES, "20")
+        vm.edit(GaugeField.ACTUAL_ROWS, "30")
+        vm.onAction(GaugeAction.SwatchInput(true))
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_4_INCHES))
+        vm.onAction(GaugeAction.SwatchInput(false))
+        val imperial = vm.state.value
+        assertEquals(20.32, imperial.input(GaugeField.ACTUAL_STITCHES).text.toDouble(), 0.00001)
+        assertEquals(30.48, imperial.input(GaugeField.ACTUAL_ROWS).text.toDouble(), 0.00001)
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_10_CM))
+        val metric = vm.state.value
+        assertEquals("20", metric.input(GaugeField.ACTUAL_STITCHES).text)
+        assertEquals("30", metric.input(GaugeField.ACTUAL_ROWS).text)
+    }
+
+    @Test
     fun `an abandoned invalid manual gauge cannot block conversion of the active swatch`() =
         runTest {
             val vm = model()

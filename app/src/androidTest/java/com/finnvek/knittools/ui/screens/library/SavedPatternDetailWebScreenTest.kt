@@ -8,15 +8,20 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.HasDefaultViewModelProviderFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.CounterProject
@@ -49,8 +54,12 @@ class SavedPatternDetailWebScreenTest {
                     CompositionLocalProvider(
                         LocalSaveableStateRegistry provides registry,
                         LocalViewModelStoreOwner provides
-                            object : ViewModelStoreOwner {
+                            object : ViewModelStoreOwner, HasDefaultViewModelProviderFactory {
                                 override val viewModelStore = store
+                                override val defaultViewModelProviderFactory =
+                                    viewModelFactory {
+                                        initializer { SavedPatternAttachmentViewModel(SavedStateHandle()) }
+                                    }
                             },
                     ) {
                         KnitToolsTheme {
@@ -153,8 +162,8 @@ class SavedPatternDetailWebScreenTest {
         composeRule.onNodeWithText(attachLabel).performScrollTo().performClick()
         chooseProject()
         recreate(content)
-        composeRule.onNodeWithText(attachLabel).performScrollTo().performClick()
-        chooseProject()
+        composeRule.onNodeWithText(attachLabel).performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText(PROJECT.name).assertDoesNotExist()
         composeRule.runOnIdle {
             assertEquals(listOf<Long?>(null), expectedIds)
             callbacks.single()(firstResult)

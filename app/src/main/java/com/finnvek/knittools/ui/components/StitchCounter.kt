@@ -2,8 +2,8 @@ package com.finnvek.knittools.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,36 +42,40 @@ fun StitchCounter(
         shape = RoundedCornerShape(CounterDimens.StitchTrackerCornerRadius),
         color = containerColor,
     ) {
-        val labelContent: @Composable (Modifier) -> Unit = { labelModifier ->
+        val labelContent: @Composable () -> Unit = {
             Text(
                 text = label,
-                modifier = labelModifier,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val controlsContent: @Composable RowScope.() -> Unit = {
-            CounterStepperButton(
-                symbol = CounterStepSymbol.Minus,
-                isIncrement = false,
-                contentDescription = stringResource(R.string.counter_decrease_named, label),
-                onClick = onDecrement,
-                enabled = canDecrement,
-            )
-            Text(
-                text = stringResource(R.string.stitch_counter_compact_format, currentStitch, totalStitches),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            CounterStepperButton(
-                symbol = CounterStepSymbol.Plus,
-                isIncrement = true,
-                contentDescription = stringResource(R.string.counter_increase_named, label),
-                onClick = onIncrement,
-                enabled = canIncrement,
-            )
+        val controlsContent: @Composable () -> Unit = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
+            ) {
+                CounterStepperButton(
+                    symbol = CounterStepSymbol.Minus,
+                    isIncrement = false,
+                    contentDescription = stringResource(R.string.counter_decrease_named, label),
+                    onClick = onDecrement,
+                    enabled = canDecrement,
+                )
+                Text(
+                    text = stringResource(R.string.stitch_counter_compact_format, currentStitch, totalStitches),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                CounterStepperButton(
+                    symbol = CounterStepSymbol.Plus,
+                    isIncrement = true,
+                    contentDescription = stringResource(R.string.counter_increase_named, label),
+                    onClick = onIncrement,
+                    enabled = canIncrement,
+                )
+            }
         }
         val contentModifier =
             Modifier.padding(
@@ -84,21 +88,17 @@ fun StitchCounter(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
             ) {
-                labelContent(Modifier)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
-                ) {
-                    controlsContent()
-                }
+                labelContent()
+                controlsContent()
             }
         } else {
-            Row(
+            FlowRow(
                 modifier = contentModifier,
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
                 horizontalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
             ) {
-                labelContent(Modifier.weight(1f, fill = false))
+                labelContent()
                 controlsContent()
             }
         }

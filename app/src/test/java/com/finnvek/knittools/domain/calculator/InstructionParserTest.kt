@@ -13,6 +13,10 @@ class InstructionParserTest {
             parsed,
         )
         assertTrue(InstructionParser.parse("I got 18 stitches in 4 rows") !is ParsedInstruction.GaugeSwatch)
+        assertEquals(
+            ParsedInstruction.GaugeSwatch(width = 4.0, stitches = 18, lengthUnit = null),
+            InstructionParser.parse("I got 18 stitches over 4"),
+        )
     }
 
     @Test

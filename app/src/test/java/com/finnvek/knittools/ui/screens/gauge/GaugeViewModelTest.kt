@@ -574,6 +574,11 @@ class GaugeViewModelTest {
                 assertFalse(vm.state.value.hasResult)
                 assertEquals("$axis $task", MeasurementNumberError.TOO_LARGE, vm.state.value.resultError)
             }
+            vm.onAction(GaugeAction.SwatchInput(false))
+            for (task in listOf(GaugeTask.CALCULATE, GaugeTask.ADJUST)) {
+                vm.onAction(GaugeAction.Task(task))
+                assertNull(vm.state.value.resultError)
+            }
         }
     }
 

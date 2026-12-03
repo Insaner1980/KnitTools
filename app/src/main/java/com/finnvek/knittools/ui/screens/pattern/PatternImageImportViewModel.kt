@@ -176,20 +176,23 @@ internal class PatternImageImportViewModel
             return _uiState.value.sessionId.orEmpty()
         }
 
+        fun isCameraCapturePending(
+            projectId: Long,
+            sessionId: String?,
+        ): Boolean {
+            val state = _uiState.value
+            return state.projectId == projectId &&
+                state.origin == PatternImageImportOrigin.CAMERA &&
+                isCurrentSession(sessionId) &&
+                state.cameraCapturePending
+        }
+
         @Suppress("kotlin:S6313") // Activity tarvitsee FileProvider-kohteen ennen kamerasopimusta.
         suspend fun createCameraCaptureTarget(
             projectId: Long,
             sessionId: String? = _uiState.value.sessionId,
         ): Pair<File, Uri>? {
-            val state = _uiState.value
-            if (state.projectId != projectId ||
-                state.origin != PatternImageImportOrigin.CAMERA ||
-                !isCurrentSession(sessionId) ||
-                !state.cameraCapturePending
-            ) {
-                return null
-            }
-            sessionId ?: return null
+            if (sessionId == null || !isCameraCapturePending(projectId, sessionId)) return null
             return try {
                 withContext(ioDispatcher) { storage.createCaptureImageFile(context, projectId, sessionId) }
             } catch (_: IOException) {

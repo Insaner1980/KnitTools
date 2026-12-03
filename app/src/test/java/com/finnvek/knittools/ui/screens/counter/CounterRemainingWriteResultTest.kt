@@ -4,6 +4,7 @@ import com.finnvek.knittools.domain.model.MainCounterChange
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -14,6 +15,31 @@ import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterRemainingWriteResultTest : CounterViewModelFixture() {
+    @Test
+    fun `earlier stitch save preserves the next optimistic increment`() =
+        runTest {
+            var stored = observedProject.value.copy(stitchCount = 10, currentStitch = 0, stitchTrackingEnabled = true)
+            observedProject.value = stored
+            coEvery { repository.getProject(7L) } coAnswers { stored }
+            val secondWrite = CompletableDeferred<Unit>()
+            coEvery { repository.applyStitchChange(7L, true) } coAnswers {
+                if (stored.currentStitch == 1) secondWrite.await()
+                stored = stored.copy(currentStitch = stored.currentStitch + 1)
+                true
+            }
+            val vm = viewModel()
+            advanceUntilIdle()
+            vm.incrementStitch()
+            vm.incrementStitch()
+            advanceUntilIdle()
+            assertEquals(1, stored.currentStitch)
+            assertEquals(2, vm.uiState.value.currentStitch)
+            secondWrite.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(2, stored.currentStitch)
+            assertEquals(2, vm.uiState.value.currentStitch)
+        }
+
     @Test
     fun `requested stitch activation saves the count and enables tracking through one mutation`() =
         runTest {

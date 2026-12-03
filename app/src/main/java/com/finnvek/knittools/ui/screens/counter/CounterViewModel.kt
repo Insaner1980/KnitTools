@@ -326,6 +326,7 @@ class CounterViewModel
         val stepFeedback: SharedFlow<MainCounterStepFeedback> = _stepFeedback.asSharedFlow()
         private val stepSizeSaveMutex = Mutex()
         private val stitchSaveMutex = Mutex()
+        private var stitchActionVersion = 0L
 
         // Rajat huomioivat askeleet ajetaan napautusjärjestyksessä.
         private val secondaryCountSaveMutex = Mutex()
@@ -3548,11 +3549,15 @@ class CounterViewModel
             operation: suspend () -> Boolean,
         ) {
             val selectionVersion = projectSelectionVersion
+            val actionVersion = ++stitchActionVersion
             launchProjectContentMutation {
                 stitchSaveMutex.withLock {
                     val saved = tryProjectWrite(operation)
                     val persisted = repository.getProject(projectId) ?: return@withLock false
-                    if (selectionVersion == projectSelectionVersion && _uiState.value.projectId == projectId) {
+                    if (actionVersion == stitchActionVersion &&
+                        selectionVersion == projectSelectionVersion &&
+                        _uiState.value.projectId == projectId
+                    ) {
                         _uiState.update {
                             it.copy(
                                 stitchCount = persisted.stitchCount,

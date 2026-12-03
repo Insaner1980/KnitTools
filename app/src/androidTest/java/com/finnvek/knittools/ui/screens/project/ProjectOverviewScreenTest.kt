@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -26,9 +27,11 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.formatIntegerForDisplay
 import com.finnvek.knittools.domain.calculator.formatPercentForDisplay
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProgressPhoto
@@ -62,10 +65,12 @@ class ProjectOverviewScreenTest {
         val listPercent = mutableStateOf(true)
         rule.setContent {
             KnitToolsTheme {
-                if (hero.value) {
-                    ContinueProjectCard(project.value, null, {}, null, {}, showProgressPercent = listPercent.value)
-                } else {
-                    ProjectCard(project.value, onClick = {})
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    if (hero.value) {
+                        ContinueProjectCard(project.value, null, {}, null, {}, showProgressPercent = listPercent.value)
+                    } else {
+                        ProjectCard(project.value, onClick = {})
+                    }
                 }
             }
         }
@@ -87,7 +92,8 @@ class ProjectOverviewScreenTest {
                     track.center.y in percentBounds.top..percentBounds.bottom,
             )
             if (!current.isCompleted) {
-                val remaining = context.getString(R.string.counter_target_remaining_format, "36")
+                val remainingCount = formatIntegerForDisplay(36, locale)
+                val remaining = context.getString(R.string.counter_target_remaining_format, remainingCount)
                 val status = rule.onNodeWithText(remaining, useUnmergedTree = true)
                 val layouts = mutableListOf<TextLayoutResult>()
                 status.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }

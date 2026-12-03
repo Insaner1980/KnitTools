@@ -228,7 +228,7 @@ fun ProjectDetailsSheet(
                     onValueChange = { targetText = it },
                     isTargetInvalid = target == TargetInput.Invalid,
                     targetFocus = targetFocus,
-                    startFocus = startFocus,
+                    previousFocus = if (labelType == MainCounterLabelType.CUSTOM) customLabelFocus else startFocus,
                 )
             }
         }
@@ -336,7 +336,7 @@ private fun ProjectTargetField(
     onValueChange: (String) -> Unit,
     isTargetInvalid: Boolean,
     targetFocus: FocusRequester,
-    startFocus: FocusRequester,
+    previousFocus: FocusRequester,
 ) {
     val locale = rememberCurrentLocale()
     Column {
@@ -354,7 +354,7 @@ private fun ProjectTargetField(
                 } else {
                     null
                 },
-            inputModifier = Modifier.focusRequester(targetFocus).focusProperties { previous = startFocus },
+            inputModifier = Modifier.focusRequester(targetFocus).focusProperties { previous = previousFocus },
         )
         if (!isTargetInvalid) {
             ProjectDetailsHelper(stringResource(R.string.project_target_help))

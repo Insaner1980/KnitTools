@@ -102,6 +102,9 @@ class BillingManager
         private val shouldIgnorePurchaseRequest: Boolean
             get() = _isProPurchased.value || _purchaseFlowInFlight.value || alreadyOwnedRecoveryJob?.isActive == true
 
+        private val checkoutRetriesExhausted: Boolean
+            get() = returnedDisconnectedPurchaseFlow != null && checkoutRetryCount >= CHECKOUT_MAX_RETRIES
+
         private val returnedDisconnectedPurchaseFlow: Long?
             get() =
                 purchaseFlowGeneration.takeIf {
@@ -202,7 +205,13 @@ class BillingManager
             activity: Activity,
             displayedOffer: SelectedOneTimeOffer?,
         ) {
-            if (shouldIgnorePurchaseRequest) return
+            if (shouldIgnorePurchaseRequest) {
+                if (checkoutRetriesExhausted) {
+                    _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_UNAVAILABLE)
+                    refreshPurchaseOwnership()
+                }
+                return
+            }
             if (_purchasePending.value) {
                 _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_PENDING)
                 return

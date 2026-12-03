@@ -42,9 +42,10 @@ fun StitchCounter(
         shape = RoundedCornerShape(CounterDimens.StitchTrackerCornerRadius),
         color = containerColor,
     ) {
-        val labelContent: @Composable () -> Unit = {
+        val labelContent: @Composable (Modifier) -> Unit = { labelModifier ->
             Text(
                 text = label,
+                modifier = labelModifier,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -83,7 +84,7 @@ fun StitchCounter(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
             ) {
-                labelContent()
+                labelContent(Modifier)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
@@ -97,7 +98,7 @@ fun StitchCounter(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(CounterDimens.StitchTrackerContentSpacing),
             ) {
-                labelContent()
+                labelContent(Modifier.weight(1f, fill = false))
                 controlsContent()
             }
         }

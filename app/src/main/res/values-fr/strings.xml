@@ -335,7 +335,7 @@
     <string name="rows_in_pattern">Rangs du modèle</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Largeur souhaitée</string>
+    <string name="desired_width">Largeur souhaitée hors mailles lisière</string>
     <string name="stitch_gauge">Densité en mailles</string>
     <string name="pattern_repeat_optional">Répétition du motif (optionnel)</string>
     <string name="edge_stitches_optional">Mailles lisière au total</string>

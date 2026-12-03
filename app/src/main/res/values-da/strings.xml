@@ -917,7 +917,7 @@
     <string name="project_documents_error_stale">Dokumentlisten blev ændret. Prøv igen.</string>
     <string name="project_documents_error_generic">Dokumentændringen kunne ikke gemmes.</string>
     <string name="project_documents_open_action">Åbn dokument</string>
-    <string name="project_documents_open_now">Åben nu</string>
+    <string name="project_documents_open_now">Åbn nu</string>
     <string name="project_documents_remove_from_project">Fjern fra projekt</string>
     <string name="project_documents_empty">Ingen dokumenter</string>
     <string name="project_documents_metadata_only">Kun metadata</string>

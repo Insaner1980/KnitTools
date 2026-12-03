@@ -201,6 +201,7 @@ fun PatternPickerSheet(
                 when {
                     imageImportState.isBusy -> imageImportViewModel.cancelImport(sessionId)
                     imageImportState.selection.pages.isNotEmpty() -> showDiscardConfirmation = true
+                    imageImportState.cameraCapturePending -> imageImportViewModel.cancelImport(sessionId)
                     else -> onDismiss()
                 }
             },

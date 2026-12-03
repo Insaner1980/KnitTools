@@ -896,6 +896,7 @@ class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
             vm.enterMultiSelectMode()
             vm.selectAllProjects()
             vm.deleteSelectedProjects()
+            runCurrent()
             active.value = active.value.filter { it.id == 2L }
             runCurrent()
 

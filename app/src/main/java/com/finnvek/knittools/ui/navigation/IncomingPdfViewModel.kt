@@ -170,11 +170,7 @@ class IncomingPdfViewModel
                             ?: context.getString(R.string.pattern_pdf_fallback_name)
                     receiveCopy(uri, fileName, requestVersion)
                 } finally {
-                    try {
-                        if (requestVersion == incomingRequestVersion) finishReceiving()
-                    } finally {
-                        incomingReceiveActive.set(false)
-                    }
+                    if (requestVersion == incomingRequestVersion) finishReceiving()
                 }
             }
         }
@@ -226,6 +222,7 @@ class IncomingPdfViewModel
         private fun finishReceiving() {
             savedStateHandle.remove<Uri>(KEY_SOURCE_URI)
             mutableReceiving.value = false
+            incomingReceiveActive.set(false)
         }
 
         private suspend fun receiveCopy(

@@ -148,7 +148,7 @@ class PatternShareIntentRestoreTest {
                         }
                     InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, textShare)
                 }
-                awaitConsumed(scenario)
+                awaitConsumed { action -> scenario.onActivity { action(it) } }
                 val current = AtomicReference<MainActivity>()
                 scenario.onActivity { current.set(it) }
                 val resumed = CountDownLatch(1)
@@ -324,7 +324,9 @@ class PatternShareIntentRestoreTest {
             }
         val launch = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
         ActivityScenario.launch<MainActivity>(launch).use { scenario ->
+            val current = AtomicReference<MainActivity>()
             scenario.onActivity {
+                current.set(it)
                 InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, Intent(original))
                 val coordinator = ViewModelProvider(it)[PatternShareCoordinatorViewModel::class.java]
                 assertEquals(
@@ -332,39 +334,48 @@ class PatternShareIntentRestoreTest {
                     coordinator.pending.value?.payload,
                 )
             }
-            awaitConsumed(scenario)
+            awaitConsumed { action -> onActivity(current, action) }
             var originalIntentRestored = false
+            val resumed = CountDownLatch(1)
             val restoreIntent =
                 ActivityLifecycleCallback { activity, stage ->
                     if (activity is MainActivity && stage == Stage.PRE_ON_CREATE) {
                         activity.intent = Intent(original)
                         originalIntentRestored = true
+                        current.set(activity)
+                    }
+                    if (originalIntentRestored && activity === current.get() &&
+                        stage == Stage.RESUMED
+                    ) {
+                        resumed.countDown()
                     }
                 }
             val lifecycle = ActivityLifecycleMonitorRegistry.getInstance()
             lifecycle.addLifecycleCallback(restoreIntent)
             try {
-                scenario.recreate()
+                onActivity(current) { it.recreate() }
+                assertTrue("Recreated Activity must resume", resumed.await(15, TimeUnit.SECONDS))
             } finally {
                 lifecycle.removeLifecycleCallback(restoreIntent)
             }
             assertTrue("Original system intent must be restored before onCreate", originalIntentRestored)
-            awaitConsumed(scenario)
-            scenario.onActivity { activity ->
+            awaitConsumed { action -> onActivity(current, action) }
+            onActivity(current) { activity ->
                 val coordinator = ViewModelProvider(activity)[PatternShareCoordinatorViewModel::class.java]
                 val offered = coordinator.offer(PatternSharePayload.WebLink("https://example.org/second", "Second"))
                 assertTrue(offered is PatternShareOfferResult.Accepted)
                 assertEquals(2L, (offered as PatternShareOfferResult.Accepted).request.requestId)
                 coordinator.acknowledge(offered.request.requestId)
+                activity.finish()
             }
         }
     }
 
-    private fun awaitConsumed(scenario: ActivityScenario<MainActivity>) {
+    private fun awaitConsumed(withActivity: ((MainActivity) -> Unit) -> Unit) {
         val deadline = SystemClock.elapsedRealtime() + 15_000
         while (SystemClock.elapsedRealtime() < deadline) {
             var consumed = false
-            scenario.onActivity { activity ->
+            withActivity { activity ->
                 consumed =
                     activity.intent.action == Intent.ACTION_MAIN &&
                     !activity.intent.hasExtra(Intent.EXTRA_TEXT) &&

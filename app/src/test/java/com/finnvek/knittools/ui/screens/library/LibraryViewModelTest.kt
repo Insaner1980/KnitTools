@@ -510,7 +510,7 @@ class LibraryViewModelTest : LibraryViewModelTestFixture() {
         }
 
     @Test
-    fun `failed photo delete clears selection state`() =
+    fun `failed photo delete retains the selection for retry`() =
         runTest {
             coEvery { progressPhotoRepository.deletePhotos(listOf(3L)) } throws RuntimeException("delete failed")
             val viewModel = createViewModel()
@@ -519,8 +519,8 @@ class LibraryViewModelTest : LibraryViewModelTestFixture() {
             viewModel.deleteSelectedPhotos()
             advanceUntilIdle()
 
-            assertFalse(viewModel.isPhotoSelectMode.value)
-            assertTrue(viewModel.selectedPhotoIds.value.isEmpty())
+            assertTrue(viewModel.isPhotoSelectMode.value)
+            assertEquals(setOf(3L), viewModel.selectedPhotoIds.value)
             assertEquals(1L, viewModel.photoDeleteError.id.value)
         }
 

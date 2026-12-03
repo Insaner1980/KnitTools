@@ -104,7 +104,12 @@ data class YarnUsageDraft(
         if (next in listOf(YarnUsageUnit.GRAMS, YarnUsageUnit.SKEINS) && !conversionValid) {
             return copy(pendingUnit = next, conversionEnabled = true)
         }
-        return displayIn(next)
+        val displayed = displayIn(next)
+        return if (pendingUnit != null && length.text.isBlank() && weight.text.isBlank()) {
+            displayed.copy(conversionEnabled = false)
+        } else {
+            displayed
+        }
     }
 
     fun removeConversion(): YarnUsageDraft =

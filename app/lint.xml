@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lint>
-    <issue id="InvalidPackage" severity="warning">
+    <issue id="InvalidPackage">
         <ignore regexp="Invalid package reference in io\.ktor:ktor-utils-jvm" />
     </issue>
 </lint>

@@ -16,8 +16,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -47,11 +45,7 @@ class ProgressPhotoRepository
                 .map { photos -> availablePhotos(photos) }
                 .retryOnRepositoryReadFailure()
 
-        fun getAllPhotoCount(): Flow<Int> =
-            flow {
-                pruneUnavailablePhotos(dao.getAllPhotosOnce())
-                emitAll(dao.getAllPhotoCount())
-            }.retryOnRepositoryReadFailure()
+        fun getAllPhotoCount(): Flow<Int> = getAllPhotos().map { it.size }
 
         fun getPhotosForProject(projectId: Long): Flow<List<ProgressPhoto>> =
             dao
@@ -193,11 +187,6 @@ class ProgressPhotoRepository
                         null
                     }
                 }
-            }
-
-        private suspend fun pruneUnavailablePhotos(photos: List<ProgressPhotoEntity>) =
-            withContext(ioDispatcher) {
-                photos.forEach { photo -> photo.isAvailableOrDelete() }
             }
 
         // Rivi poistetaan vain, kun sovelluksen oma tiedosto puuttuu varmasti. Ohimenevästi

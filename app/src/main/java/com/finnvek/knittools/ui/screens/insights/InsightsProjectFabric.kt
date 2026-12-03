@@ -147,16 +147,24 @@ internal fun InsightsProjectFabric(
                         customActions =
                             listOf(
                                 CustomAccessibilityAction(previousActiveDayLabel) {
-                                    moveProjectFabricSelection(model.days, selectedDate, STEP_PREVIOUS)?.let {
-                                        currentOnSelectDay(it)
-                                        true
-                                    } ?: false
+                                    moveProjectFabricSelection(model.days, selectedDate, STEP_PREVIOUS)
+                                        ?.takeIf {
+                                            it !=
+                                                selectedDate
+                                        }?.let {
+                                            currentOnSelectDay(it)
+                                            true
+                                        } ?: false
                                 },
                                 CustomAccessibilityAction(nextActiveDayLabel) {
-                                    moveProjectFabricSelection(model.days, selectedDate, STEP_NEXT)?.let {
-                                        currentOnSelectDay(it)
-                                        true
-                                    } ?: false
+                                    moveProjectFabricSelection(model.days, selectedDate, STEP_NEXT)
+                                        ?.takeIf {
+                                            it !=
+                                                selectedDate
+                                        }?.let {
+                                            currentOnSelectDay(it)
+                                            true
+                                        } ?: false
                                 },
                             )
                     },
@@ -239,7 +247,7 @@ internal fun projectFabricMonthLabels(
                         .format(formatter)
                         .uppercase(locale),
             )
-        }.distinctBy { it.column }
+        }
 }
 
 internal fun projectFabricEmptyOutlineColor(color: Color): Color =

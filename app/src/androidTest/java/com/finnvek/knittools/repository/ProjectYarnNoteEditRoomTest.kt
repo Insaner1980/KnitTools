@@ -101,10 +101,13 @@ class ProjectYarnNoteEditRoomTest {
 
     @After
     fun tearDown() {
-        database.close()
-        context.deleteDatabase(databaseName)
-        assertEquals("unchanged", sentinel.readText())
-        sentinel.delete()
+        try {
+            if (::database.isInitialized) database.close()
+            context.deleteDatabase(databaseName)
+            if (::sentinel.isInitialized) assertEquals("unchanged", sentinel.readText())
+        } finally {
+            if (::sentinel.isInitialized) sentinel.delete()
+        }
     }
 
     @Test

@@ -27,6 +27,8 @@ rules:
           - pattern: |
               <activity ... android:exported="true" ...>
           - pattern: |
+              <activity-alias ... android:exported="true" ...>
+          - pattern: |
               <service ... android:exported="true" ...>
           - pattern: |
               <receiver ... android:exported="true" ...>
@@ -54,6 +56,8 @@ rules:
               <external-files-path ... path="." ...>
           - pattern: |
               <external-cache-path ... path="." ...>
+          - pattern: |
+              <external-media-path ... path="." ...>
 
   - id: knittools-content-uri-share-without-clipdata
     languages:

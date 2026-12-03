@@ -494,10 +494,10 @@ internal fun InsightsLastWorkedNote(
 @Composable
 internal fun InsightsProjectMixBar(
     projects: List<ProjectTime>,
-    totalMinutes: Int,
     modifier: Modifier = Modifier,
 ) {
-    if (projects.isEmpty() || totalMinutes <= 0) return
+    val totalSeconds = projects.sumOf { it.totalSeconds.toDouble() }
+    if (totalSeconds <= 0.0) return
     val palette = MaterialTheme.knitToolsColors.yarnPalette
     val density = LocalDensity.current
     val shadowColor =
@@ -528,7 +528,7 @@ internal fun InsightsProjectMixBar(
             }
         Row(modifier = Modifier.fillMaxSize()) {
             projects.forEach { project ->
-                val share = project.totalMinutes / totalMinutes.toFloat()
+                val share = (project.totalSeconds / totalSeconds).toFloat()
                 if (share <= 0f) return@forEach
                 Box(
                     modifier =

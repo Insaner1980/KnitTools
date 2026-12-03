@@ -274,6 +274,7 @@ fun SavedPatternDetailScreen(
                 SavedPatternProjectSection(
                     label = stringResource(R.string.web_pattern_attach),
                     description = stringResource(R.string.web_pattern_attach_description, pattern.name),
+                    enabled = !attachmentState.inFlight && attachmentState.result == null,
                     onAttach = { showProjectPicker = true },
                 )
             } else {
@@ -471,6 +472,7 @@ private fun SavedPatternAvailabilityChip(text: String) {
 private fun SavedPatternProjectSection(
     label: String,
     description: String?,
+    enabled: Boolean = true,
     onAttach: () -> Unit,
 ) {
     OverviewSectionHeader(R.string.project_content_title)
@@ -479,6 +481,7 @@ private fun SavedPatternProjectSection(
         subtitle = null,
         glyph = null,
         onClick = onAttach,
+        enabled = enabled,
         modifier =
             Modifier.semantics(mergeDescendants = true) {
                 description?.let { contentDescription = it }

@@ -246,7 +246,8 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
         runTest {
             val loading = CompletableDeferred<SavedPattern?>()
             coEvery { patterns.getById(9L) } coAnswers { loading.await() }
-            val editor = model(routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L))
+            val handle = routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L)
+            val editor = model(handle)
             runCurrent()
             val coordinator = PatternShareCoordinatorViewModel(SavedStateHandle())
             coordinator.offer(PatternSharePayload.WebLink("https://example.com/next", "Next draft"))
@@ -264,6 +265,17 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
             editor.resolveIncomingShare(request.requestId, useIncoming = true)
             assertEquals("Next draft", editor.uiState.value.title)
             assertEquals("https://example.com/next", editor.uiState.value.url)
+            val restored = model(handle.restoredCopy())
+            assertEquals(
+                WebPatternEditorOrigin.Share,
+                restored.uiState.value.route
+                    ?.origin,
+            )
+            coEvery { patterns.createWebPattern(any()) } returns WebPatternMutationResult.Created(10L)
+            restored.save()
+            runCurrent()
+            coVerify(exactly = 1) { patterns.createWebPattern(any()) }
+            coVerify(exactly = 0) { patterns.updateWebPattern(any(), any(), any()) }
         }
 
     @Test

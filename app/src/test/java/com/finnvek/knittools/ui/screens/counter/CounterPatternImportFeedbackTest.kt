@@ -167,7 +167,7 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
         }
 
     @Test
-    fun `duplicate results use existing document duplicate feedback without cleanup`() =
+    fun `duplicate key cleans up the unreferenced copy and reports duplicate feedback`() =
         runTest {
             coEvery { repository.attachPattern(7L, copied, any(), 0, null) } returnsMany
                 listOf(
@@ -176,6 +176,7 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
                     ProjectDocumentMutationResult.DuplicateDocumentKey,
                 )
             val vm = importViewModel()
+            coEvery { repository.isPatternDocumentAttached(7L, copied) } returns false
             val before = vm.uiState.value
 
             repeat(3) {
@@ -186,7 +187,7 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
             assertEquals(List(3) { ProjectDocumentError.DUPLICATE }, feedback)
             assertEquals(before.projectDocuments, vm.uiState.value.projectDocuments)
             assertEquals(before.primaryDocument, vm.uiState.value.primaryDocument)
-            coVerify(exactly = 0) { patterns.deleteLocalPatternFileIfUnused(any()) }
+            coVerify(exactly = 1) { patterns.deleteLocalPatternFileIfUnused(copied) }
         }
 
     @Test

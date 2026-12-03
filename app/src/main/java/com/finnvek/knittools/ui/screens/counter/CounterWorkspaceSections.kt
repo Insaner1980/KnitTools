@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -189,9 +190,9 @@ fun CounterWorkspace(
     stepDelta: Int? = null,
     onBlockingCounterChanged: (Long, Boolean) -> Unit = { _, _ -> },
 ) {
-    val listState = rememberLazyListState()
     // Wait for the saved list position's items before allowing the first measurement.
     if (state.projectId == null || state.countersLoadedProjectId != state.projectId) return
+    val listState = key(state.projectId) { rememberLazyListState() }
 
     Box(Modifier.fillMaxSize().padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding), Alignment.TopCenter) {
         AdaptiveContent(Modifier.contentWidth(ContentWidthPolicy.Form).fillMaxSize()) {
@@ -422,16 +423,22 @@ private fun CounterHeroWorkSession(
     forceInline: Boolean,
 ) {
     val duration = workSessionDurationText(session.durationSeconds)
+    val label = session.label()
     WorkSessionStrip(
-        label = session.label(),
+        label = label,
         durationText = duration,
         actionLabel = session.actionLabel(),
         onAction = if (session.needsRecoveryReview) actions.onResolveSessionRecovery else actions.onStopSession,
-        contentDescription = stringResource(R.string.work_session_active_description, session.projectName, duration),
+        contentDescription =
+            if (session.needsRecoveryReview) {
+                listOf(label, session.projectName, duration).joinToString(", ")
+            } else {
+                stringResource(R.string.work_session_active_description, session.projectName, duration)
+            },
         labelColor =
             if (session.needsRecoveryReview) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         forceInline = forceInline,
-        shortLabel = stringResource(R.string.work_session_active_short),
+        shortLabel = if (session.needsRecoveryReview) label else stringResource(R.string.work_session_active_short),
     )
 }
 

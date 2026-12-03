@@ -1841,6 +1841,7 @@ class PatternAnnotationWriteFeedbackTest {
             fixture.vm.retryFailedStroke()
             advanceUntilIdle()
             assertEquals(1, fixture.writeAttempts)
+            fixture.vm.dismissWriteError()
             fixture.vm.setCurrentPage(0)
             advanceUntilIdle()
             fixture.vm.retryFailedStroke()

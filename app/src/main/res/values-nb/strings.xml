@@ -550,8 +550,8 @@
     <string name="insights_this_month">Denne måneden</string>
     <string name="relative_time_today">i dag</string>
     <string name="relative_time_yesterday">i går</string>
-    <string name="relative_time_days_ago">for %1$dd siden</string>
-    <string name="relative_time_weeks_ago">for %1$du siden</string>
+    <string name="relative_time_days_ago">for %1$d d siden</string>
+    <string name="relative_time_weeks_ago">for %1$d u siden</string>
     <plurals name="relative_time_months_ago">
         <item quantity="one">for %1$d mnd. siden</item>
         <item quantity="other">for %1$d mnd. siden</item>

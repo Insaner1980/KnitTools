@@ -109,8 +109,8 @@ class InAppUpdateManagerTest {
         val manager = InAppUpdateManager(appUpdateManager)
 
         manager.checkForUpdate(resultLauncher, oldGuard)
-        manager.cleanup()
         manager.checkForUpdate(newLauncher)
+        manager.cleanup(launcher = resultLauncher)
         oldRequest.succeed(flexibleUpdateInfo())
         newRequest.succeed(flexibleUpdateInfo())
 

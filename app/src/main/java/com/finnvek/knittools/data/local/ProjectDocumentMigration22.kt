@@ -166,15 +166,6 @@ internal object ProjectDocumentMigration22 {
             """.trimIndent(),
             arrayOf(projectId),
         )?.let { return it }
-        queryDocumentKey(
-            db,
-            """
-            SELECT documentKey FROM pattern_annotation_layers
-            WHERE projectId = ? AND TRIM(documentKey) != ''
-            ORDER BY createdAt, id LIMIT 1
-            """.trimIndent(),
-            arrayOf(projectId),
-        )?.let { return it }
         if (savedPatternId != null) {
             queryDocumentKey(
                 db,
@@ -187,6 +178,15 @@ internal object ProjectDocumentMigration22 {
             )?.let { return it }
             return "saved:$savedPatternId:v1"
         }
+        queryDocumentKey(
+            db,
+            """
+            SELECT MIN(documentKey) FROM pattern_annotation_layers
+            WHERE projectId = ? AND TRIM(documentKey) != ''
+            HAVING COUNT(DISTINCT documentKey) = 1
+            """.trimIndent(),
+            arrayOf(projectId),
+        )?.let { return it }
         return "legacy-project:$projectId"
     }
 

@@ -200,7 +200,7 @@ class LibraryViewModel
         fun deleteSelectedPhotos() {
             deleteSelected(
                 selectedIds = _selectedPhotoIds,
-                finishSelection = { exitPhotoSelectMode() },
+                finishSelection = { deleted -> if (deleted) exitPhotoSelectMode() },
                 deleteByIds = { ids ->
                     progressPhotoRepository.deletePhotos(ids)
                     true

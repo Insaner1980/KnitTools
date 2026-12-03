@@ -32,8 +32,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.finnvek.knittools.R
 import com.finnvek.knittools.ui.theme.CrossStitchDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
@@ -120,8 +122,10 @@ internal fun OverviewLinkRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     done: Boolean = false,
+    enabled: Boolean = true,
     trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
 ) {
+    val completed = stringResource(R.string.section_completed)
     Row(
         modifier
             .fillMaxWidth()
@@ -129,9 +133,9 @@ internal fun OverviewLinkRow(
                 min = ProjectOverviewDimens.RowMinHeight,
             ).then(
                 if (done) {
-                    Modifier.semantics(mergeDescendants = true) { }
+                    Modifier.semantics(mergeDescendants = true) { stateDescription = completed }
                 } else {
-                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 },
             ),
         verticalAlignment = Alignment.CenterVertically,
@@ -171,7 +175,7 @@ internal fun OverviewHeroPhoto(
 ) {
     AsyncImage(
         model = model,
-        contentDescription = null,
+        contentDescription = onClickLabel,
         contentScale = ContentScale.Crop,
         onError = { onError?.invoke() },
         modifier =

@@ -481,7 +481,9 @@ class ProjectYarnUsageRepositoryTest {
             assertEquals(4L, row.projectYarnNoteId)
             assertEquals(amounts, row.toDomain().amounts)
             database.projectYarnNoteDao().delete(4)
-            assertNull(database.projectYarnUsageDao().getById(usage.id)?.projectYarnNoteId)
+            val retained = requireNotNull(database.projectYarnUsageDao().getById(usage.id))
+            assertNull(retained.projectYarnNoteId)
+            assertEquals(amounts, retained.toDomain().amounts)
         }
 
     @Test

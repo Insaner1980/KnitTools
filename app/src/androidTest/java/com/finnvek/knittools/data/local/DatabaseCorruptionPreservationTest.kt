@@ -64,6 +64,32 @@ class DatabaseCorruptionPreservationTest {
     }
 
     @Test
+    fun firstOpenFailureBeforeFileCreationAllowsRetry() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val parent = File(context.cacheDir, "blocked-database-parent-" + UUID.randomUUID())
+        check(parent.createNewFile())
+        val target = File(parent, "new.db")
+        val database =
+            Room
+                .databaseBuilder(context, KnitToolsDatabase::class.java, target.absolutePath)
+                .openHelperFactory(::RecoverableOpenHelper)
+                .build()
+        try {
+            val helper = database.openHelper as RecoverableOpenHelper
+            assertThrows(RuntimeException::class.java) { helper.writableDatabase }
+            assertFalse(target.exists())
+            assertTrue(helper.failedInitialOpen)
+            check(parent.delete() && parent.mkdir())
+            helper.retryInitialOpen()
+            assertTrue(helper.writableDatabase.version > 0)
+            assertFalse(helper.failedInitialOpen)
+        } finally {
+            database.close()
+            parent.deleteRecursively()
+        }
+    }
+
+    @Test
     fun cancellationAtPublicationKeepsOriginalDatabaseAndSidecars() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val directory = File(context.cacheDir, "cancel-recovery-${UUID.randomUUID()}")

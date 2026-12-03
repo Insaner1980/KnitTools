@@ -52,6 +52,13 @@ internal data class PatternViewportState(
         )
     }
 
+    fun constrainedTo(pageSize: Size): PatternViewportState {
+        val overflow = (scale - PATTERN_VIEWPORT_MIN_SCALE) / 2f
+        val maxX = pageSize.width * overflow
+        val maxY = pageSize.height * overflow
+        return copy(offset = Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY)))
+    }
+
     fun reset(): PatternViewportState = PatternViewportState()
 
     fun toPageCoordinateTransform(
@@ -110,12 +117,17 @@ internal fun PatternDocumentViewport(
             with(LocalDensity.current) {
                 Size(maxWidth.toPx(), (maxWidth / aspectRatio).toPx())
             }
-        val viewportState = PatternViewportState(scale, Offset(panX * pageSize.width, panY * pageSize.height))
+        val viewportState =
+            PatternViewportState(
+                scale,
+                Offset(panX * pageSize.width, panY * pageSize.height),
+            ).constrainedTo(pageSize)
 
         fun updateViewport(next: PatternViewportState) {
-            scale = next.scale
-            panX = next.offset.x / pageSize.width.coerceAtLeast(1f)
-            panY = next.offset.y / pageSize.height.coerceAtLeast(1f)
+            val bounded = next.constrainedTo(pageSize)
+            scale = bounded.scale
+            panX = bounded.offset.x / pageSize.width.coerceAtLeast(1f)
+            panY = bounded.offset.y / pageSize.height.coerceAtLeast(1f)
         }
         val transformableState =
             rememberTransformableState { _, zoomChange, panChange, _ ->

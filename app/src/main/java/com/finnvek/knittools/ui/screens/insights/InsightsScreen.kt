@@ -358,7 +358,6 @@ private fun LazyListScope.projectBreakdownSection(
         insightsItem("project-mix", ContentWidthPolicy.ListDetail) {
             InsightsProjectMixBar(
                 projects = uiState.timePerProject,
-                totalMinutes = uiState.totalMinutes,
             )
         }
         items(uiState.timePerProject, key = { project -> "project-${project.projectId}" }) { project ->

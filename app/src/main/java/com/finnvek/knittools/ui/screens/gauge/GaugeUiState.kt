@@ -68,6 +68,7 @@ data class GaugeUiState(
         get() = if (basis == GaugeBasis.PER_10_CM) MeasurementUnit.CM else MeasurementUnit.INCH
 
     fun input(field: GaugeField): GaugeInput {
+        if (!useSwatch) return fields[field] ?: GaugeInput()
         val derived =
             when {
                 field == GaugeField.ACTUAL_STITCHES && !manualStitchGauge -> stitchSwatchDensity

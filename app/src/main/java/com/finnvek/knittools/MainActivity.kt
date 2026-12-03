@@ -652,7 +652,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        inAppUpdateManager.cleanup(finishing = isFinishing)
+        inAppUpdateManager.cleanup(finishing = isFinishing, launcher = updateResultLauncher)
     }
 
     override fun onNewIntent(intent: Intent) {

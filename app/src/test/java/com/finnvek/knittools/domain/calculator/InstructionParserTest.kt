@@ -6,6 +6,16 @@ import org.junit.Test
 
 class InstructionParserTest {
     @Test
+    fun swatchWidthUsesItsOwnLengthUnit() {
+        val parsed = InstructionParser.parse("I got 18 stitches per 3 inches using 30 cm needles")
+        assertEquals(
+            ParsedInstruction.GaugeSwatch(width = 3.0, stitches = 18, lengthUnit = ParsedInstruction.LengthUnit.INCHES),
+            parsed,
+        )
+        assertTrue(InstructionParser.parse("I got 18 stitches in 4 rows") !is ParsedInstruction.GaugeSwatch)
+    }
+
+    @Test
     fun commaDecimalsInMeasurementsCannotBecomeDifferentGaugeValues() {
         val ambiguous =
             listOf(

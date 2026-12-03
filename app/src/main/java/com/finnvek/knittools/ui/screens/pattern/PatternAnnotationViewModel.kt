@@ -378,7 +378,7 @@ class PatternAnnotationViewModel
                     isSaving = feedback.interaction.isSaving,
                     writeError =
                         if (feedback.interaction.writeError == PatternAnnotationWriteError.NONE &&
-                            feedback.interaction.failedStrokes.isNotEmpty()
+                            firstFailedStroke != null
                         ) {
                             PatternAnnotationWriteError.WRITE_FAILED
                         } else {
@@ -454,13 +454,14 @@ class PatternAnnotationViewModel
 
         fun dismissWriteError() {
             interaction.update { state ->
+                val dismissed =
+                    state.failedStrokes.firstOrNull {
+                        it.annotation.page == currentPage.value && it.context == currentEditContext()
+                    }
                 state.copy(
                     writeError = PatternAnnotationWriteError.NONE,
-                    draftStroke =
-                        state.draftStroke.takeUnless { draft ->
-                            state.failedStrokes.any { it.draft === draft }
-                        },
-                    failedStrokes = emptyList(),
+                    draftStroke = state.draftStroke.takeUnless { dismissed != null && it === dismissed.draft },
+                    failedStrokes = if (dismissed == null) state.failedStrokes else state.failedStrokes - dismissed,
                 )
             }
         }

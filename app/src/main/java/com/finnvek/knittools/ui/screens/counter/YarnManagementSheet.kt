@@ -212,10 +212,14 @@ fun YarnManagementSheet(
             result = createResult,
             onSave = { name, description, quantity, notes ->
                 if (pendingCreation == null) {
+                    createResult = null
                     pendingCreation = actions.onSaveProjectYarnNote(name, description, quantity, notes)
                 }
             },
-            onCancel = { showProjectYarnForm = false },
+            onCancel = {
+                createResult = null
+                showProjectYarnForm = false
+            },
         )
     }
     editingNote?.let { original ->

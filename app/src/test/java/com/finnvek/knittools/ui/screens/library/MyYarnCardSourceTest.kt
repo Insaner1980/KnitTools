@@ -80,9 +80,11 @@ class MyYarnCardSourceTest {
     fun `restored yarn retry waits for entitlement and closes the form only after successful persistence`() {
         val screen = ProjectSourceFiles.read(MY_YARN_SCREEN)
         val navGraph = ProjectSourceFiles.read(NAV_GRAPH)
+        val opener = "LaunchedEffect(state.canCreateYarnCard, actionAwaitingEntitlement) {"
+        assertTrue(screen.contains(opener))
         val effect =
             screen
-                .substringAfter("LaunchedEffect(state.canCreateYarnCard, actionAwaitingEntitlement) {")
+                .substringAfter(opener)
                 .substringBefore("BackHandler")
         val retryBranch = effect.substringAfter("PendingYarnProAction.RetryCreation -> {")
 
@@ -107,7 +109,16 @@ class MyYarnCardSourceTest {
         assertTrue(successEffect.contains("state.saveSuccessId > submittedAt"))
         assertTrue(successEffect.contains("showManualYarnSheet = false"))
         assertTrue(screen.contains("if (!actions.onCreateYarnCard(input)) {"))
-        assertTrue(screen.contains("onDismiss = { showManualYarnSheet = false }"))
+        val dismissal =
+            screen
+                .substringAfter(
+                    "ManualYarnCardSheet(",
+                ).substringAfter("onDismiss = {")
+                .substringBefore("},")
+        assertTrue(dismissal.contains("showManualYarnSheet = false"))
+        val awaitingRetry = "actionAwaitingEntitlement == PendingYarnProAction.RetryCreation"
+        assertTrue(dismissal.contains("if ($awaitingRetry) actionAwaitingEntitlement = null"))
+        assertTrue(retryBranch.contains("if (showManualYarnSheet) actions.onRetryCreateYarnCard()"))
         assertTrue(navGraph.contains("onRetryCreateYarnCard = libraryViewModel::retryCreateManualYarnCard"))
         assertTrue(navGraph.contains("onCreateYarnCard = libraryViewModel::createManualYarnCard"))
     }

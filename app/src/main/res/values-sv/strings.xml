@@ -613,7 +613,7 @@
     <string name="one_time">Engångs</string>
     <string name="repeating">Återkommande</string>
     <string name="repeat_every">Upprepa var</string>
-    <string name="reminder_interval_custom">därefter var %1$d:e (%2$s)</string>
+    <string name="reminder_interval_custom">därefter med intervall på %1$d (%2$s)</string>
     <string name="reminder_next_format">nästa: %1$s</string>
     <plurals name="reminder_interval_rows">
         <item quantity="one">därefter varje varv</item>

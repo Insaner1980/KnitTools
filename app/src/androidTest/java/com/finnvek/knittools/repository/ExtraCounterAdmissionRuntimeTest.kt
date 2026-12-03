@@ -245,7 +245,7 @@ class ExtraCounterAdmissionRuntimeTest {
         compose.onNodeWithText(localized.getString(R.string.repeating)).performScrollTo().performClick()
         compose.onAllNodes(hasSetTextAction())[1].performScrollTo().performTextReplacement("4")
         val save = compose.onNodeWithText(localized.getString(R.string.save))
-        save.performScrollTo().assertIsDisplayed().assertIsEnabled()
+        save.assertIsDisplayed().assertIsEnabled()
         return requireNotNull(save.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
     }
 

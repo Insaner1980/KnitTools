@@ -95,7 +95,7 @@ class YarnCorrectionRuntimeTest {
         node(R.string.save).assertIsNotEnabled()
         assertTrue(rows().isEmpty())
         fields()[2].performTextReplacement("3")
-        node(R.string.save).performScrollTo().assertIsEnabled().performClick()
+        node(R.string.save).assertIsDisplayed().assertIsEnabled().performClick()
         rule.waitUntil(5_000) { rows().size == 1 }
         assertEquals(3, rows().single().quantityInStash)
     }
@@ -129,7 +129,7 @@ class YarnCorrectionRuntimeTest {
                 .performSemanticsAction(SemanticsActions.SetText) { assertTrue(it(AnnotatedString(editedName))) }
             rule.onNode(hasSetTextAction() and hasText(editedName)).assertIsDisplayed()
             node(R.string.save)
-                .performScrollTo()
+                .assertIsDisplayed()
                 .assertIsDisplayed()
                 .assertIsEnabled()
                 .performClick()
@@ -150,7 +150,7 @@ class YarnCorrectionRuntimeTest {
         fields()[1].performTextReplacement("Restored brand")
         fields()[2].performTextReplacement("3")
         policy(ProStatus.TRIAL_NOT_STARTED)
-        node(R.string.save).performScrollTo().performClick()
+        node(R.string.save).assertIsDisplayed().performClick()
         node(R.string.pro_start_free_trial).assertIsDisplayed()
         assertTrue(rows().isEmpty())
         rule.runOnUiThread {
@@ -171,7 +171,7 @@ class YarnCorrectionRuntimeTest {
         fields()[2].assertTextContains("3")
         assertTrue(rows().isEmpty())
         rule.runOnUiThread { assertFalse(library.retryCreateManualYarnCard()) }
-        node(R.string.save).performScrollTo().assertIsEnabled().performClick()
+        node(R.string.save).assertIsDisplayed().assertIsEnabled().performClick()
         rule.waitUntil(5_000) { rows().size == 1 }
         assertEquals(3, rows().single().quantityInStash)
         assertEquals("Restored brand", rows().single().brand)
@@ -187,7 +187,7 @@ class YarnCorrectionRuntimeTest {
         }
         click(R.string.add_yarn_to_my_yarn)
         fields()[0].performTextReplacement(prefix)
-        node(R.string.save).performScrollTo().performClick()
+        node(R.string.save).assertIsDisplayed().performClick()
         rule.runOnUiThread {
             val saved = saveables.performSave()
             rule.activity.setContent { }

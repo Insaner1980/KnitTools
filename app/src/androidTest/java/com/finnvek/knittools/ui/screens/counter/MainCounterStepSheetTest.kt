@@ -31,6 +31,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -170,7 +171,8 @@ class MainCounterStepSheetTest(
                     compose.onNodeWithText(context.getString(R.string.save)),
                 )
         controls.forEachIndexed { index, control ->
-            control.performScrollTo().assertIsDisplayed()
+            if (!control.isDisplayed()) control.performScrollTo()
+            control.assertIsDisplayed()
             val bounds = control.fetchSemanticsNode().touchBoundsInRoot
             assertTrue("Control $index touch height ${bounds.height / density} dp", bounds.height / density >= 47.5f)
             assertTrue("Control $index touch width ${bounds.width / density} dp", bounds.width / density >= 47.5f)
@@ -289,7 +291,7 @@ class MainCounterStepSheetTest(
         compose.runOnIdle { assertEquals(null, saved) }
         for (input in listOf("0", "-1", "1.5", "100", "")) {
             compose.onNodeWithTag("main-step-input").performScrollTo().performTextReplacement(input)
-            save.performScrollTo().assertIsNotEnabled()
+            save.assertIsDisplayed().assertIsNotEnabled()
             compose
                 .onNodeWithTag("main-step-input")
                 .performScrollTo()
@@ -304,14 +306,14 @@ class MainCounterStepSheetTest(
                 .assertExists()
         }
         compose.onNodeWithTag("main-step-input").performScrollTo().performTextReplacement("12")
-        save.performScrollTo().performClick()
+        save.assertIsDisplayed().performClick()
         compose.onNodeWithText(context.getString(R.string.counter_step_save_failed)).assertExists()
         compose.runOnIdle {
             assertEquals(12, saved)
             assertEquals(0, dismissed)
             succeed = true
         }
-        save.performScrollTo().performClick()
+        save.assertIsDisplayed().performClick()
         compose.runOnIdle {
             assertEquals(12, saved)
             assertEquals(1, dismissed)
@@ -349,7 +351,7 @@ class MainCounterStepSheetTest(
             if (amount in presets) {
                 compose.onNodeWithText(placeholder).assertExists()
             }
-            save.performScrollTo().performClick()
+            save.assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals(amount, saved) }
         }
         compose
@@ -361,7 +363,7 @@ class MainCounterStepSheetTest(
         presets.indices.forEach { index ->
             compose.onNodeWithTag("main-step-preset_option_$index").assertIsNotSelected()
         }
-        save.performScrollTo().performClick()
+        save.assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(2, saved) }
         compose
             .onNodeWithTag("main-step-preset_option_2")
@@ -372,7 +374,7 @@ class MainCounterStepSheetTest(
             SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")),
         )
         compose.onNodeWithText(placeholder).assertExists()
-        save.performScrollTo().performClick()
+        save.assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(5, saved) }
     }
 
@@ -382,7 +384,7 @@ class MainCounterStepSheetTest(
         val saveJob = Job()
         val context =
             showSheet(stepSize = { initialStep }, onSave = { _, _ -> saveJob })
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().performClick()
         compose.onNodeWithText(context.getString(R.string.cancel)).assertIsNotEnabled()
         compose.runOnIdle { initialStep = 2 }
         compose.runOnIdle { assertTrue(saveJob.isCancelled) }

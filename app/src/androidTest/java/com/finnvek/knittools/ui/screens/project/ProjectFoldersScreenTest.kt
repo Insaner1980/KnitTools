@@ -204,10 +204,10 @@ class ProjectFoldersScreenTest {
             requestId.value = "modal-request"
         }
         composeRule.runOnIdle { assertEquals(listOf("background-request"), handled) }
-        composeRule.onNodeWithText(cancel).performScrollTo().performClick()
+        composeRule.onNodeWithText(cancel).assertIsDisplayed().performClick()
         composeRule.waitUntil(5_000) { handled.size == 2 }
         composeRule.onNodeWithText(title).assertIsDisplayed()
-        composeRule.onNodeWithText(cancel).performScrollTo().performClick()
+        composeRule.onNodeWithText(cancel).assertIsDisplayed().performClick()
         composeRule.onNodeWithText(title).assertDoesNotExist()
         composeRule.runOnIdle {
             viewModel.enterMultiSelectMode(projectId)
@@ -887,7 +887,6 @@ class ProjectFoldersScreenTest {
         composeRule.onNode(hasSetTextAction() and hasContentDescription("Project name")).performTextInput(name)
         composeRule
             .onNodeWithText("Create project")
-            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {

@@ -101,7 +101,7 @@ class OnboardingLocalePresentationTest(
         }
         compose.onNodeWithText(text(R.string.project_target_label)).assertExists()
         actionIsNotTruncated(R.string.project_create_fewer_options)
-        actionIsNotTruncated(R.string.create_project)
+        actionIsNotTruncated(R.string.create_project, scroll = false)
     }
 
     @Test

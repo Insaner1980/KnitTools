@@ -224,10 +224,17 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
         resize(384, 856)
         openCounter()
         val number = rule.onNodeWithTag("main-counter-value", useUnmergedTree = true)
-        val compactBounds = number.assertIsDisplayed().getUnclippedBoundsInRoot()
-        val height = compactBounds.bottom - compactBounds.top
-        // The reference handset's compact two-digit counter has an approximately 82 dp text box.
-        assertTrue("Main number height was $height", height >= 80.dp)
+
+        fun numberHeightPx() =
+            number
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInWindow.height
+                .roundToInt()
+
+        val height = numberHeightPx()
+        val minimumHeight = with(rule.density) { 130.dp.roundToPx() }
+        assertTrue("Two-digit number height with stitch tracking was ${height}px", height >= minimumHeight)
         val viewport = list().getUnclippedBoundsInRoot()
         val rowLabel = label(R.string.main_counter_rows)
         val plus = text(label(R.string.counter_step_increase, 5, rowLabel))
@@ -250,13 +257,22 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
         waitCount(20)
 
         resize(411, 923)
-        val withoutTracker = project().copy(count = 131, targetRows = 220, stepSize = 1, stitchTrackingEnabled = false)
+        val withoutTracker = project().copy(count = 12, targetRows = 48, stepSize = 1, stitchTrackingEnabled = false)
         runBlocking(Dispatchers.IO) { db.counterProjectDao().update(withoutTracker) }
         val trackers = rule.onAllNodes(hasTestTag("counter-stitch-tracker"), useUnmergedTree = true)
         rule.waitUntil(10_000) { trackers.fetchSemanticsNodes().isEmpty() }
-        val fullBounds = number.assertIsDisplayed().getUnclippedBoundsInRoot()
-        val fullHeight = fullBounds.bottom - fullBounds.top
-        assertTrue("Three-digit number height was $fullHeight", fullHeight >= 130.dp)
+        val fullHeight = numberHeightPx()
+        assertEquals(fullHeight, height)
+        for (count in listOf(86, 108)) {
+            val withTracker = withoutTracker.copy(count = count, targetRows = 164, stitchTrackingEnabled = true)
+            runBlocking(Dispatchers.IO) { db.counterProjectDao().update(withTracker) }
+            val description = label(R.string.counter_value_of_target_format, count, 164)
+            val updatedNumber = rule.onAllNodes(hasContentDescription(description), useUnmergedTree = true)
+            rule.waitUntil(10_000) {
+                updatedNumber.fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals("Height at $count with stitch tracking", fullHeight, numberHeightPx())
+        }
     }
 
     @Test

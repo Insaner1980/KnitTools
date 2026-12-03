@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,7 +92,7 @@ class PatternShareQueueRuntimeTest {
             }
             rule
                 .onNodeWithText(app.getString(R.string.cancel))
-                .performScrollTo()
+                .assertIsDisplayed()
                 .assertIsDisplayed()
                 .performClick()
             waitUntil { editorTexts().isEmpty() }
@@ -124,7 +123,7 @@ class PatternShareQueueRuntimeTest {
                 try {
                     transactionStarted.await()
                     val save = hasText(app.getString(R.string.save)) and hasClickAction()
-                    rule.onNode(save).performScrollTo().performClick()
+                    rule.onNode(save).assertIsDisplayed().performClick()
                     waitUntil { rule.onAllNodes(save).fetchSemanticsNodes().isEmpty() }
                     deliverDirectly("https://example.invalid/queued-while-saving-next", "Next shared pattern")
                     rule.waitForIdle()
@@ -151,7 +150,7 @@ class PatternShareQueueRuntimeTest {
         deliverDirectly("https://www.ravelry.com/patterns/library/synthetic-pattern", "Ravelry pattern")
         rule.waitForIdle()
         assertDraft("Draft before Ravelry", "draft-before-ravelry")
-        rule.onNodeWithText(app.getString(R.string.cancel)).performScrollTo().performClick()
+        rule.onNodeWithText(app.getString(R.string.cancel)).assertIsDisplayed().performClick()
 
         waitUntil { editorTexts().isEmpty() }
         rule.onNodeWithText(app.getString(R.string.ravelry_browser_hint)).assertIsDisplayed()

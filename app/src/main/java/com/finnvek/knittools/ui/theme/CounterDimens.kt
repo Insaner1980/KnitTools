@@ -49,7 +49,6 @@ object CounterDimens {
     @Suppress("MayBeConstant")
     val LargeHeroScale = 1.4f
     val CounterMainNumberFontSize = 115.sp
-    val CounterCompactNumberPreferredFontSize = 70.sp
     val CounterMainNumberMinimumFontSize = 48.sp
     val MainNumberMinHeight = 48.dp
 
@@ -69,6 +68,7 @@ object CounterDimens {
     val CounterRepeatButtonVisualSize = 32.dp
     val CounterRepeatIconSize = 16.dp
     val CounterRepeatToRowSpacing = 32.dp
+    val CounterRepeatToRowCompactSpacing = 8.dp
     val CounterPrimaryTouchSize = 144.dp
     val CounterPrimaryVisualSize = 125.dp
     val CounterMinusTouchSize = 144.dp

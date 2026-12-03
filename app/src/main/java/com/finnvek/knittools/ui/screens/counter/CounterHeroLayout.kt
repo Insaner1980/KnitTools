@@ -57,6 +57,9 @@ internal data class CounterHeroMetrics(
 
 internal val LocalCounterHeroMetrics = staticCompositionLocalOf { CounterHeroMetrics.Regular }
 
+internal fun counterRepeatToRowSpacing(compact: Boolean): Dp =
+    if (compact) CounterDimens.CounterRepeatToRowCompactSpacing else CounterDimens.CounterRepeatToRowSpacing
+
 internal enum class CounterHeroArrangement {
     /** Pinottu laskuri väljillä väleillä; mahtuu kokonaan. */
     Stacked,
@@ -101,30 +104,10 @@ internal fun rememberCounterHeroLayout(
     val bodyViewportHeight = viewportHeight - stripHeight
     val largeCandidate =
         available.width >= CounterDimens.LargeHeroMinWidth && available.height >= CounterDimens.LargeHeroMinHeight
-    val largeHeight =
-        if (largeCandidate) {
-            stackedCounterHeroHeight(
-                state,
-                CounterHeroMetrics.Large,
-                contentWidth,
-                compactSpacing = false,
-                numberHeight = counterNaturalNumberHeight(state, CounterHeroMetrics.Large, contentWidth),
-            )
-        } else {
-            null
-        }
-    val useLarge = largeHeight != null && bodyViewportHeight >= largeHeight
-    val metrics = if (useLarge) CounterHeroMetrics.Large else CounterHeroMetrics.Regular
+    val metrics = if (largeCandidate) CounterHeroMetrics.Large else CounterHeroMetrics.Regular
     val numberHeight = counterNaturalNumberHeight(state, metrics, contentWidth)
     val regularHeight =
-        largeHeight?.takeIf { useLarge }
-            ?: stackedCounterHeroHeight(
-                state,
-                metrics,
-                contentWidth,
-                compactSpacing = false,
-                numberHeight = numberHeight,
-            )
+        stackedCounterHeroHeight(state, metrics, contentWidth, compactSpacing = false, numberHeight = numberHeight)
     if (bodyViewportHeight >= regularHeight) {
         return CounterHeroLayout(
             arrangement = CounterHeroArrangement.Stacked,
@@ -145,12 +128,22 @@ internal fun rememberCounterHeroLayout(
         )
     }
 
+    // Both trailing paddings can scroll past the viewport. Only the controls need to fit.
+    val compactControlsHeight = compactHeight - CounterDimens.HeroBottomBreathingSpace
     val inlineStripHeight = workSessionStripHeight(stripWidth, forceInline = true)
-    val inlineBodyHeight = viewportHeight - inlineStripHeight
+    val stripSpace =
+        if (session == null && available.height >= compactControlsHeight) {
+            (available.height - compactHeight).coerceIn(0.dp, inlineStripHeight)
+        } else {
+            inlineStripHeight
+        }
+    val inlineBodyHeight = available.height - stripSpace
     val minimumNumberHeight = counterMainNumberMinHeight()
-    val fullCompactNumberSpace = inlineBodyHeight - (compactHeight - numberHeight)
+    val fullCompactNumberSpace = numberHeight + (inlineBodyHeight - compactControlsHeight)
+    val largeFont = LocalDensity.current.fontScale >= FontScaleThresholds.LARGE
+    val preferredNumberHeight = if (largeFont) minimumNumberHeight else numberHeight
     val omitStitchTracker =
-        fullCompactNumberSpace < minimumNumberHeight && LocalDensity.current.fontScale < FontScaleThresholds.LARGE
+        state.visibleStitchTotal != null && fullCompactNumberSpace < preferredNumberHeight && !largeFont
     val compactNumberSpace =
         if (omitStitchTracker) {
             // The tracker and bottom spacing can scroll below the repeat, target and primary actions.
@@ -167,27 +160,16 @@ internal fun rememberCounterHeroLayout(
         } else {
             fullCompactNumberSpace
         }
-    if (compactNumberSpace >= minimumNumberHeight) {
-        val stitchTrackerBelowHero = omitStitchTracker && state.visibleStitchTotal != null
-        val numberMaximumHeight =
-            if (omitStitchTracker) {
-                compactNumberSpace
-            } else {
-                // The list's end padding is below its last item. Use it for legibility when the hero is crowded.
-                val style = counterMainNumberStyle(CounterDimens.CounterCompactNumberPreferredFontSize)
-                val heightPx = rememberTextMeasurer().measure("0", style, maxLines = 1).size.height
-                val preferredHeight = with(LocalDensity.current) { heightPx.toDp() }
-                preferredHeight.coerceIn(compactNumberSpace, compactNumberSpace + CounterDimens.ContentBottomPadding)
-            }
+    if (compactNumberSpace >= preferredNumberHeight) {
         return CounterHeroLayout(
             CounterHeroArrangement.StackedCompact,
             metrics,
-            minimumBodyHeight = if (stitchTrackerBelowHero) available.height - inlineStripHeight else inlineBodyHeight,
-            numberMaximumHeight = numberMaximumHeight,
+            minimumBodyHeight = inlineBodyHeight,
+            numberMaximumHeight = compactNumberSpace,
             forceInlineSessionStrip = true,
-            sessionStripSpace = inlineStripHeight,
+            sessionStripSpace = stripSpace,
             supportingControlsPlacement =
-                if (stitchTrackerBelowHero) {
+                if (omitStitchTracker) {
                     SupportingControlsPlacement.StitchTrackerBelowHero
                 } else {
                     SupportingControlsPlacement.InHero
@@ -195,25 +177,19 @@ internal fun rememberCounterHeroLayout(
         )
     }
 
-    if (session == null && viewportHeight >= compactHeight) {
-        return CounterHeroLayout(CounterHeroArrangement.StackedCompact, metrics, viewportHeight)
-    }
-
     val primaryNumberSpace =
-        if (session != null) {
-            inlineBodyHeight - counterHeroCaptionHeight(state, stripWidth) -
-                CounterHeroMetrics.Regular.controlsHeight - CounterDimens.HeroButtonCompactSpacing
-        } else {
-            0.dp
-        }
+        inlineBodyHeight - counterHeroCaptionHeight(state, stripWidth) -
+            metrics.controlsHeight - CounterDimens.HeroButtonCompactSpacing
+    val keepStacked = session != null || contentWidth < CounterDimens.ShortHeroMinWidth
     return when {
-        session != null && primaryNumberSpace >= minimumNumberHeight -> {
+        keepStacked && primaryNumberSpace >= minimumNumberHeight -> {
             CounterHeroLayout(
                 CounterHeroArrangement.StackedCompact,
                 metrics,
                 minimumBodyHeight = 0.dp,
                 numberMaximumHeight = primaryNumberSpace,
                 forceInlineSessionStrip = true,
+                sessionStripSpace = inlineStripHeight,
                 supportingControlsPlacement = SupportingControlsPlacement.BelowHero,
             )
         }
@@ -353,7 +329,7 @@ private fun stackedCounterHeroHeight(
     var height = captionHeight + numberHeight + metrics.controlsHeight + CounterDimens.HeroBottomBreathingSpace
     height += if (compact) CounterDimens.HeroButtonCompactSpacing else CounterDimens.HeroButtonSpacing
     if (state.canUseSecondaryCounter) {
-        height += CounterDimens.CounterRepeatHeight + CounterDimens.CounterRepeatToRowSpacing
+        height += CounterDimens.CounterRepeatHeight + counterRepeatToRowSpacing(compactSpacing)
     }
     val target = display.targetLine
     val status = mainCounterTargetStatus(target)

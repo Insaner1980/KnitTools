@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -41,7 +42,7 @@ class ProjectDetailsSheetTest {
             .onNodeWithContentDescription(label(R.string.project_start_count_label_rows))
             .assertIsFocused()
             .performImeAction()
-        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().performClick()
+        compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(0, submitted?.initialCount) }
     }
 
@@ -71,7 +72,7 @@ class ProjectDetailsSheetTest {
             .assertExists()
         compose
             .onNodeWithText(label(R.string.create_project))
-            .performScrollTo()
+            .assertIsDisplayed()
             .assertIsEnabled()
             .performClick()
         compose.runOnIdle {
@@ -90,16 +91,16 @@ class ProjectDetailsSheetTest {
         val createButton = compose.onNodeWithText(label(R.string.create_project))
         for (invalid in listOf("100000", " 1 ")) {
             startField.performScrollTo().performTextReplacement(invalid)
-            createButton.performScrollTo().assertIsNotEnabled()
+            createButton.assertIsDisplayed().assertIsNotEnabled()
         }
         startField.performScrollTo().performTextReplacement("0")
         compose.onNodeWithText(label(R.string.project_create_more_options)).performScrollTo().performClick()
         for (invalid in listOf("0", " 1 ")) {
             targetField.performScrollTo().performTextReplacement(invalid)
-            createButton.performScrollTo().assertIsNotEnabled()
+            createButton.assertIsDisplayed().assertIsNotEnabled()
         }
         targetField.performScrollTo().performTextReplacement("")
-        createButton.performScrollTo().assertIsEnabled()
+        createButton.assertIsDisplayed().assertIsEnabled()
     }
 
     @Test
@@ -159,7 +160,7 @@ class ProjectDetailsSheetTest {
         compose.onNodeWithText(label(R.string.project_create_more_options)).performScrollTo().performClick()
         compose.onNodeWithText("Sections").assertExists()
         compose.onNodeWithText("40").assertExists()
-        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().performClick()
+        compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().performClick()
         compose.runOnIdle {
             assertEquals("Sections", submitted?.mainCounterCustomLabel)
             assertEquals(40, submitted?.targetRows)
@@ -174,7 +175,7 @@ class ProjectDetailsSheetTest {
         )
         val error = compose.onNodeWithText(label(R.string.main_counter_custom_label_error))
         error.assertDoesNotExist()
-        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithText(label(R.string.project_create_fewer_options)).performScrollTo().performClick()
         error.assertExists()
         compose.onNodeWithContentDescription(label(R.string.main_counter_custom_label)).assertIsFocused()
@@ -190,7 +191,7 @@ class ProjectDetailsSheetTest {
                 ProjectDetailsValues("Scarf", CraftType.KNITTING, MainCounterLabelType.CUSTOM, "$prefix👩‍🔧"),
         ) { submitted = it }
 
-        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().performClick()
+        compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().performClick()
 
         compose.runOnIdle { assertEquals(prefix, submitted?.mainCounterCustomLabel) }
     }
@@ -209,7 +210,7 @@ class ProjectDetailsSheetTest {
                     100000,
                 ),
         )
-        compose.onNodeWithText(label(R.string.create_project)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithText(label(R.string.project_create_fewer_options)).performScrollTo().performClick()
         compose.onNodeWithContentDescription(label(R.string.project_target_label)).assertIsFocused()
     }

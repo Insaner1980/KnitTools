@@ -602,7 +602,8 @@ private fun CounterHero(
                     onDecrement = actions.onDecrementSecondary,
                     onIncrement = actions.onIncrementSecondary,
                 )
-                Spacer(modifier = Modifier.height(CounterDimens.CounterRepeatToRowSpacing))
+                val compactSpacing = layout.arrangement == CounterHeroArrangement.StackedCompact
+                Spacer(modifier = Modifier.height(counterRepeatToRowSpacing(compactSpacing)))
             }
             CounterRowLabel(state = state, onShowTargetDialog = actions.onShowTargetDialog)
             CounterMainNumber(

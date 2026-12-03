@@ -10,6 +10,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -77,7 +78,7 @@ class ProjectYarnNoteCreationRestoreTest {
         val sizeAfter = compose.runOnIdle { parcelSize(registry) }
         assertTrue("Saved state grew from $sizeBefore to $sizeAfter bytes", sizeAfter <= sizeBefore + 1024)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(longText, submitted) }
     }
 
@@ -146,7 +147,7 @@ class ProjectYarnNoteCreationRestoreTest {
                 }
                 compose.onNodeWithText(context.getString(R.string.add_yarn_to_project)).performScrollTo().performClick()
                 compose.onNodeWithTag("project-yarn-name").performTextReplacement("Synthetic wool")
-                compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().performClick()
+                compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().performClick()
                 restoration.emulateSavedInstanceStateRestore()
                 compose.onNodeWithText(context.getString(R.string.cancel)).assertIsNotEnabled()
                 val request =

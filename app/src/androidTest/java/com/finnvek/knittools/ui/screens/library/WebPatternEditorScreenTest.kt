@@ -135,15 +135,15 @@ class WebPatternEditorScreenTest {
                 )
             }
             val save = composeRule.onNodeWithText(context.getString(R.string.save))
-            save.performScrollTo().performClick()
+            save.assertIsDisplayed().performClick()
             composeRule.waitUntil(5_000) { model.uiState.value.editReview != null }
             val mine = context.getString(R.string.web_pattern_draft_value)
             val saved = context.getString(R.string.web_pattern_saved_value)
             composeRule.onNodeWithText("$mine\nMy title").performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("$saved\nOther title").performScrollTo().assertIsDisplayed()
-            save.performScrollTo().assertIsNotEnabled()
+            save.assertIsDisplayed().assertIsNotEnabled()
             composeRule.onNodeWithText(mine).performScrollTo().performClick()
-            save.performScrollTo().assertIsEnabled().performClick()
+            save.assertIsDisplayed().assertIsEnabled().performClick()
             composeRule.waitUntil(5_000) { openedId == id }
             assertEquals("My title", runBlocking { patterns.getById(id)?.name })
         } finally {
@@ -695,7 +695,7 @@ class WebPatternEditorScreenTest {
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(titleLayouts) }
         assertTrue(titleLayouts.single().lineCount > 1)
         composeRule.onNodeWithText(longHost).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed()
     }
 
     // CPD-ON

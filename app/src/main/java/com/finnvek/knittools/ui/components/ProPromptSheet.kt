@@ -150,6 +150,7 @@ fun ProPromptSheet(
 
     ModalBottomSheet(
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
+        sheetState = rememberExpandedModalSheetState(),
         onDismissRequest = dismiss,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {

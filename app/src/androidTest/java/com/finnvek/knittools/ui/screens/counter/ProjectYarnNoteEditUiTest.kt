@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -132,14 +133,14 @@ class ProjectYarnNoteEditUiTest(
         openEditor()
         assertFields("Merino", "Silk blend", "3", "Hold double")
         input("name").performScrollTo().performTextReplacement("Discard me")
-        compose.onNodeWithText(context.getString(R.string.cancel)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.cancel)).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(initial, note()) }
         openEditor()
         assertFields("Merino", "Silk blend", "3", "Hold double")
         input("name").performScrollTo().performTextReplacement("  Edited wool  ")
         input("description").performScrollTo().performTextReplacement("  Cashmere  ")
         input("quantity").performScrollTo().performTextReplacement("2.5")
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().assertIsNotEnabled()
         input("quantity").performScrollTo().performTextReplacement("6")
         input("notes").performScrollTo().performTextReplacement("  Sleeves  ")
         save()
@@ -167,7 +168,7 @@ class ProjectYarnNoteEditUiTest(
         val initial = note()
         openEditor()
         input("name").performScrollTo().performTextReplacement("   ")
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().assertIsNotEnabled()
         assertEquals(initial, note())
         input("name").performScrollTo().performTextReplacement("Changed locally")
         failSave = true
@@ -209,7 +210,8 @@ class ProjectYarnNoteEditUiTest(
                 compose.onNodeWithText(context.getString(R.string.save)),
             )
         controls.forEach { control ->
-            control.performScrollTo().assertIsDisplayed()
+            if (!control.isDisplayed()) control.performScrollTo()
+            control.assertIsDisplayed()
             val bounds = control.fetchSemanticsNode().touchBoundsInRoot
             val density = context.resources.displayMetrics.density
             assertTrue("Touch height", bounds.height / density >= 47.5f)
@@ -283,14 +285,14 @@ class ProjectYarnNoteEditUiTest(
                 context.getString(R.string.project_yarn_edit_conflict),
             ).performScrollTo()
             .assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().assertIsNotEnabled()
         input(
             "name",
         ).performScrollTo().assert(
             editableTextEquals("My draft"),
         )
         assertEquals("Other editor", note().name)
-        compose.onNodeWithText(context.getString(R.string.cancel)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.cancel)).assertIsDisplayed().performClick()
         openEditor()
         assertFields("Other editor", "Silk blend", "3", "Hold double")
     }
@@ -307,7 +309,7 @@ class ProjectYarnNoteEditUiTest(
                 context.getString(R.string.project_yarn_edit_missing),
             ).performScrollTo()
             .assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().assertIsNotEnabled()
         assertEquals(null, runBlocking { database.projectYarnNoteDao().getById(4) })
     }
 
@@ -333,7 +335,7 @@ class ProjectYarnNoteEditUiTest(
         save()
         compose.runOnIdle { assertEquals(1, attempts) }
         input("name").assertIsNotFocused()
-        compose.onNodeWithText(context.getString(R.string.cancel)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.cancel)).assertIsDisplayed().assertIsNotEnabled()
         Espresso.closeSoftKeyboard()
         compose.waitUntil(5_000) {
             WindowInspector.getGlobalWindowViews().none {
@@ -428,7 +430,7 @@ class ProjectYarnNoteEditUiTest(
     private fun save() =
         compose
             .onNodeWithText(context.getString(R.string.save))
-            .performScrollTo()
+            .assertIsDisplayed()
             .performSemanticsAction(SemanticsActions.OnClick) { assertTrue("Save action was not handled", it()) }
 
     private fun editableTextEquals(value: String) =

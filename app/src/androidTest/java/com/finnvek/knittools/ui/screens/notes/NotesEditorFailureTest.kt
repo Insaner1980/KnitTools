@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -168,7 +169,8 @@ class NotesEditorFailureTest {
         composeRule.runOnUiThread { setEditorContent() }
         composeRule.onNode(hasSetTextAction()).assertTextContains("Local edit")
         back(systemBack)
-        composeRule.onNodeWithText(context.getString(R.string.notes_discard_title)).assertIsDisplayed()
+        val confirmation = composeRule.onNodeWithText(context.getString(R.string.notes_discard_title))
+        composeRule.waitUntil(5_000) { confirmation.isDisplayed() }
         composeRule.onNodeWithText(context.getString(R.string.cancel)).performClick()
         runBlocking { database.counterProjectDao().updateNotes(1L, "Base\nExternal addition", 1L) }
         failWrites = false

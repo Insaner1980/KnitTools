@@ -31,6 +31,7 @@ object ProjectListDimens {
     val ItemLineGap = 4.dp
     val ProgressGroupTopGap = 8.dp
     val ProgressTrackHeight = 4.dp
+    val ProgressLabelGap = 8.dp
 
     // Edistymispalkin pohja: onSurface tällä alfalla erottuu sekä taustalta että kortilta molemmissa teemoissa.
     @Suppress("MayBeConstant")

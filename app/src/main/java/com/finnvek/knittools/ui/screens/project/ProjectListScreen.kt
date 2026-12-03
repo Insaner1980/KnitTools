@@ -1243,6 +1243,7 @@ private fun ProjectListContent(
                             onClick = { actions.onOpenOverview(ck.projectId) },
                             onClickLabel = stringResource(R.string.project_card_open_overview_action),
                             onOpenCounter = { actions.onOpenCounter(ck.projectId) },
+                            showProgressPercent = true,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }

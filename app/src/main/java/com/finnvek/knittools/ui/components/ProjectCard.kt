@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.CounterValueFormatter
@@ -107,6 +108,10 @@ fun ProjectCard(
                         )
                     }
                     if (project.isCompleted) {
+                        CounterValueFormatter.forMainCounter(project).targetLine?.let { target ->
+                            Text(mainCounterTargetText(target), style = MaterialTheme.typography.labelLarge)
+                            mainCounterTargetFraction(target)?.let { ProjectProgressBarWithPercent(it) }
+                        }
                         Text(
                             projectTimestampText(project.completedAt ?: project.updatedAt, true),
                             style = MaterialTheme.typography.bodySmall,
@@ -135,12 +140,15 @@ private fun ProjectCardProgress(
 ) {
     val display = CounterValueFormatter.forMainCounter(project)
     val count = display.targetLine?.let { mainCounterTargetText(it) } ?: mainCounterCountText(display.projectCardCount)
+    val fraction = mainCounterTargetFraction(display.targetLine)
     val status = mainCounterTargetStatus(display.targetLine)?.let { projectListTargetStatusText(it) }
     if (compact) {
         Text(count, style = MaterialTheme.typography.labelLarge)
         status?.let {
             Text(
                 it,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -162,7 +170,7 @@ private fun ProjectCardProgress(
             }
         }
     }
-    mainCounterTargetFraction(display.targetLine)?.let { ProjectProgressBar(it) }
+    fraction?.let { ProjectProgressBarWithPercent(it) }
 }
 
 internal fun usesCompactProjectCardLayout(

@@ -9,27 +9,33 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.formatPercentForDisplay
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.YarnUsageUnit
+import com.finnvek.knittools.ui.components.ContinueProjectCard
 import com.finnvek.knittools.ui.components.ProjectCard
 import com.finnvek.knittools.ui.screens.counter.CounterScreenActions
 import com.finnvek.knittools.ui.screens.counter.CounterUiState
@@ -40,6 +46,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.text.DecimalFormatSymbols
 
 class ProjectOverviewScreenTest {
     @get:Rule
@@ -47,6 +54,67 @@ class ProjectOverviewScreenTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun text(id: Int) = context.getString(id)
+
+    @Test
+    fun projectListShowsPercentBesideProgressBarOnlyWithATarget() {
+        val project = mutableStateOf(CounterProject(id = 8, name = "Cowl", count = 12, targetRows = 48))
+        val hero = mutableStateOf(false)
+        val listPercent = mutableStateOf(true)
+        rule.setContent {
+            KnitToolsTheme {
+                if (hero.value) {
+                    ContinueProjectCard(project.value, null, {}, null, {}, showProgressPercent = listPercent.value)
+                } else {
+                    ProjectCard(project.value, onClick = {})
+                }
+            }
+        }
+        val locale = context.resources.configuration.locales[0]
+        val percentSign = DecimalFormatSymbols.getInstance(locale).percent.toString()
+
+        fun assertPercent(fraction: Double) {
+            val current = project.value
+            val count = context.getString(R.string.counter_value_of_target_format, current.count, current.targetRows)
+            val countBounds = rule.onNodeWithText(count, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val percent = formatPercentForDisplay(fraction, locale)
+            val label = rule.onNodeWithText(percent, useUnmergedTree = true).assertIsDisplayed()
+            val percentBounds = label.fetchSemanticsNode().boundsInRoot
+            val trackNode = rule.onNodeWithTag("project-progress-track", useUnmergedTree = true)
+            val track = trackNode.fetchSemanticsNode().boundsInRoot
+            assertTrue(
+                "Percent $percentBounds must precede track $track below count $countBounds",
+                percentBounds.top >= countBounds.bottom && percentBounds.right < track.left &&
+                    track.center.y in percentBounds.top..percentBounds.bottom,
+            )
+            if (!current.isCompleted) {
+                val remaining = context.getString(R.string.counter_target_remaining_format, "36")
+                val status = rule.onNodeWithText(remaining, useUnmergedTree = true)
+                val layouts = mutableListOf<TextLayoutResult>()
+                status.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                val textRight = status.fetchSemanticsNode().boundsInRoot.left + layouts.single().getLineRight(0)
+                assertEquals("Remaining count should end at the track edge", track.right, textRight, 1f)
+            }
+        }
+        for (isHero in listOf(false, true)) {
+            rule.runOnIdle {
+                hero.value = isHero
+                project.value = project.value.copy(targetRows = 48)
+            }
+            assertPercent(0.25)
+            rule.runOnIdle { project.value = project.value.copy(targetRows = null) }
+            rule.onNodeWithText(percentSign, substring = true, useUnmergedTree = true).assertDoesNotExist()
+        }
+        rule.runOnIdle {
+            listPercent.value = false
+            project.value = project.value.copy(targetRows = 10)
+        }
+        rule.onNodeWithText(percentSign, substring = true, useUnmergedTree = true).assertDoesNotExist()
+        rule.runOnIdle {
+            hero.value = false
+            project.value = project.value.copy(isCompleted = true)
+        }
+        assertPercent(1.0)
+    }
 
     @Test
     fun completedReminderIsNotReportedAsAnEmptyList() {

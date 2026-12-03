@@ -383,12 +383,11 @@ class CounterWorkspaceSourceTest {
     }
 
     private fun assertHeroControlStructure(source: CounterSourceFiles) {
-        assertTrue(source.workspace.contains("CounterRepeatToRowSpacing"))
         val stackedHero = source.workspace.substringAfter("private fun CounterHero(")
-        assertTrue(
-            stackedHero.indexOf("CompactPatternRepeatRow(") in 0 until
-                stackedHero.indexOf("CounterRowLabel("),
-        )
+        val repeatRow = stackedHero.indexOf("CompactPatternRepeatRow(")
+        val spacing = stackedHero.indexOf("Modifier.height(counterRepeatToRowSpacing(compactSpacing))")
+        val rowLabel = stackedHero.indexOf("CounterRowLabel(")
+        assertTrue(repeatRow in 0 until spacing && spacing < rowLabel)
         assertTrue(source.workspace.contains("onUndo = actions.onUndo"))
         assertTrue(source.workspace.contains("onUndo: () -> Unit"))
         assertFalse(source.workspace.contains("CounterUndoButton("))

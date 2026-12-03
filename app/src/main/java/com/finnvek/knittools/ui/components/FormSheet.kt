@@ -85,22 +85,26 @@ fun FormSheet(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = ComponentDimens.FormSheetHorizontalPadding)
                     .padding(bottom = ComponentDimens.FormSheetBottomPadding),
             verticalArrangement = Arrangement.spacedBy(ComponentDimens.FormSheetItemSpacing),
         ) {
-            SheetTitle(text = title)
-            description?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(ComponentDimens.FormSheetItemSpacing),
+            ) {
+                SheetTitle(text = title)
+                description?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                content()
             }
-            content()
             FormSheetActions(confirm = confirm, onCancel = onDismiss, cancelEnabled = cancelEnabled)
         }
     }

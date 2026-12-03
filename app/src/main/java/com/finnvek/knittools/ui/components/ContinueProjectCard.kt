@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.CounterValueFormatter
@@ -47,6 +48,7 @@ fun ContinueProjectCard(
     modifier: Modifier = Modifier,
     showName: Boolean = true,
     enabled: Boolean = true,
+    showProgressPercent: Boolean = false,
 ) {
     val display = CounterValueFormatter.forMainCounter(project)
     val targetStatus = mainCounterTargetStatus(display.targetLine)
@@ -110,6 +112,7 @@ fun ContinueProjectCard(
                     }
                     Spacer(modifier = Modifier.height(ProjectListDimens.ProgressGroupTopGap))
                     FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.HeroContentGap),
                         verticalArrangement = Arrangement.spacedBy(ProjectListDimens.ItemLineGap),
                     ) {
@@ -120,17 +123,23 @@ fun ContinueProjectCard(
                             modifier = Modifier.alignByBaseline(),
                         )
                         targetStatus?.let {
+                            val statusModifier = if (showProgressPercent) Modifier.weight(1f) else Modifier
                             Text(
                                 text = projectListTargetStatusText(it),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.alignByBaseline(),
+                                modifier = statusModifier.alignByBaseline(),
+                                textAlign = if (showProgressPercent) TextAlign.End else TextAlign.Unspecified,
                             )
                         }
                     }
                     if (progressFraction != null) {
                         Spacer(modifier = Modifier.height(ProjectListDimens.ItemLineGap))
-                        ProjectProgressBar(progressFraction)
+                        if (showProgressPercent) {
+                            ProjectProgressBarWithPercent(progressFraction)
+                        } else {
+                            ProjectProgressBar(progressFraction)
+                        }
                     }
                 }
                 onOpenCounter?.let {

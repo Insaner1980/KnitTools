@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -197,19 +198,19 @@ class MainCounterStepRoomTest {
                 val save = compose.onNodeWithText(localized.getString(R.string.save))
                 compose.onNodeWithTag("main-step-preset_option_2").performScrollTo().performClick()
                 input.performScrollTo().performTextReplacement("12")
-                compose.onNodeWithText(localized.getString(R.string.cancel)).performScrollTo().performClick()
+                compose.onNodeWithText(localized.getString(R.string.cancel)).assertIsDisplayed().performClick()
                 compose.runOnIdle { assertFalse(visible) }
                 assertEquals(beforeTables, databaseSnapshot())
                 compose.runOnIdle { visible = true }
                 input.performScrollTo().performTextReplacement("12")
                 for (invalid in listOf("", "0", "-1", "1.5", "100")) {
                     input.performScrollTo().performTextReplacement(invalid)
-                    save.performScrollTo().assertIsNotEnabled()
+                    save.assertIsDisplayed().assertIsNotEnabled()
                 }
                 input.performScrollTo().performTextReplacement("12")
                 assertEquals(beforeTables, databaseSnapshot())
                 holdWrite.set(true)
-                save.performScrollTo().performClick()
+                save.assertIsDisplayed().performClick()
                 entered.await()
                 compose.onNodeWithText(localized.getString(R.string.cancel)).assertIsNotEnabled()
                 compose.runOnIdle { assertTrue(results.isEmpty()) }
@@ -219,7 +220,7 @@ class MainCounterStepRoomTest {
                 assertTrue(failureMessage.contains("task764_step_write_failure"))
                 compose.onNodeWithText(localized.getString(R.string.counter_step_save_failed)).assertExists()
                 input.performScrollTo().assertTextEquals("12")
-                save.performScrollTo().assertIsEnabled()
+                save.assertIsDisplayed().assertIsEnabled()
                 compose.runOnIdle {
                     assertEquals(listOf(false), results)
                     assertTrue(visible)

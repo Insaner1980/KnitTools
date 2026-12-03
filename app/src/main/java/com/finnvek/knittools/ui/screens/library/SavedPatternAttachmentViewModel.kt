@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.library
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,8 +12,11 @@ internal data class SavedPatternAttachmentState(
     val result: SavedPatternMetadataMutationResult? = null,
 )
 
-internal class SavedPatternAttachmentViewModel : ViewModel() {
-    private val _state = MutableStateFlow(SavedPatternAttachmentState())
+internal class SavedPatternAttachmentViewModel(
+    private val savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+    private val _state =
+        MutableStateFlow(SavedPatternAttachmentState(projectId = savedStateHandle["attachmentProjectId"]))
     val state = _state.asStateFlow()
 
     fun attach(
@@ -21,6 +25,7 @@ internal class SavedPatternAttachmentViewModel : ViewModel() {
         startAttachment: (Long?, (SavedPatternMetadataMutationResult) -> Unit) -> Unit,
     ) {
         if (_state.value.inFlight || _state.value.result != null) return
+        savedStateHandle["attachmentProjectId"] = projectId
         _state.value = SavedPatternAttachmentState(projectId = projectId, inFlight = true)
         startAttachment(expectedExistingId) { result ->
             _state.value = SavedPatternAttachmentState(projectId = projectId, result = result)

@@ -111,6 +111,7 @@ internal class InsightsSessionAccumulator(
                     metric.totalRows,
                     project.lastSessionAt,
                     Instant.ofEpochMilli(project.lastSessionAt).atZone(params.zone).toLocalDate(),
+                    metric.totalSeconds,
                 )
             }.sortedWith(compareByDescending<ProjectTime> { it.totalMinutes }.thenByDescending { it.lastSessionAt })
     }

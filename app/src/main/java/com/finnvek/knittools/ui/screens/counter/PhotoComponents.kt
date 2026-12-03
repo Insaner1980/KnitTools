@@ -53,21 +53,6 @@ fun PhotoViewer(
     val context = LocalContext.current
     val dateFormat = rememberLocaleDateFormat("yMMMd", includeTime = true)
 
-    if (showDeleteConfirm) {
-        ConfirmationDialog(
-            title = stringResource(R.string.delete_photo_title),
-            message = stringResource(R.string.delete_photo_confirm),
-            confirmText = stringResource(R.string.delete),
-            isDestructive = true,
-            onConfirm = {
-                onDelete(photo)
-                showDeleteConfirm = false
-                onDismiss()
-            },
-            onDismiss = { showDeleteConfirm = false },
-        )
-    }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -157,5 +142,20 @@ fun PhotoViewer(
                 )
             }
         }
+    }
+
+    if (showDeleteConfirm) {
+        ConfirmationDialog(
+            title = stringResource(R.string.delete_photo_title),
+            message = stringResource(R.string.delete_photo_confirm),
+            confirmText = stringResource(R.string.delete),
+            isDestructive = true,
+            onConfirm = {
+                onDelete(photo)
+                showDeleteConfirm = false
+                onDismiss()
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
     }
 }

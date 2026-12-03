@@ -125,6 +125,19 @@ class BackupArchiveTest {
         }
     }
 
+    @Test fun malformedManifestContainersAreReportedAsCorrupt() {
+        val (source, manifest) = fixture()
+        val files = manifest.entries.associate { it.path to File(source, it.path).readBytes() }
+        val fields = BackupFormat.json.parseToJsonElement(BackupFormat.json.encodeToString(manifest)).jsonObject
+        for (invalidEntries in listOf("null", "{}", "[0]")) {
+            val malformed = JsonObject(fields + ("entries" to BackupFormat.json.parseToJsonElement(invalidEntries)))
+            val archive = rawZip(files + (BackupFormat.MANIFEST to malformed.toString().encodeToByteArray()))
+            val failure =
+                assertThrows(BackupException::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
+            assertEquals(BackupError.CORRUPT, failure.error)
+        }
+    }
+
     @Test fun truncatedArchiveIsRejectedEvenWhenAllEntryPayloadsExist() {
         val (source, manifest) = fixture()
         val archive = temporary.newFile()

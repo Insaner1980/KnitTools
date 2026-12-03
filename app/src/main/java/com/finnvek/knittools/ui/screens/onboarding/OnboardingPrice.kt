@@ -26,6 +26,7 @@ import com.finnvek.knittools.billing.SelectedOneTimeOffer
 import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.proGroupOrder
 import com.finnvek.knittools.pro.ProState
+import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.CraftIllustration
 import com.finnvek.knittools.ui.components.LaunchPriceTag
@@ -62,6 +63,10 @@ internal fun JourneyPriceActions(
     actions: OnboardingActions,
     sideBySide: Boolean = false,
 ) {
+    if (price.ready && price.pro.status == ProStatus.PRO_PURCHASED) {
+        JourneyPrimaryButton(stringResource(R.string.journey_continue_app), !busy, actions.finish)
+        return
+    }
     val showContinueFree = price.mode != OnboardingPriceMode.Continue
     if (sideBySide && showContinueFree && price.mode != OnboardingPriceMode.Skip) {
         Row(

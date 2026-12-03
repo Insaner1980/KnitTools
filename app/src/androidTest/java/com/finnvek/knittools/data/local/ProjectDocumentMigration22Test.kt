@@ -125,6 +125,14 @@ class ProjectDocumentMigration22Test {
                     "(id, projectId, savedPatternId, documentKey, isActive, createdAt, updatedAt) " +
                     "VALUES (403, NULL, 23, 'stable-saved-key', 1, 1000, 2000)",
             )
+            for (key in listOf("earlier-project-pdf", "another-project-pdf")) {
+                execSQL(
+                    "INSERT INTO pattern_annotation_layers " +
+                        "(projectId, savedPatternId, documentKey, isActive, createdAt, updatedAt) " +
+                        "VALUES (5, NULL, ?, 0, 1000, 2000)",
+                    arrayOf(key),
+                )
+            }
             execSQL(
                 "INSERT INTO pattern_annotations " +
                     "(id, layerId, page, kind, payloadVersion, payloadJson, zIndex, createdAt, updatedAt) " +

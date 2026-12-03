@@ -39,6 +39,14 @@ class PatternDocumentViewportTest {
     }
 
     @Test
+    fun `panning cannot move the zoomed page outside its frame`() {
+        val size = Size(100f, 60f)
+        assertEquals(Offset(50f, -30f), PatternViewportState(2f, Offset(500f, -500f)).constrainedTo(size).offset)
+        val withinBounds = PatternViewportState(2f, Offset(20f, 15f))
+        assertEquals(withinBounds, withinBounds.constrainedTo(size))
+    }
+
+    @Test
     fun `double tap reset returns identity transform`() {
         val zoomed = PatternViewportState(scale = 4f, offset = Offset(80f, -20f))
 

@@ -255,6 +255,7 @@ class NotesEditorViewModel
             val savedProject =
                 when (result) {
                     is ProjectNotesSaveResult.Saved -> {
+                        activeWrite?.committed = true
                         result.project
                     }
 
@@ -281,7 +282,6 @@ class NotesEditorViewModel
             val storedNotes =
                 if (observationVersion != notesObservationVersion && latestStoredNotes != savedProject.notes) {
                     readStoredNotes(loadedProjectId).getOrElse {
-                        activeWrite?.committed = true
                         interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
                         _uiState.update { it.copy(saveFailed = true) }
                         return false
@@ -486,9 +486,12 @@ class NotesEditorViewModel
                 restoredDraftNeedsReview = true
             }
             val diskDraft = draftFileMutex.withLock { draftFileId()?.let { draftStorage.read(loadedProjectId, it) } }
-            return diskDraft ?: savedStateHandle.get<String>(NOTES_DRAFT_KEY)?.let {
-                NotesDraft(it, savedStateHandle[NOTES_DRAFT_BASE_KEY])
-            }
+            val draft =
+                diskDraft ?: savedStateHandle.get<String>(NOTES_DRAFT_KEY)?.let {
+                    NotesDraft(it, savedStateHandle[NOTES_DRAFT_BASE_KEY])
+                }
+            if (draft == null && savedStateHandle.contains(NOTES_DRAFT_FILE_ID_KEY)) restoredDraftNeedsReview = true
+            return draft
         }
 
         private fun draftFileId(): UUID? =

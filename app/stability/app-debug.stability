@@ -543,7 +543,7 @@ internal fun com.finnvek.knittools.ui.components.OverviewHeroPhoto(model: kotlin
     - onError: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.components.OverviewLinkRow(title: kotlin.String, subtitle: kotlin.String?, glyph: com.finnvek.knittools.ui.components.CrossStitchGlyph?, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, done: kotlin.Boolean, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector): kotlin.Unit
+internal fun com.finnvek.knittools.ui.components.OverviewLinkRow(title: kotlin.String, subtitle: kotlin.String?, glyph: com.finnvek.knittools.ui.components.CrossStitchGlyph?, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, done: kotlin.Boolean, enabled: kotlin.Boolean, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -553,6 +553,7 @@ internal fun com.finnvek.knittools.ui.components.OverviewLinkRow(title: kotlin.S
     - onClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
     - done: STABLE (primitive type)
+    - enabled: STABLE (primitive type)
     - trailingIcon: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -814,7 +815,7 @@ private fun com.finnvek.knittools.ui.components.ProjectStartingCountField(value:
     - nameFocus: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.components.ProjectTargetField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, isTargetInvalid: kotlin.Boolean, targetFocus: androidx.compose.ui.focus.FocusRequester, startFocus: androidx.compose.ui.focus.FocusRequester): kotlin.Unit
+private fun com.finnvek.knittools.ui.components.ProjectTargetField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, isTargetInvalid: kotlin.Boolean, targetFocus: androidx.compose.ui.focus.FocusRequester, previousFocus: androidx.compose.ui.focus.FocusRequester): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -822,7 +823,7 @@ private fun com.finnvek.knittools.ui.components.ProjectTargetField(value: kotlin
     - onValueChange: STABLE (function type)
     - isTargetInvalid: STABLE (primitive type)
     - targetFocus: STABLE (marked @Stable or @Immutable)
-    - startFocus: STABLE (marked @Stable or @Immutable)
+    - previousFocus: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.finnvek.knittools.ui.components.ProjectThumbnail(projectId: kotlin.Long, craftType: com.finnvek.knittools.domain.model.CraftType, photoUri: kotlin.String?, size: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -3292,12 +3293,11 @@ private fun com.finnvek.knittools.ui.screens.insights.InsightsProjectFilter(uiSt
     - onSelectProject: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.insights.InsightsProjectMixBar(projects: kotlin.collections.List<com.finnvek.knittools.ui.screens.insights.ProjectTime>, totalMinutes: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.insights.InsightsProjectMixBar(projects: kotlin.collections.List<com.finnvek.knittools.ui.screens.insights.ProjectTime>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - projects: RUNTIME (requires runtime check)
-    - totalMinutes: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -3779,12 +3779,13 @@ private fun com.finnvek.knittools.ui.screens.library.SavedPatternPrimaryAction(l
     - description: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.library.SavedPatternProjectSection(label: kotlin.String, description: kotlin.String?, onAttach: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.library.SavedPatternProjectSection(label: kotlin.String, description: kotlin.String?, enabled: kotlin.Boolean, onAttach: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - label: STABLE (String is immutable)
     - description: STABLE (class with no mutable properties)
+    - enabled: STABLE (primitive type)
     - onAttach: STABLE (function type)
 
 @Composable

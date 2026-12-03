@@ -494,7 +494,9 @@ function Test-ExportedSurface {
                 }
                 $components[$key] = $true
                 $problem = $null
-                if ($expected.ContainsKey($key)) {
+                if ($nodeOperation -eq "removeAll" -and @($expected.Keys -like "$($node.LocalName)|*").Count -gt 0) {
+                    $problem = "removeAll removes required components of type '$($node.LocalName)'"
+                } elseif ($expected.ContainsKey($key)) {
                     if ($nodeOperation -in @("remove", "removeAll")) {
                         $problem = "expected component '$key' is removed"
                     } elseif ('exported' -in $removedAttributes) {
@@ -612,10 +614,10 @@ function Test-FileProviderRoots {
             "files-path|progress_photos|progress_photos/" = $true
             "files-path|pattern_captures|pattern_captures/" = $true
         }
-        $actual = @{}
+        $actual = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         foreach ($node in @($xml.DocumentElement.ChildNodes | Where-Object { $_.NodeType -eq [System.Xml.XmlNodeType]::Element })) {
             $key = "$($node.LocalName)|$($node.GetAttribute("name"))|$($node.GetAttribute("path"))"
-            $actual[$key] = $true
+            [void]$actual.Add($key)
 
             $name = $node.GetAttribute("name")
             $path = $node.GetAttribute("path")
@@ -625,7 +627,7 @@ function Test-FileProviderRoots {
             if ($path -in @("", ".", "./", "/", "../")) {
                 $problems += "broad path '$path' is not allowed for root '$name'"
             }
-            if ($key -notin $expected.Keys) {
+            if ($key -cnotin $expected.Keys) {
                 $problems += "unexpected root '$name' path '$path'"
                 if ($null -eq $firstLine) {
                     $firstLine = Get-LineNumber -RelativePath $pathsPath -Pattern ([regex]::Escape($name))
@@ -634,7 +636,7 @@ function Test-FileProviderRoots {
         }
 
         foreach ($key in $expected.Keys) {
-            if (-not $actual.ContainsKey($key)) {
+            if (-not $actual.Contains($key)) {
                 $problems += "missing expected root '$key'"
             }
         }
@@ -1107,6 +1109,7 @@ function Test-KnownRavelrySecrets {
 
         $textFiles = Get-RelativeFilesForRoots @(
             "app/src",
+            "baselineprofile/src",
             "app/build/generated",
             "build.gradle.kts",
             "settings.gradle.kts",
@@ -1264,7 +1267,7 @@ function Test-RoomSchema {
         $database = $databases[0]
         $databasePath = $database.Path
         $firstPath = $databasePath
-        $databaseText = $database.Text
+        $databaseText = (Get-CodeLines $databasePath | ForEach-Object { $_.Text }) -join "`n"
         $versionMatch = [regex]::Match(
             $database.Options,
             '\bversion\s*=\s*([A-Za-z_][A-Za-z0-9_]*|\d+)'

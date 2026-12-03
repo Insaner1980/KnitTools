@@ -625,8 +625,21 @@ class WebPatternEditorViewModel
 
         private fun applyIncomingShare(incoming: PendingIncomingWebPatternShare) {
             savedStateHandle[KEY_ACCEPTED_SHARE_REQUEST_ID] = incoming.requestId
+            val previousRoute = mutableUiState.value.route
+            val sharedRoute =
+                if (previousRoute?.origin == WebPatternEditorOrigin.Edit) {
+                    savedStateHandle[Screen.WebPatternEditor.ARG_ORIGIN] = WebPatternEditorOrigin.Share.persistedValue
+                    savedStateHandle.remove<Long>(Screen.WebPatternEditor.ARG_PATTERN_ID)
+                    editBase = null
+                    savedStateHandle.remove<WebPatternEditVersion>(KEY_EDIT_BASE)
+                    WebPatternEditorRoute(WebPatternEditorOrigin.Share)
+                } else {
+                    previousRoute
+                }
             mutableUiState.update {
                 it.copy(
+                    route = sharedRoute,
+                    expectedUpdatedAt = null,
                     title = incoming.titleSuggestion,
                     designer = "",
                     url = incoming.url,

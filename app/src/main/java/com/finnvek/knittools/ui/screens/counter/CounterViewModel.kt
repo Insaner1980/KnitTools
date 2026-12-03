@@ -325,6 +325,8 @@ class CounterViewModel
         private val _stepFeedback = MutableSharedFlow<MainCounterStepFeedback>(extraBufferCapacity = 1)
         val stepFeedback: SharedFlow<MainCounterStepFeedback> = _stepFeedback.asSharedFlow()
         private val stepSizeSaveMutex = Mutex()
+        private val stitchSaveMutex = Mutex()
+        private var stitchActionVersion = 0L
 
         // Rajat huomioivat askeleet ajetaan napautusjärjestyksessä.
         private val secondaryCountSaveMutex = Mutex()
@@ -393,7 +395,8 @@ class CounterViewModel
         private var pendingSavedPatternAttachment: SavedPattern? = null
         private var pendingProjectCounterCreation: PendingProjectCounterCreation? = null
         private var reminderCreationInFlight = false
-        private var projectCounterCreationInFlight = false
+        internal var projectCounterCreationInFlight = false
+            private set
         private var projectCompletionJob: Job? = null
         private var projectCompletionVersion = 0L
         private var hasProjectCompletionRetry = false
@@ -3056,7 +3059,8 @@ class CounterViewModel
                         patternRowMapping = null,
                     )
                 }
-            result.getOrNull()?.let { return it }
+            val outcome = result.getOrNull()
+            if (outcome != null && outcome != ProjectDocumentMutationResult.DuplicateDocumentKey) return outcome
             val committed =
                 withContext(NonCancellable) {
                     runCatching { repository.isPatternDocumentAttached(projectId, attachment.internalUri) }
@@ -3073,7 +3077,7 @@ class CounterViewModel
             }
             val failure = result.exceptionOrNull()
             if (failure is CancellationException) throw failure
-            return ProjectDocumentMutationResult.PersistenceFailure
+            return outcome ?: ProjectDocumentMutationResult.PersistenceFailure
         }
 
         private data class PatternAttachment(
@@ -3545,19 +3549,27 @@ class CounterViewModel
             operation: suspend () -> Boolean,
         ) {
             val selectionVersion = projectSelectionVersion
+            val actionVersion = ++stitchActionVersion
             launchProjectContentMutation {
-                val saved = tryProjectWrite(operation)
-                val persisted = repository.getProject(projectId) ?: return@launchProjectContentMutation false
-                if (selectionVersion == projectSelectionVersion && _uiState.value.projectId == projectId) {
-                    _uiState.update {
-                        it.copy(
-                            stitchCount = persisted.stitchCount,
-                            currentStitch = persisted.currentStitch,
-                            stitchTrackingEnabled = persisted.stitchTrackingEnabled,
-                        )
+                stitchSaveMutex.withLock {
+                    val saved = tryProjectWrite(operation)
+                    val readVersion = counterStateVersion
+                    val persisted = repository.getProject(projectId) ?: return@withLock false
+                    if (actionVersion == stitchActionVersion &&
+                        readVersion == counterStateVersion &&
+                        selectionVersion == projectSelectionVersion &&
+                        _uiState.value.projectId == projectId
+                    ) {
+                        _uiState.update {
+                            it.copy(
+                                stitchCount = persisted.stitchCount,
+                                currentStitch = persisted.currentStitch,
+                                stitchTrackingEnabled = persisted.stitchTrackingEnabled,
+                            )
+                        }
                     }
+                    saved
                 }
-                saved
             }
         }
 

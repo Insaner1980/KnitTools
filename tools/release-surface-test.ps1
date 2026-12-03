@@ -313,6 +313,23 @@ try {
 </manifest>
 '@
         }
+        Test-Mutation -Name 'remove-all-activities' -ExpectedStatus 'FAIL' -ExpectedCheck 'exported-components' -PassMessage 'required activity cannot be removed by type' -Mutate {
+            param($fixture)
+            $manifest = '<manifest xmlns:tools="http://schemas.android.com/tools"><application><activity tools:node="removeAll" /></application></manifest>'
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') $manifest
+        }
+        Test-Mutation -Name 'commented-manual-migration-entry' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'commented list entry cannot supply a migration edge' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('MIGRATION_3_4,', '/* MIGRATION_3_4, */'))
+        }
+        Test-Mutation -Name 'line-commented-manual-migration-entry' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'line-commented list entry cannot supply a migration edge' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('MIGRATION_3_4,', '// MIGRATION_3_4,'))
+        }
         Test-Mutation -Name 'commented-manual-migration-registration' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'commented manual registration is ignored' -Mutate {
             param($fixture)
             $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt'

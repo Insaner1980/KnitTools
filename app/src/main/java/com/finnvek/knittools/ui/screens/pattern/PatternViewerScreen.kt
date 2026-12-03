@@ -344,13 +344,23 @@ fun PatternViewerScreen(
                         pageIndex = event.bookmark.pageIndex,
                         yFraction = event.bookmark.yFraction,
                     )
+                val pageNumber = event.bookmark.pageIndex + 1
+                val pageCount = renderState.renderer?.pageCount
                 accessibilityAnnouncement =
-                    resources.getString(
-                        R.string.pattern_bookmark_jump_announcement,
-                        event.bookmark.name,
-                        event.bookmark.pageIndex + 1,
-                        renderState.renderer?.pageCount ?: (event.bookmark.pageIndex + 1),
-                    )
+                    if (pageCount == null) {
+                        resources.getString(
+                            R.string.pattern_bookmark_accessibility_description,
+                            event.bookmark.name,
+                            pageNumber,
+                        )
+                    } else {
+                        resources.getString(
+                            R.string.pattern_bookmark_jump_announcement,
+                            event.bookmark.name,
+                            pageNumber,
+                            pageCount,
+                        )
+                    }
             }
         }
     }
@@ -670,7 +680,9 @@ fun PatternViewerScreen(
         val bookmarkDocumentKey = selectedDocument?.documentKey
         val bookmarkPageCount = renderState.renderer?.pageCount ?: 0
         PatternBookmarkSheet(
-            state = bookmarkState,
+            state =
+                bookmarkState.takeIf { bookmarkDocumentKey != null && it.documentKey == bookmarkDocumentKey }
+                    ?: PatternBookmarkUiState(),
             totalPages = bookmarkPageCount,
             canAddAtCurrentLocation =
                 renderState.canAnnotate &&

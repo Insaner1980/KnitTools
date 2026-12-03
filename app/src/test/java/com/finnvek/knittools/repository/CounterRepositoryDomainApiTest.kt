@@ -235,6 +235,7 @@ class CounterRepositoryDomainApiTest {
             coVerify { projectDao.update(any()) }
             assertEquals(7L, updatedEntity.captured.id)
             assertEquals("Updated cardigan", updatedEntity.captured.name)
+            assertEquals(0, updatedEntity.captured.count)
             assertEquals(300L, updatedEntity.captured.completedAt)
             assertEquals(9L, updatedEntity.captured.linkedPatternId)
             assertEquals("content://pattern", updatedEntity.captured.patternUri)

@@ -230,11 +230,14 @@ class AuditPart08RuntimeMatrixTest {
 
     @After
     fun finish() {
-        if (::output.isInitialized && scenario != null) capture("final")
-        scenario?.close()
-        pickerMonitor?.let(instrumentation::removeMonitor)
-        initialAccessibilityFlags?.let { original ->
-            automation.serviceInfo = automation.serviceInfo.apply { flags = original }
+        try {
+            if (::output.isInitialized && scenario != null) capture("final")
+        } finally {
+            scenario?.close()
+            pickerMonitor?.let(instrumentation::removeMonitor)
+            initialAccessibilityFlags?.let { original ->
+                automation.serviceInfo = automation.serviceInfo.apply { flags = original }
+            }
         }
     }
 
@@ -1892,6 +1895,7 @@ class AuditPart08RuntimeMatrixTest {
             if (nodes().any(::visibleMatch)) return
             scroll(true)
         }
+        if (nodes().any(::visibleMatch)) return
         capture("missing-${value.take(20)}")
         error("Could not scroll to $value")
     }

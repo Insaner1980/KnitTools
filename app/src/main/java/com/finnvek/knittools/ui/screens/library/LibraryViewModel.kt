@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -114,7 +115,16 @@ class LibraryViewModel
         // Countit Library-hubille
         val savedPatternCount: Flow<Int> = savedPatternRepository.getCount()
         val yarnCardCount: Flow<Int> = yarnCardRepository.getCardCount()
-        val photoCount: Flow<Int> = progressPhotoRepository.getAllPhotoCount()
+        private val photoAvailabilityVersion = MutableStateFlow(0L)
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val photoCount: Flow<Int> =
+            photoAvailabilityVersion.flatMapLatest { progressPhotoRepository.getAllPhotoCount() }
+
+        fun refreshPhotoAvailability() {
+            photoAvailabilityVersion.update { it + 1 }
+        }
+
         val canUseYarnCards: StateFlow<Boolean> =
             proManager
                 .hasFeatureFlow(ProFeature.UNLIMITED_YARN)
@@ -200,7 +210,7 @@ class LibraryViewModel
         fun deleteSelectedPhotos() {
             deleteSelected(
                 selectedIds = _selectedPhotoIds,
-                finishSelection = { exitPhotoSelectMode() },
+                finishSelection = { deleted -> if (deleted) exitPhotoSelectMode() },
                 deleteByIds = { ids ->
                     progressPhotoRepository.deletePhotos(ids)
                     true
@@ -374,20 +384,6 @@ class LibraryViewModel
             return true
         }
 
-        private fun toggleSelection(
-            selectedIds: MutableStateFlow<Set<Long>>,
-            selectMode: MutableStateFlow<Boolean>,
-            id: Long,
-        ) {
-            selectedIds.update { current ->
-                val next = if (id in current) current - id else current + id
-                if (next.isEmpty()) {
-                    selectMode.value = false
-                }
-                next
-            }
-        }
-
         private fun <T> Flow<List<T>>.syncSelectionWithItems(
             selectedIds: MutableStateFlow<Set<Long>>,
             selectMode: MutableStateFlow<Boolean>,
@@ -428,3 +424,17 @@ class LibraryViewModel
             }
         }
     }
+
+private fun toggleSelection(
+    selectedIds: MutableStateFlow<Set<Long>>,
+    selectMode: MutableStateFlow<Boolean>,
+    id: Long,
+) {
+    selectedIds.update { current ->
+        val next = if (id in current) current - id else current + id
+        if (next.isEmpty()) {
+            selectMode.value = false
+        }
+        next
+    }
+}

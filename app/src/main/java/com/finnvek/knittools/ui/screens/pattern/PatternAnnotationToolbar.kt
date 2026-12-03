@@ -521,8 +521,14 @@ private fun PatternChartTrackerDialog(
                     options = NumberInputOptions(preserveRawInput = true),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.pattern_annotation_chart_wrap), modifier = Modifier.weight(1f))
-                    Switch(checked = wrapAtEnd, onCheckedChange = { wrapAtEnd = it }, enabled = !isSaving)
+                    val wrapLabel = stringResource(R.string.pattern_annotation_chart_wrap)
+                    Text(wrapLabel, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = wrapAtEnd,
+                        onCheckedChange = { wrapAtEnd = it },
+                        enabled = !isSaving,
+                        modifier = Modifier.semantics { contentDescription = wrapLabel },
+                    )
                 }
                 if (trackingMode == ChartTrackingMode.C2C_DIAGONAL) {
                     ChartChoiceRow(

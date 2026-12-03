@@ -204,7 +204,7 @@ private fun FreehandPayload.sanitize(): FreehandPayload? {
 private fun ShapePayload.sanitize(requireArea: Boolean): ShapePayload? {
     val sanitizedStart = start.sanitize() ?: return null
     val sanitizedEnd = end.sanitize() ?: return null
-    if (sanitizedStart == sanitizedEnd) return null
+    if (sanitizedStart.x == sanitizedEnd.x && sanitizedStart.y == sanitizedEnd.y) return null
     if (requireArea && (sanitizedStart.x == sanitizedEnd.x || sanitizedStart.y == sanitizedEnd.y)) return null
     return copy(
         start = sanitizedStart,

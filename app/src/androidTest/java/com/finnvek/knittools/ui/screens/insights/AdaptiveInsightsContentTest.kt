@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -103,21 +102,17 @@ class AdaptiveInsightsContentTest {
 
         fun selectFirstDay() {
             list().performScrollToKey("fabric")
-            val plotHeight =
-                rule
-                    .onNodeWithTag("insights-fabric")
-                    .fetchSemanticsNode()
-                    .layoutInfo.height
+            val layout = rule.onNodeWithTag("insights-fabric").fetchSemanticsNode().layoutInfo
             rule.onNodeWithTag("insights-fabric").performTouchInput {
-                val gap = with(rule.density) { InsightsDimens.ProjectFabricCellGap.toPx() }
+                val gap = with(layout.density) { InsightsDimens.ProjectFabricCellGap.toPx() }
                 val cell =
                     projectFabricCellSize(
                         width.toFloat(),
                         gap,
                         projectFabricColumnCount(fabric),
-                        with(rule.density) { InsightsDimens.ProjectFabricMaxCellSize.toPx() },
+                        with(layout.density) { InsightsDimens.ProjectFabricMaxCellSize.toPx() },
                     )
-                val labelHeight = plotHeight - cell * 7 - gap * 6
+                val labelHeight = layout.height - cell * 7 - gap * 6
                 click(Offset(cell / 2, labelHeight + cell / 2))
             }
         }
@@ -333,7 +328,9 @@ class AdaptiveInsightsContentTest {
         setContent {
             KnitToolsTheme {
                 val viewport = size()
-                Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp)) {
+                DeviceConfigurationOverride(
+                    DeviceConfigurationOverride.ForcedSize(DpSize(viewport.first.dp, viewport.second.dp)),
+                ) {
                     InsightsScreenContent(state(), {}, {})
                 }
             }

@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.navigation
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.os.BadParcelableException
 import androidx.core.content.IntentCompat
 
 private const val MIME_TYPE_PDF = "application/pdf"
@@ -44,9 +45,16 @@ private fun Intent.pdfUri(contentResolver: ContentResolver): Uri? =
 
         Intent.ACTION_SEND -> {
             if (type == MIME_TYPE_PDF) {
-                IntentCompat
-                    .getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
-                    ?.takeIf(Uri::isSharedContentUri)
+                try {
+                    IntentCompat
+                        .getParcelableExtra(
+                            this,
+                            Intent.EXTRA_STREAM,
+                            Uri::class.java,
+                        )?.takeIf(Uri::isSharedContentUri)
+                } catch (_: BadParcelableException) {
+                    null
+                }
             } else {
                 null
             }

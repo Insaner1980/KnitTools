@@ -68,6 +68,7 @@ data class GaugeUiState(
         get() = if (basis == GaugeBasis.PER_10_CM) MeasurementUnit.CM else MeasurementUnit.INCH
 
     fun input(field: GaugeField): GaugeInput {
+        if (!useSwatch) return fields[field] ?: GaugeInput()
         val derived =
             when {
                 field == GaugeField.ACTUAL_STITCHES && !manualStitchGauge -> stitchSwatchDensity
@@ -216,12 +217,14 @@ data class GaugeUiState(
             return if (failed || swatchFailed) MeasurementNumberError.TOO_LARGE else null
         }
 
-    private fun failedDerivedSwatch(axis: GaugeAxis): Boolean =
-        if (axis == GaugeAxis.STITCHES) {
+    private fun failedDerivedSwatch(axis: GaugeAxis): Boolean {
+        if (!useSwatch) return false
+        return if (axis == GaugeAxis.STITCHES) {
             !manualStitchGauge && failedSwatch(GaugeField.SWATCH_STITCHES, GaugeField.SWATCH_WIDTH)
         } else {
             !manualRowGauge && failedSwatch(GaugeField.SWATCH_ROWS, GaugeField.SWATCH_HEIGHT)
         }
+    }
 
     private fun failedAdjustment(axis: GaugeAxis): Boolean {
         val stitches = axis == GaugeAxis.STITCHES

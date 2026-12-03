@@ -242,7 +242,12 @@ internal fun WebPatternEditorContent(
     if (replacement != null) {
         ConfirmationDialog(
             title = stringResource(R.string.web_pattern_replace_confirm_title),
-            message = stringResource(R.string.web_pattern_replace_confirm_message, state.title),
+            message =
+                if (state.error == WebPatternEditorError.SaveFailed) {
+                    stringResource(R.string.web_pattern_save_failed)
+                } else {
+                    stringResource(R.string.web_pattern_replace_confirm_message, state.title)
+                },
             confirmText = stringResource(R.string.web_pattern_attach),
             isDestructive = true,
             confirmEnabled = !state.isSaving,

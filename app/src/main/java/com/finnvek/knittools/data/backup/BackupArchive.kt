@@ -2,11 +2,11 @@ package com.finnvek.knittools.data.backup
 
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -107,17 +107,22 @@ internal object BackupArchive {
     }
 
     private fun decodeManifest(text: String): BackupManifest {
-        val header = BackupFormat.json.parseToJsonElement(text).jsonObject
+        val header = BackupFormat.json.parseToJsonElement(text).requireManifestObject()
         // The default numeric decoder also accepts quoted numbers.
         header.requirePrimitiveTypes(
             strings = listOf("format", "versionName"),
             numbers = listOf("formatVersion", "dataVersion", "schemaVersion", "createdAt", "versionCode"),
         )
-        header.getValue("entries").jsonArray.forEach { entry ->
-            entry.jsonObject.requirePrimitiveTypes(strings = listOf("path", "sha256"), numbers = listOf("size"))
+        val entries = header["entries"] as? JsonArray ?: throw BackupException(BackupError.CORRUPT)
+        entries.forEach { element ->
+            val entry = element.requireManifestObject()
+            entry.requirePrimitiveTypes(strings = listOf("path", "sha256"), numbers = listOf("size"))
         }
         return BackupFormat.json.decodeFromJsonElement<BackupManifest>(header)
     }
+
+    private fun JsonElement.requireManifestObject(): JsonObject =
+        this as? JsonObject ?: throw BackupException(BackupError.CORRUPT)
 
     private fun JsonObject.requirePrimitiveTypes(
         strings: List<String>,

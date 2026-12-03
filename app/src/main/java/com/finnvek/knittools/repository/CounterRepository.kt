@@ -494,7 +494,8 @@ class CounterRepository
                 val current = dao.getProject(project.id) ?: return@run
                 if (current.isCompleted != project.isCompleted) return@run
                 val projectName = uniqueProjectName(project.name, excludedProjectId = project.id) ?: return@run
-                val normalized = normalizeProjectDetails(project.copy(name = projectName)) ?: return@run
+                val normalized =
+                    normalizeProjectDetails(project.copy(name = projectName, count = current.count)) ?: return@run
                 dao.update(normalized.copy(updatedAt = System.currentTimeMillis()).toEntity())
             }
         }

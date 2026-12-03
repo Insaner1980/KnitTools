@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -1051,6 +1052,7 @@ private fun SortMenuItem(
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
+        modifier = Modifier.semantics { this.selected = selected },
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (selected) {

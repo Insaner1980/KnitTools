@@ -201,6 +201,7 @@ fun PatternPickerSheet(
                 when {
                     imageImportState.isBusy -> imageImportViewModel.cancelImport(sessionId)
                     imageImportState.selection.pages.isNotEmpty() -> showDiscardConfirmation = true
+                    imageImportState.cameraCapturePending -> imageImportViewModel.cancelImport(sessionId)
                     else -> onDismiss()
                 }
             },
@@ -419,9 +420,10 @@ private fun rememberPatternPickerActions(
                 if (session == pendingCaptureSessionId) clearPendingCapture()
             } else {
                 val (file, uri) = target
+                val ownerMatches = owner == currentProjectId && owner == pendingCaptureProjectId
                 if (!isActive ||
-                    owner != currentProjectId ||
-                    owner != pendingCaptureProjectId ||
+                    !ownerMatches ||
+                    !imageImportViewModel.isCameraCapturePending(owner, session) ||
                     session != pendingCaptureSessionId
                 ) {
                     imageImportViewModel.discardCameraCapture(uri, file, session)

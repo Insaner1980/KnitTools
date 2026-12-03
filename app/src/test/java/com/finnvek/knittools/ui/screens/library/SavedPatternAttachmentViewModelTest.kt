@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.library
 
+import androidx.lifecycle.SavedStateHandle
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,8 +10,20 @@ import org.junit.Test
 
 class SavedPatternAttachmentViewModelTest {
     @Test
+    fun `recreation retains only the admitted project without replaying the attachment`() {
+        val handle = SavedStateHandle()
+        val model = SavedPatternAttachmentViewModel(handle)
+        model.attach(7L, null) { _, complete ->
+            complete(SavedPatternMetadataMutationResult.ReplacementRequired(21L))
+        }
+        val restored =
+            SavedPatternAttachmentViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) }))
+        assertEquals(SavedPatternAttachmentState(projectId = 7L), restored.state.value)
+    }
+
+    @Test
     fun `fresh attachment owner allows explicit project reselection and retry`() {
-        val viewModel = SavedPatternAttachmentViewModel()
+        val viewModel = SavedPatternAttachmentViewModel(SavedStateHandle())
         assertEquals(SavedPatternAttachmentState(), viewModel.state.value)
         lateinit var complete: (SavedPatternMetadataMutationResult) -> Unit
         val expectedIds = mutableListOf<Long?>()
@@ -35,7 +48,7 @@ class SavedPatternAttachmentViewModelTest {
 
     @Test
     fun `retained owner confirms the original expected link once and consumes success`() {
-        val viewModel = SavedPatternAttachmentViewModel()
+        val viewModel = SavedPatternAttachmentViewModel(SavedStateHandle())
         val expectedIds = mutableListOf<Long?>()
         viewModel.attach(7L, null) { expectedId, callback ->
             expectedIds += expectedId
@@ -70,7 +83,7 @@ class SavedPatternAttachmentViewModelTest {
 
     @Test
     fun `rejected project selection cannot replace the accepted operation owner`() {
-        val viewModel = SavedPatternAttachmentViewModel()
+        val viewModel = SavedPatternAttachmentViewModel(SavedStateHandle())
         lateinit var complete: (SavedPatternMetadataMutationResult) -> Unit
         viewModel.attach(7L, null) { _, callback -> complete = callback }
         var secondStarted = false

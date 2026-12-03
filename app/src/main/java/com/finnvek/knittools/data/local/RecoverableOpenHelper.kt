@@ -33,15 +33,20 @@ internal class RecoverableOpenHelper(
     @Synchronized
     private fun open(writable: Boolean): SupportSQLiteDatabase {
         initialFailure?.let { throw it }
+        return runCatching { openCurrent(writable) }
+            .onFailure { failure -> if (!opened && failure is Exception) initialFailure = failure }
+            .getOrThrow()
+            .also { opened = true }
+    }
+
+    private fun openCurrent(writable: Boolean): SupportSQLiteDatabase {
         val current =
             helper ?: run {
                 while (path(generation + 1).exists()) generation++
                 val file = path(generation)
                 // SQLite would initialize an existing zero-byte file and orphan its attachments.
                 if (file.isFile && file.length() == 0L) {
-                    val failure = SQLiteDatabaseCorruptException("Existing database file is empty")
-                    initialFailure = failure
-                    throw failure
+                    throw SQLiteDatabaseCorruptException("Existing database file is empty")
                 }
                 val config =
                     SupportSQLiteOpenHelper.Configuration
@@ -54,13 +59,7 @@ internal class RecoverableOpenHelper(
                     helper = it
                 }
             }
-        val database =
-            runCatching { if (writable) current.writableDatabase else current.readableDatabase }
-                .onFailure { failure ->
-                    if (failure is Exception && !opened && path(generation).isFile) initialFailure = failure
-                }.getOrThrow()
-        opened = true
-        return database
+        return if (writable) current.writableDatabase else current.readableDatabase
     }
 
     override val writableDatabase: SupportSQLiteDatabase get() = open(true)

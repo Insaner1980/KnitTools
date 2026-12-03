@@ -98,10 +98,9 @@ class CounterWidgetSourceTest {
 
         val resolver = widget.substringAfter("private suspend fun resolveWidgetData(")
         assertTrue(resolver.contains("if (sharedWidgetData.projectId > 0L)"))
-        assertTrue(
-            resolver.indexOf("listOf(sharedWidgetData)") <
-                resolver.indexOf("listOf(sharedWidgetData, widgetData)"),
-        )
+        val shared = resolver.indexOf("listOf(sharedWidgetData)")
+        val merged = resolver.indexOf("listOf(sharedWidgetData, widgetData)")
+        assertTrue(shared >= 0 && merged > shared)
     }
 
     @Test
@@ -117,11 +116,15 @@ class CounterWidgetSourceTest {
     private fun widgetSection(
         start: String,
         end: String,
-    ): String =
-        ProjectSourceFiles
-            .read(COUNTER_WIDGET)
-            .substringAfter(start)
-            .substringBefore(end)
+    ): String {
+        val widget = ProjectSourceFiles.read(COUNTER_WIDGET)
+        val startIndex = widget.indexOf(start)
+        require(startIndex >= 0) { "Missing start marker: $start" }
+        val contentStart = startIndex + start.length
+        val endIndex = widget.indexOf(end, contentStart)
+        require(endIndex >= contentStart) { "Missing end marker: $end" }
+        return widget.substring(contentStart, endIndex)
+    }
 
     private companion object {
         const val COUNTER_WIDGET =

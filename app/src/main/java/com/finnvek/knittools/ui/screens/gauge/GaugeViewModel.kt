@@ -192,12 +192,7 @@ class GaugeViewModel
 
         private fun switchBasis(basis: GaugeBasis) {
             if (basis == state.value.basis) return
-            val fields =
-                GaugeField.entries.filter {
-                    (it.isLength || it.isGauge) &&
-                        (it != GaugeField.ACTUAL_STITCHES || state.value.manualStitchGauge) &&
-                        (it != GaugeField.ACTUAL_ROWS || state.value.manualRowGauge)
-                }
+            val fields = GaugeField.entries.filter { it.isLength || it.isGauge }
             if (!canConvert(fields)) return
             val conversionFailed =
                 fields.any { field ->
@@ -257,7 +252,7 @@ class GaugeViewModel
         private fun canConvert(fields: List<GaugeField>): Boolean {
             val invalid =
                 fields.filter { field ->
-                    val input = state.value.fields[field] ?: GaugeInput()
+                    val input = state.value.input(field)
                     input.text.isNotBlank() && input.canonicalValue == null
                 }
             invalid.forEach(::blur)

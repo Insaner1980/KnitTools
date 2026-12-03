@@ -2335,6 +2335,7 @@ private fun saveProjectCounter(
     draft: ProjectCounterDraft,
 ) {
     runForCurrentProject(dependencies, viewModel) {
+        if (projectCounterCreationInFlight) return@runForCurrentProject
         if (addProjectCounter(draft)) {
             dependencies.onHideAddCounter()
         } else {

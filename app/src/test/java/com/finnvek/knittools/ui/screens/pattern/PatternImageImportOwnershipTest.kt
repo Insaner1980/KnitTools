@@ -554,6 +554,19 @@ class PatternImageImportOwnershipTest {
         }
 
     @Test
+    fun `cancelling a pending camera launch closes the picker after cleanup`() =
+        runTest {
+            val vm = model(7)
+            val session = vm.authorizeCameraCapture(7)
+            assertTrue(vm.isCameraCapturePending(7, session))
+            vm.cancelImport(session)
+            assertFalse(vm.isCameraCapturePending(7, session))
+            advanceUntilIdle()
+            assertTrue(vm.consumeCloseRequest(session))
+            assertFalse(vm.consumeCloseRequest(session))
+        }
+
+    @Test
     fun `camera request restores and is consumed once while old capture cleanup preserves newer session`() =
         runTest {
             val a = model(7)

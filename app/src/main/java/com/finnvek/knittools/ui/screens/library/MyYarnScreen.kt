@@ -164,7 +164,7 @@ fun MyYarnScreen(
             }
 
             PendingYarnProAction.RetryCreation -> {
-                actions.onRetryCreateYarnCard()
+                if (showManualYarnSheet) actions.onRetryCreateYarnCard()
             }
         }
     }
@@ -198,7 +198,11 @@ fun MyYarnScreen(
                     pendingProAction = PendingYarnProAction.RetryCreation
                 }
             },
-            onDismiss = { showManualYarnSheet = false },
+            onDismiss = {
+                showManualYarnSheet = false
+                if (actionAwaitingEntitlement == PendingYarnProAction.RetryCreation) actionAwaitingEntitlement = null
+                if (pendingProAction == PendingYarnProAction.RetryCreation) pendingProAction = null
+            },
         )
     }
 

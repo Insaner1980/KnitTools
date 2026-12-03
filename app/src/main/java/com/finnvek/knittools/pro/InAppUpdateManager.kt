@@ -33,6 +33,7 @@ class InAppUpdateManager
 
         private var installStateListener: InstallStateUpdatedListener? = null
         private var listenerOwner: Any? = null
+        private var currentLauncher: ActivityResultLauncher<IntentSenderRequest>? = null
         private var updateFlowInProgress = false
         private var completingPromptId = 0L
         private var lastPromptId = 0L
@@ -47,6 +48,8 @@ class InAppUpdateManager
             resultLauncher: ActivityResultLauncher<IntentSenderRequest>,
             canStartUpdateFlow: () -> Boolean = { true },
         ) {
+            if (currentLauncher != null && currentLauncher !== resultLauncher) cleanup()
+            currentLauncher = resultLauncher
             registerListenerIfNeeded()
             if (updateFlowInProgress) return
 
@@ -118,7 +121,12 @@ class InAppUpdateManager
         }
 
         /** Poistaa kuuntelijan. Kutsutaan Activityn onDestroyssa. */
-        fun cleanup(finishing: Boolean = false) {
+        fun cleanup(
+            finishing: Boolean = false,
+            launcher: ActivityResultLauncher<IntentSenderRequest>? = null,
+        ) {
+            if (launcher != null && currentLauncher !== launcher) return
+            currentLauncher = null
             pendingChecks.clear()
             resumeCheck = null
             listenerOwner = null

@@ -124,8 +124,7 @@ private fun allTimeAxis(
     // Alle kuukauden historia näytetään päivinä myös kuukauden vaihteen yli: muuten kuuden päivän
     // historia 28.11.–3.12. tiivistyisi kahdeksi viikkopylvääksi.
     if (firstSessionDate.plusMonths(1).isAfter(today)) return dayAxis(firstSessionDate, today)
-    val monthSpan = ChronoUnit.MONTHS.between(firstMonth, currentMonth) + 1
-    if (monthSpan <= ALL_TIME_WEEK_BUCKET_MONTHS) {
+    if (firstSessionDate.plusMonths(ALL_TIME_WEEK_BUCKET_MONTHS.toLong()).isAfter(today)) {
         return weekAxis(firstSessionDate, today, firstDayOfWeek)
     }
 

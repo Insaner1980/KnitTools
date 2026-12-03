@@ -245,7 +245,16 @@ cases = [
 ('B21','BackupDate','preview','ui/screens/backup/BackupScreen.kt','Data del backup: <Italian localized date/time>; Progetti:1 / Progetti:2 are valid count headings, not malformed singular sentences.'),
 ('B21','BackupFileName','filename','ui/screens/backup/BackupScreen.kt','KnitTools-backup-YYYY-MM-DD.knittools-backup intentionally stable interchange filename; it is not user-facing English explanatory prose.'),
 ]
+# A changed source or example needs another linguistic review before reusing its verdict.
+with (OUT / 'coverage.tsv').open(encoding='utf-8-sig', newline='') as evidence:
+    reviewed_cases = {
+        row['item_id']: (row['resource_path'], row['input_hash'], row['text_or_case'])
+        for row in csv.DictReader(evidence, delimiter='\t') if row['context_id'] == 'composition'
+    }
 for b,k,v,p,text in cases:
+    path = BASE + p
+    if reviewed_cases.get(f'it:generated_output:{k}:{v}:composition') != (path, digest(path), text):
+        raise SystemExit(f'Italian composition requires a new review: {k}/{v} ({path}). No outputs written.')
     add(b,'generated_output',k,v,BASE+p,text,note=notes[b]+' Source-derived case, not executed device output. R applies to referenced composition.',context='composition')
 
 # Reconcile every declared category against the actual AOSP quantity selector.

@@ -81,6 +81,7 @@ fun ProjectDetailsSheet(
     val startFocus = remember { FocusRequester() }
     val targetFocus = remember { FocusRequester() }
     val customLabelFocus = remember { FocusRequester() }
+    val activeCustomLabelFocus = customLabelFocus.takeIf { labelType == MainCounterLabelType.CUSTOM }
     val focusManager = LocalFocusManager.current
     val isCreate = mode == ProjectDetailsMode.Create
     val showCreationPreview = isCreate && showPreview
@@ -193,7 +194,7 @@ fun ProjectDetailsSheet(
                 labelType = labelType,
                 moreOptionsExpanded = moreOptionsExpanded,
                 startFocus = startFocus,
-                nextFocus = if (labelType == MainCounterLabelType.CUSTOM) customLabelFocus else targetFocus,
+                nextFocus = activeCustomLabelFocus ?: targetFocus,
                 nameFocus = nameFocus,
             )
             ProjectMoreOptionsButton(
@@ -209,7 +210,7 @@ fun ProjectDetailsSheet(
         if (!isCreate || moreOptionsExpanded) {
             LabelWithInfo(label = stringResource(R.string.main_counter_label), info = null)
             MainCounterLabelToggle(selected = labelType, onSelect = { labelType = it })
-            if (labelType == MainCounterLabelType.CUSTOM) {
+            if (activeCustomLabelFocus != null) {
                 CustomMainCounterLabelField(
                     value = customLabel,
                     showError = customLabelTouched && !hasValidCustomLabel,
@@ -218,7 +219,7 @@ fun ProjectDetailsSheet(
                         customLabelTouched = true
                     },
                     onFocusLost = { customLabelTouched = true },
-                    modifier = Modifier.focusRequester(customLabelFocus),
+                    modifier = Modifier.focusRequester(activeCustomLabelFocus),
                     onNext = if (isCreate) ({ targetFocus.requestFocus() }) else null,
                 )
             }
@@ -228,7 +229,7 @@ fun ProjectDetailsSheet(
                     onValueChange = { targetText = it },
                     isTargetInvalid = target == TargetInput.Invalid,
                     targetFocus = targetFocus,
-                    startFocus = startFocus,
+                    previousFocus = activeCustomLabelFocus ?: startFocus,
                 )
             }
         }
@@ -336,7 +337,7 @@ private fun ProjectTargetField(
     onValueChange: (String) -> Unit,
     isTargetInvalid: Boolean,
     targetFocus: FocusRequester,
-    startFocus: FocusRequester,
+    previousFocus: FocusRequester,
 ) {
     val locale = rememberCurrentLocale()
     Column {
@@ -354,7 +355,7 @@ private fun ProjectTargetField(
                 } else {
                     null
                 },
-            inputModifier = Modifier.focusRequester(targetFocus).focusProperties { previous = startFocus },
+            inputModifier = Modifier.focusRequester(targetFocus).focusProperties { previous = previousFocus },
         )
         if (!isTargetInvalid) {
             ProjectDetailsHelper(stringResource(R.string.project_target_help))

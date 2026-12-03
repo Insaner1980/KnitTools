@@ -180,7 +180,7 @@ class ProgressPhotoRepositoryDomainApiTest {
                 )
 
             val photos = repository.getPhotosForProject(7L).first()
-            repository.getAllPhotoCount().first()
+            assertEquals(1, repository.getAllPhotoCount().first())
 
             assertEquals(listOf(4L), photos.map { it.id })
             assertEquals(emptyList<Long>(), dao.deletedIds)

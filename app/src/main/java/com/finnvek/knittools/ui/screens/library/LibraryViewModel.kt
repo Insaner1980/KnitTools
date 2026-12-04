@@ -336,7 +336,8 @@ class LibraryViewModel
         }
 
         fun retryCreateManualYarnCard(): Boolean {
-            if (_isSavingYarnCard.value || !canUseYarnCards.value) return false
+            if (!canUseYarnCards.value) return false
+            if (_isSavingYarnCard.value) return false
             val input = pendingManualYarnCard ?: return false
             val yarnName = input.yarnName.trim()
             if (yarnName.isBlank() || input.quantity < 1) {

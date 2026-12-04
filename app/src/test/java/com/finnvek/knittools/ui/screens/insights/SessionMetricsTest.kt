@@ -20,8 +20,25 @@ class SessionMetricsTest {
                 .atStartOfDay(zone)
                 .toInstant()
                 .toEpochMilli()
-        val first = KnitSession(1L, 1L, midnight - 2_000, midnight - 1_000, 0, 1, 0, 1L)
-        val second = first.copy(id = 2L, startedAt = midnight - 250, endedAt = midnight + 750, rowsWorked = 0)
+        val first =
+            KnitSession(
+                projectId = 1L,
+                startedAt = midnight - 2_000,
+                endedAt = midnight - 1_000,
+                startRow = 0,
+                endRow = 1,
+                durationMinutes = 0,
+                durationSeconds = 1L,
+                zoneId = zone.id,
+            )
+        val second =
+            first.copy(
+                id = 2L,
+                startedAt = midnight - 250,
+                endedAt = midnight + 750,
+                startRow = 1,
+                rowsWorked = 0,
+            )
         val bucket =
             SessionMetrics
                 .paceBuckets(

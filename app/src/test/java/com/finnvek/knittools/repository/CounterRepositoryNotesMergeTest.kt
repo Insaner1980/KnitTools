@@ -82,6 +82,22 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `a concurrent edit stays with its original block when another writer deletes it`() {
+        val separator = "\n\n---\n\n"
+        val base = "A${separator}B"
+        val modified = "A${separator}B2"
+        assertEquals(modified, mergeProjectNotes(base, "A", modified))
+        assertEquals(modified, mergeProjectNotes(base, modified, "A"))
+    }
+
+    @Test
+    fun `independent block deletions are both applied`() {
+        val separator = "\n\n---\n\n"
+        val base = listOf("A", "B", "C").joinToString(separator)
+        assertEquals("A", mergeProjectNotes(base, "A${separator}B", "A${separator}C"))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

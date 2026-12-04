@@ -2352,10 +2352,21 @@ internal fun mergeProjectNotes(
 ): String {
     if (currentNotes == baseNotes || currentNotes == requestedNotes) return requestedNotes
     if (requestedNotes == baseNotes) return currentNotes
-    if (currentNotes.containsNewNoteBlock(requestedNotes, baseNotes)) return currentNotes
-    if (requestedNotes.containsNewNoteBlock(currentNotes, baseNotes)) return requestedNotes
-    if (baseNotes.isEmpty()) return combineNoteBlocks(requestedNotes, currentNotes)
+    val mergedDeletion = mergeDeletedNoteBlocks(baseNotes, requestedNotes, currentNotes)
+    return when {
+        mergedDeletion != null -> mergedDeletion
+        currentNotes.containsMergedNoteBlock(requestedNotes) -> currentNotes
+        requestedNotes.containsMergedNoteBlock(currentNotes) -> requestedNotes
+        baseNotes.isEmpty() -> combineNoteBlocks(requestedNotes, currentNotes)
+        else -> mergeNoteSuffixes(baseNotes, requestedNotes, currentNotes)
+    }
+}
 
+private fun mergeNoteSuffixes(
+    baseNotes: String,
+    requestedNotes: String,
+    currentNotes: String,
+): String {
     val requestedSuffix = requestedNotes.removeKnownPrefix(baseNotes)
     val currentSuffix = currentNotes.removeKnownPrefix(baseNotes)
 
@@ -2366,47 +2377,54 @@ internal fun mergeProjectNotes(
     return when {
         requestedSuffix != null -> currentNotes + requestedSuffix
         currentSuffix != null -> requestedNotes + currentSuffix
-        else -> mergeReplacedNoteBlocks(baseNotes, requestedNotes, currentNotes)
+        else -> combineNoteBlocks(requestedNotes, currentNotes)
     }
 }
 
-private fun mergeReplacedNoteBlocks(
+private fun mergeDeletedNoteBlocks(
     base: String,
     requested: String,
     current: String,
-): String =
-    mergeNoteBlockDeletion(base, requested, current)
-        ?: mergeNoteBlockDeletion(base, current, requested)
-        ?: combineNoteBlocks(requested, current)
+): String? {
+    if (MERGED_NOTES_SEPARATOR !in base) return null
+    val baseBlocks = base.split(MERGED_NOTES_SEPARATOR)
+    return applyNoteBlockDeletion(baseBlocks, requested, current)
+        ?: applyNoteBlockDeletion(baseBlocks, current, requested)
+}
 
-private fun mergeNoteBlockDeletion(
-    base: String,
+private fun applyNoteBlockDeletion(
+    base: List<String>,
     edited: String,
     other: String,
 ): String? {
-    val baseBlocks = base.split(MERGED_NOTES_SEPARATOR)
     val kept = if (edited.isEmpty()) emptyList() else edited.split(MERGED_NOTES_SEPARATOR)
-    if (kept.size >= baseBlocks.size) return null
-
-    val result = mutableListOf<String>()
-    var baseIndex = 0
+    if (kept.size >= base.size) return null
     var keptIndex = 0
-    for (block in other.split(MERGED_NOTES_SEPARATOR)) {
-        if (block != baseBlocks.getOrNull(baseIndex)) {
-            result += block
-        } else {
-            baseIndex++
+    val removed =
+        base.map { block ->
             if (block == kept.getOrNull(keptIndex)) {
                 keptIndex++
-                result += block
+                false
+            } else {
+                true
             }
         }
-    }
-    return if (baseIndex == baseBlocks.size && keptIndex == kept.size) {
-        result.joinToString(MERGED_NOTES_SEPARATOR)
-    } else {
-        null
-    }
+    if (keptIndex != kept.size) return null
+
+    val otherBlocks = other.split(MERGED_NOTES_SEPARATOR)
+    var baseIndex = 0
+    val merged =
+        otherBlocks.filter { block ->
+            if (block == base.getOrNull(baseIndex)) !removed[baseIndex++] else true
+        }
+    if (baseIndex == base.size) return merged.joinToString(MERGED_NOTES_SEPARATOR)
+
+    val deleted = base.toSet() - kept.toSet()
+    val oldCounts = base.groupingBy { it }.eachCount()
+    val otherCounts = otherBlocks.groupingBy { it }.eachCount()
+    return otherBlocks
+        .filterNot { it in deleted && otherCounts.getValue(it) <= oldCounts.getValue(it) }
+        .joinToString(MERGED_NOTES_SEPARATOR)
 }
 
 private fun String.removeKnownPrefix(prefix: String): String? =
@@ -2425,11 +2443,6 @@ private fun combineNoteBlocks(
         secondary.isBlank() -> primary
         else -> "$primary$MERGED_NOTES_SEPARATOR$secondary"
     }
-
-private fun String.containsNewNoteBlock(
-    block: String,
-    base: String,
-): Boolean = containsMergedNoteBlock(block) && !base.containsMergedNoteBlock(block)
 
 private fun String.containsMergedNoteBlock(block: String): Boolean =
     block.isNotEmpty() && split(MERGED_NOTES_SEPARATOR).any { it == block }

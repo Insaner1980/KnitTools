@@ -102,6 +102,7 @@ data class MyYarnState(
 data class MyYarnActions(
     val onCardClick: (Long) -> Unit,
     val onCreateYarnCard: (ManualYarnCardInput) -> Boolean,
+    val onRetryCreateYarnCard: () -> Boolean,
     val onEnterSelectMode: (Long) -> Unit,
     val onToggleSelection: (Long) -> Unit,
     val onSelectAll: (List<Long>) -> Unit,
@@ -154,9 +155,17 @@ fun MyYarnScreen(
     LibraryErrorSnackbarEffect(state.saveErrorId, actions.deliverSaveError, snackbarHostState, deleteFailedMessage)
 
     LaunchedEffect(state.canCreateYarnCard, actionAwaitingEntitlement) {
-        if (state.canCreateYarnCard && actionAwaitingEntitlement == PendingYarnProAction.OpenCreation) {
-            actionAwaitingEntitlement = null
-            showManualYarnSheet = true
+        val action = actionAwaitingEntitlement ?: return@LaunchedEffect
+        if (!state.canCreateYarnCard) return@LaunchedEffect
+        actionAwaitingEntitlement = null
+        when (action) {
+            PendingYarnProAction.OpenCreation -> {
+                showManualYarnSheet = true
+            }
+
+            PendingYarnProAction.RetryCreation -> {
+                if (showManualYarnSheet) actions.onRetryCreateYarnCard()
+            }
         }
     }
 
@@ -183,9 +192,9 @@ fun MyYarnScreen(
         }
         ManualYarnCardSheet(
             saving = state.isSaving,
-            awaitingRetry = actionAwaitingEntitlement == PendingYarnProAction.RetryCreation,
-            retryReady = state.canCreateYarnCard,
-            onConsumeRetry = { actionAwaitingEntitlement = null },
+            awaitingRetry =
+                pendingProAction == PendingYarnProAction.RetryCreation ||
+                    actionAwaitingEntitlement == PendingYarnProAction.RetryCreation,
             onSave = { input ->
                 submittedAtSuccessId = state.saveSuccessId
                 if (!actions.onCreateYarnCard(input)) {
@@ -267,8 +276,6 @@ internal fun ManualYarnCardSheet(
     showQuantity: Boolean = true,
     saving: Boolean = false,
     awaitingRetry: Boolean = false,
-    retryReady: Boolean = false,
-    onConsumeRetry: () -> Unit = {},
     @StringRes titleRes: Int = R.string.add_yarn_to_my_yarn,
     // Muokkauksessa ohje jätetään pois: "Aloita nimestä" ei päde, kun nimi on jo annettu.
     @StringRes bodyRes: Int? = R.string.manual_yarn_optional_details,
@@ -282,29 +289,6 @@ internal fun ManualYarnCardSheet(
     var dyeLot by rememberSaveableText(initialInput.dyeLot)
 
     val validQuantity = if (showQuantity) parseManualYarnQuantity(quantity) else initialInput.quantity
-    val submit: () -> Unit = {
-        validQuantity?.let {
-            if (yarnName.isNotBlank()) {
-                onSave(
-                    ManualYarnCardInput(
-                        yarnName = yarnName,
-                        brand = brand,
-                        quantity = it,
-                        weightCategory = weightCategory,
-                        colorName = colorName,
-                        colorNumber = colorNumber,
-                        dyeLot = dyeLot,
-                    ),
-                )
-            }
-        }
-    }
-    LaunchedEffect(awaitingRetry, retryReady) {
-        if (awaitingRetry && retryReady) {
-            onConsumeRetry()
-            submit()
-        }
-    }
     val readOnly = saving || awaitingRetry
     FormSheet(
         title = stringResource(titleRes),
@@ -316,7 +300,21 @@ internal fun ManualYarnCardSheet(
                 text = stringResource(R.string.save),
                 busy = saving,
                 enabled = !awaitingRetry && yarnName.isNotBlank() && validQuantity != null,
-                onClick = submit,
+                onClick = {
+                    validQuantity?.let {
+                        onSave(
+                            ManualYarnCardInput(
+                                yarnName = yarnName,
+                                brand = brand,
+                                quantity = it,
+                                weightCategory = weightCategory,
+                                colorName = colorName,
+                                colorNumber = colorNumber,
+                                dyeLot = dyeLot,
+                            ),
+                        )
+                    }
+                },
             ),
     ) {
         LabeledTextField(

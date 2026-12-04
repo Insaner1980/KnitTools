@@ -104,6 +104,7 @@ class ProPresentationConsumersTest {
                         MyYarnActions(
                             {},
                             { false },
+                            { false },
                             {},
                             {},
                             {},

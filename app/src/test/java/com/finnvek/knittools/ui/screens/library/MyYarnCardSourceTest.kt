@@ -86,29 +86,23 @@ class MyYarnCardSourceTest {
             screen
                 .substringAfter(opener)
                 .substringBefore("BackHandler")
-        val retryEffect =
-            screen
-                .substringAfter(
-                    "LaunchedEffect(awaitingRetry, retryReady) {",
-                ).substringBefore("val readOnly")
+        val retryBranch = effect.substringAfter("PendingYarnProAction.RetryCreation -> {")
+
         assertTrue(screen.contains("var showManualYarnSheet by rememberSaveable"))
         assertTrue(screen.contains("var pendingProAction by rememberSaveable"))
         assertTrue(screen.contains("var actionAwaitingEntitlement by rememberSaveable"))
         listOf("yarnName", "brand", "quantity", "weightCategory", "colorName", "colorNumber", "dyeLot").forEach {
             assertTrue(screen.contains("var $it by rememberSaveable"))
         }
+        assertTrue(effect.contains("if (!state.canCreateYarnCard) return@LaunchedEffect"))
+        assertTrue(effect.contains("actionAwaitingEntitlement = null"))
         assertTrue(
-            effect.contains(
-                "state.canCreateYarnCard && actionAwaitingEntitlement == PendingYarnProAction.OpenCreation",
-            ),
+            effect.indexOf("actionAwaitingEntitlement = null") < effect.indexOf("when (action)"),
         )
-        assertTrue(screen.contains("awaitingRetry = actionAwaitingEntitlement == PendingYarnProAction.RetryCreation"))
-        assertTrue(screen.contains("retryReady = state.canCreateYarnCard"))
-        assertTrue(screen.contains("onConsumeRetry = { actionAwaitingEntitlement = null }"))
-        assertTrue(retryEffect.contains("if (awaitingRetry && retryReady)"))
-        assertTrue(retryEffect.indexOf("onConsumeRetry()") in 0 until retryEffect.indexOf("submit()"))
+        assertTrue(retryBranch.contains("actions.onRetryCreateYarnCard()"))
         assertTrue(screen.contains("val readOnly = saving || awaitingRetry"))
-        assertFalse(retryEffect.contains("showManualYarnSheet = false"))
+        assertTrue(screen.contains("pendingProAction == PendingYarnProAction.RetryCreation ||"))
+        assertFalse(retryBranch.contains("showManualYarnSheet = false"))
         val successEffect =
             screen
                 .substringAfter("LaunchedEffect(state.saveSuccessId) {")
@@ -126,6 +120,8 @@ class MyYarnCardSourceTest {
         assertTrue(dismissal.contains("showManualYarnSheet = false"))
         val awaitingRetry = "actionAwaitingEntitlement == PendingYarnProAction.RetryCreation"
         assertTrue(dismissal.contains("if ($awaitingRetry) actionAwaitingEntitlement = null"))
+        assertTrue(retryBranch.contains("if (showManualYarnSheet) actions.onRetryCreateYarnCard()"))
+        assertTrue(navGraph.contains("onRetryCreateYarnCard = libraryViewModel::retryCreateManualYarnCard"))
         assertTrue(navGraph.contains("onCreateYarnCard = libraryViewModel::createManualYarnCard"))
     }
 

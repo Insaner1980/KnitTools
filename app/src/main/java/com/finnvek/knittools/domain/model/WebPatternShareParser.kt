@@ -4,9 +4,9 @@ const val WEB_PATTERN_SHARED_TEXT_MAX_LENGTH = 16 * 1_024
 
 private const val WEB_PATTERN_SHARED_SUBJECT_MAX_LENGTH = 4 * 1_024
 private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*(://[^\s<>\"]+)?""")
-private val POTENTIAL_UNSUPPORTED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*(:[^\s<>\"]+)?""")
+private val POTENTIAL_UNSUPPORTED_URL_PATTERN =
+    Regex("""(?i)\b[a-z][a-z0-9+.-]*(:(?![a-z][a-z0-9+.-]*://)[^\s<>\"]+)?""")
 
-// Consume scheme-like words without a colon once, including words with internal hyphens.
 private fun Regex.urlMatches(text: CharSequence): Sequence<MatchResult> = findAll(text).filter { it.groups[1] != null }
 
 sealed interface WebPatternShareParseResult {

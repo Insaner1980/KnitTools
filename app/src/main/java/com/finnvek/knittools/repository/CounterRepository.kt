@@ -2366,7 +2366,46 @@ internal fun mergeProjectNotes(
     return when {
         requestedSuffix != null -> currentNotes + requestedSuffix
         currentSuffix != null -> requestedNotes + currentSuffix
-        else -> combineNoteBlocks(requestedNotes, currentNotes)
+        else -> mergeReplacedNoteBlocks(baseNotes, requestedNotes, currentNotes)
+    }
+}
+
+private fun mergeReplacedNoteBlocks(
+    base: String,
+    requested: String,
+    current: String,
+): String =
+    mergeNoteBlockDeletion(base, requested, current)
+        ?: mergeNoteBlockDeletion(base, current, requested)
+        ?: combineNoteBlocks(requested, current)
+
+private fun mergeNoteBlockDeletion(
+    base: String,
+    edited: String,
+    other: String,
+): String? {
+    val baseBlocks = base.split(MERGED_NOTES_SEPARATOR)
+    val kept = if (edited.isEmpty()) emptyList() else edited.split(MERGED_NOTES_SEPARATOR)
+    if (kept.size >= baseBlocks.size) return null
+
+    val result = mutableListOf<String>()
+    var baseIndex = 0
+    var keptIndex = 0
+    for (block in other.split(MERGED_NOTES_SEPARATOR)) {
+        if (block != baseBlocks.getOrNull(baseIndex)) {
+            result += block
+        } else {
+            baseIndex++
+            if (block == kept.getOrNull(keptIndex)) {
+                keptIndex++
+                result += block
+            }
+        }
+    }
+    return if (baseIndex == baseBlocks.size && keptIndex == kept.size) {
+        result.joinToString(MERGED_NOTES_SEPARATOR)
+    } else {
+        null
     }
 }
 

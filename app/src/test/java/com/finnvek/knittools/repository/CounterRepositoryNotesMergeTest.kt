@@ -71,6 +71,17 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `queued deletion keeps the block inserted by a concurrent writer`() {
+        val separator = "\n\n---\n\n"
+        val queuedBase = "A${separator}B"
+        val other = "A${separator}C"
+        val stored = mergeProjectNotes("A", queuedBase, other)
+        assertEquals("A${separator}C${separator}B", stored)
+        assertEquals(other, mergeProjectNotes(queuedBase, "A", stored))
+        assertEquals(other, mergeProjectNotes(queuedBase, stored, "A"))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

@@ -8,6 +8,7 @@ import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -552,19 +553,17 @@ class BackupRepositoryTest {
         }
     }
 
-    private suspend fun awaitFifoReader(source: File): FileDescriptor =
-        withTimeout(20_000) {
-            var descriptor: FileDescriptor? = null
-            while (descriptor == null) {
-                try {
-                    descriptor = Os.open(source.path, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0)
-                } catch (failure: ErrnoException) {
-                    if (failure.errno != OsConstants.ENXIO) throw failure
-                    delay(10)
-                }
+    private suspend fun awaitFifoReader(source: File): FileDescriptor {
+        val deadline = SystemClock.elapsedRealtime() + 20_000
+        while (true) {
+            try {
+                return Os.open(source.path, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0)
+            } catch (failure: ErrnoException) {
+                if (failure.errno != OsConstants.ENXIO || SystemClock.elapsedRealtime() >= deadline) throw failure
+                delay(10)
             }
-            descriptor
         }
+    }
 
     @Test fun cancellationDuringFinalReferenceCheckRollsBackReplacement() =
         runBlocking {

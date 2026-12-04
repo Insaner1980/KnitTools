@@ -215,9 +215,19 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun `share parser skips a long hyphenated word before a link`() {
+        val url = "https://example.com/pattern"
+        val text = "a-".repeat((WEB_PATTERN_SHARED_TEXT_MAX_LENGTH - url.length - 1) / 2) + " " + url
+        val parsed = parseWebPatternSharedText(text, null) as WebPatternShareParseResult.WebLink
+        assertEquals(url, parsed.url.originalUrl)
+    }
+
+    @Test
     fun `share parser rejects overlong URL representations before normalization`() {
         val prefix = "https://example.com/"
         val boundaryUrl = prefix + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - prefix.length)
+        val labeled = parseWebPatternSharedText("Pattern:$boundaryUrl", null) as WebPatternShareParseResult.WebLink
+        assertEquals(boundaryUrl, labeled.url.originalUrl)
         val overLimitUrl = boundaryUrl + "a"
         val overLimitHiddenByDelimiter = boundaryUrl + ")"
         val overLimitHiddenAfterApostrophe =

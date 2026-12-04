@@ -121,6 +121,15 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `deleting a block keeps a concurrent line append without restoring the deleted text`() {
+        val suffix = "\nVoice note"
+        assertEquals(suffix, mergeProjectNotes("Base", "", "Base$suffix"))
+        assertEquals(suffix, mergeProjectNotes("Base", "Base$suffix", ""))
+        val base = "A\n\n---\n\nB"
+        assertEquals("A$suffix", mergeProjectNotes(base, "A", base + suffix))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

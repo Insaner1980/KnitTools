@@ -2388,11 +2388,12 @@ private fun mergeDeletedNoteBlocks(
 ): String? {
     if (base.isEmpty()) return null
     val baseBlocks = base.split(MERGED_NOTES_SEPARATOR)
-    return applyNoteBlockDeletion(baseBlocks, requested, current)
-        ?: applyNoteBlockDeletion(baseBlocks, current, requested)
+    return applyNoteBlockDeletion(base, baseBlocks, requested, current)
+        ?: applyNoteBlockDeletion(base, baseBlocks, current, requested)
 }
 
 private fun applyNoteBlockDeletion(
+    baseText: String,
     base: List<String>,
     edited: String,
     other: String,
@@ -2400,6 +2401,10 @@ private fun applyNoteBlockDeletion(
     val kept = if (edited.isEmpty()) emptyList() else edited.split(MERGED_NOTES_SEPARATOR)
     if (kept.size >= base.size) return null
     val retained = retainedNoteBlocks(base, kept) ?: return null
+    val suffix = other.removeKnownPrefix(baseText)
+    if (suffix != null && suffix.startsWithLineBreak() && !suffix.startsWith(MERGED_NOTES_SEPARATOR)) {
+        return edited + suffix
+    }
     val otherBlocks = other.split(MERGED_NOTES_SEPARATOR)
     val otherRetained = retainedNoteBlocks(base, otherBlocks)
     if (otherRetained != null) {
@@ -2413,9 +2418,14 @@ private fun applyNoteBlockDeletion(
         otherBlocks.filter { block ->
             if (block == base.getOrNull(baseIndex)) retained[baseIndex++] else true
         }
-    if (baseIndex == base.size) return merged.joinToString(MERGED_NOTES_SEPARATOR)
-    return mergeNoteBlockCounts(base, kept, otherBlocks)
+    return if (baseIndex == base.size) {
+        merged.joinToString(MERGED_NOTES_SEPARATOR)
+    } else {
+        mergeNoteBlockCounts(base, kept, otherBlocks)
+    }
 }
+
+private fun String.startsWithLineBreak(): Boolean = firstOrNull() == '\n' || firstOrNull() == '\r'
 
 private fun retainedNoteBlocks(
     base: List<String>,

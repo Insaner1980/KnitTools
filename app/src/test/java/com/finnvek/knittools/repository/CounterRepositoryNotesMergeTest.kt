@@ -98,6 +98,21 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `concurrent deletions retain the requested occurrence of a repeated block`() {
+        val separator = "\n\n---\n\n"
+
+        fun notes(vararg blocks: String) = blocks.joinToString(separator)
+        val base = notes("A", "B", "B", "C")
+        val requested = notes("A", "B", "C")
+        assertEquals(notes("A", "B"), mergeProjectNotes(base, requested, notes("A", "B", "B")))
+        assertEquals(notes("A", "B", "C2"), mergeProjectNotes(base, requested, notes("A", "B", "B", "C2")))
+        assertEquals(
+            notes("B", "A"),
+            mergeProjectNotes(notes("A", "B", "A", "C"), notes("B", "A", "C"), notes("A", "B", "A")),
+        )
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

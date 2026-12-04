@@ -88,7 +88,7 @@
     </plurals>
     <string name="main_counter_custom_count_format">%1$d %2$s</string>
     <string name="current_round_short">Ronde %1$d</string>
-    <string name="current_round_inline">toer %d</string>
+    <string name="current_round_inline">ronde %d</string>
     <string name="current_repeat_short">Herhaling %1$d</string>
     <string name="current_repeat_inline">herhaling %d</string>
     <string name="counter_round_value_of_target_format">Ronde %1$d / %2$d</string>
@@ -139,8 +139,8 @@
         <item quantity="one">%1$d toer</item>
         <item quantity="other">%1$d toeren</item>
     </plurals>
-    <string name="counter_unit_rows">rijen</string>
-    <string name="counter_unit_rounds">toeren</string>
+    <string name="counter_unit_rows">toeren</string>
+    <string name="counter_unit_rounds">rondes</string>
     <string name="counter_unit_repeats">herhalingen</string>
     <string name="just_now">zojuist</string>
 
@@ -163,17 +163,17 @@
     <string name="pattern_clear_row_mark">Tellermarkering wissen</string>
     <string name="pattern_clear_page_marks">Paginamarkeringen wissen</string>
     <string name="pattern_calibrate_rows">Tellerposities kalibreren</string>
-    <string name="pattern_calibration_first_row">Rijnummer nu</string>
-    <string name="pattern_calibration_last_row">Rijnummer hier</string>
-    <string name="pattern_calibration_first_round">Toernummer nu</string>
-    <string name="pattern_calibration_last_round">Toernummer hier</string>
+    <string name="pattern_calibration_first_row">Toernummer nu</string>
+    <string name="pattern_calibration_last_row">Toernummer hier</string>
+    <string name="pattern_calibration_first_round">Rondenummer nu</string>
+    <string name="pattern_calibration_last_round">Rondenummer hier</string>
     <string name="pattern_calibration_first_repeat">Herhalingsnummer nu</string>
     <string name="pattern_calibration_last_repeat">Herhalingsnummer hier</string>
     <string name="pattern_calibration_first_custom">Nummer nu (%1$s)</string>
     <string name="pattern_calibration_last_custom">Nummer hier (%1$s)</string>
     <string name="pattern_calibration_invalid_row">Gebruik twee verschillende tellerstanden</string>
-    <string name="pattern_calibration_step_first">Stap 1 van 2: zet de lijn op de huidige rij, controleer het nummer en sla op.</string>
-    <string name="pattern_calibration_step_last">Stap 2 van 2: zet de lijn op een volgende rij, voer het nummer in en sla op.</string>
+    <string name="pattern_calibration_step_first">Stap 1 van 2: zet de lijn op de huidige toer, controleer het nummer en sla op.</string>
+    <string name="pattern_calibration_step_last">Stap 2 van 2: zet de lijn op een volgende toer, voer het nummer in en sla op.</string>
     <string name="pattern_page_jump">Ga naar pagina</string>
     <string name="pattern_page_jump_go">Ga</string>
     <string name="pattern_page_number">Paginanummer</string>
@@ -215,7 +215,7 @@
     <string name="pattern_image_error_attachment">De PDF kon niet worden bijgevoegd. Het huidige patroon is behouden.</string>
     <string name="pattern_picker_continue_without_pattern">Doorgaan zonder patroon</string>
     <string name="current_row_short">Toer %1$d</string>
-    <string name="current_row_inline">rij %d</string>
+    <string name="current_row_inline">toer %d</string>
     <string name="unlink_yarn">Garen ontkoppelen</string>
     <string name="select_yarn_card">Garenkaart selecteren</string>
     <string name="linked_yarn_title">Gekoppeld garen</string>
@@ -605,8 +605,8 @@
     <string name="delete_reminder_title">Herinnering verwijderen?</string>
     <string name="delete_reminder_confirm">De herinnering ‘%1$s’ wordt verwijderd.</string>
     <string name="reminder_message">Bericht</string>
-    <string name="reminder_at_row">Herinner bij rij</string>
-    <string name="reminder_at_round">Herinner bij toer</string>
+    <string name="reminder_at_row">Herinner bij toer</string>
+    <string name="reminder_at_round">Herinner bij ronde</string>
     <string name="reminder_at_repeat">Herinner bij herhaling</string>
     <string name="reminder_at_custom">Herinner bij %1$s</string>
     <string name="reminder_message_hint">bijv. Overschakelen naar hielpand</string>

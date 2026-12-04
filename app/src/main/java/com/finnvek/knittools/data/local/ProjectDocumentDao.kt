@@ -30,6 +30,18 @@ interface ProjectDocumentObservations {
 
     @Query(
         """
+        SELECT document.* FROM project_documents AS document
+        LEFT JOIN pattern_annotation_layers AS layer ON layer.projectId = document.projectId
+            AND layer.documentKey = document.documentKey AND layer.isActive = 1
+        WHERE document.projectId = :projectId AND (layer.id IS NOT NULL OR document.isPrimary = 1)
+        ORDER BY layer.id IS NULL, document.sortOrder, document.id
+        LIMIT 1
+        """,
+    )
+    fun observeActiveDocument(projectId: Long): Flow<ProjectDocumentEntity?>
+
+    @Query(
+        """
         SELECT document.id AS documentId, MAX(project.count, 0) AS rowCount,
             MAX(document.currentPage, 0) AS page, document.readingLineFollowCurrentRow AS followsCurrentRow
         FROM counter_projects AS project

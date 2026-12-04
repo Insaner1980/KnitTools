@@ -183,6 +183,7 @@ internal object ProjectDocumentMigration22 {
             """
             SELECT MIN(documentKey) FROM pattern_annotation_layers
             WHERE projectId = ? AND TRIM(documentKey) != ''
+            GROUP BY projectId
             HAVING COUNT(DISTINCT documentKey) = 1
             """.trimIndent(),
             arrayOf(projectId),

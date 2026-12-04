@@ -8,7 +8,10 @@ import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.system.ErrnoException
 import android.system.Os
+import android.system.OsConstants
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -66,6 +69,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -86,7 +90,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import java.io.FileOutputStream
+import java.io.FileDescriptor
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -422,6 +426,7 @@ class BackupRepositoryTest {
         val writerReady = CompletableDeferred<Unit>()
         val releaseWriter = CountDownLatch(1)
         var writer: Deferred<Unit>? = null
+        var pipeSource: File? = null
         var secondTarget: File? = null
         var completedTarget: File? = null
         var injected = false
@@ -453,12 +458,15 @@ class BackupRepositoryTest {
                 check(source.delete())
                 if (cancel) {
                     Os.mkfifo(source.absolutePath, 384)
+                    pipeSource = source
                     writer =
                         scope.async {
-                            FileOutputStream(source).use {
-                                // A blocking FIFO writer opens only once the real copy has opened its reader.
+                            val descriptor = awaitFifoReader(source)
+                            try {
                                 writerReady.complete(Unit)
                                 check(releaseWriter.await(20, TimeUnit.SECONDS))
+                            } finally {
+                                Os.close(descriptor)
                             }
                         }
                 }
@@ -485,7 +493,10 @@ class BackupRepositoryTest {
                     }
                 } finally {
                     releaseWriter.countDown()
-                    restore.cancelAndJoin()
+                    restore.cancel()
+                    if (!restore.isCompleted) pipeSource?.let(::releaseFifoReader)
+                    restore.join()
+                    writer?.cancelAndJoin()
                 }
             } else {
                 try {
@@ -524,6 +535,33 @@ class BackupRepositoryTest {
             }
             assertEquals("ok", text("PRAGMA quick_check"))
             sql.query("PRAGMA foreign_key_check").use { assertFalse(it.moveToFirst()) }
+        }
+    }
+
+    private fun releaseFifoReader(pipe: File) {
+        val guard =
+            try {
+                Os.open(pipe.path, OsConstants.O_RDWR or OsConstants.O_NONBLOCK, 0)
+            } catch (failure: ErrnoException) {
+                if (failure.errno == OsConstants.ENOENT) return
+                throw failure
+            }
+        try {
+            check(pipe.delete() || !pipe.exists())
+        } finally {
+            Os.close(guard)
+        }
+    }
+
+    private suspend fun awaitFifoReader(source: File): FileDescriptor {
+        val deadline = SystemClock.elapsedRealtime() + 20_000
+        while (true) {
+            try {
+                return Os.open(source.path, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0)
+            } catch (failure: ErrnoException) {
+                if (failure.errno != OsConstants.ENXIO || SystemClock.elapsedRealtime() >= deadline) throw failure
+                delay(10)
+            }
         }
     }
 

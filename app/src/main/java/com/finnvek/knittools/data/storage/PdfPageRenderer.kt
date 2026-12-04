@@ -45,6 +45,7 @@ class PdfPageRenderer(
             "PDF could not be opened"
         }
     private val renderer = createRenderer(fileDescriptor)
+    private var closed = false
 
     val pageCount: Int
         get() = renderer.pageCount
@@ -85,6 +86,8 @@ class PdfPageRenderer(
 
     @Synchronized
     override fun close() {
+        if (closed) return
+        closed = true
         try {
             renderer.close()
         } finally {

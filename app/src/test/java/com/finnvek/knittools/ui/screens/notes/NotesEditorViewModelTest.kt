@@ -487,7 +487,9 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             requireNotNull(finishOldWrite).invoke()
             runCurrent()
 
-            assertEquals(mapOf(newId to NotesDraft(newer, "Base")), files)
+            assertEquals(setOf(newId), files.keys)
+            assertEquals(newer, files[newId]?.notes)
+            assertEquals("Base", files[newId]?.baseNotes)
             assertEquals(newId.toString(), handle.get<String>("notesDraftFileId"))
         }
 
@@ -537,7 +539,8 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             store.clear()
             advanceUntilIdle()
 
-            assertEquals(NotesDraft(notes, "Base"), files[fileId])
+            assertEquals(notes, files[fileId]?.notes)
+            assertEquals("Base", files[fileId]?.baseNotes)
             coVerify(exactly = 1) { repository.saveProjectNotes(1L, "Base", notes, false) }
         }
 
@@ -603,7 +606,8 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             advanceUntilIdle()
 
             val fileId = UUID.fromString(requireNotNull(handle.get<String>("notesDraftFileId")))
-            assertEquals(NotesDraft(notes, "Base"), files[fileId])
+            assertEquals(notes, files[fileId]?.notes)
+            assertEquals("Base", files[fileId]?.baseNotes)
             coVerify(exactly = 1) { repository.getProject(1L) }
             val external = "Base external"
             every { repository.observeProject(1L) } returns flowOf(project.copy(notes = external))
@@ -847,6 +851,35 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `newer disk draft wins over an older saved state patch`() =
+        runTest {
+            val base = "Existing notes. ".repeat(1_500)
+            every { repository.observeProject(1L) } returns
+                flowOf(CounterProject(id = 1L, name = "Test", notes = base, notesCreated = true))
+            val storage = mockk<NotesDraftStorage>()
+            var disk: NotesDraft? = null
+            var writable = false
+            coEvery { storage.read(1L, any()) } answers { disk }
+            coEvery { storage.write(1L, any(), any()) } answers {
+                if (writable) disk = thirdArg()
+                writable
+            }
+            val handle = SavedStateHandle(mapOf("projectId" to 1L))
+            val editor = createEditor(handle, storage)
+            runCurrent()
+            editor.onNotesChanged(base + "First edit")
+            runCurrent()
+            val oldSnapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
+            assertTrue(oldSnapshot.contains("notesDraftPatch"))
+            writable = true
+            editor.onNotesChanged(base + "Newest edit")
+            runCurrent()
+            val restored = createEditor(oldSnapshot, storage)
+            runCurrent()
+            assertEquals(base + "Newest edit", restored.uiState.value.notes)
+        }
+
+    @Test
     fun `failed final save restores a reconciled draft that grew too large for saved state`() =
         verifyRestoredCorrection("Base" + " external".repeat(2_000), expectFile = true)
 
@@ -946,7 +979,9 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
             assertEquals(corrected, handle.get<String>("notesDraft"))
             assertEquals(stored, handle.get<String>("notesDraftBase"))
         } else if (fileWriteSucceeds) {
-            assertEquals(NotesDraft(corrected, stored), files[UUID.fromString(fileId)])
+            val persisted = files.getValue(UUID.fromString(fileId))
+            assertEquals(corrected, persisted.notes)
+            assertEquals(stored, persisted.baseNotes)
             assertNull(handle.get<String>("notesDraft"))
         } else {
             assertTrue(files.isEmpty())

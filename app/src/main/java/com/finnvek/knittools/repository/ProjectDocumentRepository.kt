@@ -11,7 +11,6 @@ import com.finnvek.knittools.domain.model.DEFAULT_READING_GUIDE_FRACTION
 import com.finnvek.knittools.domain.model.DEFAULT_READING_LINE_Y_FRACTION
 import com.finnvek.knittools.domain.model.PROJECT_DOCUMENT_LABEL_MAX_LENGTH
 import com.finnvek.knittools.domain.model.PatternAnnotationDocumentKey
-import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.PatternDisplayNames
 import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.ProjectDocumentLabelValidation
@@ -111,16 +110,10 @@ class ProjectDocumentRepository
                 .retryOnRepositoryReadFailure()
 
         fun observeActiveDocument(projectId: Long): Flow<ProjectDocument?> =
-            combine(
-                observeDocuments(projectId),
-                layerRepository.observeLayers(
-                    PatternAnnotationOwner.Project(projectId, PatternAnnotationDocumentKey.legacyProject(projectId)),
-                ),
-            ) { documents, layers ->
-                val activeKey = layers.singleOrNull { it.isActive }?.owner?.documentKey
-                documents.firstOrNull { it.documentKey == activeKey }
-                    ?: documents.firstOrNull(ProjectDocument::isPrimary)
-            }
+            documentDao
+                .observeActiveDocument(projectId)
+                .map { it?.toDomain() }
+                .retryOnRepositoryReadFailure()
 
         internal fun observeAutomaticPageChanges(projectId: Long): Flow<ProjectDocumentProgress> =
             flow {

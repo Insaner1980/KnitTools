@@ -67,7 +67,7 @@ class MyYarnCardSourceTest {
         assertTrue(screen.contains("label = stringResource(R.string.project_yarn_name)"))
         assertTrue(
             screen.contains(
-                "YarnWeightField(value = weightCategory, onValueChange = { if (!saving) weightCategory = it })",
+                "YarnWeightField(value = weightCategory, onValueChange = { if (!readOnly) weightCategory = it })",
             ),
         )
         assertTrue(screen.contains("label = stringResource(R.string.color_name)"))
@@ -100,6 +100,8 @@ class MyYarnCardSourceTest {
             effect.indexOf("actionAwaitingEntitlement = null") < effect.indexOf("when (action)"),
         )
         assertTrue(retryBranch.contains("actions.onRetryCreateYarnCard()"))
+        assertTrue(screen.contains("val readOnly = saving || awaitingRetry"))
+        assertTrue(screen.contains("pendingProAction == PendingYarnProAction.RetryCreation ||"))
         assertFalse(retryBranch.contains("showManualYarnSheet = false"))
         val successEffect =
             screen
@@ -142,7 +144,7 @@ class MyYarnCardSourceTest {
                 "val validQuantity = if (showQuantity) parseManualYarnQuantity(quantity) else initialInput.quantity",
             ),
         )
-        assertTrue(sheet.contains("enabled = yarnName.isNotBlank() && validQuantity != null"))
+        assertTrue(sheet.contains("enabled = !awaitingRetry && yarnName.isNotBlank() && validQuantity != null"))
         assertTrue(sheet.contains("validQuantity?.let {"))
         assertTrue(sheet.contains("quantity = it,"))
     }

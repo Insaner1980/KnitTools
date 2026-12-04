@@ -654,6 +654,10 @@ class CounterViewModel
                 }
             }
             val previousState = _uiState.value
+            if (previousObservedProject == project) {
+                _uiState.update { it.copy(linkedPattern = linkedPattern) }
+                return project
+            }
             val countChanged = previousState.counter.count != project.count
             lastConfirmedCounterProject = project
             counterStateVersion++
@@ -1905,11 +1909,13 @@ class CounterViewModel
                         }
                         limited = performPendingReactivation(request)
                     } finally {
-                        reactivationJob = null
-                        val reconsider = reactivationRetryRequested || (limited && !checkEligibility)
-                        reactivationRetryRequested = false
-                        if (pendingReactivation == request && reconsider) {
-                            launchPendingReactivation(checkEligibility = true)
+                        if (reactivationJob === coroutineContext[Job]) {
+                            reactivationJob = null
+                            val reconsider = reactivationRetryRequested || (limited && !checkEligibility)
+                            reactivationRetryRequested = false
+                            if (pendingReactivation == request && reconsider) {
+                                launchPendingReactivation(checkEligibility = true)
+                            }
                         }
                     }
                 }
@@ -2853,7 +2859,13 @@ class CounterViewModel
             }
             pendingSavedPatternAttachment = null
             if (pattern.isWebPatternCompatible) {
-                attachSavedPatternMetadata(pattern.id)
+                attachSavedPatternMetadata(pattern.id) { result ->
+                    if (result !is SavedPatternMetadataMutationResult.Attached &&
+                        result !is SavedPatternMetadataMutationResult.AlreadyAttached
+                    ) {
+                        projectContentErrorsChannel.trySend(Unit)
+                    }
+                }
                 return
             }
             launchProjectContentMutation {

@@ -65,8 +65,14 @@ class YarnPhotoStorage
                 .filterNot { file -> file == root }
                 .forEach { file ->
                     when {
-                        file.isFile && file.safeCanonicalFile() !in referencedFiles -> deleteIfPossible(file)
-                        file.isDirectory && file.listFiles()?.isEmpty() == true -> deleteIfPossible(file)
+                        file.isFile -> {
+                            val canonical = file.safeCanonicalFile()
+                            if (canonical != null && canonical !in referencedFiles) deleteIfPossible(file)
+                        }
+
+                        file.isDirectory && file.listFiles()?.isEmpty() == true -> {
+                            deleteIfPossible(file)
+                        }
                     }
                 }
         }

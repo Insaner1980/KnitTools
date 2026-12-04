@@ -107,11 +107,10 @@ class BillingManager
 
         private val returnedDisconnectedPurchaseFlow: Long?
             get() =
-                purchaseFlowGeneration.takeIf {
-                    purchaseHostReturned &&
-                        !purchaseHostPaused &&
-                        purchaseFlowDisconnected
-                }
+                returnedPurchaseFlow.takeIf { purchaseFlowDisconnected }
+
+        private val returnedPurchaseFlow: Long?
+            get() = purchaseFlowGeneration.takeIf { purchaseHostReturned && !purchaseHostPaused }
 
         fun initialize() {
             if (billingClient != null) destroy()
@@ -452,7 +451,7 @@ class BillingManager
         @Suppress("TooGenericExceptionCaught")
         private suspend fun queryPurchasesInternal(): PurchaseQueryResult {
             val client = billingClient ?: return PurchaseQueryResult.Failure
-            val checkoutToReconcile = returnedDisconnectedPurchaseFlow
+            val checkoutToReconcile = returnedPurchaseFlow
             val generation = ++purchaseQueryGeneration
             inFlightPurchaseQueryGeneration = generation
             val params =
@@ -495,19 +494,25 @@ class BillingManager
             _purchaseStateReady.value = true
             _purchaseQueryFailed.value = false
             proPurchases.filter { !it.isAcknowledged }.forEach { acknowledgePurchase(it) }
-            returnedDisconnectedPurchaseFlow?.let { returnedCheckout ->
-                // Ownership needs a query started after the checkout host returned.
-                if (checkoutToReconcile == returnedCheckout) finishPurchaseFlow() else refreshPurchaseOwnership()
-            }
+            reconcileReturnedCheckout(checkoutToReconcile, owned || _purchasePending.value)
             return PurchaseQueryResult.Success(owned)
+        }
+
+        private fun reconcileReturnedCheckout(
+            queriedCheckout: Long?,
+            hasPurchase: Boolean,
+        ) {
+            val returnedCheckout = returnedPurchaseFlow ?: return
+            if (queriedCheckout != returnedCheckout) {
+                refreshPurchaseOwnership()
+            } else if (hasPurchase || purchaseFlowDisconnected) {
+                finishPurchaseFlow()
+            }
         }
 
         private fun onPurchaseQueryFailed() {
             _purchaseQueryFailed.value = !_purchaseStateReady.value
-            returnedDisconnectedPurchaseFlow?.let(::retryCheckoutReconciliation)
-        }
-
-        private fun retryCheckoutReconciliation(checkout: Long) {
+            val checkout = returnedDisconnectedPurchaseFlow ?: return
             if (checkoutRetryJob?.isActive == true) return
             if (checkoutRetryCount >= CHECKOUT_MAX_RETRIES) {
                 _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_UNAVAILABLE)

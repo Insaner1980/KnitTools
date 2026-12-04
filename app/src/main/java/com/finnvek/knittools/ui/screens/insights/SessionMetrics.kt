@@ -86,7 +86,7 @@ internal object SessionMetrics {
                     bucket.totalRows += contribution.totalRows
                 }
         }
-        return buckets.mapValues { (_, bucket) ->
+        return buckets.filterValues { it.totalSeconds > 0L || it.totalRows != 0L }.mapValues { (_, bucket) ->
             val rowsPerHour =
                 if (bucket.totalSeconds <= 0L || bucket.totalRows <= 0) {
                     0f
@@ -248,7 +248,7 @@ internal object SessionMetrics {
             val segmentRows = cumulativeRows - allocatedRows
             allocatedSeconds = cumulativeSeconds
             allocatedRows = cumulativeRows
-            if (seconds > 0.0 && (segmentSeconds > 0L || segmentRows != 0)) {
+            if (seconds > 0.0) {
                 val contribution = contributions.getOrPut(bucketStart) { PaceBucketContribution() }
                 contribution.seconds += seconds
                 contribution.rows += bucketRows

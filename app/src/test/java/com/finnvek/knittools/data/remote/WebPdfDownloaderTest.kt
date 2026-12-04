@@ -186,7 +186,9 @@ class WebPdfDownloaderTest {
                         length: Int,
                     ): Int {
                         if (position == bytes.size) return -1
-                        val count = minOf(chunks.removeFirst(), length)
+                        val chunk = chunks.removeFirst()
+                        val count = minOf(chunk, length)
+                        if (chunk > count) chunks.addFirst(chunk - count)
                         bytes.copyInto(buffer, offset, position, position + count)
                         position += count
                         return count

@@ -422,7 +422,18 @@ class PatternAnnotationViewModel
 
         fun setMasterLayerVisible(visible: Boolean) {
             masterLayerVisible.value = visible
-            if (!visible && layers.value.owner is PatternAnnotationOwner.SavedPattern) discardHiddenLayerDraft()
+            if (!visible && layers.value.owner is PatternAnnotationOwner.SavedPattern) {
+                discardHiddenLayerDraft()
+            } else if (!visible) {
+                val master = pageAnnotations.value.master
+                interaction.update { state ->
+                    if (master.any { it.id == state.selectedAnnotationId }) {
+                        state.copy(selectedAnnotationId = null)
+                    } else {
+                        state
+                    }
+                }
+            }
         }
 
         fun setProjectLayerVisible(visible: Boolean) {
@@ -869,7 +880,13 @@ class PatternAnnotationViewModel
             val observed = pageAnnotations.value
             if (observed.page != page || observed.selection != selection || observed.limitExceeded) return
             executeCommand(PatternAnnotationCommand.ClearPage(layerId, page)) { state ->
-                state.copy(selectedAnnotationId = null)
+                if (currentPage.value == page &&
+                    layers.value == selection
+                ) {
+                    state.copy(selectedAnnotationId = null)
+                } else {
+                    state
+                }
             }
         }
 

@@ -72,6 +72,7 @@ class NotesEditorViewModel
         private var interruptedWrite: InterruptedNotesWrite? = null
         private var draftWriteJob: Job? = null
         private val draftFileMutex = Mutex()
+        private var draftRevision = 0L
         private var persistedNotes: String = ""
         private var latestStoredNotes: String = ""
         private var notesObservationVersion = 0L
@@ -464,12 +465,14 @@ class NotesEditorViewModel
             baseNotes: String,
         ) {
             draftFileMutex.withLock {
-                val written = draftStorage.write(loadedProjectId, fileId, NotesDraft(notes, baseNotes))
+                val revision = ++draftRevision
+                val written = draftStorage.write(loadedProjectId, fileId, NotesDraft(notes, baseNotes, revision))
                 currentCoroutineContext().ensureActive()
                 if (written) {
                     clearInlineDraft()
                 } else {
                     val patch = encodeNotesDraftPatch(baseNotes, notes, MAX_INLINE_DRAFT_CHARS)
+                    savedStateHandle[NOTES_DRAFT_REVISION_KEY] = revision
                     savedStateHandle[NOTES_DRAFT_PATCH_KEY] = patch.orEmpty()
                 }
             }
@@ -481,11 +484,16 @@ class NotesEditorViewModel
         ): NotesDraft? {
             restoredDraftNeedsReview = false
             val patch = savedStateHandle.get<String>(NOTES_DRAFT_PATCH_KEY)
+            val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
+            val diskDraft = draftFileMutex.withLock { draftFileId()?.let { draftStorage.read(loadedProjectId, it) } }
+            draftRevision = maxOf(draftRevision, patchRevision, diskDraft?.revision ?: 0L)
+            if (diskDraft != null && diskDraft.revision > patchRevision) {
+                return diskDraft
+            }
             if (patch != null) {
                 restoreNotesDraftPatch(patch, storedNotes)?.let { return it }
                 restoredDraftNeedsReview = true
             }
-            val diskDraft = draftFileMutex.withLock { draftFileId()?.let { draftStorage.read(loadedProjectId, it) } }
             val draft =
                 diskDraft ?: savedStateHandle.get<String>(NOTES_DRAFT_KEY)?.let {
                     NotesDraft(it, savedStateHandle[NOTES_DRAFT_BASE_KEY])
@@ -621,6 +629,7 @@ class NotesEditorViewModel
             private const val NOTES_DRAFT_BASE_KEY = "notesDraftBase"
             private const val NOTES_DRAFT_FILE_ID_KEY = "notesDraftFileId"
             private const val NOTES_DRAFT_PATCH_KEY = "notesDraftPatch"
+            private const val NOTES_DRAFT_REVISION_KEY = "notesDraftRevision"
             private const val NOTES_CREATION_AUTHORIZED_KEY = "notesCreationAuthorized"
         }
     }

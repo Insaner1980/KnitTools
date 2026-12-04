@@ -525,7 +525,7 @@
     <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
     <string name="journey_tool_pattern_body">Una línea de lectura sigue tu vuelta.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
-    <string name="journey_tool_yarn_body">Tu alijo de hilo y lo que usa cada proyecto.</string>
+    <string name="journey_tool_yarn_body">Tu reserva de hilo y lo que usa cada proyecto.</string>
     <!-- Laskinten laatan hyötyrivi: neljä laskinta. -->
     <string name="journey_tool_calculators_body">Montaje, aumentos, muestra e hilo necesario.</string>
     <!-- Tilastojen laatan hyötyrivi. -->

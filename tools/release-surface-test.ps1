@@ -457,6 +457,28 @@ try {
                 Set-FileText -Path $path -Text ($text -replace '(</paths>)', $replacement)
             }
 
+        Test-Mutation -Name "qualified-file-provider-root" -ExpectedStatus "FAIL" -ExpectedCheck "file-provider-roots" -PassMessage "qualified resources enforce the same FileProvider roots" -Mutate {
+            param($fixture)
+            $target = Join-Path $fixture "app/src/main/res/xml-v31/file_paths.xml"
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Set-FileText $target '<paths><files-path name="all" path="/" /></paths>'
+        }
+
+        Test-Mutation -Name "source-crashlytics-enabled" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "source manifest keeps crash collection off by default" -Mutate {
+            param($fixture)
+            $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+            $text = Get-Content -Raw -LiteralPath $target
+            Set-FileText $target ($text -replace '(firebase_crashlytics_collection_enabled"\s+android:value=")false', '${1}true')
+        }
+
+        Test-Mutation -Name "migration-on-other-builder" -ExpectedStatus "FAIL" -ExpectedCheck "room-schema" -PassMessage "another builder cannot supply the production migrations" -Mutate {
+            param($fixture)
+            $target = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt"
+            $text = Get-Content -Raw -LiteralPath $target
+            $registration = '.addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)'
+            Set-FileText $target ($text.Replace($registration, '') + "`nfun sample(builder: RoomDatabase.Builder<*>) = builder$registration")
+        }
+
         Test-Mutation -Name "release-file-provider-root" -ExpectedStatus "FAIL" -ExpectedCheck "file-provider-roots" -PassMessage "Release FileProvider resource takes precedence" -Mutate {
             param($fixture)
             $source = Join-Path $fixture "app/src/main/res/xml/file_paths.xml"

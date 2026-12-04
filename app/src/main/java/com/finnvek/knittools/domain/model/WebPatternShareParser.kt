@@ -3,8 +3,11 @@ package com.finnvek.knittools.domain.model
 const val WEB_PATTERN_SHARED_TEXT_MAX_LENGTH = 16 * 1_024
 
 private const val WEB_PATTERN_SHARED_SUBJECT_MAX_LENGTH = 4 * 1_024
-private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*://[^\s<>\"]+""")
-private val POTENTIAL_UNSUPPORTED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*:[^\s<>\"]+""")
+private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*(://[^\s<>\"]+)?""")
+private val POTENTIAL_UNSUPPORTED_URL_PATTERN =
+    Regex("""(?i)\b[a-z][a-z0-9+.-]*(:(?![a-z][a-z0-9+.-]*://)[^\s<>\"]+)?""")
+
+private fun Regex.urlMatches(text: CharSequence): Sequence<MatchResult> = findAll(text).filter { it.groups[1] != null }
 
 sealed interface WebPatternShareParseResult {
     data class WebLink(
@@ -38,22 +41,16 @@ fun parseWebPatternSharedText(
         return WebPatternShareParseResult.TooLong
     }
     if (text.isNullOrBlank()) return WebPatternShareParseResult.Empty
-    if (
-        POTENTIAL_UNSUPPORTED_URL_PATTERN.findAll(text).any { match ->
-            val precedingCharacter = text.getOrNull(match.range.first - 1)
-            match.value.length > WEB_PATTERN_URL_MAX_LENGTH &&
-                match.value.trimExplicitWrapper(precedingCharacter).length > WEB_PATTERN_URL_MAX_LENGTH
-        }
-    ) {
+    val firstTextIndex = text.indexOfFirst(Char::isLetterOrDigit)
+    val lastTextIndex = text.indexOfLast(Char::isLetterOrDigit)
+    val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlMatches(text)
+    if (potentialUrls.any { it.exceedsSharedUrlLimit(text, firstTextIndex, lastTextIndex) }) {
         return WebPatternShareParseResult.TooLong
     }
 
-    val firstTextIndex = text.indexOfFirst(Char::isLetterOrDigit)
-    val lastTextIndex = text.indexOfLast(Char::isLetterOrDigit)
-
     val distinctUrls = linkedMapOf<String, WebPatternUrl>()
     var foundMatch = false
-    for (match in SHARED_URL_PATTERN.findAll(text)) {
+    for (match in SHARED_URL_PATTERN.urlMatches(text)) {
         foundMatch = true
         val candidate = match.sharedUrlCandidate(text, firstTextIndex, lastTextIndex)
         val validation =
@@ -62,7 +59,7 @@ fun parseWebPatternSharedText(
         distinctUrls.putIfAbsent(validation.value.canonicalUrl, validation.value)
     }
     if (!foundMatch) {
-        return if (POTENTIAL_UNSUPPORTED_URL_PATTERN.containsMatchIn(text)) {
+        return if (potentialUrls.any()) {
             WebPatternShareParseResult.Invalid
         } else {
             WebPatternShareParseResult.Empty
@@ -77,6 +74,19 @@ fun parseWebPatternSharedText(
     } else {
         WebPatternShareParseResult.WebLink(url, titleSuggestion)
     }
+}
+
+private fun MatchResult.exceedsSharedUrlLimit(
+    text: CharSequence,
+    firstTextIndex: Int,
+    lastTextIndex: Int,
+): Boolean {
+    if (value.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
+    val unwrapped = value.trimExplicitWrapper(text.getOrNull(range.first - 1))
+    if (unwrapped.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
+    val sentenceUrl = value.trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
+    return sentenceUrl.length > WEB_PATTERN_URL_MAX_LENGTH ||
+        sentenceUrl != sharedUrlCandidate(text, firstTextIndex, lastTextIndex)
 }
 
 private fun MatchResult.sharedUrlCandidate(
@@ -116,9 +126,16 @@ private fun String.trimSharedUrlPunctuation(
 private fun String.trimExplicitWrapper(precedingCharacter: Char?): String {
     val openingDelimiterIndex = precedingCharacter?.let { SHARED_OPENING_DELIMITERS.indexOf(it) } ?: -1
     if (openingDelimiterIndex >= 0) return dropUnmatchedClosingSuffix(openingDelimiterIndex)
-    if (precedingCharacter == '\'') {
+    val closingQuote =
+        when (precedingCharacter) {
+            '\'' -> '\''
+            '“' -> '”'
+            '‘' -> '’'
+            else -> null
+        }
+    if (closingQuote != null) {
         val quoted = trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
-        if (quoted.endsWith('\'')) return quoted.dropLast(1)
+        if (quoted.endsWith(closingQuote)) return quoted.dropLast(1)
     }
     return this
 }

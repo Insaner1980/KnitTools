@@ -134,6 +134,15 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun `paired typographic quotes do not become part of the shared link`() {
+        val url = "https://example.com/shawl"
+        for (text in listOf("“$url”", "‘$url’.")) {
+            val link = parseWebPatternSharedText(text, null) as WebPatternShareParseResult.WebLink
+            assertEquals(url, link.url.originalUrl)
+        }
+    }
+
+    @Test
     fun `share punctuation trimming preserves unambiguous URL content`() {
         val plainPath = parseWebPatternSharedText("https://example.com/pattern!", null)
         val queryAndFragment =
@@ -185,7 +194,12 @@ class WebPatternTextTest {
         val prefix = "https://example.com/"
         val boundaryUrl = prefix + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - prefix.length)
 
-        listOf(boundaryUrl, "Pattern ($boundaryUrl)", "Pattern <$boundaryUrl>").forEach { input ->
+        listOf(
+            boundaryUrl,
+            "Pattern ($boundaryUrl)",
+            "Pattern <$boundaryUrl>",
+            "Pattern $boundaryUrl.",
+        ).forEach { input ->
             val result = parseWebPatternSharedText(input, null) as WebPatternShareParseResult.WebLink
             assertEquals(boundaryUrl, result.url.originalUrl)
         }
@@ -201,9 +215,19 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun `share parser skips a long hyphenated word before a link`() {
+        val url = "https://example.com/pattern"
+        val text = "a-".repeat((WEB_PATTERN_SHARED_TEXT_MAX_LENGTH - url.length - 1) / 2) + " " + url
+        val parsed = parseWebPatternSharedText(text, null) as WebPatternShareParseResult.WebLink
+        assertEquals(url, parsed.url.originalUrl)
+    }
+
+    @Test
     fun `share parser rejects overlong URL representations before normalization`() {
         val prefix = "https://example.com/"
         val boundaryUrl = prefix + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - prefix.length)
+        val labeled = parseWebPatternSharedText("Pattern:$boundaryUrl", null) as WebPatternShareParseResult.WebLink
+        assertEquals(boundaryUrl, labeled.url.originalUrl)
         val overLimitUrl = boundaryUrl + "a"
         val overLimitHiddenByDelimiter = boundaryUrl + ")"
         val overLimitHiddenAfterApostrophe =

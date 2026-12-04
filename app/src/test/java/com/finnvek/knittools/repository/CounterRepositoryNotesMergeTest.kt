@@ -62,6 +62,74 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `deleting an existing block preserves a concurrent append`() {
+        val separator = "\n\n---\n\n"
+        val base = listOf("A", "B").joinToString(separator)
+        val current = listOf("A", "B", "C").joinToString(separator)
+        assertEquals("A${separator}C", mergeProjectNotes(base, "A", current))
+        assertEquals("A${separator}C", mergeProjectNotes(base, current, "A"))
+    }
+
+    @Test
+    fun `queued deletion keeps the block inserted by a concurrent writer`() {
+        val separator = "\n\n---\n\n"
+        val queuedBase = "A${separator}B"
+        val other = "A${separator}C"
+        val stored = mergeProjectNotes("A", queuedBase, other)
+        assertEquals("A${separator}C${separator}B", stored)
+        assertEquals(other, mergeProjectNotes(queuedBase, "A", stored))
+        assertEquals(other, mergeProjectNotes(queuedBase, stored, "A"))
+    }
+
+    @Test
+    fun `a concurrent edit stays with its original block when another writer deletes it`() {
+        val separator = "\n\n---\n\n"
+        val base = "A${separator}B"
+        val modified = "A${separator}B2"
+        assertEquals(modified, mergeProjectNotes(base, "A", modified))
+        assertEquals(modified, mergeProjectNotes(base, modified, "A"))
+    }
+
+    @Test
+    fun `independent block deletions are both applied`() {
+        val separator = "\n\n---\n\n"
+        val base = listOf("A", "B", "C").joinToString(separator)
+        assertEquals("A", mergeProjectNotes(base, "A${separator}B", "A${separator}C"))
+    }
+
+    @Test
+    fun `concurrent deletions retain the requested occurrence of a repeated block`() {
+        val separator = "\n\n---\n\n"
+
+        fun notes(vararg blocks: String) = blocks.joinToString(separator)
+        val base = notes("A", "B", "B", "C")
+        val requested = notes("A", "B", "C")
+        assertEquals(notes("A", "B"), mergeProjectNotes(base, requested, notes("A", "B", "B")))
+        assertEquals(notes("A", "B", "C2"), mergeProjectNotes(base, requested, notes("A", "B", "B", "C2")))
+        assertEquals(
+            notes("B", "A"),
+            mergeProjectNotes(notes("A", "B", "A", "C"), notes("B", "A", "C"), notes("A", "B", "A")),
+        )
+    }
+
+    @Test
+    fun `deleting the only block preserves a concurrent addition without a leading separator`() {
+        val current = "A\n\n---\n\nC"
+        assertEquals("C", mergeProjectNotes("A", "", current))
+        assertEquals("C", mergeProjectNotes("A", current, ""))
+        assertEquals("A2", mergeProjectNotes("A", "", "A2"))
+    }
+
+    @Test
+    fun `deleting a block keeps a concurrent line append without restoring the deleted text`() {
+        val suffix = "\nVoice note"
+        assertEquals(suffix, mergeProjectNotes("Base", "", "Base$suffix"))
+        assertEquals(suffix, mergeProjectNotes("Base", "Base$suffix", ""))
+        val base = "A\n\n---\n\nB"
+        assertEquals("A$suffix", mergeProjectNotes(base, "A", base + suffix))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

@@ -192,6 +192,9 @@ fun MyYarnScreen(
         }
         ManualYarnCardSheet(
             saving = state.isSaving,
+            awaitingRetry =
+                pendingProAction == PendingYarnProAction.RetryCreation ||
+                    actionAwaitingEntitlement == PendingYarnProAction.RetryCreation,
             onSave = { input ->
                 submittedAtSuccessId = state.saveSuccessId
                 if (!actions.onCreateYarnCard(input)) {
@@ -272,6 +275,7 @@ internal fun ManualYarnCardSheet(
     initialInput: ManualYarnCardInput = ManualYarnCardInput(yarnName = ""),
     showQuantity: Boolean = true,
     saving: Boolean = false,
+    awaitingRetry: Boolean = false,
     @StringRes titleRes: Int = R.string.add_yarn_to_my_yarn,
     // Muokkauksessa ohje jätetään pois: "Aloita nimestä" ei päde, kun nimi on jo annettu.
     @StringRes bodyRes: Int? = R.string.manual_yarn_optional_details,
@@ -285,6 +289,7 @@ internal fun ManualYarnCardSheet(
     var dyeLot by rememberSaveableText(initialInput.dyeLot)
 
     val validQuantity = if (showQuantity) parseManualYarnQuantity(quantity) else initialInput.quantity
+    val readOnly = saving || awaitingRetry
     FormSheet(
         title = stringResource(titleRes),
         description = bodyRes?.let { stringResource(it) },
@@ -294,7 +299,7 @@ internal fun ManualYarnCardSheet(
             FormSheetConfirm(
                 text = stringResource(R.string.save),
                 busy = saving,
-                enabled = yarnName.isNotBlank() && validQuantity != null,
+                enabled = !awaitingRetry && yarnName.isNotBlank() && validQuantity != null,
                 onClick = {
                     validQuantity?.let {
                         onSave(
@@ -313,14 +318,14 @@ internal fun ManualYarnCardSheet(
             ),
     ) {
         LabeledTextField(
-            readOnly = saving,
+            readOnly = readOnly,
             value = yarnName,
             onValueChange = { yarnName = it },
             label = stringResource(R.string.project_yarn_name),
             singleLine = true,
         )
         LabeledTextField(
-            readOnly = saving,
+            readOnly = readOnly,
             value = brand,
             onValueChange = { brand = it },
             // CPD-OFF: Ruudun paikallinen Compose-rakenne pidetaan vastuun yhteydessa.
@@ -329,7 +334,7 @@ internal fun ManualYarnCardSheet(
         )
         if (showQuantity) {
             LabeledTextField(
-                readOnly = saving,
+                readOnly = readOnly,
                 value = quantity,
                 onValueChange = { quantity = it },
                 label = stringResource(R.string.quantity_label),
@@ -338,23 +343,23 @@ internal fun ManualYarnCardSheet(
             )
         }
         // CPD-ON
-        YarnWeightField(value = weightCategory, onValueChange = { if (!saving) weightCategory = it })
+        YarnWeightField(value = weightCategory, onValueChange = { if (!readOnly) weightCategory = it })
         LabeledTextField(
-            readOnly = saving,
+            readOnly = readOnly,
             value = colorName,
             onValueChange = { colorName = it },
             label = stringResource(R.string.color_name),
             singleLine = true,
         )
         LabeledTextField(
-            readOnly = saving,
+            readOnly = readOnly,
             value = colorNumber,
             onValueChange = { colorNumber = it },
             label = stringResource(R.string.color_number),
             singleLine = true,
         )
         LabeledTextField(
-            readOnly = saving,
+            readOnly = readOnly,
             value = dyeLot,
             onValueChange = { dyeLot = it },
             label = stringResource(R.string.dye_lot),

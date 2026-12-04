@@ -212,7 +212,9 @@ class IncomingPdfViewModel
                     return@launch
                 }
                 try {
-                    receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
+                    if (requestVersion == incomingRequestVersion) {
+                        receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
+                    }
                 } finally {
                     withContext(NonCancellable + ioDispatcher) { file.delete() }
                 }

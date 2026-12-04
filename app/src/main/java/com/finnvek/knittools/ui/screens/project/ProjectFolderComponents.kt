@@ -236,6 +236,7 @@ fun ProjectFolderNameDialog(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
     onClearError: () -> Unit = {},
+    canRetryError: Boolean = false,
 ) {
     var name by rememberSaveableText(initialName, folderId)
     var touched by rememberSaveable(folderId) { mutableStateOf(false) }
@@ -243,7 +244,7 @@ fun ProjectFolderNameDialog(
     val validationMessage = if (touched) validationErrorMessage(validation) else null
     val displayedError = validationMessage ?: errorMessage
     val validName = (validation as? ProjectFolderNameValidationResult.Valid)?.name
-    val canConfirm = validName != null && errorMessage == null && !isSaving
+    val canConfirm = validName != null && (errorMessage == null || canRetryError) && !isSaving
     val isRename = folderId != null
 
     ScrollableFormDialog(

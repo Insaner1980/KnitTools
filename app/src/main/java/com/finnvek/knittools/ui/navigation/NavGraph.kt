@@ -1087,7 +1087,6 @@ private fun myYarnActions(
         navController.navigateSingleTopTo(Screen.YarnCardDetail(cardId).route)
     },
     onCreateYarnCard = libraryViewModel::createManualYarnCard,
-    onRetryCreateYarnCard = libraryViewModel::retryCreateManualYarnCard,
     deliverDeleteError = libraryViewModel.yarnDeleteError::deliver,
     deliverSaveError = libraryViewModel.yarnSaveError::deliver,
     onEnterSelectMode = libraryViewModel::enterYarnSelectMode,

@@ -154,12 +154,12 @@ function Compare-SetValues {
         [string[]]$Expected
     )
 
-    $actualSorted = @($Actual | Sort-Object -Unique)
-    $expectedSorted = @($Expected | Sort-Object -Unique)
+    $actualSorted = @($Actual | Sort-Object -CaseSensitive -Unique)
+    $expectedSorted = @($Expected | Sort-Object -CaseSensitive -Unique)
     [pscustomobject]@{
-        Missing = @($expectedSorted | Where-Object { $_ -notin $actualSorted })
-        Extra = @($actualSorted | Where-Object { $_ -notin $expectedSorted })
-        Matches = (@(Compare-Object -ReferenceObject $expectedSorted -DifferenceObject $actualSorted).Count -eq 0)
+        Missing = @($expectedSorted | Where-Object { $_ -cnotin $actualSorted })
+        Extra = @($actualSorted | Where-Object { $_ -cnotin $expectedSorted })
+        Matches = (@(Compare-Object -CaseSensitive -ReferenceObject $expectedSorted -DifferenceObject $actualSorted).Count -eq 0)
     }
 }
 
@@ -323,7 +323,7 @@ function Test-ManifestPermissions {
             $unrestricted = @($permissionNodes |
                 Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
                 ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
-            if (@($expected | Where-Object { $_ -notin $unrestricted }).Count -gt 0) {
+            if (@($expected | Where-Object { $_ -cnotin $unrestricted }).Count -gt 0) {
                 Add-Fail -Check $check -Message "required app permissions must apply without an SDK cap" -RelativePath $relativePath
                 return
             }
@@ -334,9 +334,9 @@ function Test-ManifestPermissions {
                     $permission = Get-AndroidAttribute -Node $node -Name "name"
                     $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
                     if ($operation -eq "removeAll" -or
-                        ($operation -eq "remove" -and $permission -in $expected) -or
-                        ($operation -ne "remove" -and $permission -in $expected -and (Get-AndroidAttribute -Node $node -Name "maxSdkVersion")) -or
-                        ($operation -ne "remove" -and $permission -notin $expected)) {
+                        ($operation -eq "remove" -and $permission -cin $expected) -or
+                        ($operation -ne "remove" -and $permission -cin $expected -and (Get-AndroidAttribute -Node $node -Name "maxSdkVersion")) -or
+                        ($operation -ne "remove" -and $permission -cnotin $expected)) {
                         Add-Fail -Check $check -Message "release source overlay changes the app permission contract: $permission" -RelativePath $overlay
                         return
                     }
@@ -350,7 +350,7 @@ function Test-ManifestPermissions {
                 $builtUnrestricted = @($builtNodes |
                     Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
                     ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
-                $missing = @($expected | Where-Object { $_ -notin $builtUnrestricted })
+                $missing = @($expected | Where-Object { $_ -cnotin $builtUnrestricted })
                 if ($missing.Count -gt 0 -or "android.permission.RECORD_AUDIO" -in $builtPermissions) {
                     Add-Fail -Check $check -Message "built release is missing an unrestricted required permission or declares forbidden RECORD_AUDIO" -RelativePath $built
                     return
@@ -609,36 +609,48 @@ function Test-FileProviderRoots {
             }
         }
 
-        $xml = Read-XmlFile $pathsPath
-        $expected = @{
-            "files-path|progress_photos|progress_photos/" = $true
-            "files-path|pattern_captures|pattern_captures/" = $true
-        }
-        $actual = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        foreach ($node in @($xml.DocumentElement.ChildNodes | Where-Object { $_.NodeType -eq [System.Xml.XmlNodeType]::Element })) {
-            $key = "$($node.LocalName)|$($node.GetAttribute("name"))|$($node.GetAttribute("path"))"
-            [void]$actual.Add($key)
-
-            $name = $node.GetAttribute("name")
-            $path = $node.GetAttribute("path")
-            if ($node.LocalName -in @("root-path", "external-path", "external-files-path", "external-cache-path")) {
-                $problems += "broad root '$($node.LocalName)' is not allowed"
-            }
-            if ($path -in @("", ".", "./", "/", "../")) {
-                $problems += "broad path '$path' is not allowed for root '$name'"
-            }
-            if ($key -cnotin $expected.Keys) {
-                $problems += "unexpected root '$name' path '$path'"
-                if ($null -eq $firstLine) {
-                    $firstLine = Get-LineNumber -RelativePath $pathsPath -Pattern ([regex]::Escape($name))
+        $variants = @{ xml = $pathsPath }
+        foreach ($sourceSet in @("main", "release")) {
+            foreach ($resource in Get-RelativeFiles "app/src/$sourceSet/res" "file_paths.xml") {
+                if ($resource -cmatch '/res/(xml(?:-[^/]+)?)/file_paths\.xml$') {
+                    $variants[$Matches[1]] = $resource
                 }
             }
         }
-
-        foreach ($key in $expected.Keys) {
-            if (-not $actual.Contains($key)) {
-                $problems += "missing expected root '$key'"
+        foreach ($resourcePath in $variants.Values) {
+            $countBefore = $problems.Count
+            $xml = Read-XmlFile $resourcePath
+            $expected = @{
+                "files-path|progress_photos|progress_photos/" = $true
+                "files-path|pattern_captures|pattern_captures/" = $true
             }
+            $actual = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($node in @($xml.DocumentElement.ChildNodes | Where-Object { $_.NodeType -eq [System.Xml.XmlNodeType]::Element })) {
+                $key = "$($node.LocalName)|$($node.GetAttribute("name"))|$($node.GetAttribute("path"))"
+                [void]$actual.Add($key)
+
+                $name = $node.GetAttribute("name")
+                $path = $node.GetAttribute("path")
+                if ($node.LocalName -in @("root-path", "external-path", "external-files-path", "external-cache-path")) {
+                    $problems += "broad root '$($node.LocalName)' is not allowed"
+                }
+                if ($path -in @("", ".", "./", "/", "../")) {
+                    $problems += "broad path '$path' is not allowed for root '$name'"
+                }
+                if ($key -cnotin $expected.Keys) {
+                    $problems += "unexpected root '$name' path '$path'"
+                    if ($countBefore -eq 0 -and $null -eq $firstLine) {
+                        $firstLine = Get-LineNumber -RelativePath $resourcePath -Pattern ([regex]::Escape($name))
+                    }
+                }
+            }
+
+            foreach ($key in $expected.Keys) {
+                if (-not $actual.Contains($key)) {
+                    $problems += "missing expected root '$key'"
+                }
+            }
+            if ($countBefore -eq 0 -and $problems.Count -gt 0) { $firstPath = $resourcePath }
         }
 
         if ($problems.Count -eq 0) {
@@ -740,6 +752,23 @@ function Test-FirebaseBoundary {
             }
         }
 
+        $sourceManifest = "app/src/main/AndroidManifest.xml"
+        $sourceApp = (Read-XmlFile $sourceManifest).DocumentElement.SelectSingleNode("application")
+        $sourceNs = [Xml.XmlNamespaceManager]::new($sourceApp.OwnerDocument.NameTable)
+        $sourceNs.AddNamespace("a", "http://schemas.android.com/apk/res/android")
+        $sourceNs.AddNamespace("t", "http://schemas.android.com/tools")
+        $transport = "service[@a:name='com.google.android.datatransport.runtime.backends.TransportBackendDiscovery']/meta-data"
+        foreach ($selector in @(
+            "meta-data[@a:name='firebase_crashlytics_collection_enabled' and @a:value='false']",
+            "provider[@a:name='com.google.firebase.provider.FirebaseInitProvider' and @t:node='remove']",
+            "$transport[@a:name='backend:com.google.android.datatransport.cct.CctBackendFactory' and @t:node='remove']",
+            "$transport[@a:name='backend:com.finnvek.knittools.analytics.PrivacyTransportBackendFactory' and @a:value='cct']"
+        )) {
+            if ($sourceApp.SelectNodes($selector, $sourceNs).Count -ne 1) {
+                $problems += "missing Firebase privacy declaration in $sourceManifest ($selector)"
+                $firstPath = $sourceManifest
+            }
+        }
         $built = Get-BuiltReleaseManifestPath
         if ($built) {
             $app = (Read-XmlFile $built).DocumentElement.SelectSingleNode("application")
@@ -1183,9 +1212,12 @@ function Get-RegisteredManualMigrationEdges {
     $registrationFound = $false
     $spreadListProcessed = $false
 
-    foreach ($file in Get-RelativeFiles -RelativeDirectory $SourceRoot -Filter "*.kt") {
-        $codeText = ((Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n")
-        foreach ($registration in [regex]::Matches($codeText, '(?s)\.addMigrations\s*\((.*?)\)')) {
+    $file = "$SourceRoot/com/finnvek/knittools/di/DatabaseModule.kt"
+    $codeText = (Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n"
+    $builderPattern = '(?s)\bfun\s+provideDatabase\s*\([^)]*\)\s*:\s*KnitToolsDatabase\s*=\s*Room\s*\.databaseBuilder\s*\([^)]*\bKnitToolsDatabase::class\.java[^)]*\)(?<chain>[^{};]*?)\.build\s*\(\s*\)'
+    $builder = [regex]::Match($codeText, $builderPattern)
+    if ($builder.Success) {
+        foreach ($registration in [regex]::Matches($builder.Groups["chain"].Value, '(?s)\.addMigrations\s*\((.*?)\)')) {
             $registrationFound = $true
             $arguments = $registration.Groups[1].Value
 

@@ -39,6 +39,7 @@ fun translatePatternAnnotation(
     deltaY: Float,
 ): PatternAnnotation {
     val bounds = patternAnnotationBounds(annotation) ?: return annotation
+    if (!deltaX.isFinite() || !deltaY.isFinite()) return annotation
     val safeDeltaX = deltaX.coerceIn(-bounds.left, 1f - bounds.right)
     val safeDeltaY = deltaY.coerceIn(-bounds.top, 1f - bounds.bottom)
     return annotation.mapGeometry { point ->

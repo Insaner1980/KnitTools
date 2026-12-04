@@ -235,7 +235,6 @@ class YarnCorrectionRuntimeTest {
                             MyYarnActions(
                                 {},
                                 onCreate,
-                                library::retryCreateManualYarnCard,
                                 {},
                                 {},
                                 {},

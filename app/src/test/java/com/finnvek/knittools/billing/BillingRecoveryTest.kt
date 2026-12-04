@@ -209,6 +209,21 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         }
 
     @Test
+    fun `owned purchase after host return finishes a connected checkout`() =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
+
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+
+            assertTrue(billing.isProPurchased.value)
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    @Test
     fun `failed query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(false)
 
     @Test

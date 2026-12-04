@@ -125,10 +125,12 @@ internal class ProjectCreationActions(
                         onFailure(failure)
                     }
                 } finally {
-                    creationContinuationJob = null
-                    val reconsider = creationReconciliationRequested
-                    creationReconciliationRequested = false
-                    if (reconsider) reconcilePendingCreation()
+                    if (creationContinuationJob === coroutineContext[Job]) {
+                        creationContinuationJob = null
+                        val reconsider = creationReconciliationRequested
+                        creationReconciliationRequested = false
+                        if (reconsider) reconcilePendingCreation()
+                    }
                 }
             }
         creationContinuationJob?.start()

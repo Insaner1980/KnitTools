@@ -23,6 +23,7 @@ import javax.inject.Inject
 internal data class NotesDraft(
     val notes: String,
     val baseNotes: String?,
+    val revision: Long = 0,
 )
 
 class NotesDraftStorage

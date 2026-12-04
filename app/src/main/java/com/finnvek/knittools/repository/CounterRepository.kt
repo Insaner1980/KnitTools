@@ -2352,8 +2352,8 @@ internal fun mergeProjectNotes(
 ): String {
     if (currentNotes == baseNotes || currentNotes == requestedNotes) return requestedNotes
     if (requestedNotes == baseNotes) return currentNotes
-    if (currentNotes.containsMergedNoteBlock(requestedNotes)) return currentNotes
-    if (requestedNotes.containsMergedNoteBlock(currentNotes)) return requestedNotes
+    if (currentNotes.containsNewNoteBlock(requestedNotes, baseNotes)) return currentNotes
+    if (requestedNotes.containsNewNoteBlock(currentNotes, baseNotes)) return requestedNotes
     if (baseNotes.isEmpty()) return combineNoteBlocks(requestedNotes, currentNotes)
 
     val requestedSuffix = requestedNotes.removeKnownPrefix(baseNotes)
@@ -2386,6 +2386,11 @@ private fun combineNoteBlocks(
         secondary.isBlank() -> primary
         else -> "$primary$MERGED_NOTES_SEPARATOR$secondary"
     }
+
+private fun String.containsNewNoteBlock(
+    block: String,
+    base: String,
+): Boolean = containsMergedNoteBlock(block) && !base.containsMergedNoteBlock(block)
 
 private fun String.containsMergedNoteBlock(block: String): Boolean =
     block.isNotEmpty() && split(MERGED_NOTES_SEPARATOR).any { it == block }

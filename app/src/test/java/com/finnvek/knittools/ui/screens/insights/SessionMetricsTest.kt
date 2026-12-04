@@ -11,6 +11,29 @@ import java.time.ZonedDateTime
 
 class SessionMetricsTest {
     @Test
+    fun `pace includes fractional seconds from another session in the same day`() {
+        val zone = ZoneId.of("UTC")
+        val date = LocalDate.of(2026, 1, 5)
+        val midnight =
+            date
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant()
+                .toEpochMilli()
+        val first = KnitSession(1L, 1L, midnight - 2_000, midnight - 1_000, 0, 1, 0, 1L)
+        val second = first.copy(id = 2L, startedAt = midnight - 250, endedAt = midnight + 750, rowsWorked = 0)
+        val bucket =
+            SessionMetrics
+                .paceBuckets(
+                    listOf(first, second),
+                    null,
+                    PaceGroupingInterval.DAY,
+                    zone,
+                ).getValue(date)
+        assertEquals(2_880f, bucket.rowsPerHour, 0.01f)
+    }
+
+    @Test
     fun `partial session rounding agrees with activity and pace at the range start`() {
         val zone = ZoneId.of("UTC")
         val date = LocalDate.of(2026, 1, 5)

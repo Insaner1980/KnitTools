@@ -62,6 +62,15 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `deleting an existing block preserves a concurrent append`() {
+        val separator = "\n\n---\n\n"
+        val base = listOf("A", "B").joinToString(separator)
+        val current = listOf("A", "B", "C").joinToString(separator)
+        assertEquals("A${separator}C", mergeProjectNotes(base, "A", current))
+        assertEquals("A${separator}C", mergeProjectNotes(base, current, "A"))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

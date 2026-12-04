@@ -42,6 +42,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -273,7 +274,7 @@ class PatternNotesNavigationRuntimeTest {
 
     @Test
     fun visibleProjectPageControlsWorkBeforeAndAfterNotes() {
-        check(!isNarrowLayout) // Tämä regressio alkaa aina ensimmäiseltä sivulta.
+        assumeFalse("Page controls scenario starts on the first page", isNarrowLayout)
         scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java))
         openProjectDocument(firstName, secondaryLabel)
         waitForPage(1)

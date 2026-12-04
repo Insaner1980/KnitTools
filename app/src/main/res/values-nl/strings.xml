@@ -88,7 +88,7 @@
     </plurals>
     <string name="main_counter_custom_count_format">%1$d %2$s</string>
     <string name="current_round_short">Ronde %1$d</string>
-    <string name="current_round_inline">toer %d</string>
+    <string name="current_round_inline">ronde %d</string>
     <string name="current_repeat_short">Herhaling %1$d</string>
     <string name="current_repeat_inline">herhaling %d</string>
     <string name="counter_round_value_of_target_format">Ronde %1$d / %2$d</string>
@@ -139,8 +139,8 @@
         <item quantity="one">%1$d toer</item>
         <item quantity="other">%1$d toeren</item>
     </plurals>
-    <string name="counter_unit_rows">rijen</string>
-    <string name="counter_unit_rounds">toeren</string>
+    <string name="counter_unit_rows">toeren</string>
+    <string name="counter_unit_rounds">rondes</string>
     <string name="counter_unit_repeats">herhalingen</string>
     <string name="just_now">zojuist</string>
 
@@ -215,7 +215,7 @@
     <string name="pattern_image_error_attachment">De PDF kon niet worden bijgevoegd. Het huidige patroon is behouden.</string>
     <string name="pattern_picker_continue_without_pattern">Doorgaan zonder patroon</string>
     <string name="current_row_short">Toer %1$d</string>
-    <string name="current_row_inline">rij %d</string>
+    <string name="current_row_inline">toer %d</string>
     <string name="unlink_yarn">Garen ontkoppelen</string>
     <string name="select_yarn_card">Garenkaart selecteren</string>
     <string name="linked_yarn_title">Gekoppeld garen</string>

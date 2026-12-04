@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -152,9 +153,7 @@ abstract class CounterViewModelFixture {
         every { photoRepository.getPhotosForProject(any()) } returns flowOf(emptyList())
         val yarnNotes = yarnNoteRepositoryOverride ?: mockk<ProjectYarnNoteRepository>()
         every { yarnNotes.observeForProject(any()) } returns flowOf(emptyList())
-        val documentDao = mockk<ProjectDocumentDao>()
-        every { documentDao.observeForProject(any()) } returns flowOf(emptyList())
-        every { documentDao.observeForProject(7L) } returns flowOf(listOf(document(41L), document(42L)))
+        val documentDao = documentDao()
         val layerRepository =
             mockk<PatternAnnotationLayerRepository> {
                 every { observeLayers(any()) } returns flowOf(emptyList())
@@ -194,6 +193,17 @@ abstract class CounterViewModelFixture {
         }
         return errors
     }
+
+    private fun documentDao(): ProjectDocumentDao =
+        mockk {
+            every { observeForProject(any()) } returns flowOf(emptyList())
+            every { observeForProject(7L) } returns flowOf(listOf(document(41L), document(42L)))
+            every { observeActiveDocument(any()) } returns flowOf(null)
+            every { observeActiveDocument(7L) } returns
+                layers.map { rows ->
+                    if (rows.any { it.isActive && it.owner.documentKey == "local:42" }) document(42L) else document(41L)
+                }
+        }
 
     protected fun document(id: Long) =
         ProjectDocumentEntity(

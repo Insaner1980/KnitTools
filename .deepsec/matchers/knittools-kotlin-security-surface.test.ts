@@ -19,6 +19,7 @@ test("standalone extra reads and deletions are not lost to prefilters", () => {
   assert.equal(androidIntentInputSurface.match('getIntent().getStringExtra("name")', productionPath).length, 1);
   assert.equal(androidIntentInputSurface.match('intent.getIntArrayExtra("ids")', productionPath).length, 1);
   assert.equal(androidIntentInputSurface.match('intent.getParcelableArrayExtra(Intent.EXTRA_STREAM)', productionPath).length, 1);
+  assert.equal(androidIntentInputSurface.match('intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)', productionPath).length, 1);
   assert.equal(knitToolsFileUriSurface.match("file.deleteRecursively()", productionPath).length, 1);
 });
 

@@ -287,7 +287,9 @@ private fun WebPatternEditorFields(
     focus: WebPatternEditorFocus,
     callbacks: WebPatternEditorFieldCallbacks,
 ) {
-    val editable = state.route != null && !state.isSaving && !state.didPersist
+    val editable =
+        state.route != null && !state.isSaving && !state.didPersist &&
+            (state.route.origin != WebPatternEditorOrigin.Edit || state.expectedUpdatedAt != null)
     if (state.route?.origin == WebPatternEditorOrigin.Share) {
         Text(
             text = stringResource(R.string.web_pattern_shared_link),

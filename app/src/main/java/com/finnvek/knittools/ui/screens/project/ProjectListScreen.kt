@@ -364,6 +364,13 @@ fun ProjectListScreen(
 
     if (showCreateProjectDialog && !content.isLoading) {
         val attemptId = rememberSaveable { UUID.randomUUID().toString() }
+        val destinationMissing = projectCreationError == ProjectCreationResult.FolderMissing
+        LaunchedEffect(destinationMissing) {
+            if (destinationMissing) {
+                creationFolderId = null
+                creationFolderName = null
+            }
+        }
         ProjectDetailsSheet(
             title = stringResource(R.string.new_project_details_title),
             confirmText = stringResource(R.string.create_project),
@@ -393,7 +400,7 @@ fun ProjectListScreen(
             },
             // Kohdekansio kerrotaan vain, kun kansioita on; ilman niitä "Unfiled" hämmensi uutta käyttäjää.
             destinationText =
-                if (folders.isNotEmpty()) {
+                if (folders.isNotEmpty() || destinationMissing) {
                     stringResource(
                         R.string.folder_project_creation_destination,
                         creationFolderName ?: stringResource(R.string.folder_unfiled),
@@ -402,7 +409,7 @@ fun ProjectListScreen(
                     null
                 },
             errorMessage =
-                if (projectCreationError == ProjectCreationResult.FolderMissing) {
+                if (destinationMissing) {
                     stringResource(R.string.folder_missing)
                 } else {
                     null
@@ -460,6 +467,7 @@ fun ProjectListScreen(
         ProjectFolderNameDialog(
             folderId = editingFolderId,
             initialName = editingFolderName,
+            canRetryError = folderState.mutationError == ProjectFolderMutationResult.PersistenceFailure,
             errorMessage =
                 folderState.mutationError?.let {
                     stringResource(

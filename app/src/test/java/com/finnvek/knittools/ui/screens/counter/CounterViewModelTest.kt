@@ -47,6 +47,24 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelTest : CounterViewModelFixture() {
     @Test
+    fun `a pattern list update preserves the count while an increment is pending`() =
+        runTest {
+            val patterns = MutableStateFlow(emptyList<SavedPattern>())
+            val model = viewModel(savedPatternRows = patterns)
+            model.selectProject(observedProject.value)
+            advanceUntilIdle()
+            val write = pendingIncrement(1)
+            model.increment()
+            runCurrent()
+            patterns.value = listOf(mockk(relaxed = true))
+            runCurrent()
+            assertEquals(1, model.uiState.value.counter.count)
+            write.complete(true)
+            advanceUntilIdle()
+            assertEquals(1, model.uiState.value.counter.count)
+        }
+
+    @Test
     fun `missing selected project clears gallery photos before the photo query catches up`() =
         runTest {
             val selected = MutableStateFlow<CounterProject?>(observedProject.value)

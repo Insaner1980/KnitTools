@@ -2386,7 +2386,7 @@ private fun mergeDeletedNoteBlocks(
     requested: String,
     current: String,
 ): String? {
-    if (MERGED_NOTES_SEPARATOR !in base) return null
+    if (base.isEmpty()) return null
     val baseBlocks = base.split(MERGED_NOTES_SEPARATOR)
     return applyNoteBlockDeletion(baseBlocks, requested, current)
         ?: applyNoteBlockDeletion(baseBlocks, current, requested)

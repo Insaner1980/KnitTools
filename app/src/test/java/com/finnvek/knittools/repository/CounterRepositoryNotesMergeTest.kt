@@ -113,6 +113,14 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun `deleting the only block preserves a concurrent addition without a leading separator`() {
+        val current = "A\n\n---\n\nC"
+        assertEquals("C", mergeProjectNotes("A", "", current))
+        assertEquals("C", mergeProjectNotes("A", current, ""))
+        assertEquals("A2", mergeProjectNotes("A", "", "A2"))
+    }
+
+    @Test
     fun `merge separates concurrent additions from empty notes`() {
         val result =
             mergeProjectNotes(

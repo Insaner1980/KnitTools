@@ -133,7 +133,7 @@ internal fun InsightsScreenContent(
     )
 
     val palette = MaterialTheme.knitToolsColors.yarnPalette
-    val colors = remember(uiState.projects, palette) { InsightsProjectColors(uiState.projects.map { it.id }, palette) }
+    val colors = remember(palette) { InsightsProjectColors(palette) }
     CompositionLocalProvider(LocalAdaptiveModalWindow provides true, LocalInsightsProjectColors provides colors) {
         // Otsikko kulkee sisältöpalstan vasemmassa reunassa myös hyvin leveässä ikkunassa.
         Scaffold(

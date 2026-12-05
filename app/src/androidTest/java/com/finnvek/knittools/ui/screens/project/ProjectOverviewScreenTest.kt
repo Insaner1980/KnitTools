@@ -198,6 +198,34 @@ class ProjectOverviewScreenTest {
     }
 
     @Test
+    fun narrowCardWrapsTheEntireSpanishRemainingCount() {
+        val localized = context.localizedTestContext("es")
+        val project = CounterProject(name = "Cardigan", count = 1, targetRows = 1234568)
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalResources provides localized.resources,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(LocalDensity.current.density, 1.6f),
+            ) {
+                KnitToolsTheme {
+                    ContinueProjectCard(project, null, {}, null, {}, modifier = Modifier.width(260.dp))
+                }
+            }
+        }
+        val remaining = formatIntegerForDisplay(1234567L, localized.resources.configuration.locales[0])
+        val status = localized.getString(R.string.counter_target_remaining_format, remaining)
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule
+            .onNodeWithText(status, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertTrue(layout.lineCount > 1)
+        assertTrue(!layout.hasVisualOverflow)
+        assertEquals(status.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+    }
+
+    @Test
     fun completedReminderIsNotReportedAsAnEmptyList() {
         val reminder = RowReminder(projectId = 8, targetRow = 1, message = "Turn", isCompleted = true)
         rule.setContent {

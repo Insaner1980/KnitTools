@@ -676,6 +676,7 @@
     <string name="take_photo">Tirar foto</string>
     <string name="progress_photos">Fotos de progresso</string>
     <string name="counters_list_empty">Sem contadores extras</string>
+    <string name="photo_count_label_format">Valor %d</string>
     <string name="share_photo">Compartilhar</string>
     <string name="photo_share_failed">Não foi possível compartilhar a foto.</string>
     <string name="delete_photo">Excluir foto</string>

@@ -36,32 +36,23 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.storage.AppFileStorage
-import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
-import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.ui.components.ConfirmationDialog
-import com.finnvek.knittools.ui.components.mainCounterCountText
 import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.util.Date
 
 @Composable
-internal fun progressPhotoCaption(
-    photo: ProgressPhoto,
-    label: MainCounterLabelSlot?,
-): String? =
+internal fun progressPhotoCaption(photo: ProgressPhoto): String? =
     photo.note?.takeIf { it.isNotBlank() }
-        ?: label?.takeIf { photo.rowNumber != 0 }?.let {
-            mainCounterCountText(MainCounterCountSlot(photo.rowNumber, it.labelType, it.customLabel))
-        }
+        ?: if (photo.rowNumber != 0) stringResource(R.string.photo_count_label_format, photo.rowNumber) else null
 
 @Composable
 fun PhotoViewer(
     photo: ProgressPhoto,
     onDismiss: () -> Unit,
     onDelete: (ProgressPhoto) -> Unit,
-    label: MainCounterLabelSlot?,
 ) {
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -143,7 +134,7 @@ fun PhotoViewer(
                         .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                progressPhotoCaption(photo, label)?.let { caption ->
+                progressPhotoCaption(photo)?.let { caption ->
                     Text(
                         text = caption,
                         style = MaterialTheme.typography.titleMedium,

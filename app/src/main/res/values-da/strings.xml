@@ -659,6 +659,7 @@
     <string name="take_photo">Tag billede</string>
     <string name="progress_photos">Fremdriftsbilleder</string>
     <string name="counters_list_empty">Ingen ekstra tællere</string>
+    <string name="photo_count_label_format">Værdi %d</string>
     <string name="share_photo">Del</string>
     <string name="photo_share_failed">Billedet kunne ikke deles.</string>
     <string name="delete_photo">Slet billede</string>

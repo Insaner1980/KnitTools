@@ -160,7 +160,6 @@ private fun ContinueCountAndStatus(
                     status,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
                 )
             }
         },

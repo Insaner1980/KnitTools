@@ -1477,6 +1477,33 @@ class BackupRepositoryTest {
             )
         }
 
+    @Test fun schema30RestoresBothSessionTablesWithoutCounterUnits() =
+        runBlocking {
+            seed()
+            val archive = File(directory, "legacy-session-units.knittools-backup")
+            repository.export(archive.toUri())
+            val payload = File(directory, "legacy-session-units").apply { mkdirs() }
+            val manifest = BackupArchive.extract(archive, payload)
+            for (table in listOf("sessions", "active_sessions")) {
+                val file = File(payload, "tables/$table.jsonl")
+                val rows = file.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
+                val unit = rows.first().indexOf(JsonPrimitive("counterUnit"))
+                assertTrue(unit >= 0)
+                file.writeText(
+                    rows.joinToString("\n", postfix = "\n") { row ->
+                        JsonArray(row.filterIndexed { index, _ -> index != unit }).toString()
+                    },
+                )
+            }
+            rewriteArchive(payload, archive, manifest)
+            expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
+            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 30))
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertEquals(1L, number("SELECT COUNT(*) FROM sessions WHERE counterUnit IS NULL"))
+            assertEquals(1L, number("SELECT COUNT(*) FROM active_sessions WHERE counterUnit IS NULL"))
+        }
+
     @Test fun legacyArchiveRestoresImportedPdfWithoutItsOldDesignerLabel() =
         runBlocking {
             seed()

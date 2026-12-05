@@ -312,12 +312,11 @@ internal fun ProjectOverviewPhotos(
         )
     })
     val dateFormat = rememberLocaleDateFormat("MMMd")
-    val label = MainCounterLabelSlot(state.mainCounterLabelType, state.mainCounterCustomLabel)
     Row(horizontalArrangement = Arrangement.spacedBy(ProjectOverviewDimens.ContentGap)) {
         state.latestPhotos.take(3).forEach { photo ->
             AsyncImage(
                 model = photo.photoUri.toUri(),
-                contentDescription = progressPhotoCaption(photo, label) ?: dateFormat.format(Date(photo.createdAt)),
+                contentDescription = progressPhotoCaption(photo) ?: dateFormat.format(Date(photo.createdAt)),
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier

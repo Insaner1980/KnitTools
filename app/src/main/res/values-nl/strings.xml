@@ -659,6 +659,7 @@
     <string name="take_photo">Foto maken</string>
     <string name="progress_photos">Voortgangsfoto\'s</string>
     <string name="counters_list_empty">Geen extra tellers</string>
+    <string name="photo_count_label_format">Stand %d</string>
     <string name="share_photo">Delen</string>
     <string name="photo_share_failed">De foto kon niet worden gedeeld.</string>
     <string name="delete_photo">Foto verwijderen</string>

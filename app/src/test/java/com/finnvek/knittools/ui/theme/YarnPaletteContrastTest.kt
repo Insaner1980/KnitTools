@@ -37,23 +37,12 @@ class YarnPaletteContrastTest {
     }
 
     @Test
-    fun `Insights project colors survive reordering and filtering and use every slot before reuse`() {
-        val ids = (1L..8L).map { it * 8 } + 72L
+    fun `Insights uses the same ID based colors in charts and thumbnails`() {
         for (palette in listOf(LightYarnColors, YarnColors)) {
-            val colors = InsightsProjectColors(ids, palette)
-            val reordered = InsightsProjectColors(ids.reversed(), palette)
-            assertEquals(
-                palette.size,
-                ids
-                    .take(8)
-                    .map { colors[it] }
-                    .distinct()
-                    .size,
-            )
-            assertEquals(colors[ids.first()], colors[ids.last()])
-            assertEquals(ids.map { colors[it] }, ids.map { reordered[it] })
-            val filtered = ids.filter { it == 16L }
-            assertEquals(listOf(palette[1]), filtered.map { colors[it] })
+            val colors = InsightsProjectColors(palette)
+            for (id in 1L..16L) {
+                assertEquals(palette[id.mod(palette.size)], colors[id])
+            }
         }
     }
 

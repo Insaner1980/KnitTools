@@ -659,6 +659,7 @@
     <string name="take_photo">Ta foto</string>
     <string name="progress_photos">Framstegsbilder</string>
     <string name="counters_list_empty">Inga extra räknare</string>
+    <string name="photo_count_label_format">Värde %d</string>
     <string name="share_photo">Dela</string>
     <string name="photo_share_failed">Det gick inte att dela fotot.</string>
     <string name="delete_photo">Ta bort foto</string>

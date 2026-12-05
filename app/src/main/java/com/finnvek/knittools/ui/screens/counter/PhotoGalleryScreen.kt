@@ -56,8 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.finnvek.knittools.R
-import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
-import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.pro.ProFeature
@@ -106,7 +104,6 @@ fun PhotoGalleryScreen(
     onSeePro: () -> Unit,
     actions: PhotoGalleryActions,
     projectName: String? = null,
-    label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
     errorsProvider: () -> Flow<Unit> = { emptyFlow() },
 ) {
     val photoAccess = proActionAccess(proState, proAccessReady, ProFeature.PROGRESS_PHOTOS)
@@ -212,7 +209,6 @@ fun PhotoGalleryScreen(
     // Koko näytön kuvankatselija
     viewingPhoto?.let { photo ->
         PhotoViewer(
-            label = label,
             photo = photo,
             onDismiss = { viewingPhotoId = null },
             onDelete = { actions.deletePhoto(it) },
@@ -283,7 +279,6 @@ fun PhotoGalleryScreen(
                 ProjectNameLabel(name = projectName, modifier = Modifier.padding(horizontal = 16.dp))
             }
             PhotoGalleryContent(
-                label = label,
                 photos = photos,
                 padding = PaddingValues(bottom = actionHeight + 32.dp),
                 onPhotoClick = { viewingPhotoId = it.id },
@@ -329,7 +324,6 @@ private fun requestCameraCaptureTarget(
 
 @Composable
 private fun PhotoGalleryContent(
-    label: MainCounterLabelSlot,
     photos: List<ProgressPhoto>,
     padding: PaddingValues,
     onPhotoClick: (ProgressPhoto) -> Unit,
@@ -340,7 +334,6 @@ private fun PhotoGalleryContent(
         EmptyPhotoGallery(padding)
     } else {
         PhotoGalleryGrid(
-            label = label,
             photos = photos,
             padding = padding,
             onPhotoClick = onPhotoClick,
@@ -364,7 +357,6 @@ private fun EmptyPhotoGallery(padding: PaddingValues) {
 
 @Composable
 private fun PhotoGalleryGrid(
-    label: MainCounterLabelSlot,
     photos: List<ProgressPhoto>,
     padding: PaddingValues,
     onPhotoClick: (ProgressPhoto) -> Unit,
@@ -384,7 +376,6 @@ private fun PhotoGalleryGrid(
     ) {
         items(photos, key = { it.id }) { photo ->
             PhotoGridItem(
-                label = label,
                 photo = photo,
                 onClick = { onPhotoClick(photo) },
                 onLongClick = { onPhotoLongClick(photo) },
@@ -396,7 +387,6 @@ private fun PhotoGalleryGrid(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PhotoGridItem(
-    label: MainCounterLabelSlot,
     photo: ProgressPhoto,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -435,7 +425,7 @@ private fun PhotoGridItem(
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
-            progressPhotoCaption(photo, label)?.let { caption ->
+            progressPhotoCaption(photo)?.let { caption ->
                 Text(
                     text = caption,
                     style = MaterialTheme.typography.bodySmall,

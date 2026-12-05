@@ -926,6 +926,7 @@
     <string name="take_photo">Take photo</string>
     <string name="progress_photos">Progress photos</string>
     <string name="counters_list_empty">No extra counters</string>
+    <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %d</string>
     <string name="share_photo">Share</string>
     <string name="photo_share_failed">Photo could not be shared.</string>
     <string name="delete_photo">Delete photo</string>

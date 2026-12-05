@@ -2212,11 +2212,10 @@ private fun com.finnvek.knittools.ui.screens.counter.PatternRepeatButton(symbol:
     - enabled: STABLE (primitive type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryContent(label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot, photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, padding: androidx.compose.foundation.layout.PaddingValues, onPhotoClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, onPhotoLongClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryContent(photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, padding: androidx.compose.foundation.layout.PaddingValues, onPhotoClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, onPhotoLongClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - label: STABLE (class with no mutable properties)
     - photos: RUNTIME (requires runtime check)
     - padding: STABLE (marked @Stable or @Immutable)
     - onPhotoClick: STABLE (function type)
@@ -2224,11 +2223,10 @@ private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryContent(label: 
     - gridState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryGrid(label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot, photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, padding: androidx.compose.foundation.layout.PaddingValues, onPhotoClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, onPhotoLongClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryGrid(photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, padding: androidx.compose.foundation.layout.PaddingValues, onPhotoClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, onPhotoLongClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - label: STABLE (class with no mutable properties)
     - photos: RUNTIME (requires runtime check)
     - padding: STABLE (marked @Stable or @Immutable)
     - onPhotoClick: STABLE (function type)
@@ -2236,7 +2234,7 @@ private fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryGrid(label: com
     - gridState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryScreen(photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>?, projectId: kotlin.Long?, canCreatePhoto: kotlin.Boolean, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, onBack: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, actions: com.finnvek.knittools.ui.screens.counter.PhotoGalleryActions, projectName: kotlin.String?, label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot, errorsProvider: kotlin.Function0<kotlinx.coroutines.flow.Flow<kotlin.Unit>>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryScreen(photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>?, projectId: kotlin.Long?, canCreatePhoto: kotlin.Boolean, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, onBack: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, actions: com.finnvek.knittools.ui.screens.counter.PhotoGalleryActions, projectName: kotlin.String?, errorsProvider: kotlin.Function0<kotlinx.coroutines.flow.Flow<kotlin.Unit>>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -2249,28 +2247,25 @@ public fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryScreen(photos: k
     - onSeePro: STABLE (function type)
     - actions: STABLE (class with no mutable properties)
     - projectName: STABLE (class with no mutable properties)
-    - label: STABLE (class with no mutable properties)
     - errorsProvider: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.PhotoGridItem(label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot, photo: com.finnvek.knittools.domain.model.ProgressPhoto, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - label: STABLE (class with no mutable properties)
     - photo: STABLE (class with no mutable properties)
     - onClick: STABLE (function type)
     - onLongClick: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counter.PhotoViewer(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onDismiss: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot?): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counter.PhotoViewer(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onDismiss: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - photo: STABLE (class with no mutable properties)
     - onDismiss: STABLE (function type)
     - onDelete: STABLE (function type)
-    - label: STABLE (class with no mutable properties)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewport(uri: kotlin.String, description: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -2842,12 +2837,11 @@ internal fun com.finnvek.knittools.ui.screens.counter.label(): kotlin.String
   params:
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.counter.progressPhotoCaption(photo: com.finnvek.knittools.domain.model.ProgressPhoto, label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot?): kotlin.String?
+internal fun com.finnvek.knittools.ui.screens.counter.progressPhotoCaption(photo: com.finnvek.knittools.domain.model.ProgressPhoto): kotlin.String?
   skippable: false
   restartable: false
   params:
     - photo: STABLE (class with no mutable properties)
-    - label: STABLE (class with no mutable properties)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.recoveryReasonText(reason: com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason?): kotlin.String
@@ -3752,11 +3746,10 @@ private fun com.finnvek.knittools.ui.screens.library.PhotoGrid(filteredPhotos: k
     - gridState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.library.PhotoGridItem(label: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot?, photo: com.finnvek.knittools.domain.model.ProgressPhoto, projectName: kotlin.String, isSelectMode: kotlin.Boolean, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.library.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, projectName: kotlin.String, isSelectMode: kotlin.Boolean, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - label: STABLE (class with no mutable properties)
     - photo: STABLE (class with no mutable properties)
     - projectName: STABLE (String is immutable)
     - isSelectMode: STABLE (primitive type)

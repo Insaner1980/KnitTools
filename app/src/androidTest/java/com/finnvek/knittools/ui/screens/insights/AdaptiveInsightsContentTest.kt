@@ -69,11 +69,11 @@ class AdaptiveInsightsContentTest {
     private val today = LocalDate.of(2026, 10, 21)
 
     @Test
-    fun collidingProjectColorsMatchAcrossFiltersChartsAndBreakdownInBothThemes() {
+    fun projectColorsSurviveDeletionAndMatchAcrossFiltersChartsAndBreakdownInBothThemes() {
         val projects =
             listOf(
                 CounterProject(id = 1, name = "Moss cowl"),
-                CounterProject(id = 9, name = "Sunrise blanket"),
+                CounterProject(id = 10, name = "Sunrise blanket"),
             )
         val data =
             populated().copy(
@@ -88,10 +88,12 @@ class AdaptiveInsightsContentTest {
                         today,
                         today,
                         DayOfWeek.MONDAY,
-                        listOf(InsightsProjectFabricDay(today, listOf(1, 9))),
+                        listOf(InsightsProjectFabricDay(today, listOf(1, 10))),
                     ),
             )
         var dark by mutableStateOf(false)
+        var includeOtherProject by mutableStateOf(true)
+        val otherProject = CounterProject(id = 2, name = "Other")
         var selected by mutableStateOf<Long?>(null)
         rule.setContent {
             val view = LocalView.current
@@ -105,7 +107,14 @@ class AdaptiveInsightsContentTest {
                         }
                     }
                     key(dark) {
-                        InsightsScreenContent(data.copy(selectedProjectId = selected), {}, { selected = it })
+                        InsightsScreenContent(
+                            data.copy(
+                                projects = if (includeOtherProject) projects + otherProject else projects,
+                                selectedProjectId = selected,
+                            ),
+                            {},
+                            { selected = it },
+                        )
                     }
                 }
             }
@@ -128,6 +137,7 @@ class AdaptiveInsightsContentTest {
         }
         for (isDark in listOf(false, true)) {
             rule.runOnIdle {
+                includeOtherProject = true
                 dark = isDark
                 selected = projects[1].id
             }
@@ -142,6 +152,8 @@ class AdaptiveInsightsContentTest {
             list().performScrollToKey("context")
             val filter = rule.onNode(hasText(projects[1].name) and hasAnyAncestor(hasTestTag("insights-context")))
             assertColors("selected project", filter.assertIsDisplayed(), second)
+            rule.runOnIdle { includeOtherProject = false }
+            assertColors("after another project is deleted", filter.assertIsDisplayed(), second)
             filter.performTouchInput { click() }
             assertColors("first option", rule.onNodeWithText(projects[0].name), first)
             val secondOption = rule.onNode(hasText(projects[1].name) and hasAnyAncestor(isPopup()))

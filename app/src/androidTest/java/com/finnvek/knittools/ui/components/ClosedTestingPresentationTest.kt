@@ -64,7 +64,9 @@ class ClosedTestingPresentationTest {
     @Test
     fun galleriesAndViewerUseSavedCaptionReadingOrDate() {
         var library by mutableStateOf(false)
-        var project by mutableStateOf(CounterProject(id = 7L, name = "Moss cowl"))
+        var project by mutableStateOf(
+            CounterProject(id = 7L, name = "Moss cowl", mainCounterLabelType = MainCounterLabelType.ROUNDS),
+        )
         var photo by mutableStateOf(
             ProgressPhoto(id = 1, projectId = 7, photoUri = "", rowNumber = 0, note = "Choosing the yarn"),
         )
@@ -101,12 +103,12 @@ class ClosedTestingPresentationTest {
                 compose.waitForIdle()
                 val caption =
                     note?.takeIf { it.isNotBlank() }
-                        ?: context.getString(R.string.current_row_short, count).takeIf { count != 0 }
+                        ?: context.getString(R.string.photo_count_label_format, count).takeIf { count != 0 }
                 compose.onAllNodesWithText(gridDate).assertCountEquals(1)
                 compose.onNodeWithText(caption ?: gridDate).performClick()
                 compose.onNode(hasText(caption ?: viewerDate) and hasAnyAncestor(isDialog())).assertIsDisplayed()
                 compose.onAllNodes(hasText(viewerDate) and hasAnyAncestor(isDialog())).assertCountEquals(1)
-                compose.onNodeWithText(context.getString(R.string.current_row_short, 0)).assertDoesNotExist()
+                compose.onNodeWithText(context.getString(R.string.photo_count_label_format, 0)).assertDoesNotExist()
                 compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
             }
         }

@@ -459,7 +459,7 @@ private fun allowedColumnLayouts(
     schemaVersion: Int,
 ): List<List<String>> =
     buildList {
-        if (table == "sessions" && schemaVersion < 31) add(columns - "counterUnit")
+        if (schemaVersion < 31 && (table == "sessions" || table == "active_sessions")) add(columns - "counterUnit")
         add(columns)
         if (table == "counter_history") {
             if (schemaVersion < 28) add(columns - "sessionUndoJson")

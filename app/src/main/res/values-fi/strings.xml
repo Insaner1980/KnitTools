@@ -912,6 +912,7 @@
     <string name="take_photo">Ota kuva</string>
     <string name="progress_photos">Edistymiskuvat</string>
     <string name="counters_list_empty">Lisälaskureita ei ole</string>
+    <string name="photo_count_label_format">Lukema %d</string>
     <string name="share_photo">Jaa</string>
     <string name="photo_share_failed">Kuvan jakaminen epäonnistui.</string>
     <string name="delete_photo">Poista kuva</string>

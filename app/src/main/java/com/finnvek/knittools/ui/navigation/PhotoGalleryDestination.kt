@@ -11,6 +11,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.ui.layout.LocalAdaptiveModalWindow
 import com.finnvek.knittools.ui.screens.counter.CounterViewModel
 import com.finnvek.knittools.ui.screens.counter.PhotoGalleryActions
@@ -69,6 +70,8 @@ internal fun NavGraphBuilder.photoGalleryDestination(navController: NavHostContr
                             ?: state.latestPhotos.filter { it.projectId == projectId }.takeIf { it.isNotEmpty() }
                     },
                 projectId = projectId,
+                label = MainCounterLabelSlot(state.mainCounterLabelType, state.mainCounterCustomLabel),
+                projectName = state.projectName.takeIf { state.projectId == projectId },
                 canCreatePhoto = state.canUseProgressPhotos,
                 proState = state.proState,
                 proAccessReady = state.proAccessReady,

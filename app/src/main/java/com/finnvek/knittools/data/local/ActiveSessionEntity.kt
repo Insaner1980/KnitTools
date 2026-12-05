@@ -43,6 +43,7 @@ data class ActiveSessionEntity(
     val recoverySuggestedDurationSeconds: Long?,
     val recoveryPromptShown: Boolean,
     val updatedAtWallMillis: Long,
+    val counterUnit: String? = null,
 ) {
     companion object {
         const val SINGLETON_ID = 1

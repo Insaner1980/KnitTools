@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -54,7 +55,8 @@ class WorkSessionComposeTest {
         composeRule.onNodeWithText(text(R.string.work_session_stop_summary_title)).assertIsDisplayed()
         val duration = text(R.string.insights_duration_hours_minutes, 1, 1)
         composeRule.onNodeWithText(text(R.string.work_session_duration_format, duration)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.counter_progress_format, 12)).assertIsDisplayed()
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
+        composeRule.onNodeWithText(resources.getQuantityString(R.plurals.delta_rows, 12, 12)).assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.work_session_save)).assertHeightIsAtLeast(48.dp).performClick()
         assertEquals("save", action)
         composeRule.onNodeWithText(text(R.string.work_session_discard)).assertHeightIsAtLeast(48.dp).performClick()
@@ -89,6 +91,7 @@ class WorkSessionComposeTest {
 
     @Test
     fun recoveryDialogExposesReasonAddDiscardEditAndValidatedEditor() {
+        val pending = mutableIntStateOf(1)
         var addedSeconds: Long? = null
         composeRule.setContent {
             MaterialTheme {
@@ -98,7 +101,7 @@ class WorkSessionComposeTest {
                     recoveryIntervalToken = "interval-one",
                     trustedDurationSeconds = 59L,
                     suggestedDurationSeconds = 120L,
-                    pendingRowsWorked = 2,
+                    pendingRowsWorked = pending.intValue,
                     onAdd = { addedSeconds = it },
                     onDiscard = {},
                     onEdit = {},
@@ -107,6 +110,18 @@ class WorkSessionComposeTest {
             }
         }
 
+        for (change in listOf(1, -1)) {
+            composeRule.runOnIdle { pending.intValue = change }
+            composeRule
+                .onNodeWithText(
+                    text(R.string.session_away_count, text(R.string.main_counter_rows), change),
+                ).assertIsDisplayed()
+        }
+        composeRule.runOnIdle { pending.intValue = 0 }
+        composeRule
+            .onNodeWithText(
+                text(R.string.session_away_count, text(R.string.main_counter_rows), 0),
+            ).assertDoesNotExist()
         composeRule
             .onNodeWithText(text(R.string.work_session_recovery_title))
             .assertIsDisplayed()

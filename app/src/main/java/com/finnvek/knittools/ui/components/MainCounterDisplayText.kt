@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.components
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
@@ -118,6 +119,47 @@ fun mainCounterCountText(slot: MainCounterCountSlot): String =
                 slot.count,
             )
         }
+    }
+
+internal fun Resources.mainCounterDeltaText(
+    label: MainCounterLabelSlot?,
+    count: Long,
+): String {
+    if (label == null) return getString(R.string.counter_step_delta, count)
+    val quantity =
+        if (count in -Int.MAX_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+            count.toInt().absoluteValue
+        } else {
+            1_000_000 + (count % 1_000_000L).toInt().absoluteValue
+        }
+    return when (label.labelType) {
+        MainCounterLabelType.ROWS -> {
+            getQuantityString(R.plurals.delta_rows, quantity, count)
+        }
+
+        MainCounterLabelType.ROUNDS -> {
+            getQuantityString(R.plurals.delta_rounds, quantity, count)
+        }
+
+        MainCounterLabelType.REPEATS -> {
+            getQuantityString(R.plurals.delta_repeats, quantity, count)
+        }
+
+        MainCounterLabelType.CUSTOM -> {
+            getString(R.string.delta_custom, count, label.customLabel ?: getString(R.string.main_counter_custom))
+        }
+    }
+}
+
+@Composable
+internal fun mainCounterRecoveryText(
+    label: MainCounterLabelSlot?,
+    count: Int,
+): String =
+    if (label == null) {
+        stringResource(R.string.session_away_count_unknown_unit, count)
+    } else {
+        stringResource(R.string.session_away_count, mainCounterLabelText(label.labelType, label.customLabel), count)
     }
 
 @Composable

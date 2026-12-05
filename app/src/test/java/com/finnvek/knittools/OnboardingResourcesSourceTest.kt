@@ -90,19 +90,22 @@ class OnboardingResourcesSourceTest {
     }
 
     @Test
-    fun `English onboarding screen titles use title case`() {
+    fun `English onboarding titles use sentence case`() {
         resources(baseFile)
             .filterKeys {
-                it.endsWith("_screen_title") || (it.startsWith("guide_topic_") && it.endsWith("_title"))
+                it.endsWith("_title") || "_title_" in it || it == "guide_entry_settings"
             }.forEach { (key, resource) ->
                 val words = titleWord.findAll(resource.textContent.replace("\\'", "'")).map { it.value }.toList()
                 assertTrue("Empty screen title $key", words.isNotEmpty())
                 words.forEachIndexed { index, word ->
-                    val mayBeLowercase = index > 0 && index < words.lastIndex && word in smallTitleWords
-                    assertTrue(
-                        "Screen title $key is not Title Case: $word",
-                        mayBeLowercase || word.first().isUpperCase(),
-                    )
+                    val expected =
+                        when {
+                            index == 0 -> word.first().isUpperCase()
+                            word in setOf("KnitTools", "Pro", "Ravelry", "PDF", "Insights") -> true
+                            word == "Yarn" && words.getOrNull(index - 1) == "My" -> true
+                            else -> word.first().isLowerCase()
+                        }
+                    assertTrue("Unexpected capitalization in $key: $word", expected)
                 }
             }
     }
@@ -172,24 +175,5 @@ class OnboardingResourcesSourceTest {
         val placeholder = Regex("%(?:\\d+\\$)?[a-zA-Z]")
         val forbiddenSeparator = Regex("[\\u00b7\\u2022]| \\| |\\\\u(?:00[bB]7|2022)")
         val titleWord = Regex("[A-Za-z][A-Za-z']*")
-        val smallTitleWords =
-            setOf(
-                "a",
-                "an",
-                "and",
-                "as",
-                "at",
-                "by",
-                "for",
-                "from",
-                "in",
-                "into",
-                "of",
-                "on",
-                "or",
-                "the",
-                "to",
-                "with",
-            )
     }
 }

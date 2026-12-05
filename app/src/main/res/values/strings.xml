@@ -29,11 +29,11 @@
     <string name="unit_st_per_4in">st/4 in</string>
 
     <!-- Home screen -->
-    <string name="tool_increase_decrease">Increase / Decrease</string>
-    <string name="tool_gauge_converter">Measurements and Gauge</string>
-    <string name="tool_cast_on_calculator">Cast On Calculator</string>
-    <string name="tool_yarn_estimator">Yarn Estimator</string>
-    <string name="tool_needle_sizes">Needle Sizes</string>
+    <string name="tool_increase_decrease">Increase / decrease</string>
+    <string name="tool_gauge_converter">Measurements and gauge</string>
+    <string name="tool_cast_on_calculator">Cast on calculator</string>
+    <string name="tool_yarn_estimator">Yarn estimator</string>
+    <string name="tool_needle_sizes">Needle sizes</string>
     <string name="desc_yarn_estimator_card">Calculate yardage and skeins needed</string>
 
     <!-- Bottom navigation tabs -->
@@ -46,13 +46,13 @@
     <!-- Screen titles -->
     <string name="tools_title">Tools</string>
     <string name="library_title">Library</string>
-    <string name="saved_patterns_title">Saved Patterns</string>
+    <string name="saved_patterns_title">Saved patterns</string>
     <string name="empty_saved_patterns_title">No saved patterns yet</string>
     <string name="empty_saved_patterns_body">Save a link to a pattern website here. PDFs you attach to projects or open with KnitTools appear here too.</string>
     <string name="my_yarn_title">My Yarn</string>
     <string name="empty_my_yarn_title">No yarn saved yet</string>
     <string name="empty_my_yarn_body">Save yarn once with its color and dye lot, then link it to any project.</string>
-    <string name="all_photos_title">Progress Photos</string>
+    <string name="all_photos_title">Progress photos</string>
 
     <!-- Hub hero text -->
 
@@ -62,11 +62,11 @@
     <string name="project_continue_content_description">Continue %1$s</string>
     <string name="section_active">Active</string>
     <string name="section_completed">Completed</string>
-    <string name="new_project">New Project</string>
+    <string name="new_project">New project</string>
     <string name="new_project_name_format">Project %1$d</string>
     <string name="create_project">Create project</string>
     <string name="project_details_title">Project details</string>
-    <string name="new_project_details_title">New Project</string>
+    <string name="new_project_details_title">New project</string>
     <string name="project_name_label">Project name</string>
     <string name="craft_type_label">Craft type</string>
     <string name="craft_type_knitting">Knitting</string>
@@ -117,16 +117,16 @@
     <string name="more_options">More options</string>
 
     <!-- Project List overflow -->
-    <string name="select_projects">Select Projects</string>
+    <string name="select_projects">Select projects</string>
     <string name="sort_by">Sort by</string>
     <string name="sort_name">Name</string>
-    <string name="sort_last_updated">Last Updated</string>
-    <string name="sort_created_date">Created Date</string>
-    <string name="show_completed">Show Completed</string>
+    <string name="sort_last_updated">Last updated</string>
+    <string name="sort_created_date">Created date</string>
+    <string name="show_completed">Show completed</string>
 
     <!-- Multi-select -->
     <string name="n_selected" tools:ignore="PluralsCandidate">%d selected</string>
-    <string name="select_all">Select All</string>
+    <string name="select_all">Select all</string>
     <string name="select_photo">Select photo</string>
     <plurals name="complete_n_projects">
         <item quantity="one">%d project moves to your completed projects.</item>
@@ -154,10 +154,10 @@
     <string name="stitches_per_row_remove">Remove</string>
     <string name="track_stitches">Track stitches</string>
     <string name="stitch_counter_compact_format">%1$d/%2$d</string>
-    <string name="attach_pattern">Add Pattern</string>
+    <string name="attach_pattern">Add pattern</string>
     <string name="remove_pattern">Remove pattern</string>
     <string name="no_pattern_attached">No pattern attached</string>
-    <string name="pattern_viewer_title">Pattern Viewer</string>
+    <string name="pattern_viewer_title">Pattern viewer</string>
     <string name="pattern_pdf_fallback_name">Pattern PDF</string>
     <string name="pattern_loading">Loading pattern…</string>
     <string name="pattern_open_failed">Pattern could not be opened.</string>
@@ -184,6 +184,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Previous page</string>
     <string name="pattern_next_page">Next page</string>
+    <string name="pattern_picker_add_new">Add new</string>
     <string name="pattern_picker_saved_patterns">Saved patterns</string>
     <string name="pattern_picker_import_pdf">Import PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Import from Drive or Dropbox</string>
@@ -237,7 +238,7 @@
     <string name="project_yarn_name">Yarn name</string>
     <string name="brand_label">Brand</string>
     <string name="project_yarn_description">Description</string>
-    <string name="add_yarn_to_my_yarn">Add Yarn</string>
+    <string name="add_yarn_to_my_yarn">Add yarn</string>
     <string name="edit_yarn_details">Edit details</string>
     <string name="add_yarn_photo">Add yarn photo</string>
     <string name="change_yarn_photo">Change yarn photo</string>
@@ -251,8 +252,8 @@
     <string name="remove_project_link">Remove link</string>
     <string name="select_project">Select project</string>
     <string name="quantity_label">Quantity</string>
-    <string name="status_in_stash">In Stash</string>
-    <string name="status_in_use">In Use</string>
+    <string name="status_in_stash">In stash</string>
+    <string name="status_in_use">In use</string>
     <string name="status_finished">Finished</string>
     <string name="yarn_not_linked">Not linked</string>
     <string name="yarn_card_project_format">For %1$s</string>
@@ -267,10 +268,9 @@
     </plurals>
 
     <!-- Session History -->
-    <string name="session_history_title">Session History</string>
+    <string name="session_history_title">Session history</string>
     <string name="no_sessions">No sessions recorded yet. Open a project and start a work session to record your time here.</string>
-    <string name="session_row_range">Counter %1$d → %2$d</string>
-    <string name="session_row_single">Count %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Delete session?</string>
     <string name="delete_session_message">This session will be deleted from history. This cannot be undone.</string>
 
@@ -301,7 +301,7 @@
     <string name="counter_target_of_format">of %1$d</string>
     <string name="counter_target_reached">Target reached</string>
     <string name="counter_target_past_format">%1$s past target</string>
-    <string name="project_content_add_pattern">Add Pattern</string>
+    <string name="project_content_add_pattern">Add pattern</string>
     <string name="stitch_tracker_label">Stitches</string>
 
     <!-- Increase / Decrease -->
@@ -467,7 +467,7 @@
     <string name="yarn_card_number_fallback">Yarn #%1$d</string>
 
     <!-- Widget -->
-    <string name="widget_name">Project Counter</string>
+    <string name="widget_name">Project counter</string>
     <string name="widget_description">Counter widget for the active project</string>
     <string name="widget_pro_required">Upgrade to Pro to use the widget</string>
     <string name="target_rows_dialog_title">Set target</string>
@@ -559,10 +559,10 @@
     <string name="insights_no_sessions_all_time">No work sessions yet.</string>
     <string name="insights_pro_chart_title">See your activity over time</string>
     <string name="insights_pro_chart_body">Pro groups your recorded time into daily, weekly, or monthly charts and adds your activity streak.</string>
-    <string name="all_projects">All Projects</string>
-    <string name="insights_all_time">All Time</string>
-    <string name="insights_this_week">This Week</string>
-    <string name="insights_this_month">This Month</string>
+    <string name="all_projects">All projects</string>
+    <string name="insights_all_time">All time</string>
+    <string name="insights_this_week">This week</string>
+    <string name="insights_this_month">This month</string>
     <!-- Alaviitteet näkyvät myös virkkaajalle: ei puikkoja eikä neulontaverbejä -->
     <string name="relative_time_today">today</string>
     <string name="relative_time_yesterday">yesterday</string>
@@ -585,12 +585,12 @@
     <string name="row_count_in_swatch">Rows in swatch</string>
 
     <!-- Size Charts -->
-    <string name="size_charts_title">Size Charts</string>
+    <string name="size_charts_title">Size charts</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Sleeve</string>
     <string name="size_chart_sleeve_note">Sleeve: wrist to underarm.</string>
     <string name="category_baby">Baby (0–24 months)</string>
-    <string name="category_child_youth">Child &amp; Youth (2–16)</string>
+    <string name="category_child_youth">Child &amp; youth (2–16)</string>
     <string name="category_women">Women</string>
     <string name="category_men">Men</string>
     <string name="category_head">Head</string>
@@ -804,9 +804,9 @@
     <string name="abbr_lys_desc">A neighborhood yarn shop</string>
 
     <!-- Chart Symbols -->
-    <string name="chart_symbols_title">Chart Symbols</string>
+    <string name="chart_symbols_title">Chart symbols</string>
     <string name="chart_symbols_disclaimer">Symbols describe stitches as seen from the right side of the work. Always check your pattern\'s symbol key.</string>
-    <string name="category_basic">Basic Stitches</string>
+    <string name="category_basic">Basic stitches</string>
     <string name="category_decreases">Decreases</string>
     <string name="category_increases">Increases</string>
     <string name="category_cables">Cables</string>
@@ -816,13 +816,13 @@
     <string name="sym_knit_desc">Knit on RS, purl on WS</string>
     <string name="sym_purl_name">Purl</string>
     <string name="sym_purl_desc">Purl on RS, knit on WS</string>
-    <string name="sym_yarn_over_name">Yarn Over</string>
+    <string name="sym_yarn_over_name">Yarn over</string>
     <string name="sym_yarn_over_desc">Wrap yarn around needle to create a hole</string>
     <string name="sym_knit_tbl_name">Knit TBL</string>
     <string name="sym_knit_tbl_desc">Knit through the back loop (twisted)</string>
     <string name="sym_purl_tbl_name">Purl TBL</string>
     <string name="sym_purl_tbl_desc">Purl through the back loop (twisted)</string>
-    <string name="sym_slip_purlwise_name">Slip Purlwise</string>
+    <string name="sym_slip_purlwise_name">Slip purlwise</string>
     <string name="sym_slip_purlwise_desc">Slip stitch as if to purl</string>
     <string name="sym_k2tog_name">K2tog</string>
     <string name="sym_k2tog_desc">Knit 2 together — right-leaning decrease</string>
@@ -842,19 +842,19 @@
     <string name="sym_m1r_desc">Make 1 right — right-leaning increase</string>
     <string name="sym_kfb_name">KFB</string>
     <string name="sym_kfb_desc">Knit front and back — increase</string>
-    <string name="sym_lifted_inc_left_name">Lifted Inc Left</string>
+    <string name="sym_lifted_inc_left_name">Lifted inc left</string>
     <string name="sym_lifted_inc_left_desc">Left-leaning lifted increase</string>
-    <string name="sym_lifted_inc_right_name">Lifted Inc Right</string>
+    <string name="sym_lifted_inc_right_name">Lifted inc right</string>
     <string name="sym_lifted_inc_right_desc">Right-leaning lifted increase</string>
-    <string name="sym_cable_2_2_left_name">Cable 2/2 Left</string>
+    <string name="sym_cable_2_2_left_name">Cable 2/2 left</string>
     <string name="sym_cable_2_2_left_desc">2-over-2 left cross cable</string>
-    <string name="sym_cable_2_2_right_name">Cable 2/2 Right</string>
+    <string name="sym_cable_2_2_right_name">Cable 2/2 right</string>
     <string name="sym_cable_2_2_right_desc">2-over-2 right cross cable</string>
-    <string name="sym_cable_3_3_left_name">Cable 3/3 Left</string>
+    <string name="sym_cable_3_3_left_name">Cable 3/3 left</string>
     <string name="sym_cable_3_3_left_desc">3-over-3 left cross cable</string>
-    <string name="sym_cable_3_3_right_name">Cable 3/3 Right</string>
+    <string name="sym_cable_3_3_right_name">Cable 3/3 right</string>
     <string name="sym_cable_3_3_right_desc">3-over-3 right cross cable</string>
-    <string name="sym_no_stitch_name">No Stitch</string>
+    <string name="sym_no_stitch_name">No stitch</string>
     <string name="sym_no_stitch_desc">Gray box — placeholder for shaping</string>
     <string name="sym_marker_name">Marker</string>
     <string name="sym_marker_desc">Stitch marker position</string>
@@ -924,9 +924,8 @@
 
     <!-- Progress Photos -->
     <string name="take_photo">Take photo</string>
-    <string name="progress_photos">Progress Photos</string>
+    <string name="progress_photos">Progress photos</string>
     <string name="counters_list_empty">No extra counters</string>
-    <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %d</string>
     <string name="share_photo">Share</string>
     <string name="photo_share_failed">Photo could not be shared.</string>
     <string name="delete_photo">Delete photo</string>
@@ -964,7 +963,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Requires Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">The pattern details are saved. No PDF is attached for offline reading.</string>
     <string name="saved_pattern_detail_open_pattern">Open pattern</string>
-    <string name="saved_pattern_detail_attach_to_project">Attach to Project</string>
+    <string name="saved_pattern_detail_attach_to_project">Attach to project</string>
     <string name="saved_pattern_detail_remove_confirm">This saved pattern will be removed from the Library.\n\nAny PDF annotations made in the Library for this pattern will also be deleted and will no longer appear in projects. PDFs already attached to projects and PDF annotations made within projects will be kept.</string>
     <string name="free">Free</string>
     <string name="paid">Paid</string>
@@ -980,7 +979,7 @@
     <string name="tip_flat_vs_circular_title">Flat vs. circular</string>
     <string name="tip_flat_vs_circular_desc">Flat knitting: you work back and forth on straight or circular needles, turning at the end of each row.\n\nCircular knitting: you work in a continuous round. Increases/decreases are evenly spaced around the round.</string>
     <string name="tip_imperial_units_title">Imperial units</string>
-    <string name="tip_imperial_units_desc">Sets inches and yards as the default calculator units. Gauge defaults to measurements per 4 inches instead of per 10 cm. You can change units in Measurements and Gauge.</string>
+    <string name="tip_imperial_units_desc">Sets inches and yards as the default calculator units. Gauge defaults to measurements per 4 inches instead of per 10 cm. You can change units in Measurements and gauge.</string>
 
     <!-- Counter screen redesign: bottom sheet -->
     <string name="project_actions_title">Project actions</string>
@@ -989,7 +988,7 @@
     <string name="project_content_yarn">Yarn</string>
     <string name="project_content_notes">Notes</string>
     <string name="project_content_photos">Photos</string>
-    <string name="extra_counters_title">Extra Counters</string>
+    <string name="extra_counters_title">Extra counters</string>
     <string name="counter_repeat_label">Repeat</string>
     <string name="counters_list_title">Counters</string>
     <string name="pattern_annotations_layers">Annotation layers</string>
@@ -1099,11 +1098,26 @@
     <string name="work_session_recovery_needed">Session time needs review</string>
     <string name="work_session_resolve">Resolve</string>
     <string name="work_session_recovery_title">Review session time</string>
-    <string name="work_session_pending_rows_format">Pending counter progress: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d row</item>
+        <item quantity="other">%1$+d rows</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d round</item>
+        <item quantity="other">%1$+d rounds</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d repeat</item>
+        <item quantity="other">%1$+d repeats</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">%1$s counted while away: %2$d</string>
+    <string name="session_away_count_unknown_unit">Counted while away: %1$d</string>
     <string name="work_session_hours">Hours</string>
     <string name="work_session_minutes">Minutes</string>
     <string name="work_session_add_and_continue">Add and continue</string>
-    <string name="work_session_discard_pending">Discard pending and stop</string>
+    <string name="work_session_skip_interval_explanation">Skipping this interval saves only the confirmed time and progress. Your project counter keeps its current reading.</string>
+    <string name="work_session_discard_pending">Skip interval and stop</string>
     <string name="work_session_another_project">another project</string>
     <string name="work_session_conflict_title">A session is already active</string>
     <string name="work_session_conflict_body">The active session belongs to %1$s. Choose what to do before starting here.</string>
@@ -1142,7 +1156,7 @@
     <string name="work_session_retry">Retry</string>
     <string name="project_documents_title">Documents</string>
     <string name="project_documents_add">Add</string>
-    <string name="project_content_add_document">Add Document</string>
+    <string name="project_content_add_document">Add document</string>
     <string name="project_documents_manage">Manage documents</string>
     <string name="project_documents_pdf_section">PDF documents</string>
     <plurals name="project_documents_count">
@@ -1215,7 +1229,7 @@
     <string name="folder_delete_message">%1$s will be deleted.</string>
     <string name="folder_delete_empty_message">This folder is empty.</string>
     <string name="folder_selected_description">%1$s Selected.</string>
-    <string name="folder_all_projects_description">All Projects. Virtual view of every project.</string>
+    <string name="folder_all_projects_description">All projects. Virtual view of every project.</string>
     <string name="folder_unfiled_description">Projects without a folder.</string>
     <string name="folder_user_description">%1$s. Project organization folder.</string>
     <string name="folder_actions_description">Actions for %1$s</string>
@@ -1242,7 +1256,7 @@
         <item quantity="other">Could not move %d projects.</item>
     </plurals>
 
-    <string name="measurement_title">Measurements and Gauge</string>
+    <string name="measurement_title">Measurements and gauge</string>
     <string name="measurement_task">Task</string>
     <string name="measurement_convert">Convert measurements</string>
     <string name="measurement_measure_gauge">Measure gauge</string>
@@ -1295,7 +1309,11 @@
     <string name="measurement_swatch_hint">For a more useful estimate, measure the swatch after washing or blocking.</string>
     <string name="measurement_result">Result</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">per %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s row</item>
+        <item quantity="other">%1$s rows</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1350,7 +1368,7 @@
         <item quantity="one">%1$s skein</item>
         <item quantity="other">%1$s skeins</item>
     </plurals>
-    <string name="web_pattern_add">Add Web Pattern</string>
+    <string name="web_pattern_add">Add web pattern</string>
     <string name="web_pattern_label">Web pattern</string>
     <string name="pattern_source_pdf">PDF</string>
     <string name="web_pattern_title_label">Pattern name</string>
@@ -1358,10 +1376,10 @@
     <string name="web_pattern_url_label">Website address</string>
     <string name="web_pattern_website_label">Website</string>
     <string name="web_pattern_edit">Edit web pattern</string>
-    <string name="web_pattern_edit_title">Edit Web Pattern</string>
+    <string name="web_pattern_edit_title">Edit web pattern</string>
     <string name="web_pattern_delete">Delete web pattern</string>
     <string name="web_pattern_delete_confirm_title">Delete web pattern?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s will be removed from Saved Patterns in the Library.\n\nAny PDF annotations made in the Library for this pattern will also be deleted and will no longer appear in projects. PDFs already attached to projects and PDF annotations made within projects will be kept.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s will be removed from Saved patterns in the Library.\n\nAny PDF annotations made in the Library for this pattern will also be deleted and will no longer appear in projects. PDFs already attached to projects and PDF annotations made within projects will be kept.</string>
     <string name="web_pattern_attach">Attach to project</string>
     <string name="pattern_mark_up">Mark up</string>
     <string name="pattern_mark_up_done">Done</string>
@@ -1396,7 +1414,7 @@
     <string name="web_pattern_already_saved">This pattern is already saved</string>
     <string name="web_pattern_save_failed">Could not save web pattern</string>
     <string name="web_pattern_update_failed">Could not update web pattern</string>
-    <string name="web_pattern_review_changes">Review Changes</string>
+    <string name="web_pattern_review_changes">Review changes</string>
     <string name="web_pattern_review_message">This pattern changed while you were editing. Choose which values to save.</string>
     <string name="web_pattern_draft_value">Your draft</string>
     <string name="web_pattern_saved_value">Saved value</string>
@@ -1418,7 +1436,7 @@
         <item quantity="other">%d completions</item>
     </plurals>
 
-    <string name="backup_title">Backup &amp; Restore</string>
+    <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_recovery">KnitTools could not open your data. Restoring a backup makes its contents active and keeps the damaged database on this device.</string>
     <string name="backup_description">Save your projects, notes, patterns and local photos in one backup file.</string>
     <string name="backup_privacy">The backup is not encrypted. It may contain private notes, photos and pattern PDFs. Save it somewhere you trust.</string>
@@ -1448,13 +1466,13 @@
     <string name="backup_error_write">The backup could not be saved. Check the destination and try again. Delete any incomplete destination file.</string>
     <string name="backup_error_restore">Restore failed. Your previous content has been kept. Try again.</string>
 
-    <string name="counter_history_title">Counter History</string>
+    <string name="counter_history_title">Counter history</string>
     <string name="counter_history_empty_title">No counter history yet</string>
-    <string name="counter_history_empty_body">Counter changes will appear here as you work on this project.</string>
+    <string name="counter_history_empty_body">Your count history will appear here as you work on this project.</string>
     <string name="counter_history_increase">Increase</string>
     <string name="counter_history_decrease">Decrease</string>
     <string name="counter_history_reset">Reset</string>
-    <string name="counter_history_changed">Counter changed</string>
+    <string name="counter_history_changed">Updated count</string>
     <string name="counter_history_event_description">%1$s. From %2$s to %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Add project photo</string>
@@ -1479,10 +1497,10 @@
     <string name="project_actions_overview_subtitle">Yarn, pattern, notes and details</string>
     <string name="project_actions_section_work_session">Work session</string>
     <string name="project_overview_amount_unknown">Unknown</string>
-    <string name="counter_step_rows_title">Rows per Tap</string>
-    <string name="counter_step_rounds_title">Rounds per Tap</string>
-    <string name="counter_step_repeats_title">Repeats per Tap</string>
-    <string name="counter_step_custom_title">%1$s per Tap</string>
+    <string name="counter_step_rows_title">Rows per tap</string>
+    <string name="counter_step_rounds_title">Rounds per tap</string>
+    <string name="counter_step_repeats_title">Repeats per tap</string>
+    <string name="counter_step_custom_title">%1$s per tap</string>
     <string name="counter_step_description">Choose how much one tap adds or subtracts.</string>
     <string name="counter_step_custom_amount">Custom amount</string>
     <string name="counter_step_custom_placeholder" translatable="false">10</string>
@@ -1495,12 +1513,11 @@
     <string name="counter_step_delta">%1$+d</string>
     <string name="pattern_annotation_edit_text">Edit text</string>
     <string name="pattern_annotation_write_failed">Could not save the text. The annotation may have changed. Close the editor and try again.</string>
-    <string name="project_yarn_edit_title">Edit Project Yarn</string>
+    <string name="project_yarn_edit_title">Edit project yarn</string>
     <string name="project_yarn_edit_conflict">This yarn note changed while you were editing. Close and reopen it to review the latest version.</string>
     <string name="project_yarn_edit_missing">This yarn note is no longer in this project. Close the editor.</string>
     <string name="project_yarn_edit_invalid">Enter a yarn name.</string>
     <string name="project_yarn_edit_failed">Could not save your changes. Your draft is still here. Try again.</string>
     <string name="size_row_tween">Tween</string>
-    <string name="counter_progress_format">Counter %1$+d</string>
     <string name="pattern_annotation_command_failed">An annotation change was not saved. Dismiss this message, then try the action again with the markup tools.</string>
 </resources>

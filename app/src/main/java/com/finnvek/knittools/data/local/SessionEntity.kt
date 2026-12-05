@@ -37,4 +37,5 @@ data class SessionEntity(
     @ColumnInfo(defaultValue = "0")
     val rowsWorked: Int = (endRow - startRow).coerceAtLeast(0),
     val zoneId: String? = null,
+    val counterUnit: String? = null,
 )

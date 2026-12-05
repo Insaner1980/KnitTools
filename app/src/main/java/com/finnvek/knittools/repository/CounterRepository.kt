@@ -18,6 +18,7 @@ import com.finnvek.knittools.data.local.ProjectFolderDao
 import com.finnvek.knittools.data.local.SessionDao
 import com.finnvek.knittools.data.local.SessionEntity
 import com.finnvek.knittools.data.local.SessionProjectActivity
+import com.finnvek.knittools.data.local.encodeSessionUnit
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.NotesDraftStorage
@@ -28,6 +29,7 @@ import com.finnvek.knittools.data.time.UnavailableBootSessionTimeSource
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.CounterLogic
 import com.finnvek.knittools.domain.calculator.CounterState
+import com.finnvek.knittools.domain.calculator.CounterValueFormatter
 import com.finnvek.knittools.domain.calculator.MAX_MAIN_COUNTER_STEP_SIZE
 import com.finnvek.knittools.domain.calculator.MAX_PROJECT_START_COUNT
 import com.finnvek.knittools.domain.calculator.MAX_TARGET_ROWS
@@ -1518,7 +1520,7 @@ class CounterRepository
                     }
                 }
 
-                createStartedSession(projectId, project.count, sessionTimeSource.snapshot())
+                createStartedSession(project, sessionTimeSource.snapshot())
             }
 
         suspend fun checkpointActiveSession(): ActiveWorkSession? =
@@ -1717,7 +1719,7 @@ class CounterRepository
                 val now = sessionTimeSource.snapshot()
                 val current = synchronizeActiveSession(now)
                 if (current == null) {
-                    return@runSessionMutation createStartedSession(requestedProjectId, requested.count, now)
+                    return@runSessionMutation createStartedSession(requested, now)
                 }
                 if (current.sessionToken != expectedSessionToken) {
                     return@runSessionMutation StartSessionResult.ProjectConflict(current.toDomain(), requestedProjectId)
@@ -1730,7 +1732,7 @@ class CounterRepository
                 } else {
                     sessionDao.deleteActiveSession(current.sessionToken)
                 }
-                createStartedSession(requestedProjectId, requested.count, now)
+                createStartedSession(requested, now)
             }
 
         suspend fun completeProjectWithSessionChoice(
@@ -2232,6 +2234,7 @@ class CounterRepository
                     durationSeconds = safeDuration,
                     rowsWorked = safeRows,
                     zoneId = active.startZoneId,
+                    counterUnit = active.counterUnit,
                 ),
             )
         }
@@ -2244,17 +2247,18 @@ class CounterRepository
         }
 
         private suspend fun createStartedSession(
-            projectId: Long,
-            startRow: Int,
+            project: CounterProject,
             now: SessionTimeSnapshot,
         ): StartSessionResult.Started {
             if (sessionDao.countCompletedSessions() >= MAX_COMPLETED_SESSIONS) {
                 throw SessionHistoryLimitReachedException()
             }
+            val startRow = project.count
             val session =
                 ActiveSessionEntity(
                     sessionToken = UUID.randomUUID().toString(),
-                    projectId = projectId,
+                    projectId = project.id,
+                    counterUnit = CounterValueFormatter.mainCounterLabel(project).encodeSessionUnit(),
                     startedAtWallMillis = now.wallClockMillis,
                     startZoneId = now.zoneId,
                     startRow = startRow,
@@ -2416,7 +2420,7 @@ private fun applyNoteBlockDeletion(
     var baseIndex = 0
     val merged =
         otherBlocks.filter { block ->
-            if (block == base.getOrNull(baseIndex)) retained[baseIndex++] else true
+            block != base.getOrNull(baseIndex) || retained[baseIndex++]
         }
     return if (baseIndex == base.size) {
         merged.joinToString(MERGED_NOTES_SEPARATOR)

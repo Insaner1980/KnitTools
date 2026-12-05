@@ -1,31 +1,43 @@
 package com.finnvek.knittools.ui.screens.insights
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -36,12 +48,15 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.ui.localizedTestContext
 import com.finnvek.knittools.ui.navigation.insightsHeading
 import com.finnvek.knittools.ui.theme.InsightsDimens
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import com.finnvek.knittools.ui.theme.LightYarnColors
+import com.finnvek.knittools.ui.theme.YarnColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,6 +67,94 @@ import java.time.LocalDate
 class AdaptiveInsightsContentTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val today = LocalDate.of(2026, 10, 21)
+
+    @Test
+    fun collidingProjectColorsMatchAcrossFiltersChartsAndBreakdownInBothThemes() {
+        val projects =
+            listOf(
+                CounterProject(id = 1, name = "Moss cowl"),
+                CounterProject(id = 9, name = "Sunrise blanket"),
+            )
+        val data =
+            populated().copy(
+                projects = projects,
+                timePerProject = projects.map { ProjectTime(it.id, it.name, 10, 12, 0, today) },
+                chartBuckets =
+                    listOf(
+                        InsightsChartBucket(today, 20, 12, projects.map { InsightsChartSegment(it.id, 10) }),
+                    ),
+                projectFabric =
+                    InsightsProjectFabricModel(
+                        today,
+                        today,
+                        DayOfWeek.MONDAY,
+                        listOf(InsightsProjectFabricDay(today, listOf(1, 9))),
+                    ),
+            )
+        var dark by mutableStateOf(false)
+        var selected by mutableStateOf<Long?>(null)
+        rule.setContent {
+            val view = LocalView.current
+            SideEffect { view.rootView.isForceDarkAllowed = false }
+            KnitToolsTheme(isDarkTheme = dark) {
+                Column {
+                    Row {
+                        val palette = if (dark) YarnColors else LightYarnColors
+                        for (slot in 1..2) {
+                            Box(Modifier.size(12.dp).background(palette[slot]).testTag("reference-$slot"))
+                        }
+                    }
+                    key(dark) {
+                        InsightsScreenContent(data.copy(selectedProjectId = selected), {}, { selected = it })
+                    }
+                }
+            }
+        }
+
+        fun assertColors(
+            surface: String,
+            node: SemanticsNodeInteraction,
+            vararg colors: Int,
+        ) {
+            val pixels = node.captureToImage().toPixelMap()
+            val missing = colors.toMutableSet()
+            for (y in 0 until pixels.height) {
+                for (x in 0 until pixels.width) {
+                    missing.remove(pixels[x, y].toArgb())
+                    if (missing.isEmpty()) return
+                }
+            }
+            org.junit.Assert.fail("Missing $missing on $surface (dark=$dark)")
+        }
+        for (isDark in listOf(false, true)) {
+            rule.runOnIdle {
+                dark = isDark
+                selected = projects[1].id
+            }
+
+            fun renderedColor(slot: Int): Int {
+                val reference = rule.onNodeWithTag("reference-$slot").captureToImage().toPixelMap()
+                return reference[reference.width / 2, reference.height / 2].toArgb()
+            }
+            val first = renderedColor(1)
+            val second = renderedColor(2)
+            assertTrue(first != second)
+            list().performScrollToKey("context")
+            val filter = rule.onNode(hasText(projects[1].name) and hasAnyAncestor(hasTestTag("insights-context")))
+            assertColors("selected project", filter.assertIsDisplayed(), second)
+            filter.performTouchInput { click() }
+            assertColors("first option", rule.onNodeWithText(projects[0].name), first)
+            val secondOption = rule.onNode(hasText(projects[1].name) and hasAnyAncestor(isPopup()))
+            assertColors("second option", secondOption, second)
+            rule.onNodeWithText(rule.activity.getString(R.string.all_projects)).performTouchInput { click() }
+            rule.waitUntil { selected == null }
+            for (section in listOf("chart", "fabric", "project-mix")) {
+                list().performScrollToKey(section)
+                rule.mainClock.advanceTimeBy(600L)
+                assertColors(section, rule.onNodeWithTag("insights-$section"), first, second)
+            }
+        }
+    }
 
     @Test
     fun fixedCalendarRangesKeepChartSelectionAcrossResizeAndRestoration() {

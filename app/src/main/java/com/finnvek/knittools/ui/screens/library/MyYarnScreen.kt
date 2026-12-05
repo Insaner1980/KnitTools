@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -72,6 +73,7 @@ import com.finnvek.knittools.ui.components.cardContainerColor
 import com.finnvek.knittools.ui.components.proMarkerDescription
 import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.components.skeinCountText
+import com.finnvek.knittools.ui.components.yarnColorSummary
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.screens.yarncard.ManualYarnCardInput
@@ -619,15 +621,7 @@ private fun YarnCardMetaLine(card: YarnCard) {
 @Composable
 private fun YarnManualColorRow(card: YarnCard) {
     // Lyhyet muodot ("#101", "Lot D24-11"): täydet nimikkeet rivittivät rivin kahdelle riville.
-    val colorNumber =
-        card.colorNumber.takeIf { it.isNotBlank() }?.let {
-            stringResource(R.string.yarn_color_number_short, it)
-        }
-    val dyeLot = card.dyeLot.takeIf { it.isNotBlank() }?.let { stringResource(R.string.yarn_dye_lot_short, it) }
-    val colorSummary =
-        listOfNotNull(card.colorName.takeIf { it.isNotBlank() }, colorNumber, dyeLot)
-            .joinToString(YARN_CARD_SUMMARY_SEPARATOR)
-            .takeIf { it.isNotBlank() } ?: return
+    val colorSummary = yarnColorSummary(card, LocalResources.current, includeDyeLot = true) ?: return
 
     // Ei väripistettä: sen sävy ei ollut langan väri, joten se johti harhaan.
     Text(

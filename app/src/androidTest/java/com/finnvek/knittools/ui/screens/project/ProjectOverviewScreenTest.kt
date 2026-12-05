@@ -2,14 +2,18 @@ package com.finnvek.knittools.ui.screens.project
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -40,9 +44,11 @@ import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.YarnUsageUnit
 import com.finnvek.knittools.ui.components.ContinueProjectCard
 import com.finnvek.knittools.ui.components.ProjectCard
+import com.finnvek.knittools.ui.localizedTestContext
 import com.finnvek.knittools.ui.screens.counter.CounterScreenActions
 import com.finnvek.knittools.ui.screens.counter.CounterUiState
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import com.finnvek.knittools.ui.theme.ProjectListDimens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -120,6 +126,75 @@ class ProjectOverviewScreenTest {
             project.value = project.value.copy(isCompleted = true)
         }
         assertPercent(1.0)
+    }
+
+    @Test
+    fun remainingCountFitsOneLineOrMovesBelowTheCount() {
+        val language = mutableStateOf("pt")
+        val scale = mutableStateOf(1f)
+        val project = mutableStateOf(CounterProject(name = "Forest Cardigan", count = 108, targetRows = 164))
+        rule.setContent {
+            val localized = context.localizedTestContext(language.value)
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalResources provides localized.resources,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(LocalDensity.current.density, scale.value),
+            ) {
+                KnitToolsTheme {
+                    ContinueProjectCard(
+                        project.value,
+                        null,
+                        {},
+                        null,
+                        {},
+                        modifier = Modifier.padding(horizontal = ProjectListDimens.ScreenHorizontalPadding),
+                        showProgressPercent = true,
+                    )
+                }
+            }
+        }
+        for (tag in listOf("pt", "pt-BR", "es", "it", "fr", "de")) {
+            val resources = context.localizedTestContext(tag).resources
+            for (fontScale in listOf(1f, 1.3f)) {
+                for ((count, target) in listOf(108 to 164, 1208 to 2400, 1208 to 12400)) {
+                    rule.runOnIdle {
+                        language.value = tag
+                        scale.value = fontScale
+                        project.value = project.value.copy(count = count, targetRows = target)
+                    }
+                    val remaining =
+                        formatIntegerForDisplay((target - count).toLong(), resources.configuration.locales[0])
+                    val status =
+                        rule.onNodeWithText(
+                            resources.getString(R.string.counter_target_remaining_format, remaining),
+                            useUnmergedTree = true,
+                        )
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    status.assertIsDisplayed().performSemanticsAction(
+                        SemanticsActions.GetTextLayoutResult,
+                    ) { it(layouts) }
+                    assertEquals(1, layouts.single().lineCount)
+                    val layout = layouts.single()
+                    val diagnostic = "$tag at $fontScale, target $target, text ${layout.layoutInput.text}"
+                    assertEquals(diagnostic, layout.layoutInput.text.length, layout.getLineEnd(0, visibleEnd = true))
+                    assertTrue(diagnostic, layout.getLineRight(0) <= layout.size.width + 0.5f)
+                    val statusBounds = status.fetchSemanticsNode().boundsInRoot
+                    val countBounds =
+                        rule
+                            .onNodeWithText(
+                                resources.getString(R.string.counter_value_of_target_format, count, target),
+                                useUnmergedTree = true,
+                            ).fetchSemanticsNode()
+                            .boundsInRoot
+                    if (statusBounds.top >= countBounds.bottom) {
+                        assertEquals(countBounds.left, statusBounds.left, 1f)
+                    } else {
+                        assertTrue(statusBounds.left >= countBounds.right)
+                    }
+                }
+            }
+        }
     }
 
     @Test

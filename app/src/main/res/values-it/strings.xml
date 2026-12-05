@@ -186,6 +186,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Pagina precedente</string>
     <string name="pattern_next_page">Pagina successiva</string>
+    <string name="pattern_picker_add_new">Aggiungi nuovo</string>
     <string name="pattern_picker_saved_patterns">Modelli salvati</string>
     <string name="pattern_picker_import_pdf">Importa PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importa da Drive o Dropbox</string>
@@ -266,8 +267,7 @@
     <!-- Session History -->
     <string name="session_history_title">Cronologia delle sessioni</string>
     <string name="no_sessions">Nessuna sessione registrata per ora. Apri un progetto e avvia una sessione di lavoro per registrare qui il tuo tempo.</string>
-    <string name="session_row_range">Contatore %1$d → %2$d</string>
-    <string name="session_row_single">Valore %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Eliminare la sessione?</string>
     <string name="delete_session_message">Questa sessione verrà eliminata dalla cronologia. Questa azione non può essere annullata.</string>
 
@@ -676,7 +676,6 @@
     <string name="take_photo">Scatta foto</string>
     <string name="progress_photos">Foto di avanzamento</string>
     <string name="counters_list_empty">Nessun contatore extra</string>
-    <string name="photo_count_label_format">Valore %d</string>
     <string name="share_photo">Condividi</string>
     <string name="photo_share_failed">Impossibile condividere la foto.</string>
     <string name="delete_photo">Elimina foto</string>
@@ -865,11 +864,29 @@
     <string name="work_session_recovery_needed">Il tempo della sessione deve essere verificato</string>
     <string name="work_session_resolve">Risolvi</string>
     <string name="work_session_recovery_title">Verifica il tempo della sessione</string>
-    <string name="work_session_pending_rows_format">Avanzamento del contatore in sospeso: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d riga</item>
+        <item quantity="many">%1$+d righe</item>
+        <item quantity="other">%1$+d righe</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d giro</item>
+        <item quantity="many">%1$+d giri</item>
+        <item quantity="other">%1$+d giri</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d ripetizione</item>
+        <item quantity="many">%1$+d ripetizioni</item>
+        <item quantity="other">%1$+d ripetizioni</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Durante l\'assenza (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Durante l\'assenza: %1$d</string>
     <string name="work_session_hours">Ore</string>
     <string name="work_session_minutes">Minuti</string>
     <string name="work_session_add_and_continue">Aggiungi e continua</string>
-    <string name="work_session_discard_pending">Scarta l’intervallo e termina</string>
+    <string name="work_session_skip_interval_explanation">Se salti questo intervallo, verranno salvati solo il tempo e i progressi confermati. Il contatore del progetto manterrà il valore attuale.</string>
+    <string name="work_session_discard_pending">Salta intervallo e termina</string>
     <string name="work_session_another_project">un altro progetto</string>
     <string name="work_session_conflict_title">È già attiva una sessione</string>
     <string name="work_session_conflict_body">La sessione attiva appartiene a %1$s. Scegli cosa fare prima di iniziare qui.</string>
@@ -1066,7 +1083,12 @@
     <string name="measurement_swatch_hint">Per una stima più utile, misura il campione dopo averlo lavato o bloccato.</string>
     <string name="measurement_result">Risultato</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">ogni %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s f.</item>
+        <item quantity="many">%1$s f.</item>
+        <item quantity="other">%1$s f.</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1224,11 +1246,11 @@
 
     <string name="counter_history_title">Cronologia del contatore</string>
     <string name="counter_history_empty_title">Nessuna cronologia del contatore</string>
-    <string name="counter_history_empty_body">Le modifiche al contatore appariranno qui mentre lavori a questo progetto.</string>
+    <string name="counter_history_empty_body">Qui vedrai la cronologia del contatore man mano che procedi con il progetto.</string>
     <string name="counter_history_increase">Aumento</string>
     <string name="counter_history_decrease">Diminuzione</string>
     <string name="counter_history_reset">Azzeramento</string>
-    <string name="counter_history_changed">Contatore modificato</string>
+    <string name="counter_history_changed">Conteggio aggiornato</string>
     <string name="counter_history_event_description">%1$s. Da %2$s a %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Aggiungi foto del progetto</string>
@@ -1271,5 +1293,4 @@
     <string name="project_yarn_edit_missing">Questa nota sul filato non appartiene più al progetto. Chiudi la modifica.</string>
     <string name="project_yarn_edit_invalid">Inserisci un nome per il filato.</string>
     <string name="project_yarn_edit_failed">Impossibile salvare le modifiche. La bozza è ancora qui. Riprova.</string>
-    <string name="counter_progress_format">Contatore %1$+d</string>
 </resources>

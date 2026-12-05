@@ -186,6 +186,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Página anterior</string>
     <string name="pattern_next_page">Página siguiente</string>
+    <string name="pattern_picker_add_new">Añadir nuevo</string>
     <string name="pattern_picker_saved_patterns">Patrones guardados</string>
     <string name="pattern_picker_import_pdf">Importar PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importar desde Drive o Dropbox</string>
@@ -266,8 +267,7 @@
     <!-- Session History -->
     <string name="session_history_title">Historial de sesiones</string>
     <string name="no_sessions">Aún no hay sesiones registradas. Abre un proyecto e inicia una sesión de trabajo para registrar tu tiempo aquí.</string>
-    <string name="session_row_range">Contador %1$d → %2$d</string>
-    <string name="session_row_single">Valor %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">¿Eliminar sesión?</string>
     <string name="delete_session_message">Se eliminará esta sesión del historial. Esto no se puede deshacer.</string>
 
@@ -293,7 +293,7 @@
     <string name="counter_add_row">Añadir vuelta</string>
     <string name="counter_decrease_row">Quitar vuelta</string>
     <string name="counter_undo_last_change">Deshacer el último cambio</string>
-    <string name="counter_target_remaining_format">Por completar: %1$s</string>
+    <string name="counter_target_remaining_format">Por hacer: %1$s</string>
     <string name="counter_target_of_format">de %1$d</string>
     <string name="counter_target_reached">Objetivo alcanzado</string>
     <string name="counter_target_past_format">%1$s por encima del objetivo</string>
@@ -676,7 +676,6 @@
     <string name="take_photo">Hacer foto</string>
     <string name="progress_photos">Fotos de progreso</string>
     <string name="counters_list_empty">No hay contadores extra</string>
-    <string name="photo_count_label_format">Valor %d</string>
     <string name="share_photo">Compartir</string>
     <string name="photo_share_failed">No se pudo compartir la foto.</string>
     <string name="delete_photo">Eliminar foto</string>
@@ -865,11 +864,29 @@
     <string name="work_session_recovery_needed">Hay que revisar el tiempo de la sesión</string>
     <string name="work_session_resolve">Resolver</string>
     <string name="work_session_recovery_title">Revisar tiempo de sesión</string>
-    <string name="work_session_pending_rows_format">Avance pendiente del contador: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d vuelta</item>
+        <item quantity="many">%1$+d vueltas</item>
+        <item quantity="other">%1$+d vueltas</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d ronda</item>
+        <item quantity="many">%1$+d rondas</item>
+        <item quantity="other">%1$+d rondas</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d repetición</item>
+        <item quantity="many">%1$+d repeticiones</item>
+        <item quantity="other">%1$+d repeticiones</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Durante la ausencia (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Durante la ausencia: %1$d</string>
     <string name="work_session_hours">Horas</string>
     <string name="work_session_minutes">Minutos</string>
     <string name="work_session_add_and_continue">Añadir y continuar</string>
-    <string name="work_session_discard_pending">Descartar pendiente y detener</string>
+    <string name="work_session_skip_interval_explanation">Si omites el intervalo, solo se guardarán el tiempo y el progreso confirmados. El contador del proyecto conservará su valor actual.</string>
+    <string name="work_session_discard_pending">Omitir intervalo y terminar</string>
     <string name="work_session_another_project">otro proyecto</string>
     <string name="work_session_conflict_title">Ya hay una sesión activa</string>
     <string name="work_session_conflict_body">La sesión activa pertenece a %1$s. Elige qué hacer antes de empezar aquí.</string>
@@ -1066,7 +1083,12 @@
     <string name="measurement_swatch_hint">Para una estimación más útil, mide la muestra después de lavarla o bloquearla.</string>
     <string name="measurement_result">Resultado</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">por %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s vts.</item>
+        <item quantity="many">%1$s vts.</item>
+        <item quantity="other">%1$s vts.</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1224,11 +1246,11 @@
 
     <string name="counter_history_title">Historial del contador</string>
     <string name="counter_history_empty_title">Aún no hay historial del contador</string>
-    <string name="counter_history_empty_body">Los cambios del contador aparecerán aquí mientras trabajas en este proyecto.</string>
+    <string name="counter_history_empty_body">Aquí verás el historial del contador a medida que avances en el proyecto.</string>
     <string name="counter_history_increase">Aumento</string>
     <string name="counter_history_decrease">Disminución</string>
     <string name="counter_history_reset">Reinicio</string>
-    <string name="counter_history_changed">Contador modificado</string>
+    <string name="counter_history_changed">Recuento actualizado</string>
     <string name="counter_history_event_description">%1$s. De %2$s a %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Añadir foto del proyecto</string>
@@ -1271,5 +1293,4 @@
     <string name="project_yarn_edit_missing">Esta nota de hilo ya no pertenece a este proyecto. Cierra el editor.</string>
     <string name="project_yarn_edit_invalid">Introduce un nombre de hilo.</string>
     <string name="project_yarn_edit_failed">No se pudieron guardar los cambios. Tu borrador sigue aquí. Inténtalo de nuevo.</string>
-    <string name="counter_progress_format">Contador %1$+d</string>
 </resources>

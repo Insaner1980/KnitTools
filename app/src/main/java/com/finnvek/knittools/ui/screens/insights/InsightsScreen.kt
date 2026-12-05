@@ -54,6 +54,7 @@ import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.LocalAdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.theme.InsightsDimens
+import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -131,7 +132,9 @@ internal fun InsightsScreenContent(
         onChartVisible = onWeeklyChartVisible,
     )
 
-    CompositionLocalProvider(LocalAdaptiveModalWindow provides true) {
+    val palette = MaterialTheme.knitToolsColors.yarnPalette
+    val colors = remember(uiState.projects, palette) { InsightsProjectColors(uiState.projects.map { it.id }, palette) }
+    CompositionLocalProvider(LocalAdaptiveModalWindow provides true, LocalInsightsProjectColors provides colors) {
         // Otsikko kulkee sisältöpalstan vasemmassa reunassa myös hyvin leveässä ikkunassa.
         Scaffold(
             modifier = Modifier.fillMaxSize().wrapContentWidth().contentWidth(ContentWidthPolicy.Chart),
@@ -596,8 +599,9 @@ private fun InsightsProjectFilter(
     uiState: InsightsUiState,
     onSelectProject: (Long?) -> Unit,
 ) {
+    val colors = LocalInsightsProjectColors.current
     ProjectFilterPill(
-        projects = uiState.projects.map { ProjectFilterOption(it.id, it.name) },
+        projects = uiState.projects.map { ProjectFilterOption(it.id, it.name, colors[it.id]) },
         selectedProjectId = uiState.selectedProjectId,
         onSelectProject = onSelectProject,
     )

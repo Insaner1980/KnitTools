@@ -44,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.CounterValueFormatter
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.ui.components.ConfirmationDialog
@@ -55,6 +57,7 @@ import com.finnvek.knittools.ui.components.cardContainerColor
 import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.screens.counter.PhotoViewer
+import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
 import java.util.Date
 
 // Data-luokat AllPhotosScreen-parametrien ryhmittelyyn (S107)
@@ -121,6 +124,7 @@ fun AllPhotosScreen(
     if (!state.isSelectMode) {
         viewingPhoto?.let { photo ->
             PhotoViewer(
+                label = state.projects.find { it.id == photo.projectId }?.let(CounterValueFormatter::mainCounterLabel),
                 photo = photo,
                 onDismiss = { viewingPhotoId = null },
                 onDelete = {
@@ -276,6 +280,7 @@ private fun PhotoGrid(
             val projectName =
                 projectMap[photo.projectId]?.name ?: stringResource(R.string.new_project_name_format, photo.projectId)
             PhotoGridItem(
+                label = projectMap[photo.projectId]?.let(CounterValueFormatter::mainCounterLabel),
                 photo = photo,
                 projectName = projectName,
                 isSelectMode = state.isSelectMode,
@@ -300,6 +305,7 @@ private fun PhotoGrid(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PhotoGridItem(
+    label: MainCounterLabelSlot?,
     photo: ProgressPhoto,
     projectName: String,
     isSelectMode: Boolean,
@@ -346,10 +352,12 @@ private fun PhotoGridItem(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(
-                        text = photo.note ?: stringResource(R.string.photo_count_label_format, photo.rowNumber),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    progressPhotoCaption(photo, label)?.let { caption ->
+                        Text(
+                            text = caption,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     Text(
                         text = dateFormat.format(Date(photo.createdAt)),
                         style = MaterialTheme.typography.labelSmall,

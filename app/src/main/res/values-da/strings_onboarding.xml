@@ -347,7 +347,7 @@
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
     <string name="trial_summary_so_far">Indtil nu har du tilføjet %1$s. Det hele forbliver dit.</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_three_days_left">Der er 3 dage tilbage af din prøveperiode.</string>
+    <string name="trial_three_days_left">Der er 3 dage tilbage af din prøveperiode</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_started_screen_title">Din Pro-prøveperiode er startet</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->

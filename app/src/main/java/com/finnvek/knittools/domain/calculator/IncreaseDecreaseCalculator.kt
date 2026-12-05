@@ -81,7 +81,7 @@ object IncreaseDecreaseCalculator {
         if (mode == IncreaseDecreaseMode.INCREASE && style == KnittingStyle.FLAT) {
             // Reserve a final stitch so the final M1 cannot land outside the flat edge.
             val working = availableForKnit - 1
-            return buildFlatEasy(working / sections, sections, working % sections, actionAbbrev) + ", K1"
+            return buildFlatEasy(working / sections, sections, working % sections, actionAbbrev, finalStitch = 1)
         }
         val base = availableForKnit / sections
         val remainder = availableForKnit % sections
@@ -97,15 +97,13 @@ object IncreaseDecreaseCalculator {
         sections: Int,
         remainder: Int,
         actionAbbrev: String,
+        finalStitch: Int = 0,
     ): String {
-        if (remainder == 0) {
-            return formatRepeatedActionGroup(base, actionAbbrev, sections)
-        }
         val half = remainder / 2
         val parts = mutableListOf<String>()
         if (half > 0) parts.add("K$half")
         parts.add(formatRepeatedActionGroup(base, actionAbbrev, sections))
-        val trailing = remainder - half
+        val trailing = remainder - half + finalStitch
         if (trailing > 0) parts.add("K$trailing")
         return parts.joinToString(", ")
     }

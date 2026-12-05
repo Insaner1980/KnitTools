@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.insights
 
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.KnitSession
 import com.finnvek.knittools.repository.SessionInsightsFacts
@@ -32,6 +33,7 @@ internal class InsightsSessionAccumulator(
     private val previousStart = insightsPreviousStart(params)
     private val previousSeconds = mutableMapOf<LocalDate, Long>()
     private val projects = mutableMapOf<Long, SessionMetricSummary>()
+    private val projectUnits = mutableMapOf<Long, MainCounterLabelSlot?>()
     val activeDates = InsightsActivityDates()
 
     /** Putki on aikavälistä riippumaton: peräkkäiset aktiiviset päivät koko historiasta tähän päivään. */
@@ -66,6 +68,11 @@ internal class InsightsSessionAccumulator(
         val contribution = SessionMetrics.summarize(one, params.startMillis, params.zone)
         summary += contribution
         if (contribution.sessionCount > 0) {
+            if (session.projectId !in projectUnits) {
+                projectUnits[session.projectId] = session.counterUnit
+            } else if (projectUnits[session.projectId] != session.counterUnit) {
+                projectUnits[session.projectId] = null
+            }
             projects[session.projectId] = (projects[session.projectId] ?: SessionMetricSummary(0, 0, 0)) + contribution
         }
         val daily = SessionMetrics.dailyActivitySeconds(one, LocalDate.MIN, params.zone)
@@ -112,6 +119,7 @@ internal class InsightsSessionAccumulator(
                     project.lastSessionAt,
                     Instant.ofEpochMilli(project.lastSessionAt).atZone(params.zone).toLocalDate(),
                     metric.totalSeconds,
+                    projectUnits[project.projectId],
                 )
             }.sortedWith(compareByDescending<ProjectTime> { it.totalMinutes }.thenByDescending { it.lastSessionAt })
     }

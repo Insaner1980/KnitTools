@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -37,6 +39,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -123,7 +126,11 @@ class PatternAnnotationTextUiTest(
 
         click(R.string.pattern_annotation_edit_text)
         input.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("Original text")))
-        input.performScrollTo().performClick().assertIsFocused()
+        val activityWindow = compose.activity.window.decorView
+        compose.waitUntil(10_000) {
+            WindowInspector.getGlobalWindowViews().any { it !== activityWindow && it.hasWindowFocus() }
+        }
+        input.performScrollTo().performTouchInput { click() }.assertIsFocused()
         compose.awaitKeyboard(true)
         input.performTextReplacement(" \n")
         node(R.string.save).performScrollTo().assertIsNotEnabled()

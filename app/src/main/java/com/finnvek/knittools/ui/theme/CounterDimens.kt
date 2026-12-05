@@ -58,7 +58,6 @@ object CounterDimens {
     val CounterTargetHelperSpacing = 8.dp
     val CounterTargetHelperFontSize = 19.sp
     val CounterRepeatMinWidth = 232.dp
-    val CounterRepeatMaxWidth = 256.dp
     val CounterRepeatHeight = 48.dp
     val CounterRepeatCornerRadius = 24.dp
     val CounterRepeatHorizontalPadding = 16.dp

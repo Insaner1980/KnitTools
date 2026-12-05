@@ -90,7 +90,13 @@ class SessionHistoryNavigationTest : HistoryNavigationTest("Session context ") {
         awaitText(name.uppercase())
         awaitSelectedTab(if (entrance == "projects") R.string.tab_projects else R.string.tab_insights)
         if (populated) {
-            awaitText(app.getString(R.string.session_row_range, 2, 5))
+            awaitText(
+                app.getString(
+                    R.string.counter_history_transition,
+                    app.getString(R.string.session_reading_number, 2),
+                    app.getString(R.string.session_reading_number, 5),
+                ),
+            )
         } else {
             awaitText(label(R.string.no_sessions))
         }

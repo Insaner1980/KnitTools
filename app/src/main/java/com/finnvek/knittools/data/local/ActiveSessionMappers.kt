@@ -1,8 +1,31 @@
 package com.finnvek.knittools.data.local
 
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
 import com.finnvek.knittools.domain.model.ActiveSessionTimingAnchors
 import com.finnvek.knittools.domain.model.ActiveWorkSession
+import com.finnvek.knittools.domain.model.MainCounterLabelType
+
+internal fun MainCounterLabelSlot.encodeSessionUnit(): String? =
+    if (labelType ==
+        MainCounterLabelType.CUSTOM
+    ) {
+        customLabel?.takeIf { it.isNotBlank() }?.let { "CUSTOM:$it" }
+    } else {
+        labelType.persistedValue
+    }
+
+internal fun String?.toSessionLabel(): MainCounterLabelSlot? {
+    if (this == null) return null
+    if (startsWith("CUSTOM:")) {
+        return removePrefix(
+            "CUSTOM:",
+        ).takeIf { it.isNotBlank() }?.let { MainCounterLabelSlot(MainCounterLabelType.CUSTOM, it) }
+    }
+    return MainCounterLabelType.entries
+        .find { it != MainCounterLabelType.CUSTOM && it.persistedValue == this }
+        ?.let { MainCounterLabelSlot(it) }
+}
 
 fun ActiveSessionEntity.toDomain(): ActiveWorkSession =
     ActiveWorkSession(
@@ -10,6 +33,7 @@ fun ActiveSessionEntity.toDomain(): ActiveWorkSession =
         projectId = projectId,
         startedAtWallMillis = startedAtWallMillis,
         startZoneId = startZoneId,
+        counterUnit = counterUnit.toSessionLabel(),
         startRow = startRow,
         lastObservedRow = lastObservedRow,
         trustedLastObservedRow = trustedLastObservedRow,

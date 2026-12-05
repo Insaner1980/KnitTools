@@ -348,8 +348,8 @@ class ProjectFoldersScreenTest {
     fun firstProjectStartStateDismissesAndDisappearsOnceAProjectExists() {
         val viewModel = renderScreen()
         composeRule.waitUntil(5_000) { !viewModel.content.value.isLoading }
-        composeRule.onNodeWithText("Pick Up Where You Left Off").performScrollTo().assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("New Project").assertCountEquals(1)
+        composeRule.onNodeWithText("Pick up where you left off").performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithContentDescription("New project").assertCountEquals(1)
         val compactTitle =
             context.getString(
                 if (viewModel.content.value.preferences.lastProjectCraftType == CraftType.CROCHET) {
@@ -360,15 +360,15 @@ class ProjectFoldersScreenTest {
             )
         composeRule.onNodeWithContentDescription("Hide introduction").performScrollTo().performClick()
         composeRule.waitUntil(5_000) { viewModel.content.value.welcomeDismissed }
-        composeRule.onNodeWithText("Pick Up Where You Left Off").assertDoesNotExist()
+        composeRule.onNodeWithText("Pick up where you left off").assertDoesNotExist()
         composeRule.onNodeWithText(compactTitle).assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("New Project").assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription("New project").assertCountEquals(1)
 
         createProject("First project", updatedAt = 1L)
         composeRule.waitUntil(5_000) { viewModel.content.value.hasAnyProject }
         composeRule.onNodeWithText(compactTitle).assertDoesNotExist()
         composeRule.onNodeWithText("First project").assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("New Project").assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription("New project").assertCountEquals(1)
     }
 
     @Test
@@ -410,7 +410,7 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All Projects. Virtual view of every project. Selected.",
+                "All projects. Virtual view of every project. Selected.",
             ).performClick()
         composeRule.onNodeWithText("Folders").assertIsDisplayed()
         composeRule.onNodeWithText("Personal").assertIsDisplayed()
@@ -450,7 +450,7 @@ class ProjectFoldersScreenTest {
         }
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Sort by").performClick()
-        composeRule.onNodeWithText("Last Updated").performClick()
+        composeRule.onNodeWithText("Last updated").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.content.value.preferences.projectSortOrder == ProjectSortOrder.UPDATED &&
                 viewModel.activeProjects.value.map { it.id } == listOf(giftsZebraId, giftsAlphaId)
@@ -467,7 +467,7 @@ class ProjectFoldersScreenTest {
         composeRule.onNodeWithText("Gifts Zebra").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Show Completed").performClick()
+        composeRule.onNodeWithText("Show completed").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             val content = viewModel.content.value
             content.preferences.showCompletedProjects && content.completed.map { it.id } == listOf(completedId)
@@ -475,7 +475,7 @@ class ProjectFoldersScreenTest {
         composeRule.onNodeWithText("Gifts complete").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Show Completed").performClick()
+        composeRule.onNodeWithText("Show completed").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             !viewModel.showCompleted.value && viewModel.hasHiddenCompletedProjects.value
         }
@@ -496,8 +496,8 @@ class ProjectFoldersScreenTest {
                 viewModel.activeProjects.value.isEmpty()
         }
         composeRule.onNodeWithText("Archived ideas has no projects.").assertIsDisplayed()
-        composeRule.onNodeWithText("Pick Up Where You Left Off").assertDoesNotExist()
-        composeRule.onAllNodesWithContentDescription("New Project").assertCountEquals(1)
+        composeRule.onNodeWithText("Pick up where you left off").assertDoesNotExist()
+        composeRule.onAllNodesWithContentDescription("New project").assertCountEquals(1)
         captureScreenshot("project-folders-empty")
     }
 
@@ -515,7 +515,7 @@ class ProjectFoldersScreenTest {
         awaitFolderState(viewModel)
         composeRule
             .onNodeWithContentDescription(
-                "All Projects. Virtual view of every project. Selected.",
+                "All projects. Virtual view of every project. Selected.",
             ).performClick()
         composeRule.onNodeWithContentDescription("Move source. Project organization folder.").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -540,13 +540,13 @@ class ProjectFoldersScreenTest {
         val textLayoutResult = textLayoutResults.single()
         assertEquals(1, textLayoutResult.lineCount)
         assertFalse(textLayoutResult.isLineEllipsized(0))
-        composeRule.onNodeWithText("Select All").assertIsDisplayed()
+        composeRule.onNodeWithText("Select all").assertIsDisplayed()
         composeRule.onNodeWithText("Move").assertIsDisplayed()
         composeRule.onNodeWithText("Complete").assertIsDisplayed()
         composeRule.onNodeWithText("Delete").assertIsDisplayed()
         captureScreenshot("project-folders-selection")
 
-        composeRule.onNodeWithText("Select All").performClick()
+        composeRule.onNodeWithText("Select all").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedProjectIds.value ==
                 setOf(activeId, completedId)
@@ -581,7 +581,7 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All Projects. Virtual view of every project. Selected.",
+                "All projects. Virtual view of every project. Selected.",
             ).performClick()
         composeRule.onNodeWithText("Create folder").performClick()
         val folderNameMatcher = hasSetTextAction() and hasAnyAncestor(isDialog())
@@ -650,7 +650,7 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All Projects. Virtual view of every project. Selected.",
+                "All projects. Virtual view of every project. Selected.",
             ).performClick()
         composeRule.onNodeWithContentDescription("Gifts. Project organization folder.").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -664,7 +664,7 @@ class ProjectFoldersScreenTest {
             .onNodeWithContentDescription(
                 "Gifts. Project organization folder. Selected.",
             ).performClick()
-        composeRule.onNodeWithContentDescription("All Projects. Virtual view of every project.").performClick()
+        composeRule.onNodeWithContentDescription("All projects. Virtual view of every project.").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.AllProjects
         }
@@ -734,7 +734,7 @@ class ProjectFoldersScreenTest {
         awaitFolderState(viewModel)
         composeRule
             .onNodeWithContentDescription(
-                "All Projects. Virtual view of every project. Selected.",
+                "All projects. Virtual view of every project. Selected.",
             ).performClick()
         composeRule.onNodeWithContentDescription("Restored folder. Project organization folder.").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -881,8 +881,8 @@ class ProjectFoldersScreenTest {
         name: String,
         screenshotName: String? = null,
     ) {
-        composeRule.onNodeWithContentDescription("New Project").performClick()
-        composeRule.onNodeWithText("New Project").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("New project").performClick()
+        composeRule.onNodeWithText("New project").assertIsDisplayed()
         screenshotName?.let(::captureScreenshot)
         composeRule.onNode(hasSetTextAction() and hasContentDescription("Project name")).performTextInput(name)
         composeRule

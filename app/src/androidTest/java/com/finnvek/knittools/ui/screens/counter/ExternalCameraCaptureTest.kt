@@ -12,6 +12,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import com.finnvek.knittools.App
 import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.R
@@ -172,11 +174,6 @@ class ExternalCameraCaptureTest {
     private fun openCamera(pattern: Boolean) {
         if (pattern) {
             clickText(R.string.project_content_add_pattern)
-            waitUntil("Pattern picker can expand") {
-                findNode { node ->
-                    node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_EXPAND }
-                }?.performAction(AccessibilityNodeInfo.ACTION_EXPAND) == true
-            }
             clickText(R.string.pattern_picker_camera_scan)
         } else {
             clickText(R.string.project_content_photos)
@@ -189,8 +186,20 @@ class ExternalCameraCaptureTest {
         var previous: MainActivity? = null
         scenario?.onActivity { previous = it }
         val activity = requireNotNull(previous)
+        val taskId = activity.taskId
         instrumentation.runOnMainSync { activity.recreate() }
-        waitUntil("Original Activity destroyed while camera is active") { activity.isDestroyed }
+        waitUntil("Recreated Activity stopped behind the camera") {
+            var stopped = false
+            instrumentation.runOnMainSync {
+                val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+                stopped =
+                    activity.isDestroyed &&
+                    monitor.getActivitiesInStage(Stage.STOPPED).any {
+                        it is MainActivity && it !== activity && it.taskId == taskId
+                    }
+            }
+            stopped
+        }
         assertEquals(
             CAMERA_PACKAGE,
             instrumentation.uiAutomation.rootInActiveWindow
@@ -205,8 +214,10 @@ class ExternalCameraCaptureTest {
 
     private fun finishCamera() {
         clickNode(requireNotNull(findId("shutter_button")))
-        waitUntil("Camera confirmation") { findId("done_button") != null }
-        clickNode(requireNotNull(findId("done_button")))
+        waitUntil("Camera confirmation") {
+            val done = findId("done_button")
+            done != null && done.isEnabled && done.isClickable && done.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
         waitUntil("App resumed after camera result") {
             instrumentation.uiAutomation.rootInActiveWindow
                 ?.packageName

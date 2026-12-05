@@ -340,6 +340,7 @@ fun SessionEntity.toDomain(): KnitSession =
         durationSeconds = durationSeconds,
         rowsWorked = rowsWorked,
         zoneId = zoneId,
+        counterUnit = counterUnit.toSessionLabel(),
     )
 
 fun KnitSession.toEntity(): SessionEntity =
@@ -354,6 +355,7 @@ fun KnitSession.toEntity(): SessionEntity =
         durationSeconds = durationSeconds,
         rowsWorked = rowsWorked,
         zoneId = zoneId,
+        counterUnit = counterUnit?.encodeSessionUnit(),
     )
 
 fun PatternAnnotationLayerEntity.toDomain(): PatternAnnotationLayer? {

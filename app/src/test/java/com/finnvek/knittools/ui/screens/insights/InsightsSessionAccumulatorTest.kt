@@ -1,8 +1,10 @@
 package com.finnvek.knittools.ui.screens.insights
 
 import com.finnvek.knittools.data.local.SessionProjectActivity
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.KnitSession
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.repository.SessionInsightsFacts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -73,6 +75,27 @@ class InsightsSessionAccumulatorTest {
                 assertEquals(12, axis.bucketStarts.size)
             }
             assertEquals(summary.totalRows, result.timePerProject(emptyList()).sumOf { it.totalRows })
+        }
+    }
+
+    @Test fun perProjectUnitRequiresMatchingSnapshotsAcrossAllContributingSessions() {
+        val row = session(today, 1, 60, 3)
+        val facts = SessionInsightsFacts(true, listOf(SessionProjectActivity(1, row.startedAt)))
+        val rounds = MainCounterLabelSlot(MainCounterLabelType.ROUNDS)
+        val custom = MainCounterLabelSlot(MainCounterLabelType.CUSTOM, "motifs")
+        for (units in listOf(
+            listOf(rounds, rounds),
+            listOf(custom, custom),
+            listOf(rounds, custom),
+            listOf(null, rounds),
+            listOf(rounds, null),
+            listOf(null),
+        )) {
+            val result = InsightsSessionAccumulator(params(TimeRange.ALL_TIME), facts)
+            units.forEach { result.add(row.copy(counterUnit = it)) }
+            val project = result.timePerProject(listOf(CounterProject(1, "Renamed"))).single()
+            assertEquals(units.distinct().singleOrNull(), project.counterUnit)
+            assertEquals(3L * units.size, project.totalRows)
         }
     }
 

@@ -27,6 +27,7 @@ import com.finnvek.knittools.domain.calculator.CounterLogic
 import com.finnvek.knittools.domain.calculator.CounterState
 import com.finnvek.knittools.domain.calculator.MAX_MAIN_COUNTER_STEP_SIZE
 import com.finnvek.knittools.domain.calculator.MAX_TARGET_ROWS
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.calculator.RepeatSectionLogic
 import com.finnvek.knittools.domain.calculator.RowMarker
 import com.finnvek.knittools.domain.calculator.parseMapping
@@ -80,6 +81,7 @@ import com.finnvek.knittools.repository.SavedPatternRepository
 import com.finnvek.knittools.repository.StartSessionResult
 import com.finnvek.knittools.repository.StopSessionResult
 import com.finnvek.knittools.repository.YarnCardRepository
+import com.finnvek.knittools.ui.components.yarnColorSummary
 import com.finnvek.knittools.ui.screens.project.ProjectCompletionCelebration
 import com.finnvek.knittools.ui.screens.project.ProjectSetupVisit
 import com.finnvek.knittools.widget.CounterWidgetState
@@ -241,6 +243,7 @@ data class SessionStartConflict(
 
 data class SessionStopSummary(
     val sessionToken: String,
+    val counterUnit: MainCounterLabelSlot?,
     val projectName: String,
     val durationSeconds: Long,
     val rowsWorked: Int,
@@ -735,13 +738,7 @@ class CounterViewModel
             val cardsById = cards.associateBy { it.id }
             return ids.mapNotNull { id ->
                 cardsById[id]?.let { card ->
-                    val colorLine =
-                        listOfNotNull(
-                            card.colorName.takeIf { it.isNotBlank() },
-                            card.colorNumber.takeIf { it.isNotBlank() }?.let {
-                                context.getString(R.string.yarn_color_number_short, it)
-                            },
-                        ).joinToString(" ").ifBlank { null }
+                    val colorLine = yarnColorSummary(card, context.resources)
                     LinkedYarnSummary(id, card.displayName(::fallbackYarnCardName), colorLine)
                 }
             }
@@ -1246,6 +1243,7 @@ class CounterViewModel
                             sessionStopSummary =
                                 SessionStopSummary(
                                     sessionToken = current.sessionToken,
+                                    counterUnit = current.counterUnit,
                                     projectName = state.projectName,
                                     durationSeconds = durationSeconds,
                                     rowsWorked = current.trustedRowsWorked,
@@ -1900,13 +1898,7 @@ class CounterViewModel
                 viewModelScope.launch(start = CoroutineStart.LAZY) {
                     var limited = false
                     try {
-                        if (checkEligibility) {
-                            val activeCount = repository.getActiveProjectCount()
-                            if (activeCount >= 1 && !proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS)) {
-                                _uiState.update { it.copy(reactivationPromptCount = activeCount) }
-                                return@launch
-                            }
-                        }
+                        if (checkEligibility && showReactivationPromptIfLimited()) return@launch
                         limited = performPendingReactivation(request)
                     } finally {
                         if (reactivationJob === coroutineContext[Job]) {
@@ -1920,6 +1912,13 @@ class CounterViewModel
                     }
                 }
             reactivationJob?.start()
+        }
+
+        private suspend fun showReactivationPromptIfLimited(): Boolean {
+            val activeCount = repository.getActiveProjectCount()
+            if (activeCount < 1 || proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS)) return false
+            _uiState.update { it.copy(reactivationPromptCount = activeCount) }
+            return true
         }
 
         private suspend fun performPendingReactivation(request: PendingProjectReactivation): Boolean {

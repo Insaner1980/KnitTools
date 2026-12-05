@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -163,12 +164,61 @@ class GaugeScreenTest {
     }
 
     @Test
+    fun measuredAndAdjustedGaugeValuesFitAcrossLocales() {
+        val locale = mutableStateOf(Locale.US)
+        val task = mutableStateOf(GaugeTask.MEASURE)
+        val fields =
+            mapOf(
+                GaugeField.SWATCH_STITCHES to 24.0,
+                GaugeField.SWATCH_WIDTH to 120.0,
+                GaugeField.SWATCH_ROWS to 36.0,
+                GaugeField.SWATCH_HEIGHT to 120.0,
+                GaugeField.PATTERN_STITCHES to 0.18,
+                GaugeField.PATTERN_ROWS to 0.27,
+                GaugeField.PATTERN_STITCH_COUNT to 90.0,
+                GaugeField.PATTERN_ROW_COUNT to 120.0,
+            ).mapValues { GaugeInput(canonicalValue = it.value) }
+        composeRule.setContent {
+            val localized = localizedContext(locale.value)
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalResources provides localized.resources,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(LocalDensity.current.density, 1f),
+            ) {
+                KnitToolsTheme {
+                    GaugeContent(GaugeUiState(ready = true, task = task.value, fields = fields), {}, {}, { false })
+                }
+            }
+        }
+        for (tag in listOf("en", "fi", "de", "pt")) {
+            for (mode in listOf(GaugeTask.MEASURE, GaugeTask.ADJUST)) {
+                composeRule.runOnIdle {
+                    locale.value = Locale.forLanguageTag(tag)
+                    task.value = mode
+                }
+                val id = if (mode == GaugeTask.MEASURE) "gauge" else "actual_gauge"
+                for (axis in listOf("stitches", "rows")) {
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    composeRule
+                        .onNodeWithTag("measurement_result_${axis}_$id")
+                        .performScrollTo()
+                        .assertIsDisplayed()
+                        .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                    assertEquals("$tag $mode $axis", 1, layouts.single().lineCount)
+                    assertFalse(layouts.single().hasVisualOverflow)
+                }
+            }
+        }
+    }
+
+    @Test
     fun swatchAxesAndBasisSwitchPreserveExactMeasurementAndInvalidateDerivedResults() {
         val model = render()
         choose("measurement_task", 1)
         edit(GaugeField.SWATCH_WIDTH, "14")
         edit(GaugeField.SWATCH_STITCHES, "33")
-        result("stitches_gauge", "23.57 per 10 centimeters")
+        result("stitches_gauge", "23.57 st")
         composeRule.onNodeWithTag("measurement_result_rows").assertDoesNotExist()
 
         choose("measurement_basis", 1)
@@ -182,16 +232,16 @@ class GaugeScreenTest {
             1e-12,
         )
         assertEquals(33.0 / 140.0, requireNotNull(model.state.value.stitchSwatchDensity), 1e-12)
-        result("stitches_gauge", "23.95 per 4 inches")
+        result("stitches_gauge", "23.95 st")
         choose("measurement_basis", 0)
         field(GaugeField.SWATCH_WIDTH).performScrollTo().assertEditableTextEquals("14")
         edit(GaugeField.SWATCH_HEIGHT, "10")
         edit(GaugeField.SWATCH_ROWS, "28")
-        result("rows_gauge", "28 per 10 centimeters")
+        result("rows_gauge", "28 rows")
 
         edit(GaugeField.SWATCH_WIDTH, "")
         composeRule.onNodeWithTag("measurement_result_stitches").assertDoesNotExist()
-        result("rows_gauge", "28 per 10 centimeters")
+        result("rows_gauge", "28 rows")
         assertQuietResults()
     }
 

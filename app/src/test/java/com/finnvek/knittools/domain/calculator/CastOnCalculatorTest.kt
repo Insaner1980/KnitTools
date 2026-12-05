@@ -81,6 +81,24 @@ class CastOnCalculatorTest {
     }
 
     @Test
+    fun `exact repeat gives only the body width in either unit`() {
+        for ((inches, width) in listOf(false to 48.0, true to 19.2)) {
+            for (edges in listOf(0, 2)) {
+                val result = requireNotNull(CastOnCalculator.calculate(width, 20.0, inches, 4, edges))
+                assertEquals(96 + edges, result.stitches)
+                assertEquals(width, result.actualWidth, 0.000001)
+                assertNull(result.adjustedDown)
+                assertNull(result.adjustedUp)
+            }
+        }
+        val between = requireNotNull(CastOnCalculator.calculate(48.5, 20.0, patternRepeat = 4, edgeStitches = 2))
+        assertEquals(98, between.adjustedDown)
+        assertEquals(102, between.adjustedUp)
+        assertEquals(48.0, requireNotNull(between.adjustedDownWidth), 0.000001)
+        assertEquals(50.0, requireNotNull(between.adjustedUpWidth), 0.000001)
+    }
+
+    @Test
     fun `imperial gauge calculation`() {
         val result =
             requireNotNull(
@@ -141,8 +159,8 @@ class CastOnCalculatorTest {
             )
         // Every integer is a multiple of 1, so nearestDown = bodyStitches
         assertEquals(44, result.stitches)
-        assertEquals(44, result.adjustedDown)
-        assertEquals(45, result.adjustedUp)
+        assertNull(result.adjustedDown)
+        assertNull(result.adjustedUp)
     }
 
     @Test
@@ -224,9 +242,10 @@ class CastOnCalculatorTest {
         val result =
             requireNotNull(
                 CastOnCalculator.calculate(
-                    desiredWidth = Int.MAX_VALUE.toDouble() / 10.0,
+                    desiredWidth = (Int.MAX_VALUE - 0.1) / 10.0,
                     stitchGauge = 100.0,
-                    patternRepeat = 1,
+                    patternRepeat = 2,
+                    edgeStitches = 1,
                 ),
             )
         assertEquals(Int.MAX_VALUE, result.stitches)

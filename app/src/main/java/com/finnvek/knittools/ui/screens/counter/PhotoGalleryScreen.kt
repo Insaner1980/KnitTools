@@ -50,13 +50,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.pro.ProFeature
@@ -72,10 +73,10 @@ import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ProPromptRequest
 import com.finnvek.knittools.ui.components.ProPromptSheet
 import com.finnvek.knittools.ui.components.ProPromptSource
+import com.finnvek.knittools.ui.components.ProjectNameLabel
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.proMarkerDescription
 import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
-import com.finnvek.knittools.ui.components.withExtraBottom
 import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
@@ -104,6 +105,8 @@ fun PhotoGalleryScreen(
     onBack: () -> Unit,
     onSeePro: () -> Unit,
     actions: PhotoGalleryActions,
+    projectName: String? = null,
+    label: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
     errorsProvider: () -> Flow<Unit> = { emptyFlow() },
 ) {
     val photoAccess = proActionAccess(proState, proAccessReady, ProFeature.PROGRESS_PHOTOS)
@@ -209,6 +212,7 @@ fun PhotoGalleryScreen(
     // Koko näytön kuvankatselija
     viewingPhoto?.let { photo ->
         PhotoViewer(
+            label = label,
             photo = photo,
             onDismiss = { viewingPhotoId = null },
             onDelete = { actions.deletePhoto(it) },
@@ -274,14 +278,19 @@ fun PhotoGalleryScreen(
         },
     ) { padding ->
         if (photos == null) return@Scaffold
-        PhotoGalleryContent(
-            photos = photos,
-            padding =
-                padding.withExtraBottom(actionHeight + 32.dp, LocalLayoutDirection.current),
-            onPhotoClick = { viewingPhotoId = it.id },
-            onPhotoLongClick = { renamingPhotoId = it.id },
-            gridState = gridState,
-        )
+        Column(modifier = Modifier.padding(padding)) {
+            if (!projectName.isNullOrBlank()) {
+                ProjectNameLabel(name = projectName, modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            PhotoGalleryContent(
+                label = label,
+                photos = photos,
+                padding = PaddingValues(bottom = actionHeight + 32.dp),
+                onPhotoClick = { viewingPhotoId = it.id },
+                onPhotoLongClick = { renamingPhotoId = it.id },
+                gridState = gridState,
+            )
+        }
     }
 }
 
@@ -320,6 +329,7 @@ private fun requestCameraCaptureTarget(
 
 @Composable
 private fun PhotoGalleryContent(
+    label: MainCounterLabelSlot,
     photos: List<ProgressPhoto>,
     padding: PaddingValues,
     onPhotoClick: (ProgressPhoto) -> Unit,
@@ -330,6 +340,7 @@ private fun PhotoGalleryContent(
         EmptyPhotoGallery(padding)
     } else {
         PhotoGalleryGrid(
+            label = label,
             photos = photos,
             padding = padding,
             onPhotoClick = onPhotoClick,
@@ -353,6 +364,7 @@ private fun EmptyPhotoGallery(padding: PaddingValues) {
 
 @Composable
 private fun PhotoGalleryGrid(
+    label: MainCounterLabelSlot,
     photos: List<ProgressPhoto>,
     padding: PaddingValues,
     onPhotoClick: (ProgressPhoto) -> Unit,
@@ -372,6 +384,7 @@ private fun PhotoGalleryGrid(
     ) {
         items(photos, key = { it.id }) { photo ->
             PhotoGridItem(
+                label = label,
                 photo = photo,
                 onClick = { onPhotoClick(photo) },
                 onLongClick = { onPhotoLongClick(photo) },
@@ -383,12 +396,12 @@ private fun PhotoGalleryGrid(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PhotoGridItem(
+    label: MainCounterLabelSlot,
     photo: ProgressPhoto,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     val dateFormat = rememberLocaleDateFormat("MMMd")
-    val displayName = photo.note ?: stringResource(R.string.photo_count_label_format, photo.rowNumber)
 
     Card(
         modifier =
@@ -416,20 +429,22 @@ private fun PhotoGridItem(
             ) {
                 AsyncImage(
                     model = photo.photoUri.toUri(),
-                    contentDescription = displayName,
+                    contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = displayName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 6.dp),
-            )
+            progressPhotoCaption(photo, label)?.let { caption ->
+                Text(
+                    text = caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 6.dp),
+                )
+            }
             Text(
                 text = dateFormat.format(Date(photo.createdAt)),
                 style = MaterialTheme.typography.bodySmall,

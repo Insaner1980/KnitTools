@@ -1,5 +1,7 @@
 package com.finnvek.knittools.domain.model
 
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
+
 data class SessionTimeSnapshot(
     val wallClockMillis: Long,
     val elapsedRealtimeMillis: Long,
@@ -52,6 +54,7 @@ data class ActiveWorkSession(
     val recoveryIntervalToken: String?,
     val recoverySuggestedDurationSeconds: Long?,
     val recoveryPromptShown: Boolean,
+    val counterUnit: MainCounterLabelSlot? = null,
 ) {
     val needsRecoveryReview: Boolean
         get() = recoveryReason != null

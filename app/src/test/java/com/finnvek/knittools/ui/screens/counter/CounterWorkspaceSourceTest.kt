@@ -90,7 +90,7 @@ class CounterWorkspaceSourceTest {
                 "if (hasPattern) R.string.saved_pattern_detail_open_pattern else R.string.project_content_add_pattern",
             ),
         )
-        assertTrue(strings.contains("""<string name="project_content_add_pattern">Add Pattern</string>"""))
+        assertTrue(strings.contains("""<string name="project_content_add_pattern">Add pattern</string>"""))
         assertFalse(contentCards.contains("R.string.project_content_attach_pattern"))
     }
 

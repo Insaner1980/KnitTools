@@ -3,7 +3,9 @@ package com.finnvek.knittools.ui.screens.gauge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -149,7 +151,8 @@ internal fun GaugeResults(
         title = stringResource(R.string.measurement_result),
         modifier = modifier.fillMaxWidth().testTag("measurement_results"),
     ) {
-        presentation.sections.forEach { section ->
+        presentation.sections.forEachIndexed { index, section ->
+            if (index > 0) Spacer(Modifier.height(ComponentDimens.ContentSpacing))
             Column(
                 modifier = Modifier.fillMaxWidth().testTag("measurement_result_" + section.id),
                 verticalArrangement = Arrangement.spacedBy(ComponentDimens.ContentSpacing),
@@ -198,7 +201,7 @@ private fun GaugeResultValue(
             )
         }
         Text(
-            text = line.value,
+            text = if (emphasized) line.value else line.fullValue,
             style =
                 when {
                     emphasized -> MaterialTheme.typography.displayMedium
@@ -211,8 +214,12 @@ private fun GaugeResultValue(
                 Modifier
                     .fillMaxWidth()
                     .testTag("measurement_result_" + sectionId + "_" + line.id)
-                    .semantics { contentDescription = line.spokenValue },
+                    .semantics {
+                        contentDescription =
+                            if (line.basis != null && !emphasized) line.fullValue else line.spokenValue
+                    },
         )
+        if (emphasized) line.basis?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

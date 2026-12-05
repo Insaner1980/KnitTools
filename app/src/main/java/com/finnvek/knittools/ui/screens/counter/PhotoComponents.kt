@@ -36,18 +36,32 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.storage.AppFileStorage
+import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.ui.components.ConfirmationDialog
+import com.finnvek.knittools.ui.components.mainCounterCountText
 import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.util.Date
 
 @Composable
+internal fun progressPhotoCaption(
+    photo: ProgressPhoto,
+    label: MainCounterLabelSlot?,
+): String? =
+    photo.note?.takeIf { it.isNotBlank() }
+        ?: label?.takeIf { photo.rowNumber != 0 }?.let {
+            mainCounterCountText(MainCounterCountSlot(photo.rowNumber, it.labelType, it.customLabel))
+        }
+
+@Composable
 fun PhotoViewer(
     photo: ProgressPhoto,
     onDismiss: () -> Unit,
     onDelete: (ProgressPhoto) -> Unit,
+    label: MainCounterLabelSlot?,
 ) {
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -129,12 +143,14 @@ fun PhotoViewer(
                         .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(R.string.photo_count_label_format, photo.rowNumber),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.knitToolsColors.onPhotoScrim,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
+                progressPhotoCaption(photo, label)?.let { caption ->
+                    Text(
+                        text = caption,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.knitToolsColors.onPhotoScrim,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
                 Text(
                     text = dateFormat.format(Date(photo.createdAt)),
                     style = MaterialTheme.typography.bodySmall,

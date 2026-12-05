@@ -107,7 +107,9 @@ import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.SheetTitle
 import com.finnvek.knittools.ui.components.YarnCardPickerSheet
 import com.finnvek.knittools.ui.components.cardTextFieldColors
+import com.finnvek.knittools.ui.components.mainCounterDeltaText
 import com.finnvek.knittools.ui.components.mainCounterLabelText
+import com.finnvek.knittools.ui.components.mainCounterRecoveryText
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.components.workSessionDurationText
@@ -1080,8 +1082,9 @@ fun ProjectContentHost(
     }
 
     state.activeSession?.takeIf { state.showSessionRecoveryPrompt }?.let { activeSession ->
+        val activeProject = state.projects.firstOrNull { it.id == activeSession.projectId }
         val activeProjectName =
-            state.projects.firstOrNull { it.id == activeSession.projectId }?.name
+            activeProject?.name
                 ?: if (state.projectId == activeSession.projectId) {
                     state.projectName
                 } else {
@@ -1090,6 +1093,7 @@ fun ProjectContentHost(
         key(activeSession.sessionToken, activeSession.recoveryIntervalToken) {
             SessionRecoveryDialog(
                 projectName = activeProjectName,
+                label = activeSession.counterUnit,
                 recoveryReason = activeSession.recoveryReason,
                 recoveryIntervalToken = activeSession.recoveryIntervalToken,
                 trustedDurationSeconds = activeSession.timingAnchors.checkpointedDurationSeconds,
@@ -1135,6 +1139,7 @@ fun ProjectContentHost(
         key(summary) {
             SessionStopSummaryDialog(
                 projectName = summary.projectName,
+                label = summary.counterUnit,
                 durationSeconds = summary.durationSeconds,
                 rowsWorked = summary.rowsWorked,
                 onSave = { viewModel.saveStoppedWorkSession(summary) },
@@ -1406,6 +1411,7 @@ private fun SessionPresentationTicker(
 @Suppress("kotlin:S107", "kotlin:S3776") // Palautusdialogi näyttää kaikki talletetut palautusarvot eksplisiittisesti.
 internal fun SessionRecoveryDialog(
     projectName: String,
+    label: MainCounterLabelSlot? = MainCounterLabelSlot(MainCounterLabelType.ROWS),
     recoveryReason: ActiveSessionRecoveryReason?,
     recoveryIntervalToken: String?,
     trustedDurationSeconds: Long,
@@ -1464,9 +1470,10 @@ internal fun SessionRecoveryDialog(
                         stringResource(R.string.work_session_time_unavailable)
                     },
                 )
-                if (pendingRowsWorked > 0) {
-                    Text(stringResource(R.string.work_session_pending_rows_format, pendingRowsWorked))
+                if (pendingRowsWorked != 0) {
+                    Text(mainCounterRecoveryText(label, pendingRowsWorked))
                 }
+                Text(stringResource(R.string.work_session_skip_interval_explanation))
                 if (editing) {
                     Text(stringResource(R.string.work_session_edit_total_duration))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1627,6 +1634,7 @@ internal fun ActiveSessionDeletionDialog(
 @Composable
 internal fun SessionStopSummaryDialog(
     projectName: String,
+    label: MainCounterLabelSlot? = MainCounterLabelSlot(MainCounterLabelType.ROWS),
     durationSeconds: Long,
     rowsWorked: Int,
     onSave: () -> Unit,
@@ -1640,7 +1648,7 @@ internal fun SessionStopSummaryDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(projectName, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.work_session_duration_format, workSessionDurationText(durationSeconds)))
-                Text(stringResource(R.string.counter_progress_format, rowsWorked))
+                Text(LocalResources.current.mainCounterDeltaText(label, rowsWorked.toLong()))
             }
         },
         confirmButton = {

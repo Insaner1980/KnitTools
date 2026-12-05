@@ -12,7 +12,7 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | App version | `1.0.0`, version code `1` |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
-| Room | Version 30, 20 tables, 217 columns, exported versions 1–30 |
+| Room | Version 31, 20 tables, 219 columns, exported versions 1–31 |
 | App languages | 12 locales plus System as a selection mode. Each locale has 1,638 translatable strings and 37 plural names |
 | Main application sources | 471 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
 | Test sources | 395 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, one in `sharedTest`, 228 Kotlin and two Java files in `androidTest` |
@@ -464,7 +464,7 @@ Starting distinguishes Started, Already Active, Project Conflict, Missing Projec
 
 **History and metrics.** Session History supports project context and a delete menu. Completed history rows have no edit action; duration editing belongs to active-session recovery. Display minutes remain compatible with old rows, but calculations use exact `durationSeconds` and `rowsWorked`. New zone IDs preserve the original local day when a session is later viewed elsewhere; legacy null zones fall back to the current device zone. Cross-midnight splitting belongs to the metrics/Insights calculation, not a naive UTC-date grouping.
 
-`rowsWorked`, `startRow` and `endRow` retain their existing stored names and numeric semantics but have no historical unit field. Session History therefore presents a neutral counter value/range; the active-session row, pending recovery progress and Stop summary use counter-progress wording. Editing a project's current Rows/Rounds/Repeats/custom label cannot relabel earlier sessions as measured rows. This is a presentation/interpretation change, with no schema or saved-history rewrite.
+Each new session stores its counter unit at Start and retains it through recovery, Stop, history and backup. Older sessions keep a null unit and display numbers alone. Insights displays a project unit only when all contributing sessions share it.
 
 Sources: [ActiveSessionTiming.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/ActiveSessionTiming.kt), [ActiveSessionResults.kt](app/src/main/java/com/finnvek/knittools/repository/ActiveSessionResults.kt), [SessionTimeSource.kt](app/src/main/java/com/finnvek/knittools/data/time/SessionTimeSource.kt), [SessionHistoryViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/session/SessionHistoryViewModel.kt), [SessionMetrics.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/SessionMetrics.kt).
 
@@ -1020,9 +1020,9 @@ Contextual prompts retain pending user actions so that a successful trial activa
 
 [BackupScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupScreen.kt) and [BackupViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupViewModel.kt) expose user-selected SAF export and import preview. Confirmed restore **replaces all current project data**; it is not a merge. Preview/confirmation state is separate from a live mutation.
 
-[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2, schema 30 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
+[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2, schema 31 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
 
-The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–30**. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
+The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–31**. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
 
 Included: 18 of the 20 tables, durable referenced PDFs, progress photos and yarn photos, relationships, annotation payloads, mappings/bookmarks, folders/usage/completions, and active-session recovery state. Excluded: onboarding draft and ordinary project creation receipts, preferences/language/theme/consent, trial/Play state, credentials/WebView cookies, widget configurations/launch tokens, caches/pending capture sessions, diagnostics, and raw SQLite files. Destination settings remain destination-owned.
 
@@ -1471,7 +1471,7 @@ Expected validation/missing/stale/feature failures use typed result models. Read
 
 ### Room ownership and constraints
 
-[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 30 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–30 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 30's identity hash is `ace4bffcc35c1793691d11a906a75b63`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows.
+[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 31 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–31 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 30's identity hash is `ace4bffcc35c1793691d11a906a75b63`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 31 adds nullable counter units to active and saved sessions. Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows.
 
 | Table | Entity / DAO | Canonical writer / meaning |
 | --- | --- | --- |
@@ -2040,7 +2040,7 @@ The full dictionary above is the schema contract, while these interpretations pr
 | Yarn per-skein fields | Several descriptive quantities are TEXT to preserve imported/manual content; project usage uses validated canonical REAL meters |
 | Yarn-card quantity | Integer stash units, independent from meter amounts and allocation |
 | `sessions.durationMinutes` | Compatibility/display minutes; exact timing uses `durationSeconds` |
-| `sessions.rowsWorked` | Recorded net counter progress, not recomputed from current project count; no historical counter-unit snapshot |
+| `sessions.rowsWorked` | Recorded net counter progress, not recomputed from current project count; new sessions have a counter-unit snapshot |
 | Session/completion `zoneId` | New records preserve event zone; legacy null uses current device-zone fallback |
 | Active anchors | Wall time, monotonic elapsed time and boot identity have different roles; restored foreign anchors require review |
 | `linkedPatternId`, `linkedProjectId`, yarn CSV, `savedYarnCardId` | Soft links maintained by repositories; no corresponding SQL foreign key in several cases |
@@ -2246,7 +2246,7 @@ The regex parser uses selected English words and dot-decimal number forms; local
 
 Plural resources and whole localized phrases are used where counts/grammar matter. Insights keeps range wording out of the middle of a hero sentence and uses standalone number/noun phrases. Dates with stored event zones and app-language formatting are separate from the physical device's current zone and time-format preferences. Resource name equality does not validate every placeholder, grammatical case, translation meaning or runtime ICU result.
 
-Shared counter-related copy distinguishes a count from a known row/round unit. Main-counter labels still follow the selected project label; the project reader’s current count and reminder count labels follow that same project setting. Session progress/history and photo captions use neutral wording because they lack a historical unit snapshot. Kotlin/database field names and geometric chart rows retain their existing meaning. Instructional references clarify slip orientation, yarn-in-front/behind relative to the worker, source body-size categories and the right-side chart convention rather than inferring those meanings from an English abbreviation alone.
+Shared counter-related copy distinguishes a count from a known row/round unit. Main-counter labels still follow the selected project label; the project reader’s current count and reminder count labels follow that same project setting. Session progress and history use the unit recorded at Start. Photo captions prefer the note, then a nonzero reading with the known project label, then the date. Kotlin/database field names and geometric chart rows retain their existing meaning. Instructional references clarify slip orientation, yarn-in-front/behind relative to the worker, source body-size categories and the right-side chart convention rather than inferring those meanings from an English abbreviation alone.
 
 `relativeDayText`, shared by `InsightsProjectRow` and `InsightsLastWorkedNote`, uses `pluralStringResource(R.plurals.relative_time_months_ago, months, months)` for `months = days / 30`. The 30/59/60/90-day cases therefore select and display 1/1/2/3 months with the same value. Today/yesterday/day/week thresholds and approximate month arithmetic are unchanged. Spanish has distinct singular/plural wording; locale-specific one/other or one/many/other forms are retained, including the regional Brazilian set.
 
@@ -2639,7 +2639,7 @@ Release PostHog is optional. Release Crashlytics requires independent opt-in. It
 | Shaping | Stored shaping setup and cadence display are available in the existing counter flow |
 | Large session history | 100,000-session writer/archive admission and bounded queries; maximum device latency/memory and writer blocking not measured here |
 | File/provider resilience | Bounded copy/ownership/journals exist; hostile provider cancellation can retain admission, partial exported output can remain |
-| Backup | Format 1, data versions 1–2, schemas 25–30. Replacement only; archives are unencrypted and unauthenticated |
+| Backup | Format 1, data versions 1–2, schemas 25–31. Replacement only; archives are unencrypted and unauthenticated |
 | Cleanup | SQL commits before best-effort file deletion; orphans possible, with directory-specific pruning rather than a universal sweep |
 | Browser | Arbitrary HTTPS redirect/subframe/download destinations can pass; retained website session, no native Disconnect/DNS firewall |
 | Google Play rating card | **Open for the first internal test.** Complete the planned code review and CodeRabbit checks before internal testing. Using a tester account and a fresh KnitTools installation from the internal track, reach 20 main-counter actions. Capture the actual card over KnitTools. Check the displayed app name and icon, how the card looks against the app screen, whether it interrupts counting, and whether dismissing it returns to the same counter and value. Record the result with the build and screenshot. [Play testing instructions](https://developer.android.com/guide/playcore/in-app-review/test) |

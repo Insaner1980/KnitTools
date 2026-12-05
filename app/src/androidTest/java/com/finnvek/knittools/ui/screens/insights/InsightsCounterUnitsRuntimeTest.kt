@@ -43,6 +43,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -53,7 +54,7 @@ import java.util.UUID
 class InsightsCounterUnitsRuntimeTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
-    @Test fun historicalSessionKeepsUnknownUnitAfterProjectLabelEdits() =
+    @Test fun savedSessionKeepsOriginalUnitAfterProjectLabelEdits() =
         runBlocking {
             withTimeout(60_000) {
                 val context = rule.activity.applicationContext
@@ -92,12 +93,22 @@ class InsightsCounterUnitsRuntimeTest {
                         )
                     assertTrue(repository.startSession(id) is StartSessionResult.Started)
                     now = now.copy(wallClockMillis = now.wallClockMillis + 61_000L, elapsedRealtimeMillis = 66_000L)
+                    assertNotNull(
+                        repository.updateProjectDetails(
+                            id,
+                            "Historical rounds",
+                            CraftType.CROCHET,
+                            MainCounterLabelType.REPEATS,
+                            null,
+                        ),
+                    )
                     assertTrue(repository.applyMainCounterChange(id, MainCounterChange.Increment))
                     val active = checkNotNull(repository.refreshActiveSession())
                     assertTrue(repository.stopSession(active.sessionToken, 61L, 10, 20) is StopSessionResult.Saved)
                     val recorded = repository.getSessionsForProject(id).first().single()
                     assertEquals(61L, recorded.durationSeconds)
                     assertEquals(10, recorded.rowsWorked)
+                    assertEquals(MainCounterLabelType.ROUNDS, recorded.counterUnit?.labelType)
                     val pro = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java).proManager()
                     val model =
                         withContext(Dispatchers.Main) {
@@ -123,6 +134,7 @@ class InsightsCounterUnitsRuntimeTest {
                                     durationMinutes = recorded.durationMinutes,
                                     startRow = recorded.startRow,
                                     endRow = recorded.endRow,
+                                    counterUnit = recorded.counterUnit,
                                 )
                                 InsightsStatsRow(state)
                             }
@@ -156,7 +168,11 @@ class InsightsCounterUnitsRuntimeTest {
                             rule.onNodeWithText(expected).assertIsDisplayed()
                             rule
                                 .onNodeWithText(
-                                    context.getString(R.string.session_row_range, 10, 20),
+                                    context.getString(
+                                        R.string.counter_history_transition,
+                                        context.getString(R.string.current_round_short, 10),
+                                        context.getString(R.string.session_reading_number, 20),
+                                    ),
                                 ).assertIsDisplayed()
                             rule
                                 .onNodeWithText(

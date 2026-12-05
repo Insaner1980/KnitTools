@@ -37,7 +37,8 @@ object CastOnCalculator {
         unit: MeasurementUnit,
     ): CastOnResult? {
         val total = supportedCount(bodyStitches.toLong() + edgeStitches) ?: return null
-        val width = widthForCount(total, density, unit) ?: return null
+        // Reunasilmukat lisätään luontimäärään, mutta tavoiteleveys mitataan rungosta.
+        val width = widthForCount(bodyStitches, density, unit) ?: return null
         return CastOnResult(stitches = total, actualWidth = width)
     }
 
@@ -52,6 +53,9 @@ object CastOnCalculator {
         // Compare in the entered decimal units so a true midpoint selects the lower repeat.
         val scaledRepeat = (patternRepeat.toLong() * gaugeWidth).toBigDecimal()
         val nearestDown = scaledBodyCount.divideToIntegralValue(scaledRepeat).longValueExact() * patternRepeat
+        if (scaledBodyCount.remainder(scaledRepeat).signum() == 0) {
+            return calculateWithoutRepeat(nearestDown.toInt(), edgeStitches, density, unit)
+        }
         val nearestUp = nearestDown + patternRepeat
         val totalDown = nearestDown.takeIf { it > 0 }?.let { supportedCount(it + edgeStitches) }
         val totalUp = supportedCount(nearestUp + edgeStitches)
@@ -60,11 +64,11 @@ object CastOnCalculator {
             if (totalDown != null && (totalUp == null || scaledBodyCount + scaledBodyCount <= scaledMidpoint)) {
                 totalDown
             } else {
-                totalUp ?: return null
+                totalUp
             }
-        val actualWidth = widthForCount(closerTotal, density, unit) ?: return null
-        val downWidth = totalDown?.let { widthForCount(it, density, unit) ?: return null }
-        val upWidth = totalUp?.let { widthForCount(it, density, unit) ?: return null }
+        val actualWidth = closerTotal?.let { widthForCount(it - edgeStitches, density, unit) } ?: return null
+        val downWidth = totalDown?.let { widthForCount(it - edgeStitches, density, unit) ?: return null }
+        val upWidth = totalUp?.let { widthForCount(it - edgeStitches, density, unit) ?: return null }
         return CastOnResult(
             stitches = closerTotal,
             actualWidth = actualWidth,

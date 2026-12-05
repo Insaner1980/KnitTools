@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
+import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.text.SimpleDateFormat
@@ -28,9 +30,13 @@ fun SessionItem(
     modifier: Modifier = Modifier,
     onDelete: (() -> Unit)? = null,
     zoneId: String? = null,
+    counterUnit: MainCounterLabelSlot? = null,
 ) {
     val dateFormat = rememberLocaleDateFormat("MMMd", includeTime = true, eventZoneId = zoneId)
 
+    val start =
+        counterUnit?.let { mainCounterCountText(MainCounterCountSlot(startRow, it.labelType, it.customLabel)) }
+            ?: stringResource(R.string.session_reading_number, startRow)
     // Hiusviivarivi kuten projektinäkymän osiot. Poisto on rivin valikossa: punainen roskakori
     // jokaisella rivillä oli helppo osua vahingossa ja korosti peruuttamatonta toimintoa.
     Column(modifier = modifier.fillMaxWidth()) {
@@ -48,9 +54,13 @@ fun SessionItem(
                     // A single row number is enough when the counter did not change.
                     text =
                         if (endRow != startRow) {
-                            stringResource(R.string.session_row_range, startRow, endRow)
+                            stringResource(
+                                R.string.counter_history_transition,
+                                start,
+                                stringResource(R.string.session_reading_number, endRow),
+                            )
                         } else {
-                            stringResource(R.string.session_row_single, startRow)
+                            start
                         },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.knitToolsColors.onSurfaceMuted,

@@ -43,6 +43,7 @@ import com.finnvek.knittools.ui.theme.yarnColorForId
 data class ProjectFilterOption(
     val id: Long,
     val name: String,
+    val color: Color? = null,
 )
 
 /**
@@ -60,7 +61,7 @@ fun ProjectFilterPill(
 ) {
     var showProjectPicker by remember { mutableStateOf(false) }
     val allProjectsLabel = stringResource(R.string.all_projects)
-    val selectedName = projects.firstOrNull { it.id == selectedProjectId }?.name
+    val selectedProject = projects.firstOrNull { it.id == selectedProjectId }
 
     Box(modifier = modifier) {
         Row(
@@ -91,20 +92,21 @@ fun ProjectFilterPill(
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (selectedName != null && selectedProjectId != null) {
+            if (selectedProject != null) {
                 Box(
                     modifier =
                         Modifier
                             .size(InsightsDimens.FilterChipDotSize)
                             .background(
-                                yarnColorForId(selectedProjectId, MaterialTheme.knitToolsColors.yarnPalette),
+                                selectedProject.color
+                                    ?: yarnColorForId(selectedProject.id, MaterialTheme.knitToolsColors.yarnPalette),
                                 CircleShape,
                             ),
                 )
                 Spacer(modifier = Modifier.width(InsightsDimens.FilterChipDotSpacing))
             }
             Text(
-                text = selectedName ?: allProjectsLabel,
+                text = selectedProject?.name ?: allProjectsLabel,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -127,7 +129,7 @@ fun ProjectFilterPill(
         ) {
             FilterMenuItem(
                 label = allProjectsLabel,
-                selected = selectedName == null,
+                selected = selectedProject == null,
                 onClick = {
                     onSelectProject(null)
                     showProjectPicker = false
@@ -143,7 +145,7 @@ fun ProjectFilterPill(
                         onSelectProject(project.id)
                         showProjectPicker = false
                     },
-                    dotColor = yarnColorForId(project.id, MaterialTheme.knitToolsColors.yarnPalette),
+                    dotColor = project.color ?: yarnColorForId(project.id, MaterialTheme.knitToolsColors.yarnPalette),
                     showsDot = true,
                 )
             }

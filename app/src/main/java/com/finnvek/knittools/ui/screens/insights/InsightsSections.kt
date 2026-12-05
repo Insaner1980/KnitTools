@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -56,6 +57,7 @@ import com.finnvek.knittools.ui.components.DurationHero
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.durationText
 import com.finnvek.knittools.ui.components.localizedUppercase
+import com.finnvek.knittools.ui.components.mainCounterDeltaText
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.theme.InsightsDimens
 import com.finnvek.knittools.ui.theme.insightsEmptyBody
@@ -71,7 +73,6 @@ import com.finnvek.knittools.ui.theme.insightsProjectSub
 import com.finnvek.knittools.ui.theme.insightsStatValue
 import com.finnvek.knittools.ui.theme.insightsTrend
 import com.finnvek.knittools.ui.theme.knitToolsColors
-import com.finnvek.knittools.ui.theme.yarnColorForId
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
@@ -410,7 +411,7 @@ internal fun InsightsProjectRow(
                 Modifier
                     .size(InsightsDimens.ProjectDotSize)
                     .background(
-                        yarnColorForId(project.projectId, MaterialTheme.knitToolsColors.yarnPalette),
+                        LocalInsightsProjectColors.current[project.projectId],
                         CircleShape,
                     ),
         )
@@ -426,7 +427,7 @@ internal fun InsightsProjectRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(R.string.counter_progress_format, project.totalRows),
+                text = LocalResources.current.mainCounterDeltaText(project.counterUnit, project.totalRows),
                 style = MaterialTheme.typography.insightsProjectSub,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
                 maxLines = 1,
@@ -498,7 +499,7 @@ internal fun InsightsProjectMixBar(
 ) {
     val totalSeconds = projects.sumOf { it.totalSeconds.toDouble() }
     if (totalSeconds <= 0.0) return
-    val palette = MaterialTheme.knitToolsColors.yarnPalette
+    val colors = LocalInsightsProjectColors.current
     val density = LocalDensity.current
     val shadowColor =
         MaterialTheme.colorScheme.scrim.copy(alpha = InsightsDimens.ChartStitchShadowAlpha)
@@ -535,7 +536,7 @@ internal fun InsightsProjectMixBar(
                         Modifier
                             .weight(share)
                             .fillMaxHeight()
-                            .background(yarnColorForId(project.projectId, palette)),
+                            .background(colors[project.projectId]),
                 )
             }
         }

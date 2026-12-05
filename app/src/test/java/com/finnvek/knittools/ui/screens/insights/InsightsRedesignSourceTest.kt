@@ -53,10 +53,10 @@ class InsightsRedesignSourceTest {
     fun `project colour comes from the project id, not the list position`() {
         val sections = ProjectSourceFiles.read(INSIGHTS_SECTIONS)
 
-        assertTrue(sections.contains("yarnColorForId(project.projectId,"))
+        assertTrue(sections.contains("LocalInsightsProjectColors.current[project.projectId]"))
         assertTrue(
             "The palette must follow the theme; cream drops the light yarns under 3:1",
-            sections.contains("MaterialTheme.knitToolsColors.yarnPalette"),
+            ProjectSourceFiles.read(INSIGHTS_SCREEN).contains("MaterialTheme.knitToolsColors.yarnPalette"),
         )
         assertFalse(sections.contains("InsightChartColors"))
         assertFalse(sections.contains("index % "))

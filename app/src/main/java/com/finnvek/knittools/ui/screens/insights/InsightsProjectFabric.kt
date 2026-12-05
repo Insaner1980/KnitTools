@@ -35,7 +35,6 @@ import com.finnvek.knittools.ui.components.localizedDateTimePattern
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.theme.InsightsDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
-import com.finnvek.knittools.ui.theme.yarnColorForId
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -67,7 +66,7 @@ internal fun InsightsProjectFabric(
         }
     val monthLabelStyle =
         MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.knitToolsColors.onSurfaceMuted)
-    val palette = MaterialTheme.knitToolsColors.yarnPalette
+    val colors = LocalInsightsProjectColors.current
     val emptyOutlineColor = projectFabricEmptyOutlineColor(MaterialTheme.colorScheme.outlineVariant)
     val selectionColor = MaterialTheme.colorScheme.onSurface
     val stitchShadowColor =
@@ -195,7 +194,7 @@ internal fun InsightsProjectFabric(
                         projectFabricStripeBounds(cellSizePx, day.projectIds.size)
                             .forEachIndexed { index, stripe ->
                                 drawRect(
-                                    color = yarnColorForId(day.projectIds[index], palette),
+                                    color = colors[day.projectIds[index]],
                                     topLeft = Offset(topLeft.x + stripe.left, topLeft.y),
                                     size = Size(stripe.right - stripe.left, cellSizePx),
                                 )

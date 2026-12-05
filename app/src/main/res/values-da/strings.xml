@@ -181,6 +181,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Forrige side</string>
     <string name="pattern_next_page">Næste side</string>
+    <string name="pattern_picker_add_new">Tilføj nyt</string>
     <string name="pattern_picker_saved_patterns">Gemte opskrifter</string>
     <string name="pattern_picker_import_pdf">Importér PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importér fra Drive eller Dropbox</string>
@@ -260,8 +261,7 @@
     <!-- Session History -->
     <string name="session_history_title">Arbejdshistorik</string>
     <string name="no_sessions">Ingen sessioner registreret endnu. Åbn et projekt, og start en arbejdssession for at registrere din tid her.</string>
-    <string name="session_row_range">Tæller %1$d → %2$d</string>
-    <string name="session_row_single">Værdi %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Slette session?</string>
     <string name="delete_session_message">Denne session slettes fra historikken. Det kan ikke fortrydes.</string>
 
@@ -659,7 +659,6 @@
     <string name="take_photo">Tag billede</string>
     <string name="progress_photos">Fremdriftsbilleder</string>
     <string name="counters_list_empty">Ingen ekstra tællere</string>
-    <string name="photo_count_label_format">Værdi %d</string>
     <string name="share_photo">Del</string>
     <string name="photo_share_failed">Billedet kunne ikke deles.</string>
     <string name="delete_photo">Slet billede</string>
@@ -845,11 +844,26 @@
     <string name="work_session_recovery_needed">Sessionstiden skal gennemgås</string>
     <string name="work_session_resolve">Løs</string>
     <string name="work_session_recovery_title">Gennemgå sessionstid</string>
-    <string name="work_session_pending_rows_format">Afventende tællerfremgang: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d række</item>
+        <item quantity="other">%1$+d rækker</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d runde</item>
+        <item quantity="other">%1$+d runder</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d gentagelse</item>
+        <item quantity="other">%1$+d gentagelser</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Talt under fraværet (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Talt under fraværet: %1$d</string>
     <string name="work_session_hours">Timer</string>
     <string name="work_session_minutes">Minutter</string>
     <string name="work_session_add_and_continue">Tilføj og fortsæt</string>
-    <string name="work_session_discard_pending">Kassér afventende og stop</string>
+    <string name="work_session_skip_interval_explanation">Hvis du springer intervallet over, gemmes kun den bekræftede tid og fremgang. Projektets tæller beholder sin aktuelle værdi.</string>
+    <string name="work_session_discard_pending">Spring intervallet over og stop</string>
     <string name="work_session_another_project">et andet projekt</string>
     <string name="work_session_conflict_title">En session er allerede aktiv</string>
     <string name="work_session_conflict_body">Den aktive session tilhører %1$s. Vælg, hvad der skal ske, før du starter her.</string>
@@ -1041,7 +1055,11 @@
     <string name="measurement_swatch_hint">Mål strikkeprøven efter vask eller blokning for et mere brugbart estimat.</string>
     <string name="measurement_result">Resultat</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">pr. %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s p</item>
+        <item quantity="other">%1$s p</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1195,11 +1213,11 @@
 
     <string name="counter_history_title">Tællerhistorik</string>
     <string name="counter_history_empty_title">Ingen tællerhistorik endnu</string>
-    <string name="counter_history_empty_body">Ændringer i tælleren vises her, mens du arbejder på projektet.</string>
+    <string name="counter_history_empty_body">Her kan du se tællerens historik, mens du arbejder på projektet.</string>
     <string name="counter_history_increase">Forøgelse</string>
     <string name="counter_history_decrease">Reduktion</string>
     <string name="counter_history_reset">Nulstilling</string>
-    <string name="counter_history_changed">Tælleren blev ændret</string>
+    <string name="counter_history_changed">Opdateret tællerværdi</string>
     <string name="counter_history_event_description">%1$s. Fra %2$s til %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Tilføj projektfoto</string>
@@ -1242,5 +1260,4 @@
     <string name="project_yarn_edit_missing">Garnnoten hører ikke længere til dette projekt. Luk editoren.</string>
     <string name="project_yarn_edit_invalid">Indtast et garnnavn.</string>
     <string name="project_yarn_edit_failed">Ændringerne kunne ikke gemmes. Din kladde er stadig her. Prøv igen.</string>
-    <string name="counter_progress_format">Tæller %1$+d</string>
 </resources>

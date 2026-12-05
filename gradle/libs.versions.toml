@@ -36,7 +36,7 @@ androidSecurityLint = "1.0.4"
 composeStabilityAnalyzer = "0.15.0"
 sonarqube = "7.6.0.18749"
 jacoco = "0.8.16"
-sentry = "8.65.1"
+sentry = "8.66.0"
 
 baselineprofile = "1.5.0"
 wire = "7.2.2"

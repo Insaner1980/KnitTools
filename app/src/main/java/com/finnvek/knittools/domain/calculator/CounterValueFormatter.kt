@@ -87,13 +87,11 @@ object CounterValueFormatter {
         )
     }
 
+    fun mainCounterLabel(project: CounterProject): MainCounterLabelSlot =
+        mainCounterLabel(project.craftType, project.mainCounterLabelType, project.mainCounterCustomLabel)
+
     fun forMainCounter(project: CounterProject): MainCounterValueDisplay {
-        val labelSlot =
-            mainCounterLabel(
-                craftType = project.craftType,
-                labelType = project.mainCounterLabelType,
-                customLabel = project.mainCounterCustomLabel,
-            )
+        val labelSlot = mainCounterLabel(project)
         val labelType = labelSlot.labelType
         val resolvedCustomLabel = labelSlot.customLabel
         val target = project.targetRows?.takeIf { it > 0 }

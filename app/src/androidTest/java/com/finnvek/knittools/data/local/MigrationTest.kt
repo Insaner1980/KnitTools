@@ -31,6 +31,43 @@ class MigrationTest {
     private val latestVersion = KNITTOOLS_DATABASE_VERSION
 
     @Test
+    fun migrate30to31PreservesActiveAndCompletedSessionsWithoutGuessingUnits() {
+        val name = "migration-test-session-units"
+        helper.createDatabase(name, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO counter_projects (id,name,count,secondaryCount,stepSize,notes,createdAt,updatedAt) VALUES (1,'Cowl',9,0,1,'',1,2)",
+            )
+        }
+        helper.runMigrationsAndValidate(name, 30, true, *allMigrations).use { db ->
+            db.execSQL("UPDATE counter_projects SET mainCounterLabelType='ROUNDS' WHERE id=1")
+            db.execSQL(
+                "INSERT INTO sessions (id,projectId,startedAt,endedAt,startRow,endRow,durationMinutes,durationSeconds,rowsWorked) VALUES (7,1,1,60001,4,9,1,60,5)",
+            )
+            db.execSQL(
+                """INSERT INTO active_sessions (
+                    singletonId,sessionToken,projectId,startedAtWallMillis,startZoneId,startRow,lastObservedRow,
+                    trustedLastObservedRow,trustedRowsWorked,pendingRowsWorked,reviewedRowsWorked,reviewedLastObservedRow,
+                    unreviewedRowsWorked,checkpointedDurationSeconds,reviewedDurationBaselineSeconds,
+                    segmentStartedAtWallMillis,segmentStartedElapsedRealtimeMillis,recoveryPromptShown,updatedAtWallMillis
+                ) VALUES (1,'active',1,60002,'UTC',9,9,9,0,0,0,9,0,12,0,60002,4000,0,60002)""",
+            )
+        }
+        helper.runMigrationsAndValidate(name, 31, true, KnitToolsDatabase.MIGRATION_30_31).use { db ->
+            assertSingleRow(db, "SELECT counterUnit, rowsWorked FROM sessions WHERE id=7") {
+                assertTrue(isNull(0))
+                assertEquals(5, getInt(1))
+            }
+            assertSingleRow(
+                db,
+                "SELECT counterUnit, checkpointedDurationSeconds FROM active_sessions WHERE sessionToken='active'",
+            ) {
+                assertTrue(isNull(0))
+                assertEquals(12L, getLong(1))
+            }
+        }
+    }
+
+    @Test
     fun migrate29to30ClearsImportedDesignerLabelsAndPreservesReferences() {
         val testDb = "migration-test-v29-to-v30-imported-pattern-designers"
         helper.createDatabase(testDb, 1).use { db ->

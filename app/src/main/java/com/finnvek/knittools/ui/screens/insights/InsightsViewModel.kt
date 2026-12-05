@@ -11,6 +11,7 @@ import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.DurationDisplay
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.calculator.MinutesPerRowDisplay
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
@@ -78,6 +79,7 @@ data class ProjectTime(
     val lastSessionAt: Long,
     val lastSessionDate: LocalDate,
     val totalSeconds: Long = totalMinutes * 60L,
+    val counterUnit: MainCounterLabelSlot? = null,
 )
 
 enum class PaceGroupingInterval {

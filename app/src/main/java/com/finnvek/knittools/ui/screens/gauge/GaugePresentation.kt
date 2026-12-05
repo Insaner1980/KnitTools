@@ -16,7 +16,10 @@ internal data class GaugeResultLine(
     val label: String,
     val value: String,
     val spokenValue: String = value,
-)
+    val basis: String? = null,
+) {
+    val fullValue: String get() = if (basis == null) value else "$value $basis"
+}
 
 internal data class GaugeResultSection(
     val id: String,
@@ -45,7 +48,7 @@ internal fun gaugePresentation(
                 add("")
                 add(section.title)
                 (section.inputs + section.results).forEach { line ->
-                    add(context.getString(R.string.measurement_result_line, line.label, line.value))
+                    add(context.getString(R.string.measurement_result_line, line.label, line.fullValue))
                 }
             }
             if (state.task != GaugeTask.CONVERT) {
@@ -97,7 +100,7 @@ private class GaugeResultPresenter(
         val size =
             state.input(if (stitches) GaugeField.SWATCH_WIDTH else GaugeField.SWATCH_HEIGHT).canonicalValue
                 ?: return null
-        val gauge = gauge("gauge", axis.actualGaugeResource(), density) ?: return null
+        val gauge = gauge("gauge", axis.actualGaugeResource(), density, axis) ?: return null
         return GaugeResultSection(
             id = axis.resultId(),
             title = text(axis.titleResource()),
@@ -112,7 +115,7 @@ private class GaugeResultPresenter(
 
     private fun calculated(): GaugeResultSection? {
         val density = state.selectedDensity ?: return null
-        val gauge = gauge("gauge", state.axis.actualGaugeResource(), density) ?: return null
+        val gauge = gauge("gauge", state.axis.actualGaugeResource(), density, state.axis) ?: return null
         return if (state.operation == GaugeOperation.COUNT_FOR_SIZE) {
             val target = state.selectedTarget
             val countResult = state.countResult
@@ -157,8 +160,8 @@ private class GaugeResultPresenter(
         val count =
             state.input(if (stitches) GaugeField.PATTERN_STITCH_COUNT else GaugeField.PATTERN_ROW_COUNT).canonicalValue
         if (actual == null || pattern == null || count == null) return null
-        val actualGauge = gauge("actual_gauge", axis.actualGaugeResource(), actual)
-        val patternGauge = gauge("pattern_gauge", axis.patternGaugeResource(), pattern)
+        val actualGauge = gauge("actual_gauge", axis.actualGaugeResource(), actual, axis)
+        val patternGauge = gauge("pattern_gauge", axis.patternGaugeResource(), pattern, axis)
         if (actualGauge == null || patternGauge == null) return null
         return GaugeResultSection(
             id = axis.resultId(),
@@ -225,18 +228,25 @@ private class GaugeResultPresenter(
         id: String,
         @StringRes label: Int,
         density: Double,
+        axis: GaugeAxis,
     ): GaugeResultLine? {
         val value = MeasurementCalculator.gaugeForBasis(density, state.basis) ?: return null
-        return GaugeResultLine(
-            id = id,
-            label = text(label),
-            value =
-                context.getString(
-                    R.string.measurement_gauge_format,
-                    MeasurementNumberFormatter.format(value, locale),
-                    text(state.basis.titleResource()),
-                ),
-        )
+        val number = MeasurementNumberFormatter.format(value, locale)
+        val count =
+            if (axis == GaugeAxis.STITCHES) {
+                context.getString(R.string.measurement_value_unit_format, number, text(R.string.unit_st))
+            } else {
+                val quantity = if (value % 1.0 == 0.0) value.toInt() else 2
+                context.resources.getQuantityString(R.plurals.gauge_rows_short, quantity, number)
+            }
+        val metric = state.basis == GaugeBasis.PER_10_CM
+        val basis =
+            context.getString(
+                R.string.measurement_basis_short,
+                if (metric) 10 else 4,
+                text(if (metric) R.string.unit_cm else R.string.measurement_unit_inch_short),
+            )
+        return GaugeResultLine(id, text(label), count, basis = basis)
     }
 
     private fun length(

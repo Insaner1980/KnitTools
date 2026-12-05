@@ -347,7 +347,7 @@
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo todellisista kokeiluaikaisista lisäyksistä. -->
     <string name="trial_summary_so_far">Olet tähän mennessä lisännyt: %1$s. Kaikki säilyvät sinulla.</string>
     <!-- Näytetään vain, kun kokeilua on jäljellä täsmälleen kolme päivää. -->
-    <string name="trial_three_days_left">Kokeilua on jäljellä 3 päivää.</string>
+    <string name="trial_three_days_left">Kokeilua on jäljellä 3 päivää</string>
     <!-- Kokeilun onnistuneen aloituksen sheetin otsikko. -->
     <string name="trial_started_screen_title">Pro-kokeilusi on alkanut</string>
     <!-- Kokeilun päättymisilmoituksen otsikko. -->

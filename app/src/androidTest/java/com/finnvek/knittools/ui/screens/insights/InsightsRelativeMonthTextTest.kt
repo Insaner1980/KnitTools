@@ -57,7 +57,7 @@ class InsightsRelativeMonthTextTest {
             }
         }
 
-        rule.onNodeWithText("Contador +12", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("+12", useUnmergedTree = true).assertExists()
         listOf(
             30 to "hace 1 mes",
             59 to "hace 1 mes",

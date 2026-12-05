@@ -30,7 +30,7 @@ class LocaleSensitiveFormattingSourceTest {
 
         assertFalse(castOn.contains("R.string.edge_stitches_total_format"))
         assertFalse(castOn.contains("stringResource(R.string.edge_stitches_optional) +"))
-        assertTrue(insightsSections.contains("R.string.counter_progress_format"))
+        assertTrue(insightsSections.contains("mainCounterDeltaText("))
         assertTrue(insightsSections.contains("R.string.insights_last_worked_format"))
         assertFalse(insightsSections.contains("\"\$rowsText, \$lastActiveText\""))
         assertFalse(projectList.contains("rowContext + \", \" +"))

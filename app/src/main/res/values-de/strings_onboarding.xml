@@ -347,7 +347,7 @@
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
     <string name="trial_summary_so_far">Bisher hast du %1$s hinzugefügt. Alles bleibt dir erhalten.</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_three_days_left">Noch 3 Tage in deiner Testphase.</string>
+    <string name="trial_three_days_left">Noch 3 Tage in deiner Testphase</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_started_screen_title">Deine Pro-Testphase hat begonnen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->

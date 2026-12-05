@@ -117,7 +117,7 @@ class WidgetLauncherSessionTest {
                     .performScrollTo()
                     .assertIsDisplayed()
                 compose
-                    .onNode(hasText(app.getString(R.string.counter_progress_format, 2)))
+                    .onNode(hasText(app.resources.getQuantityString(R.plurals.delta_rows, 2, 2)))
                     .performScrollTo()
                     .assertIsDisplayed()
             } finally {

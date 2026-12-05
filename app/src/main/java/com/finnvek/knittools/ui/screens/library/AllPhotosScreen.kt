@@ -55,6 +55,7 @@ import com.finnvek.knittools.ui.components.cardContainerColor
 import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.screens.counter.PhotoViewer
+import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
 import java.util.Date
 
 // Data-luokat AllPhotosScreen-parametrien ryhmittelyyn (S107)
@@ -346,10 +347,12 @@ private fun PhotoGridItem(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(
-                        text = photo.note ?: stringResource(R.string.photo_count_label_format, photo.rowNumber),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    progressPhotoCaption(photo)?.let { caption ->
+                        Text(
+                            text = caption,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     Text(
                         text = dateFormat.format(Date(photo.createdAt)),
                         style = MaterialTheme.typography.labelSmall,

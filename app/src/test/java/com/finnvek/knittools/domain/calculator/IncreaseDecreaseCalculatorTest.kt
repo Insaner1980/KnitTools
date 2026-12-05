@@ -31,9 +31,9 @@ class IncreaseDecreaseCalculatorTest {
     fun `even increase produces clean pattern`() {
         val result = IncreaseDecreaseCalculator.calculate(80, 8, IncreaseDecreaseMode.INCREASE)
         assertTrue(result.isValid)
-        assertTrue(result.easyPattern.contains("K9"))
-        assertTrue(result.easyPattern.contains("M1"))
-        assertTrue(result.easyPattern.contains("× 8"))
+        assertEquals("K3, (K9, M1) × 8, K5", result.easyPattern)
+        val even = IncreaseDecreaseCalculator.calculate(81, 8, IncreaseDecreaseMode.INCREASE)
+        assertEquals("(K10, M1) × 8, K1", even.easyPattern)
     }
 
     @Test
@@ -86,7 +86,7 @@ class IncreaseDecreaseCalculatorTest {
         val result = IncreaseDecreaseCalculator.calculate(96, 12, IncreaseDecreaseMode.INCREASE, KnittingStyle.CIRCULAR)
         assertTrue(result.isValid)
         assertEquals(108, result.totalStitches)
-        assertTrue(result.easyPattern.contains("M1"))
+        assertEquals("(K8, M1) × 12", result.easyPattern)
     }
 
     @Test
@@ -220,7 +220,7 @@ class IncreaseDecreaseCalculatorTest {
             }
         }
         val flat = IncreaseDecreaseCalculator.calculate(96, 12, IncreaseDecreaseMode.INCREASE)
-        assertTrue(flat.easyPattern.endsWith("K1"))
+        assertEquals("K5, (K7, M1) × 12, K7", flat.easyPattern)
         assertFalse(IncreaseDecreaseCalculator.calculate(1, 3, IncreaseDecreaseMode.INCREASE).isValid)
         assertFalse(IncreaseDecreaseCalculator.calculate(3, 3, IncreaseDecreaseMode.INCREASE).isValid)
     }

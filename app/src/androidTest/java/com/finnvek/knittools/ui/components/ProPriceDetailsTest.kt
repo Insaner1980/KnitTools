@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.components
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +11,7 @@ import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.BillingUserMessage
 import com.finnvek.knittools.billing.LaunchOfferDetails
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
+import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -23,15 +25,30 @@ class ProPriceDetailsTest {
     fun launchAndNormalQuotesNeverInventMissingFuturePrices() {
         val offer = mutableStateOf(SelectedOneTimeOffer("US$9.99", "test", 9_990_000, "USD"))
         compose.setContent {
-            KnitToolsTheme { ProPriceDetails(offer.value, BillingProductStatus.Available, true, {}) }
+            KnitToolsTheme {
+                ProPromptContent(
+                    request = ProPromptRequest(ProPromptSource.Projects),
+                    status = ProStatus.TRIAL_NOT_STARTED,
+                    offer = offer.value,
+                    productStatus = BillingProductStatus.Available,
+                    isStartingTrial = false,
+                    startFailed = false,
+                    onDismiss = {},
+                    onSeePro = {},
+                    onStartTrial = {},
+                    onRetry = {},
+                )
+            }
         }
-        compose.onNodeWithText(context.getString(R.string.pro_current_price, "US$9.99")).assertExists()
+        compose.onNodeWithText(context.getString(R.string.pro_current_price, "US$9.99")).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.onboarding_pro_retention_projects)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.onboarding_pro_trial_terms)).assertExists()
         compose.onNodeWithText(context.getString(R.string.one_time_purchase)).assertExists()
         compose.onNodeWithText(context.getString(R.string.pro_trial_does_not_reserve_price)).assertDoesNotExist()
         compose.runOnIdle {
             offer.value = offer.value.copy(launchDetails = LaunchOfferDetails(1, 1_800_000_000_000, null))
         }
-        compose.onNodeWithText(context.getString(R.string.pro_launch_price, "US$9.99")).assertExists()
+        compose.onNodeWithText(context.getString(R.string.pro_launch_price, "US$9.99")).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.pro_trial_does_not_reserve_price)).assertExists()
         compose.onNodeWithText("14.99", substring = true).assertDoesNotExist()
         compose.runOnIdle {

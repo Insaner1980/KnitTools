@@ -347,7 +347,7 @@
     <!-- Kokeilun aikainen yhteenveto; %1$s on lokalisoitu luettelo todellisista lisäyksistä. -->
     <string name="trial_summary_so_far">Vous avez déjà ajouté %1$s. Tout reste à vous.</string>
     <!-- Tilailmoitus näytetään, kun kokeilua on jäljellä täsmälleen kolme päivää. -->
-    <string name="trial_three_days_left">Il reste 3 jours à votre essai.</string>
+    <string name="trial_three_days_left">Il reste 3 jours à votre essai</string>
     <!-- Pro-kokeilun tilaa tai kokeilupolkua kuvaava otsikko; Pro säilyy tuotetason nimenä. -->
     <string name="trial_started_screen_title">Votre essai de Pro a commencé</string>
     <!-- Pro-kokeilun tilaa tai kokeilupolkua kuvaava otsikko; Pro säilyy tuotetason nimenä. -->

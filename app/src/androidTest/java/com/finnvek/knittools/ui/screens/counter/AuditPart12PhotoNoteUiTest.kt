@@ -1,6 +1,9 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.res.Configuration
+import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,7 +27,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.AnnotatedString
@@ -41,7 +43,6 @@ import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.ui.localeThemeCases
-import com.finnvek.knittools.ui.navigation.awaitKeyboard
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -61,6 +62,7 @@ class AuditPart12PhotoNoteUiTest(
     private val dark: Boolean,
 ) {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
 
     @Test
     fun photoNoteEmojiBoundaryPersistsThroughActualEditorAndRoomReopen() {
@@ -78,7 +80,12 @@ class AuditPart12PhotoNoteUiTest(
         val name = "audit12-photo-${UUID.randomUUID()}.db"
         var db = photoNoteTestDatabase(context, name)
         val source = File(context.cacheDir, "$name.png")
+        val originalFlags = automation.serviceInfo.flags
         try {
+            automation.serviceInfo =
+                automation.serviceInfo.apply {
+                    flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                }
             writeTestBitmap(source)
             val repository =
                 ProgressPhotoRepository(
@@ -152,7 +159,7 @@ class AuditPart12PhotoNoteUiTest(
                 val bounds = save.fetchSemanticsNode().touchBoundsInRoot
                 assertTrue(bounds.height / density >= 47.5f && bounds.width / density >= 47.5f)
                 save.performTouchInput { click() }
-                compose.awaitKeyboard(visible = false)
+                awaitKeyboard(visible = false)
                 compose.waitForIdle()
                 assertEquals(
                     expected,
@@ -171,7 +178,7 @@ class AuditPart12PhotoNoteUiTest(
                     hasText(localized.getString(R.string.cancel)) and hasAnyAncestor(isDialog()),
                 ).assertIsDisplayed()
                 .performTouchInput { click() }
-            compose.awaitKeyboard(visible = false)
+            awaitKeyboard(visible = false)
             assertEquals(
                 "b".repeat(100),
                 runBlocking {
@@ -190,6 +197,7 @@ class AuditPart12PhotoNoteUiTest(
             assertEquals(projectId, stored.projectId)
             assertEquals(42, stored.rowNumber)
         } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
             db.close()
             context.deleteDatabase(name)
             source.delete()
@@ -200,10 +208,26 @@ class AuditPart12PhotoNoteUiTest(
     private fun editNote(input: String): SemanticsNodeInteraction {
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)).performTouchInput { longClick() }
         val field = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
-        field.assertIsDisplayed().performClick()
-        compose.awaitKeyboard(visible = true)
+        field.assertIsDisplayed()
+        val activityWindow = compose.activity.window.decorView
+        compose.waitUntil(10_000) {
+            WindowInspector.getGlobalWindowViews().any { it !== activityWindow && it.hasWindowFocus() }
+        }
+        field.performTouchInput { click() }
+        awaitKeyboard(visible = true)
         return field.assertIsFocused().performSemanticsAction(SemanticsActions.SetText) {
             assertTrue(it(AnnotatedString(input)))
+        }
+    }
+
+    private fun awaitKeyboard(visible: Boolean) {
+        val activityWindow = compose.activity.window.decorView
+        compose.waitUntil(10_000) {
+            // A floating dialog can miss the IME inset notification while the keyboard is on screen.
+            val windows = automation.windows
+            windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION } &&
+                windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == visible &&
+                (visible || activityWindow.hasWindowFocus())
         }
     }
 

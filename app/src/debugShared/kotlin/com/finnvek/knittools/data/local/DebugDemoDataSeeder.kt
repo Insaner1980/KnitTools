@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.local
 
+import com.finnvek.knittools.domain.calculator.CounterValueFormatter
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.domain.model.SavedPatternSource
@@ -165,10 +166,27 @@ object DebugDemoDataSeeder {
                 ),
             )
 
+        val seededProjects = projectDao.getAllProjectsOnce()
+        seededProjects.filter { it.isCompleted }.forEach { project ->
+            projectDao.insertCompletion(
+                ProjectCompletionEntity(
+                    projectId = project.id,
+                    completedAt = requireNotNull(project.completedAt),
+                    zoneId = "Europe/Helsinki",
+                ),
+            )
+        }
+        val sessionUnits =
+            seededProjects.associate { project ->
+                val unit = CounterValueFormatter.mainCounterLabel(project.toDomain()).encodeSessionUnit()
+                project.id to requireNotNull(unit)
+            }
+
         seedCounters(addCounter, cardiganId, socksId, bagId, blanketId, now)
         seedReminders(database, cardiganId, socksId, bagId, blanketId, now)
         seedYarn(database, saveYarnCard, cardiganId, socksId, bagId, blanketId, now)
-        seedSessions(database, cardiganId, socksId, bagId, blanketId, beanieId, now)
+        val sessions = demoSessions(cardiganId, socksId, bagId, blanketId, beanieId)
+        seedSessions(database, sessions, sessionUnits, now)
         seedHistory(database, cardiganId, socksId, bagId, now)
     }
 
@@ -396,31 +414,35 @@ object DebugDemoDataSeeder {
         )
     }
 
-    private suspend fun seedSessions(
-        database: KnitToolsDatabase,
+    private fun demoSessions(
         cardiganId: Long,
         socksId: Long,
         bagId: Long,
         blanketId: Long,
         beanieId: Long,
+    ): List<DemoSession> =
+        listOf(
+            DemoSession(cardiganId, 1, 79, 86, 42),
+            DemoSession(cardiganId, 3, 72, 79, 51),
+            DemoSession(cardiganId, 6, 64, 72, 58),
+            DemoSession(cardiganId, 9, 58, 64, 39),
+            DemoSession(socksId, 0, 30, 34, 28),
+            DemoSession(socksId, 4, 24, 30, 35),
+            DemoSession(socksId, 8, 18, 24, 31),
+            DemoSession(bagId, 2, 14, 18, 36),
+            DemoSession(bagId, 7, 9, 14, 44),
+            DemoSession(blanketId, 1, 120, 128, 47),
+            DemoSession(blanketId, 5, 112, 120, 52),
+            DemoSession(blanketId, 10, 104, 112, 49),
+            DemoSession(beanieId, 14, 88, 96, 45),
+        )
+
+    private suspend fun seedSessions(
+        database: KnitToolsDatabase,
+        sessions: List<DemoSession>,
+        sessionUnits: Map<Long, String>,
         now: Long,
     ) {
-        val sessions =
-            listOf(
-                DemoSession(cardiganId, 1, 79, 86, 42),
-                DemoSession(cardiganId, 3, 72, 79, 51),
-                DemoSession(cardiganId, 6, 64, 72, 58),
-                DemoSession(cardiganId, 9, 58, 64, 39),
-                DemoSession(socksId, 0, 30, 34, 28),
-                DemoSession(socksId, 4, 24, 30, 35),
-                DemoSession(socksId, 8, 18, 24, 31),
-                DemoSession(bagId, 2, 14, 18, 36),
-                DemoSession(bagId, 7, 9, 14, 44),
-                DemoSession(blanketId, 1, 120, 128, 47),
-                DemoSession(blanketId, 5, 112, 120, 52),
-                DemoSession(blanketId, 10, 104, 112, 49),
-                DemoSession(beanieId, 14, 88, 96, 45),
-            )
         val sessionDao = database.sessionDao()
         if (sessionDao.countCompletedSessions() > MAX_COMPLETED_SESSIONS - sessions.size) {
             return
@@ -437,6 +459,7 @@ object DebugDemoDataSeeder {
                     durationMinutes = session.minutes,
                     durationSeconds = session.minutes * 60L,
                     rowsWorked = session.endRow - session.startRow,
+                    counterUnit = sessionUnits.getValue(session.projectId),
                     zoneId = "Europe/Helsinki",
                 ),
             )

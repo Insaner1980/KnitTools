@@ -153,8 +153,7 @@ class MyYarnCardSourceTest {
     fun `yarn color row uses short number and lot forms so it fits one line`() {
         val screen = ProjectSourceFiles.read(MY_YARN_SCREEN)
 
-        assertTrue(screen.contains("stringResource(R.string.yarn_color_number_short, it)"))
-        assertTrue(screen.contains("stringResource(R.string.yarn_dye_lot_short, it)"))
+        assertTrue(screen.contains("yarnColorSummary(card, LocalResources.current, includeDyeLot = true)"))
         ProjectSourceFiles.localizedStringFiles().forEach { file ->
             val text = ProjectSourceFiles.read(file)
             assertTrue(file.toString(), text.contains("""name="yarn_color_number_short""""))

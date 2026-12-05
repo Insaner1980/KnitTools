@@ -178,7 +178,7 @@ class ActiveSessionRecreationTest {
         val stopEarliest = SystemClock.elapsedRealtime()
         node(text(R.string.work_session_stop_short)).performScrollTo().performClick()
         rule.onNodeWithText(text(R.string.work_session_stop_summary_title)).assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.counter_progress_format, 3)).assertIsDisplayed()
+        rule.onNodeWithText(app.resources.getQuantityString(R.plurals.delta_rows, 3, 3)).assertIsDisplayed()
         val stopLatest = SystemClock.elapsedRealtime()
         assertEquals(completedBefore, completedCount())
         assertEquals(started.sessionToken, active()?.sessionToken)

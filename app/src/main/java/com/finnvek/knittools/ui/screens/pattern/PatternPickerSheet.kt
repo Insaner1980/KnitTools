@@ -68,7 +68,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private data class PatternPickerActions(
+internal data class PatternPickerActions(
     val openWebPatternEditor: () -> Unit,
     val openRavelryImport: () -> Unit,
     val openDeviceFiles: () -> Unit,
@@ -523,7 +523,7 @@ private fun rememberPatternPickerActions(
 }
 
 @Composable
-private fun PatternPickerSheetContent(
+internal fun PatternPickerSheetContent(
     savedPatterns: List<SavedPattern>,
     proState: ProState,
     proAccessReady: Boolean,
@@ -562,6 +562,7 @@ private fun PatternPickerSheetContent(
                 savedPatterns = savedPatterns,
                 onSavedPatternSelected = onSavedPatternSelected,
             )
+            SectionLabel(text = stringResource(R.string.pattern_picker_add_new))
         }
 
         if (shouldShowWebPatternEntry(mode)) {

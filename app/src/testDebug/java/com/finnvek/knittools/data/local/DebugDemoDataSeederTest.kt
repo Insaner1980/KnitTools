@@ -93,8 +93,9 @@ class DebugDemoDataSeederTest {
             io.mockk.every { database.sessionDao() } returns sessionDao
             coEvery { projectDao.getAllProjectsOnce() } answers { projects.toList() }
             coEvery { projectDao.insert(any()) } answers {
-                projects += firstArg<CounterProjectEntity>()
-                projects.size.toLong()
+                val id = projects.size.toLong() + 1
+                projects += firstArg<CounterProjectEntity>().copy(id = id)
+                id
             }
             coEvery { sessionDao.countCompletedSessions() } answers { completedCount() }
             coEvery { sessionDao.insert(any()) } answers {

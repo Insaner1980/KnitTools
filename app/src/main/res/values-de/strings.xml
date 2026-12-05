@@ -181,6 +181,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Vorherige Seite</string>
     <string name="pattern_next_page">Nächste Seite</string>
+    <string name="pattern_picker_add_new">Neu hinzufügen</string>
     <string name="pattern_picker_saved_patterns">Gespeicherte Anleitungen</string>
     <string name="pattern_picker_import_pdf">PDF importieren</string>
     <string name="pattern_picker_import_cloud_pdf">Aus Drive oder Dropbox importieren</string>
@@ -260,8 +261,7 @@
     <!-- Session History -->
     <string name="session_history_title">Arbeitsverlauf</string>
     <string name="no_sessions">Noch keine Sitzungen aufgezeichnet. Öffne ein Projekt und starte eine Arbeitssitzung, um deine Zeit hier zu erfassen.</string>
-    <string name="session_row_range">Zähler %1$d → %2$d</string>
-    <string name="session_row_single">Zählerstand %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Sitzung löschen?</string>
     <string name="delete_session_message">Diese Sitzung wird aus dem Verlauf gelöscht. Das kann nicht rückgängig gemacht werden.</string>
 
@@ -845,11 +845,26 @@
     <string name="work_session_recovery_needed">Sitzungszeit muss geprüft werden</string>
     <string name="work_session_resolve">Klären</string>
     <string name="work_session_recovery_title">Sitzungszeit prüfen</string>
-    <string name="work_session_pending_rows_format">Ausstehender Zählerfortschritt: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d Reihe</item>
+        <item quantity="other">%1$+d Reihen</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d Runde</item>
+        <item quantity="other">%1$+d Runden</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d Wiederholung</item>
+        <item quantity="other">%1$+d Wiederholungen</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Unterwegs gezählt (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Unterwegs gezählt: %1$d</string>
     <string name="work_session_hours">Stunden</string>
     <string name="work_session_minutes">Minuten</string>
     <string name="work_session_add_and_continue">Hinzufügen und fortfahren</string>
-    <string name="work_session_discard_pending">Ausstehendes verwerfen und beenden</string>
+    <string name="work_session_skip_interval_explanation">Beim Überspringen werden nur die bestätigte Zeit und der bestätigte Fortschritt gespeichert. Der aktuelle Zählerstand im Projekt bleibt erhalten.</string>
+    <string name="work_session_discard_pending">Zeitraum überspringen und beenden</string>
     <string name="work_session_another_project">einem anderen Projekt</string>
     <string name="work_session_conflict_title">Eine Sitzung ist bereits aktiv</string>
     <string name="work_session_conflict_body">Die aktive Sitzung gehört zu %1$s. Wähle vor dem Start eine Aktion.</string>
@@ -1041,7 +1056,11 @@
     <string name="measurement_swatch_hint">Miss die Maschenprobe nach dem Waschen oder Spannen für eine aussagekräftigere Schätzung.</string>
     <string name="measurement_result">Ergebnis</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">pro %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s R</item>
+        <item quantity="other">%1$s R</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1195,11 +1214,11 @@
 
     <string name="counter_history_title">Zählerverlauf</string>
     <string name="counter_history_empty_title">Noch kein Zählerverlauf</string>
-    <string name="counter_history_empty_body">Änderungen am Zähler erscheinen hier, während du an diesem Projekt arbeitest.</string>
+    <string name="counter_history_empty_body">Hier siehst du den Zählerverlauf, während du an diesem Projekt arbeitest.</string>
     <string name="counter_history_increase">Erhöht</string>
     <string name="counter_history_decrease">Verringert</string>
     <string name="counter_history_reset">Zurückgesetzt</string>
-    <string name="counter_history_changed">Zähler geändert</string>
+    <string name="counter_history_changed">Zählerstand aktualisiert</string>
     <string name="counter_history_event_description">%1$s. Von %2$s auf %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Projektfoto hinzufügen</string>
@@ -1242,5 +1261,4 @@
     <string name="project_yarn_edit_missing">Diese Garnnotiz gehört nicht mehr zu diesem Projekt. Schließe den Editor.</string>
     <string name="project_yarn_edit_invalid">Gib einen Garnnamen ein.</string>
     <string name="project_yarn_edit_failed">Die Änderungen konnten nicht gespeichert werden. Dein Entwurf bleibt erhalten. Versuche es erneut.</string>
-    <string name="counter_progress_format">Zähler %1$+d</string>
 </resources>

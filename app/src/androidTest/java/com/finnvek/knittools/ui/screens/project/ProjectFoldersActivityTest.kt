@@ -568,7 +568,7 @@ class ProjectFoldersActivityTest {
 
     private companion object {
         const val FOLDER_WIDGET_HOST_ID = 110014
-        const val ALL_PROJECTS_SELECTED_DESCRIPTION = "All Projects. Virtual view of every project. Selected."
+        const val ALL_PROJECTS_SELECTED_DESCRIPTION = "All projects. Virtual view of every project. Selected."
         const val BACK_DESCRIPTION = "Back"
         const val PROJECT_ACTIONS_DESCRIPTION = "Project actions"
         const val MOVE_TO_FOLDER_LABEL = "Move to folder"

@@ -680,11 +680,6 @@ private fun CounterRowLabel(
     )
 }
 
-/** Laskurin pienet tekstit: yksikkö luvun yllä ja tavoiterivi palkin alla. */
-@Composable
-internal fun counterCaptionStyle(): TextStyle =
-    MaterialTheme.typography.labelMedium.copy(fontSize = CounterDimens.CounterTargetHelperFontSize)
-
 /** Pääluvun tyyli; koko tulee `CounterHeroMetrics`ista (115 sp, tabletilla isompi). */
 @Composable
 internal fun counterMainNumberStyle(fontSize: TextUnit): TextStyle =
@@ -1089,6 +1084,9 @@ internal fun CounterHeroState.toMainCounterProject(): CounterProject =
     )
 
 @Composable
+internal fun counterRepeatLabel(): String = stringResource(R.string.counter_repeat_label).localizedUppercase()
+
+@Composable
 private fun CompactPatternRepeatRow(
     count: Int,
     onDecrement: () -> Unit,
@@ -1100,7 +1098,7 @@ private fun CompactPatternRepeatRow(
             Modifier
                 .widthIn(
                     min = CounterDimens.CounterRepeatMinWidth,
-                    max = CounterDimens.CounterRepeatMaxWidth,
+                    max = LocalCounterHeroMetrics.current.controlsMaxWidth,
                 ).heightIn(min = CounterDimens.CounterRepeatHeight)
                 .clip(RoundedCornerShape(CounterDimens.CounterRepeatCornerRadius))
                 .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -1109,12 +1107,8 @@ private fun CompactPatternRepeatRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = stringResource(R.string.counter_repeat_label).localizedUppercase(),
-            style =
-                MaterialTheme.typography.labelMedium.copy(
-                    fontSize = CounterDimens.CounterRepeatLabelFontSize,
-                    fontWeight = FontWeight.SemiBold,
-                ),
+            text = counterRepeatLabel(),
+            style = counterRepeatLabelStyle(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
@@ -1129,11 +1123,7 @@ private fun CompactPatternRepeatRow(
             )
             Text(
                 text = formatIntegerForDisplay(count.toLong(), locale),
-                style =
-                    MaterialTheme.typography.titleMedium.copy(
-                        fontSize = CounterDimens.CounterRepeatValueFontSize,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
+                style = counterRepeatValueStyle(),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             PatternRepeatButton(

@@ -44,6 +44,11 @@ import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.util.Date
 
 @Composable
+internal fun progressPhotoCaption(photo: ProgressPhoto): String? =
+    photo.note?.takeIf { it.isNotBlank() }
+        ?: if (photo.rowNumber != 0) stringResource(R.string.photo_count_label_format, photo.rowNumber) else null
+
+@Composable
 fun PhotoViewer(
     photo: ProgressPhoto,
     onDismiss: () -> Unit,
@@ -129,12 +134,14 @@ fun PhotoViewer(
                         .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(R.string.photo_count_label_format, photo.rowNumber),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.knitToolsColors.onPhotoScrim,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
+                progressPhotoCaption(photo)?.let { caption ->
+                    Text(
+                        text = caption,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.knitToolsColors.onPhotoScrim,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
                 Text(
                     text = dateFormat.format(Date(photo.createdAt)),
                     style = MaterialTheme.typography.bodySmall,

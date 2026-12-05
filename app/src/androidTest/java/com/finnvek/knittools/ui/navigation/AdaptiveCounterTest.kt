@@ -25,8 +25,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -342,6 +344,82 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
         resize(411, 900)
         list().performScrollToIndex(0)
         assertTrackerBounds(allowBelowViewport = false)
+    }
+
+    @Test
+    fun localizedRepeatAndSessionActionsFitInPortrait() {
+        resize(412, 900)
+        assertEquals(1f, rule.activity.resources.configuration.fontScale, 0.01f)
+        openCounter()
+        menu()
+        scrollTo(label(R.string.work_session_start)).performClick()
+        rule.waitUntil(10_000) { activeSession() != null }
+        for (language in listOf(
+            AppLanguage.GERMAN,
+            AppLanguage.SPANISH,
+            AppLanguage.FRENCH,
+            AppLanguage.ITALIAN,
+            AppLanguage.NORWEGIAN,
+            AppLanguage.SWEDISH,
+        )) {
+            switchLanguage(language)
+            val repeat =
+                label(
+                    R.string.counter_repeat_label,
+                ).uppercase(rule.activity.resources.configuration.locales[0])
+            val title =
+                rule
+                    .onNode(
+                        hasText(repeat),
+                        useUnmergedTree = true,
+                    ).assertIsDisplayed()
+                    .getUnclippedBoundsInRoot()
+            val value = rule.onNode(hasText("3"), useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue("$language repeat $title and count $value", title.top < value.bottom && value.top < title.bottom)
+            assertSessionControlsVisible()
+        }
+    }
+
+    @Test
+    fun spanishProjectCardAndCounterFitSingularAndPluralRemaining() {
+        resize(412, 900)
+        switchLanguage(AppLanguage.SPANISH)
+
+        fun setRemaining(count: Int) {
+            runBlocking(Dispatchers.IO) {
+                db.counterProjectDao().updateTargetRows(1L, 20 + count, System.currentTimeMillis())
+            }
+        }
+
+        fun assertOneLine(value: String) {
+            val node = rule.onNode(hasText(value), useUnmergedTree = true)
+            rule.waitUntil(
+                10_000,
+            ) { rule.onAllNodes(hasText(value), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(value, 1, layouts.single().lineCount)
+            assertTrue(value, !layouts.single().hasVisualOverflow)
+        }
+        for (count in listOf(1, 36)) {
+            setRemaining(count)
+            assertOneLine("Por hacer: $count")
+        }
+        openCounter()
+        for (count in listOf(36, 1)) {
+            setRemaining(count)
+            val reading = rule.activity.resources.getQuantityString(R.plurals.rows_format, count, count)
+            assertOneLine("Por hacer: $reading")
+        }
+    }
+
+    private fun switchLanguage(language: AppLanguage) {
+        runBlocking { app.preferencesManager.get().setAppLanguage(language) }
+        rule.waitUntil(10_000) {
+            rule.activity.resources.configuration.locales[0]
+                .language == language.languageTag
+        }
+        rule.waitForIdle()
     }
 
     @Test

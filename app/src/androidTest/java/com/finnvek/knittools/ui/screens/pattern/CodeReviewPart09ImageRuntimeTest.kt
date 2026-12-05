@@ -54,10 +54,9 @@ class CodeReviewPart09ImageRuntimeTest : CounterActivityTestFixture() {
                         rule.activity.defaultViewModelProviderFactory,
                         extras,
                     ).get("part09-$session", PatternImageImportViewModel::class.java)
-                assertTrue(
-                    model.uiState.value.selection.pages
-                        .isEmpty(),
-                )
+                val initial = model.uiState.value
+                val expectedPageIds = if (initial.isBusy) emptyList() else listOf("page-0")
+                assertEquals(expectedPageIds, initial.selection.pages.map { it.id })
             }
             rule.waitUntil(10_000) { !model.uiState.value.isBusy }
 

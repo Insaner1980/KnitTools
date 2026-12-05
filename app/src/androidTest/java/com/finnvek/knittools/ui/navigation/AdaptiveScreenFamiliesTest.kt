@@ -366,7 +366,12 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
         back()
         click(R.string.session_history_title)
         assertColumn("session-history", 840)
-        val visibleSession = app.getString(R.string.session_row_range, 12, 14)
+        val visibleSession =
+            app.getString(
+                R.string.counter_history_transition,
+                app.getString(R.string.session_reading_number, 12),
+                app.getString(R.string.session_reading_number, 14),
+            )
         rule.onAllNodes(vertical)[0].performScrollToIndex(13)
         scrollTo(visibleSession)
         resize(800, 400)

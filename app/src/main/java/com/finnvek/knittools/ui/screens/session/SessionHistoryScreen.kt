@@ -124,6 +124,7 @@ fun SessionHistoryScreen(
                             startedAt = session.startedAt,
                             durationMinutes = session.durationMinutes,
                             startRow = session.startRow,
+                            counterUnit = session.counterUnit,
                             endRow = session.endRow,
                             onDelete = { pendingDeleteSessionId = session.id },
                             zoneId = session.zoneId,

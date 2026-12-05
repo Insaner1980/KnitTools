@@ -181,6 +181,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Föregående sida</string>
     <string name="pattern_next_page">Nästa sida</string>
+    <string name="pattern_picker_add_new">Lägg till nytt</string>
     <string name="pattern_picker_saved_patterns">Sparade mönster</string>
     <string name="pattern_picker_import_pdf">Importera PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importera från Drive eller Dropbox</string>
@@ -260,8 +261,7 @@
     <!-- Session History -->
     <string name="session_history_title">Arbetspasshistorik</string>
     <string name="no_sessions">Inga sessioner registrerade ännu. Öppna ett projekt och starta en arbetssession för att registrera din tid här.</string>
-    <string name="session_row_range">Räknare %1$d → %2$d</string>
-    <string name="session_row_single">Värde %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Ta bort pass?</string>
     <string name="delete_session_message">Det här passet tas bort från historiken. Det går inte att ångra.</string>
 
@@ -862,11 +862,26 @@
     <string name="work_session_recovery_needed">Passtiden måste granskas</string>
     <string name="work_session_resolve">Lös</string>
     <string name="work_session_recovery_title">Granska passtid</string>
-    <string name="work_session_pending_rows_format">Väntande räknarframsteg: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d varv</item>
+        <item quantity="other">%1$+d varv</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d omgång</item>
+        <item quantity="other">%1$+d omgångar</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d upprepning</item>
+        <item quantity="other">%1$+d upprepningar</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Räknat under frånvaron (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Räknat under frånvaron: %1$d</string>
     <string name="work_session_hours">Timmar</string>
     <string name="work_session_minutes">Minuter</string>
     <string name="work_session_add_and_continue">Lägg till och fortsätt</string>
-    <string name="work_session_discard_pending">Kasta väntande och stoppa</string>
+    <string name="work_session_skip_interval_explanation">Om du hoppar över intervallet sparas endast bekräftad tid och bekräftade framsteg. Projekträknaren behåller sitt aktuella värde.</string>
+    <string name="work_session_discard_pending">Hoppa över intervallet och avsluta</string>
     <string name="work_session_another_project">ett annat projekt</string>
     <string name="work_session_conflict_title">Ett pass är redan aktivt</string>
     <string name="work_session_conflict_body">Det aktiva passet tillhör %1$s. Välj vad du vill göra innan du startar här.</string>
@@ -1058,7 +1073,11 @@
     <string name="measurement_swatch_hint">Mät provlappen efter tvätt eller blockning för en mer användbar uppskattning.</string>
     <string name="measurement_result">Resultat</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">per %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s v</item>
+        <item quantity="other">%1$s v</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1212,11 +1231,11 @@
 
     <string name="counter_history_title">Räknarhistorik</string>
     <string name="counter_history_empty_title">Ingen räknarhistorik ännu</string>
-    <string name="counter_history_empty_body">Ändringar i räknaren visas här när du arbetar med projektet.</string>
+    <string name="counter_history_empty_body">Här ser du räknarens historik medan du arbetar med projektet.</string>
     <string name="counter_history_increase">Ökning</string>
     <string name="counter_history_decrease">Minskning</string>
     <string name="counter_history_reset">Nollställning</string>
-    <string name="counter_history_changed">Räknaren ändrades</string>
+    <string name="counter_history_changed">Räknarvärdet uppdaterat</string>
     <string name="counter_history_event_description">%1$s. Från %2$s till %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Lägg till projektfoto</string>
@@ -1259,5 +1278,4 @@
     <string name="project_yarn_edit_missing">Garnanteckningen tillhör inte längre detta projekt. Stäng redigeraren.</string>
     <string name="project_yarn_edit_invalid">Ange ett garnnamn.</string>
     <string name="project_yarn_edit_failed">Det gick inte att spara ändringarna. Ditt utkast finns kvar. Försök igen.</string>
-    <string name="counter_progress_format">Räknare %1$+d</string>
 </resources>

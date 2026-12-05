@@ -105,7 +105,7 @@ class ProjectFolderComponentsTest {
 
         composeRule.onNodeWithText("Folders").assertIsDisplayed()
         composeRule
-            .onNodeWithContentDescription("All Projects. Virtual view of every project.")
+            .onNodeWithContentDescription("All projects. Virtual view of every project.")
             .assertIsDisplayed()
         composeRule
             .onNodeWithContentDescription("Projects without a folder.")
@@ -293,7 +293,7 @@ class ProjectFolderComponentsTest {
         }
 
         composeRule.onNodeWithText("This folder contains hidden completed projects.").assertIsDisplayed()
-        composeRule.onNodeWithText("Show Completed").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Show completed").assertHeightIsAtLeast(48.dp)
         captureScreenshot("folder-hidden-completed-dark-large-font")
     }
 

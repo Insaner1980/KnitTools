@@ -207,8 +207,7 @@ class IncomingPdfViewModel
                         null
                     }
                 if (file == null) {
-                    analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.SOURCE_RAVELRY, UsageDetail.ERROR_READ)
-                    if (requestVersion == incomingRequestVersion) postOutcome(IncomingPdfOutcome.OpenFailed)
+                    postReadFailure(requestVersion, UsageDetail.SOURCE_RAVELRY)
                     return@launch
                 }
                 try {
@@ -247,8 +246,7 @@ class IncomingPdfViewModel
                     null
                 }
             if (copiedUri == null) {
-                analytics.track(UsageEvent.PDF_IMPORT_FAILED, source, UsageDetail.ERROR_READ)
-                if (requestVersion == incomingRequestVersion) postOutcome(IncomingPdfOutcome.OpenFailed)
+                postReadFailure(requestVersion, source)
                 return
             }
             val pdf = IncomingPdf(copiedUri, PatternDisplayNames.documentLabel(fileName), source)
@@ -265,6 +263,14 @@ class IncomingPdfViewModel
                 deleteUnusedCopy(pdf)
                 throw cancellation
             }
+        }
+
+        private fun postReadFailure(
+            requestVersion: Long,
+            source: UsageDetail,
+        ) {
+            analytics.track(UsageEvent.PDF_IMPORT_FAILED, source, UsageDetail.ERROR_READ)
+            if (requestVersion == incomingRequestVersion) postOutcome(IncomingPdfOutcome.OpenFailed)
         }
 
         fun attachToProject(

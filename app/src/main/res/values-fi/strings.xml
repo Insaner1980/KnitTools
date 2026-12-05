@@ -181,6 +181,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Edellinen sivu</string>
     <string name="pattern_next_page">Seuraava sivu</string>
+    <string name="pattern_picker_add_new">Lisää uusi</string>
     <string name="pattern_picker_saved_patterns">Tallennetut ohjeet</string>
     <string name="pattern_picker_import_pdf">Tuo PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Tuo Drivesta tai Dropboxista</string>
@@ -260,8 +261,7 @@
     <!-- Istuntohistoria -->
     <string name="session_history_title">Työskentelyhistoria</string>
     <string name="no_sessions">Istuntoja ei ole vielä tallennettu. Avaa projekti ja aloita työskentelyistunto, jotta aikasi tallentuu tänne.</string>
-    <string name="session_row_range">Laskuri %1$d → %2$d</string>
-    <string name="session_row_single">Lukema %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Poistetaanko istunto?</string>
     <string name="delete_session_message">Tämä työskentelyistunto poistetaan historiasta. Tätä ei voi kumota.</string>
 
@@ -1129,11 +1129,26 @@
     <string name="work_session_recovery_needed">Istunnon aika on tarkistettava</string>
     <string name="work_session_resolve">Ratkaise</string>
     <string name="work_session_recovery_title">Tarkista istunnon aika</string>
-    <string name="work_session_pending_rows_format">Odottava laskurin etenemä: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d kerros</item>
+        <item quantity="other">%1$+d kerrosta</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d kierros</item>
+        <item quantity="other">%1$+d kierrosta</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d toisto</item>
+        <item quantity="other">%1$+d toistoa</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Poissaolon aikana (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Poissaolon aikana: %1$d</string>
     <string name="work_session_hours">Tunnit</string>
     <string name="work_session_minutes">Minuutit</string>
     <string name="work_session_add_and_continue">Lisää ja jatka</string>
-    <string name="work_session_discard_pending">Hylkää odottava ja lopeta</string>
+    <string name="work_session_skip_interval_explanation">Ohittamalla tallennat vain vahvistetun ajan ja edistymisen. Projektin laskurin nykyinen lukema säilyy.</string>
+    <string name="work_session_discard_pending">Ohita aikaväli ja lopeta</string>
     <string name="work_session_another_project">toinen projekti</string>
     <string name="work_session_conflict_title">Istunto on jo käynnissä</string>
     <string name="work_session_conflict_body">Käynnissä oleva istunto kuuluu projektille %1$s. Valitse toiminto ennen uuden istunnon aloittamista.</string>
@@ -1325,7 +1340,11 @@
     <string name="measurement_swatch_hint">Arviosta on enemmän hyötyä, kun mittaat pestyn tai pingotetun mallitilkun.</string>
     <string name="measurement_result">Tulos</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">%1$d %2$s:llä</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s krs</item>
+        <item quantity="other">%1$s krs</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1479,11 +1498,11 @@
 
     <string name="counter_history_title">Laskurihistoria</string>
     <string name="counter_history_empty_title">Ei vielä laskurihistoriaa</string>
-    <string name="counter_history_empty_body">Laskurin muutokset näkyvät täällä, kun työskentelet projektin parissa.</string>
+    <string name="counter_history_empty_body">Tässä näet laskurin historian työn edetessä.</string>
     <string name="counter_history_increase">Lisäys</string>
     <string name="counter_history_decrease">Vähennys</string>
     <string name="counter_history_reset">Nollaus</string>
-    <string name="counter_history_changed">Laskuri muuttui</string>
+    <string name="counter_history_changed">Laskurin arvo päivitetty</string>
     <string name="counter_history_event_description">%1$s. Arvosta %2$s arvoon %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Lisää projektikuva</string>
@@ -1527,5 +1546,4 @@
     <string name="project_yarn_edit_invalid">Kirjoita langan nimi.</string>
     <string name="project_yarn_edit_failed">Muutoksia ei voitu tallentaa. Luonnoksesi on yhä tässä. Yritä uudelleen.</string>
     <string name="size_row_tween">Varhaisnuori</string>
-    <string name="counter_progress_format">Laskuri %1$+d</string>
 </resources>

@@ -186,6 +186,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Página anterior</string>
     <string name="pattern_next_page">Página seguinte</string>
+    <string name="pattern_picker_add_new">Adicionar novo</string>
     <string name="pattern_picker_saved_patterns">Receitas guardadas</string>
     <string name="pattern_picker_import_pdf">Importar PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importar do Drive ou Dropbox</string>
@@ -266,8 +267,7 @@
     <!-- Session History -->
     <string name="session_history_title">Histórico de sessões</string>
     <string name="no_sessions">Ainda não há sessões registadas. Abra um projeto e inicie uma sessão de trabalho para registar o seu tempo aqui.</string>
-    <string name="session_row_range">Contador %1$d → %2$d</string>
-    <string name="session_row_single">Valor %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Eliminar sessão?</string>
     <string name="delete_session_message">Esta sessão será eliminada do histórico. Esta ação não pode ser anulada.</string>
 
@@ -865,11 +865,29 @@
     <string name="work_session_recovery_needed">É necessário rever o tempo da sessão</string>
     <string name="work_session_resolve">Resolver</string>
     <string name="work_session_recovery_title">Rever tempo da sessão</string>
-    <string name="work_session_pending_rows_format">Progresso pendente do contador: %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d carreira</item>
+        <item quantity="many">%1$+d carreiras</item>
+        <item quantity="other">%1$+d carreiras</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d volta</item>
+        <item quantity="many">%1$+d voltas</item>
+        <item quantity="other">%1$+d voltas</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d repetição</item>
+        <item quantity="many">%1$+d repetições</item>
+        <item quantity="other">%1$+d repetições</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Durante a ausência (%1$s): %2$d</string>
+    <string name="session_away_count_unknown_unit">Durante a ausência: %1$d</string>
     <string name="work_session_hours">Horas</string>
     <string name="work_session_minutes">Minutos</string>
     <string name="work_session_add_and_continue">Adicionar e continuar</string>
-    <string name="work_session_discard_pending">Descartar pendente e parar</string>
+    <string name="work_session_skip_interval_explanation">Se ignorar este intervalo, só serão guardados o tempo e o progresso confirmados. O contador do projeto manterá o valor atual.</string>
+    <string name="work_session_discard_pending">Ignorar intervalo e terminar</string>
     <string name="work_session_another_project">outro projeto</string>
     <string name="work_session_conflict_title">Já existe uma sessão ativa</string>
     <string name="work_session_conflict_body">A sessão ativa pertence a %1$s. Escolha o que fazer antes de iniciar aqui.</string>
@@ -1066,7 +1084,12 @@
     <string name="measurement_swatch_hint">Para uma estimativa mais útil, meça a amostra depois de a lavar ou bloquear.</string>
     <string name="measurement_result">Resultado</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">por %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s carr.</item>
+        <item quantity="many">%1$s carr.</item>
+        <item quantity="other">%1$s carr.</item>
+    </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1224,11 +1247,11 @@
 
     <string name="counter_history_title">Histórico do contador</string>
     <string name="counter_history_empty_title">Ainda não há histórico do contador</string>
-    <string name="counter_history_empty_body">As alterações do contador aparecerão aqui enquanto trabalha neste projeto.</string>
+    <string name="counter_history_empty_body">Aqui pode ver o histórico do contador à medida que avança no projeto.</string>
     <string name="counter_history_increase">Aumento</string>
     <string name="counter_history_decrease">Diminuição</string>
     <string name="counter_history_reset">Reposição a zero</string>
-    <string name="counter_history_changed">Contador alterado</string>
+    <string name="counter_history_changed">Contagem atualizada</string>
     <string name="counter_history_event_description">%1$s. De %2$s para %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Adicionar foto do projeto</string>
@@ -1271,5 +1294,4 @@
     <string name="project_yarn_edit_missing">Esta nota de fio já não pertence a este projeto. Feche o editor.</string>
     <string name="project_yarn_edit_invalid">Introduza um nome para o fio.</string>
     <string name="project_yarn_edit_failed">Não foi possível guardar as alterações. O rascunho continua aqui. Tente novamente.</string>
-    <string name="counter_progress_format">Contador %1$+d</string>
 </resources>

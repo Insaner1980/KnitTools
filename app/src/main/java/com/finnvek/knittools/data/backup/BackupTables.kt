@@ -212,16 +212,7 @@ internal object BackupTables {
         file.bufferedReader().use { input ->
             val headerText = input.boundedLine(budget.limits.maxRowCharacters) ?: ""
             BackupFormat.requireJsonDepth(headerText, 1)
-            val allowedColumns =
-                if (table == "counter_history") {
-                    buildList {
-                        add(columns)
-                        if (schemaVersion < 28) add(columns - "sessionUndoJson")
-                        if (schemaVersion < 27) add(columns - setOf("linkedCounterDeltasJson", "sessionUndoJson"))
-                    }
-                } else {
-                    listOf(columns)
-                }
+            val allowedColumns = allowedColumnLayouts(table, columns, schemaVersion)
             val inputColumns =
                 allowedColumns.firstOrNull { headerText == JsonArray(it.map(::JsonPrimitive)).toString() }
                     ?: throw BackupException(BackupError.VALIDATION)
@@ -461,3 +452,17 @@ internal object BackupTables {
         }
     }
 }
+
+private fun allowedColumnLayouts(
+    table: String,
+    columns: List<String>,
+    schemaVersion: Int,
+): List<List<String>> =
+    buildList {
+        if (schemaVersion < 31 && (table == "sessions" || table == "active_sessions")) add(columns - "counterUnit")
+        add(columns)
+        if (table == "counter_history") {
+            if (schemaVersion < 28) add(columns - "sessionUndoJson")
+            if (schemaVersion < 27) add(columns - setOf("linkedCounterDeltasJson", "sessionUndoJson"))
+        }
+    }

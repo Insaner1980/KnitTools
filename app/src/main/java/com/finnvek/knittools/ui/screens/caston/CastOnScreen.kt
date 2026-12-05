@@ -201,11 +201,11 @@ private fun CastOnResultSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        result.adjustedDown?.takeIf { it != result.stitches }?.let { down ->
+        result.adjustedDown?.let { down ->
             val adjustedWidth = result.adjustedDownWidth ?: return@let
             AdjustedWidthText(R.string.adjusted_down, down, adjustedWidth, unit, locale)
         }
-        result.adjustedUp?.takeIf { it != result.stitches }?.let { up ->
+        result.adjustedUp?.let { up ->
             val adjustedWidth = result.adjustedUpWidth ?: return@let
             AdjustedWidthText(R.string.adjusted_up, up, adjustedWidth, unit, locale)
         }

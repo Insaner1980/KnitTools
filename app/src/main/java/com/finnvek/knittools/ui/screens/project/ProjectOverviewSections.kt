@@ -49,13 +49,16 @@ import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.YarnThumbnail
 import com.finnvek.knittools.ui.components.durationText
 import com.finnvek.knittools.ui.components.projectDocumentDisplayName
+import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.screens.counter.CounterScreenActions
 import com.finnvek.knittools.ui.screens.counter.CounterUiState
 import com.finnvek.knittools.ui.screens.counter.LinkedYarnSummary
+import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
 import com.finnvek.knittools.ui.screens.counter.reminderDetailText
 import com.finnvek.knittools.ui.screens.counter.yarnUsageAmount
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
+import java.util.Date
 
 @Composable
 internal fun ProjectOverviewYarn(
@@ -308,11 +311,12 @@ internal fun ProjectOverviewPhotos(
             trailingContent = { if (!showAll) ProMarker(photoAccess) },
         )
     })
+    val dateFormat = rememberLocaleDateFormat("MMMd")
     Row(horizontalArrangement = Arrangement.spacedBy(ProjectOverviewDimens.ContentGap)) {
         state.latestPhotos.take(3).forEach { photo ->
             AsyncImage(
                 model = photo.photoUri.toUri(),
-                contentDescription = stringResource(R.string.photo_count_label_format, photo.rowNumber),
+                contentDescription = progressPhotoCaption(photo) ?: dateFormat.format(Date(photo.createdAt)),
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier

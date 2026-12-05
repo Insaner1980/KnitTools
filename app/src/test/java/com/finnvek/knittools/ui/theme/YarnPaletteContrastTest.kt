@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.finnvek.knittools.ui.screens.insights.InsightsProjectColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +34,16 @@ class YarnPaletteContrastTest {
         val distinct = LightYarnColors.distinct()
 
         assertEquals(LightYarnColors.size, distinct.size)
+    }
+
+    @Test
+    fun `Insights uses the same ID based colors in charts and thumbnails`() {
+        for (palette in listOf(LightYarnColors, YarnColors)) {
+            val colors = InsightsProjectColors(palette)
+            for (id in 1L..16L) {
+                assertEquals(palette[id.mod(palette.size)], colors[id])
+            }
+        }
     }
 
     private fun assertPaletteClearsMinimum(

@@ -1418,6 +1418,10 @@
       "selector": "db.execSQL(",
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/data/local/MigrationTest.kt",
       "findingSelectors": [
+        "db.execSQL( \"INSERT INTO counter_projects (id,name,count,secondaryCount,stepSize,notes,createdAt,updatedAt) VALUES (1,'Cowl',9,0,1,'',1,2)\", )",
+        "db.execSQL(\"UPDATE counter_projects SET mainCounterLabelType='ROUNDS' WHERE id=1\")",
+        "db.execSQL( \"INSERT INTO sessions (id,projectId,startedAt,endedAt,startRow,endRow,durationMinutes,durationSeconds,rowsWorked) VALUES (7,1,1,60001,4,9,1,60,5)\", )",
+        "db.execSQL( \"\"\"INSERT INTO active_sessions ( singletonId,sessionToken,projectId,startedAtWallMillis,startZoneId,startRow,lastObservedRow, trustedLastObservedRow,trustedRowsWorked,pendingRowsWorked,reviewedRowsWorked,reviewedLastObservedRow, unreviewedRowsWorked,checkpointedDurationSeconds,reviewedDurationBaselineSeconds, segmentStartedAtWallMillis,segmentStartedElapsedRealtimeMillis,recoveryPromptShown,updatedAtWallMillis ) VALUES (1,'active',1,60002,'UTC',9,9,9,0,0,0,9,0,12,0,60002,4000,0,60002)\"\"\", )",
         "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt) VALUES (1, 'Linked project', 7, 0, 1, '', 1000, 2000) \"\"\".trimIndent(), )",
         "db.execSQL( \"\"\" INSERT INTO saved_patterns ( id, source, name, designerName, availability, originalUrl, canonicalUrl, localPdfUri, isAvailableOffline, savedAt, updatedAt ) VALUES (1, 'LOCAL_FILE', 'Chart', 'Imported PDF', 'unknown', '', '', 'file:///chart.pdf', 1, 1, 2), (2, 'LOCAL_FILE', 'Hat', 'Tuotu PDF', 'unknown', '', '', 'file:///hat.pdf', 1, 3, 4), (3, 'WEB_LINK', 'Socks', 'Imported PDF', 'unknown', 'https://example.com', '', NULL, 0, 5, 6), (4, 'LOCAL_FILE', 'Scarf', 'Jane Doe', 'unknown', '', '', 'file:///scarf.pdf', 1, 7, 8), (50, 'LOCAL_FILE', 'Deleted', 'Imported PDF', 'unknown', '', '', 'file:///old.pdf', 1, 9, 10) \"\"\".trimIndent(), )",
         "db.execSQL(\"DELETE FROM saved_patterns WHERE id = 50\")",
@@ -1780,6 +1784,8 @@
       "selector": "db.execSQL(",
       "findingPath": "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt",
       "findingSelectors": [
+        "db.execSQL(\"ALTER TABLE sessions ADD COLUMN counterUnit TEXT\")",
+        "db.execSQL(\"ALTER TABLE active_sessions ADD COLUMN counterUnit TEXT\")",
         "db.execSQL( \"\"\" CREATE TABLE IF NOT EXISTS `row_reminders` ( `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `projectId` INTEGER NOT NULL, `targetRow` INTEGER NOT NULL, `repeatInterval` INTEGER, `message` TEXT NOT NULL, `isCompleted` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`projectId`) REFERENCES `counter_projects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE ) \"\"\".trimIndent(), )",
         "db.execSQL( \"CREATE INDEX IF NOT EXISTS `index_row_reminders_projectId` ON `row_reminders` (`projectId`)\", )",
         "db.execSQL( \"\"\" CREATE TABLE IF NOT EXISTS `progress_photos` ( `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `projectId` INTEGER NOT NULL, `photoUri` TEXT NOT NULL, `rowNumber` INTEGER NOT NULL, `note` TEXT, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`projectId`) REFERENCES `counter_projects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE ) \"\"\".trimIndent(), )",

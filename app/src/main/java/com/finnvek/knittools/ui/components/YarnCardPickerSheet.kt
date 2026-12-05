@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.components
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +11,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.YarnCard
@@ -61,20 +63,30 @@ internal fun YarnCardPickerSheet(
             } else {
                 items(savedYarnCards, key = { it.id }) { card ->
                     val fallback = stringResource(R.string.yarn_card_number_fallback, card.id)
-                    val color =
-                        listOfNotNull(
-                            card.colorName.takeIf { it.isNotBlank() },
-                            card.colorNumber.takeIf { it.isNotBlank() }?.let {
-                                stringResource(R.string.yarn_color_number_short, it)
-                            },
-                        ).joinToString(", ")
                     SheetOptionRow(
                         title = card.displayName { fallback },
-                        body = color.ifBlank { null },
+                        body = yarnColorSummary(card, LocalResources.current),
                         onClick = { onSelect(card) },
                     )
                 }
             }
         }
     }
+}
+
+internal fun yarnColorSummary(
+    card: YarnCard,
+    resources: Resources,
+    includeDyeLot: Boolean = false,
+): String? {
+    val number =
+        card.colorNumber.trim().takeIf { it.isNotEmpty() }?.let {
+            resources.getString(R.string.yarn_color_number_short, it)
+        }
+    val color = listOfNotNull(card.colorName.trim().ifEmpty { null }, number).joinToString(" ").ifEmpty { null }
+    val lot =
+        card.dyeLot.trim().takeIf { includeDyeLot && it.isNotEmpty() }?.let {
+            resources.getString(R.string.yarn_dye_lot_short, it)
+        }
+    return listOfNotNull(color, lot).joinToString(", ").ifEmpty { null }
 }

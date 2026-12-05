@@ -57,7 +57,6 @@ import com.finnvek.knittools.ui.components.uppercaseForDisplay
 import com.finnvek.knittools.ui.theme.InsightsDimens
 import com.finnvek.knittools.ui.theme.insightsChartAxis
 import com.finnvek.knittools.ui.theme.knitToolsColors
-import com.finnvek.knittools.ui.theme.yarnColorForId
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -174,15 +173,7 @@ private fun ChartPlot(
         }
     val stitchShadowColor =
         MaterialTheme.colorScheme.scrim.copy(alpha = InsightsDimens.ChartStitchShadowAlpha)
-    val yarnPalette = MaterialTheme.knitToolsColors.yarnPalette
-    val segmentColors =
-        remember(buckets, yarnPalette) {
-            buckets
-                .flatMap { bucket -> bucket.segments }
-                .map { it.projectId }
-                .distinct()
-                .associateWith { yarnColorForId(it, yarnPalette) }
-        }
+    val segmentColors = LocalInsightsProjectColors.current
 
     val haptics = LocalHapticFeedback.current
     val currentBuckets by rememberUpdatedState(buckets)
@@ -346,7 +337,7 @@ internal fun chartBucketIndexAt(
 private fun DrawScope.drawStackedBar(
     segments: List<InsightsChartSegment>,
     totalMinutes: Int,
-    colors: Map<Long, Color>,
+    colors: InsightsProjectColors,
     fallbackColor: Color,
     topLeft: Offset,
     barSize: Size,
@@ -368,7 +359,7 @@ private fun DrawScope.drawStackedBar(
                 }
             if (height <= 0f) return@forEachIndexed
             drawRect(
-                color = colors[segment.projectId] ?: fallbackColor,
+                color = colors[segment.projectId],
                 topLeft = Offset(topLeft.x, bottom - height),
                 size = Size(barSize.width, height),
             )

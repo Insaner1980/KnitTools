@@ -108,7 +108,7 @@ class ProjectOverviewSourceTest {
         assertTrue(
             ProjectSourceFiles
                 .read("app/src/main/java/com/finnvek/knittools/ui/components/ContinueProjectCard.kt")
-                .contains("modifier = Modifier.alignByBaseline()"),
+                .contains("maxOf(countText[FirstBaseline], statusText[FirstBaseline])"),
         )
         // Edistymispalkin pohja erottuu taustasta.
         assertFalse(progressBar.contains("background(MaterialTheme.colorScheme.background)"))

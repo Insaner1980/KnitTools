@@ -3,7 +3,6 @@ package com.finnvek.knittools.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,8 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.CounterValueFormatter
@@ -111,28 +111,11 @@ fun ContinueProjectCard(
                         )
                     }
                     Spacer(modifier = Modifier.height(ProjectListDimens.ProgressGroupTopGap))
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.HeroContentGap),
-                        verticalArrangement = Arrangement.spacedBy(ProjectListDimens.ItemLineGap),
-                    ) {
-                        Text(
-                            text = countText,
-                            style = MaterialTheme.typography.projectHeroCount,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.alignByBaseline(),
-                        )
-                        targetStatus?.let {
-                            val statusModifier = if (showProgressPercent) Modifier.weight(1f) else Modifier
-                            Text(
-                                text = projectListTargetStatusText(it),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = statusModifier.alignByBaseline(),
-                                textAlign = if (showProgressPercent) TextAlign.End else TextAlign.Unspecified,
-                            )
-                        }
-                    }
+                    ContinueCountAndStatus(
+                        countText,
+                        targetStatus?.let { projectListTargetStatusText(it) },
+                        showProgressPercent,
+                    )
                     if (progressFraction != null) {
                         Spacer(modifier = Modifier.height(ProjectListDimens.ItemLineGap))
                         if (showProgressPercent) {
@@ -157,6 +140,49 @@ fun ContinueProjectCard(
                         modifier = Modifier.size(ProjectListDimens.HeroActionTouchSize),
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueCountAndStatus(
+    count: String,
+    status: String?,
+    alignStatusToEnd: Boolean,
+) {
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            Text(count, style = MaterialTheme.typography.projectHeroCount, color = MaterialTheme.colorScheme.primary)
+            if (status != null) {
+                Text(
+                    status,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    ) { children, constraints ->
+        val available = constraints.copy(minWidth = 0, minHeight = 0)
+        val countText = children.first().measure(available)
+        val statusText = children.getOrNull(1)?.measure(available)
+        val gap = ProjectListDimens.HeroContentGap.roundToPx()
+        val width = constraints.maxWidth
+        if (statusText == null || countText.width + gap + statusText.width > width) {
+            val statusY = countText.height + ProjectListDimens.ItemLineGap.roundToPx()
+            layout(width, statusText?.let { statusY + it.height } ?: countText.height) {
+                countText.placeRelative(0, 0)
+                statusText?.placeRelative(0, statusY)
+            }
+        } else {
+            val baseline = maxOf(countText[FirstBaseline], statusText[FirstBaseline])
+            val countY = baseline - countText[FirstBaseline]
+            val statusY = baseline - statusText[FirstBaseline]
+            val statusX = if (alignStatusToEnd) width - statusText.width else countText.width + gap
+            layout(width, maxOf(countY + countText.height, statusY + statusText.height)) {
+                countText.placeRelative(0, countY)
+                statusText.placeRelative(statusX, statusY)
             }
         }
     }

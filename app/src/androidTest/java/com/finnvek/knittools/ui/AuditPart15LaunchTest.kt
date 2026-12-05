@@ -3,7 +3,6 @@ package com.finnvek.knittools.ui
 import android.content.Intent
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
@@ -63,57 +62,66 @@ class AuditPart15LaunchTest {
                 app.getString(R.string.pro_prompt_widget_pin_title),
                 app.getString(R.string.web_pattern_confirm_details),
             )
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
         for ((index, intent) in intents.withIndex()) {
-            // Give ActivityScenario ownership of a fresh task instead of reusing the instrumentation task.
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            // Consumed launch intents change action, so observe MainActivity by class.
+            val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+            val activity =
                 try {
-                    var ready = false
-                    val deadline = SystemClock.elapsedRealtime() + 15_000
-                    while (!ready && SystemClock.elapsedRealtime() < deadline) {
-                        scenario.onActivity { activity ->
-                            ready =
-                                MainActivity::class.java
-                                    .getDeclaredMethod("getLaunchRequestsReady")
-                                    .apply { isAccessible = true }
-                                    .invoke(activity) as Boolean
-                        }
-                        SystemClock.sleep(50)
-                    }
-                    assertTrue("Launch requests loaded", ready)
-                    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-                    var root = automation.rootInActiveWindow
-                    while (
-                        (
-                            root?.packageName != app.packageName ||
-                                !containsText(
-                                    checkNotNull(root),
-                                    expectedContent[index],
-                                )
-                        ) &&
-                        SystemClock.elapsedRealtime() < deadline
-                    ) {
-                        SystemClock.sleep(50)
-                        root = automation.rootInActiveWindow
-                    }
-                    assertTrue("App window rendered", root?.packageName == app.packageName)
-                    assertTrue(
-                        "Expected launch content: ${expectedContent[index]}",
-                        containsText(checkNotNull(root), expectedContent[index]),
-                    )
-                    assertFalse(containsText(checkNotNull(root), app.getString(R.string.trial_ended_screen_title)))
-                    scenario.onActivity { activity ->
-                        assertTrue(
-                            MainActivity::class.java
-                                .getDeclaredMethod("getSuppressPassiveTrialNotice")
-                                .apply { isAccessible = true }
-                                .invoke(activity) as Boolean,
-                        )
+                    app.startActivity(intent)
+                    checkNotNull(monitor.waitForActivityWithTimeout(15_000) as? MainActivity) {
+                        "MainActivity did not launch"
                     }
                 } finally {
-                    // Consuming the request changes its action; Scenario matches teardown events by intent.
-                    scenario.onActivity { activity -> activity.intent = intent }
+                    instrumentation.removeMonitor(monitor)
                 }
+            try {
+                var ready = false
+                val deadline = SystemClock.elapsedRealtime() + 15_000
+                while (!ready && SystemClock.elapsedRealtime() < deadline) {
+                    instrumentation.runOnMainSync {
+                        ready =
+                            MainActivity::class.java
+                                .getDeclaredMethod("getLaunchRequestsReady")
+                                .apply { isAccessible = true }
+                                .invoke(activity) as Boolean
+                    }
+                    SystemClock.sleep(50)
+                }
+                assertTrue("Launch requests loaded", ready)
+                val automation = instrumentation.uiAutomation
+                var root = automation.rootInActiveWindow
+                while (
+                    (
+                        root?.packageName != app.packageName ||
+                            !containsText(
+                                checkNotNull(root),
+                                expectedContent[index],
+                            )
+                    ) &&
+                    SystemClock.elapsedRealtime() < deadline
+                ) {
+                    SystemClock.sleep(50)
+                    root = automation.rootInActiveWindow
+                }
+                assertTrue("App window rendered", root?.packageName == app.packageName)
+                assertTrue(
+                    "Expected launch content: ${expectedContent[index]}",
+                    containsText(checkNotNull(root), expectedContent[index]),
+                )
+                assertFalse(containsText(checkNotNull(root), app.getString(R.string.trial_ended_screen_title)))
+                instrumentation.runOnMainSync {
+                    assertTrue(
+                        MainActivity::class.java
+                            .getDeclaredMethod("getSuppressPassiveTrialNotice")
+                            .apply { isAccessible = true }
+                            .invoke(activity) as Boolean,
+                    )
+                }
+            } finally {
+                instrumentation.runOnMainSync { activity.finish() }
+                instrumentation.waitForIdleSync()
             }
         }
     }

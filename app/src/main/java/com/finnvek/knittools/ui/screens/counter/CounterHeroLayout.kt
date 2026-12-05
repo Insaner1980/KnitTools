@@ -7,6 +7,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -59,6 +61,25 @@ internal val LocalCounterHeroMetrics = staticCompositionLocalOf { CounterHeroMet
 
 internal fun counterRepeatToRowSpacing(compact: Boolean): Dp =
     if (compact) CounterDimens.CounterRepeatToRowCompactSpacing else CounterDimens.CounterRepeatToRowSpacing
+
+/** Laskurin pienet tekstit: yksikkö luvun yllä ja tavoiterivi palkin alla. */
+@Composable
+internal fun counterCaptionStyle(): TextStyle =
+    MaterialTheme.typography.labelMedium.copy(fontSize = CounterDimens.CounterTargetHelperFontSize)
+
+@Composable
+internal fun counterRepeatLabelStyle() =
+    MaterialTheme.typography.labelMedium.copy(
+        fontSize = CounterDimens.CounterRepeatLabelFontSize,
+        fontWeight = FontWeight.SemiBold,
+    )
+
+@Composable
+internal fun counterRepeatValueStyle() =
+    MaterialTheme.typography.titleMedium.copy(
+        fontSize = CounterDimens.CounterRepeatValueFontSize,
+        fontWeight = FontWeight.SemiBold,
+    )
 
 internal enum class CounterHeroArrangement {
     /** Pinottu laskuri väljillä väleillä; mahtuu kokonaan. */
@@ -310,6 +331,35 @@ private fun counterNaturalNumberHeight(
 
 /** Pinotun laskurin luonnollinen korkeus samoista osista kuin `CounterHero` piirtää. */
 @Composable
+private fun counterRepeatHeight(
+    count: Int,
+    width: Dp,
+): Dp {
+    val measurer = rememberTextMeasurer()
+    val label = counterRepeatLabel()
+    val value = formatIntegerForDisplay(count.toLong(), rememberCurrentLocale())
+    val labelStyle = counterRepeatLabelStyle()
+    val valueSize = measurer.measure(value, counterRepeatValueStyle()).size
+    return with(LocalDensity.current) {
+        val innerWidth =
+            (width.roundToPx() - 2 * CounterDimens.CounterRepeatHorizontalPadding.roundToPx())
+                .coerceAtLeast(
+                    0,
+                )
+        val labelSize = measurer.measure(label, labelStyle, constraints = Constraints(maxWidth = innerWidth)).size
+        val buttonWidth = CounterDimens.CounterRepeatButtonTouchSize.roundToPx()
+        val gap = CounterDimens.WorkspaceGroupSpacing.roundToPx()
+        val controlsWidth = valueSize.width + 2 * (buttonWidth + gap)
+        val controlsHeight = maxOf(CounterDimens.CounterRepeatButtonTouchSize, valueSize.height.toDp())
+        if (labelSize.width + controlsWidth > innerWidth) {
+            labelSize.height.toDp() + controlsHeight
+        } else {
+            maxOf(labelSize.height.toDp(), controlsHeight)
+        }
+    }
+}
+
+@Composable
 private fun stackedCounterHeroHeight(
     state: CounterHeroState,
     metrics: CounterHeroMetrics,
@@ -329,7 +379,7 @@ private fun stackedCounterHeroHeight(
     var height = captionHeight + numberHeight + metrics.controlsHeight + CounterDimens.HeroBottomBreathingSpace
     height += if (compact) CounterDimens.HeroButtonCompactSpacing else CounterDimens.HeroButtonSpacing
     if (state.canUseSecondaryCounter) {
-        height += CounterDimens.CounterRepeatHeight + counterRepeatToRowSpacing(compactSpacing)
+        height += counterRepeatHeight(state.secondaryCount, width) + counterRepeatToRowSpacing(compactSpacing)
     }
     val target = display.targetLine
     val status = mainCounterTargetStatus(target)

@@ -186,6 +186,7 @@
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
     <string name="pattern_previous_page">Page précédente</string>
     <string name="pattern_next_page">Page suivante</string>
+    <string name="pattern_picker_add_new">Ajouter un modèle</string>
     <string name="pattern_picker_saved_patterns">Modèles enregistrés</string>
     <string name="pattern_picker_import_pdf">Importer un PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importer depuis Drive ou Dropbox</string>
@@ -266,8 +267,7 @@
     <!-- Session History -->
     <string name="session_history_title">Historique des séances</string>
     <string name="no_sessions">Aucune session enregistrée pour le moment. Ouvrez un projet et démarrez une session de travail pour enregistrer votre temps ici.</string>
-    <string name="session_row_range">Compteur %1$d → %2$d</string>
-    <string name="session_row_single">Valeur %1$d</string>
+    <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Supprimer la session ?</string>
     <string name="delete_session_message">Cette session sera supprimée de l’historique. Cette action est irréversible.</string>
 
@@ -865,11 +865,29 @@
     <string name="work_session_recovery_needed">La durée de la session doit être vérifiée</string>
     <string name="work_session_resolve">Résoudre</string>
     <string name="work_session_recovery_title">Vérifier la durée de la session</string>
-    <string name="work_session_pending_rows_format">Progression du compteur en attente : %1$d</string>
+    <plurals name="delta_rows">
+        <item quantity="one">%1$+d rang</item>
+        <item quantity="many">%1$+d rangs</item>
+        <item quantity="other">%1$+d rangs</item>
+    </plurals>
+    <plurals name="delta_rounds">
+        <item quantity="one">%1$+d tour</item>
+        <item quantity="many">%1$+d tours</item>
+        <item quantity="other">%1$+d tours</item>
+    </plurals>
+    <plurals name="delta_repeats">
+        <item quantity="one">%1$+d répétition</item>
+        <item quantity="many">%1$+d répétitions</item>
+        <item quantity="other">%1$+d répétitions</item>
+    </plurals>
+    <string name="delta_custom">%1$+d %2$s</string>
+    <string name="session_away_count">Pendant l\'absence (%1$s) : %2$d</string>
+    <string name="session_away_count_unknown_unit">Pendant l\'absence : %1$d</string>
     <string name="work_session_hours">Heures</string>
     <string name="work_session_minutes">Minutes</string>
     <string name="work_session_add_and_continue">Ajouter et continuer</string>
-    <string name="work_session_discard_pending">Ignorer l’intervalle et arrêter</string>
+    <string name="work_session_skip_interval_explanation">Si vous ignorez cet intervalle, seuls le temps et la progression confirmés seront enregistrés. Le compteur du projet conservera sa valeur actuelle.</string>
+    <string name="work_session_discard_pending">Ignorer cet intervalle et terminer</string>
     <string name="work_session_another_project">un autre projet</string>
     <string name="work_session_conflict_title">Une session est déjà active</string>
     <string name="work_session_conflict_body">La session active appartient à %1$s. Choisissez une action avant de commencer ici.</string>
@@ -1066,7 +1084,12 @@
     <string name="measurement_swatch_hint">Pour une estimation plus utile, mesurez l’échantillon après lavage ou blocage.</string>
     <string name="measurement_result">Résultat</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
-    <string name="measurement_gauge_format">%1$s %2$s</string>
+    <string name="measurement_basis_short">pour %1$d %2$s</string>
+    <plurals name="gauge_rows_short">
+        <item quantity="one">%1$s rgs</item>
+        <item quantity="many">%1$s rgs</item>
+        <item quantity="other">%1$s rgs</item>
+    </plurals>
     <string name="measurement_result_line">%1$s : %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
     <plurals name="measurement_stitches">
@@ -1224,11 +1247,11 @@
 
     <string name="counter_history_title">Historique du compteur</string>
     <string name="counter_history_empty_title">Aucun historique du compteur</string>
-    <string name="counter_history_empty_body">Les modifications du compteur apparaîtront ici au fil de votre travail sur ce projet.</string>
+    <string name="counter_history_empty_body">Retrouvez ici l’historique du compteur au fil du projet.</string>
     <string name="counter_history_increase">Augmentation</string>
     <string name="counter_history_decrease">Diminution</string>
     <string name="counter_history_reset">Remise à zéro</string>
-    <string name="counter_history_changed">Compteur modifié</string>
+    <string name="counter_history_changed">Valeur du compteur mise à jour</string>
     <string name="counter_history_event_description">%1$s. De %2$s à %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
     <string name="project_overview_add_photo">Ajouter une photo du projet</string>
@@ -1271,5 +1294,4 @@
     <string name="project_yarn_edit_missing">Cette note de fil ne fait plus partie de ce projet. Fermez cet écran.</string>
     <string name="project_yarn_edit_invalid">Saisissez un nom de fil.</string>
     <string name="project_yarn_edit_failed">Impossible d’enregistrer les modifications. Votre brouillon est conservé. Réessayez.</string>
-    <string name="counter_progress_format">Compteur %1$+d</string>
 </resources>

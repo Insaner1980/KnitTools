@@ -69,6 +69,7 @@ internal fun NavGraphBuilder.photoGalleryDestination(navController: NavHostContr
                             ?: state.latestPhotos.filter { it.projectId == projectId }.takeIf { it.isNotEmpty() }
                     },
                 projectId = projectId,
+                projectName = state.projectName.takeIf { state.projectId == projectId },
                 canCreatePhoto = state.canUseProgressPhotos,
                 proState = state.proState,
                 proAccessReady = state.proAccessReady,

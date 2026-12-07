@@ -314,7 +314,7 @@
     <string name="yarn_result_placeholder">Preencha os campos para ver quantos novelos você precisa</string>
     <string name="yarn_estimator_card_missing_values">Este fio ainda não tem comprimento nem peso por novelo.</string>
     <string name="yarn_picker_empty_action">Adicionar fio em Meus fios</string>
-    <string name="estimated_skeins">Quantidade exata: %s novelos</string>
+    <string name="estimated_skeins">Quantidade necessária: %s novelos</string>
     <string name="tool_result_placeholder">Preencha os campos para ver o resultado</string>
     <string name="invalid_input">Entrada inválida</string>
     <string name="field_example_format">ex.: %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="web_pattern_edit_title">Editar receita online</string>
     <string name="web_pattern_delete">Excluir receita online</string>
     <string name="web_pattern_delete_confirm_title">Excluir a receita online?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s será removida das receitas salvas na biblioteca.\n\nSe houver anotações em PDF criadas na biblioteca para esta receita, elas também serão excluídas e deixarão de aparecer nos projetos. Os PDFs já anexados aos projetos e as anotações em PDF criadas nos projetos serão mantidos.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s será removida das receitas salvas na biblioteca.</string>
     <string name="web_pattern_attach">Associar a um projeto</string>
     <string name="pattern_mark_up">Anotar</string>
     <string name="pattern_mark_up_done">Concluído</string>

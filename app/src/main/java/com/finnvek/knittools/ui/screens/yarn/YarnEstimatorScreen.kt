@@ -320,10 +320,23 @@ internal fun exactSkeinsText(
     exactSkeins: Double,
     locale: Locale,
 ): String? =
-    if (abs(exactSkeins - round(exactSkeins)) > DISPLAY_ROUNDING_EPSILON) {
-        formatDecimalForDisplay(exactSkeins, locale, 0, 1)
-    } else {
-        null
+    when {
+        exactSkeins > 0.0 && exactSkeins < MIN_DISPLAYED_SKEIN_FRACTION -> {
+            "< ${formatDecimalForDisplay(MIN_DISPLAYED_SKEIN_FRACTION, locale, 0, SKEIN_FRACTION_DIGITS)}"
+        }
+
+        abs(exactSkeins - round(exactSkeins)) <= DISPLAY_ROUNDING_EPSILON -> {
+            null
+        }
+
+        else -> {
+            val formatted = formatDecimalForDisplay(exactSkeins, locale, 0, SKEIN_FRACTION_DIGITS)
+            if (exactSkeins.toBigDecimal().stripTrailingZeros().scale() > SKEIN_FRACTION_DIGITS) {
+                "≈ $formatted"
+            } else {
+                formatted
+            }
+        }
     }
 
 internal data class YarnEstimatorSkeinFields(
@@ -363,5 +376,7 @@ internal fun savedYarnSkeinFields(
     )
 }
 
+private const val SKEIN_FRACTION_DIGITS = 3
+private const val MIN_DISPLAYED_SKEIN_FRACTION = 0.001
 private const val DISPLAY_ROUNDING_EPSILON = 1e-9
 private const val METERS_PER_YARD = 0.9144

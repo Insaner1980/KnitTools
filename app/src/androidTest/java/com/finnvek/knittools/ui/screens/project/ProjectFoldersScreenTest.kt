@@ -47,6 +47,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
@@ -572,6 +573,55 @@ class ProjectFoldersScreenTest {
             .onNodeWithContentDescription("Move source. Project organization folder. Selected.")
             .assertIsFocused()
         captureScreenshot("project-folders-bulk-moved")
+    }
+
+    @Test
+    fun duplicateNameClosesCleanlyThroughCancelAndAndroidBack() {
+        val existing = createFolder("QA-Alpha2-A13")
+        val viewModel = renderScreen()
+        awaitFolderState(viewModel)
+        composeRule
+            .onNodeWithContentDescription("All projects. Virtual view of every project. Selected.")
+            .performClick()
+        composeRule.onNodeWithContentDescription("QA-Alpha2-A13. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription("QA-Alpha2-A13. Project organization folder. Selected.").performClick()
+        val nameInput = hasSetTextAction() and hasAnyAncestor(isDialog())
+        val duplicate = "Folder name already in use."
+
+        for (dismissWithBack in listOf(false, true)) {
+            composeRule.onNodeWithText("Create folder").performClick()
+            composeRule.onNode(nameInput).performTextInput("qa-alpha2-a13")
+            composeRule.onNode(nameInput).performImeAction()
+            val duplicateInDialog = hasText(duplicate) and hasAnyAncestor(isDialog())
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule.onAllNodes(duplicateInDialog).fetchSemanticsNodes().size == 1
+            }
+            composeRule.onNode(duplicateInDialog).assertIsDisplayed()
+
+            if (dismissWithBack) {
+                Espresso.pressBack()
+                if (composeRule.onAllNodes(nameInput).fetchSemanticsNodes().isNotEmpty()) Espresso.pressBack()
+            } else {
+                composeRule.onNodeWithText("Cancel").performClick()
+            }
+
+            composeRule.onNode(nameInput).assertDoesNotExist()
+            composeRule.onNodeWithText("Create folder").assertIsDisplayed()
+            composeRule.onNodeWithText(duplicate).assertDoesNotExist()
+            composeRule.onNodeWithText("Retry").assertDoesNotExist()
+            assertEquals(listOf("QA-Alpha2-A13"), folderNames())
+            assertEquals(ProjectFolderFilter.Folder(existing.id), viewModel.selectedFolderFilter.value)
+        }
+
+        composeRule.onNodeWithText("Create folder").performClick()
+        composeRule.onNode(nameInput).performTextInput("QA-Alpha2-A13 Second")
+        composeRule.onNode(nameInput).performImeAction()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            folderNames() == listOf("QA-Alpha2-A13", "QA-Alpha2-A13 Second") &&
+                composeRule.onAllNodes(nameInput).fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithText(duplicate).assertDoesNotExist()
+        assertEquals(ProjectFolderFilter.Folder(existing.id), viewModel.selectedFolderFilter.value)
     }
 
     @Test

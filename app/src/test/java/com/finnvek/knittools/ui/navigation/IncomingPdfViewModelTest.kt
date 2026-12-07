@@ -27,6 +27,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,6 +57,70 @@ import java.net.URI
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
+    @Test
+    fun `opaque shared URI uses the provider display name and saves it to the Library`() =
+        runTest {
+            val source =
+                mockk<Uri> {
+                    every { scheme } returns ContentResolver.SCHEME_CONTENT
+                    every { authority } returns "synthetic.pdf.provider"
+                    every { lastPathSegment } returns "msf:22"
+                }
+            val fileName = "QA-Alpha2-A13-annotated.pdf"
+            val suggestedName = "QA-Alpha2-A13-annotated"
+            every { context.getString(R.string.pattern_pdf_fallback_name) } returns "Pattern PDF"
+            coEvery { storage.copyPdfToInternal(context, 0L, source, any()) } returns NEW_PDF_URI
+            coEvery { storage.readSharedPdfDisplayName(context, source) } returns fileName
+            val resolver = context.contentResolver
+            coEvery { savedPatternRepository.saveImportedPatternIfMissing(NEW_PDF_URI, suggestedName) } returns 5L
+            val model = viewModel(SavedStateHandle())
+            val intent = pdfIntent(Intent.ACTION_SEND, "application/pdf")
+            mockkStatic(IntentCompat::class)
+            try {
+                every { IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) } returns source
+                assertTrue(model.receiveFromIntent(intent, resolver))
+                runCurrent()
+                assertEquals(suggestedName, model.pending.value?.suggestedName)
+
+                model.saveToLibrary("")
+                runCurrent()
+                coVerify(exactly = 1) {
+                    savedPatternRepository.saveImportedPatternIfMissing(NEW_PDF_URI, suggestedName)
+                }
+                assertNull(model.pending.value)
+            } finally {
+                unmockkStatic(IntentCompat::class)
+            }
+        }
+
+    @Test
+    fun `unavailable provider metadata falls back to the PDF filename`() =
+        runTest {
+            val uri = mockk<Uri> { every { lastPathSegment } returns "Download/Fallback.pdf" }
+            coEvery { storage.copyPdfToInternal(context, 0L, uri, "Fallback.pdf") } returns NEW_PDF_URI
+            val model = viewModel(SavedStateHandle())
+
+            model.receive(uri)
+            runCurrent()
+
+            assertEquals("Fallback", model.pending.value?.suggestedName)
+        }
+
+    @Test
+    fun `cancellation during provider lookup stops the shared PDF import`() =
+        runTest {
+            val uri = mockk<Uri>()
+            coEvery { storage.readSharedPdfDisplayName(context, uri) } throws CancellationException()
+            val model = viewModel(SavedStateHandle())
+
+            model.receive(uri)
+            runCurrent()
+
+            assertNull(model.pending.value)
+            assertFalse(model.receiving.value)
+            coVerify(exactly = 0) { storage.copyPdfToInternal(any(), any(), any(), any()) }
+        }
+
     @Test
     fun `opaque provider document ID uses the localized pattern name`() =
         runTest {
@@ -674,6 +739,7 @@ abstract class IncomingPdfTestFixture {
         Dispatchers.setMain(dispatcher)
         context = mockk()
         storage = mockk()
+        coEvery { storage.readSharedPdfDisplayName(any(), any()) } returns null
         counterRepository = mockk()
         savedPatternRepository = mockk(relaxed = true)
         proManager = mockk(relaxed = true)

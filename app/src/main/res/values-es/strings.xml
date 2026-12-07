@@ -314,7 +314,7 @@
     <string name="yarn_result_placeholder">Rellena los campos para ver cuántos ovillos necesitas</string>
     <string name="yarn_estimator_card_missing_values">Todavía no se ha indicado la longitud ni el peso por ovillo de este hilo.</string>
     <string name="yarn_picker_empty_action">Añadir hilo en Mi hilo</string>
-    <string name="estimated_skeins">Necesidad exacta: %s ovillos</string>
+    <string name="estimated_skeins">Cantidad necesaria: %s ovillos</string>
     <string name="tool_result_placeholder">Rellena los campos para ver el resultado</string>
     <string name="invalid_input">Entrada no válida</string>
     <string name="field_example_format">p. ej. %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="web_pattern_edit_title">Editar patrón web</string>
     <string name="web_pattern_delete">Eliminar patrón web</string>
     <string name="web_pattern_delete_confirm_title">¿Eliminar el patrón web?</string>
-    <string name="web_pattern_delete_confirm_message">Se quitará %1$s de los patrones guardados en la biblioteca.\n\nSi hay anotaciones PDF creadas en la biblioteca para este patrón, también se eliminarán y dejarán de aparecer en los proyectos. Se conservarán los PDF ya adjuntos a los proyectos y las anotaciones PDF creadas dentro de los proyectos.</string>
+    <string name="web_pattern_delete_confirm_message">Se quitará %1$s de los patrones guardados en la biblioteca.</string>
     <string name="web_pattern_attach">Vincular a un proyecto</string>
     <string name="pattern_mark_up">Anotar</string>
     <string name="pattern_mark_up_done">Listo</string>

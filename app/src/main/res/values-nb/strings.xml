@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Fyll inn feltene for å se hvor mange nøster du trenger</string>
     <string name="yarn_estimator_card_missing_values">Garnet har ennå ingen lengde eller vekt per nøste.</string>
     <string name="yarn_picker_empty_action">Legg til garn i Mitt garn</string>
-    <string name="estimated_skeins">Nøyaktig behov: %s nøster</string>
+    <string name="estimated_skeins">Garnbehov: %s nøster</string>
     <string name="tool_result_placeholder">Fyll inn feltene for å se resultatet</string>
     <string name="invalid_input">Ugyldig input</string>
     <string name="field_example_format">f.eks. %1$s</string>
@@ -1126,7 +1126,7 @@
     <string name="web_pattern_edit_title">Rediger nettmønster</string>
     <string name="web_pattern_delete">Slett nettmønster</string>
     <string name="web_pattern_delete_confirm_title">Slette nettmønsteret?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s blir fjernet fra lagrede oppskrifter i biblioteket.\n\nEventuelle PDF-merknader som er laget i biblioteket for denne oppskriften, slettes også og vises ikke lenger i prosjekter. PDF-er som allerede er vedlagt prosjekter, og PDF-merknader som er laget i prosjektene, beholdes.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s blir fjernet fra lagrede oppskrifter i biblioteket.</string>
     <string name="web_pattern_attach">Koble til prosjekt</string>
     <string name="pattern_mark_up">Merk</string>
     <string name="pattern_mark_up_done">Ferdig</string>

@@ -314,7 +314,7 @@
     <string name="yarn_result_placeholder">Compila i campi per vedere quanti gomitoli ti servono</string>
     <string name="yarn_estimator_card_missing_values">Per questo filato non è ancora indicata la lunghezza o il peso per gomitolo.</string>
     <string name="yarn_picker_empty_action">Aggiungi filato in «Il mio filato»</string>
-    <string name="estimated_skeins">Occorrenza esatta: %s gomitoli</string>
+    <string name="estimated_skeins">Quantità necessaria: %s gomitoli</string>
     <string name="tool_result_placeholder">Compila i campi per vedere il risultato</string>
     <string name="invalid_input">Inserimento non valido</string>
     <string name="field_example_format">es. %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="web_pattern_edit_title">Modifica modello web</string>
     <string name="web_pattern_delete">Elimina modello web</string>
     <string name="web_pattern_delete_confirm_title">Eliminare il modello web?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s verrà rimosso dai modelli salvati della libreria.\n\nLe eventuali annotazioni PDF create nella libreria per questo modello verranno eliminate e non saranno più visibili nei progetti. I PDF già allegati ai progetti e le annotazioni PDF create nei progetti verranno conservati.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s verrà rimosso dai modelli salvati della libreria.</string>
     <string name="web_pattern_attach">Collega a un progetto</string>
     <string name="pattern_mark_up">Annota</string>
     <string name="pattern_mark_up_done">Fatto</string>

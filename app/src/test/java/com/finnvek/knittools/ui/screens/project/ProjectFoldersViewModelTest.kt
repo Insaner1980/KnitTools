@@ -475,7 +475,8 @@ class ProjectFoldersViewModelTest {
             vm.selectFolder(ProjectFolderFilter.Folder(2))
             coEvery { folderRepository.renameFolder(99, "Renamed") } returns ProjectFolderMutationResult.FolderMissing
             vm.renameFolder(99, "Renamed")
-            assertEquals(ProjectFolderMutationResult.FolderMissing, vm.folderState.value.mutationError)
+            assertEquals(ProjectFolderMutationResult.FolderMissing, vm.folderState.value.nameError)
+            assertNull(vm.folderState.value.mutationError)
             assertEquals(ProjectFolderFilter.Folder(2), vm.selectedFolderFilter.value)
             coVerify(exactly = 1) { folderRepository.renameFolder(99, "Renamed") }
         }

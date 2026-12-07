@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Fülle die Felder aus, um zu sehen, wie viele Knäuel du brauchst</string>
     <string name="yarn_estimator_card_missing_values">Für dieses Garn ist noch keine Lauflänge oder kein Gewicht pro Knäuel hinterlegt.</string>
     <string name="yarn_picker_empty_action">Garn in Mein Garn hinzufügen</string>
-    <string name="estimated_skeins">Genauer Bedarf: %s Knäuel</string>
+    <string name="estimated_skeins">Garnbedarf: %s Knäuel</string>
     <string name="tool_result_placeholder">Fülle die Felder aus, um das Ergebnis zu sehen</string>
     <string name="invalid_input">Ungültige Eingabe</string>
     <string name="field_example_format">z. B. %1$s</string>
@@ -1126,7 +1126,7 @@
     <string name="web_pattern_edit_title">Webanleitung bearbeiten</string>
     <string name="web_pattern_delete">Webanleitung löschen</string>
     <string name="web_pattern_delete_confirm_title">Webanleitung löschen?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s wird aus den gespeicherten Anleitungen in der Bibliothek entfernt.\n\nFalls für diese Anleitung PDF-Anmerkungen in der Bibliothek erstellt wurden, werden sie ebenfalls gelöscht und nicht mehr in Projekten angezeigt. Bereits an Projekte angehängte PDFs und innerhalb von Projekten erstellte PDF-Anmerkungen bleiben erhalten.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s wird aus den gespeicherten Anleitungen in der Bibliothek entfernt.</string>
     <string name="web_pattern_attach">Mit Projekt verknüpfen</string>
     <string name="pattern_mark_up">Markieren</string>
     <string name="pattern_mark_up_done">Fertig</string>

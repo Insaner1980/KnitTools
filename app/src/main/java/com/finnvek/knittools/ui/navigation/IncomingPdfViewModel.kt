@@ -166,9 +166,10 @@ class IncomingPdfViewModel
             viewModelScope.launch {
                 try {
                     val fileName =
-                        uri.lastPathSegment
-                            ?.substringAfterLast('/')
-                            ?.takeIf { it.endsWith(".pdf", ignoreCase = true) }
+                        patternDocumentStorage.readSharedPdfDisplayName(context, uri)
+                            ?: uri.lastPathSegment
+                                ?.substringAfterLast('/')
+                                ?.takeIf { it.endsWith(".pdf", ignoreCase = true) }
                             ?: context.getString(R.string.pattern_pdf_fallback_name)
                     receiveCopy(uri, fileName, requestVersion)
                 } finally {

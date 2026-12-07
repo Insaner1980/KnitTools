@@ -177,7 +177,7 @@ class SavedPatternDetailSourceTest {
 
     // CPD-OFF: This independent localization contract verifies its own resource coverage before testing deletion wording.
     @Test
-    fun `saved pattern deletion warnings cover pdf scope in every supported locale`() {
+    fun `web and PDF deletion messages describe their own scope in every supported locale`() {
         val builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
         val expectedDirectories = ProjectSourceFiles.configuredResourceDirectories()
         val files = ProjectSourceFiles.localizedStringFiles()
@@ -204,7 +204,11 @@ class SavedPatternDetailSourceTest {
                 }
 
                 "web_pattern_delete_confirm_message" -> {
-                    messages.add(resource.textContent to listOf("%1\$s"))
+                    val text = resource.textContent
+                    assertEquals("$file resource type", "string", resource.tagName)
+                    assertFalse("$file web confirmation mentions PDFs", text.contains("PDF", ignoreCase = true))
+                    assertFalse("$file web confirmation has an extra paragraph", text.contains("\\n\\n"))
+                    messages.add(text to listOf("%1\$s"))
                 }
 
                 "delete_patterns_confirm" -> {
@@ -234,23 +238,30 @@ class SavedPatternDetailSourceTest {
                 expectedPlaceholders,
                 placeholders.findAll(message).map { it.value }.toList(),
             )
-            val paragraphs = message.split("\\n\\n")
-            assertEquals("$file must explain deletion before confirmation", 2, paragraphs.size)
+            if (expectedPlaceholders != listOf("%1\$s")) assertPdfDeletionWarning(file, message)
+        }
+    }
+
+    private fun assertPdfDeletionWarning(
+        file: Path,
+        message: String,
+    ) {
+        val paragraphs = message.split("\\n\\n")
+        assertEquals("$file must explain deletion before confirmation", 2, paragraphs.size)
+        assertTrue(
+            "$file must distinguish PDF annotations and attachments",
+            Regex("PDF").findAll(paragraphs[1]).count() >= 3,
+        )
+        if (file.parent.fileName.toString() == "values") {
+            assertTrue(message.contains("Any PDF annotations made in the Library"))
+            assertTrue(message.contains("will no longer appear in projects"))
             assertTrue(
-                "$file must distinguish PDF annotations and attachments",
-                Regex("PDF").findAll(paragraphs[1]).count() >= 3,
+                message.contains(
+                    "PDFs already attached to projects and PDF annotations made within projects will be kept.",
+                ),
             )
-            if (file.parent.fileName.toString() == "values") {
-                assertTrue(message.contains("Any PDF annotations made in the Library"))
-                assertTrue(message.contains("will no longer appear in projects"))
-                assertTrue(
-                    message.contains(
-                        "PDFs already attached to projects and PDF annotations made within projects will be kept.",
-                    ),
-                )
-            } else {
-                assertFalse("$file must translate the warning", message.contains("Any PDF annotations"))
-            }
+        } else {
+            assertFalse("$file must translate the warning", message.contains("Any PDF annotations"))
         }
     }
 

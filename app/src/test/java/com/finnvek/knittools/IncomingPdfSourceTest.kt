@@ -62,11 +62,15 @@ class IncomingPdfSourceTest {
         val storage = ProjectSourceFiles.read(PATTERN_DOCUMENT_STORAGE)
 
         assertTrue(viewModel.contains("incomingReceiveActive.compareAndSet(false, true)"))
-        assertFalse(viewModel.contains("displayNameOrNull(uri)"))
+        assertFalse(viewModel.contains("displayNameOrNull("))
+        assertTrue(viewModel.contains("patternDocumentStorage.readSharedPdfDisplayName(context, uri)"))
+        assertTrue(storage.contains("ContentResolverBackupProviderIo.readOptionalMetadata(signal::cancel)"))
         assertTrue(storage.contains("PATTERN_PDF_IMPORT_MAX_BYTES = 100L * 1024L * 1024L"))
         assertTrue(storage.contains("coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES)"))
         assertTrue(storage.contains("ContentResolverBackupProviderIo(context)"))
-        assertTrue(storage.contains("pdfProviderIo(context).read("))
+        assertTrue(
+            storage.contains("provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }"),
+        )
     }
 
     private companion object {

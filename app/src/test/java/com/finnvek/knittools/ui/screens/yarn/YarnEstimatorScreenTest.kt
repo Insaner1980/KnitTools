@@ -43,10 +43,20 @@ class YarnEstimatorScreenTest {
     }
 
     @Test
-    fun `whole skeins omit the exact line and fractional skeins use one localized decimal`() {
+    fun `small fractional needs preserve useful precision and whole skein purchase amounts`() {
+        val small = checkNotNull(calculate("5", "200", "50"))
+        val larger = checkNotNull(calculate("650", "200", "50"))
+        val finnish = Locale.forLanguageTag("fi-FI")
+
+        assertEquals(YarnEstimate(1, 50.0, 0.025), small)
+        assertEquals(YarnEstimate(4, 200.0, 3.25), larger)
+        assertEquals("0.025", exactSkeinsText(small.exactSkeins, Locale.US))
+        assertEquals("3.25", exactSkeinsText(larger.exactSkeins, Locale.US))
+        assertEquals("0,025", exactSkeinsText(small.exactSkeins, finnish))
+        assertEquals("3,25", exactSkeinsText(larger.exactSkeins, finnish))
+        assertEquals("< 0,001", exactSkeinsText(1e-10, finnish))
+        assertEquals("≈ 0.013", exactSkeinsText(0.0126, Locale.US))
         assertNull(exactSkeinsText(2.0, Locale.US))
-        assertEquals("2.3", exactSkeinsText(2.31, Locale.US))
-        assertEquals("2,3", exactSkeinsText(2.31, Locale.forLanguageTag("fi-FI")))
     }
 
     @Test

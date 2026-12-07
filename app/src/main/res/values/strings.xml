@@ -318,7 +318,7 @@
     <string name="yarn_result_placeholder">Fill in the fields to see how many skeins you need</string>
     <string name="yarn_estimator_card_missing_values">This yarn has no length or weight per skein yet.</string>
     <string name="yarn_picker_empty_action">Add yarn in My Yarn</string>
-    <string name="estimated_skeins">Exact need: %s skeins</string>
+    <string name="estimated_skeins">Yarn needed: %s skeins</string>
     <string name="tool_result_placeholder">Enter valid values to see the result</string>
     <string name="invalid_input">Invalid input</string>
     <string name="field_example_format">e.g. %1$s</string>
@@ -1380,7 +1380,7 @@
     <string name="web_pattern_edit_title">Edit web pattern</string>
     <string name="web_pattern_delete">Delete web pattern</string>
     <string name="web_pattern_delete_confirm_title">Delete web pattern?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s will be removed from Saved patterns in the Library.\n\nAny PDF annotations made in the Library for this pattern will also be deleted and will no longer appear in projects. PDFs already attached to projects and PDF annotations made within projects will be kept.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s will be removed from Saved patterns in the Library.</string>
     <string name="web_pattern_attach">Attach to project</string>
     <string name="pattern_mark_up">Mark up</string>
     <string name="pattern_mark_up_done">Done</string>

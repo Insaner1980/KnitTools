@@ -699,23 +699,22 @@ class ProjectListViewModel
                 }
         }
 
-        fun clearFolderError() {
-            failedFolderMove = null
-            _folderState.update { it.copy(mutationError = null) }
+        fun clearFolderError(isNameEdit: Boolean = false) {
+            if (!isNameEdit) failedFolderMove = null
+            _folderState.update { it.withMutationError(null, isNameEdit) }
         }
 
         fun createFolder(name: String) =
-            mutateFolder {
-                folderRepository
-                    .createFolder(
-                        name,
-                    ).also { if (it.isSuccess) analytics.track(UsageEvent.FOLDER_CREATED) }
+            mutateFolder(isNameEdit = true) {
+                folderRepository.createFolder(name).also {
+                    if (it.isSuccess) analytics.track(UsageEvent.FOLDER_CREATED)
+                }
             }
 
         fun renameFolder(
             id: Long,
             name: String,
-        ) = mutateFolder { folderRepository.renameFolder(id, name) }
+        ) = mutateFolder(isNameEdit = true) { folderRepository.renameFolder(id, name) }
 
         fun moveFolder(
             id: Long,
@@ -753,16 +752,19 @@ class ProjectListViewModel
             }
         }
 
-        private fun mutateFolder(operation: suspend () -> ProjectFolderMutationResult) {
+        private fun mutateFolder(
+            isNameEdit: Boolean = false,
+            operation: suspend () -> ProjectFolderMutationResult,
+        ) {
             if (folderState.value.isMutating) return
-            _folderState.update { it.copy(isMutating = true, mutationError = null) }
+            _folderState.update { it.withMutationError(null, isNameEdit).copy(isMutating = true) }
             viewModelScope.launch {
                 try {
                     val result = operation()
                     if (result.isSuccess) {
                         folderEventChannel.send(result)
                     } else {
-                        _folderState.update { it.copy(mutationError = result) }
+                        _folderState.update { it.withMutationError(result, isNameEdit) }
                     }
                 } finally {
                     _folderState.update { it.copy(isMutating = false) }

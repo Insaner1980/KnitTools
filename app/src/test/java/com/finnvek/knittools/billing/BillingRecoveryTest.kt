@@ -17,6 +17,7 @@ import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.finnvek.knittools.data.datastore.AppPreferences
 import com.finnvek.knittools.data.datastore.PreferencesManager
+import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
@@ -66,6 +67,7 @@ abstract class BillingRecoveryFixture {
     protected val dispatcher = UnconfinedTestDispatcher()
     protected val client = mockk<BillingClient>(relaxed = true)
     protected val builder = mockk<BillingClient.Builder>(relaxed = true)
+    protected val ownershipCache = mockk<PurchaseOwnershipCache>(relaxed = true)
     protected lateinit var connection: BillingClientStateListener
     protected lateinit var purchaseUpdates: PurchasesUpdatedListener
     protected lateinit var billing: BillingManager
@@ -95,7 +97,7 @@ abstract class BillingRecoveryFixture {
         coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.ERROR)
         coEvery { client.queryProductDetails(any()) } returns
             ProductDetailsResult(result(BillingClient.BillingResponseCode.OK), emptyList())
-        billing = BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate))
+        billing = newBillingManager()
         trial = mockk<TrialManager>(relaxed = true)
         every { trial.trialState } returns trialStates
         pro = ProManager(trial, billing)
@@ -122,6 +124,9 @@ abstract class BillingRecoveryFixture {
         }
     }
 
+    protected fun newBillingManager(cache: PurchaseOwnershipCache = ownershipCache): BillingManager =
+        BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate), cache)
+
     protected fun purchased(): Purchase =
         mockk {
             every { products } returns listOf(BillingManager.PRODUCT_ID)
@@ -140,6 +145,58 @@ abstract class BillingRecoveryFixture {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillingRecoveryTest : BillingRecoveryFixture() {
+    @Test
+    fun `return after external redemption refreshes an older unfinished query`() =
+        runTest(dispatcher) {
+            val beforeRedemption = deferInitialQuery()
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
+            repeat(3) {
+                billing.onPurchaseHostPaused()
+                billing.refreshPurchasesOnResume()
+            }
+            coVerify(exactly = 1) { client.queryPurchasesAsync(any()) }
+
+            beforeRedemption.complete(purchases(BillingClient.BillingResponseCode.OK))
+            advanceUntilIdle()
+
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            coVerify(exactly = 2) { client.queryPurchasesAsync(any()) }
+        }
+
+    @Test
+    fun `ownership found on resume survives a fresh startup with Play unavailable`() =
+        runTest(dispatcher) {
+            var storedOwnership = false
+            coEvery { ownershipCache.read() } answers { storedOwnership }
+            coEvery { ownershipCache.write(any()) } answers { storedOwnership = firstArg() }
+            val ok = result(BillingClient.BillingResponseCode.OK)
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok.responseCode)
+            connection.onBillingSetupFinished(ok)
+            assertFalse(pro.isPro())
+
+            billing.onPurchaseHostPaused()
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok.responseCode, listOf(purchased()))
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+
+            billing.destroy()
+            billing = newBillingManager()
+            val restartedPro = ProManager(trial, billing)
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE)
+            billing.initialize()
+            restartedPro.initialize()
+            connection.onBillingSetupFinished(ok)
+            runCurrent()
+
+            assertTrue(billing.purchaseQueryFailed.value)
+            assertTrue(storedOwnership)
+            assertEquals(ProStatus.PRO_PURCHASED, restartedPro.proState.value.status)
+            assertTrue(restartedPro.proState.value.hasFeature(ProFeature.WIDGET, debugUnlockAllFeatures = false))
+        }
+
     @Test
     fun `restore waiting for setup can recover after initial ownership query fails`() =
         runTest(dispatcher) {
@@ -167,7 +224,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             val cached = CompletableDeferred<Boolean>()
             val cache = mockk<PurchaseOwnershipCache>(relaxed = true)
             coEvery { cache.read() } coAnswers { cached.await() }
-            billing = BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate), cache)
+            billing = newBillingManager(cache)
             billing.initialize()
             assertFalse(billing.purchaseStateReady.value)
 
@@ -467,15 +524,27 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         }
 
     @Test
-    fun `failed refresh preserves known purchased entitlement and readiness`() =
+    fun `failed follow-up on resume preserves known purchased entitlement and readiness`() =
         runTest(dispatcher) {
-            coEvery { client.queryPurchasesAsync(any()) } returns
-                purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
+            val owned = purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
+            coEvery { client.queryPurchasesAsync(any()) } returns owned
             connection.onBillingSetupFinished(result(BillingClient.BillingResponseCode.OK))
-            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.ERROR)
+            assertTrue(billing.isProPurchased.value)
 
-            assertEquals(RestorePurchasesResult.FAILED, billing.restorePurchasesWithResult())
+            val beforeResume = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { beforeResume.await() }
+            val restore = async { billing.restorePurchasesWithResult() }
+            runCurrent()
+            billing.onPurchaseHostPaused()
+            billing.refreshPurchasesOnResume()
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE)
+            beforeResume.complete(owned)
 
+            assertEquals(RestorePurchasesResult.RESTORED, restore.await())
+            advanceUntilIdle()
+
+            coVerify(exactly = 3) { client.queryPurchasesAsync(any()) }
             assertTrue(billing.isProPurchased.value)
             assertTrue(viewModel.proStateReady.value)
             assertEquals(ProStatus.PRO_PURCHASED, viewModel.proState.value.status)

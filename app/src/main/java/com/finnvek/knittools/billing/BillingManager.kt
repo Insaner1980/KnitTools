@@ -81,6 +81,7 @@ class BillingManager
         private var purchaseFlowGeneration = 0L
         private var purchaseHostPaused = false
         private var purchaseHostReturned = false
+        private var refreshOwnershipAfterQuery = false
         private var purchaseFlowDisconnected = false
         private var checkoutRetryJob: Job? = null
         private var checkoutRetryCount = 0
@@ -269,13 +270,17 @@ class BillingManager
         }
 
         fun onPurchaseHostPaused() {
-            if (_purchaseFlowInFlight.value) purchaseHostPaused = true
+            purchaseHostPaused = true
         }
 
         fun refreshPurchasesOnResume() {
             if (purchaseHostPaused) {
                 purchaseHostPaused = false
-                purchaseHostReturned = true
+                purchaseHostReturned = _purchaseFlowInFlight.value
+                if (!purchaseHostReturned && inFlightPurchaseQueryGeneration != null) {
+                    refreshOwnershipAfterQuery = true
+                    return
+                }
             }
             refreshPurchaseOwnership()
         }
@@ -390,6 +395,8 @@ class BillingManager
         }
 
         fun destroy() {
+            refreshOwnershipAfterQuery = false
+            purchaseHostPaused = false
             inFlightPurchaseQueryGeneration = null
             purchaseUpdatesListener = null
             purchaseQueryGeneration++
@@ -417,7 +424,6 @@ class BillingManager
             checkoutRetryJob?.cancel()
             checkoutRetryJob = null
             checkoutRetryCount = 0
-            purchaseHostPaused = false
             purchaseHostReturned = false
             purchaseFlowDisconnected = false
             _purchaseFlowInFlight.value = false
@@ -451,8 +457,19 @@ class BillingManager
             alreadyOwnedRecoveryJob?.start()
         }
 
-        @Suppress("TooGenericExceptionCaught")
         private suspend fun queryPurchasesInternal(): PurchaseQueryResult {
+            try {
+                return queryPlayOwnership()
+            } finally {
+                if (refreshOwnershipAfterQuery && inFlightPurchaseQueryGeneration == null) {
+                    refreshOwnershipAfterQuery = false
+                    refreshPurchaseOwnership()
+                }
+            }
+        }
+
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun queryPlayOwnership(): PurchaseQueryResult {
             val client = billingClient ?: return PurchaseQueryResult.Failure
             val queriedDisconnect = disconnectGeneration
             val checkoutToReconcile = returnedPurchaseFlow

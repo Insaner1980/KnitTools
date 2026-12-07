@@ -13,7 +13,13 @@ data class ProjectFoldersState(
     val readFailed: Boolean = false,
     val isMutating: Boolean = false,
     val mutationError: ProjectFolderMutationResult? = null,
+    val nameError: ProjectFolderMutationResult? = null,
 )
+
+internal fun ProjectFoldersState.withMutationError(
+    error: ProjectFolderMutationResult?,
+    isNameEdit: Boolean,
+): ProjectFoldersState = if (isNameEdit) copy(nameError = error) else copy(mutationError = error)
 
 internal fun ProjectFolderFilter.includes(folderId: Long?): Boolean =
     when (this) {

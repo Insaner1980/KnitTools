@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.CancellationSignal
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import com.finnvek.knittools.data.backup.BackupProviderIo
@@ -462,6 +463,16 @@ class PatternDocumentStorage
             }
         }
 
+        internal suspend fun readSharedPdfDisplayName(
+            context: Context,
+            uri: Uri,
+        ): String? {
+            val signal = CancellationSignal()
+            return ContentResolverBackupProviderIo.readOptionalMetadata(signal::cancel) {
+                context.contentResolver.displayNameOrNull(uri, signal)
+            }
+        }
+
         private suspend fun copyPdfSource(
             context: Context,
             sourceUri: Uri,
@@ -471,7 +482,8 @@ class PatternDocumentStorage
             val copyContext = coroutineContext
             when (sourceUri.scheme) {
                 ContentResolver.SCHEME_CONTENT -> {
-                    pdfProviderIo(context).read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }
+                    val provider = pdfProviderIo ?: ContentResolverBackupProviderIo(context).also { pdfProviderIo = it }
+                    provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }
                 }
 
                 ContentResolver.SCHEME_FILE -> {
@@ -486,9 +498,6 @@ class PatternDocumentStorage
                 }
             }
         }
-
-        private fun pdfProviderIo(context: Context): BackupProviderIo =
-            pdfProviderIo ?: ContentResolverBackupProviderIo(context).also { pdfProviderIo = it }
 
         private fun requireReadablePdf(
             context: Context,

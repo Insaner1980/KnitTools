@@ -279,10 +279,42 @@ class SavedPatternDetailWebScreenTest {
         composeRule
             .onNodeWithText(context.getString(R.string.web_pattern_delete_confirm_message, "Cable cardigan"))
             .assertIsDisplayed()
+        composeRule.onNodeWithText("PDF", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.cancel)).performClick()
         composeRule.runOnIdle { assertEquals(0, removed) }
-        // Valikko sulkeutui, joten ainoa Delete-teksti on vahvistusdialogin painike.
+        composeRule.onNodeWithText(context.getString(R.string.web_pattern_delete_confirm_title)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.web_pattern_delete)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.web_pattern_delete)).performClick()
         composeRule.runOnIdle { assertEquals(1, removed) }
+    }
+
+    @Test
+    fun pdfDetailKeepsThePdfAnnotationDeletionWarning() {
+        composeRule.setContent {
+            KnitToolsTheme {
+                SavedPatternDetailScreen(
+                    pattern =
+                        SavedPattern(
+                            id = 8L,
+                            source = SavedPatternSource.LocalFile,
+                            name = "QA PDF",
+                            designerName = null,
+                            localPdfUri = "file:///qa.pdf",
+                        ),
+                    onBack = {},
+                    onOpenPattern = {},
+                    onAttachToProject = { _, _ -> },
+                    projects = emptyList(),
+                    onRemove = {},
+                    deliverDeleteError = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.remove_pattern)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.saved_pattern_detail_remove_confirm)).assertIsDisplayed()
     }
 
     @Test

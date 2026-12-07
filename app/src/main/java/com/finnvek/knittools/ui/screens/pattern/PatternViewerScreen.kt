@@ -106,6 +106,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
+import com.finnvek.knittools.analytics.UsageDetail
+import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
 import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.di.AppDispatchers
@@ -130,6 +132,7 @@ import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.domain.model.webPatternUrlOrNull
 import com.finnvek.knittools.repository.ProjectDocumentMutationResult
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
+import com.finnvek.knittools.ui.LocalUsageAnalytics
 import com.finnvek.knittools.ui.components.BackIconButton
 import com.finnvek.knittools.ui.components.BadgePill
 import com.finnvek.knittools.ui.components.CancelButton
@@ -1525,6 +1528,7 @@ fun LibraryPatternViewerScreen(
     onBack: () -> Unit,
     annotationViewModelProvider: @Composable () -> PatternAnnotationViewModel,
 ) {
+    val analytics = LocalUsageAnalytics.current
     val annotationViewModel = annotationViewModelProvider()
     val annotationState by annotationViewModel.uiState.collectAsStateWithLifecycle()
     val exportContext = patternUri?.let { PatternPdfExportContext(it.toUri(), annotationState.owner) }
@@ -1574,10 +1578,28 @@ fun LibraryPatternViewerScreen(
                     TopBarActions(
                         onBack = onBack,
                         onJumpToPage = { currentPage = it },
-                        onReadingLineToggle = { readingLineEnabled = it },
+                        onReadingLineToggle = { enabled ->
+                            if (readingLineEnabled != enabled) {
+                                readingLineEnabled = enabled
+                                analytics.track(
+                                    UsageEvent.READING_AID_CHANGED,
+                                    UsageDetail.HORIZONTAL_GUIDE,
+                                    if (enabled) UsageDetail.ENABLED else UsageDetail.DISABLED,
+                                )
+                            }
+                        },
                         onReadingLineFollowToggle = {},
                         onReturnToCurrentRow = {},
-                        onVerticalReadingGuideToggle = { verticalReadingGuideEnabled = it },
+                        onVerticalReadingGuideToggle = { enabled ->
+                            if (verticalReadingGuideEnabled != enabled) {
+                                verticalReadingGuideEnabled = enabled
+                                analytics.track(
+                                    UsageEvent.READING_AID_CHANGED,
+                                    UsageDetail.VERTICAL_GUIDE,
+                                    if (enabled) UsageDetail.ENABLED else UsageDetail.DISABLED,
+                                )
+                            }
+                        },
                         onCenterVerticalReadingGuide = {
                             verticalReadingGuideXFraction = DEFAULT_READING_GUIDE_FRACTION
                         },

@@ -435,13 +435,13 @@ fun ProjectListScreen(
                 restoreSelectorFocus = true
             },
             onCreateFolder = {
-                viewModel.clearFolderError()
+                viewModel.clearFolderError(isNameEdit = true)
                 editingFolderId = null
                 editingFolderName = ""
                 showFolderNameDialog = true
             },
             onRenameFolder = { id ->
-                viewModel.clearFolderError()
+                viewModel.clearFolderError(isNameEdit = true)
                 editingFolderId = id
                 editingFolderName = folders.firstOrNull { it.id == id }?.name.orEmpty()
                 showFolderNameDialog = true
@@ -454,7 +454,7 @@ fun ProjectListScreen(
                 focusCreateFolder = false
                 deletingFolderId = it
             },
-            onRetry = viewModel::retryFolderLoading,
+            onRetry = if (folderState.readFailed) viewModel::retryFolderLoading else null,
             onDismiss = {
                 showFoldersSheet = false
                 restoreSelectorFocus = true
@@ -467,9 +467,9 @@ fun ProjectListScreen(
         ProjectFolderNameDialog(
             folderId = editingFolderId,
             initialName = editingFolderName,
-            canRetryError = folderState.mutationError == ProjectFolderMutationResult.PersistenceFailure,
+            canRetryError = folderState.nameError == ProjectFolderMutationResult.PersistenceFailure,
             errorMessage =
-                folderState.mutationError?.let {
+                folderState.nameError?.let {
                     stringResource(
                         it.errorResource(
                             if (editingFolderId == null) {
@@ -485,8 +485,11 @@ fun ProjectListScreen(
                 val id = editingFolderId
                 if (id == null) viewModel.createFolder(name) else viewModel.renameFolder(id, name)
             },
-            onDismiss = { showFolderNameDialog = false },
-            onClearError = viewModel::clearFolderError,
+            onDismiss = {
+                viewModel.clearFolderError(isNameEdit = true)
+                showFolderNameDialog = false
+            },
+            onClearError = { viewModel.clearFolderError(isNameEdit = true) },
         )
     }
     deletingFolderId?.let { id ->

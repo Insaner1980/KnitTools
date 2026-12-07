@@ -130,11 +130,12 @@ internal class ContentResolverBackupProviderIo internal constructor(
         val completion = CompletableDeferred<Result<Unit>>()
         val deadline =
             ProviderDeadline(
-                request,
+                request::cancelOpen,
                 noProgressTimeoutMillis,
                 watchdogExecutor,
                 descriptorCloserExecutor,
                 onFinished = { operationActive.set(false) },
+                closeDescriptor = request::closeDescriptor,
             ) { failure -> completion.complete(Result.failure(failure)) }
         val stream = runCatching(openLocalStream).onFailure { deadline.finish() }.getOrThrow()
         // The caller closes its local file before cleaning up the staging directory.
@@ -241,6 +242,8 @@ internal class ContentResolverBackupProviderIo internal constructor(
     companion object {
         private const val NO_PROGRESS_TIMEOUT_MILLIS = 30_000L
         private const val COPY_BUFFER_SIZE = 64 * 1024
+        private const val METADATA_TIMEOUT_MILLIS = 2_000L
+        private val metadataActive = AtomicBoolean()
         private val threadNumber = AtomicInteger()
         private val threadFactory =
             ThreadFactory { task ->
@@ -252,6 +255,51 @@ internal class ContentResolverBackupProviderIo internal constructor(
             ScheduledThreadPoolExecutor(1, threadFactory).apply {
                 removeOnCancelPolicy = true
             }
+
+        internal suspend fun readOptionalMetadata(
+            cancelQuery: () -> Unit,
+            lookup: () -> String?,
+        ): String? {
+            val caller = currentCoroutineContext()
+            caller.ensureActive()
+            if (!metadataActive.compareAndSet(false, true)) return null
+            val completion = CompletableDeferred<Result<String?>>()
+            val deadline =
+                ProviderDeadline(
+                    cancelQuery,
+                    METADATA_TIMEOUT_MILLIS,
+                    watchdog,
+                    descriptorCloser,
+                    onFinished = { metadataActive.set(false) },
+                ) { failure -> completion.complete(Result.failure(failure)) }
+            try {
+                worker.execute {
+                    val result =
+                        try {
+                            runCatching {
+                                deadline.call {
+                                    caller.ensureActive()
+                                    lookup()
+                                }
+                            }
+                        } finally {
+                            deadline.finish()
+                        }
+                    completion.complete(result)
+                }
+            } catch (_: RejectedExecutionException) {
+                deadline.finish()
+                return null
+            }
+            return try {
+                completion.await().getOrThrow()
+            } catch (cancelled: CancellationException) {
+                deadline.cancel(cancelled)
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        }
     }
 }
 
@@ -352,11 +400,12 @@ private class ProviderNoProgressException(
 ) : IOException("Provider made no progress", cause)
 
 internal class ProviderDeadline(
-    private val request: BackupProviderRequest,
+    private val cancelOpen: () -> Unit,
     timeoutMillis: Long,
     private val scheduler: ScheduledExecutorService,
     private val descriptorCloser: ExecutorService,
     private val onFinished: () -> Unit,
+    private val closeDescriptor: (() -> Unit)? = null,
     private val nanoTime: () -> Long = System::nanoTime,
     private val onStopped: (Throwable) -> Unit,
 ) {
@@ -456,13 +505,13 @@ internal class ProviderDeadline(
     private fun reserveAbort(): Boolean {
         if (abortStarted) return false
         abortStarted = true
-        pendingAborts = 2
+        pendingAborts = if (closeDescriptor == null) 1 else 2
         return true
     }
 
     private fun abortProvider() {
-        executeAbort { request.closeDescriptor() }
-        executeAbort { request.cancelOpen() }
+        closeDescriptor?.let(::executeAbort)
+        executeAbort(cancelOpen)
     }
 
     private fun executeAbort(block: () -> Unit) {

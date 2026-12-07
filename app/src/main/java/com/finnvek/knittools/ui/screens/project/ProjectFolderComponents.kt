@@ -121,7 +121,7 @@ fun ProjectFoldersSheet(
     onMoveEarlier: (Long) -> Unit,
     onMoveLater: (Long) -> Unit,
     onDeleteFolder: (Long) -> Unit,
-    onRetry: () -> Unit,
+    onRetry: (() -> Unit)?,
     onDismiss: () -> Unit,
     focusFolderId: Long? = null,
     focusCreateFolder: Boolean = false,
@@ -661,7 +661,7 @@ private fun FolderOptionLabel(
 @Composable
 private fun FolderError(
     message: String,
-    onRetry: () -> Unit,
+    onRetry: (() -> Unit)?,
     enabled: Boolean,
 ) {
     Text(
@@ -669,8 +669,10 @@ private fun FolderError(
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
     )
-    TextButton(onClick = onRetry, enabled = enabled, modifier = Modifier.heightIn(min = FolderActionMinHeight)) {
-        Text(stringResource(R.string.retry))
+    if (onRetry != null) {
+        TextButton(onClick = onRetry, enabled = enabled, modifier = Modifier.heightIn(min = FolderActionMinHeight)) {
+            Text(stringResource(R.string.retry))
+        }
     }
 }
 

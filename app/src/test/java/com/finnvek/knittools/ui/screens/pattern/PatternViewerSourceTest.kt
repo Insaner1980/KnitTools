@@ -41,13 +41,17 @@ class PatternViewerSourceTest {
     }
 
     @Test
-    fun `library pattern viewer keeps reading line state session local`() {
-        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+    fun `library pattern viewer keeps reading guides session local`() {
+        val viewer =
+            ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN).blockBetween(
+                "fun LibraryPatternViewerScreen(",
+                "@Composable\ninternal fun rememberPatternRenderState",
+            )
 
-        assertTrue(source.contains("var readingLineEnabled by rememberSaveable(patternUri)"))
-        assertTrue(source.contains("var readingLineYFraction by rememberSaveable(patternUri)"))
-        assertTrue(source.contains("readingLineEnabled = readingLineEnabled"))
-        assertTrue(source.contains("onReadingLineToggle = { readingLineEnabled = it }"))
+        assertTrue(viewer.contains("var readingLineEnabled by rememberSaveable(patternUri)"))
+        assertTrue(viewer.contains("var readingLineYFraction by rememberSaveable(patternUri)"))
+        assertTrue(viewer.contains("var verticalReadingGuideEnabled by rememberSaveable(patternUri)"))
+        assertTrue(viewer.contains("var verticalReadingGuideXFraction by rememberSaveable(patternUri)"))
     }
 
     @Test

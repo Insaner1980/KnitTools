@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Täytä kentät, niin näet, montako kerää tarvitset</string>
     <string name="yarn_estimator_card_missing_values">Langalle ei ole vielä tallennettu kerän pituutta tai painoa.</string>
     <string name="yarn_picker_empty_action">Lisää lanka Omiin lankoihin</string>
-    <string name="estimated_skeins">Tarkka menekki: %s kerää</string>
+    <string name="estimated_skeins">Menekki: %s kerää</string>
     <string name="tool_result_placeholder">Syötä kelvolliset arvot, niin näet tuloksen</string>
     <string name="invalid_input">Virheellinen syöte</string>
     <string name="field_example_format">esim. %1$s</string>
@@ -1410,7 +1410,7 @@
     <string name="web_pattern_edit_title">Muokkaa verkko-ohjetta</string>
     <string name="web_pattern_delete">Poista verkko-ohje</string>
     <string name="web_pattern_delete_confirm_title">Poistetaanko verkko-ohje?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s poistetaan Kirjaston Tallennetuista ohjeista.\n\nMyös tähän ohjeeseen kirjastossa mahdollisesti tehdyt PDF-merkinnät poistetaan, eivätkä ne enää näy projekteissa. Projekteihin jo liitetyt PDF:t ja projekteissa tehdyt PDF-merkinnät säilyvät.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s poistetaan Kirjaston Tallennetuista ohjeista.</string>
     <string name="web_pattern_attach">Liitä projektiin</string>
     <string name="pattern_mark_up">Merkitse</string>
     <string name="pattern_mark_up_done">Valmis</string>

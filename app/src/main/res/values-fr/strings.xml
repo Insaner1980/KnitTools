@@ -314,7 +314,7 @@
     <string name="yarn_result_placeholder">Remplissez les champs pour voir combien de pelotes il vous faut</string>
     <string name="yarn_estimator_card_missing_values">Ce fil n’a pas encore de longueur ni de poids par pelote.</string>
     <string name="yarn_picker_empty_action">Ajouter du fil dans Mon fil</string>
-    <string name="estimated_skeins">Besoin exact : %s pelotes</string>
+    <string name="estimated_skeins">Quantité nécessaire : %s pelotes</string>
     <string name="tool_result_placeholder">Remplissez les champs pour voir le résultat</string>
     <string name="invalid_input">Saisie invalide</string>
     <string name="field_example_format">p. ex. %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="web_pattern_edit_title">Modifier le modèle en ligne</string>
     <string name="web_pattern_delete">Supprimer le modèle en ligne</string>
     <string name="web_pattern_delete_confirm_title">Supprimer le modèle en ligne ?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s sera retiré des modèles enregistrés dans la bibliothèque.\n\nLes éventuelles annotations PDF créées dans la bibliothèque pour ce modèle seront aussi supprimées et ne seront plus visibles dans les projets. Les PDF déjà joints aux projets et les annotations PDF créées dans les projets seront conservés.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s sera retiré des modèles enregistrés dans la bibliothèque.</string>
     <string name="web_pattern_attach">Associer à un projet</string>
     <string name="pattern_mark_up">Annoter</string>
     <string name="pattern_mark_up_done">Terminé</string>

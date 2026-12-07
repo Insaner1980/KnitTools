@@ -3,23 +3,59 @@ package com.finnvek.knittools.data.backup
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 class BackupProviderDeadlineTest {
+    @Test
+    fun stalledOptionalMetadataReturnsWithoutWaitingForTheProvider() =
+        runBlocking {
+            val releaseLookup = CountDownLatch(1)
+            val cancelled = CountDownLatch(1)
+            try {
+                val name =
+                    withTimeout(10_000) {
+                        ContentResolverBackupProviderIo.readOptionalMetadata(cancelled::countDown) {
+                            releaseLookup.await()
+                            "late result"
+                        }
+                    }
+                assertNull(name)
+                assertTrue(cancelled.await(5, TimeUnit.SECONDS))
+                assertNull(ContentResolverBackupProviderIo.readOptionalMetadata({}) { "second lookup" })
+            } finally {
+                releaseLookup.countDown()
+            }
+        }
+
     @Test fun providerResultAfterDeadlineIsRejectedEvenWhenWatchdogHasNotRun() {
         var now = 0L
         val scheduler = mockk<ScheduledExecutorService>()
         every { scheduler.schedule(any<Runnable>(), any<Long>(), TimeUnit.NANOSECONDS) } returns
             mockk<ScheduledFuture<*>>(relaxed = true)
         val closer = mockk<ExecutorService>(relaxed = true)
-        val deadline = ProviderDeadline(mockk(), 30, scheduler, closer, onFinished = {}, nanoTime = { now }) {}
+        val deadline =
+            ProviderDeadline(
+                cancelOpen = {},
+                timeoutMillis = 30,
+                scheduler = scheduler,
+                descriptorCloser = closer,
+                onFinished = {},
+                closeDescriptor = {},
+                nanoTime = { now },
+                onStopped = {},
+            )
 
         assertThrows(IOException::class.java) {
             deadline.call {
@@ -39,7 +75,16 @@ class BackupProviderDeadlineTest {
             mockk<ScheduledFuture<*>>(relaxed = true)
         }
         val closer = mockk<ExecutorService>(relaxed = true)
-        val deadline = ProviderDeadline(mockk(), 30_000, scheduler, closer, onFinished = {}, onStopped = {})
+        val deadline =
+            ProviderDeadline(
+                cancelOpen = {},
+                timeoutMillis = 30_000,
+                scheduler = scheduler,
+                descriptorCloser = closer,
+                onFinished = {},
+                closeDescriptor = {},
+                onStopped = {},
+            )
         deadline.call { Unit }
 
         val result =
@@ -63,7 +108,17 @@ class BackupProviderDeadlineTest {
         every { scheduler.schedule(any<Runnable>(), any<Long>(), TimeUnit.NANOSECONDS) } returns
             mockk<ScheduledFuture<*>>(relaxed = true)
         val closer = mockk<ExecutorService>(relaxed = true)
-        val deadline = ProviderDeadline(mockk(), 30, scheduler, closer, onFinished = {}, nanoTime = { now }) {}
+        val deadline =
+            ProviderDeadline(
+                cancelOpen = {},
+                timeoutMillis = 30,
+                scheduler = scheduler,
+                descriptorCloser = closer,
+                onFinished = {},
+                closeDescriptor = {},
+                nanoTime = { now },
+                onStopped = {},
+            )
         deadline.call { Unit }
 
         assertEquals(0, deadline.call { 0 })

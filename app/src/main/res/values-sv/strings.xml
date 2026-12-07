@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Fyll i fälten för att se hur många nystan du behöver</string>
     <string name="yarn_estimator_card_missing_values">Garnet har ännu ingen längd eller vikt per nystan.</string>
     <string name="yarn_picker_empty_action">Lägg till garn i Mitt garn</string>
-    <string name="estimated_skeins">Exakt behov: %s nystan</string>
+    <string name="estimated_skeins">Garnåtgång: %s nystan</string>
     <string name="tool_result_placeholder">Fyll i fälten för att se resultatet</string>
     <string name="invalid_input">Ogiltig inmatning</string>
     <string name="field_example_format">t.ex. %1$s</string>
@@ -1143,7 +1143,7 @@
     <string name="web_pattern_edit_title">Redigera webbmönster</string>
     <string name="web_pattern_delete">Ta bort webbmönster</string>
     <string name="web_pattern_delete_confirm_title">Ta bort webbmönstret?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s tas bort från sparade mönster i biblioteket.\n\nEventuella PDF-anteckningar som gjorts i biblioteket för det här mönstret tas också bort och visas inte längre i projekt. PDF-filer som redan är bifogade till projekt och PDF-anteckningar som gjorts i projekten behålls.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s tas bort från sparade mönster i biblioteket.</string>
     <string name="web_pattern_attach">Koppla till projekt</string>
     <string name="pattern_mark_up">Markera</string>
     <string name="pattern_mark_up_done">Klar</string>

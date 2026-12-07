@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Vul de velden in om te zien hoeveel bollen je nodig hebt</string>
     <string name="yarn_estimator_card_missing_values">Voor dit garen is nog geen lengte of gewicht per bol ingevuld.</string>
     <string name="yarn_picker_empty_action">Voeg garen toe in Mijn garen</string>
-    <string name="estimated_skeins">Exact nodig: %s bollen</string>
+    <string name="estimated_skeins">Benodigd: %s bollen</string>
     <string name="tool_result_placeholder">Vul de velden in om het resultaat te zien</string>
     <string name="invalid_input">Ongeldige invoer</string>
     <string name="field_example_format">bijv. %1$s</string>
@@ -1126,7 +1126,7 @@
     <string name="web_pattern_edit_title">Webpatroon bewerken</string>
     <string name="web_pattern_delete">Webpatroon verwijderen</string>
     <string name="web_pattern_delete_confirm_title">Webpatroon verwijderen?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s wordt uit de bewaarde patronen in de bibliotheek verwijderd.\n\nEventuele PDF-annotaties die in de bibliotheek voor dit patroon zijn gemaakt, worden ook verwijderd en zijn niet meer zichtbaar in projecten. PDF-bestanden die al aan projecten zijn gekoppeld en PDF-annotaties die binnen projecten zijn gemaakt, blijven behouden.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s wordt uit de bewaarde patronen in de bibliotheek verwijderd.</string>
     <string name="web_pattern_attach">Aan project koppelen</string>
     <string name="pattern_mark_up">Markeren</string>
     <string name="pattern_mark_up_done">Klaar</string>

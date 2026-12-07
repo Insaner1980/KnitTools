@@ -308,7 +308,7 @@
     <string name="yarn_result_placeholder">Udfyld felterne for at se, hvor mange nøgler du skal bruge</string>
     <string name="yarn_estimator_card_missing_values">Garnet har endnu ingen længde eller vægt pr. nøgle.</string>
     <string name="yarn_picker_empty_action">Tilføj garn i Mit garn</string>
-    <string name="estimated_skeins">Præcist behov: %s nøgler</string>
+    <string name="estimated_skeins">Behov: %s nøgler</string>
     <string name="tool_result_placeholder">Udfyld felterne for at se resultatet</string>
     <string name="invalid_input">Ugyldigt input</string>
     <string name="field_example_format">f.eks. %1$s</string>
@@ -1126,7 +1126,7 @@
     <string name="web_pattern_edit_title">Rediger webmønster</string>
     <string name="web_pattern_delete">Slet webmønster</string>
     <string name="web_pattern_delete_confirm_title">Slet webmønsteret?</string>
-    <string name="web_pattern_delete_confirm_message">%1$s fjernes fra Gemte opskrifter i biblioteket.\n\nEventuelle PDF-annotationer oprettet i biblioteket til denne opskrift slettes også og vises ikke længere i projekter. PDF-filer, der allerede er vedhæftet projekter, og PDF-annotationer oprettet i projekterne bevares.</string>
+    <string name="web_pattern_delete_confirm_message">%1$s fjernes fra Gemte opskrifter i biblioteket.</string>
     <string name="web_pattern_attach">Tilknyt til projekt</string>
     <string name="pattern_mark_up">Markér</string>
     <string name="pattern_mark_up_done">Færdig</string>

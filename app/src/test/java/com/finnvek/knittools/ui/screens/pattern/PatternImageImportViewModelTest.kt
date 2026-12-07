@@ -381,7 +381,9 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
 
             viewModel.createPatternPdf()
             runCurrent()
+            every { storage.inspectStagedImage(any()) } throws java.io.IOException("Unreadable image")
             viewModel.markPreviewFailed(page.id)
+            runCurrent()
             val convertingState = viewModel.uiState.value
             conversion.complete(outputUri to "generated.pdf")
             runCurrent()
@@ -666,7 +668,9 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
                 vm.uiState.value.selection.pages
                     .single()
                     .id
+            every { storage.inspectStagedImage(any()) } throws java.io.IOException("Unreadable image")
             vm.markPreviewFailed(brokenPage)
+            runCurrent()
             assertEquals(setOf(brokenPage), vm.uiState.value.invalidPageIds)
             assertEquals(PatternImageImportError.UNSUPPORTED, vm.uiState.value.error)
             vm.createPatternPdf()
@@ -679,6 +683,13 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
             verify(exactly = 1) { storage.deleteImportSession(context, 7L, oldSession) }
             vm.consumeCloseRequest()
             acceptImage("valid")
+            every { storage.inspectStagedImage(any()) } returns PatternImageInfo(100, 200)
+            vm.markPreviewFailed(
+                vm.uiState.value.selection.pages
+                    .single()
+                    .id,
+            )
+            runCurrent()
 
             assertNotEquals(oldSession, vm.uiState.value.sessionId)
             assertTrue(

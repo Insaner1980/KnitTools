@@ -14,8 +14,8 @@ from pathlib import Path
 
 PACKAGE = "com.finnvek.knittools.activepolicytest"
 ACTIVITY = f"{PACKAGE}/com.finnvek.knittools.MainActivity"
-TITLE = "Your Pro Trial Has Ended"
-EMPTY_PROJECTS = "What's on Your Needles?"
+TITLE = "Your Pro trial has ended"
+EMPTY_PROJECTS = "What's on your needles?"
 
 
 def require(condition, message):
@@ -176,7 +176,8 @@ def main():
 
         wait_for("Android saved the stopped Activity", saved_activity)
         before = preferences(f"{name}-before-kill", claimed=True)
-        adb("shell", "am", "kill", PACKAGE)
+        require(pid() == old_pid and old_pid.isdigit(), "Target process changed before termination")
+        adb("shell", "run-as", PACKAGE, "kill", "-9", old_pid)
         wait_for("old process ended", lambda: not pid())
         processes = adb("shell", "ps", "-A", "-o", "PID,NAME")
         require(not re.search(rf"^\s*{old_pid}\s", processes, re.MULTILINE), "Old PID is still alive")
@@ -187,7 +188,11 @@ def main():
         adb("shell", "input", "keyevent", "KEYCODE_APP_SWITCH")
         cards = wait_for(
             "KnitTools retained Recents card",
-            lambda: [node for node in layout(f"{name}-recents") if node.get("content-desc", "").startswith("KnitTools")],
+            lambda: [
+                node for node in layout(f"{name}-recents")
+                if node.get("content-desc", "").startswith("KnitTools") and node.get("center")
+                and not node.get("hidden", False) and not node.get("off-screen", False)
+            ],
         )
         tap(cards[0])
         wait_text(TITLE if pending else EMPTY_PROJECTS, f"{name}-restored-ui")

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
@@ -235,21 +236,23 @@ class AdaptiveInsightsTest : AdaptiveRouteTestFixture() {
                 )
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(listOf(fold)))
             list().performScrollToKey("context")
-            rule.onAllNodesWithText(app.getString(R.string.insights_all_time)).onLast().performClick()
+            rule.onAllNodesWithText(rule.activity.getString(R.string.insights_all_time)).onLast().performClick()
             rule.onNode(isPopup()).assertIsDisplayed()
-            assertFocusedWindowOutside(fold)
+            assertFocusedWindowOutside(fold, "range")
             back()
-            rule.onAllNodesWithText(app.getString(R.string.all_projects)).onLast().performClick()
-            assertFocusedWindowOutside(fold)
+            rule.onAllNodesWithText(rule.activity.getString(R.string.all_projects)).onLast().performClick()
+            assertFocusedWindowOutside(fold, "project")
             back()
             list().performScrollToKey("completion_events")
             rule
-                .onAllNodesWithText(app.getString(R.string.show_more))
+                .onAllNodesWithText(rule.activity.getString(R.string.show_more))
                 .onLast()
                 .performScrollTo()
                 .performClick()
-            assertFocusedWindowOutside(fold)
-            rule.onNodeWithTag("completion_history").performScrollToNode(hasText(name(5)))
+            assertFocusedWindowOutside(fold, "completion")
+            val history = rule.onNodeWithTag("completion_history")
+            history.performTouchInput { swipeUp() }
+            history.performScrollToNode(hasText(name(5)))
             rule.onNode(hasText(name(5)) and hasAnyAncestor(hasTestTag("completion_history"))).assertIsDisplayed()
             back()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
@@ -340,9 +343,12 @@ class AdaptiveInsightsTest : AdaptiveRouteTestFixture() {
         )
     }
 
-    private fun assertFocusedWindowOutside(fold: FoldingFeature) {
+    private fun assertFocusedWindowOutside(
+        fold: FoldingFeature,
+        surface: String,
+    ) {
         rule.waitUntil(10_000) { focusedWindowOutside(fold) }
-        screenshot("fold-${fold.orientation}")
+        screenshot("$surface-${fold.orientation}")
     }
 
     private fun storedData(): List<String> =

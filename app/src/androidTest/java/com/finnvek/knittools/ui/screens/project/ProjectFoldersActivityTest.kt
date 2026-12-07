@@ -138,6 +138,26 @@ class ProjectFoldersActivityTest {
                     ProjectFolderAssignmentEntity(folderProjectId, folderId),
                 )
                 folderProjectBefore = requireNotNull(database.counterProjectDao().getProject(folderProjectId))
+                database.projectDocumentDao().insert(
+                    ProjectDocumentEntity(
+                        projectId = folderProjectId,
+                        savedPatternId = null,
+                        documentKey = "folder-test",
+                        label = "Folder document",
+                        localPdfUri = "file:///folder-test.pdf",
+                        sortOrder = 0,
+                        isPrimary = true,
+                        currentPage = 0,
+                        rowMapping = null,
+                        readingLineEnabled = false,
+                        readingLineYFraction = 0.5f,
+                        readingLineFollowCurrentRow = false,
+                        verticalReadingGuideEnabled = false,
+                        verticalReadingGuideXFraction = 0.5f,
+                        createdAt = 1L,
+                        updatedAt = 1L,
+                    ),
+                )
                 projectDocumentsBefore = database.projectDocumentDao().getForProject(folderProjectId)
                 val now = System.currentTimeMillis()
                 val bootCount =

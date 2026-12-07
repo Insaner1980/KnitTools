@@ -122,6 +122,7 @@ class CounterRepositoryMainCounterChangeTest {
                 )
                 projectDao.updateCurrentStitch(7L, 0, any())
                 counterDao.updateCount(20L, 7)
+                counterDao.updateRepeatSectionState(22L, 2, 3)
             }
             coVerify(exactly = 0) { counterDao.updateCount(21L, any()) }
         }
@@ -716,6 +717,9 @@ private fun linkedCounterDao(
                         name = "Repeat section",
                         count = 0,
                         counterType = "REPEAT_SECTION",
+                        repeatStartRow = 1,
+                        repeatEndRow = 5,
+                        totalRepeats = 4,
                         linkedToMainCounter = repeatSectionLinked,
                     ),
                 ),

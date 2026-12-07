@@ -168,6 +168,31 @@ class WebPatternRepositoryTest {
 
     // CPD-OFF: Paivitystestien skenaariokohtainen DAO-fixture pidetaan testin yhteydessa.
     @Test
+    fun `existing web link with a normalized Ravelry path can still edit metadata`() =
+        runTest {
+            val url = "https://www.ravelry.com/patterns/library/./scarf"
+            val canonical = "https://www.ravelry.com/patterns/library/scarf"
+            val current = webEntity(7).copy(originalUrl = url, canonicalUrl = url)
+            coEvery { dao.getById(7) } returns current
+            coEvery { dao.getByCanonicalUrlExcludingId(canonical, 7) } returns null
+            coEvery { dao.getAllOnce() } returns listOf(current)
+            val repository = repository()
+            val input = WebPatternInput("Scarf", "Designer", url)
+
+            assertEquals(WebPatternMutationResult.Updated(7), repository.updateWebPattern(7, current.updatedAt, input))
+            val saved = slot<SavedPatternEntity>()
+            coVerify { dao.update(capture(saved)) }
+            assertEquals("Scarf", saved.captured.name)
+            assertEquals(url, saved.captured.originalUrl)
+            assertEquals(canonical, saved.captured.canonicalUrl)
+            assertEquals(WebPatternMutationResult.RavelryOwnedUrl, repository.createWebPattern(input))
+            assertEquals(
+                WebPatternMutationResult.RavelryOwnedUrl,
+                repository.updateWebPattern(7, current.updatedAt, input.copy(url = "$canonical-other")),
+            )
+        }
+
+    @Test
     fun `update excludes self upgrades compatible legacy and propagates linked title atomically`() =
         runTest {
             val current =

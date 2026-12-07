@@ -68,6 +68,24 @@ class ProjectYarnUsageViewModelTest {
         text: String,
     ) = edit(field, text, Locale.forLanguageTag("fi"))
 
+    @Test
+    fun pendingUnitDoesNotReinterpretInvalidAmountAfterRatioEdit() {
+        val locale = java.util.Locale.US
+        var draft = YarnUsageDraft(1, YarnUsageSource(yarnCardId = 2), "Wool")
+        draft =
+            draft
+                .switchUnit(YarnUsageUnit.GRAMS)
+                .edit(YarnUsageField.PLANNED, "?", locale)
+                .edit(YarnUsageField.LENGTH, "200", locale)
+                .edit(YarnUsageField.WEIGHT, "100", locale)
+        assertEquals(YarnUsageUnit.METERS, draft.unit)
+        assertEquals(YarnUsageUnit.GRAMS, draft.pendingUnit)
+        assertEquals("?", draft.planned.text)
+        draft = draft.edit(YarnUsageField.PLANNED, "100", locale)
+        assertEquals(YarnUsageUnit.GRAMS, draft.unit)
+        assertEquals(100.0, draft.planned.value)
+    }
+
     private fun ProjectYarnUsageViewModel.draft(): YarnUsageDraft = requireNotNull(editor.value.draft)
 
     @Test

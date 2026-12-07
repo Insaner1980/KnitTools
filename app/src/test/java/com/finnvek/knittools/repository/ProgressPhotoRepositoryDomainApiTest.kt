@@ -184,6 +184,10 @@ class ProgressPhotoRepositoryDomainApiTest {
 
             assertEquals(listOf(4L), photos.map { it.id })
             assertEquals(emptyList<Long>(), dao.deletedIds)
+            every { storage.photoAvailability(context, externalUri) } returnsMany
+                listOf(PhotoAvailability.Unreachable, PhotoAvailability.Available)
+            val restored = repository.getPhotosForProject(7L).first { it.size == 2 }
+            assertEquals(setOf(3L, 4L), restored.map { it.id }.toSet())
         }
 
     @Test

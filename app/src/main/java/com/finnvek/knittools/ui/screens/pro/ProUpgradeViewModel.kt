@@ -75,12 +75,12 @@ class ProUpgradeViewModel
                 try {
                     val result = proManager.startTrial()
                     if (result == TrialStartResult.Started) trialJourneyCoordinator.requestStartedJourney()
-                    _statusMessageRes.value =
-                        if (result == TrialStartResult.Failed) {
-                            com.finnvek.knittools.R.string.pro_trial_start_failed
-                        } else {
-                            null
-                        }
+                    val failureMessage = com.finnvek.knittools.R.string.pro_trial_start_failed
+                    if (result == TrialStartResult.Failed) {
+                        _statusMessageRes.value = failureMessage
+                    } else {
+                        _statusMessageRes.compareAndSet(failureMessage, null)
+                    }
                 } finally {
                     _isStartingTrial.value = false
                 }

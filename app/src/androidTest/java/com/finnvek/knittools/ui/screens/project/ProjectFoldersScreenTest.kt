@@ -165,7 +165,7 @@ class ProjectFoldersScreenTest {
         runBlocking { onboardingJob.cancelAndJoin() }
         onboardingFile.delete()
         database.close()
-        if (ProPolicyTestControl.isActive) ProPolicyTestControl.setPurchased(false)
+        if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
     }
 
     @Test

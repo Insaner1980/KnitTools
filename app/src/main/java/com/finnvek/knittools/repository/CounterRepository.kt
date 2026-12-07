@@ -36,6 +36,7 @@ import com.finnvek.knittools.domain.calculator.MAX_TARGET_ROWS
 import com.finnvek.knittools.domain.calculator.ProjectCounterLogic
 import com.finnvek.knittools.domain.calculator.ProjectStartValues
 import com.finnvek.knittools.domain.calculator.ReadingLineLocationResolution
+import com.finnvek.knittools.domain.calculator.RepeatSectionLogic
 import com.finnvek.knittools.domain.calculator.TargetInput
 import com.finnvek.knittools.domain.calculator.evaluateActiveSessionTime
 import com.finnvek.knittools.domain.calculator.parseMapping
@@ -1297,7 +1298,7 @@ class CounterRepository
             if (after.count == before.count) return false
 
             val updatedAt = System.currentTimeMillis()
-            val linkedDeltas = applyLinkedCounterDelta(id, after.count - before.count)
+            val linkedDeltas = applyCounterPositions(id, after.count, after.count - before.count)
             dao.updateCounterStateWithHistory(
                 projectId = id,
                 count = after.count,
@@ -1329,8 +1330,9 @@ class CounterRepository
             dao.deleteHistoryById(history.id)
             resetCurrentStitchIfNeeded(id, project, updatedAt)
             val linkedDeltas = history.linkedCounterDeltasJson?.let(LinkedCounterDeltas::decode)
-            applyLinkedCounterDelta(
+            applyCounterPositions(
                 id,
+                history.previousValue,
                 history.previousValue - history.newValue,
                 linkedDeltas?.mapValues { (_, delta) -> -delta },
             )
@@ -1427,16 +1429,24 @@ class CounterRepository
                     MainCounterChange.Undo -> "undo"
                 }
 
-        private suspend fun applyLinkedCounterDelta(
+        private suspend fun applyCounterPositions(
             projectId: Long,
+            mainCount: Int,
             delta: Int,
             counterDeltas: Map<Long, Int>? = null,
         ): Map<Long, Int> {
             if (delta == 0) return emptyMap()
             val appliedDeltas = mutableMapOf<Long, Int>()
-            projectCounterDao
-                .getCountersForProject(projectId)
-                .first()
+            val counters = projectCounterDao.getCountersForProject(projectId).first()
+            for (counter in counters) {
+                if (counter.counterType == ProjectCounterType.REPEAT_SECTION.persistedValue) {
+                    val updated = RepeatSectionLogic.updatePosition(counter.toDomain(), mainCount)
+                    if (updated.count != counter.count || updated.currentRepeat != counter.currentRepeat) {
+                        projectCounterDao.updateRepeatSectionState(counter.id, updated.count, updated.currentRepeat)
+                    }
+                }
+            }
+            counters
                 .filter { counter ->
                     (counterDeltas?.containsKey(counter.id) ?: counter.linkedToMainCounter) &&
                         ProjectCounterLogic.canLinkToMainCounter(
@@ -2425,8 +2435,48 @@ private fun applyNoteBlockDeletion(
     return if (baseIndex == base.size) {
         merged.joinToString(MERGED_NOTES_SEPARATOR)
     } else {
-        mergeNoteBlockCounts(base, kept, otherBlocks)
+        var prefix = 0
+        while (prefix < minOf(base.size, otherBlocks.size) && base[prefix] == otherBlocks[prefix]) prefix++
+        val suffix = alignNoteBlockSuffix(base, otherBlocks, prefix, retained)
+        val middle = base.subList(prefix, base.size - suffix)
+        val middleKept = middle.filterIndexed { index, _ -> retained[prefix + index] }
+        val mergedMiddle =
+            mergeNoteBlockCounts(
+                middle,
+                middleKept,
+                otherBlocks.subList(
+                    prefix,
+                    otherBlocks.size - suffix,
+                ),
+            )
+        (
+            base.take(prefix).filterIndexed { index, _ -> retained[index] } +
+                mergedMiddle + base.takeLast(suffix).filterIndexed { index, _ -> retained[base.size - suffix + index] }
+        ).joinToString(MERGED_NOTES_SEPARATOR)
     }
+}
+
+private fun alignNoteBlockSuffix(
+    base: List<String>,
+    other: List<String>,
+    prefix: Int,
+    retained: BooleanArray,
+): Int {
+    val limit = minOf(base.size, other.size) - prefix
+    var suffix = 0
+    while (suffix < limit && base[base.lastIndex - suffix] == other[other.lastIndex - suffix]) suffix++
+    val boundary = base.size - suffix
+    if (suffix == 0 || boundary == prefix || base[boundary - 1] != base[boundary]) return suffix
+
+    // The local subsequence keeps the earliest copies in a run of identical blocks.
+    // If only its tail matches, assign those kept copies to the matching tail first.
+    val block = base[boundary]
+    var start = boundary - 1
+    while (start > prefix && base[start - 1] == block) start--
+    var end = boundary + 1
+    while (end < base.size && base[end] == block) end++
+    retained.reverse(start, end)
+    return suffix
 }
 
 private fun String.startsWithLineBreak(): Boolean = firstOrNull() == '\n' || firstOrNull() == '\r'
@@ -2449,7 +2499,7 @@ private fun mergeNoteBlockCounts(
     base: List<String>,
     kept: List<String>,
     other: List<String>,
-): String {
+): List<String> {
     val baseCounts = base.groupingBy { it }.eachCount()
     val keptCounts = kept.groupingBy { it }.eachCount()
     val remaining =
@@ -2465,7 +2515,7 @@ private fun mergeNoteBlockCounts(
             val count = remaining.getValue(block)
             if (count > 0) remaining[block] = count - 1
             count > 0
-        }.joinToString(MERGED_NOTES_SEPARATOR)
+        }
 }
 
 private fun String.removeKnownPrefix(prefix: String): String? =

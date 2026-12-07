@@ -7,6 +7,7 @@ import com.finnvek.knittools.domain.model.KnitSession
 import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.repository.SessionInsightsFacts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -177,6 +178,17 @@ class InsightsSessionAccumulatorTest {
         assertEquals(setOf(date), buckets.keys)
         assertEquals(60L, buckets.getValue(date).totalSeconds)
         assertEquals(1L, buckets.getValue(date).totalRows)
+    }
+
+    @Test fun onlyRecordedRowsEnableRowPace() {
+        val accumulator =
+            InsightsSessionAccumulator(params(TimeRange.ALL_TIME), SessionInsightsFacts(true, emptyList()))
+        val legacy = session(today, 1, 60, 2)
+        assertFalse(accumulator.allSessionsMeasureRows)
+        accumulator.add(legacy.copy(counterUnit = MainCounterLabelSlot(MainCounterLabelType.ROWS)))
+        assertTrue(accumulator.allSessionsMeasureRows)
+        accumulator.add(legacy.copy(counterUnit = null))
+        assertFalse(accumulator.allSessionsMeasureRows)
     }
 
     @Test fun futureBucketsContributeDurationWithoutRetainingInvisibleCharts() {

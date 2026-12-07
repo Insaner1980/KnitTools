@@ -208,14 +208,20 @@ class BackupPostCommitCancellationTest {
             assertArrayEquals(expectedBytes, restoredFile.readBytes())
         } finally {
             gate.release.countDown()
-            scenario?.close()
-            runBlocking {
-                withTimeout(15_000) { firstScope?.join() }
-                scope.coroutineContext[Job]?.cancelAndJoin()
+            try {
+                scenario?.close()
+                runBlocking {
+                    try {
+                        withTimeout(15_000) { firstScope?.join() }
+                    } finally {
+                        scope.coroutineContext[Job]?.cancelAndJoin()
+                    }
+                }
+            } finally {
+                db.close()
+                check(root.canonicalPath.startsWith(app.cacheDir.canonicalPath + File.separator))
+                check(root.deleteRecursively())
             }
-            db.close()
-            check(root.canonicalPath.startsWith(app.cacheDir.canonicalPath + File.separator))
-            check(root.deleteRecursively())
         }
     }
 

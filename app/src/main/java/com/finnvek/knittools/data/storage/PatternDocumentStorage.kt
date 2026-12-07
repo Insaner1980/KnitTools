@@ -502,7 +502,7 @@ class PatternDocumentStorage
                 val storageManager = context.getSystemService(StorageManager::class.java)
                 val storageUuid = storageManager.getUuidForPath(context.filesDir)
                 (
-                    storageManager.getAllocatableBytes(storageUuid) -
+                    minOf(context.filesDir.usableSpace, storageManager.getAllocatableBytes(storageUuid)) -
                         PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
                 ).coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES).takeIf { it > 0L }
             } catch (_: IOException) {

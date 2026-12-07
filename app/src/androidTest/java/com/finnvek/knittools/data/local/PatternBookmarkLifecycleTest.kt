@@ -90,9 +90,9 @@ class PatternBookmarkLifecycleTest {
             val firstLayerId = layerDao.insert(projectLayer(projectId = 1, documentKey = ORIGINAL_KEY, active = true))
             layerDao.insert(projectLayer(projectId = 2, documentKey = ORIGINAL_KEY, active = true))
             val documentDao = database.projectDocumentDao()
-            val firstDocument = document(projectId = 1, documentKey = ORIGINAL_KEY)
+            val firstDocument = document(projectId = 1, documentKey = ORIGINAL_KEY).copy(savedPatternId = 91)
             var firstDocumentId = documentDao.insert(firstDocument)
-            documentDao.insert(document(projectId = 2, documentKey = ORIGINAL_KEY))
+            documentDao.insert(document(projectId = 2, documentKey = ORIGINAL_KEY).copy(savedPatternId = 91))
 
             assertTrue(repository.add(1, ORIGINAL_KEY, "Body", 1, 0.4f) is PatternBookmarkMutationResult.Success)
             assertTrue(repository.add(2, ORIGINAL_KEY, "Sleeve", 2, 0.6f) is PatternBookmarkMutationResult.Success)
@@ -165,7 +165,9 @@ class PatternBookmarkLifecycleTest {
                     .map { it.name },
             )
 
+            assertEquals(91L, checkNotNull(documentDao.getById(firstDocumentId)).savedPatternId)
             savedPatternDao.deleteById(91)
+            assertEquals(null, checkNotNull(documentDao.getById(firstDocumentId)).savedPatternId)
             assertEquals(1, bookmarkDao.observeForProjectDocument(1, ORIGINAL_KEY).first().size)
 
             projectDao.delete(1)

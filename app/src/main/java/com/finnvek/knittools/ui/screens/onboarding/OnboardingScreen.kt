@@ -212,7 +212,17 @@ fun OnboardingRoute(
                     selectPdf = {
                         if (pendingPdfDraftId == null && draft.step == OnboardingStep.Project) {
                             pendingPdfDraftId = draft.id
-                            pdfPicker.launch(arrayOf("application/pdf"))
+                            try {
+                                pdfPicker.launch(arrayOf("application/pdf"))
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                pendingPdfDraftId = null
+                                android.widget.Toast
+                                    .makeText(
+                                        context,
+                                        R.string.journey_pdf_failed,
+                                        android.widget.Toast.LENGTH_LONG,
+                                    ).show()
+                            }
                         }
                     },
                     removePdf = viewModel::removePdf,

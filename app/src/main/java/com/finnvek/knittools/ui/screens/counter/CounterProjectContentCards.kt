@@ -83,6 +83,7 @@ fun ProjectContentCards(
     onCardClick: (ProjectContentCardKind) -> Unit,
     hasPattern: Boolean,
     modifier: Modifier = Modifier,
+    patternReady: Boolean = true,
 ) {
     val cards = projectContentCards(hasPattern)
     // Kapeassa tilassa 2 + 2 + 1 enintään 360 dp:n levyisenä; leveässä 3 + 2 koko sisältöleveydellä, jolloin
@@ -109,6 +110,7 @@ fun ProjectContentCards(
                             rowCards.forEach { card ->
                                 ProjectContentCardView(
                                     card = card,
+                                    enabled = card.kind != ProjectContentCardKind.PATTERN || patternReady,
                                     onClick = { onCardClick(card.kind) },
                                     modifier = Modifier.width(tileWidth),
                                 )
@@ -127,6 +129,7 @@ internal fun projectContentCardColumns(availableWidth: Dp): Int =
 @Composable
 private fun ProjectContentCardView(
     card: ProjectContentCard,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -136,6 +139,7 @@ private fun ProjectContentCardView(
             modifier
                 .aspectRatio(1f)
                 .clickable(
+                    enabled = enabled,
                     onClickLabel = title,
                     role = Role.Button,
                     onClick = onClick,

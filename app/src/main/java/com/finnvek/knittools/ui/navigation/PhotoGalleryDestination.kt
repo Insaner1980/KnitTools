@@ -64,9 +64,8 @@ internal fun NavGraphBuilder.photoGalleryDestination(navController: NavHostContr
             PhotoGalleryScreen(
                 errorsProvider = { counterViewModel.photoErrors },
                 photos =
-                    remember(allPhotos, state.latestPhotos, projectId) {
+                    remember(allPhotos, projectId) {
                         allPhotos?.filter { it.projectId == projectId }
-                            ?: state.latestPhotos.filter { it.projectId == projectId }.takeIf { it.isNotEmpty() }
                     },
                 projectId = projectId,
                 projectName = state.projectName.takeIf { state.projectId == projectId },

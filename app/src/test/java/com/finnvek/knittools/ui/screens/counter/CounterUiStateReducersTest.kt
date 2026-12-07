@@ -140,11 +140,12 @@ class CounterUiStateReducersTest {
                 designerName = "Designer",
             )
         val result =
-            CounterUiState(linkedPattern = stalePattern).withStartedProject(
+            CounterUiState(linkedPattern = stalePattern, patternLoadedProjectId = 2L).withStartedProject(
                 CounterProject(id = 2L, name = "New project", count = 1),
             )
 
         assertNull(result.linkedPattern)
+        assertNull(result.patternLoadedProjectId)
     }
 
     @Test

@@ -119,15 +119,18 @@ class ActiveProjectPolicyRuntimeTest {
     @After
     fun close() {
         try {
-            diagnostic("before-close")
-            scenario?.close()
+            try {
+                diagnostic("before-close")
+            } finally {
+                scenario?.close()
+            }
         } finally {
             if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
         }
     }
 
     @Test
-    fun firstOnboardingProjectIsFreeAndSecondRequiresPro() {
+    fun firstProjectIsFreeAndSecondRequiresPro() {
         launch()
         createViaUi("Onboarding first project")
         assertEquals(1, runBlocking { repository.getActiveProjectCount() })
@@ -789,7 +792,7 @@ class ActiveProjectPolicyRuntimeTest {
             if (condition()) return
             SystemClock.sleep(100L)
         }
-        screenshot("failure-${SystemClock.elapsedRealtime()}")
+        runCatching { screenshot("failure-${SystemClock.elapsedRealtime()}") }
         error(failureMessage())
     }
 

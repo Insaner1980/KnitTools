@@ -30,21 +30,26 @@ internal class CrashReporting {
     ) {
         try {
             if (initializedGeneration != null) {
-                if (generation != initializedGeneration && captureGeneration != null) {
-                    captureGeneration = null
-                    client?.setCrashlyticsCollectionEnabled(false)
-                } else if (generation == initializedGeneration && captureGeneration == null && client != null) {
-                    // A transient unreadable preference can recover to the same grant. A new grant always has a new ID.
-                    client?.setCrashlyticsCollectionEnabled(true)
-                    captureGeneration = generation
-                }
+                updateInitializedConsent(app, generation)
                 return
             }
             if (generation == null) return
             val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
             if (marker.getString("prepared_generation", null) != generation) {
                 clearPreviousSessions(app.filesDir.toPath())
-                if (!marker.edit().putString("prepared_generation", generation).commit()) return
+                var attempts = 0
+                while (!marker.edit().putString("prepared_generation", generation).commit()) {
+                    if (++attempts >= 3) return
+                    kotlinx.coroutines.delay(100L * attempts)
+                    if (app.preferencesManager
+                            .get()
+                            .privacyChoices
+                            .first()
+                            ?.crashGeneration != generation
+                    ) {
+                        return
+                    }
+                }
             }
             if (app.preferencesManager
                     .get()
@@ -57,14 +62,41 @@ internal class CrashReporting {
             // Once initialization starts this process must never tag another generation's work.
             initializedGeneration = generation
             captureGeneration = generation
-            checkNotNull(FirebaseApp.initializeApp(app))
-            client = FirebaseCrashlytics.getInstance().also { it.setCrashlyticsCollectionEnabled(true) }
+            initializeClient(app).setCrashlyticsCollectionEnabled(true)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             captureGeneration = null
             Log.w("CrashReporting", "Could not start crash reporting")
         }
+    }
+
+    private suspend fun updateInitializedConsent(
+        app: App,
+        generation: String?,
+    ) {
+        if (generation != initializedGeneration && captureGeneration != null) {
+            captureGeneration = null
+            client?.setCrashlyticsCollectionEnabled(false)
+        } else if (generation == initializedGeneration && captureGeneration == null) {
+            // A transient unreadable preference can recover to the same grant. A new grant always has a new ID.
+            if (app.preferencesManager
+                    .get()
+                    .privacyChoices
+                    .first()
+                    ?.crashGeneration != generation
+            ) {
+                return
+            }
+            val sdk = client ?: initializeClient(app)
+            sdk.setCrashlyticsCollectionEnabled(true)
+            captureGeneration = generation
+        }
+    }
+
+    private fun initializeClient(app: App): FirebaseCrashlytics {
+        checkNotNull(FirebaseApp.initializeApp(app))
+        return FirebaseCrashlytics.getInstance().also { client = it }
     }
 
     // Crashlytics 21.1.0 and Sessions 4.0.2 can finalize previous runs at initialization.

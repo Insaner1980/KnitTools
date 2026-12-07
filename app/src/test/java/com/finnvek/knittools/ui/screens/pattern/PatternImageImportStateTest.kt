@@ -8,6 +8,17 @@ import org.junit.Test
 
 class PatternImageImportStateTest {
     @Test
+    fun `late preview failure preserves a replaced page and a pending attachment`() {
+        val original = page("old", 10L)
+        val replacement = page("new", 20L, id = original.id)
+        val state = PatternImageImportUiState(selection = PatternImageSelection(listOf(replacement)))
+        assertEquals(state, state.withFailedPreview(original))
+
+        val pending = state.copy(attachmentPending = true)
+        assertEquals(pending, pending.withFailedPreview(replacement))
+    }
+
+    @Test
     fun `append keeps first exact URI occurrence and preserves order`() {
         val existing = PatternImageSelection(listOf(page("a", 10L)))
 

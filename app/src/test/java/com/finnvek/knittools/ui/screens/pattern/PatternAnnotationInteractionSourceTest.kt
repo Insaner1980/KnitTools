@@ -13,9 +13,9 @@ class PatternAnnotationInteractionSourceTest {
         val commitBlock = viewModel.substringAfter("fun commitStroke(").substringBefore("fun cancelStroke(")
 
         assertFalse(appendBlock.contains("annotationRepository"))
-        assertTrue(commitBlock.contains("pendingStrokes.addLast(PendingAnnotationStroke(originalDraft, annotation,"))
+        assertTrue(commitBlock.contains("pendingEdits.addLast(PendingAnnotationStroke(originalDraft, annotation,"))
         assertTrue(
-            commitBlock.contains("persistCommand(PatternAnnotationCommand.Insert(stroke.annotation), stroke.context)"),
+            commitBlock.contains("persistCommand(PatternAnnotationCommand.Insert(edit.annotation), edit.context)"),
         )
     }
 

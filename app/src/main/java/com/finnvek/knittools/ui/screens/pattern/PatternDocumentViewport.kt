@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -152,6 +153,12 @@ internal fun PatternDocumentViewport(
                 renderedPageReady = renderedBitmap.width > 0 && renderedBitmap.height > 0,
                 request = focusRequest,
             )
+        LaunchedEffect(eligibleFocusRequest?.requestId, scrollState) {
+            val request = eligibleFocusRequest ?: return@LaunchedEffect
+            scrollState.interactionSource.interactions.collect {
+                if (it is DragInteraction.Start) onFocusRequestConsumed(request.requestId)
+            }
+        }
         LaunchedEffect(eligibleFocusRequest?.requestId, viewportHeightPx, pageHeightPx, scrollState.maxValue) {
             val request = eligibleFocusRequest ?: return@LaunchedEffect
             if (viewportHeightPx <= 0 || pageHeightPx <= 0) return@LaunchedEffect

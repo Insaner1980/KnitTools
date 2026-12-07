@@ -23,6 +23,7 @@ internal fun InsightsJourneyEffects(
     requestId: String?,
     onPrepareWeeklyChart: () -> Unit,
     onRequestHandled: (String) -> Unit,
+    trialStateReady: Boolean = true,
     onChartVisible: () -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -47,7 +48,14 @@ internal fun InsightsJourneyEffects(
             currentHandled(id)
         }
     }
-    LaunchedEffect(state.isLoading, state.timeRange, state.isPro, state.hasMeaningfulChartData, lifecycleOwner) {
+    LaunchedEffect(
+        state.isLoading,
+        state.timeRange,
+        state.isPro,
+        state.hasMeaningfulChartData,
+        trialStateReady,
+        lifecycleOwner,
+    ) {
         if (state.isLoading) return@LaunchedEffect
         if (!state.isPro || !state.hasMeaningfulChartData) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

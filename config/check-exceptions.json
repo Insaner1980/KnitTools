@@ -497,7 +497,7 @@
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/analytics/PrivacyStartupRuntimeTest.kt",
       "findingSelectors": [
         "db .rawQuery( \"SELECT _id FROM transport_contexts WHERE extras = ?\", arrayOf(extras), ).use { assertTrue(it.moveToFirst()) }",
-        "db.rawQuery(\"SELECT COUNT(*) FROM events WHERE $predicate\", null).use {"
+        "db .rawQuery( \"SELECT COUNT(*) FROM events WHERE context_id IN (SELECT _id FROM transport_contexts WHERE extras = ?) AND ($predicate)\", arrayOf(destinationExtras), ).use {"
       ]
     },
     {

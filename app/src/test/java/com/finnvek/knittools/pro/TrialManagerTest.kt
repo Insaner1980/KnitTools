@@ -247,6 +247,23 @@ class TrialManagerTest {
     }
 
     @Test
+    fun correctingWallClockWithUnknownBootDoesNotConsumeTheSameDayTwice() {
+        val behind =
+            evaluate(
+                now = snapshot(baseTime - hour, baseElapsed + day, null),
+                storedTiming = anchors(anchorBootCount = null),
+            )
+        val corrected =
+            evaluate(
+                now = snapshot(baseTime + day + hour, baseElapsed + day + hour, null),
+                storedTiming = requireNotNull(behind.anchors),
+                lastKnownTimestamp = behind.lastKnownTimestamp,
+            )
+        assertFalse(corrected.state.clockTampered)
+        assertEquals(day + hour, corrected.state.elapsedDurationMillis)
+    }
+
+    @Test
     fun `unavailable boot identity on the same boot counts a forward wall clock jump`() {
         val state =
             evaluate(

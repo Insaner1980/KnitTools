@@ -183,6 +183,7 @@ data class CounterUiState(
     val initialSessionRefreshFinished: Boolean = false,
     val remindersLoadedProjectId: Long? = null,
     val countersLoadedProjectId: Long? = null,
+    val patternLoadedProjectId: Long? = null,
     val documentsLoadedProjectId: Long? = null,
     val sessionsLoadedProjectId: Long? = null,
     val isRestoringProject: Boolean = false,
@@ -332,6 +333,7 @@ class CounterViewModel
         private var stitchActionVersion = 0L
 
         // Rajat huomioivat askeleet ajetaan napautusjärjestyksessä.
+        private var secondaryActionVersion = 0L
         private val secondaryCountSaveMutex = Mutex()
         private var projectSelectionVersion = 0L
         private var counterStateVersion = 0L
@@ -397,7 +399,8 @@ class CounterViewModel
         private val selectedLinkedYarnIds = MutableStateFlow("")
         private var pendingSavedPatternAttachment: SavedPattern? = null
         private var pendingProjectCounterCreation: PendingProjectCounterCreation? = null
-        private var reminderCreationInFlight = false
+        var reminderCreationInFlight = false
+            private set
         internal var projectCounterCreationInFlight = false
             private set
         private var projectCompletionJob: Job? = null
@@ -658,14 +661,18 @@ class CounterViewModel
             }
             val previousState = _uiState.value
             if (previousObservedProject == project) {
-                _uiState.update { it.copy(linkedPattern = linkedPattern) }
+                _uiState.update { it.copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId) }
                 return project
             }
             val countChanged = previousState.counter.count != project.count
             lastConfirmedCounterProject = project
             counterStateVersion++
             _uiState.update { state ->
-                val observed = state.withObservedProject(project).copy(linkedPattern = linkedPattern)
+                val observed =
+                    state
+                        .withObservedProject(
+                            project,
+                        ).copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
                 if (pendingNotesBase?.selectionVersion == selectionVersion) {
                     observed.copy(notes = state.notes)
                 } else {
@@ -1016,6 +1023,7 @@ class CounterViewModel
         }
 
         private fun clearSelectedProject() {
+            reminderCollectionJob?.cancel()
             projectSelectionVersion++
             lastConfirmedCounterProject = null
             invalidateProjectCompletion()
@@ -1052,21 +1060,23 @@ class CounterViewModel
                 val expectedSession = _uiState.value.activeSession
                 val session =
                     try {
-                        repository.refreshActiveSession()
+                        repository.refreshActiveSession().let { refreshed ->
+                            refreshed to (refreshed?.let { repository.activeSessionDurationSeconds(it) } ?: 0L)
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        return@launch
-                    } finally {
                         _uiState.update { it.copy(initialSessionRefreshFinished = true) }
+                        return@launch
                     }
-                val sessionSeconds = session?.let { repository.activeSessionDurationSeconds(it) } ?: 0L
+                val (refreshed, sessionSeconds) = session
                 _uiState.update {
-                    if (it.activeSession != expectedSession) return@update it
+                    if (it.activeSession != expectedSession) return@update it.copy(initialSessionRefreshFinished = true)
                     it.copy(
-                        activeSession = session,
+                        initialSessionRefreshFinished = true,
+                        activeSession = refreshed,
                         sessionSeconds = sessionSeconds,
-                        showSessionRecoveryPrompt = it.shouldShowRecoveryPrompt(session),
+                        showSessionRecoveryPrompt = it.shouldShowRecoveryPrompt(refreshed),
                     )
                 }
             }
@@ -2039,7 +2049,7 @@ class CounterViewModel
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = true)
+            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(
                 change = MainCounterChange.Increment,
                 // CPD-ON
@@ -2114,7 +2124,7 @@ class CounterViewModel
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = true)
+            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(
                 change = MainCounterChange.Decrement,
                 previousValue = state.counter.count,
@@ -2180,7 +2190,7 @@ class CounterViewModel
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = true)
+            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(
                 change = MainCounterChange.Reset,
                 previousValue = state.counter.count,
@@ -2205,25 +2215,39 @@ class CounterViewModel
         private fun persistSecondary(increment: Boolean) {
             val projectId = _uiState.value.projectId ?: return
             val selectionVersion = projectSelectionVersion
+            val action = ++secondaryActionVersion
             launchProjectContentMutation {
-                val saved =
-                    secondaryCountSaveMutex.withLock {
-                        tryProjectWrite { repository.applySecondaryCounterStep(projectId, increment) }
+                secondaryCountSaveMutex.withLock {
+                    val saved = tryProjectWrite { repository.applySecondaryCounterStep(projectId, increment) }
+                    if (!saved && action == secondaryActionVersion) {
+                        restoreSecondaryCount(projectId, selectionVersion, action)
                     }
-                if (!saved) {
-                    val persisted = repository.getProject(projectId) ?: return@launchProjectContentMutation false
-                    _uiState.update { current ->
-                        if (current.projectId == projectId && selectionVersion == projectSelectionVersion) {
-                            current.copy(
-                                secondaryCount = persisted.secondaryCount,
-                                secondaryCounterUsed = persisted.secondaryCounterUsed,
-                            )
-                        } else {
-                            current
-                        }
-                    }
+                    saved
                 }
-                saved
+            }
+        }
+
+        private suspend fun restoreSecondaryCount(
+            projectId: Long,
+            selectionVersion: Long,
+            action: Long,
+        ) {
+            var readVersion: Long
+            var persisted: CounterProject
+            do {
+                readVersion = counterStateVersion
+                persisted = repository.getProject(projectId) ?: return
+                if (_uiState.value.projectId != projectId || selectionVersion != projectSelectionVersion ||
+                    action != secondaryActionVersion
+                ) {
+                    return
+                }
+            } while (readVersion != counterStateVersion)
+            _uiState.update {
+                it.copy(
+                    secondaryCount = persisted.secondaryCount,
+                    secondaryCounterUsed = persisted.secondaryCounterUsed,
+                )
             }
         }
 

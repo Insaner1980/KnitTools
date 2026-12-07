@@ -417,6 +417,26 @@ class PatternImageImportOwnershipTest {
         }
 
     @Test
+    fun `cancellation during rejected PDF cleanup discards the staging session`() =
+        runTest {
+            val vm = model(7)
+            import(vm, 7, "a")
+            advanceUntilIdle()
+            val session = requireNotNull(vm.uiState.value.sessionId)
+            coEvery { repository.attachPattern(7, any(), any(), any(), any(), true) } throws IOException("rejected")
+            coEvery { repository.isPatternDocumentAttached(7, output(7).first) } returns false
+            every { storage.deleteGeneratedPdf(context, output(7).first) } answers { vm.cancelImport(session) }
+
+            vm.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.CANCELLED, vm.uiState.value.phase)
+            assertTrue(vm.uiState.value.closeReady)
+            verify(exactly = 1) { storage.deleteGeneratedPdf(context, output(7).first) }
+            verify(exactly = 1) { storage.deleteImportSession(context, 7, session) }
+        }
+
+    @Test
     fun `cancelled delayed attachment with unknown readback preserves drafts and output`() =
         runTest {
             val attachment = CompletableDeferred<ProjectDocumentMutationResult>()

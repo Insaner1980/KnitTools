@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.screens.insights
 import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.KnitSession
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.repository.SessionInsightsFacts
 import java.time.DayOfWeek
 import java.time.Instant
@@ -34,6 +35,8 @@ internal class InsightsSessionAccumulator(
     private val previousSeconds = mutableMapOf<LocalDate, Long>()
     private val projects = mutableMapOf<Long, SessionMetricSummary>()
     private val projectUnits = mutableMapOf<Long, MainCounterLabelSlot?>()
+    val allSessionsMeasureRows: Boolean
+        get() = projectUnits.isNotEmpty() && projectUnits.values.all { it?.labelType == MainCounterLabelType.ROWS }
     val activeDates = InsightsActivityDates()
 
     /** Putki on aikavälistä riippumaton: peräkkäiset aktiiviset päivät koko historiasta tähän päivään. */

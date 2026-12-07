@@ -134,6 +134,13 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun standaloneUrlKeepsItsPunctuationAfterATitleLine() {
+        val url = "https://example.com/pattern!"
+        val link = parseWebPatternSharedText("Pattern title\n$url", null) as WebPatternShareParseResult.WebLink
+        assertEquals(url, link.url.originalUrl)
+    }
+
+    @Test
     fun `paired typographic quotes do not become part of the shared link`() {
         val url = "https://example.com/shawl"
         for (text in listOf("“$url”", "‘$url’.")) {

@@ -33,6 +33,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -573,46 +574,6 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                     ?.contains("documentsui") == true
             }
 
-            repeat(3) {
-                if (automation.rootInActiveWindow
-                        ?.packageName
-                        ?.toString()
-                        ?.contains("documentsui") == true
-                ) {
-                    assertTrue(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
-                    automation.waitForIdle(300, 5_000)
-                }
-            }
-            rule.waitUntil(10_000) { automation.rootInActiveWindow?.packageName?.toString() == app.packageName }
-
-            rule.onNodeWithText(text(R.string.pattern_picker_import_pdf)).assertIsDisplayed()
-            assertEquals(before, documents(ownerA))
-            assertTrue(file.isFile)
-            assertTrue(deliveredDocuments.isEmpty())
-            assertTrue(results.launches.isEmpty())
-
-            val displayName = "knittools-picker-$ownerA.pdf"
-            val values =
-                ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, displayName)
-                    put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-            val selected = requireNotNull(app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
-            pickerSource = selected
-            requireNotNull(app.contentResolver.openOutputStream(selected)).use { output ->
-                file.inputStream().use { it.copyTo(output) }
-            }
-            values.clear()
-            values.put(MediaStore.Downloads.IS_PENDING, 0)
-            assertEquals(1, app.contentResolver.update(selected, values, null, null))
-            rule.onNodeWithText(text(R.string.pattern_picker_import_pdf)).performScrollTo().performClick()
-            rule.waitUntil(10_000) {
-                automation.rootInActiveWindow
-                    ?.packageName
-                    ?.toString()
-                    ?.contains("documentsui") == true
-            }
             val pickerPackage = requireNotNull(automation.rootInActiveWindow.packageName).toString()
 
             fun shellText(command: String): String =
@@ -660,11 +621,59 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
 
             val userId = shellText("am get-current-user").toInt()
 
-            fun pickerLabel(name: String): String =
-                shellText("cmd overlay lookup --user $userId $pickerPackage $pickerPackage:string/$name")
+            fun pickerLabel(
+                name: String,
+                owner: String = pickerPackage,
+            ): String = shellText("cmd overlay lookup --user $userId $owner $owner:string/$name")
 
-            tapPickerLabel(pickerLabel("drawer_open"), matchDescription = true)
-            tapPickerLabel(pickerLabel("downloads_label"), containerId = "roots_list")
+            fun openDownloadsRoot() {
+                tapPickerLabel(pickerLabel("drawer_open"), matchDescription = true)
+                val downloads = pickerLabel("root_downloads", "com.android.providers.downloads")
+                tapPickerLabel(downloads, containerId = "roots_list")
+                rule.waitUntil(conditionDescription = "Downloads root with its drawer closed", timeoutMillis = 10_000) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
+                    val root = automation.rootInActiveWindow
+                    val toolbar = findVisibleNode(root) { it.viewIdResourceName == "$pickerPackage:id/toolbar" }
+                    findVisibleNode(toolbar) { it.text?.toString() == downloads } != null &&
+                        findVisibleNode(root) { it.viewIdResourceName == "$pickerPackage:id/roots_list" } == null
+                }
+            }
+
+            // DocumentsUI restores the last visited folder, where Back navigates up before cancelling.
+            openDownloadsRoot()
+            assertTrue(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+            val importPdf = rule.onNodeWithText(text(R.string.pattern_picker_import_pdf))
+            rule.waitUntil(10_000) {
+                automation.rootInActiveWindow?.packageName?.toString() == app.packageName && importPdf.isDisplayed()
+            }
+            assertEquals(before, documents(ownerA))
+            assertTrue(file.isFile)
+            assertTrue(deliveredDocuments.isEmpty())
+            assertTrue(results.launches.isEmpty())
+
+            val displayName = "knittools-picker-$ownerA.pdf"
+            val values =
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, displayName)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+            val selected = requireNotNull(app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+            pickerSource = selected
+            requireNotNull(app.contentResolver.openOutputStream(selected)).use { output ->
+                file.inputStream().use { it.copyTo(output) }
+            }
+            values.clear()
+            values.put(MediaStore.Downloads.IS_PENDING, 0)
+            assertEquals(1, app.contentResolver.update(selected, values, null, null))
+            rule.onNodeWithText(text(R.string.pattern_picker_import_pdf)).performScrollTo().performClick()
+            rule.waitUntil(10_000) {
+                automation.rootInActiveWindow
+                    ?.packageName
+                    ?.toString()
+                    ?.contains("documentsui") == true
+            }
+            openDownloadsRoot()
             tapPickerLabel(displayName, containerId = "dir_list")
             rule.waitUntil(10_000) { documents(ownerA).size == 2 }
 

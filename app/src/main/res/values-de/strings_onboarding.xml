@@ -107,7 +107,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_project_page_title">Projektseite und Zähler</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_body">Ein Tipp auf ein Projekt öffnet die Projektseite mit Anleitung, Garn, Notizen und Fotos. Weiter öffnet den Zähler.</string>
+    <string name="guide_continue_project_page_body">Ein Tipp auf ein Projekt öffnet die Projektseite mit Anleitung, Garn, Notizen und Fotos. Weiterstricken bzw. Weiterhäkeln öffnet den Zähler.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_find_title">Wiederfinden</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -363,7 +363,7 @@
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_counter">Wiederholungszähler hinzufügen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_action_project">Weiteres Projekt hinzufügen</string>
+    <string name="trial_action_project">Projekt erstellen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_chart">Diagramm dieser Woche ansehen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->

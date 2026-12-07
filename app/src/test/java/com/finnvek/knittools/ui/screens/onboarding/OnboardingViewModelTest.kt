@@ -317,9 +317,28 @@ class OnboardingViewModelTest {
             assertEquals(17L, saved.value!!.projectId)
         }
 
-    @Test fun `committed receipt resumes price without creating another project`() =
+    @Test fun `project entry with a committed receipt resumes ready without creating another project`() =
         runTest {
             saved.value = OnboardingDraft("same-id", step = OnboardingStep.Project, name = "My socks")
+            coEvery { projects.findOnboardingProject("same-id") } returns 7L
+            coEvery { projects.hasAnyProject() } returns true
+            val vm = viewModel()
+            assertEquals(
+                OnboardingStep.Ready,
+                vm.state.value.draft
+                    ?.step,
+            )
+            assertEquals(
+                7L,
+                vm.state.value.draft
+                    ?.projectId,
+            )
+            coVerify(exactly = 0) { projects.createOnboardingProject(any(), any()) }
+        }
+
+    @Test fun `price entry with a committed receipt stays on price without creating another project`() =
+        runTest {
+            saved.value = OnboardingDraft("same-id", step = OnboardingStep.Price, name = "My socks")
             coEvery { projects.findOnboardingProject("same-id") } returns 7L
             coEvery { projects.hasAnyProject() } returns true
             val vm = viewModel()

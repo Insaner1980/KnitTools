@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.gauge
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Rect
@@ -43,6 +44,7 @@ class GaugeNavigationRuntimeTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
     private var fixtureProjectId = 0L
     private var fixtureProjectName = ""
+    private var previousClip: ClipData? = null
     private var copiedText: String? = null
 
     @Before
@@ -65,7 +67,7 @@ class GaugeNavigationRuntimeTest {
                     if (clip?.description?.label == text(R.string.measurement_title) &&
                         clip.getItemAt(0).text?.toString() == copiedText
                     ) {
-                        clipboard.clearPrimaryClip()
+                        previousClip?.let(clipboard::setPrimaryClip) ?: clipboard.clearPrimaryClip()
                     }
                 }
             }
@@ -248,6 +250,9 @@ class GaugeNavigationRuntimeTest {
 
     private fun copyAndCheckOwnResult() {
         scrollToText(text(R.string.measurement_copy))
+        scenario.onActivity { activity ->
+            previousClip = activity.getSystemService(ClipboardManager::class.java).primaryClip
+        }
         clickText(text(R.string.measurement_copy))
         waitForText(text(R.string.measurement_copied))
         scenario.onActivity { activity ->

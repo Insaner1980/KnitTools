@@ -1,7 +1,6 @@
 package com.finnvek.knittools.baselineprofile
 
-import android.content.ClipData
-import android.content.ComponentName
+import android.app.DownloadManager
 import android.content.Intent
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -148,7 +147,7 @@ class OptimizedSmokeTest {
             shell(
                 "am start -W -n ${SmokeDevice.PACKAGE}/com.finnvek.knittools.MainActivity --ez com.finnvek.knittools.extra.OPEN_COUNTER true --el com.finnvek.knittools.extra.PROJECT_ID 1 --es com.finnvek.knittools.extra.COUNTER_LAUNCH_ID forged-smoke-token",
             )
-            desc("New Project")
+            find(By.descStartsWith(string("new_project")))
             assertFalse(device.hasObject(By.desc("Add row")))
         }
 
@@ -165,7 +164,7 @@ class OptimizedSmokeTest {
             find(By.descStartsWith(string("add_yarn_to_my_yarn"))).click()
             edit(0, "Smoke yarn")
             scrollTo("Save").click()
-            tap("Smoke yarn")
+            find(By.clickable(true).hasDescendant(By.text("Smoke yarn"))).click()
             scrollTo("Add").click()
             edit(0, "Edited smoke yarn")
             scrollTo("Save").click()
@@ -228,7 +227,7 @@ class OptimizedSmokeTest {
         with(ui) {
             val pdfName = "optimized-smoke-pattern-${SystemClock.uptimeMillis()}"
             val displayName = pdfName.replaceFirstChar(Char::uppercase)
-            val source = createPdf("$pdfName.pdf")
+            createPdf("$pdfName.pdf")
             createProject("PDF project")
             tapDesc("Add row")
             counter(1)
@@ -237,9 +236,9 @@ class OptimizedSmokeTest {
             downloads()
             text("$pdfName.pdf").click()
             scrollTo(string("saved_pattern_detail_open_pattern")).click()
-            find(By.text("Page 1 of 2"))
+            desc(string("pattern_page_indicator", 1, 2))
             tapDesc("Next page")
-            text("Page 2 of 2")
+            desc(string("pattern_page_indicator", 2, 2))
             tapDesc("Bookmarks")
             tap("Add bookmark")
             edit(0, "Smoke bookmark")
@@ -261,7 +260,7 @@ class OptimizedSmokeTest {
             restart()
             openCounter("PDF project")
             scrollTo(string("saved_pattern_detail_open_pattern")).click()
-            text("Page 2 of 2")
+            desc(string("pattern_page_indicator", 2, 2))
             capture("R05-reopened")
             tapDesc("Bookmarks")
             text("Smoke bookmark")
@@ -280,15 +279,22 @@ class OptimizedSmokeTest {
                     assertTrue(JSONArray(rows[1]).length() > 0)
                 }
             }
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW).apply {
-                    component = ComponentName(SmokeDevice.PACKAGE, "com.finnvek.knittools.MainActivity")
-                    setDataAndType(source, "application/pdf")
-                    clipData = ClipData.newRawUri("Synthetic PDF", source)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                },
-            )
+            context.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val searchField = By.clazz("android.widget.AutoCompleteTextView")
+            // Downloads can reopen with the previous search still expanded.
+            if (device.wait(Until.findObject(searchField), 2_000) == null) tapDesc("Search")
+            find(searchField).text = "$pdfName.pdf"
+            device.pressEnter()
+            find(By.text("$pdfName.pdf").clazz("android.widget.TextView")).click()
+            val openOnce = By.res("android:id/button_once")
+            if (device.wait(Until.hasObject(openOnce), 5_000)) {
+                val candidates = device.findObjects(By.pkg("android").text(string("app_name")))
+                check(candidates.size == 1) { "Expected one KnitTools PDF handler, found ${candidates.size}" }
+                candidates.single().click()
+                device.wait(Until.findObject(openOnce.enabled(true)), 5_000)?.click()
+            }
             text("Save pattern")
+            edit(0, displayName)
             scrollTo("Save to Library only").click()
             restart()
             tap("Library")
@@ -324,7 +330,7 @@ class OptimizedSmokeTest {
             find(By.res("$launcher:id/widgets_search_bar_edit_text")).text = "KnitTools"
             find(By.res("$launcher:id/app_title").text("KnitTools")).click()
             find(By.res("$launcher:id/widget_preview_container")).click()
-            tapDesc("Add Project Counter widget")
+            tapDesc("Add ${string("widget_name")} widget")
             device.pressBack()
             // Select the project's counter through app UI after placing the widget.
             restart()
@@ -367,9 +373,9 @@ class OptimizedSmokeTest {
             text(string("no_photos"))
             expectMediaFiles("progress_photos", 0)
             find(By.descStartsWith("Take photo")).click()
-            find(By.res("com.android.camera2:id/shutter_button")).click()
+            find(By.res("com.android.camera2:id/shutter_button").enabled(true)).click()
             find(By.res("com.android.camera2:id/done_button")).click()
-            desc(string("row_label_format", 1))
+            text(string("photo_count_label_format", 1))
             expectMediaFiles("progress_photos", 1)
             capture("R06-progress-capture")
             device.pressBack()
@@ -379,18 +385,18 @@ class OptimizedSmokeTest {
             device.pressBack()
             expectMediaFiles("pattern_captures", 0)
             scrollTo("Take pattern photo").click()
-            find(By.res("com.android.camera2:id/shutter_button")).click()
+            find(By.res("com.android.camera2:id/shutter_button").enabled(true)).click()
             find(By.res("com.android.camera2:id/done_button")).click()
             tap("Create pattern PDF")
             scrollTo(string("saved_pattern_detail_open_pattern")).click()
-            text("Page 1 of 1")
+            desc(string("pattern_page_indicator", 1, 1))
             expectMediaFiles("pattern_pdfs", 1)
             expectMediaFiles("pattern_captures", 0)
             capture("R06-pattern-capture")
             restart()
             openCounter("Camera project")
             scrollTo(string("saved_pattern_detail_open_pattern")).click()
-            text("Page 1 of 1")
+            desc(string("pattern_page_indicator", 1, 1))
             capture("R06-reopened")
         }
 }

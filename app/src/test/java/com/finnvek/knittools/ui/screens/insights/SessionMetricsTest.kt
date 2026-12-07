@@ -396,6 +396,7 @@ class SessionMetricsTest {
 
     @Test
     fun `apportioned minutes give every measured part at least a minute`() {
+        assertEquals(listOf(1, 2, 1), apportionDisplayMinutes(listOf(59L, 90L, 89L)))
         assertEquals(listOf(1, 0, 60), apportionDisplayMinutes(listOf(20L, 0L, 3_600L)))
         assertEquals(listOf(1, 1, 1), apportionDisplayMinutes(listOf(1L, 1L, 120L)))
     }

@@ -40,13 +40,14 @@ class OneTimePurchaseOfferTest {
         val permanent = oneTimeOffer("$14.99", "base-token", null, 14_990_000L)
         val launch = oneTimeOffer("$9.99", "launch-token", "launch", 9_990_000L)
         val window = mockk<ProductDetails.OneTimePurchaseOfferDetails.ValidTimeWindow>()
-        every { window.startTimeMillis } returns System.currentTimeMillis() - 60_000L
-        every { window.endTimeMillis } returns System.currentTimeMillis() + 60_000L
+        val now = 100_000L
+        every { window.startTimeMillis } returns now - 60_000L
+        every { window.endTimeMillis } returns now + 60_000L
         every { launch.validTimeWindow } returns window
         every { product.oneTimePurchaseOfferDetailsList } returns listOf(permanent, launch)
         every { product.oneTimePurchaseOfferDetails } returns permanent
 
-        assertEquals("launch-token", selectOneTimePurchaseOffer(product)?.offerToken)
+        assertEquals("launch-token", selectOneTimePurchaseOffer(product, now)?.offerToken)
     }
 
     @Test

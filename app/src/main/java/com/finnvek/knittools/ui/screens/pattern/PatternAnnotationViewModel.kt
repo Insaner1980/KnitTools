@@ -103,6 +103,7 @@ data class PatternStrokeDraft(
     val argb: Int,
     val strokeWidth: Float,
     val pressureEnabled: Boolean,
+    val pageAspectRatio: Float = 1f,
 )
 
 data class PatternChartCounterOption(
@@ -232,9 +233,9 @@ class PatternAnnotationViewModel
         private var exportJob: Job? = null
         private var editContext: AnnotationEditContext? = null
         private var editContextGeneration = 0L
-        private val pendingStrokes = ArrayDeque<PendingAnnotationStroke>()
+        private var textEditRequest = 0L
+        private val pendingEdits = ArrayDeque<PendingAnnotationEdit>()
         private var savingStroke: PendingAnnotationStroke? = null
-        private val pendingErases = ArrayDeque<Pair<PatternAnnotation, AnnotationEditContext>>()
         private var savingEraseId: Long? = null
         private val counterContext =
             createCounterContextFlow(routeOwner).stateIn(
@@ -454,6 +455,7 @@ class PatternAnnotationViewModel
 
         fun setActiveTool(tool: PatternAnnotationTool) {
             if (interaction.value.activeTool != tool) {
+                textEditRequest++
                 analytics.track(
                     UsageEvent.ANNOTATION_TOOL_SELECTED,
                     tool.analyticsDetail(),
@@ -495,7 +497,7 @@ class PatternAnnotationViewModel
                     writeError = PatternAnnotationWriteError.NONE,
                 )
             }
-            pendingStrokes.addFirst(stroke)
+            pendingEdits.addFirst(stroke)
             persistNextStroke()
         }
 
@@ -523,7 +525,10 @@ class PatternAnnotationViewModel
             interaction.update { it.copy(pressureEnabled = enabled) }
         }
 
-        fun beginStroke(point: NormalizedPatternPoint) {
+        fun beginStroke(
+            point: NormalizedPatternPoint,
+            pageAspectRatio: Float = 1f,
+        ) {
             if (!isEditableLayerVisible || uiState.value.loadError == PatternAnnotationLoadError.PAGE_LIMIT) return
             val state = interaction.value
             val style = state.styleForTool() ?: return
@@ -533,6 +538,7 @@ class PatternAnnotationViewModel
                     draftStroke =
                         PatternStrokeDraft(
                             tool = state.activeTool,
+                            pageAspectRatio = pageAspectRatio,
                             points = listOf(if (pressureEnabled) point else point.copy(pressure = 1f)),
                             argb = style.argb,
                             strokeWidth = style.strokeWidth,
@@ -570,7 +576,7 @@ class PatternAnnotationViewModel
             val layerId = commandContext.editableLayerId
             val strokeAlreadyQueued =
                 savingStroke?.draft === originalDraft ||
-                    pendingStrokes.any { it.draft === originalDraft }
+                    pendingEdits.any { it is PendingAnnotationStroke && it.draft === originalDraft }
             if (
                 layerId == null ||
                 !isEditableLayerVisible ||
@@ -597,37 +603,40 @@ class PatternAnnotationViewModel
                     if (state.draftStroke === originalDraft) state.copy(draftStroke = null) else state
                 }
             } else {
-                pendingStrokes.addLast(PendingAnnotationStroke(originalDraft, annotation, commandContext))
+                pendingEdits.addLast(PendingAnnotationStroke(originalDraft, annotation, commandContext))
                 persistNextStroke()
             }
         }
 
         private fun persistNextStroke() {
             if (interaction.value.isSaving) return
-            val stroke = pendingStrokes.removeFirstOrNull()
-            if (stroke == null) {
-                while (pendingErases.isNotEmpty()) {
-                    val (target, context) = pendingErases.removeFirst()
-                    if (context == currentEditContext()) {
-                        savingEraseId = target.id
+            while (true) {
+                when (val edit = pendingEdits.removeFirstOrNull() ?: return) {
+                    is PendingAnnotationErase -> {
+                        if (edit.context != currentEditContext()) continue
+                        savingEraseId = edit.annotation.id
                         interaction.update { it.copy(isSaving = true) }
-                        persistCommand(PatternAnnotationCommand.Delete(target), context) { it }
-                        break
+                        persistCommand(PatternAnnotationCommand.Delete(edit.annotation), edit.context) { it }
+                    }
+
+                    is PendingAnnotationStroke -> {
+                        savingStroke = edit
+                        interaction.update { it.copy(isSaving = true) }
+                        persistCommand(PatternAnnotationCommand.Insert(edit.annotation), edit.context) { state ->
+                            state.copy(draftStroke = state.draftStroke.takeUnless { it === edit.draft })
+                        }
                     }
                 }
                 return
-            }
-            savingStroke = stroke
-            interaction.update { it.copy(isSaving = true) }
-            persistCommand(PatternAnnotationCommand.Insert(stroke.annotation), stroke.context) { state ->
-                state.copy(draftStroke = state.draftStroke.takeUnless { it === stroke.draft })
             }
         }
 
         fun cancelStroke() {
             interaction.update { state ->
                 val draft = state.draftStroke
-                if (draft === savingStroke?.draft || pendingStrokes.any { it.draft === draft }) {
+                if (draft === savingStroke?.draft ||
+                    pendingEdits.any { it is PendingAnnotationStroke && it.draft === draft }
+                ) {
                     state
                 } else {
                     state.copy(draftStroke = null)
@@ -640,14 +649,14 @@ class PatternAnnotationViewModel
             tolerance: Float = PatternAnnotationTokens.ERASER_HIT_TOLERANCE,
         ) {
             if (!isEditableLayerVisible || uiState.value.loadError == PatternAnnotationLoadError.PAGE_LIMIT) return
-            val queuedIds = pendingErases.map { it.first.id }.toSet()
+            val queuedIds = pendingEdits.filterIsInstance<PendingAnnotationErase>().map { it.annotation.id }.toSet()
             val annotations = editableAnnotations().filterNot { it.id == savingEraseId || it.id in queuedIds }
             val hitId = topmostEditableGeometryAt(annotations, point, tolerance)?.id ?: return
             val hit = annotations.first { it.id == hitId }
             interaction.update { state ->
                 if (state.failedStrokes.isEmpty()) state.copy(writeError = PatternAnnotationWriteError.NONE) else state
             }
-            pendingErases.addLast(hit to currentEditContext())
+            pendingEdits.addLast(PendingAnnotationErase(hit, currentEditContext()))
             persistNextStroke()
         }
 
@@ -669,6 +678,7 @@ class PatternAnnotationViewModel
                     } else {
                         null
                     }
+            if (interaction.value.selectedAnnotationId != selected?.id) textEditRequest++
             interaction.update { it.copy(selectedAnnotationId = selected?.id) }
         }
 
@@ -791,11 +801,32 @@ class PatternAnnotationViewModel
             val annotation = selectedAnnotation() ?: return
             if (annotation.payload !is TextBoxPayload || interaction.value.isSaving) return
             if (annotation.layerId != layers.value.editableLayerId || annotation.page != currentPage.value) return
-            interaction.update {
-                it.copy(
-                    textEdit = PatternAnnotationTextEdit(layers.value.owner, annotation),
-                    writeError = PatternAnnotationWriteError.NONE,
-                )
+            val context = currentEditContext()
+            val request = ++textEditRequest
+
+            fun isCurrentRequest(): Boolean =
+                request == textEditRequest && context == currentEditContext() &&
+                    selectedAnnotation()?.id == annotation.id && !interaction.value.isSaving
+
+            viewModelScope.launch {
+                val stored =
+                    try {
+                        annotationRepository.getForTextEdit(annotation)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (isCurrentRequest()) {
+                            interaction.update { it.copy(writeError = PatternAnnotationWriteError.WRITE_FAILED) }
+                        }
+                        return@launch
+                    }
+                if (stored?.payload !is TextBoxPayload || !isCurrentRequest()) return@launch
+                interaction.update {
+                    it.copy(
+                        textEdit = PatternAnnotationTextEdit(layers.value.owner, stored),
+                        writeError = PatternAnnotationWriteError.NONE,
+                    )
+                }
             }
         }
 
@@ -959,11 +990,15 @@ class PatternAnnotationViewModel
             style: PatternAnnotationRenderStyle,
         ) {
             val exporter = pdfExporter ?: return
-            val request = exportRequest ?: return
-            if (request.id != requestId || !isCurrentExport(request)) return
+            val request = exportRequest
+            if (request == null || request.id != requestId || !isCurrentExport(request) || context != request.context) {
+                cleanUpStaleDestination(exporter, context, destinationUri)
+                if (request?.id == requestId) invalidateExport()
+                return
+            }
             if (exportPhase != PatternPdfExportPhase.DESTINATION && exportPhase != PatternPdfExportPhase.READY) return
-            if (destinationUri == null) analytics.track(UsageEvent.ANNOTATED_PDF_EXPORT_CANCELLED)
-            if (destinationUri == null || context != request.context) {
+            if (destinationUri == null) {
+                analytics.track(UsageEvent.ANNOTATED_PDF_EXPORT_CANCELLED)
                 invalidateExport()
                 return
             }
@@ -1004,6 +1039,22 @@ class PatternAnnotationViewModel
                     }
                 }
             exportJob?.invokeOnCompletion { activeExportDestinations.remove(destinationUri) }
+        }
+
+        private fun cleanUpStaleDestination(
+            exporter: PatternPdfExporter,
+            context: PatternPdfExportContext?,
+            destinationUri: Uri?,
+        ) {
+            if (context != null && destinationUri != null && activeExportDestinations.add(destinationUri)) {
+                viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    try {
+                        exporter.removeEmptyDestination(context.sourceUri, destinationUri)
+                    } finally {
+                        activeExportDestinations.remove(destinationUri)
+                    }
+                }
+            }
         }
 
         private fun completeAnnotatedPdfExport(request: PatternPdfExportRequest) {
@@ -1174,6 +1225,7 @@ class PatternAnnotationViewModel
             commandContext: AnnotationEditContext,
             onSuccess: (PatternAnnotationInteractionState) -> PatternAnnotationInteractionState,
         ) {
+            textEditRequest++
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }
                     .onSuccess { inverse ->
@@ -1235,6 +1287,7 @@ class PatternAnnotationViewModel
             val source = if (isUndo) state.undoStack else state.redoStack
             val command = source.lastOrNull() ?: return
             val commandContext = currentEditContext()
+            textEditRequest++
             interaction.value = state.copy(isSaving = true, writeError = PatternAnnotationWriteError.NONE)
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }
@@ -1300,7 +1353,7 @@ class PatternAnnotationViewModel
             editContext = nextContext
             if (previousContext != null && previousContext != nextContext) {
                 editContextGeneration++
-                pendingErases.clear()
+                pendingEdits.removeAll { it is PendingAnnotationErase }
                 interaction.update { state ->
                     state.copy(
                         draftStroke = null,
@@ -1419,11 +1472,18 @@ private data class AnnotationEditContext(
     val generation: Long = 0L,
 )
 
+private sealed interface PendingAnnotationEdit
+
+private data class PendingAnnotationErase(
+    val annotation: PatternAnnotation,
+    val context: AnnotationEditContext,
+) : PendingAnnotationEdit
+
 private data class PendingAnnotationStroke(
     val draft: PatternStrokeDraft,
     val annotation: PatternAnnotation,
     val context: AnnotationEditContext,
-)
+) : PendingAnnotationEdit
 
 private data class PageAnnotations(
     val page: Int? = null,
@@ -1570,7 +1630,13 @@ private fun resolveExportTrackerHighlights(
     }
 
 private fun PatternStrokeDraft.withHighlighterAxisLock(axisLock: PatternHighlighterAxisLock): PatternStrokeDraft =
-    if (tool == PatternAnnotationTool.HIGHLIGHTER) copy(points = lockHighlighterPoints(points, axisLock)) else this
+    if (tool ==
+        PatternAnnotationTool.HIGHLIGHTER
+    ) {
+        copy(points = lockHighlighterPoints(points, axisLock, pageAspectRatio))
+    } else {
+        this
+    }
 
 private fun PatternStrokeDraft.toAnnotation(
     layerId: Long?,

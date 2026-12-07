@@ -335,7 +335,7 @@
     <string name="rows_in_pattern">Righe del modello</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Larghezza desiderata</string>
+    <string name="desired_width">Larghezza desiderata, escluse le maglie di vivagno</string>
     <string name="stitch_gauge">Campione maglie</string>
     <string name="pattern_repeat_optional">Ripetizione del motivo (facoltativa)</string>
     <string name="edge_stitches_optional">Maglie di vivagno totali</string>

@@ -61,7 +61,7 @@ fun validateWebPatternUrl(input: String): WebPatternUrlValidation {
     val canonicalPort =
         port.takeUnless { it == if (scheme == "https") 443 else 80 }
     val canonicalHost = if (authority.isIpv6Literal) "[$host]" else host
-    val canonicalPath = uri.rawPath?.ifEmpty { "/" } ?: "/"
+    val canonicalPath = resolveWebPatternPath(uri.rawPath.orEmpty())
     val canonicalUrl =
         buildString {
             append(scheme)
@@ -89,9 +89,32 @@ fun validateWebPatternUrl(input: String): WebPatternUrlValidation {
             canonicalUrl = canonicalUrl,
             host = host,
             isSecure = scheme == "https",
-            isRavelryPattern = isRavelryPatternUrl(scheme, host, port, uri.rawPath),
+            isRavelryPattern = isRavelryPatternUrl(scheme, host, port, canonicalPath),
         ),
     )
+}
+
+private fun resolveWebPatternPath(path: String): String {
+    if (path.isEmpty()) return "/"
+    val result = mutableListOf<String>()
+    val segments = path.substring(1).split('/')
+    for ((index, segment) in segments.withIndex()) {
+        when (segment.replace("%2e", ".", ignoreCase = true)) {
+            "." -> {
+                if (index == segments.lastIndex) result.add("")
+            }
+
+            ".." -> {
+                result.removeLastOrNull()
+                if (index == segments.lastIndex) result.add("")
+            }
+
+            else -> {
+                result.add(segment)
+            }
+        }
+    }
+    return result.joinToString("/", prefix = "/")
 }
 
 private fun String.startsWithWebScheme(): Boolean =

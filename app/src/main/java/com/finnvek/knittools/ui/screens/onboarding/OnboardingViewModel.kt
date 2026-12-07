@@ -157,7 +157,7 @@ class OnboardingViewModel
                     !stored.completed && created != null -> {
                         // Luotu projekti ei palaa lomakkeeseen; keskeytynyt Ready-näkymä jatkuu Readystä.
                         val step =
-                            if (stored.step == OnboardingStep.Ready) OnboardingStep.Ready else OnboardingStep.Price
+                            if (stored.step == OnboardingStep.Price) OnboardingStep.Price else OnboardingStep.Ready
                         stored.copy(step = step, projectId = created).also { persist(it) }
                     }
 

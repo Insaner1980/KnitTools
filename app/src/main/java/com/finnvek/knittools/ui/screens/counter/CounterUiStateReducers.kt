@@ -16,6 +16,7 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
         pendingProjectDeletionSession = null,
         remindersLoadedProjectId = null,
         countersLoadedProjectId = null,
+        patternLoadedProjectId = null,
         documentsLoadedProjectId = null,
         sessionsLoadedProjectId = null,
         hasSessions = false,

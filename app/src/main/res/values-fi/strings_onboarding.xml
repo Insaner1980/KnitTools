@@ -363,7 +363,7 @@
     <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
     <string name="trial_action_counter">Lisää toistolaskuri</string>
     <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
-    <string name="trial_action_project">Lisää toinen projekti</string>
+    <string name="trial_action_project">Luo projekti</string>
     <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->
     <string name="trial_action_chart">Katso tämän viikon kaavio</string>
     <!-- Kokeilutehtävä avaa nykyisen kameran kautta tehtävän PDF-tuonnin. -->

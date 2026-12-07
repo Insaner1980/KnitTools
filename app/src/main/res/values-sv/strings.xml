@@ -617,15 +617,15 @@
     <string name="reminder_next_format">nästa: %1$s</string>
     <plurals name="reminder_interval_rows">
         <item quantity="one">därefter varje varv</item>
-        <item quantity="other">därefter vart %d:e varv</item>
+        <item quantity="other">därefter med %d varvs mellanrum</item>
     </plurals>
     <plurals name="reminder_interval_rounds">
         <item quantity="one">därefter varje runda</item>
-        <item quantity="other">därefter var %d:e runda</item>
+        <item quantity="other">därefter med %d rundors mellanrum</item>
     </plurals>
     <plurals name="reminder_interval_repeats">
         <item quantity="one">därefter varje upprepning</item>
-        <item quantity="other">därefter var %d:e upprepning</item>
+        <item quantity="other">därefter med %d upprepningars mellanrum</item>
     </plurals>
     <string name="dismiss">Avfärda</string>
 

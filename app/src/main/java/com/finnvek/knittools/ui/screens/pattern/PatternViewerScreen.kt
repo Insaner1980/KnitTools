@@ -283,6 +283,7 @@ fun PatternViewerScreen(
     var showBookmarkSheet by rememberSaveable(selectedDocument?.id) { mutableStateOf(false) }
     var showDocumentSheet by rememberSaveable { mutableStateOf(false) }
     var showDocumentPicker by rememberSaveable { mutableStateOf(false) }
+    var documentSheetVisit by remember { mutableIntStateOf(0) }
     var topBarBlocking by remember { mutableStateOf(false) }
     var viewportFocusRequest by remember(selectedDocument?.id) { mutableStateOf<PatternViewportFocusRequest?>(null) }
     var accessibilityAnnouncement by remember(selectedDocument?.id) { mutableStateOf<String?>(null) }
@@ -371,7 +372,7 @@ fun PatternViewerScreen(
             showBookmarkSheet,
             showDocumentSheet,
             showDocumentPicker,
-            rowCalibrationState != null,
+            selectedDocument != null && rowCalibrationState?.documentId == selectedDocument.id,
             annotationMode.active,
             annotationMode.showLayers,
             annotationState.isExporting,
@@ -438,7 +439,10 @@ fun PatternViewerScreen(
                         onCenterVerticalReadingGuide = {
                             counterViewModel.centerVerticalReadingGuide(selectedDocument?.id)
                         },
-                        onOpenDocuments = { showDocumentSheet = true },
+                        onOpenDocuments = {
+                            documentSheetVisit++
+                            showDocumentSheet = true
+                        },
                         onOpenProjectNotes = onOpenProjectNotes.takeIf { selectedDocument != null },
                         onSaveReadingLineAsCurrentRow = {
                             counterViewModel.upsertPatternRowMarker(
@@ -470,6 +474,7 @@ fun PatternViewerScreen(
                             rowCalibrationState =
                                 RowCalibrationState(
                                     rowInput = counterState.counter.count.toString(),
+                                    documentId = selectedDocument?.id,
                                     expectedMapping = selectedDocument?.rowMapping,
                                 )
                         },
@@ -492,8 +497,20 @@ fun PatternViewerScreen(
                         ),
                     actions =
                         PatternViewerBottomBarActions(
-                            onPreviousRow = counterViewModel::decrement,
-                            onNextRow = counterViewModel::increment,
+                            onPreviousRow = {
+                                if (selectedDocument != null &&
+                                    counterViewModel.uiState.value.projectId == selectedDocument.projectId
+                                ) {
+                                    counterViewModel.decrement()
+                                }
+                            },
+                            onNextRow = {
+                                if (selectedDocument != null &&
+                                    counterViewModel.uiState.value.projectId == selectedDocument.projectId
+                                ) {
+                                    counterViewModel.increment()
+                                }
+                            },
                             onPreviousPage = {
                                 counterViewModel.updatePatternPage(currentPage - 1, selectedDocument?.id)
                             },
@@ -532,7 +549,9 @@ fun PatternViewerScreen(
                             },
                 )
             }
-            rowCalibrationState?.let { calibrationState ->
+            val activeCalibration =
+                rowCalibrationState?.takeIf { it.documentId != null && it.documentId == selectedDocument?.id }
+            activeCalibration?.let { calibrationState ->
                 RowCalibrationPanel(
                     state = calibrationState,
                     countSlot = counterSlot,
@@ -610,6 +629,14 @@ fun PatternViewerScreen(
                 },
                 actions =
                     PatternViewerContentActions(
+                        onRetryDocument =
+                            if (selectedDocument == null &&
+                                documentError == ProjectDocumentError.MUTATION_FAILURE
+                            ) {
+                                patternViewerViewModel::retryDocumentSelection
+                            } else {
+                                null
+                            },
                         onReadingLineDragStart = {
                             isReadingLineDragging = true
                         },
@@ -783,6 +810,15 @@ fun PatternViewerScreen(
     }
 
     if (showDocumentPicker) {
+        val pickerVisit = documentSheetVisit
+
+        fun showAddError() {
+            if (documentSheetVisit == pickerVisit) {
+                showDocumentPicker = false
+                showDocumentSheet = true
+            }
+        }
+
         PatternPickerSheet(
             projectId = counterState.projectId,
             isRestoringProject = counterState.isRestoringProject,
@@ -792,14 +828,15 @@ fun PatternViewerScreen(
             proAccessReady = counterState.proAccessReady,
             mode = PatternPickerMode.ADD_READABLE_PROJECT_DOCUMENT,
             excludedSavedPatternIds = documentState.documents.mapNotNullTo(mutableSetOf()) { it.savedPatternId },
-            onSavedPatternSelected = { patternViewerViewModel.addSavedPattern(it.id) },
+            onSavedPatternSelected = { pattern ->
+                patternViewerViewModel.addSavedPattern(pattern.id) { succeeded ->
+                    if (!succeeded) showAddError()
+                }
+            },
             onDocumentSelected = { uri, name, owner ->
                 counterViewModel.attachPattern(uri, name, expectedProjectId = owner) { result ->
                     patternViewerViewModel.handleDocumentAddResult(result)
-                    if (result !is ProjectDocumentMutationResult.Added) {
-                        showDocumentPicker = false
-                        showDocumentSheet = true
-                    }
+                    if (result !is ProjectDocumentMutationResult.Added) showAddError()
                 }
             },
             onImportFromRavelry = onImportFromRavelry,
@@ -1308,6 +1345,7 @@ private fun ProjectDocumentError.messageRes(): Int =
     }
 
 private data class RowCalibrationState(
+    val documentId: Long?,
     val firstMarker: RowMarker? = null,
     val rowInput: String,
     val showInvalidRowError: Boolean = false,
@@ -1329,6 +1367,7 @@ private data class RowCalibrationState(
                             state.firstMarker?.page ?: 0,
                             state.firstMarker?.yPosition ?: 0f,
                             state.expectedMapping.orEmpty(),
+                            state.documentId ?: -1L,
                         )
                     }
                 },
@@ -1337,6 +1376,7 @@ private data class RowCalibrationState(
                         null
                     } else {
                         RowCalibrationState(
+                            documentId = values.getOrNull(6) as? Long,
                             rowInput = values[0] as String,
                             showInvalidRowError = values[1] as Boolean,
                             expectedMapping = (values.getOrNull(5) as? String)?.ifEmpty { null },
@@ -1492,6 +1532,7 @@ fun LibraryPatternViewerScreen(
     var readingLineEnabled by rememberSaveable(patternUri) { mutableStateOf(false) }
     var readingLineYFraction by rememberSaveable(patternUri) { mutableFloatStateOf(DEFAULT_READING_LINE_Y_FRACTION) }
     var verticalReadingGuideEnabled by rememberSaveable(patternUri) { mutableStateOf(false) }
+    var verticalPreview by remember(patternUri) { mutableStateOf<Float?>(null) }
     var verticalReadingGuideXFraction by rememberSaveable(patternUri) {
         mutableFloatStateOf(DEFAULT_READING_GUIDE_FRACTION)
     }
@@ -1572,7 +1613,7 @@ fun LibraryPatternViewerScreen(
                     readingLineYFraction = readingLineYFraction,
                     readingLineFollowCurrentRow = null,
                     verticalReadingGuideEnabled = verticalReadingGuideEnabled,
-                    verticalReadingGuideXFraction = verticalReadingGuideXFraction,
+                    verticalReadingGuideXFraction = verticalPreview ?: verticalReadingGuideXFraction,
                     currentPage = currentPage,
                     viewportFocusRequest = null,
                     annotationState = annotationState,
@@ -1587,13 +1628,12 @@ fun LibraryPatternViewerScreen(
                     onReadingLineYFractionCommit = { readingLineYFraction = sanitizeReadingLineYFraction(it) },
                     onReadingLineDragCancel = {},
                     onVerticalGuideDragStart = {},
-                    onVerticalGuideXFractionChange = {
-                        verticalReadingGuideXFraction = sanitizeReadingGuideFraction(it)
-                    },
+                    onVerticalGuideXFractionChange = { verticalPreview = sanitizeReadingGuideFraction(it) },
                     onVerticalGuideXFractionCommit = {
                         verticalReadingGuideXFraction = sanitizeReadingGuideFraction(it)
+                        verticalPreview = null
                     },
-                    onVerticalGuideDragCancel = {},
+                    onVerticalGuideDragCancel = { verticalPreview = null },
                     onViewportFocusRequestConsumed = {},
                     annotationActions = annotationViewModel.patternContentAnnotationActions(),
                 ),
@@ -1845,23 +1885,27 @@ internal fun PatternViewerTopBar(
                     onClick = actions.onToggleAnnotationMode,
                 )
             }
-            Box {
-                IconButton(onClick = { showOverflowMenu = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.more_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            val hasDocumentActions =
+                state.totalPages > 0 || state.canManageDocuments || actions.onOpenProjectNotes != null
+            if (hasDocumentActions || state.canAnnotate || state.annotationMode) {
+                Box {
+                    IconButton(onClick = { showOverflowMenu = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.more_options),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    PatternViewerOverflowMenu(
+                        expanded = showOverflowMenu,
+                        onDismissRequest = { showOverflowMenu = false },
+                        state = state,
+                        actions = actions,
+                        onPageJumpClick = { showPageJumpDialog = true },
+                        onClearPageClick = { showClearPageDialog = true },
+                        closeOverflowMenu = { showOverflowMenu = false },
                     )
                 }
-                PatternViewerOverflowMenu(
-                    expanded = showOverflowMenu,
-                    onDismissRequest = { showOverflowMenu = false },
-                    state = state,
-                    actions = actions,
-                    onPageJumpClick = { showPageJumpDialog = true },
-                    onClearPageClick = { showClearPageDialog = true },
-                    closeOverflowMenu = { showOverflowMenu = false },
-                )
             }
         },
         colors =
@@ -2362,6 +2406,7 @@ private fun PatternViewerContent(
                 state.rendererError != null -> {
                     PatternViewerMessage(
                         message = state.rendererError.ifBlank { stringResource(R.string.pattern_open_failed) },
+                        onRetry = actions.onRetryDocument,
                     )
                 }
 
@@ -2488,6 +2533,7 @@ private data class PatternViewerContentState(
 )
 
 private data class PatternViewerContentActions(
+    val onRetryDocument: (() -> Unit)? = null,
     val onReadingLineDragStart: () -> Unit,
     val onReadingLineYFractionChange: (Float) -> Unit,
     val onReadingLineYFractionCommit: (Float) -> Unit,
@@ -2640,8 +2686,10 @@ internal fun ReadingLineOverlay(
                                             sanitizedYFraction,
                                             forward = false,
                                         )
-                                    actions.onYFractionChange(next)
-                                    actions.onYFractionCommit(next)
+                                    if (next != sanitizedYFraction) {
+                                        actions.onYFractionChange(next)
+                                        actions.onYFractionCommit(next)
+                                    }
                                     true
                                 },
                                 CustomAccessibilityAction(moveDown) {
@@ -2650,8 +2698,10 @@ internal fun ReadingLineOverlay(
                                             sanitizedYFraction,
                                             forward = true,
                                         )
-                                    actions.onYFractionChange(next)
-                                    actions.onYFractionCommit(next)
+                                    if (next != sanitizedYFraction) {
+                                        actions.onYFractionChange(next)
+                                        actions.onYFractionCommit(next)
+                                    }
                                     true
                                 },
                             )
@@ -2858,15 +2908,20 @@ internal fun isDocumentRenameChange(
 ): Boolean = input.trim() != prefilledLabel.trim()
 
 @Composable
-private fun PatternViewerMessage(message: String) {
-    Box(
+private fun PatternViewerMessage(
+    message: String,
+    onRetry: (() -> Unit)? = null,
+) {
+    Column(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        onRetry?.let { retry -> TextButton(onClick = retry) { Text(stringResource(R.string.retry)) } }
     }
 }

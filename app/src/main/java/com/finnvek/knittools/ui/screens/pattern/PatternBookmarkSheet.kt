@@ -149,7 +149,7 @@ internal fun PatternBookmarkSheet(
                                     actions.onClearError()
                                     renameBookmarkId = bookmark.id
                                 },
-                                onDelete = { deleteBookmarkId = bookmark.id },
+                                onDelete = { if (!state.isMutating) deleteBookmarkId = bookmark.id },
                             )
                         }
                     }
@@ -192,6 +192,7 @@ internal fun PatternBookmarkSheet(
         ConfirmationDialog(
             title = stringResource(R.string.pattern_bookmark_delete_title),
             message = stringResource(R.string.pattern_bookmark_delete_message, bookmark.name),
+            confirmEnabled = !state.isMutating,
             confirmText = stringResource(R.string.delete),
             isDestructive = true,
             onConfirm = {

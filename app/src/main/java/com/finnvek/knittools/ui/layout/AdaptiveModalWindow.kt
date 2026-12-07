@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.window.layout.WindowMetricsCalculator
 
 /** Opt in at the owning route; shared modal components retain their normal behavior elsewhere. */
@@ -34,8 +36,23 @@ internal fun AdaptiveModalWindow() {
             WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(activity).bounds
         }
     val available = IntRect(0, 0, bounds.width(), bounds.height())
-    val pane = unobstructedWindowBounds(available, folds, layoutDirection)
-    if (pane != available) {
+    val foldPane = unobstructedWindowBounds(available, folds, layoutDirection)
+    if (foldPane != available) {
+        // A floating window is fitted above the navigation bar. Reserve its inset before
+        // measuring the pane so the window manager cannot shift the dialog across the hinge.
+        val bars =
+            ViewCompat
+                .getRootWindowInsets(activity.window.decorView)
+                ?.getInsets(WindowInsetsCompat.Type.navigationBars())
+        val pane =
+            foldPane.intersect(
+                IntRect(
+                    bars?.left ?: 0,
+                    bars?.top ?: 0,
+                    available.right - (bars?.right ?: 0),
+                    available.bottom - (bars?.bottom ?: 0),
+                ),
+            )
         DisposableEffect(window, pane) {
             val original = WindowManager.LayoutParams().apply { copyFrom(window.attributes) }
             // Material resets a sheet window to MATCH_PARENT in its own SideEffect.

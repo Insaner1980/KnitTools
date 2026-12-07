@@ -86,7 +86,7 @@ internal fun PatternAnnotationOverlay(
 }
 
 internal data class PatternAnnotationInputActions(
-    val onBeginStroke: (NormalizedPatternPoint) -> Unit,
+    val onBeginStroke: (NormalizedPatternPoint, Float) -> Unit,
     val onAppendStrokePoint: (NormalizedPatternPoint) -> Unit,
     val onCommitStroke: (Float) -> Unit,
     val onCancelStroke: () -> Unit,
@@ -238,7 +238,7 @@ private fun beginAnnotationPointerGesture(
     when (gestureTool) {
         PatternAnnotationTool.ERASER -> actions.onEraseStroke(point)
         PatternAnnotationTool.SELECT -> actions.onSelectAnnotation(point)
-        else -> actions.onBeginStroke(point)
+        else -> actions.onBeginStroke(point, coordinateTransform.pageWidth / coordinateTransform.pageHeight)
     }
     down.consume()
     return state.copy(activePointerId = down.id.value, gestureTool = gestureTool)

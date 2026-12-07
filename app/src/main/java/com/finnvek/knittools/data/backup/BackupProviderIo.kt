@@ -13,6 +13,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.Closeable
 import java.io.File
 import java.io.FileInputStream
@@ -120,6 +122,8 @@ internal class ContentResolverBackupProviderIo internal constructor(
         openLocalStream: () -> LocalStream,
         block: (BackupProviderHandle, ProviderDeadline, LocalStream) -> Unit,
     ) {
+        val caller = currentCoroutineContext()
+        caller.ensureActive()
         if (!operationActive.compareAndSet(false, true)) {
             throw IOException("A previous provider operation is still running")
         }
@@ -135,7 +139,10 @@ internal class ContentResolverBackupProviderIo internal constructor(
         val stream = runCatching(openLocalStream).onFailure { deadline.finish() }.getOrThrow()
         // The caller closes its local file before cleaning up the staging directory.
         stream.use {
-            executeTransfer(request, { handle, timer -> block(handle, timer, stream) }, deadline, completion)
+            runCatching { caller.ensureActive() }.onFailure { deadline.finish() }.getOrThrow()
+            executeTransfer(request, {
+                caller.ensureActive()
+            }, { handle, timer -> block(handle, timer, stream) }, deadline, completion)
             try {
                 completion.await().getOrThrow()
             } catch (cancelled: CancellationException) {
@@ -147,6 +154,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
 
     private fun executeTransfer(
         request: BackupProviderRequest,
+        checkActive: () -> Unit,
         block: (BackupProviderHandle, ProviderDeadline) -> Unit,
         deadline: ProviderDeadline,
         completion: CompletableDeferred<Result<Unit>>,
@@ -157,7 +165,10 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 var failure =
                     runCatching {
                         val openedHandle =
-                            deadline.call { request.open() } ?: throw IOException("Provider returned no descriptor")
+                            deadline.call {
+                                checkActive()
+                                request.open()
+                            } ?: throw IOException("Provider returned no descriptor")
                         handle = openedHandle
                         block(openedHandle, deadline)
                     }.exceptionOrNull()?.let(deadline::classify)

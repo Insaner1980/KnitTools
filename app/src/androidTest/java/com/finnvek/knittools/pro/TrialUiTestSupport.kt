@@ -3,7 +3,6 @@ package com.finnvek.knittools.pro
 import android.app.Instrumentation
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
-import org.junit.Assert.assertTrue
 
 internal fun Instrumentation.findTrialText(
     value: String,
@@ -36,10 +35,11 @@ internal fun Instrumentation.clickTrialText(
     value: String,
     includeContentDescription: Boolean = false,
 ) {
-    waitForTrialUi("Visible text: $value") { findTrialText(value, includeContentDescription) != null }
-    var node = checkNotNull(findTrialText(value, includeContentDescription))
-    while (!node.isClickable) node = checkNotNull(node.parent)
-    assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    waitForTrialUi("Clickable text: $value") {
+        var node = findTrialText(value, includeContentDescription) ?: return@waitForTrialUi false
+        while (!node.isClickable) node = node.parent ?: return@waitForTrialUi false
+        node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
 }
 
 internal fun waitForTrialUi(

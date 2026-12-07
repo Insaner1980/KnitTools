@@ -422,7 +422,7 @@ class MentalModelClarityRuntimeTest {
         rule.waitForIdle()
         SystemClock.sleep(350)
         val directory = File(context.getExternalFilesDir(null), "clarity-qa/$language-$dark").apply { mkdirs() }
-        val screenshot = instrumentation.uiAutomation.takeScreenshot()
+        val screenshot = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "Screenshot unavailable: $name" }
         File(directory, "api-${Build.VERSION.SDK_INT}-$name.png").outputStream().use {
             screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)
         }

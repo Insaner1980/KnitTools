@@ -6,7 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.ProgressPhotoEntity
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -51,23 +51,15 @@ class ProjectThumbnailQueryTest {
                             createdAt = 90,
                         ),
                     )
-                assertEquals(
-                    setOf(latest, completed),
-                    photos
-                        .observeLatestPhotosPerProject()
-                        .first()
-                        .map { it.id }
-                        .toSet(),
-                )
-                photos.delete(latest)
-                assertEquals(
-                    setOf(old, completed),
-                    photos
-                        .observeLatestPhotosPerProject()
-                        .first()
-                        .map { it.id }
-                        .toSet(),
-                )
+                var emissions = 0
+                kotlinx.coroutines.withTimeout(10_000) {
+                    photos.observeLatestPhotosPerProject().take(2).collect { rows ->
+                        val expected = if (emissions == 0) listOf(latest, completed) else listOf(old, completed)
+                        assertEquals(expected.sorted(), rows.map { it.id }.sorted())
+                        if (emissions++ == 0) photos.delete(latest)
+                    }
+                }
+                assertEquals(2, emissions)
             } finally {
                 database.close()
             }

@@ -221,13 +221,13 @@ class PatternViewerViewModel
             }
         }
 
-        fun selectDocument(documentId: Long) {
-            selectDocument(documentId, onComplete = {})
+        fun retryDocumentSelection() {
+            documents.value?.let(::reconcileDocumentSelection)
         }
 
-        private fun selectDocument(
+        fun selectDocument(
             documentId: Long,
-            onComplete: () -> Unit,
+            onComplete: () -> Unit = {},
         ) {
             val document =
                 documents.value?.firstOrNull { it.id == documentId }
@@ -245,8 +245,16 @@ class PatternViewerViewModel
             )
         }
 
-        fun addSavedPattern(savedPatternId: Long) {
-            runDocumentMutation(mutation = { documentRepository.addSavedPattern(projectId, savedPatternId) })
+        fun addSavedPattern(
+            savedPatternId: Long,
+            onComplete: (Boolean) -> Unit = {},
+        ) {
+            var succeeded = false
+            runDocumentMutation(
+                mutation = { documentRepository.addSavedPattern(projectId, savedPatternId) },
+                onSuccess = { succeeded = true },
+                onComplete = { onComplete(succeeded) },
+            )
         }
 
         fun handleDocumentAddResult(result: ProjectDocumentMutationResult) {

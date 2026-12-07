@@ -8,7 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -111,15 +111,16 @@ class WidgetLauncherSessionTest {
                         .fetchSemanticsNodes(atLeastOneRootRequired = false)
                         .isNotEmpty()
                 }
-                compose.onNode(hasContentDescription(row) or hasText(row)).performScrollTo().assertIsDisplayed()
+                compose.onNode(hasContentDescription(row) or hasText(row)).assertIsDisplayed()
                 compose
                     .onNode(hasText(app.getString(R.string.work_session_active)))
-                    .performScrollTo()
                     .assertIsDisplayed()
-                compose
-                    .onNode(hasText(app.resources.getQuantityString(R.plurals.delta_rows, 2, 2)))
-                    .performScrollTo()
-                    .assertIsDisplayed()
+                compose.onNode(hasText(app.getString(R.string.work_session_stop_short))).performClick()
+                val summaryRows = hasText(app.resources.getQuantityString(R.plurals.delta_rows, 2, 2))
+                compose.waitUntil(60_000) {
+                    compose.onAllNodes(summaryRows).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+                }
+                compose.onNode(summaryRows).assertIsDisplayed()
             } finally {
                 instrumentation.runOnMainSync {
                     ActivityLifecycleMonitorRegistry

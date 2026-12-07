@@ -59,8 +59,12 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Maestro $suite suite failed. See $reportDir/." }
     } finally {
         # Release the Android UiAutomation connection held by Maestro's instrumentation target.
-        & adb -s $Device shell am force-stop dev.mobile.maestro
-        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not stop the Maestro driver on $Device." }
+        try {
+            & adb -s $Device shell am force-stop dev.mobile.maestro
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Could not stop the Maestro driver on $Device." }
+        } catch {
+            Write-Warning "Could not stop the Maestro driver on $Device."
+        }
     }
     Write-Output "Maestro $suite suite passed. See $reportDir/."
 }

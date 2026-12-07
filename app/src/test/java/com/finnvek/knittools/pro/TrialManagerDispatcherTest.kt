@@ -83,6 +83,36 @@ class TrialManagerDispatcherTest {
         }
 
     @Test
+    fun rebootAfterClockCorrectionUsesPersistedObservedTimeWithoutBootIdentity() =
+        runTest {
+            val dataStore = store()
+            val io = StandardTestDispatcher(testScheduler)
+            val clock = TrialClock()
+            val start = clock.now.copy(bootCount = null)
+            clock.now = start
+            val manager = TrialManager(dataStore, io, clock)
+            assertEquals(TrialStartResult.Started, manager.startTrial())
+
+            val minute = TimeUnit.MINUTES.toMillis(1)
+            clock.now =
+                start.copy(
+                    wallClockMillis = start.wallClockMillis + 5 * minute,
+                    elapsedRealtimeMillis = start.elapsedRealtimeMillis + 15 * minute,
+                )
+            assertEquals(TrialStartResult.AlreadyActive, manager.startTrial())
+            assertEquals(15 * minute, manager.trialState.value.elapsedDurationMillis)
+
+            clock.now =
+                start.copy(
+                    wallClockMillis = start.wallClockMillis + 10 * minute,
+                    elapsedRealtimeMillis = minute,
+                )
+            val restarted = TrialManager(dataStore, io, clock)
+            assertEquals(TrialStartResult.AlreadyActive, restarted.startTrial())
+            assertEquals(80 * minute, restarted.trialState.value.elapsedDurationMillis)
+        }
+
+    @Test
     fun `cancelling while snapshot awaits IO leaves trial unstarted`() =
         runTest {
             val ioScheduler = TestCoroutineScheduler()

@@ -479,6 +479,34 @@ class CounterViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun failedMainCounterReadbackDuringSecondaryRecoveryRestoresBothCounts() =
+        runTest {
+            val project = observedProject.value.copy(secondaryCount = 4, secondaryCounterUsed = true)
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            val model = viewModel()
+            advanceUntilIdle()
+
+            val mainWrite = pendingIncrement(project.count)
+            coEvery { repository.applySecondaryCounterStep(7L, true) } returns false
+            val secondaryRead = CompletableDeferred<CounterProject>()
+            coEvery { repository.getProject(7L) } coAnswers { secondaryRead.await() } andThen project
+            model.incrementSecondary()
+            runCurrent()
+            assertEquals(5, model.uiState.value.secondaryCount)
+
+            model.increment()
+            mainWrite.complete(false)
+            runCurrent()
+            assertEquals(project.count, model.uiState.value.counter.count)
+            secondaryRead.complete(project)
+            advanceUntilIdle()
+
+            assertEquals(4, model.uiState.value.secondaryCount)
+            coVerify(exactly = 3) { repository.getProject(7L) }
+        }
+
+    @Test
     fun `project counter creation retains the invoking project while navigation starts`() =
         runTest {
             // CPD-OFF: Navigointitestin skenaariokohtainen laskuriasetelma pidetaan testin yhteydessa.

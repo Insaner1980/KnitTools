@@ -568,7 +568,12 @@ fun ProjectListScreen(
             completion != null,
             snackbarHostState.currentSnackbarData != null,
         ).any { it }
-    val creationDataReady = !content.isLoading && !folderState.isLoading && folderState.snapshot != null
+    val creationDataReady =
+        !content.isLoading &&
+            (
+                selectedFolderFilter !is ProjectFolderFilter.Folder ||
+                    (!folderState.isLoading && folderState.snapshot != null)
+            )
     val creationReady = lifecycle == Lifecycle.State.RESUMED && creationDataReady && proAccessReady
     val creationBlocked = modalOpen || LocalEntryActionsBlocked.current || folderState.isMutating
     LaunchedEffect(createProjectRequestId, creationReady, creationBlocked) {
@@ -1010,6 +1015,7 @@ private fun OverflowMenuWithSort(
                         Text(text = stringResource(R.string.show_completed))
                     }
                 },
+                modifier = Modifier.semantics { selected = state.showCompleted },
                 onClick = actions.onToggleShowCompleted,
                 contentPadding = PaddingValues(horizontal = 12.dp),
             )

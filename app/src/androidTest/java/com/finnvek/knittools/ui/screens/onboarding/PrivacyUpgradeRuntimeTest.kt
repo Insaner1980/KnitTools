@@ -55,7 +55,15 @@ class PrivacyUpgradeRuntimeTest {
         val notice = app.getString(R.string.projects_privacy_update)
         ActivityScenario.launch(MainActivity::class.java).use {
             rule.waitUntil(15_000) { rule.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty() }
-            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(notice))
+            val grid = rule.onNode(hasScrollToIndexAction())
+            rule.waitUntil(conditionDescription = "Privacy notice in Projects", timeoutMillis = 15_000) {
+                try {
+                    grid.performScrollToNode(hasText(notice))
+                    true
+                } catch (_: AssertionError) {
+                    false
+                }
+            }
             val button = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
             val settingsAction = rule.onNode(hasText(app.getString(R.string.settings)) and button)
             settingsAction.performScrollTo()

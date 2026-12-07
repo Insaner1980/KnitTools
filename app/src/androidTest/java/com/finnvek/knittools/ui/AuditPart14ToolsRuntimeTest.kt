@@ -39,17 +39,19 @@ class AuditPart14ToolsRuntimeTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val app = ApplicationProvider.getApplicationContext<App>()
     private val store = ViewModelStore()
+    private var originalImperial: Boolean? = null
     private lateinit var home: HomeViewModel
 
     @Before fun prepare() {
         check(app.packageName.endsWith(".activepolicytest"))
         runBlocking {
-            if (app.preferencesManager
+            originalImperial =
+                app.preferencesManager
                     .get()
                     .preferences
                     .first()
                     .useImperial
-            ) {
+            if (originalImperial == true) {
                 app.preferencesManager.get().setUseImperial(false)
             }
         }
@@ -59,7 +61,13 @@ class AuditPart14ToolsRuntimeTest {
         }
     }
 
-    @After fun close() = rule.runOnUiThread { store.clear() }
+    @After fun close() {
+        try {
+            rule.runOnUiThread { store.clear() }
+        } finally {
+            originalImperial?.let { runBlocking { app.preferencesManager.get().setUseImperial(it) } }
+        }
+    }
 
     @Test fun castOnRendersSnappedCountAndDropsInvalidResult() {
         rule.setContent { KnitToolsTheme { CastOnScreen(onBack = {}, homeViewModel = home) } }

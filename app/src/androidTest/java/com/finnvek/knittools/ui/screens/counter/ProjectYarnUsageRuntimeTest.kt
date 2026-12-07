@@ -53,7 +53,7 @@ class ProjectYarnUsageRuntimeTest {
     private val projectName = "Yarn usage runtime " + UUID.randomUUID().toString().take(8)
     private val noteName = "Runtime mohair"
     private var sentinel: File? = null
-    private var imperialBefore = false
+    private var imperialBefore: Boolean? = null
 
     @Before
     fun setUp() {
@@ -116,7 +116,7 @@ class ProjectYarnUsageRuntimeTest {
             runBlocking(Dispatchers.IO) {
                 if (projectId != 0L) counter.deleteProject(projectId)
                 if (cardId != 0L) yarn.deleteCard(cardId)
-                PreferencesManager(app).setUseImperial(imperialBefore)
+                imperialBefore?.let { PreferencesManager(app).setUseImperial(it) }
             }
         }
         sentinel?.delete()

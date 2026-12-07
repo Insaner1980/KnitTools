@@ -495,7 +495,8 @@ class BillingManager
                     return PurchaseQueryResult.Failure
                 }
 
-                val proPurchases = result.purchasesList.filter { it.isProPurchaseInState(Purchase.PurchaseState.PURCHASED) }
+                val proPurchases =
+                    result.purchasesList.filter { it.isProPurchaseInState(Purchase.PurchaseState.PURCHASED) }
                 val owned = proPurchases.isNotEmpty()
                 confirmedPurchaseGeneration = generation
                 _isProPurchased.value = owned

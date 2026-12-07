@@ -5,14 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,9 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
@@ -78,8 +84,10 @@ fun FormSheet(
             ),
         containerColor = MaterialTheme.colorScheme.surface,
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
+        dragHandle = { if (!isCompactFormInput()) BottomSheetDefaults.DragHandle() },
         modifier = modifier,
     ) {
+        val compactInput = isCompactFormInput()
         BackHandler(enabled = !cancelEnabled) {}
         Column(
             modifier =
@@ -88,8 +96,11 @@ fun FormSheet(
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = ComponentDimens.FormSheetHorizontalPadding)
-                    .padding(bottom = ComponentDimens.FormSheetBottomPadding),
-            verticalArrangement = Arrangement.spacedBy(ComponentDimens.FormSheetItemSpacing),
+                    .padding(bottom = if (compactInput) 0.dp else ComponentDimens.FormSheetBottomPadding),
+            verticalArrangement =
+                Arrangement.spacedBy(
+                    if (compactInput) 0.dp else ComponentDimens.FormSheetItemSpacing,
+                ),
         ) {
             Column(
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -108,6 +119,14 @@ fun FormSheet(
             FormSheetActions(confirm = confirm, onCancel = onDismiss, cancelEnabled = cancelEnabled)
         }
     }
+}
+
+// The keyboard insets belong to the sheet's window, including when a navigation dialog hosts it.
+@Composable
+private fun isCompactFormInput(): Boolean {
+    val density = LocalDensity.current
+    val height = LocalWindowInfo.current.containerSize.height
+    return height < with(density) { 480.dp.toPx() } && WindowInsets.ime.getBottom(density) > 0
 }
 
 @Composable

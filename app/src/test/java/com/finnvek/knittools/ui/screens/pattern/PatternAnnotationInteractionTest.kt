@@ -63,5 +63,9 @@ class PatternAnnotationInteractionTest {
             listOf(NormalizedPatternPoint(0.2f, 0.3f), NormalizedPatternPoint(0.2f, 0.34f)),
             lockHighlighterPoints(points, PatternHighlighterAxisLock.VERTICAL),
         )
+        assertEquals(
+            lockHighlighterPoints(points, PatternHighlighterAxisLock.VERTICAL),
+            lockHighlighterPoints(points, PatternHighlighterAxisLock.DOMINANT_AXIS, pageAspectRatio = 0.05f),
+        )
     }
 }

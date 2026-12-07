@@ -40,7 +40,7 @@ internal fun captureScreenshot(
     name: String,
 ) {
     val directory = File(context.getExternalFilesDir(null), directoryName).apply { mkdirs() }
-    val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+    val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
     File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
 }
@@ -125,7 +125,7 @@ internal fun ComposeTestRule.awaitKeyboard(visible: Boolean) {
             lastChange = SystemClock.uptimeMillis()
         }
         // A tabletop pane can sit entirely above a visible IME and receive zero overlap.
-        insets.any { it.isVisible(WindowInsetsCompat.Type.ime()) } == visible &&
+        insets.isNotEmpty() && insets.any { it.isVisible(WindowInsetsCompat.Type.ime()) } == visible &&
             SystemClock.uptimeMillis() - lastChange > 350
     }
 }

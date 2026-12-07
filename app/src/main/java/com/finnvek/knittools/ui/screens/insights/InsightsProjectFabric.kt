@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.screens.insights
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -124,11 +130,26 @@ internal fun InsightsProjectFabric(
             }
 
         val currentOnSelectDay by rememberUpdatedState(onSelectDay)
+
+        fun moveSelection(step: Int): Boolean {
+            val next = moveProjectFabricSelection(model.days, selectedDate, step) ?: return false
+            if (next == selectedDate) return false
+            currentOnSelectDay(next)
+            return true
+        }
         Canvas(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .height(canvasHeight)
+                    .onKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                        when (event.key) {
+                            Key.DirectionLeft -> moveSelection(STEP_PREVIOUS)
+                            Key.DirectionRight -> moveSelection(STEP_NEXT)
+                            else -> false
+                        }
+                    }.focusable()
                     .pointerInput(model, monthLabelHeightPx, gapPx, maxCellPx) {
                         detectTapGestures { position ->
                             projectFabricDateAt(
@@ -146,24 +167,10 @@ internal fun InsightsProjectFabric(
                         customActions =
                             listOf(
                                 CustomAccessibilityAction(previousActiveDayLabel) {
-                                    moveProjectFabricSelection(model.days, selectedDate, STEP_PREVIOUS)
-                                        ?.takeIf {
-                                            it !=
-                                                selectedDate
-                                        }?.let {
-                                            currentOnSelectDay(it)
-                                            true
-                                        } ?: false
+                                    moveSelection(STEP_PREVIOUS)
                                 },
                                 CustomAccessibilityAction(nextActiveDayLabel) {
-                                    moveProjectFabricSelection(model.days, selectedDate, STEP_NEXT)
-                                        ?.takeIf {
-                                            it !=
-                                                selectedDate
-                                        }?.let {
-                                            currentOnSelectDay(it)
-                                            true
-                                        } ?: false
+                                    moveSelection(STEP_NEXT)
                                 },
                             )
                     },

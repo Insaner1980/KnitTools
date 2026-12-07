@@ -146,6 +146,15 @@ internal data class PatternImageImportUiState(
                 error = null,
             )
 
+    fun withFailedPreview(page: StagedPatternPage): PatternImageImportUiState {
+        if (page !in selection.pages || attachmentPending) return this
+        return copy(
+            phase = if (isBusy) phase else PatternImageImportPhase.ERROR,
+            error = PatternImageImportError.UNSUPPORTED,
+            invalidPageIds = invalidPageIds + page.id,
+        )
+    }
+
     fun withProgress(
         currentPage: Int,
         totalPages: Int,

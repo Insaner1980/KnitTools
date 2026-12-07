@@ -88,16 +88,27 @@ data class YarnUsageDraft(
                 parsed.error ?: MeasurementNumberError.TOO_LARGE.takeIf { parsed.value != null && canonical == null },
                 parsed.incomplete && text.isNotBlank(),
             )
-        val next =
-            when (field) {
-                YarnUsageField.PLANNED -> copy(planned = input)
-                YarnUsageField.ALLOCATED -> copy(allocated = input)
-                YarnUsageField.USED -> copy(used = input)
-                YarnUsageField.LENGTH -> copy(length = input)
-                YarnUsageField.WEIGHT -> copy(weight = input)
-            }
-        return if (ratio && next.conversionValid) next.displayIn(next.pendingUnit ?: next.unit) else next
+        val next = withInput(field, input)
+        if (!next.conversionValid) return next
+        val pending = next.pendingUnit
+        return when {
+            pending != null && next.canSwitch -> next.displayIn(pending)
+            ratio -> next.displayIn(next.unit).copy(pendingUnit = pending)
+            else -> next
+        }
     }
+
+    private fun withInput(
+        field: YarnUsageField,
+        input: YarnUsageInput,
+    ): YarnUsageDraft =
+        when (field) {
+            YarnUsageField.PLANNED -> copy(planned = input)
+            YarnUsageField.ALLOCATED -> copy(allocated = input)
+            YarnUsageField.USED -> copy(used = input)
+            YarnUsageField.LENGTH -> copy(length = input)
+            YarnUsageField.WEIGHT -> copy(weight = input)
+        }
 
     fun switchUnit(next: YarnUsageUnit): YarnUsageDraft {
         if (!canSwitch) return this

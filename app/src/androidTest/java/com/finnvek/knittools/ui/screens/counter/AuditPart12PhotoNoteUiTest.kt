@@ -43,6 +43,7 @@ import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.ui.localeThemeCases
+import com.finnvek.knittools.ui.navigation.shell
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -213,7 +214,15 @@ class AuditPart12PhotoNoteUiTest(
         compose.waitUntil(10_000) {
             WindowInspector.getGlobalWindowViews().any { it !== activityWindow && it.hasWindowFocus() }
         }
-        field.performTouchInput { click() }
+        val center = field.fetchSemanticsNode().boundsInWindow.center
+        val origin =
+            compose.runOnIdle {
+                val dialog =
+                    WindowInspector.getGlobalWindowViews().single { it !== activityWindow && it.hasWindowFocus() }
+                IntArray(2).also(dialog::getLocationOnScreen)
+            }
+        // Route the tap through Android so the window manager focuses the same dialog that receives the IME.
+        assertEquals("", shell("input tap ${origin[0] + center.x.toInt()} ${origin[1] + center.y.toInt()}").trim())
         awaitKeyboard(visible = true)
         return field.assertIsFocused().performSemanticsAction(SemanticsActions.SetText) {
             assertTrue(it(AnnotatedString(input)))

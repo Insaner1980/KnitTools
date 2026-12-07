@@ -417,7 +417,7 @@ internal fun apportionDisplayMinutes(secondsParts: List<Long>): List<Int> {
     // Loput minuutit suurimman jäännöksen mukaan, jotta pyöristys osuu sinne missä
     // sekunteja jäi eniten yli.
     secondsParts.indices
-        .filter { secondsParts[it] > 0L }
+        .filter { secondsParts[it] >= 60L }
         .sortedByDescending { secondsParts[it] % 60L }
         .forEach { index ->
             if (remaining > 0) {

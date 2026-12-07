@@ -394,14 +394,30 @@ class TrialManager
                 val clockTampered =
                     clockTamperedAlready ||
                         storedTiming == StoredTrialTiming.Legacy
+                val wallAnchor = trialWallClockAnchor(now, storedTiming, elapsedDurationMillis)
                 return createTimingEvaluation(
-                    now = now,
+                    now = now.copy(wallClockMillis = wallAnchor),
                     startTimestamp = startTimestamp,
                     elapsedDurationMillis = elapsedDurationMillis,
                     clockTampered = clockTampered,
-                    lastKnownTimestamp = nextLastKnownTimestamp,
+                    lastKnownTimestamp = maxOf(nextLastKnownTimestamp, wallAnchor),
                 )
             }
+
+            private fun trialWallClockAnchor(
+                now: SessionTimeSnapshot,
+                storedTiming: StoredTrialTiming,
+                elapsedDurationMillis: Long,
+            ): Long =
+                if (storedTiming is StoredTrialTiming.Anchored &&
+                    (storedTiming.anchorBootCount == null || now.bootCount == null) &&
+                    now.elapsedRealtimeMillis >= storedTiming.anchorElapsedRealtimeMillis
+                ) {
+                    val delta = elapsedDurationMillis - storedTiming.elapsedDurationMillis
+                    checkedAdd(storedTiming.anchorWallClockMillis, delta) ?: Long.MAX_VALUE
+                } else {
+                    now.wallClockMillis
+                }
 
             private fun calculateElapsedDuration(
                 now: SessionTimeSnapshot,

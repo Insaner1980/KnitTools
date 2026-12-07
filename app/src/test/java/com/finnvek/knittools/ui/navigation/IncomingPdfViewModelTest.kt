@@ -8,6 +8,7 @@ import android.webkit.URLUtil
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.remote.WebPdfDownloader
@@ -55,6 +56,20 @@ import java.net.URI
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
+    @Test
+    fun `opaque provider document ID uses the localized pattern name`() =
+        runTest {
+            val uri = mockk<Uri> { every { lastPathSegment } returns "msf:22" }
+            every { context.getString(R.string.pattern_pdf_fallback_name) } returns "Pattern PDF"
+            coEvery { storage.copyPdfToInternal(context, 0L, uri, "Pattern PDF") } returns NEW_PDF_URI
+            val model = viewModel(SavedStateHandle())
+
+            model.receive(uri)
+            runCurrent()
+
+            assertEquals("Pattern PDF", model.pending.value?.suggestedName)
+        }
+
     @Test
     fun `only a PDF VIEW or a PDF SEND with a stream starts receipt`() =
         runTest {

@@ -118,6 +118,8 @@ class AuditPart08RuntimeMatrixTest {
         if (testName.methodName.startsWith("p1196")) {
             val filter =
                 android.content.IntentFilter(android.provider.MediaStore.ACTION_PICK_IMAGES).apply {
+                    addAction(android.content.Intent.ACTION_OPEN_DOCUMENT)
+                    addCategory(android.content.Intent.CATEGORY_OPENABLE)
                     addDataType("image/*")
                 }
             pickerMonitor =
@@ -233,10 +235,16 @@ class AuditPart08RuntimeMatrixTest {
         try {
             if (::output.isInitialized && scenario != null) capture("final")
         } finally {
-            scenario?.close()
-            pickerMonitor?.let(instrumentation::removeMonitor)
-            initialAccessibilityFlags?.let { original ->
-                automation.serviceInfo = automation.serviceInfo.apply { flags = original }
+            try {
+                scenario?.close()
+            } finally {
+                try {
+                    pickerMonitor?.let(instrumentation::removeMonitor)
+                } finally {
+                    initialAccessibilityFlags?.let { original ->
+                        automation.serviceInfo = automation.serviceInfo.apply { flags = original }
+                    }
+                }
             }
         }
     }
@@ -389,11 +397,13 @@ class AuditPart08RuntimeMatrixTest {
 
             val userId = shellText("am get-current-user").toInt()
 
-            fun pickerLabel(resourceName: String): String =
-                shellText("cmd overlay lookup --user $userId $pickerPackage $pickerPackage:string/$resourceName")
+            fun pickerLabel(
+                resourceName: String,
+                owner: String = pickerPackage,
+            ): String = shellText("cmd overlay lookup --user $userId $owner $owner:string/$resourceName")
 
             pickerClick(pickerLabel("drawer_open"))
-            pickerClick(pickerLabel("downloads_label"))
+            pickerClick(pickerLabel("root_downloads", "com.android.providers.downloads"))
             pickerClick("KnitToolsAudit")
             pickerClick(name)
             await {

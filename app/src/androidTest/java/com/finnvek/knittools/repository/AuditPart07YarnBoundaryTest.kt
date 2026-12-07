@@ -723,8 +723,13 @@ class AuditPart07YarnBoundaryTest(
 
         suspend fun <T> single(block: suspend () -> T): T {
             val selected = phase.getAndSet(null)
-            if (selected in listOf(Phase.BEFORE_READ, Phase.BEFORE_WRITE, Phase.BEFORE_COMMIT)) pause()
-            val result = block()
+            if (selected == Phase.BEFORE_READ || selected == Phase.BEFORE_WRITE) pause()
+            val result =
+                room.run {
+                    val value = block()
+                    if (selected == Phase.BEFORE_COMMIT) pause()
+                    value
+                }
             if (selected == Phase.AFTER_COMMIT) pause()
             return result
         }

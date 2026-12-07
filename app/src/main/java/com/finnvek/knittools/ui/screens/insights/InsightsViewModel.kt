@@ -13,6 +13,7 @@ import com.finnvek.knittools.domain.calculator.DurationDisplay
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
 import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.calculator.MinutesPerRowDisplay
+import com.finnvek.knittools.domain.calculator.MinutesPerRowFormatter
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.KnitSession
@@ -348,10 +349,13 @@ class InsightsViewModel
                 totalDuration = DurationDisplayFormatter.fromMinutes(rangeMetrics.totalMinutes),
                 totalMinutes = rangeMetrics.totalMinutes,
                 totalRows = rangeMetrics.totalRows,
-                // Sessions do not store their counter unit. A project's editable current label
-                // cannot establish whether historical progress was measured in rows.
-                rowMetricsAvailable = false,
-                minutesPerRow = MinutesPerRowDisplay.Unavailable,
+                rowMetricsAvailable = sessions.allSessionsMeasureRows,
+                minutesPerRow =
+                    if (sessions.allSessionsMeasureRows) {
+                        MinutesPerRowFormatter.fromSeconds(rangeMetrics.totalSeconds, rangeMetrics.totalRows)
+                    } else {
+                        MinutesPerRowDisplay.Unavailable
+                    },
                 activeDays = sessions.activeDates.size,
                 daysInRange = daysInRange(params.timeRange, today, firstSessionDate, firstDayOfWeek),
                 currentStreak = if (featureGates.canUseStreak) currentStreak(sessions.streakDates, today) else 0,
@@ -390,6 +394,8 @@ class InsightsViewModel
         }
 
         private val reportedCharts = mutableSetOf<TimeRange>()
+
+        val trialStateReady get() = proManager.initialStateReady
 
         fun onWeeklyChartVisible() {
             val state = uiState.value

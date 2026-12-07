@@ -77,6 +77,12 @@ function New-Fixture {
         "app/src/main/res/xml/file_paths.xml",
         "app/src/main/res/xml/locales_config.xml",
         "app/src/main/java/com/finnvek/knittools/MainActivity.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/PatternAnnotationMigration17.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/ProjectDocumentMigration22.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/ProjectFolderMigration23.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/ProjectYarnUsageMigration24.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/ProjectCompletionMigration25.kt",
+        "app/src/main/java/com/finnvek/knittools/data/local/SavedPatternMigration30.kt",
         "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt",
         "app/src/main/java/com/finnvek/knittools/data/storage/CounterLaunchTokenStore.kt",
         "app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt",
@@ -160,7 +166,7 @@ function Test-Mutation {
         [string]$ExpectedStatus,
         [string]$ExpectedCheck,
         [string]$PassMessage,
-        [string]$ForbiddenOutput = "",
+        [string[]]$ForbiddenOutput = @(),
         [string]$ExpectedDetail = ""
     )
 
@@ -178,7 +184,7 @@ function Test-Mutation {
 
     Add-SelfTestResult `
         -Condition ($statusMatches -and $exitMatches -and
-            (!$ForbiddenOutput -or !$result.Output.Contains($ForbiddenOutput)) -and
+            !(@($ForbiddenOutput | Where-Object { $result.Output.Contains($_) }).Count) -and
             (!$ExpectedDetail -or $result.Output.Contains($ExpectedDetail))) `
         -Message $PassMessage `
         -Details "exit=$($result.ExitCode); expected line '$expectedLine'"
@@ -464,6 +470,12 @@ try {
             Set-FileText $target '<paths><files-path name="all" path="/" /></paths>'
         }
 
+        Test-Mutation -Name "release-removes-all-metadata" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "release metadata removal cannot discard the disabled crash default" -Mutate {
+            param($fixture)
+            $target = Join-Path $fixture "app/src/release/AndroidManifest.xml"
+            Set-FileText $target '<manifest xmlns:tools="http://schemas.android.com/tools"><application><meta-data tools:node="removeAll" /></application></manifest>'
+        }
+
         Test-Mutation -Name "source-crashlytics-enabled" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "source manifest keeps crash collection off by default" -Mutate {
             param($fixture)
             $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
@@ -609,7 +621,13 @@ try {
                 $env:KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET = "phase9-secret-probe"
             }
 
-        Test-Mutation -Name "known-ravelry-secret-variants" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 2 checked file(s)" -ForbiddenOutput "SYNTHETIC-CASE-SECRET" -PassMessage "case-distinct known values are checked in variant sources without value output" -Mutate {
+        Test-Mutation -Name "root-gradle-secret" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 1 checked file(s)" -ForbiddenOutput "synthetic-case-secret" -PassMessage "root Gradle properties are checked without disclosing configured values" -Mutate {
+            param($fixture)
+            $env:KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET = "synthetic-case-secret"
+            Set-FileText (Join-Path $fixture "gradle.properties") "sample=synthetic-case-secret"
+        }
+
+        Test-Mutation -Name "known-ravelry-secret-variants" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 2 checked file(s)" -ForbiddenOutput @("SYNTHETIC-CASE-SECRET", "synthetic-case-secret") -PassMessage "case-distinct known values are checked in variant sources without value output" -Mutate {
             param($fixture)
             $env:KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET = "synthetic-case-secret"
             $env:RAVELRY_CLIENT_SECRET = "SYNTHETIC-CASE-SECRET"
@@ -690,10 +708,17 @@ try {
                 param($fixture)
                 $catalog = Join-Path $fixture "gradle/libs.versions.toml"
                 $text = Get-Content -LiteralPath $catalog -Raw
-                Set-FileText $catalog ($text.Replace('[libraries]', "`n[libraries]`n" + 'vendor-crash = { module = "io.sentry:sentry-android-core", version = "9.0.0" }'))
+                Set-FileText $catalog ($text.Replace('[libraries]', "`n[libraries]`n" + 'vendor-get = { module = "io.sentry:sentry-android-core", version = "9.0.0" }'))
                 $build = Join-Path $fixture "app/build.gradle.kts"
-                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(`n        libs.vendor.crash`n    )`n}"
+                Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(`n        libs.vendor.get`n    )`n}"
             }
+
+        Test-Mutation -Name "release-sentry-bundle-get" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "resolving a catalog bundle cannot hide Sentry" -Mutate {
+            param($fixture)
+            $catalog = Join-Path $fixture "gradle/libs.versions.toml"
+            Add-Content -LiteralPath $catalog -Value "`n[bundles]`nvendor = ['sentry-android-core']`n"
+            Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'dependencies { implementation(libs.bundles.vendor.get()) }'
+        }
 
         Test-Mutation `
             -Name "room-schema-version-mismatch" `

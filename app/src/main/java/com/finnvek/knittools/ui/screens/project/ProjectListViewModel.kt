@@ -263,16 +263,8 @@ class ProjectListViewModel
                     .collect { visibleIds ->
                         _selectedProjectIds.update { it.intersect(visibleIds) }
                         if (isMultiSelectMode.value) {
-                            _pendingCompletionSessionAction.update {
-                                it?.copy(
-                                    projectIds = it.projectIds.intersect(visibleIds),
-                                )
-                            }
-                            _pendingDeletionSessionAction.update {
-                                it?.copy(
-                                    projectIds = it.projectIds.intersect(visibleIds),
-                                )
-                            }
+                            _pendingCompletionSessionAction.update { it?.withVisibleProjects(visibleIds) }
+                            _pendingDeletionSessionAction.update { it?.withVisibleProjects(visibleIds) }
                         }
                     }
             }
@@ -495,6 +487,11 @@ class ProjectListViewModel
                 if (generation != selectionGeneration || _pendingCompletionSessionAction.value != pending) return@launch
                 if (saveSession && pending.session.needsRecoveryReview) {
                     _pendingCompletionSessionAction.value = null
+                    if (pending.session.projectId !in pending.projectIds ||
+                        !canActOnProject(pending.session.projectId, generation, selectedOnly)
+                    ) {
+                        return@launch
+                    }
                     exitMultiSelectMode()
                     navigateToProjectChannel.send(pending.session.projectId)
                     return@launch
@@ -838,6 +835,10 @@ private suspend fun resolveProjectPatternNames(
     }
     return nameMap
 }
+
+private fun PendingProjectListSessionAction.withVisibleProjects(
+    visibleIds: Set<Long>,
+): PendingProjectListSessionAction = copy(projectIds = projectIds.intersect(visibleIds))
 
 private fun restoreFolderFilter(value: String?): ProjectFolderFilter =
     when {

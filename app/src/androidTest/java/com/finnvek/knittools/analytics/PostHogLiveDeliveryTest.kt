@@ -95,15 +95,23 @@ class PostHogLiveDeliveryTest {
                     }
                     attempted.addAll(names.values)
                     chain.proceed(request).also { response ->
-                        if (response.isSuccessful && names.isNotEmpty()) {
-                            val results = JSONObject(response.peekBody(64 * 1024L).string()).getJSONObject("results")
-                            names.forEach { (uuid, name) ->
-                                val result = results.optJSONObject(uuid)?.optString("result")
-                                if (!result.isNullOrBlank() && result != "retry" && result != "drop") {
-                                    delivered.add(name)
-                                    acknowledged.countDown()
+                        try {
+                            if (response.isSuccessful && names.isNotEmpty()) {
+                                val results =
+                                    JSONObject(
+                                        response.peekBody(64 * 1024L).string(),
+                                    ).getJSONObject("results")
+                                names.forEach { (uuid, name) ->
+                                    val result = results.optJSONObject(uuid)?.optString("result")
+                                    if (!result.isNullOrBlank() && result != "retry" && result != "drop") {
+                                        delivered.add(name)
+                                        acknowledged.countDown()
+                                    }
                                 }
                             }
+                        } catch (failure: Throwable) {
+                            response.close()
+                            throw failure
                         }
                     }
                 }.build()

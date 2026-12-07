@@ -39,8 +39,15 @@ class NotesDraftStorage
             withContext(ioDispatcher) {
                 try {
                     Json.decodeFromString<NotesDraft>(AtomicFile(file(projectId, id)).readFully().decodeToString())
-                } catch (_: IOException) {
-                    null
+                } catch (failure: IOException) {
+                    val destination = file(projectId, id)
+                    if (Files.notExists(destination.toPath()) &&
+                        Files.notExists(File(destination.path + ".bak").toPath())
+                    ) {
+                        null
+                    } else {
+                        throw failure
+                    }
                 } catch (_: SerializationException) {
                     null
                 }

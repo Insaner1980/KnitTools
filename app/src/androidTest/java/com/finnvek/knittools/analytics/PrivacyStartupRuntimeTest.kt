@@ -72,15 +72,28 @@ class PrivacyStartupRuntimeTest {
                     arrayOf(extras),
                 ).use { assertTrue(it.moveToFirst()) }
 
-            fun count(predicate: String) =
-                db.rawQuery("SELECT COUNT(*) FROM events WHERE $predicate", null).use {
+            fun count(
+                predicate: String,
+                destinationExtras: String = extras,
+            ) = db
+                .rawQuery(
+                    "SELECT COUNT(*) FROM events WHERE context_id IN (SELECT _id FROM transport_contexts WHERE extras = ?) AND ($predicate)",
+                    arrayOf(destinationExtras),
+                ).use {
                     it.moveToFirst()
                     it.getInt(0)
                 }
+            val diagnostics = "transport_name IN ('FIREBASE_CRASHLYTICS_REPORT','FIREBASE_APPQUALITY_SESSION')"
+            val billing = "transport_name='PLAY_BILLING_LIBRARY'"
+            assertTrue(count(diagnostics) > 0)
+            // BillingClient uses the default CCT destination independently of the diagnostics transport.
+            val billingExtras = Base64.encodeToString(CCTDestination.INSTANCE.extras, Base64.DEFAULT)
+            val billingCount = count(billing, billingExtras)
+            assertTrue(billingCount > 0)
             TransportRuntime.initialize(context)
             TransportRuntime.getInstance().uploader.logAndUpdateState(transportContext, 1)
-            assertEquals(0, count("transport_name IN ('FIREBASE_CRASHLYTICS_REPORT','FIREBASE_APPQUALITY_SESSION')"))
-            assertTrue(count("transport_name='PLAY_BILLING_LIBRARY'") > 0)
+            assertEquals(0, count(diagnostics))
+            assertEquals(billingCount, count(billing, billingExtras))
         }
         assertTrue(FirebaseApp.getApps(context).isEmpty())
     }

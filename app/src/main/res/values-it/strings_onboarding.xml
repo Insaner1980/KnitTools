@@ -363,7 +363,7 @@
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_counter">Aggiungi un contatore di ripetizioni</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
-    <string name="trial_action_project">Aggiungi un altro progetto</string>
+    <string name="trial_action_project">Crea progetto</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_chart">Vedi il grafico di questa settimana</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->

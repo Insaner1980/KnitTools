@@ -201,7 +201,7 @@ fun NotesEditorScreen(
                     }
                     TextField(
                         state = editorState,
-                        enabled = state.canEditNotes,
+                        enabled = state.canEditNotes && !state.draftReadFailed,
                         outputTransformation = NotesOutputTransformation,
                         modifier =
                             Modifier
@@ -256,6 +256,7 @@ fun NotesEditorScreen(
                                 }
                             }
                         },
+                        enabled = notesAccess != ProActionAccess.Unknown,
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     ) {
                         Row(

@@ -17,6 +17,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -207,7 +209,9 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
         keyboard(true)
         resize(800, 400)
         rule.activityRule.scenario.recreate()
-        rule.waitForIdle()
+        rule.waitUntil(conditionDescription = "Restored photo caption editor", timeoutMillis = 10_000) {
+            rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNode(hasSetTextAction()).performScrollTo().assertTextContains("Retained photo caption")
         Espresso.closeSoftKeyboard()
         keyboard(false)
@@ -363,7 +367,10 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
     @Test
     fun calibrationDraftRetainsItsFirstPointAcrossShortWindowRecreation() {
         openSecondaryPdf()
-        rule.onNodeWithContentDescription(label(R.string.pattern_horizontal_reading_line)).performClick()
+        rule
+            .onNode(
+                hasContentDescription(label(R.string.pattern_horizontal_reading_line)) and hasClickAction(),
+            ).performClick()
         scrollTo(label(R.string.pattern_calibrate_rows)).performClick()
         // Starting calibration explicitly enables the guide and updates its timestamp.
         rule.waitUntil(10_000) { documents().last().updatedAt > 1 }
@@ -393,10 +400,10 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             val fold = showFold(bounds, orientation)
             text("Photo 1").performClick()
             text(R.string.cancel).assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "photo-menu")
             text(R.string.delete_photo).performClick()
             text(R.string.cancel).assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "delete-photo")
             text(R.string.cancel).performClick()
             text(R.string.cancel).performClick()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
@@ -410,11 +417,11 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             rule.waitForIdle()
             menu()
             scrollTo(label(R.string.pattern_annotation_export_pdf))
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "pdf-menu")
             back()
             text(R.string.pattern_bookmarks).performClick()
             text("Sleeve checkpoint").performScrollTo().assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "bookmarks")
             text(
                 rule.activity.getString(
                     R.string.pattern_bookmark_action_accessibility_description,
@@ -423,31 +430,31 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
                 ),
             ).performClick()
             text(R.string.pattern_bookmark_rename).assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "bookmark-menu")
             back()
             text(R.string.pattern_bookmark_add_here).performClick()
             text(R.string.cancel).performScrollTo().assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "new-bookmark")
             text(R.string.cancel).performClick()
             back()
             menu()
             scrollTo(label(R.string.pattern_annotations_layers)).performClick()
             text(R.string.pattern_annotations_layers).assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "layers")
             back()
             menu()
             scrollTo(label(R.string.pattern_page_jump)).performClick()
             text(R.string.cancel).performScrollTo().assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "page-jump")
             text(R.string.cancel).performClick()
             menu()
-            scrollTo(label(R.string.project_documents_manage)).performClick()
+            scrollTo(label(R.string.project_documents_title)).performClick()
             text("Media PDF 2").performScrollTo().assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "documents")
             text(rule.activity.getString(R.string.project_documents_actions, "Media PDF 2")).performClick()
             scrollTo(label(R.string.project_documents_rename)).performClick()
             text(R.string.cancel).performScrollTo().assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "rename-document")
             text(R.string.cancel).performClick()
             back()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
@@ -476,7 +483,7 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             val fold = showFold(bounds, orientation)
             text(R.string.all_projects).performClick()
             rule.onNode(hasText("Media cardigan") and hasAnyAncestor(isPopup())).assertIsDisplayed()
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "project-filter")
             back()
             val incomingSource = File(app.cacheDir, "incoming-media.pdf")
             File(checkNotNull(Uri.parse(makePdf(3)).path)).copyTo(incomingSource, overwrite = true)
@@ -489,7 +496,7 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             rule.waitForIdle()
             list().performTouchInput { swipeUp() }
             scrollTo(label(R.string.cancel))
-            assertWindowOutside(fold)
+            assertWindowOutside(fold, "edit-usage")
             val pending =
                 rule.runOnIdle {
                     ViewModelProvider(
@@ -569,14 +576,17 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             .filter { it.matches(Regex("Photo \\d+")) }
             .toSet()
 
-    private fun assertWindowOutside(fold: FoldingFeature) {
+    private fun assertWindowOutside(
+        fold: FoldingFeature,
+        surface: String,
+    ) {
         var measured = ""
         try {
             rule.awaitWindowOutsideFold(fold) { measured = it }
         } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
             throw AssertionError("Modal overlaps fold: $measured", failure)
         }
-        screenshot("modal-${fold.orientation}")
+        screenshot("$surface-${fold.orientation}")
     }
 
     private fun resize(

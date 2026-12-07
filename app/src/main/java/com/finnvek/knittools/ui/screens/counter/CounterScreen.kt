@@ -772,6 +772,7 @@ fun ProjectContentHost(
                         -> R.string.web_pattern_open_failed
                     }
                 messageRes?.let {
+                    showDocumentsSheet = false
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(
                             resources.getString(it),
@@ -1211,7 +1212,7 @@ fun ProjectContentHost(
     CounterJourneyRequestEffect(
         request = journeyRequest,
         state = state,
-        blocked = journeyActionBlocked,
+        blocked = workSessionBlocked,
         overview = overview,
         onHandled = onJourneyRequestHandled,
         onAction = { action ->
@@ -2326,13 +2327,23 @@ private fun saveReminder(
 ) {
     runForCurrentProject(dependencies, viewModel) {
         val editingReminder = dependencies.editingReminder
-        if (editingReminder != null) {
-            updateReminder(editingReminder, targetRow, repeatInterval, message)
-            dependencies.onHideAddReminder()
-        } else if (addReminder(targetRow, repeatInterval, message)) {
-            dependencies.onHideAddReminder()
-        } else {
-            dependencies.onReminderProRequired()
+        when {
+            editingReminder != null -> {
+                updateReminder(editingReminder, targetRow, repeatInterval, message)
+                dependencies.onHideAddReminder()
+            }
+
+            reminderCreationInFlight -> {
+                return@runForCurrentProject
+            }
+
+            addReminder(targetRow, repeatInterval, message) -> {
+                dependencies.onHideAddReminder()
+            }
+
+            else -> {
+                dependencies.onReminderProRequired()
+            }
         }
     }
 }

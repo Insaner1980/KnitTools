@@ -363,7 +363,7 @@
     <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
     <string name="trial_action_counter">Lägg till en upprepningsräknare</string>
     <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
-    <string name="trial_action_project">Lägg till ett projekt till</string>
+    <string name="trial_action_project">Skapa projekt</string>
     <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->
     <string name="trial_action_chart">Se veckans diagram</string>
     <!-- Kokeilutehtävä avaa nykyisen kameran kautta tehtävän PDF-tuonnin. -->

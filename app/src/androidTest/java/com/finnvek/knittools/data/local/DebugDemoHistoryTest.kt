@@ -42,7 +42,11 @@ class DebugDemoHistoryTest {
                     assertEquals(setOf(unit), sessions.map { it.counterUnit }.toSet())
 
                     val events = database.counterProjectDao().observeCompletions(project.id).first()
-                    assertEquals(listOfNotNull(project.completedAt), events.map { it.completedAt })
+                    if (project.isCompleted) {
+                        assertEquals(listOf(requireNotNull(project.completedAt)), events.map { it.completedAt })
+                    } else {
+                        assertTrue(events.isEmpty())
+                    }
                 }
             } finally {
                 database.close()

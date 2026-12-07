@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -49,7 +50,6 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.TextBoxPayload
 import com.finnvek.knittools.ui.localeThemeCases
-import com.finnvek.knittools.ui.navigation.awaitKeyboard
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -124,14 +124,16 @@ class PatternAnnotationTextUiTest(
         click(R.string.cancel)
         assertEquals(before, runBlocking { fixture.row() })
 
+        val activityWindow = compose.activity.window.decorView
+        compose.waitUntil(10_000) { activityWindow.hasWindowFocus() }
+        awaitKeyboardWindow(false)
         click(R.string.pattern_annotation_edit_text)
         input.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("Original text")))
-        val activityWindow = compose.activity.window.decorView
         compose.waitUntil(10_000) {
             WindowInspector.getGlobalWindowViews().any { it !== activityWindow && it.hasWindowFocus() }
         }
         input.performScrollTo().performTouchInput { click() }.assertIsFocused()
-        compose.awaitKeyboard(true)
+        awaitKeyboardWindow(true)
         input.performTextReplacement(" \n")
         node(R.string.save).performScrollTo().assertIsNotEnabled()
         val edited = (1..18).joinToString("\n") { "$it: Wiederholungen und Strickanweisungen – äö 日本語" }
@@ -238,6 +240,27 @@ class PatternAnnotationTextUiTest(
 
     private fun click(id: Int) {
         node(id).performScrollTo().performClick()
+        if (id == R.string.pattern_annotation_edit_text) {
+            runBlocking { fixture.awaitState { it.textEdit != null } }
+        }
+    }
+
+    private fun awaitKeyboardWindow(visible: Boolean) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val originalFlags = automation.serviceInfo.flags
+        try {
+            automation.serviceInfo =
+                automation.serviceInfo.apply {
+                    flags = originalFlags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                }
+            compose.waitUntil(10_000) {
+                val windows = automation.windows
+                windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused } &&
+                    windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == visible
+            }
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+        }
     }
 
     private fun assertAccessibilityFocusOnSave() {

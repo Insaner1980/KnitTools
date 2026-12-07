@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -124,7 +125,7 @@ class PseudolocaleNavigationTest {
             text(R.string.new_project).performClick()
             rule.onAllNodes(hasSetTextAction())[0].performTextReplacement(projectName)
             Espresso.closeSoftKeyboard()
-            text(R.string.cancel).performScrollTo().assertIsDisplayed()
+            text(R.string.cancel).apply { if (!isDisplayed()) performScrollTo() }.assertIsDisplayed()
             screenshot("$tag-$width-project-form")
             text(R.string.cancel).performClick()
             rule
@@ -140,7 +141,7 @@ class PseudolocaleNavigationTest {
             }
             rule
                 .onNodeWithContentDescription(addRow, useUnmergedTree = true)
-                .performScrollTo()
+                .apply { if (!isDisplayed()) performScrollTo() }
                 .assertIsDisplayed()
                 .performClick()
             rule.waitUntil(10_000) {
@@ -155,7 +156,7 @@ class PseudolocaleNavigationTest {
             screenshot("$tag-$width-counter")
             rule
                 .onNodeWithContentDescription(label(R.string.counter_undo_last_change), useUnmergedTree = true)
-                .performScrollTo()
+                .apply { if (!isDisplayed()) performScrollTo() }
                 .performClick()
             back()
 
@@ -182,7 +183,7 @@ class PseudolocaleNavigationTest {
             rule.onNodeWithTag("web_pattern_url_field").performTextReplacement(patternUrl)
             Espresso.closeSoftKeyboard()
             rule.onNodeWithTag("web_pattern_url_field").assertTextContains(patternUrl)
-            text(R.string.save).performScrollTo().assertIsDisplayed()
+            text(R.string.save).assertIsDisplayed()
             screenshot("$tag-$width-web-form")
             text(R.string.cancel).performClick()
             back()

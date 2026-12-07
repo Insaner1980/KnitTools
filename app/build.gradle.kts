@@ -12,6 +12,7 @@ import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.io.File
 import java.io.StringReader
 import java.nio.channels.FileChannel
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 import java.util.Base64
@@ -236,7 +237,17 @@ object GoogleServicesJsonTaskActions {
             )
         }
         targetFile.parentFile.mkdirs()
-        targetFile.writeBytes(decodedConfig)
+        val staged = File.createTempFile("google-services-", ".tmp", targetFile.parentFile)
+        try {
+            staged.writeBytes(decodedConfig)
+            try {
+                Files.move(staged.toPath(), targetFile.toPath())
+            } catch (_: FileAlreadyExistsException) {
+                // A concurrent task already supplied the configuration.
+            }
+        } finally {
+            staged.delete()
+        }
     }
 
     private fun hasRequiredFields(
@@ -357,7 +368,9 @@ fun debugBuildConfigField(
         val quotedValue =
             "\"${value
                 .replace("\\", "\\\\")
-                .replace("\"", "\\\"")}\""
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")}\""
         BuildConfigField("String", quotedValue, null)
     }
 }
@@ -642,8 +655,10 @@ dependencyCheck {
         providers
             .environmentVariable("DEPENDENCY_CHECK_FAIL_BUILD_ON_CVSS")
             .orNull
-            ?.toFloatOrNull()
-            ?: 7f
+            ?.let { value ->
+                value.toFloatOrNull()?.takeIf { it.isFinite() }
+                    ?: throw GradleException("DEPENDENCY_CHECK_FAIL_BUILD_ON_CVSS must be a finite number.")
+            } ?: 7f
     suppressionFiles =
         listOf(
             rootProject.file("config/dependency-check-suppressions.xml").absolutePath,

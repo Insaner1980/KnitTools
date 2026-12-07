@@ -125,7 +125,6 @@ class PreferencesManager
         suspend fun setAppLanguage(language: AppLanguage): Boolean =
             languageMutex.withLock {
                 val platformOwnsLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                if (platformOwnsLanguage) applyAppLanguage(language)
                 val saved =
                     context.dataStore.editPreferencesSafely {
                         it[KEY_APP_LANGUAGE] = language.value
@@ -133,7 +132,8 @@ class PreferencesManager
                             it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
                         }
                     }
-                if (saved && !platformOwnsLanguage) applyAppLanguage(language)
+                // After migration Android owns the selection, including changes made in system settings.
+                if (saved) applyAppLanguage(language)
                 saved
             }
 
@@ -173,21 +173,27 @@ class PreferencesManager
             }
         }
 
-        suspend fun applyStoredAppLanguage() =
-            languageMutex.withLock {
-                try {
-                    val prefs = context.dataStore.readPreferencesOrNull() ?: return@withLock
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
-                    } else if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
-                        syncAppLanguageMirror()
-                    } else {
-                        migrateStoredLanguageToSystemIfNeeded(prefs)
+        suspend fun applyStoredAppLanguage() {
+            var retryDelay = 100L
+            while (true) {
+                val applied =
+                    languageMutex.withLock {
+                        val prefs = context.dataStore.readPreferencesOrNull() ?: return@withLock false
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                            applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
+                        } else if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
+                            syncAppLanguageMirror()
+                        } else {
+                            migrateStoredLanguageToSystemIfNeeded(prefs)
+                        }
+                        true
                     }
-                } finally {
-                    _storedAppLanguageApplied.value = true
-                }
+                _storedAppLanguageApplied.value = true
+                if (applied) return
+                delay(retryDelay)
+                retryDelay = (retryDelay * 2).coerceAtMost(5_000L)
             }
+        }
 
         suspend fun syncAppLanguageFromSystem() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return

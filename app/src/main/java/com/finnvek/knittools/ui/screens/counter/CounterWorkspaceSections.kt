@@ -263,6 +263,9 @@ fun CounterWorkspace(
                     item(key = "project-content") {
                         ProjectContentCards(
                             onCardClick = { kind -> actions.onProjectContentClick(kind, state) },
+                            patternReady =
+                                state.documentsLoadedProjectId == state.projectId &&
+                                    state.patternLoadedProjectId == state.projectId,
                             hasPattern =
                                 hasProjectPatternContent(
                                     hasMetadataLink = state.linkedPattern != null,

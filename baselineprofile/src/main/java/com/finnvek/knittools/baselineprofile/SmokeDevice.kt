@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
@@ -140,7 +141,7 @@ internal class SmokeDevice : TestWatcher() {
     }
 
     fun removeCounterWidget() {
-        val selector = By.clazz("com.android.launcher3.widget.LauncherAppWidgetHostView").desc("Project Counter")
+        val selector = By.clazz("com.android.launcher3.widget.LauncherAppWidgetHostView").desc(string("widget_name"))
         val widget = device.findObject(selector) ?: return
         var point = widget.visibleCenter
         shell("input motionevent DOWN ${point.x} ${point.y}")
@@ -162,7 +163,13 @@ internal class SmokeDevice : TestWatcher() {
         val root = "/data/user/0/$PACKAGE/files/"
         val deadline = SystemClock.uptimeMillis() + 10_000
         do {
-            val files = shell("su 0 find $root -type f").lineSequence().filter(String::isNotBlank).toList()
+            val directoryRoot = root.trimEnd('/')
+            val entries =
+                shell(
+                    "su 0 find $directoryRoot -type f -o -path $directoryRoot",
+                ).lineSequence().filter(String::isNotBlank).toList()
+            check(directoryRoot in entries) { "Cannot inspect isolated app-owned files" }
+            val files = entries.filterNot { it == directoryRoot }
             check(files.all { it.startsWith(root) }) { "Cannot inspect isolated app-owned files" }
             if (files.count { it.startsWith("$root$directory/") } == count) return
             SystemClock.sleep(100)
@@ -250,7 +257,10 @@ internal class SmokeDevice : TestWatcher() {
     fun createProject(name: String) {
         find(By.descStartsWith(string("new_project"))).click()
         edit(0, name)
-        scrollTo("Create project").click()
+        device.waitForIdle()
+        val create = string("create_project")
+        scrollTo(create)
+        find(By.clickable(true).enabled(true).hasDescendant(By.text(create))).click()
         desc(string("current_row_short", 0))
         text(name)
     }
@@ -343,7 +353,11 @@ internal class SmokeDevice : TestWatcher() {
         val result = File(evidence, name)
         val staged = File.createTempFile("backup-", ".part", evidence)
         try {
-            shell("cp /sdcard/Download/$name ${staged.absolutePath}")
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            val descriptor = automation.executeShellCommand("cat /sdcard/Download/$name")
+            ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input ->
+                staged.outputStream().use { output -> input.copyTo(output) }
+            }
             ZipFile(staged).use { check(it.size() > 0) { "Missing exported backup entries for $name" } }
             check(staged.renameTo(result)) { "Could not publish copied backup $name" }
             return result

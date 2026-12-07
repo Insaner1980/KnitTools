@@ -149,7 +149,7 @@ class AdaptivePdfViewportTest {
                                 pressureEnabled = false,
                                 actions =
                                     PatternAnnotationInputActions(
-                                        { point -> started = point },
+                                        { point, _ -> started = point },
                                         {},
                                         { commits++ },
                                         { cancels++ },

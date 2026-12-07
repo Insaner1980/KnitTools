@@ -40,6 +40,7 @@ import com.finnvek.knittools.domain.model.OnboardingStep
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.localizedTestContext
+import com.finnvek.knittools.ui.navigation.awaitKeyboard
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.ui.theme.OnboardingDimens
 import org.junit.Assert.assertEquals
@@ -259,9 +260,15 @@ class OnboardingScreenTest(
             compose.runOnIdle { draft.value = draft.value.copy(targetRows = "100000", showOptions = false) }
             compose.onNodeWithTag("onboarding_project_target").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("onboarding_project_name").performScrollTo().performTextInput("My project")
+            compose.awaitKeyboard(true)
             compose.onNodeWithTag("onboarding_next").assertIsNotEnabled()
             compose.runOnIdle { draft.value = draft.value.copy(targetRows = "") }
-            compose.onNodeWithTag("onboarding_next").assertIsEnabled().performClick()
+            compose
+                .onNodeWithTag("onboarding_next")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertIsEnabled()
+                .performClick()
             compose.runOnIdle {
                 assertEquals(if (isDark) 2 else 1, created)
                 draft.value = draft.value.copy(step = OnboardingStep.Ready, projectId = 1)

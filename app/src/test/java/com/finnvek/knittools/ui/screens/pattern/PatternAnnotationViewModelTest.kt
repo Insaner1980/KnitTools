@@ -2010,6 +2010,26 @@ class PatternAnnotationWriteFeedbackTest {
         }
 
     @Test
+    fun `text editor opens the committed row while page observation is behind`() =
+        runTest {
+            val fixture = WriteFixture(library = true)
+            advanceUntilIdle()
+            fixture.vm.addTextBox("Original")
+            advanceUntilIdle()
+            val observed = fixture.rows.value.single()
+            val committed = observed.copy(payload = (observed.payload as TextBoxPayload).copy(text = "Restored"))
+            coEvery { fixture.route.annotationRepository.getForTextEdit(observed) } returns committed
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
+            fixture.vm.editSelectedText()
+            advanceUntilIdle()
+            assertEquals(
+                committed,
+                fixture.vm.uiState.value.textEdit
+                    ?.annotation,
+            )
+        }
+
+    @Test
     fun `existing text failure retains editor identity and supports retry or cancel without replay`() =
         runTest {
             val fixture = WriteFixture(library = true)
@@ -2179,6 +2199,9 @@ class PatternAnnotationWriteFeedbackTest {
 
         init {
             val repository = route.annotationRepository
+            coEvery { repository.getForTextEdit(any()) } coAnswers {
+                rows.value.firstOrNull { it.id == firstArg<PatternAnnotation>().id }
+            }
             every { repository.observePage(any(), any()) } answers {
                 val layerId = firstArg<Long>()
                 val page = secondArg<Int>()
@@ -2300,10 +2323,12 @@ class PatternAnnotationExportOwnershipTest {
             fixture.rows = listOf(annotation(31L, 0), annotation(41L, 2))
             val request = fixture.ready()
             fixture.vm.setMasterLayerVisible(false)
-            fixture.vm.setProjectLayerVisible(false)
+            fixture.vm.setProjectLayerVisible(true)
             fixture.vm.setActiveTool(PatternAnnotationTool.PEN)
             fixture.vm.beginStroke(NormalizedPatternPoint(0.1f, 0.1f))
             fixture.vm.appendStrokePoint(NormalizedPatternPoint(0.8f, 0.8f))
+            runCurrent()
+            checkNotNull(fixture.vm.uiState.value.draftStroke)
             fixture.rows = listOf(annotation(31L, 1), annotation(41L, 3))
             val persisted = fixture.rows
             val gate = CompletableDeferred<Unit>()

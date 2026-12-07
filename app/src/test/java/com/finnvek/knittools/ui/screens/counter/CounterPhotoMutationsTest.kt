@@ -104,7 +104,6 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             val viewModel = photoViewModel()
             val errors = collectErrors(viewModel.photoErrors)
             val callbacks = mutableListOf<PhotoCaptureTarget?>()
-            admitPhoto(viewModel)
             viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
             advanceUntilIdle()
 
@@ -296,6 +295,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             viewModel.updatePhotoNote(1L, "Note")
             advanceUntilIdle()
 
+            coVerify(exactly = 1) { photoRepository.updatePhotoNote(1L, "Note") }
             assertEquals(0, errors.size)
         }
 

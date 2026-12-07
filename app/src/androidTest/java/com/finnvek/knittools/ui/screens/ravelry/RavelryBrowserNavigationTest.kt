@@ -165,7 +165,14 @@ class RavelryBrowserNavigationTest {
                         AppCompatDelegate.MODE_NIGHT_YES
                     }
             }
-            waitUntil { browser(scenario) !== beforeTheme }
+            waitUntil {
+                var replaced = false
+                scenario.onActivity { activity ->
+                    val current = findBrowser(activity.findViewById(android.R.id.content))
+                    replaced = current != null && current !== beforeTheme
+                }
+                replaced
+            }
             awaitUrl(scenario, THIRD)
             scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
             waitUntil {
@@ -433,7 +440,8 @@ class RavelryBrowserNavigationTest {
     private fun launchBrowser(installHistoryFixture: Boolean = true): ActivityScenario<MainActivity> {
         assertEquals("com.finnvek.knittools.activepolicytest", context().packageName)
         assertEquals(PackageManager.PERMISSION_DENIED, context().checkSelfPermission(Manifest.permission.INTERNET))
-        return ActivityScenario.launch<MainActivity>(launcherIntent()).also { scenario ->
+        val scenario = ActivityScenario.launch<MainActivity>(launcherIntent())
+        try {
             scenario.onActivity {
                 InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, shareIntent(it, FIRST))
                 // Consuming ACTION_SEND changes the Activity intent; keep Scenario's matching identity stable.
@@ -444,6 +452,10 @@ class RavelryBrowserNavigationTest {
                 loadPage(scenario, FIRST)
                 onMain { browser(scenario).clearHistory() }
             }
+            return scenario
+        } catch (failure: Throwable) {
+            scenario.close()
+            throw failure
         }
     }
 

@@ -399,7 +399,12 @@ class ActiveProjectPolicyRoomTest {
                 async(Dispatchers.IO) {
                     newCounterRepository(pausedDao).completeProjectWithSessionChoice(id, null, 200L)
                 }
-            read.await()
+            try {
+                kotlinx.coroutines.withTimeout(10_000) { read.await() }
+            } catch (failure: Throwable) {
+                resume.complete(Unit)
+                throw failure
+            }
             val attempted = CompletableDeferred<Unit>()
             val second =
                 async(Dispatchers.IO) {

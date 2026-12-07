@@ -14,9 +14,12 @@ import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -36,13 +39,14 @@ class ProgressPhotoRepository
         fun observeLatestPhotoUris(): Flow<Map<Long, String>> =
             dao
                 .observeLatestPhotosPerProject()
-                .map { photos -> availablePhotos(photos).associate { it.projectId to it.photoUri } }
+                .observeAvailable()
+                .map { photos -> photos.associate { it.projectId to it.photoUri } }
                 .retryOnRepositoryReadFailure()
 
         fun getAllPhotos(): Flow<List<ProgressPhoto>> =
             dao
                 .getAllPhotos()
-                .map { photos -> availablePhotos(photos) }
+                .observeAvailable()
                 .retryOnRepositoryReadFailure()
 
         fun getAllPhotoCount(): Flow<Int> = getAllPhotos().map { it.size }
@@ -50,13 +54,13 @@ class ProgressPhotoRepository
         fun getPhotosForProject(projectId: Long): Flow<List<ProgressPhoto>> =
             dao
                 .getPhotosForProject(projectId)
-                .map { photos -> availablePhotos(photos) }
+                .observeAvailable()
                 .retryOnRepositoryReadFailure()
 
         fun getLatestPhotos(projectId: Long): Flow<List<ProgressPhoto>> =
             dao
                 .getLatestPhotos(projectId)
-                .map { photos -> availablePhotos(photos) }
+                .observeAvailable()
                 .retryOnRepositoryReadFailure()
 
         fun getPhotoCount(projectId: Long): Flow<Int> = dao.getPhotoCount(projectId).retryOnRepositoryReadFailure()
@@ -178,32 +182,37 @@ class ProgressPhotoRepository
             }
         }
 
-        private suspend fun availablePhotos(photos: List<ProgressPhotoEntity>): List<ProgressPhoto> =
-            withContext(ioDispatcher) {
-                photos.mapNotNull { photo ->
-                    if (photo.isAvailableOrDelete()) {
-                        photo.toDomain()
-                    } else {
-                        null
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private fun Flow<List<ProgressPhotoEntity>>.observeAvailable(): Flow<List<ProgressPhoto>> =
+            transformLatest { photos ->
+                var retryDelay = 1_000L
+                do {
+                    var retry = false
+                    val visible =
+                        withContext(ioDispatcher) {
+                            photos.mapNotNull { photo ->
+                                when (storage.photoAvailability(context, photo.photoUri)) {
+                                    PhotoAvailability.Available -> {
+                                        photo.toDomain()
+                                    }
+
+                                    PhotoAvailability.Unreachable -> {
+                                        retry = true
+                                        null
+                                    }
+
+                                    PhotoAvailability.Missing -> {
+                                        dao.delete(photo.id)
+                                        null
+                                    }
+                                }
+                            }
+                        }
+                    emit(visible)
+                    if (retry) {
+                        delay(retryDelay)
+                        retryDelay = (retryDelay * 2).coerceAtMost(60_000L)
                     }
-                }
-            }
-
-        // Rivi poistetaan vain, kun sovelluksen oma tiedosto puuttuu varmasti. Ohimenevästi
-        // lukukelvoton ulkoinen kuva piilotetaan, jotta se palaa näkyviin luvan palattua.
-        private suspend fun ProgressPhotoEntity.isAvailableOrDelete(): Boolean =
-            when (storage.photoAvailability(context, photoUri)) {
-                PhotoAvailability.Available -> {
-                    true
-                }
-
-                PhotoAvailability.Unreachable -> {
-                    false
-                }
-
-                PhotoAvailability.Missing -> {
-                    dao.delete(id)
-                    false
-                }
+                } while (retry)
             }
     }

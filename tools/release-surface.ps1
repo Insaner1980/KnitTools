@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 KnitTools release-surface -sopimus
 
 Tama vahti tarkistaa vain KnitToolsissa tarkoituksella paatettyja release- ja arkkitehtuurirajoja.
-Se ei ole yleinen tietoturvaskanneri, eika se lue tai tulosta credential-arvoja.
+Vahti vertaa ymparistosta ja debug.credentials.properties-tiedostosta luettuja tunnettuja tunnuksia tulostamatta niiden arvoja.
 
 Odotetut sopimusarvot, varmistettu nykyisista lahdetiedostoista:
 - Manifest permissions: android.permission.INTERNET, android.permission.VIBRATE.
@@ -409,7 +409,13 @@ function Test-ManifestFlags {
                 $actual = Get-AndroidAttribute -Node $application -Name $item.Name
                 if ($inputPath -eq $overlay) {
                     $removed = @($application.GetAttribute("remove", $toolsNamespace) -split '\s*,\s*')
-                    if ("android:$($item.Name)" -in $removed) { $actual = "[removed]" }
+                    foreach ($attribute in $removed) {
+                        $parts = $attribute.Trim() -split ':', 2
+                        if ($parts.Count -eq 2 -and $parts[1] -ceq $item.Name -and
+                            $application.GetNamespaceOfPrefix($parts[0]) -ceq 'http://schemas.android.com/apk/res/android') {
+                            $actual = "[removed]"
+                        }
+                    }
                     if (!$actual -and $application.GetAttribute("node", $toolsNamespace) -notin @("replace", "remove")) { continue }
                 }
                 if ($actual -ne $item.Value) {
@@ -566,6 +572,10 @@ function Test-FileProviderRoots {
             $metadata = @($provider.SelectNodes("meta-data")) |
                 Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -eq "android.support.FILE_PROVIDER_PATHS" } |
                 Select-Object -First 1
+            if ((Get-AndroidAttribute $provider "grantUriPermissions") -cne "true") {
+                $problems += "FileProvider must grant URI permissions in $manifestPath"
+                $firstPath = $manifestPath
+            }
             $resource = Get-AndroidAttribute -Node $metadata -Name "resource"
             if ($resource -ne "@xml/file_paths") {
                 $problems += "FileProvider metadata expected '@xml/file_paths' but was '$resource'"
@@ -595,6 +605,12 @@ function Test-FileProviderRoots {
             $releaseResource = Get-AndroidAttribute -Node $releaseMetadata -Name 'resource'
             $isMerged = $candidate -eq $builtManifest
             $providerReplacement = $releaseProvider.GetAttribute('node', $toolsNamespace) -in @('remove', 'removeAll', 'replace')
+            $grant = Get-AndroidAttribute $releaseProvider 'grantUriPermissions'
+            if (($isMerged -or $providerReplacement -or $grant) -and $grant -cne 'true' -or
+                $releaseProvider.GetAttribute('remove', $toolsNamespace) -match '(?:^|,)\s*\w+:grantUriPermissions\s*(?:,|$)') {
+                $problems += "FileProvider must grant URI permissions in $candidate"
+                $firstPath = $candidate
+            }
             $metadataRemoval = @($releaseProvider.SelectNodes('meta-data')) | Where-Object {
                 $_.GetAttribute('node', $toolsNamespace) -eq 'removeAll' -or
                     ($_ -eq $releaseMetadata -and ($_.GetAttribute('node', $toolsNamespace) -eq 'remove' -or
@@ -769,6 +785,24 @@ function Test-FirebaseBoundary {
                 $firstPath = $sourceManifest
             }
         }
+        $overlayPath = "app/src/release/AndroidManifest.xml"
+        if (Test-Path -LiteralPath (Join-RepoPath $overlayPath)) {
+            $overlayApp = (Read-XmlFile $overlayPath).DocumentElement.SelectSingleNode("application")
+            if ($null -ne $overlayApp) {
+                foreach ($entry in $overlayApp.SelectNodes("meta-data")) {
+                    $nodeDirective = $entry.GetAttribute("node", "http://schemas.android.com/tools")
+                    if ($nodeDirective -ne "removeAll" -and (Get-AndroidAttribute $entry "name") -cne "firebase_crashlytics_collection_enabled") { continue }
+                    $value = Get-AndroidAttribute $entry "value"
+                    if (($value -and $value -cne "false") -or
+                        $entry.GetAttribute("node", "http://schemas.android.com/tools") -in @("remove", "removeAll") -or
+                        ($entry.GetAttribute("node", "http://schemas.android.com/tools") -eq "replace" -and !$value) -or
+                        $entry.GetAttribute("remove", "http://schemas.android.com/tools") -match '(?:^|,)\s*\w+:value\s*(?:,|$)') {
+                        $problems += "release overlay must preserve the disabled Crashlytics default"
+                        $firstPath = $overlayPath
+                    }
+                }
+            }
+        }
         $built = Get-BuiltReleaseManifestPath
         if ($built) {
             $app = (Read-XmlFile $built).DocumentElement.SelectSingleNode("application")
@@ -787,8 +821,8 @@ function Test-FirebaseBoundary {
             }
         }
 
-        $appGradle = Read-TextFile "app/build.gradle.kts"
-        $catalog = Read-TextFile "gradle/libs.versions.toml"
+        $appGradle = ((Get-CodeLines "app/build.gradle.kts").Text -join "`n")
+        $catalog = ((Get-CodeLines "gradle/libs.versions.toml").Text -join "`n")
         $requiredAnchors = @(
             [pscustomobject]@{ Path = "app/build.gradle.kts"; Text = $appGradle; Anchor = 'apply(plugin = "com.google.gms.google-services")' },
             [pscustomobject]@{ Path = "app/build.gradle.kts"; Text = $appGradle; Anchor = "implementation(platform(libs.firebase.bom))" },
@@ -865,13 +899,27 @@ function Test-SentryBoundary {
             }
         )
 
+        $catalogCode = (Get-CodeLines "gradle/libs.versions.toml").Text -join [Environment]::NewLine
+        $bundleSection = [regex]::Match($catalogCode, '(?ms)^\s*\[bundles\]\s*(.*?)(?=^\s*\[\w+\]|\z)')
+        $sentryBundles = foreach ($bundle in [regex]::Matches($bundleSection.Groups[1].Value, '(?m)^\s*([\w.-]+)\s*=\s*\[([^\]]*)\]')) {
+            $members = [regex]::Matches($bundle.Groups[2].Value, '["'']([\w.-]+)["'']')
+            if ($members | Where-Object { ($_.Groups[1].Value -replace '[-_]', '.') -in $sentryAliases }) {
+                'bundles.' + ($bundle.Groups[1].Value -replace '[-_]', '.')
+            }
+        }
+
         foreach ($file in $gradleFiles) {
             $code = (@(Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n")
             $releaseCallPattern = '(?<![\w.])(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\([^;{}]*?\)'
             $pluginPattern = '\bid\s*(?:\(\s*|=\s*)["'']io\.sentry(?:\.[\w.-]+)?["'']|alias\s*\(\s*libs\.plugins\.sentry\b'
             foreach ($match in [regex]::Matches($code, "$releaseCallPattern|$pluginPattern")) {
                 $hasSentryAlias = [regex]::Matches($match.Value, '\blibs\.([\w.]+)') |
-                    Where-Object { $_.Groups[1].Value -in $sentryAliases }
+                    Where-Object {
+                        $accessor = $_.Groups[1].Value
+                        $alias = $accessor -replace '\.get$', ''
+                        ($accessor -in $sentryAliases) -or ($accessor -in $sentryBundles) -or
+                            ($alias -in $sentryAliases) -or ($alias -in $sentryBundles)
+                    }
                 if ($match.Value -match 'sentry' -or $hasSentryAlias) {
                     $problems += "release-visible Sentry dependency in $file"
                     if ($null -eq $firstLine) {
@@ -1140,6 +1188,7 @@ function Test-KnownRavelrySecrets {
             "app/src",
             "baselineprofile/src",
             "app/build/generated",
+            "gradle.properties",
             "build.gradle.kts",
             "settings.gradle.kts",
             "app/build.gradle.kts",
@@ -1209,7 +1258,6 @@ function Get-RegisteredManualMigrationEdges {
 
     $edges = @()
     $problems = @()
-    $registrationFound = $false
     $spreadListProcessed = $false
 
     $file = "$SourceRoot/com/finnvek/knittools/di/DatabaseModule.kt"
@@ -1218,7 +1266,6 @@ function Get-RegisteredManualMigrationEdges {
     $builder = [regex]::Match($codeText, $builderPattern)
     if ($builder.Success) {
         foreach ($registration in [regex]::Matches($builder.Groups["chain"].Value, '(?s)\.addMigrations\s*\((.*?)\)')) {
-            $registrationFound = $true
             $arguments = $registration.Groups[1].Value
 
             foreach ($match in [regex]::Matches($arguments, '\bKnitToolsDatabase\.MIGRATION_(\d+)_(\d+)\b')) {
@@ -1253,8 +1300,22 @@ function Get-RegisteredManualMigrationEdges {
         }
     }
 
-    if (-not $registrationFound) {
-        $problems += "Room migrations are not registered with addMigrations"
+    foreach ($edge in $edges) {
+        $name = "MIGRATION_$($edge.From)_$($edge.To)"
+        $decl = [regex]::Match($DatabaseText, "\bval\s+$name\b(?:\s*:\s*Migration)?\s*=\s*(?<rhs>object\s*:\s*Migration\s*\(\s*\d+\s*,\s*\d+\s*\)|(?<alias>\w+)\.migration\b)")
+        $implementation = $decl.Groups['rhs'].Value
+        if ($decl.Groups['alias'].Success) {
+            $delegate = "$SourceRoot/com/finnvek/knittools/data/local/$($decl.Groups['alias'].Value).kt"
+            $implementation = (Get-CodeLines $delegate).Text -join [Environment]::NewLine
+            $implementation = [regex]::Match($implementation, '\bval\s+migration(?:\s*:\s*Migration)?\s*=\s*object\s*:\s*Migration\s*\(\s*\d+\s*,\s*\d+\s*\)').Value
+        }
+        if ($implementation -notmatch "Migration\s*\(\s*$($edge.From)\s*,\s*$($edge.To)\s*\)") {
+            $problems += "$name does not declare the registered migration endpoints"
+        }
+    }
+
+    if (-not $builder.Success) {
+        $problems += "Room database builder could not be parsed"
     }
 
     [pscustomobject]@{
@@ -1419,8 +1480,8 @@ function Test-WidgetOAuthBoundary {
     $manifestPath = "app/src/main/AndroidManifest.xml"
 
     try {
-        $mainText = Read-TextFile $mainPath
-        $requestText = Read-TextFile $requestPath
+        $mainText = ((Get-CodeLines $mainPath).Text -join "`n")
+        $requestText = ((Get-CodeLines $requestPath).Text -join "`n")
         $manifestText = Read-TextFile $manifestPath
         $warnings = @()
         $firstPath = $mainPath
@@ -1523,7 +1584,7 @@ function Test-LocaleParity {
                 Sort-Object -Unique
         )
 
-        $comparison = Compare-SetValues -Actual $actual -Expected $declared
+        $comparison = Compare-SetValues -Actual @($actual | ForEach-Object { $_.ToLowerInvariant() }) -Expected @($declared | ForEach-Object { $_.ToLowerInvariant() })
         if ($comparison.Matches) {
             Add-Pass -Check $check -Message "locale declarations match language resource directories"
             return

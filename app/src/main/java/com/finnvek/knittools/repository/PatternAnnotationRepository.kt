@@ -35,6 +35,9 @@ class PatternAnnotationRepository
                 .map { annotations -> annotations.mapNotNull { it.toDomain() } }
                 .retryOnRepositoryReadFailureIf(retryIf = { it !is PatternAnnotationPageLimitException })
 
+        suspend fun getForTextEdit(annotation: PatternAnnotation): PatternAnnotation? =
+            dao.getPageBounded(annotation.layerId, annotation.page).firstOrNull { it.id == annotation.id }?.toDomain()
+
         suspend fun insertAnnotation(annotation: PatternAnnotation): Long = dao.insert(annotation.toEntity())
 
         suspend fun getForLayers(layerIds: List<Long>): List<PatternAnnotation> =

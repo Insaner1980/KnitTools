@@ -58,11 +58,39 @@ class PrivacyTransportBackendTest {
 
     @Test fun `an unreadable consent record retains stamped reports for a retry`() {
         every { delegate.decorate(any()) } answers { firstArg() }
-        val unavailable = PrivacyTransportBackend(delegate, { "original" }) { throw java.io.IOException() }
+        var readable = false
+        val unavailable =
+            PrivacyTransportBackend(delegate, { "original" }) {
+                if (readable) "original" else throw java.io.IOException()
+            }
         val batch = request("FIREBASE_CRASHLYTICS_REPORT")
         val stamped = BackendRequest.builder().setEvents(batch.events.map(unavailable::decorate)).build()
         assertEquals(BackendResponse.Status.TRANSIENT_ERROR, unavailable.send(stamped).status)
         verify(exactly = 0) { delegate.send(any()) }
+        readable = true
+        every { delegate.send(any()) } returns BackendResponse.ok(0L, null)
+        assertEquals(BackendResponse.Status.OK, unavailable.send(stamped).status)
+        verify(exactly = 1) { delegate.send(any()) }
+    }
+
+    @Test fun revocationWhilePreparingEventsDropsDiagnosticsAndKeepsBilling() {
+        every { delegate.decorate(any()) } answers { firstArg() }
+        captured = "first"
+        granted = "first"
+        val events = request("FIREBASE_CRASHLYTICS_REPORT", "PLAY_BILLING_LIBRARY").events.map(backend::decorate)
+        val pending =
+            BackendRequest
+                .builder()
+                .setEvents(
+                    sequence {
+                        yieldAll(events)
+                        granted = null
+                    }.asIterable(),
+                ).build()
+        val sent = slot<BackendRequest>()
+        every { delegate.send(capture(sent)) } returns BackendResponse.ok(0L, null)
+        assertEquals(BackendResponse.Status.OK, backend.send(pending).status)
+        assertEquals(listOf("PLAY_BILLING_LIBRARY"), sent.captured.events.map { it.transportName })
     }
 
     @Test fun `only diagnostic events decorated during the current grant reach the receiver`() {

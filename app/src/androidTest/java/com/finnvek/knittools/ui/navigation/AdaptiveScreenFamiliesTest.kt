@@ -30,7 +30,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextRange
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -200,10 +199,7 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
                             .last()
                             .sizeLabel
                             .resolve(app)
-                    rule.onAllNodes(vertical)[0].performScrollToIndex(1)
-                    repeat(3) {
-                        if (!text(lastSize).isDisplayed()) rule.onAllNodes(vertical)[0].performTouchInput { swipeUp() }
-                    }
+                    rule.onAllNodes(vertical)[0].performScrollToNode(hasText(lastSize))
                     text(lastSize).assertIsDisplayed()
                 }
                 back()
@@ -255,17 +251,17 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
             tab(TopLevelDestination.Projects)
             click(R.string.new_project)
             assertFocusedWindowOutside(fold)
-            text(R.string.cancel).performScrollTo().performClick()
+            text(R.string.cancel).apply { if (!isDisplayed()) performScrollTo() }.assertIsDisplayed().performClick()
             tab(TopLevelDestination.Library)
             click(R.string.my_yarn_title)
             click(R.string.add_yarn_to_my_yarn)
             assertFocusedWindowOutside(fold)
-            text(R.string.cancel).performScrollTo().performClick()
+            text(R.string.cancel).apply { if (!isDisplayed()) performScrollTo() }.assertIsDisplayed().performClick()
             back()
             click(R.string.saved_patterns_title)
             click(R.string.web_pattern_add)
             assertFocusedWindowOutside(fold)
-            text(R.string.cancel).performScrollTo().performClick()
+            text(R.string.cancel).apply { if (!isDisplayed()) performScrollTo() }.assertIsDisplayed().performClick()
             back()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
         }
@@ -434,7 +430,10 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
         field.assertTextContains(draft).performScrollTo().performTouchInput { click() }
         try {
             waitForKeyboard(visible = true)
-            field.performScrollTo().assertIsDisplayed()
+            rule.waitUntil(conditionDescription = "Form field after keyboard animation", timeoutMillis = 10_000) {
+                field.performScrollTo().isDisplayed()
+            }
+            field.assertIsDisplayed()
             val bounds = field.fetchSemanticsNode().boundsInWindow
             val window = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
             val imeBottom = checkNotNull(visibleImeInsets()).getInsets(WindowInsetsCompat.Type.ime()).bottom
@@ -446,7 +445,7 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
         } finally {
             screenshot("field-${draft.substringBefore(' ')}")
         }
-        text(confirm).performScrollTo()
+        text(confirm).apply { if (!isDisplayed()) performScrollTo() }
         try {
             rule.waitUntil(10_000) {
                 val insets = visibleImeInsets()
@@ -491,14 +490,17 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
             assertTrue("$name centered in $viewport: $bounds", abs(bounds.center.x - viewport.center.x) <= density * 2)
             assertTrue("$name uses its policy: $bounds / $maximum", bounds.width >= maximum - 64 * density)
         } else {
-            rule.onAllNodes(vertical)[0].performScrollToKey("table")
+            rule.onAllNodes(vertical)[0].performScrollToKey("size-table-header")
             val horizontal =
                 rule
-                    .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-                    .fetchSemanticsNode()
+                    .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+                    .fetchSemanticsNodes()
+                    .maxBy { it.boundsInWindow.width }
                     .boundsInWindow
-            assertTrue("Table viewport $horizontal / $maximum", horizontal.width <= maximum + 1)
-            assertTrue("Table can use wide space", horizontal.width >= maximum - 64 * density)
+            // The first column stays fixed; the remaining columns share a horizontal scroll area.
+            assertTrue("Measurement columns have a viewport", horizontal.width > 0 && horizontal.width < bounds.width)
+            assertTrue("Table viewport $bounds / $maximum", bounds.width <= maximum + 1)
+            assertTrue("Table can use wide space", bounds.width >= maximum - 64 * density)
         }
         assertTrue("$name has usable height: $bounds", bounds.height > 0)
         println(

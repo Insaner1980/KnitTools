@@ -79,6 +79,7 @@ fun InsightsScreen(
         onSessionHistory = onSessionHistory,
         weeklyChartRequestId = weeklyChartRequestId,
         onWeeklyChartRequestHandled = onWeeklyChartRequestHandled,
+        trialStateReady = viewModel.trialStateReady.collectAsStateWithLifecycle().value,
         onWeeklyChartVisible = viewModel::onWeeklyChartVisible,
     )
 }
@@ -94,22 +95,37 @@ internal fun InsightsScreenContent(
     onSessionHistory: (Long) -> Unit = {},
     weeklyChartRequestId: String? = null,
     onWeeklyChartRequestHandled: (String) -> Unit = {},
+    trialStateReady: Boolean = true,
     onWeeklyChartVisible: () -> Unit = {},
 ) {
-    var selectedBucketDay by rememberSaveable(uiState.timeRange, uiState.selectedProjectId) {
+    var selectedBucketDay by rememberSaveable {
         mutableStateOf<Long?>(null)
     }
-    var selectedFabricDay by rememberSaveable(uiState.timeRange, uiState.selectedProjectId) {
+    var selectedFabricDay by rememberSaveable {
         mutableStateOf<Long?>(null)
     }
+    var selectionRange by rememberSaveable { mutableStateOf(uiState.timeRange.name) }
+    var selectionProject by rememberSaveable { mutableStateOf(uiState.selectedProjectId) }
     val selectedBucketIndex =
         uiState.chartBuckets
             .indexOfFirst { it.bucketStart.toEpochDay() == selectedBucketDay }
             .takeIf { it >= 0 }
     val selectedFabricDate = selectedFabricDay?.let(LocalDate::ofEpochDay)
     // Loading has no authoritative buckets. Validate restored identities only after data arrives.
-    LaunchedEffect(uiState.isLoading, uiState.chartBuckets, uiState.projectFabric) {
+    LaunchedEffect(
+        uiState.isLoading,
+        uiState.timeRange,
+        uiState.selectedProjectId,
+        uiState.chartBuckets,
+        uiState.projectFabric,
+    ) {
         if (!uiState.isLoading) {
+            if (selectionRange != uiState.timeRange.name || selectionProject != uiState.selectedProjectId) {
+                selectedBucketDay = null
+                selectedFabricDay = null
+            }
+            selectionRange = uiState.timeRange.name
+            selectionProject = uiState.selectedProjectId
             if (selectedBucketIndex == null) selectedBucketDay = null
             if (uiState.projectFabric?.days?.none { it.date == selectedFabricDate } != false) {
                 selectedFabricDay = null
@@ -129,6 +145,7 @@ internal fun InsightsScreenContent(
             onSelectRange(TimeRange.THIS_WEEK)
         },
         onRequestHandled = onWeeklyChartRequestHandled,
+        trialStateReady = trialStateReady,
         onChartVisible = onWeeklyChartVisible,
     )
 

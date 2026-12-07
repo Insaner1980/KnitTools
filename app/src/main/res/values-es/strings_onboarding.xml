@@ -363,7 +363,7 @@
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_counter">Añadir un contador de repeticiones</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
-    <string name="trial_action_project">Añadir otro proyecto</string>
+    <string name="trial_action_project">Crear proyecto</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_chart">Ver el gráfico de esta semana</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->

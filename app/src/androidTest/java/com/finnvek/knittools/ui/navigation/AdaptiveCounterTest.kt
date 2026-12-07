@@ -398,8 +398,15 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             ) { rule.onAllNodes(hasText(value), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
             val layouts = mutableListOf<TextLayoutResult>()
             node.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertEquals(value, 1, layouts.single().lineCount)
-            assertTrue(value, !layouts.single().hasVisualOverflow)
+            val layout = layouts.single()
+            assertEquals(value, 1, layout.lineCount)
+            assertEquals(value, value.length, layout.getLineEnd(0, visibleEnd = true))
+            assertTrue(value, !layout.isLineEllipsized(0) && !layout.didOverflowHeight)
+            // A paragraph can reserve the full row while the measured Text wraps its glyphs.
+            assertTrue(
+                "$value spans ${layout.getLineLeft(0)}..${layout.getLineRight(0)} in ${layout.size}",
+                layout.getLineLeft(0) >= 0f && layout.getLineRight(0) <= layout.size.width,
+            )
         }
         for (count in listOf(1, 36)) {
             setRemaining(count)
@@ -849,7 +856,7 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             )
             menu()
             scrollTo(label(R.string.work_session_start))
-            assertModalOutsideFold(fold)
+            assertModalOutsideFold(fold, "actions")
             screenshot("fold-actions-$orientation")
             Espresso.pressBack()
             rule.onNodeWithTag("main-counter-step").performScrollTo().performClick()
@@ -858,15 +865,15 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             input.performClick()
             keyboard(true)
             assertActionAboveKeyboard(R.string.save)
-            assertModalOutsideFold(fold)
+            assertModalOutsideFold(fold, "step-input")
             screenshot("fold-keyboard-$orientation")
             Espresso.closeSoftKeyboard()
             scrollTo(label(R.string.cancel))
-            assertModalOutsideFold(fold)
+            assertModalOutsideFold(fold, "step-dialog")
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
             rule.waitForIdle()
             input.performScrollTo().assertTextContains("17")
-            text(R.string.cancel).performScrollTo().performClick()
+            text(R.string.cancel).assertIsDisplayed().performClick()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(listOf(fold)))
             menu()
             scrollTo(label(R.string.add_counter)).performClick()
@@ -879,7 +886,7 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(listOf(fold)))
             name.performScrollTo().assertTextContains("Extra draft")
             scrollTo(label(R.string.cancel))
-            assertModalOutsideFold(fold)
+            assertModalOutsideFold(fold, "extra-counter")
             screenshot("fold-dialog-$orientation")
             text(R.string.cancel).performClick()
             assertEquals(
@@ -896,20 +903,23 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             text(projectName).performClick()
             menu()
             text(R.string.project_overview_edit_details).assertIsDisplayed()
-            assertModalOutsideFold(fold)
+            assertModalOutsideFold(fold, "project-actions")
             Espresso.pressBack()
             scrollTo(label(R.string.project_continue_content_description, projectName)).performClick()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
         }
     }
 
-    private fun assertModalOutsideFold(fold: FoldingFeature) {
+    private fun assertModalOutsideFold(
+        fold: FoldingFeature,
+        surface: String,
+    ) {
         var measured = ""
         try {
             rule.awaitWindowOutsideFold(fold) { measured = it }
         } finally {
             println("ADAPTIVE_MODAL $measured")
-            screenshot("modal-${fold.orientation}")
+            screenshot("$surface-${fold.orientation}")
         }
     }
 

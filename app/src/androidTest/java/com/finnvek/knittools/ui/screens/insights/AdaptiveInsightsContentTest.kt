@@ -190,12 +190,15 @@ class AdaptiveInsightsContentTest {
             }
             for (viewport in listOf(800 to 270, 800 to 700)) {
                 rule.runOnIdle { size = viewport }
-                list().performScrollToKey("chart-heading")
+                list().performScrollToKey("chart")
                 selectBucket(1, state.chartBuckets.size)
+                list().performScrollToKey("chart-heading")
                 val selected = heading()
                 restoration.emulateSavedInstanceStateRestore()
                 assertEquals(selected, heading())
+                list().performScrollToKey("chart")
                 selectBucket(2, state.chartBuckets.size)
+                list().performScrollToKey("chart-heading")
                 assertTrue(selected != heading())
             }
         }

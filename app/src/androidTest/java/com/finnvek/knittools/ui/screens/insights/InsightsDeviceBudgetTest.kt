@@ -68,7 +68,7 @@ class InsightsDeviceBudgetTest {
                         database.openHelper.readableDatabase
                             .query(
                                 "SELECT id,projectId,startedAt,endedAt,startRow,endRow," +
-                                    "durationMinutes,durationSeconds,rowsWorked,zoneId FROM sessions ORDER BY id",
+                                    "durationMinutes,durationSeconds,rowsWorked,zoneId,counterUnit FROM sessions ORDER BY id",
                             ).use { cursor ->
                                 var rows = 0
                                 while (cursor.moveToNext()) {
@@ -161,10 +161,10 @@ class InsightsDeviceBudgetTest {
                     .databaseBuilder(context, KnitToolsDatabase::class.java, File(directory, "fixture.db").absolutePath)
                     .build()
             val receipt = File(context.getExternalFilesDir(null), "insights-device-budget.csv")
-            receipt.writeText(
-                "sessions,seed_ms,fold_ms,writer_wait_ms,max_sampled_pss_kib,max_sampled_java_bytes,batches,total_seconds,total_rows\n",
-            )
             try {
+                receipt.writeText(
+                    "sessions,seed_ms,fold_ms,writer_wait_ms,max_sampled_pss_kib,max_sampled_java_bytes,batches,total_seconds,total_rows\n",
+                )
                 val runner = RoomDatabaseTransactionRunner(database)
                 val repository = RoomCounterTestFixture(database, context).counterRepository()
                 runner.run {

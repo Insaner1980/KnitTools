@@ -34,6 +34,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 
@@ -45,6 +46,7 @@ data class NotesEditorUiState(
     val canEditNotes: Boolean = false,
     val isMissingProject: Boolean = false,
     val saveFailed: Boolean = false,
+    val draftReadFailed: Boolean = false,
     val draftRecoveryFailed: Boolean = false,
     val exitRequested: Boolean = false,
 )
@@ -77,6 +79,7 @@ class NotesEditorViewModel
         private var latestStoredNotes: String = ""
         private var notesObservationVersion = 0L
         private var hasLocalEdits: Boolean = false
+        private val draftReadAttempt = MutableStateFlow(0L)
         private var restoredDraftNeedsReview = false
 
         init {
@@ -93,7 +96,7 @@ class NotesEditorViewModel
                             notesObservationVersion++
                         }
                     }
-                combine(projects, proState) { project, _ ->
+                combine(projects, proState, draftReadAttempt) { project, _, _ ->
                     project
                 }.collect { project ->
                     if (project == null) {
@@ -117,8 +120,24 @@ class NotesEditorViewModel
                         return@collect
                     }
                     val restored =
-                        if (!_uiState.value.isLoaded || !_uiState.value.canEditNotes) {
-                            restoreDraft(loadedProjectId, project.notes)
+                        if (!_uiState.value.isLoaded || !_uiState.value.canEditNotes ||
+                            _uiState.value.draftReadFailed
+                        ) {
+                            try {
+                                restoreDraft(loadedProjectId, project.notes)
+                            } catch (_: IOException) {
+                                _uiState.update {
+                                    it.copy(
+                                        projectName = project.name,
+                                        notes = latestStoredNotes,
+                                        isLoaded = true,
+                                        canEditNotes = true,
+                                        draftReadFailed = true,
+                                        saveFailed = true,
+                                    )
+                                }
+                                return@collect
+                            }
                         } else {
                             null
                         }
@@ -136,7 +155,7 @@ class NotesEditorViewModel
                             if (hasRestoredDraft) {
                                 restored.baseNotes ?: project.notes
                             } else {
-                                project.notes
+                                latestStoredNotes
                             }
                         hasLocalEdits = hasRestoredDraft
                     }
@@ -147,13 +166,14 @@ class NotesEditorViewModel
                             notes =
                                 when {
                                     hasRestoredDraft -> restoredDraft.orEmpty()
-                                    shouldAdoptNotes -> project.notes
+                                    shouldAdoptNotes -> latestStoredNotes
                                     else -> state.notes
                                 },
                             isLoaded = true,
                             canEditNotes = canEditNotes,
                             isMissingProject = false,
-                            saveFailed = state.saveFailed || restoredDraftNeedsReview,
+                            draftReadFailed = false,
+                            saveFailed = (state.saveFailed && !state.draftReadFailed) || restoredDraftNeedsReview,
                             draftRecoveryFailed =
                                 state.draftRecoveryFailed || (restoredDraftNeedsReview && !hasRestoredDraft),
                         )
@@ -176,7 +196,7 @@ class NotesEditorViewModel
         ) {
             val loadedProjectId = projectId ?: return
             val state = _uiState.value
-            if (state.isMissingProject || !state.isLoaded || !state.canEditNotes) return
+            if (state.isMissingProject || !state.isLoaded || !state.canEditNotes || state.draftReadFailed) return
             val editedNotes =
                 if (displayedNotes != null && displayedNotes != state.notes) {
                     mergeProjectNotes(displayedNotes, text, state.notes)
@@ -217,6 +237,10 @@ class NotesEditorViewModel
             val state = _uiState.value
             if (loadedProjectId == null || state.isMissingProject || !state.isLoaded || !state.canEditNotes) {
                 if (exitAfterSave) requestExit()
+                return
+            }
+            if (state.draftReadFailed) {
+                if (!exitAfterSave) draftReadAttempt.update { it + 1 }
                 return
             }
             if (state.draftRecoveryFailed) return
@@ -430,7 +454,13 @@ class NotesEditorViewModel
             hasLocalEdits = false
             clearSavedDraft()
             _uiState.update {
-                it.copy(notes = persistedNotes, saveFailed = false, draftRecoveryFailed = false, exitRequested = false)
+                it.copy(
+                    notes = persistedNotes,
+                    saveFailed = false,
+                    draftReadFailed = false,
+                    draftRecoveryFailed = false,
+                    exitRequested = false,
+                )
             }
         }
 

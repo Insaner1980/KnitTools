@@ -41,10 +41,8 @@ fun parseWebPatternSharedText(
         return WebPatternShareParseResult.TooLong
     }
     if (text.isNullOrBlank()) return WebPatternShareParseResult.Empty
-    val firstTextIndex = text.indexOfFirst(Char::isLetterOrDigit)
-    val lastTextIndex = text.indexOfLast(Char::isLetterOrDigit)
     val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlMatches(text)
-    if (potentialUrls.any { it.exceedsSharedUrlLimit(text, firstTextIndex, lastTextIndex) }) {
+    if (potentialUrls.any { it.exceedsSharedUrlLimit(text) }) {
         return WebPatternShareParseResult.TooLong
     }
 
@@ -52,7 +50,7 @@ fun parseWebPatternSharedText(
     var foundMatch = false
     for (match in SHARED_URL_PATTERN.urlMatches(text)) {
         foundMatch = true
-        val candidate = match.sharedUrlCandidate(text, firstTextIndex, lastTextIndex)
+        val candidate = match.sharedUrlCandidate(text)
         val validation =
             validateWebPatternUrl(candidate) as? WebPatternUrlValidation.Valid
                 ?: return WebPatternShareParseResult.Invalid
@@ -76,26 +74,29 @@ fun parseWebPatternSharedText(
     }
 }
 
-private fun MatchResult.exceedsSharedUrlLimit(
-    text: CharSequence,
-    firstTextIndex: Int,
-    lastTextIndex: Int,
-): Boolean {
+private fun MatchResult.exceedsSharedUrlLimit(text: CharSequence): Boolean {
     if (value.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
     val unwrapped = value.trimExplicitWrapper(text.getOrNull(range.first - 1))
     if (unwrapped.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
     val sentenceUrl = value.trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
     return sentenceUrl.length > WEB_PATTERN_URL_MAX_LENGTH ||
-        sentenceUrl != sharedUrlCandidate(text, firstTextIndex, lastTextIndex)
+        sentenceUrl != sharedUrlCandidate(text)
 }
 
-private fun MatchResult.sharedUrlCandidate(
-    text: CharSequence,
-    firstTextIndex: Int,
-    lastTextIndex: Int,
-): String {
+private fun MatchResult.sharedUrlCandidate(text: CharSequence): String {
     val hasSurroundingText =
-        firstTextIndex < range.first || lastTextIndex > range.last
+        (range.first - 1 downTo 0)
+            .asSequence()
+            .map {
+                text[it]
+            }.takeWhile { it != '\n' && it != '\r' }
+            .any(Char::isLetterOrDigit) ||
+            (range.last + 1 until text.length)
+                .asSequence()
+                .map {
+                    text[it]
+                }.takeWhile { it != '\n' && it != '\r' }
+                .any(Char::isLetterOrDigit)
     val precedingCharacter = text.getOrNull(range.first - 1)
     val followingCharacter = text.getOrNull(range.last + 1)
     val pairedWrapper =

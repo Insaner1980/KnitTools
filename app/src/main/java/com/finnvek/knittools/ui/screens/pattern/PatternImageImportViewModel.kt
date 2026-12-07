@@ -253,7 +253,15 @@ internal class PatternImageImportViewModel
             val projectId = state.projectId ?: return
             val sessionId = state.sessionId ?: return
             launchOperation { operationId ->
-                updateOperation(operationId) { it.copy(phase = PatternImageImportPhase.STAGING, error = null) }
+                updateOperation(operationId) {
+                    it.copy(
+                        phase = PatternImageImportPhase.STAGING,
+                        error =
+                            PatternImageImportError.UNSUPPORTED.takeIf { _ ->
+                                it.invalidPageIds.isNotEmpty()
+                            },
+                    )
+                }
                 try {
                     @Suppress("kotlin:S6311") // Tiedostoputki kuuluu projektin injektoidulle IO-dispatcherille.
                     val batch =
@@ -304,7 +312,15 @@ internal class PatternImageImportViewModel
             _uiState.update { it.copy(cameraCapturePending = false) }
             persistState()
             launchOperation { operationId ->
-                updateOperation(operationId) { it.copy(phase = PatternImageImportPhase.STAGING, error = null) }
+                updateOperation(operationId) {
+                    it.copy(
+                        phase = PatternImageImportPhase.STAGING,
+                        error =
+                            PatternImageImportError.UNSUPPORTED.takeIf { _ ->
+                                it.invalidPageIds.isNotEmpty()
+                            },
+                    )
+                }
                 try {
                     val info = withContext(ioDispatcher) { storage.inspectCameraCapture(imageFile) }
                     val page =
@@ -374,16 +390,18 @@ internal class PatternImageImportViewModel
             sessionId: String? = _uiState.value.sessionId,
         ) {
             if (!isCurrentSession(sessionId) || _uiState.value.attachmentPending) return
-            val pageExists =
+            val page =
                 _uiState.value.selection.pages
-                    .any { it.id == pageId }
-            if (!pageExists) return
-            _uiState.update {
-                it.copy(
-                    phase = if (it.isBusy) it.phase else PatternImageImportPhase.ERROR,
-                    error = PatternImageImportError.UNSUPPORTED,
-                    invalidPageIds = it.invalidPageIds + pageId,
-                )
+                    .firstOrNull { it.id == pageId } ?: return
+            viewModelScope.launch {
+                try {
+                    withContext(ioDispatcher) { storage.inspectStagedImage(File(page.stagedPath)) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (!isCurrentSession(sessionId)) return@launch
+                    _uiState.update { it.withFailedPreview(page) }
+                }
             }
         }
 
@@ -494,7 +512,7 @@ internal class PatternImageImportViewModel
                     if (attached == false) {
                         savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
                         updateOperation(operationId) { it.copy(attachmentPending = false) }
-                        deleteGeneratedPdf(output.first)
+                        withContext(NonCancellable) { deleteGeneratedPdf(output.first) }
                     }
                     showRecoverableError(PatternImageImportError.ATTACHMENT, operationId)
                     return

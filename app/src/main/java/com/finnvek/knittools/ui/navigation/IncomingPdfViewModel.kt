@@ -166,7 +166,9 @@ class IncomingPdfViewModel
             viewModelScope.launch {
                 try {
                     val fileName =
-                        uri.lastPathSegment?.takeIf(String::isNotBlank)
+                        uri.lastPathSegment
+                            ?.substringAfterLast('/')
+                            ?.takeIf { it.endsWith(".pdf", ignoreCase = true) }
                             ?: context.getString(R.string.pattern_pdf_fallback_name)
                     receiveCopy(uri, fileName, requestVersion)
                 } finally {

@@ -49,39 +49,37 @@ internal class PrivacyTransportBackend(
     }
 
     override fun send(request: BackendRequest): BackendResponse {
-        val events = request.events
-        if (events.none { it.transportName in diagnosticSources || it.transportName == TRANSPORT_METRICS }) {
-            return delegate.send(request)
-        }
-        val granted =
-            try {
-                if (events.any { it.transportName in diagnosticSources && it.get(GENERATION).isNotEmpty() }) {
-                    committedGeneration()
-                } else {
-                    null
-                }
-            } catch (_: IOException) {
-                return BackendResponse.transientError()
-            }
-        val allowed =
-            events.mapNotNull { event ->
+        val candidates =
+            request.events.mapNotNull { event ->
                 when (event.transportName) {
                     TRANSPORT_METRICS -> {
                         null
                     }
 
                     in diagnosticSources -> {
-                        if (granted != null && granted == event.get(GENERATION)) {
-                            event.toBuilder().addMetadata(GENERATION, "").build()
-                        } else {
+                        val generation = event.get(GENERATION)
+                        if (generation.isEmpty()) {
                             null
+                        } else {
+                            generation to
+                                event.toBuilder().addMetadata(GENERATION, "").build()
                         }
                     }
 
                     else -> {
-                        event
+                        null to event
                     }
                 }
+            }
+        val granted =
+            try {
+                if (candidates.any { it.first != null }) committedGeneration() else null
+            } catch (_: IOException) {
+                return BackendResponse.transientError()
+            }
+        val allowed =
+            candidates.mapNotNull { (generation, event) ->
+                event.takeIf { generation == null || generation == granted }
             }
         if (allowed.isEmpty()) return BackendResponse.fatalError()
         return delegate.send(

@@ -104,6 +104,11 @@ class ActiveSessionMigration21Test {
             )
             fail("Non-singleton active session was accepted")
         } catch (_: android.database.sqlite.SQLiteConstraintException) {
+            assertEquals(1, countRows(db, "active_sessions"))
+            db.query("SELECT sessionToken FROM active_sessions").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("session-one", cursor.getString(0))
+            }
             // Skeemaraja esti toisen globaalin aktiivisen istunnon.
         }
         db.close()

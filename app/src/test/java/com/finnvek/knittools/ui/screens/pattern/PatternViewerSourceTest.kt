@@ -322,7 +322,7 @@ class PatternViewerSourceTest {
         val followBlock =
             repository.blockBetween(
                 "private suspend fun applyReadingLineFollow(",
-                "private suspend fun applyLinkedCounterDelta(",
+                "private suspend fun viewerDocument(",
             )
 
         assertTrue(followBlock.contains("parseMapping(document.rowMapping)"))

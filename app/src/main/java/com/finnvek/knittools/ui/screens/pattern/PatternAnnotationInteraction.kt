@@ -55,13 +55,14 @@ internal fun resolvedAnnotationTool(
 internal fun lockHighlighterPoints(
     points: List<NormalizedPatternPoint>,
     axisLock: PatternHighlighterAxisLock,
+    pageAspectRatio: Float = 1f,
 ): List<NormalizedPatternPoint> {
     if (points.size < 2 || axisLock == PatternHighlighterAxisLock.FREE) return points
     val first = points.first()
     val last = points.last()
     val resolvedLock =
         if (axisLock == PatternHighlighterAxisLock.DOMINANT_AXIS) {
-            if (abs(last.x - first.x) >= abs(last.y - first.y)) {
+            if (abs(last.x - first.x) * pageAspectRatio >= abs(last.y - first.y)) {
                 PatternHighlighterAxisLock.HORIZONTAL
             } else {
                 PatternHighlighterAxisLock.VERTICAL

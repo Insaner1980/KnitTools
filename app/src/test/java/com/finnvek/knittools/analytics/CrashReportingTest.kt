@@ -2,6 +2,7 @@ package com.finnvek.knittools.analytics
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.finnvek.knittools.App
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.datastore.PrivacyChoices
@@ -49,14 +50,15 @@ class CrashReportingTest {
         every { app.filesDir } returns folder.root
         every { app.preferencesManager } returns dagger.Lazy { preferences }
         every { preferences.privacyChoices } returns choices
-        mockkStatic(FirebaseApp::class, FirebaseCrashlytics::class)
+        mockkStatic(FirebaseApp::class, FirebaseCrashlytics::class, Log::class)
+        every { Log.w("CrashReporting", any<String>()) } returns 0
         every { FirebaseApp.initializeApp(app) } returns mockk()
         every { FirebaseCrashlytics.getInstance() } returns client
     }
 
     @After
     fun tearDown() {
-        unmockkStatic(FirebaseApp::class, FirebaseCrashlytics::class)
+        unmockkStatic(FirebaseApp::class, FirebaseCrashlytics::class, Log::class)
     }
 
     @Test
@@ -80,6 +82,7 @@ class CrashReportingTest {
             assertNull(reporting.captureGeneration)
             reporting.applyConsent(app, GRANT)
             assertEquals(GRANT, reporting.captureGeneration)
+            choices.value = PrivacyChoices(crash = true, crashGeneration = "another grant")
             reporting.applyConsent(app, "another grant")
             reporting.applyConsent(app, "another grant")
             assertNull(reporting.captureGeneration)
@@ -109,7 +112,23 @@ class CrashReportingTest {
             reporting.applyConsent(app, GRANT)
             assertTrue(current.exists())
             assertEquals(GRANT, reporting.captureGeneration)
-            verify(exactly = 1) { editor.commit() }
+            verify(exactly = 3) { editor.commit() }
+        }
+
+    @Test
+    fun partialSetupCanRecoverOnlyForTheOriginalGrant() =
+        runTest {
+            var available = false
+            every { FirebaseCrashlytics.getInstance() } answers {
+                if (!available) throw IllegalStateException("SDK not ready")
+                client
+            }
+            reporting.applyConsent(app, GRANT)
+            assertNull(reporting.captureGeneration)
+            available = true
+            reporting.applyConsent(app, GRANT)
+            assertEquals(GRANT, reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
         }
 
     @Test

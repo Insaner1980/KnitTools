@@ -324,7 +324,11 @@ fun KnitToolsNavHost(
         LocalEntryActionsBlocked.current ||
             showTrialJourney ||
             showWidgetProPrompt ||
-            effectiveCounterLaunch != null ||
+            // The counter consumes its trial action only after the destination is ready.
+            (
+                effectiveCounterLaunch != null &&
+                    (effectiveCounterLaunch.journeyAction == null || currentRoute != Screen.Counter.route)
+            ) ||
             requests.openProUpgrade ||
             requests.openWidgetProPrompt ||
             requests.patternShareImport != null

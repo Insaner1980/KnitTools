@@ -52,6 +52,7 @@ class ExternalCameraCaptureTest {
     private val app: App = ApplicationProvider.getApplicationContext()
     private lateinit var repository: CounterRepository
     private var scenario: ActivityScenario<MainActivity>? = null
+    private var originalLanguage: AppLanguage? = null
     private var owner = 0L
     private val projectName = "External camera ${UUID.randomUUID()}"
 
@@ -81,6 +82,12 @@ class ExternalCameraCaptureTest {
         )
         repository = EntryPointAccessors.fromApplication(app, WidgetEntryPoint::class.java).counterRepository()
         runBlocking(Dispatchers.IO) {
+            originalLanguage =
+                app.preferencesManager
+                    .get()
+                    .preferences
+                    .first()
+                    .appLanguage
             setTestProStatus(ProStatus.PRO_PURCHASED)
             withTimeout(10_000) {
                 app.proManager
@@ -117,8 +124,18 @@ class ExternalCameraCaptureTest {
         ) {
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         }
-        scenario?.close()
-        if (owner > 0) runBlocking(Dispatchers.IO) { repository.deleteProject(owner) }
+        try {
+            scenario?.close()
+            if (owner > 0) runBlocking(Dispatchers.IO) { repository.deleteProject(owner) }
+        } finally {
+            originalLanguage?.let { language ->
+                try {
+                    runBlocking { app.preferencesManager.get().setAppLanguage(language) }
+                } finally {
+                    ProPolicyTestControl.reset()
+                }
+            }
+        }
     }
 
     @Test

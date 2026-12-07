@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebPatternUrlTest {
+    @Test fun resolvesDotSegmentsWithoutCollapsingSlashesOrChangingTheQuery() {
+        assertEquals(
+            "https://example.com/a//chart?path=../x#../y",
+            validUrl("https://example.com/a//b/%2e%2E/chart?path=../x#../y").canonicalUrl,
+        )
+        assertTrue(validUrl("https://www.ravelry.com/./patterns/library/scarf").isRavelryPattern)
+    }
+
     @Test fun emptyHexIpv4PartsCannotBypassLocalAddressValidation() {
         listOf("0x", "0X", "0x.0.0.1", "127.0x.0x.1", "0x.1").forEach {
             assertInvalid("https://$it/pattern")

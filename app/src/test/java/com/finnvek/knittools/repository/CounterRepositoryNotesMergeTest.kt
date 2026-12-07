@@ -5,6 +5,17 @@ import org.junit.Test
 
 class CounterRepositoryNotesMergeTest {
     @Test
+    fun deletingTheFirstRepeatedBlockKeepsTheLastOneAfterAnEdit() {
+        val separator = "\n\n---\n\n"
+        val base = listOf("A", "B", "A").joinToString(separator)
+        val kept = listOf("B", "A").joinToString(separator)
+        val changed = listOf("A", "X", "A").joinToString(separator)
+        val expected = listOf("X", "A").joinToString(separator)
+        assertEquals(expected, mergeProjectNotes(base, kept, changed))
+        assertEquals(expected, mergeProjectNotes(base, changed, kept))
+    }
+
+    @Test
     fun `merge replaces unchanged base with requested notes`() {
         val result =
             mergeProjectNotes(

@@ -32,7 +32,7 @@ class PatternAnnotationInputPressureTest {
         showInput(
             tool,
             PatternAnnotationInputActions(
-                onBeginStroke = { points += it },
+                onBeginStroke = { point, _ -> points += point },
                 onAppendStrokePoint = { points += it },
                 onCommitStroke = { commits++ },
                 onCancelStroke = {},
@@ -78,7 +78,7 @@ class PatternAnnotationInputPressureTest {
         showInput(
             mutableStateOf(PatternAnnotationTool.PEN),
             PatternAnnotationInputActions(
-                onBeginStroke = { callbacks += "begin" },
+                onBeginStroke = { _, _ -> callbacks += "begin" },
                 onAppendStrokePoint = {},
                 onCommitStroke = { callbacks += "commit" },
                 onCancelStroke = { callbacks += "cancel" },

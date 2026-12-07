@@ -112,6 +112,7 @@ class GaugeScreenTest {
 
     @Test
     fun legacyAdjustmentShowsIndependentStitchesRowsAndAllPhysicalResults() {
+        preserveClipboard()
         val model = render()
         // Tehtävä on segmenttivalitsin, joten valinta luetaan vaihtoehdon selected-tilasta.
         composeRule
@@ -360,6 +361,7 @@ class GaugeScreenTest {
 
     @Test
     fun copyUpdatesClipboardWhilePreviousSnackbarIsVisible() {
+        preserveClipboard()
         val localized = localizedContext(Locale.US)
         val model = render()
         composeRule.runOnIdle {

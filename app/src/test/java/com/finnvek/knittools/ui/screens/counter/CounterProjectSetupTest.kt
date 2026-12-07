@@ -38,6 +38,7 @@ class CounterProjectSetupTest : CounterViewModelFixture() {
             val vm = viewModel()
             advanceUntilIdle()
             vm.celebrateProjectSetup(8L, 4L)
+            runCurrent()
             assertNull(vm.projectSetupCelebration.value)
             coVerify(exactly = 0) { onboardingStateRepository.markProjectSetupCelebrated() }
         }

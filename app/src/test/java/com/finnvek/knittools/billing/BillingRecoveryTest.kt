@@ -209,6 +209,26 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         }
 
     @Test
+    fun emptyOwnershipBeforeDisconnectCannotClearReturnedCheckout() =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            val oldQuery = CompletableDeferred<PurchasesResult>()
+            val freshQuery = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { oldQuery.await() }
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            connection.onBillingServiceDisconnected()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { freshQuery.await() }
+            oldQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
+            runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            freshQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
+            runCurrent()
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    @Test
     fun `owned purchase after host return finishes a connected checkout`() =
         runTest(dispatcher) {
             startCheckout()
@@ -1067,6 +1087,9 @@ class BillingAcknowledgementRecoveryTest : BillingRecoveryFixture() {
         worker.start()
         try {
             delivery.get(5, TimeUnit.SECONDS)
+        } catch (timeout: java.util.concurrent.TimeoutException) {
+            delivery.cancel(true)
+            throw timeout
         } finally {
             worker.join(5_000)
             assertFalse("Callback worker must finish", worker.isAlive)

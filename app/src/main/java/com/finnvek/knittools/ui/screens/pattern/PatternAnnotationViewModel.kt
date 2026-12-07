@@ -1225,6 +1225,7 @@ class PatternAnnotationViewModel
             commandContext: AnnotationEditContext,
             onSuccess: (PatternAnnotationInteractionState) -> PatternAnnotationInteractionState,
         ) {
+            textEditRequest++
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }
                     .onSuccess { inverse ->
@@ -1286,6 +1287,7 @@ class PatternAnnotationViewModel
             val source = if (isUndo) state.undoStack else state.redoStack
             val command = source.lastOrNull() ?: return
             val commandContext = currentEditContext()
+            textEditRequest++
             interaction.value = state.copy(isSaving = true, writeError = PatternAnnotationWriteError.NONE)
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }

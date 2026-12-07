@@ -2078,6 +2078,37 @@ class PatternAnnotationWriteFeedbackTest {
         }
 
     @Test
+    fun `move undo and redo invalidate a text read even after the write finishes`() =
+        runTest {
+            val fixture = WriteFixture()
+            val vm = fixture.vm
+            advanceUntilIdle()
+            vm.addTextBox("Original")
+            advanceUntilIdle()
+            vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
+            val mutations = listOf({ vm.moveSelected(0.1f, 0f) }, vm::undo, vm::redo)
+            for (mutate in mutations) {
+                val before = fixture.rows.value.single()
+                val finishRead = CompletableDeferred<Unit>()
+                coEvery { fixture.route.annotationRepository.getForTextEdit(before) } coAnswers {
+                    val captured = fixture.rows.value.single()
+                    finishRead.await()
+                    captured
+                }
+                vm.editSelectedText()
+                runCurrent()
+                mutate()
+                advanceUntilIdle()
+                assertFalse(before.payload == fixture.rows.value.single().payload)
+                assertEquals(before.id, vm.uiState.value.selectedAnnotationId)
+                assertFalse(vm.uiState.value.isSaving)
+                finishRead.complete(Unit)
+                runCurrent()
+                assertEquals(null, vm.uiState.value.textEdit)
+            }
+        }
+
+    @Test
     fun `existing text failure retains editor identity and supports retry or cancel without replay`() =
         runTest {
             val fixture = WriteFixture(library = true)

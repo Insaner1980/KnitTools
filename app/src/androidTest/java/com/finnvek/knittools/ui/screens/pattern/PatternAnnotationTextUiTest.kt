@@ -3,9 +3,9 @@ package com.finnvek.knittools.ui.screens.pattern
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.res.Configuration
+import android.os.ParcelFileDescriptor
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -247,19 +247,13 @@ class PatternAnnotationTextUiTest(
 
     private fun awaitKeyboardWindow(visible: Boolean) {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val originalFlags = automation.serviceInfo.flags
-        try {
-            automation.serviceInfo =
-                automation.serviceInfo.apply {
-                    flags = originalFlags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-                }
-            compose.waitUntil(10_000) {
-                val windows = automation.windows
-                windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused } &&
-                    windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == visible
-            }
-        } finally {
-            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+        compose.waitUntil(10_000) {
+            val dump =
+                ParcelFileDescriptor
+                    .AutoCloseInputStream(automation.executeShellCommand("dumpsys input_method"))
+                    .bufferedReader()
+                    .use { it.readText() }
+            dump.contains("mInputShown=$visible") && (!visible || dump.contains("mIsInputViewShown=true"))
         }
     }
 

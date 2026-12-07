@@ -2437,7 +2437,7 @@ private fun applyNoteBlockDeletion(
     } else {
         var prefix = 0
         while (prefix < minOf(base.size, otherBlocks.size) && base[prefix] == otherBlocks[prefix]) prefix++
-        val suffix = unambiguousNoteBlockSuffixLength(base, otherBlocks, prefix)
+        val suffix = alignNoteBlockSuffix(base, otherBlocks, prefix, retained)
         val middle = base.subList(prefix, base.size - suffix)
         val middleKept = middle.filterIndexed { index, _ -> retained[prefix + index] }
         val mergedMiddle =
@@ -2456,19 +2456,26 @@ private fun applyNoteBlockDeletion(
     }
 }
 
-private fun unambiguousNoteBlockSuffixLength(
+private fun alignNoteBlockSuffix(
     base: List<String>,
     other: List<String>,
     prefix: Int,
+    retained: BooleanArray,
 ): Int {
     val limit = minOf(base.size, other.size) - prefix
     var suffix = 0
     while (suffix < limit && base[base.lastIndex - suffix] == other[other.lastIndex - suffix]) suffix++
-    // A partial run of identical blocks cannot identify which occurrences survived.
-    // Leave that run in the middle so the retained count also applies on replay.
-    while (suffix > 0 && base.size - suffix > prefix && base[base.size - suffix] == base[base.lastIndex - suffix]) {
-        suffix--
-    }
+    val boundary = base.size - suffix
+    if (suffix == 0 || boundary == prefix || base[boundary - 1] != base[boundary]) return suffix
+
+    // The local subsequence keeps the earliest copies in a run of identical blocks.
+    // If only its tail matches, assign those kept copies to the matching tail first.
+    val block = base[boundary]
+    var start = boundary - 1
+    while (start > prefix && base[start - 1] == block) start--
+    var end = boundary + 1
+    while (end < base.size && base[end] == block) end++
+    retained.reverse(start, end)
     return suffix
 }
 

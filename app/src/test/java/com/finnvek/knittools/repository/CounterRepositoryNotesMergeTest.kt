@@ -17,6 +17,18 @@ class CounterRepositoryNotesMergeTest {
     }
 
     @Test
+    fun deletingAnEarlierDuplicatePreservesTheMatchedFinalBlockOnSaveAndReplay() {
+        fun notes(vararg blocks: String) = blocks.joinToString("\n\n---\n\n")
+        val base = notes("A", "B", "A", "A")
+        val requested = notes("B", "A", "A")
+        val current = notes("X", "A", "A", "Y", "A")
+        val committed = mergeProjectNotes(base, requested, current)
+
+        assertEquals(notes("X", "A", "Y", "A"), committed)
+        assertEquals(committed, mergeProjectNotes(base, requested, committed))
+    }
+
+    @Test
     fun deletingTheFirstRepeatedBlockKeepsTheLastOneAfterAnEdit() {
         val separator = "\n\n---\n\n"
         val base = listOf("A", "B", "A").joinToString(separator)

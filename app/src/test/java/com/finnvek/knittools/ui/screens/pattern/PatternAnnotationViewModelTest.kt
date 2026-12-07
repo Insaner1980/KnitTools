@@ -2010,105 +2010,6 @@ class PatternAnnotationWriteFeedbackTest {
         }
 
     @Test
-    fun `text editor opens the committed row while page observation is behind`() =
-        runTest {
-            val fixture = WriteFixture(library = true)
-            advanceUntilIdle()
-            fixture.vm.addTextBox("Original")
-            advanceUntilIdle()
-            val observed = fixture.rows.value.single()
-            val committed = observed.copy(payload = (observed.payload as TextBoxPayload).copy(text = "Restored"))
-            coEvery { fixture.route.annotationRepository.getForTextEdit(observed) } returns committed
-            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
-            fixture.vm.editSelectedText()
-            advanceUntilIdle()
-            assertEquals(
-                committed,
-                fixture.vm.uiState.value.textEdit
-                    ?.annotation,
-            )
-        }
-
-    @Test
-    fun `export progress preserves a pending text edit only for the current selection`() =
-        runTest {
-            val exporter = mockk<PatternPdfExporter>(relaxed = true)
-            val fixture = WriteFixture(pdfExporter = exporter)
-            val finishExport = CompletableDeferred<Unit>()
-            lateinit var progress: (PatternPdfExportProgress) -> Unit
-            coEvery { exporter.export(any(), any(), any(), any(), any(), any()) } coAnswers {
-                progress = arg(5)
-                finishExport.await()
-            }
-            coEvery {
-                fixture.route.annotationRepository.getForLayersForExport(any(), any(), any())
-            } returns emptyList()
-            advanceUntilIdle()
-            fixture.vm.addTextBox("Original")
-            advanceUntilIdle()
-            val text = fixture.rows.value.single()
-            val point = NormalizedPatternPoint(0.3f, 0.3f)
-            fixture.vm.selectAnnotationAt(point)
-            exportToDestination(fixture.vm, mockk(), mockk(), mockk())
-            runCurrent()
-
-            val read = CompletableDeferred<PatternAnnotation>()
-            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { read.await() }
-            fixture.vm.editSelectedText()
-            runCurrent()
-            progress(PatternPdfExportProgress(1, 2))
-            runCurrent()
-            assertEquals(1, fixture.vm.uiState.value.exportCompletedPages)
-            read.complete(text)
-            runCurrent()
-            val edit = requireNotNull(fixture.vm.uiState.value.textEdit)
-            assertEquals(text, edit.annotation)
-            fixture.vm.cancelTextEdit(edit)
-
-            val staleRead = CompletableDeferred<PatternAnnotation>()
-            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { staleRead.await() }
-            fixture.vm.editSelectedText()
-            runCurrent()
-            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.95f, 0.95f))
-            fixture.vm.selectAnnotationAt(point)
-            staleRead.complete(text)
-            finishExport.complete(Unit)
-            advanceUntilIdle()
-            assertEquals(null, fixture.vm.uiState.value.textEdit)
-        }
-
-    @Test
-    fun `move undo and redo invalidate a text read even after the write finishes`() =
-        runTest {
-            val fixture = WriteFixture()
-            val vm = fixture.vm
-            advanceUntilIdle()
-            vm.addTextBox("Original")
-            advanceUntilIdle()
-            vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
-            val mutations = listOf({ vm.moveSelected(0.1f, 0f) }, vm::undo, vm::redo)
-            for (mutate in mutations) {
-                val before = fixture.rows.value.single()
-                val finishRead = CompletableDeferred<Unit>()
-                coEvery { fixture.route.annotationRepository.getForTextEdit(before) } coAnswers {
-                    val captured = fixture.rows.value.single()
-                    finishRead.await()
-                    captured
-                }
-                vm.editSelectedText()
-                runCurrent()
-                mutate()
-                advanceUntilIdle()
-                assertFalse(before.payload == fixture.rows.value.single().payload)
-                assertEquals(before.id, vm.uiState.value.selectedAnnotationId)
-                assertFalse(vm.uiState.value.isSaving)
-                finishRead.complete(Unit)
-                runCurrent()
-                assertEquals(null, vm.uiState.value.textEdit)
-            }
-        }
-
-    @Test
     fun `existing text failure retains editor identity and supports retry or cancel without replay`() =
         runTest {
             val fixture = WriteFixture(library = true)
@@ -2265,122 +2166,236 @@ class PatternAnnotationWriteFeedbackTest {
     }
 
     private enum class PendingAction { INSERT, UNDO, REDO }
+}
 
-    private class WriteFixture(
-        library: Boolean = false,
-        pdfExporter: PatternPdfExporter? = null,
-    ) {
-        val route = projectRoute()
-        val rows = MutableStateFlow<List<PatternAnnotation>>(emptyList())
-        var nextWrite: suspend () -> Unit = {}
-        var writeAttempts = 0
-        private var nextId = 100L
-        val vm: PatternAnnotationViewModel
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternAnnotationTextReadTest {
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
 
-        init {
-            val repository = route.annotationRepository
-            coEvery { repository.getForTextEdit(any()) } coAnswers {
-                rows.value.firstOrNull { it.id == firstArg<PatternAnnotation>().id }
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `text editor opens the committed row while page observation is behind`() =
+        runTest {
+            val fixture = WriteFixture(library = true)
+            advanceUntilIdle()
+            fixture.vm.addTextBox("Original")
+            advanceUntilIdle()
+            val observed = fixture.rows.value.single()
+            val committed = observed.copy(payload = (observed.payload as TextBoxPayload).copy(text = "Restored"))
+            coEvery { fixture.route.annotationRepository.getForTextEdit(observed) } returns committed
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
+            fixture.vm.editSelectedText()
+            advanceUntilIdle()
+            assertEquals(
+                committed,
+                fixture.vm.uiState.value.textEdit
+                    ?.annotation,
+            )
+        }
+
+    @Test
+    fun `export progress preserves a pending text edit only for the current selection`() =
+        runTest {
+            val exporter = mockk<PatternPdfExporter>(relaxed = true)
+            val fixture = WriteFixture(pdfExporter = exporter)
+            val finishExport = CompletableDeferred<Unit>()
+            lateinit var progress: (PatternPdfExportProgress) -> Unit
+            coEvery { exporter.export(any(), any(), any(), any(), any(), any()) } coAnswers {
+                progress = arg(5)
+                finishExport.await()
             }
-            every { repository.observePage(any(), any()) } answers {
-                val layerId = firstArg<Long>()
-                val page = secondArg<Int>()
-                rows.map { current -> current.filter { it.layerId == layerId && it.page == page } }
-            }
-            coEvery { repository.insertAnnotation(any()) } coAnswers {
-                beforeWrite()
-                val inserted = firstArg<PatternAnnotation>().copy(id = ++nextId)
-                rows.value += inserted
-                inserted.id
-            }
-            coEvery { repository.replaceIfUnchanged(any(), any()) } coAnswers {
-                beforeWrite()
-                val after = secondArg<List<PatternAnnotation>>().single()
-                rows.value = rows.value.map { if (it.id == after.id) after else it }
-            }
-            coEvery { repository.deleteAnnotation(any()) } coAnswers {
-                beforeWrite()
-                val (removed, remaining) = rows.value.partition { it.id == firstArg<Long>() }
-                rows.value = remaining
-                DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
-            }
-            coEvery { repository.clearPage(any(), any()) } coAnswers {
-                beforeWrite()
-                val (removed, remaining) =
-                    rows.value.partition {
-                        it.layerId == firstArg<Long>() &&
-                            it.page == secondArg<Int>()
-                    }
-                rows.value = remaining
-                DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
-            }
-            coEvery { repository.restoreDeleted(any()) } coAnswers {
-                beforeWrite()
-                val restored = firstArg<DeletedPatternAnnotations>().rows.map { checkNotNull(it.toDomain()) }
-                rows.value = rows.value.filterNot { row -> restored.any { it.id == row.id } } + restored
-            }
-            coEvery { repository.updateText(any(), any(), any()) } coAnswers {
-                beforeWrite()
-                val before = secondArg<PatternAnnotation>()
-                val after = before.copy(payload = (before.payload as TextBoxPayload).copy(text = thirdArg()))
-                rows.value = rows.value.map { if (it.id == after.id) after else it }
-                after
-            }
-            vm =
-                if (library) {
-                    PatternAnnotationViewModel(
-                        SavedStateHandle(mapOf("savedPatternId" to 12L)),
-                        route.counterRepository,
-                        route.layerRepository,
-                        repository,
-                        route.projectDocumentRepository,
-                    )
-                } else {
-                    route.viewModel(pdfExporter = pdfExporter)
+            coEvery {
+                fixture.route.annotationRepository.getForLayersForExport(any(), any(), any())
+            } returns emptyList()
+            advanceUntilIdle()
+            fixture.vm.addTextBox("Original")
+            advanceUntilIdle()
+            val text = fixture.rows.value.single()
+            val point = NormalizedPatternPoint(0.3f, 0.3f)
+            fixture.vm.selectAnnotationAt(point)
+            exportToDestination(fixture.vm, mockk(), mockk(), mockk())
+            runCurrent()
+
+            val read = CompletableDeferred<PatternAnnotation>()
+            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { read.await() }
+            fixture.vm.editSelectedText()
+            runCurrent()
+            progress(PatternPdfExportProgress(1, 2))
+            runCurrent()
+            assertEquals(1, fixture.vm.uiState.value.exportCompletedPages)
+            read.complete(text)
+            runCurrent()
+            val edit = requireNotNull(fixture.vm.uiState.value.textEdit)
+            assertEquals(text, edit.annotation)
+            fixture.vm.cancelTextEdit(edit)
+
+            val staleRead = CompletableDeferred<PatternAnnotation>()
+            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { staleRead.await() }
+            fixture.vm.editSelectedText()
+            runCurrent()
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.95f, 0.95f))
+            fixture.vm.selectAnnotationAt(point)
+            staleRead.complete(text)
+            finishExport.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(null, fixture.vm.uiState.value.textEdit)
+        }
+
+    @Test
+    fun `move undo and redo invalidate a text read even after the write finishes`() =
+        runTest {
+            val fixture = WriteFixture()
+            val vm = fixture.vm
+            advanceUntilIdle()
+            vm.addTextBox("Original")
+            advanceUntilIdle()
+            vm.selectAnnotationAt(NormalizedPatternPoint(0.3f, 0.3f))
+            val mutations = listOf({ vm.moveSelected(0.1f, 0f) }, vm::undo, vm::redo)
+            for (mutate in mutations) {
+                val before = fixture.rows.value.single()
+                val finishRead = CompletableDeferred<Unit>()
+                coEvery { fixture.route.annotationRepository.getForTextEdit(before) } coAnswers {
+                    val captured = fixture.rows.value.single()
+                    finishRead.await()
+                    captured
                 }
+                vm.editSelectedText()
+                runCurrent()
+                mutate()
+                advanceUntilIdle()
+                val moved = fixture.rows.value.single()
+                assertFalse(before.payload == moved.payload)
+                assertEquals(before.id, vm.uiState.value.selectedAnnotationId)
+                assertFalse(vm.uiState.value.isSaving)
+                finishRead.complete(Unit)
+                runCurrent()
+                assertEquals(null, vm.uiState.value.textEdit)
+            }
         }
+}
 
-        private suspend fun beforeWrite() {
-            writeAttempts++
-            val pending = nextWrite
-            nextWrite = {}
-            pending()
+@OptIn(ExperimentalCoroutinesApi::class)
+private class WriteFixture(
+    library: Boolean = false,
+    pdfExporter: PatternPdfExporter? = null,
+) {
+    val route = projectRoute()
+    val rows = MutableStateFlow<List<PatternAnnotation>>(emptyList())
+    var nextWrite: suspend () -> Unit = {}
+    var writeAttempts = 0
+    private var nextId = 100L
+    val vm: PatternAnnotationViewModel
+
+    init {
+        val repository = route.annotationRepository
+        coEvery { repository.getForTextEdit(any()) } coAnswers {
+            rows.value.firstOrNull { it.id == firstArg<PatternAnnotation>().id }
         }
-
-        fun seedShape() {
-            rows.value =
-                listOf(
-                    PatternAnnotation(
-                        id = 99L,
-                        layerId = 41L,
-                        page = 0,
-                        kind = PatternAnnotationKind.LINE,
-                        payload =
-                            ShapePayload(
-                                NormalizedPatternPoint(0.2f, 0.2f),
-                                NormalizedPatternPoint(0.4f, 0.4f),
-                                0,
-                                2f,
-                            ),
-                        zIndex = 0L,
-                    ),
+        every { repository.observePage(any(), any()) } answers {
+            val layerId = firstArg<Long>()
+            val page = secondArg<Int>()
+            rows.map { current -> current.filter { it.layerId == layerId && it.page == page } }
+        }
+        coEvery { repository.insertAnnotation(any()) } coAnswers {
+            beforeWrite()
+            val inserted = firstArg<PatternAnnotation>().copy(id = ++nextId)
+            rows.value += inserted
+            inserted.id
+        }
+        coEvery { repository.replaceIfUnchanged(any(), any()) } coAnswers {
+            beforeWrite()
+            val after = secondArg<List<PatternAnnotation>>().single()
+            rows.value = rows.value.map { if (it.id == after.id) after else it }
+        }
+        coEvery { repository.deleteAnnotation(any()) } coAnswers {
+            beforeWrite()
+            val (removed, remaining) = rows.value.partition { it.id == firstArg<Long>() }
+            rows.value = remaining
+            DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
+        }
+        coEvery { repository.clearPage(any(), any()) } coAnswers {
+            beforeWrite()
+            val (removed, remaining) =
+                rows.value.partition {
+                    it.layerId == firstArg<Long>() &&
+                        it.page == secondArg<Int>()
+                }
+            rows.value = remaining
+            DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
+        }
+        coEvery { repository.restoreDeleted(any()) } coAnswers {
+            beforeWrite()
+            val restored = firstArg<DeletedPatternAnnotations>().rows.map { checkNotNull(it.toDomain()) }
+            rows.value = rows.value.filterNot { row -> restored.any { it.id == row.id } } + restored
+        }
+        coEvery { repository.updateText(any(), any(), any()) } coAnswers {
+            beforeWrite()
+            val before = secondArg<PatternAnnotation>()
+            val after = before.copy(payload = (before.payload as TextBoxPayload).copy(text = thirdArg()))
+            rows.value = rows.value.map { if (it.id == after.id) after else it }
+            after
+        }
+        vm =
+            if (library) {
+                PatternAnnotationViewModel(
+                    SavedStateHandle(mapOf("savedPatternId" to 12L)),
+                    route.counterRepository,
+                    route.layerRepository,
+                    repository,
+                    route.projectDocumentRepository,
                 )
-        }
+            } else {
+                route.viewModel(pdfExporter = pdfExporter)
+            }
+    }
 
-        fun stroke(endX: Float = 0.4f) {
-            vm.setActiveTool(PatternAnnotationTool.PEN)
-            vm.beginStroke(NormalizedPatternPoint(0.1f, 0.2f))
-            vm.appendStrokePoint(NormalizedPatternPoint(endX, 0.5f))
-            vm.commitStroke(0f)
-        }
+    private suspend fun beforeWrite() {
+        writeAttempts++
+        val pending = nextWrite
+        nextWrite = {}
+        pending()
+    }
 
-        fun switchToB() {
-            val key = PatternAnnotationDocumentKey.savedPattern(13L)
-            route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
-            coEvery { route.layerRepository.getOrCreateMasterLayer(13L, key) } returns
-                layer(32L, PatternAnnotationOwner.SavedPattern(13L, key))
-            route.projectLayers.value = listOf(layer(42L, PatternAnnotationOwner.Project(7L, key)))
-        }
+    fun seedShape() {
+        rows.value =
+            listOf(
+                PatternAnnotation(
+                    id = 99L,
+                    layerId = 41L,
+                    page = 0,
+                    kind = PatternAnnotationKind.LINE,
+                    payload =
+                        ShapePayload(
+                            NormalizedPatternPoint(0.2f, 0.2f),
+                            NormalizedPatternPoint(0.4f, 0.4f),
+                            0,
+                            2f,
+                        ),
+                    zIndex = 0L,
+                ),
+            )
+    }
+
+    fun stroke(endX: Float = 0.4f) {
+        vm.setActiveTool(PatternAnnotationTool.PEN)
+        vm.beginStroke(NormalizedPatternPoint(0.1f, 0.2f))
+        vm.appendStrokePoint(NormalizedPatternPoint(endX, 0.5f))
+        vm.commitStroke(0f)
+    }
+
+    fun switchToB() {
+        val key = PatternAnnotationDocumentKey.savedPattern(13L)
+        route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
+        coEvery { route.layerRepository.getOrCreateMasterLayer(13L, key) } returns
+            layer(32L, PatternAnnotationOwner.SavedPattern(13L, key))
+        route.projectLayers.value = listOf(layer(42L, PatternAnnotationOwner.Project(7L, key)))
     }
 }
 

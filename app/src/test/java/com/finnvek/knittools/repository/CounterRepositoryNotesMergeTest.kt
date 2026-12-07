@@ -5,6 +5,18 @@ import org.junit.Test
 
 class CounterRepositoryNotesMergeTest {
     @Test
+    fun replayingDeletionOfARepeatedBlockPreservesTheCommittedMerge() {
+        val separator = "\n\n---\n\n"
+        val base = "A${separator}A"
+        val requested = "A"
+        val stored = "B$separator$base"
+        val committed = mergeProjectNotes(base, requested, stored)
+
+        assertEquals("B${separator}A", committed)
+        assertEquals(committed, mergeProjectNotes(base, requested, committed))
+    }
+
+    @Test
     fun deletingTheFirstRepeatedBlockKeepsTheLastOneAfterAnEdit() {
         val separator = "\n\n---\n\n"
         val base = listOf("A", "B", "A").joinToString(separator)

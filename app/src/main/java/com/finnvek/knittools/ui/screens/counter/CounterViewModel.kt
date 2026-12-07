@@ -2220,23 +2220,34 @@ class CounterViewModel
                 secondaryCountSaveMutex.withLock {
                     val saved = tryProjectWrite { repository.applySecondaryCounterStep(projectId, increment) }
                     if (!saved && action == secondaryActionVersion) {
-                        val observed = counterStateVersion
-                        val persisted = repository.getProject(projectId) ?: return@withLock false
-                        _uiState.update { current ->
-                            if (current.projectId == projectId && selectionVersion == projectSelectionVersion &&
-                                action == secondaryActionVersion && observed == counterStateVersion
-                            ) {
-                                current.copy(
-                                    secondaryCount = persisted.secondaryCount,
-                                    secondaryCounterUsed = persisted.secondaryCounterUsed,
-                                )
-                            } else {
-                                current
-                            }
-                        }
+                        restoreSecondaryCount(projectId, selectionVersion, action)
                     }
                     saved
                 }
+            }
+        }
+
+        private suspend fun restoreSecondaryCount(
+            projectId: Long,
+            selectionVersion: Long,
+            action: Long,
+        ) {
+            var readVersion: Long
+            var persisted: CounterProject
+            do {
+                readVersion = counterStateVersion
+                persisted = repository.getProject(projectId) ?: return
+                if (_uiState.value.projectId != projectId || selectionVersion != projectSelectionVersion ||
+                    action != secondaryActionVersion
+                ) {
+                    return
+                }
+            } while (readVersion != counterStateVersion)
+            _uiState.update {
+                it.copy(
+                    secondaryCount = persisted.secondaryCount,
+                    secondaryCounterUsed = persisted.secondaryCounterUsed,
+                )
             }
         }
 

@@ -873,6 +873,38 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun discardWhileRetryReadsTheDraftPreventsAutosaveAndTheFinalFlush() =
+        runTest {
+            val fileId = UUID.randomUUID()
+            val handle = SavedStateHandle(mapOf("projectId" to 1L, "notesDraftFileId" to fileId.toString()))
+            every { repository.observeProject(1L) } returns
+                flowOf(CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
+            coEvery { storage.read(1L, fileId) } throws IOException("Temporary failure")
+            val editor = createEditor(handle, storage)
+            runCurrent()
+            assertTrue(editor.uiState.value.draftReadFailed)
+
+            val pendingRead = CompletableDeferred<NotesDraft>()
+            coEvery { storage.read(1L, fileId) } coAnswers { pendingRead.await() }
+            editor.saveImmediately()
+            runCurrent()
+            coVerify(exactly = 2) { storage.read(1L, fileId) }
+            editor.discardChanges()
+            pendingRead.complete(NotesDraft("Discarded", "Base", 1))
+            runCurrent()
+
+            assertEquals("Base", editor.uiState.value.notes)
+            assertFalse(editor.uiState.value.saveFailed)
+            val store = androidx.lifecycle.ViewModelStore()
+            store.put("editor", editor)
+            store.clear()
+            advanceUntilIdle()
+            assertNull(handle.get<String>("notesDraftFileId"))
+            coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
+        }
+
+    @Test
     fun `newer disk draft wins over an older saved state patch`() =
         runTest {
             val base = "Existing notes. ".repeat(1_500)

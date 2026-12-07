@@ -233,6 +233,7 @@ class PatternAnnotationViewModel
         private var exportJob: Job? = null
         private var editContext: AnnotationEditContext? = null
         private var editContextGeneration = 0L
+        private var textEditRequest = 0L
         private val pendingEdits = ArrayDeque<PendingAnnotationEdit>()
         private var savingStroke: PendingAnnotationStroke? = null
         private var savingEraseId: Long? = null
@@ -454,6 +455,7 @@ class PatternAnnotationViewModel
 
         fun setActiveTool(tool: PatternAnnotationTool) {
             if (interaction.value.activeTool != tool) {
+                textEditRequest++
                 analytics.track(
                     UsageEvent.ANNOTATION_TOOL_SELECTED,
                     tool.analyticsDetail(),
@@ -676,6 +678,7 @@ class PatternAnnotationViewModel
                     } else {
                         null
                     }
+            if (interaction.value.selectedAnnotationId != selected?.id) textEditRequest++
             interaction.update { it.copy(selectedAnnotationId = selected?.id) }
         }
 
@@ -799,7 +802,12 @@ class PatternAnnotationViewModel
             if (annotation.payload !is TextBoxPayload || interaction.value.isSaving) return
             if (annotation.layerId != layers.value.editableLayerId || annotation.page != currentPage.value) return
             val context = currentEditContext()
-            val initial = interaction.value
+            val request = ++textEditRequest
+
+            fun isCurrentRequest(): Boolean =
+                request == textEditRequest && context == currentEditContext() &&
+                    selectedAnnotation()?.id == annotation.id && !interaction.value.isSaving
+
             viewModelScope.launch {
                 val stored =
                     try {
@@ -807,16 +815,12 @@ class PatternAnnotationViewModel
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        if (currentEditContext() == context && interaction.value === initial) {
+                        if (isCurrentRequest()) {
                             interaction.update { it.copy(writeError = PatternAnnotationWriteError.WRITE_FAILED) }
                         }
                         return@launch
                     }
-                if (stored?.payload !is TextBoxPayload ||
-                    currentEditContext() != context || interaction.value !== initial
-                ) {
-                    return@launch
-                }
+                if (stored?.payload !is TextBoxPayload || !isCurrentRequest()) return@launch
                 interaction.update {
                     it.copy(
                         textEdit = PatternAnnotationTextEdit(layers.value.owner, stored),

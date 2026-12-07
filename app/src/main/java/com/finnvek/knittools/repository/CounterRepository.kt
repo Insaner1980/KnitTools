@@ -2437,12 +2437,7 @@ private fun applyNoteBlockDeletion(
     } else {
         var prefix = 0
         while (prefix < minOf(base.size, otherBlocks.size) && base[prefix] == otherBlocks[prefix]) prefix++
-        var suffix = 0
-        while (suffix < minOf(base.size, otherBlocks.size) - prefix &&
-            base[base.lastIndex - suffix] == otherBlocks[otherBlocks.lastIndex - suffix]
-        ) {
-            suffix++
-        }
+        val suffix = unambiguousNoteBlockSuffixLength(base, otherBlocks, prefix)
         val middle = base.subList(prefix, base.size - suffix)
         val middleKept = middle.filterIndexed { index, _ -> retained[prefix + index] }
         val mergedMiddle =
@@ -2459,6 +2454,22 @@ private fun applyNoteBlockDeletion(
                 mergedMiddle + base.takeLast(suffix).filterIndexed { index, _ -> retained[base.size - suffix + index] }
         ).joinToString(MERGED_NOTES_SEPARATOR)
     }
+}
+
+private fun unambiguousNoteBlockSuffixLength(
+    base: List<String>,
+    other: List<String>,
+    prefix: Int,
+): Int {
+    val limit = minOf(base.size, other.size) - prefix
+    var suffix = 0
+    while (suffix < limit && base[base.lastIndex - suffix] == other[other.lastIndex - suffix]) suffix++
+    // A partial run of identical blocks cannot identify which occurrences survived.
+    // Leave that run in the middle so the retained count also applies on replay.
+    while (suffix > 0 && base.size - suffix > prefix && base[base.size - suffix] == base[base.lastIndex - suffix]) {
+        suffix--
+    }
+    return suffix
 }
 
 private fun String.startsWithLineBreak(): Boolean = firstOrNull() == '\n' || firstOrNull() == '\r'

@@ -283,6 +283,7 @@ fun PatternViewerScreen(
     var showBookmarkSheet by rememberSaveable(selectedDocument?.id) { mutableStateOf(false) }
     var showDocumentSheet by rememberSaveable { mutableStateOf(false) }
     var showDocumentPicker by rememberSaveable { mutableStateOf(false) }
+    var documentSheetVisit by remember { mutableIntStateOf(0) }
     var topBarBlocking by remember { mutableStateOf(false) }
     var viewportFocusRequest by remember(selectedDocument?.id) { mutableStateOf<PatternViewportFocusRequest?>(null) }
     var accessibilityAnnouncement by remember(selectedDocument?.id) { mutableStateOf<String?>(null) }
@@ -438,7 +439,10 @@ fun PatternViewerScreen(
                         onCenterVerticalReadingGuide = {
                             counterViewModel.centerVerticalReadingGuide(selectedDocument?.id)
                         },
-                        onOpenDocuments = { showDocumentSheet = true },
+                        onOpenDocuments = {
+                            documentSheetVisit++
+                            showDocumentSheet = true
+                        },
                         onOpenProjectNotes = onOpenProjectNotes.takeIf { selectedDocument != null },
                         onSaveReadingLineAsCurrentRow = {
                             counterViewModel.upsertPatternRowMarker(
@@ -806,6 +810,15 @@ fun PatternViewerScreen(
     }
 
     if (showDocumentPicker) {
+        val pickerVisit = documentSheetVisit
+
+        fun showAddError() {
+            if (documentSheetVisit == pickerVisit) {
+                showDocumentPicker = false
+                showDocumentSheet = true
+            }
+        }
+
         PatternPickerSheet(
             projectId = counterState.projectId,
             isRestoringProject = counterState.isRestoringProject,
@@ -817,19 +830,13 @@ fun PatternViewerScreen(
             excludedSavedPatternIds = documentState.documents.mapNotNullTo(mutableSetOf()) { it.savedPatternId },
             onSavedPatternSelected = { pattern ->
                 patternViewerViewModel.addSavedPattern(pattern.id) { succeeded ->
-                    if (!succeeded) {
-                        showDocumentPicker = false
-                        showDocumentSheet = true
-                    }
+                    if (!succeeded) showAddError()
                 }
             },
             onDocumentSelected = { uri, name, owner ->
                 counterViewModel.attachPattern(uri, name, expectedProjectId = owner) { result ->
                     patternViewerViewModel.handleDocumentAddResult(result)
-                    if (result !is ProjectDocumentMutationResult.Added) {
-                        showDocumentPicker = false
-                        showDocumentSheet = true
-                    }
+                    if (result !is ProjectDocumentMutationResult.Added) showAddError()
                 }
             },
             onImportFromRavelry = onImportFromRavelry,

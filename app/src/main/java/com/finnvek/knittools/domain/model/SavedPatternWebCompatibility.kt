@@ -7,7 +7,7 @@ val SavedPattern.webPatternUrlOrNull: WebPatternUrl?
         val validation =
             validateWebPatternUrl(originalUrl) as? WebPatternUrlValidation.Valid
                 ?: validateWebPatternUrl(canonicalUrl) as? WebPatternUrlValidation.Valid
-        return validation?.value?.takeUnless(WebPatternUrl::isRavelryPattern)
+        return validation?.value?.takeIf { source == SavedPatternSource.WebLink || !it.isRavelryPattern }
     }
 
 val SavedPattern.isWebPatternCompatible: Boolean

@@ -117,7 +117,7 @@ class PatternAnnotationTextUiTest(
             "Edit text touch target",
             editBounds.width / density >= 47.5f && editBounds.height / density >= 47.5f,
         )
-        editAction.performClick()
+        click(R.string.pattern_annotation_edit_text)
         val input = compose.onNode(hasSetTextAction())
         input.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("Original text")))
         input.performTextReplacement("Cancelled draft")

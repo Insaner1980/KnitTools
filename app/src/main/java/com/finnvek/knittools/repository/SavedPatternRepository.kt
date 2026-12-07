@@ -24,6 +24,7 @@ import com.finnvek.knittools.domain.model.isWebPatternCompatible
 import com.finnvek.knittools.domain.model.validateWebPatternDesigner
 import com.finnvek.knittools.domain.model.validateWebPatternTitle
 import com.finnvek.knittools.domain.model.validateWebPatternUrl
+import com.finnvek.knittools.domain.model.webPatternUrlOrNull
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -136,7 +137,6 @@ class SavedPatternRepository
             input: WebPatternInput,
         ): WebPatternMutationResult {
             val validated = validateWebPatternInput(input) ?: return invalidWebPatternInputResult(input)
-            if (validated.url.isRavelryPattern) return WebPatternMutationResult.RavelryOwnedUrl
             if (patternId <= 0L) return WebPatternMutationResult.PatternMissing
 
             return persistWebPatternMutation {
@@ -144,8 +144,11 @@ class SavedPatternRepository
                     transactionRunner.run {
                         val current = dao.getById(patternId) ?: return@run WebPatternMutationResult.PatternMissing
                         if (current.updatedAt != expectedUpdatedAt) return@run WebPatternMutationResult.StaleAction
-                        if (!current.toDomain().isWebPatternCompatible) {
-                            return@run WebPatternMutationResult.NotEditableAsWebPattern
+                        val existingUrl =
+                            current.toDomain().webPatternUrlOrNull
+                                ?: return@run WebPatternMutationResult.NotEditableAsWebPattern
+                        if (validated.url.isRavelryPattern && validated.url.originalUrl != existingUrl.originalUrl) {
+                            return@run WebPatternMutationResult.RavelryOwnedUrl
                         }
                         findWebPatternDuplicate(validated.url, excludingPatternId = patternId)?.let { duplicate ->
                             return@run WebPatternMutationResult.Duplicate(duplicate.id)

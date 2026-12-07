@@ -116,9 +116,11 @@ class WidgetLauncherSessionTest {
                     .onNode(hasText(app.getString(R.string.work_session_active)))
                     .assertIsDisplayed()
                 compose.onNode(hasText(app.getString(R.string.work_session_stop_short))).performClick()
-                compose
-                    .onNode(hasText(app.resources.getQuantityString(R.plurals.delta_rows, 2, 2)))
-                    .assertIsDisplayed()
+                val summaryRows = hasText(app.resources.getQuantityString(R.plurals.delta_rows, 2, 2))
+                compose.waitUntil(60_000) {
+                    compose.onAllNodes(summaryRows).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+                }
+                compose.onNode(summaryRows).assertIsDisplayed()
             } finally {
                 instrumentation.runOnMainSync {
                     ActivityLifecycleMonitorRegistry

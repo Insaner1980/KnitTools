@@ -2030,6 +2030,54 @@ class PatternAnnotationWriteFeedbackTest {
         }
 
     @Test
+    fun `export progress preserves a pending text edit only for the current selection`() =
+        runTest {
+            val exporter = mockk<PatternPdfExporter>(relaxed = true)
+            val fixture = WriteFixture(pdfExporter = exporter)
+            val finishExport = CompletableDeferred<Unit>()
+            lateinit var progress: (PatternPdfExportProgress) -> Unit
+            coEvery { exporter.export(any(), any(), any(), any(), any(), any()) } coAnswers {
+                progress = arg(5)
+                finishExport.await()
+            }
+            coEvery {
+                fixture.route.annotationRepository.getForLayersForExport(any(), any(), any())
+            } returns emptyList()
+            advanceUntilIdle()
+            fixture.vm.addTextBox("Original")
+            advanceUntilIdle()
+            val text = fixture.rows.value.single()
+            val point = NormalizedPatternPoint(0.3f, 0.3f)
+            fixture.vm.selectAnnotationAt(point)
+            exportToDestination(fixture.vm, mockk(), mockk(), mockk())
+            runCurrent()
+
+            val read = CompletableDeferred<PatternAnnotation>()
+            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { read.await() }
+            fixture.vm.editSelectedText()
+            runCurrent()
+            progress(PatternPdfExportProgress(1, 2))
+            runCurrent()
+            assertEquals(1, fixture.vm.uiState.value.exportCompletedPages)
+            read.complete(text)
+            runCurrent()
+            val edit = requireNotNull(fixture.vm.uiState.value.textEdit)
+            assertEquals(text, edit.annotation)
+            fixture.vm.cancelTextEdit(edit)
+
+            val staleRead = CompletableDeferred<PatternAnnotation>()
+            coEvery { fixture.route.annotationRepository.getForTextEdit(text) } coAnswers { staleRead.await() }
+            fixture.vm.editSelectedText()
+            runCurrent()
+            fixture.vm.selectAnnotationAt(NormalizedPatternPoint(0.95f, 0.95f))
+            fixture.vm.selectAnnotationAt(point)
+            staleRead.complete(text)
+            finishExport.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(null, fixture.vm.uiState.value.textEdit)
+        }
+
+    @Test
     fun `existing text failure retains editor identity and supports retry or cancel without replay`() =
         runTest {
             val fixture = WriteFixture(library = true)
@@ -2189,6 +2237,7 @@ class PatternAnnotationWriteFeedbackTest {
 
     private class WriteFixture(
         library: Boolean = false,
+        pdfExporter: PatternPdfExporter? = null,
     ) {
         val route = projectRoute()
         val rows = MutableStateFlow<List<PatternAnnotation>>(emptyList())
@@ -2256,7 +2305,7 @@ class PatternAnnotationWriteFeedbackTest {
                         route.projectDocumentRepository,
                     )
                 } else {
-                    route.viewModel()
+                    route.viewModel(pdfExporter = pdfExporter)
                 }
         }
 

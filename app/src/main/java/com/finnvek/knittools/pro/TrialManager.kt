@@ -61,6 +61,7 @@ internal sealed interface StoredTrialTiming {
         val anchorWallClockMillis: Long,
         val anchorElapsedRealtimeMillis: Long,
         val anchorBootCount: Long?,
+        val observedWallClockMillis: Long = anchorWallClockMillis,
     ) : StoredTrialTiming
 }
 
@@ -244,16 +245,18 @@ class TrialManager
             val hasElapsedDuration = contains(KEY_TRIAL_ELAPSED_DURATION)
             val hasAnchorWallClock = contains(KEY_TRIAL_ANCHOR_WALL_CLOCK)
             val hasAnchorElapsedRealtime = contains(KEY_TRIAL_ANCHOR_ELAPSED_REALTIME)
-            val hasAnchorBootCount = contains(KEY_TRIAL_ANCHOR_BOOT_COUNT)
-            if (!hasElapsedDuration && !hasAnchorWallClock && !hasAnchorElapsedRealtime && !hasAnchorBootCount) {
+            val hasOptionalAnchor = contains(KEY_TRIAL_ANCHOR_BOOT_COUNT) || contains(KEY_TRIAL_OBSERVED_WALL_CLOCK)
+            if (!hasElapsedDuration && !hasAnchorWallClock && !hasAnchorElapsedRealtime && !hasOptionalAnchor) {
                 return StoredTrialTiming.Legacy
             }
             if (!hasElapsedDuration || !hasAnchorWallClock || !hasAnchorElapsedRealtime) {
                 return StoredTrialTiming.Malformed
             }
+            val wallAnchor = checkNotNull(this[KEY_TRIAL_ANCHOR_WALL_CLOCK])
             return StoredTrialTiming.Anchored(
                 elapsedDurationMillis = checkNotNull(this[KEY_TRIAL_ELAPSED_DURATION]),
-                anchorWallClockMillis = checkNotNull(this[KEY_TRIAL_ANCHOR_WALL_CLOCK]),
+                anchorWallClockMillis = wallAnchor,
+                observedWallClockMillis = this[KEY_TRIAL_OBSERVED_WALL_CLOCK] ?: wallAnchor,
                 anchorElapsedRealtimeMillis = checkNotNull(this[KEY_TRIAL_ANCHOR_ELAPSED_REALTIME]),
                 anchorBootCount = this[KEY_TRIAL_ANCHOR_BOOT_COUNT],
             )
@@ -265,6 +268,7 @@ class TrialManager
             evaluation.anchors?.let { anchors ->
                 this[KEY_TRIAL_ELAPSED_DURATION] = anchors.elapsedDurationMillis
                 this[KEY_TRIAL_ANCHOR_WALL_CLOCK] = anchors.anchorWallClockMillis
+                this[KEY_TRIAL_OBSERVED_WALL_CLOCK] = anchors.observedWallClockMillis
                 this[KEY_TRIAL_ANCHOR_ELAPSED_REALTIME] = anchors.anchorElapsedRealtimeMillis
                 anchors.anchorBootCount?.let {
                     this[KEY_TRIAL_ANCHOR_BOOT_COUNT] = it
@@ -298,6 +302,7 @@ class TrialManager
             private val KEY_TRIAL_THREE_DAY_NOTICE_SHOWN = booleanPreferencesKey("trial_three_day_notice_shown")
             private val KEY_TRIAL_ELAPSED_DURATION = longPreferencesKey("trial_elapsed_duration_millis")
             private val KEY_TRIAL_ANCHOR_WALL_CLOCK = longPreferencesKey("trial_anchor_wall_clock_millis")
+            private val KEY_TRIAL_OBSERVED_WALL_CLOCK = longPreferencesKey("trial_observed_wall_clock_millis")
             private val KEY_TRIAL_ANCHOR_ELAPSED_REALTIME =
                 longPreferencesKey("trial_anchor_elapsed_realtime_millis")
             private val KEY_TRIAL_ANCHOR_BOOT_COUNT = longPreferencesKey("trial_anchor_boot_count")
@@ -394,30 +399,37 @@ class TrialManager
                 val clockTampered =
                     clockTamperedAlready ||
                         storedTiming == StoredTrialTiming.Legacy
-                val wallAnchor = trialWallClockAnchor(now, storedTiming, elapsedDurationMillis)
-                return createTimingEvaluation(
-                    now = now.copy(wallClockMillis = wallAnchor),
-                    startTimestamp = startTimestamp,
-                    elapsedDurationMillis = elapsedDurationMillis,
-                    clockTampered = clockTampered,
-                    lastKnownTimestamp = maxOf(nextLastKnownTimestamp, wallAnchor),
+                val anchors = nextTrialAnchors(now, storedTiming, elapsedDurationMillis)
+                return TrialTimingEvaluation(
+                    state = createTrialState(startTimestamp, elapsedDurationMillis, clockTampered),
+                    anchors = anchors,
+                    lastKnownTimestamp = maxOf(nextLastKnownTimestamp, anchors.anchorWallClockMillis),
                 )
             }
 
-            private fun trialWallClockAnchor(
+            private fun nextTrialAnchors(
                 now: SessionTimeSnapshot,
                 storedTiming: StoredTrialTiming,
                 elapsedDurationMillis: Long,
-            ): Long =
-                if (storedTiming is StoredTrialTiming.Anchored &&
-                    (storedTiming.anchorBootCount == null || now.bootCount == null) &&
-                    now.elapsedRealtimeMillis >= storedTiming.anchorElapsedRealtimeMillis
-                ) {
-                    val delta = elapsedDurationMillis - storedTiming.elapsedDurationMillis
-                    checkedAdd(storedTiming.anchorWallClockMillis, delta) ?: Long.MAX_VALUE
-                } else {
-                    now.wallClockMillis
-                }
+            ): StoredTrialTiming.Anchored {
+                val wallAnchor =
+                    if (storedTiming is StoredTrialTiming.Anchored &&
+                        (storedTiming.anchorBootCount == null || now.bootCount == null) &&
+                        now.elapsedRealtimeMillis >= storedTiming.anchorElapsedRealtimeMillis
+                    ) {
+                        val delta = elapsedDurationMillis - storedTiming.elapsedDurationMillis
+                        checkedAdd(storedTiming.anchorWallClockMillis, delta) ?: Long.MAX_VALUE
+                    } else {
+                        now.wallClockMillis
+                    }
+                return StoredTrialTiming.Anchored(
+                    elapsedDurationMillis = elapsedDurationMillis,
+                    anchorWallClockMillis = wallAnchor,
+                    anchorElapsedRealtimeMillis = now.elapsedRealtimeMillis,
+                    anchorBootCount = now.bootCount,
+                    observedWallClockMillis = now.wallClockMillis,
+                )
+            }
 
             private fun calculateElapsedDuration(
                 now: SessionTimeSnapshot,
@@ -490,7 +502,7 @@ class TrialManager
                     return maxOf(elapsedDelta, wallDelta)
                 }
                 val wallClockDelta =
-                    nonNegativeDifference(now.wallClockMillis, storedTiming.anchorWallClockMillis) ?: return null
+                    nonNegativeDifference(now.wallClockMillis, storedTiming.observedWallClockMillis) ?: return null
                 if (wallClockDelta > Long.MAX_VALUE - ROLLBACK_TOLERANCE_MILLIS) return null
                 val compensatedDelta = wallClockDelta + ROLLBACK_TOLERANCE_MILLIS
                 return compensatedDelta.takeIf { it >= now.elapsedRealtimeMillis }
@@ -518,7 +530,7 @@ class TrialManager
                         val wallClockDelta =
                             nonNegativeDifference(
                                 now.wallClockMillis,
-                                storedTiming.anchorWallClockMillis,
+                                storedTiming.observedWallClockMillis,
                             ) ?: return null
                         val bootCountDelta = currentBootCount - storedBootCount
                         if (bootCountDelta > (Long.MAX_VALUE - wallClockDelta) / ROLLBACK_TOLERANCE_MILLIS) {
@@ -529,25 +541,6 @@ class TrialManager
                     }
                 }
             }
-
-            private fun createTimingEvaluation(
-                now: SessionTimeSnapshot,
-                startTimestamp: Long,
-                elapsedDurationMillis: Long,
-                clockTampered: Boolean,
-                lastKnownTimestamp: Long,
-            ): TrialTimingEvaluation =
-                TrialTimingEvaluation(
-                    state = createTrialState(startTimestamp, elapsedDurationMillis, clockTampered),
-                    anchors =
-                        StoredTrialTiming.Anchored(
-                            elapsedDurationMillis = elapsedDurationMillis,
-                            anchorWallClockMillis = now.wallClockMillis,
-                            anchorElapsedRealtimeMillis = now.elapsedRealtimeMillis,
-                            anchorBootCount = now.bootCount,
-                        ),
-                    lastKnownTimestamp = lastKnownTimestamp,
-                )
 
             private fun createTrialState(
                 startTimestamp: Long,
@@ -617,7 +610,7 @@ class TrialManager
 
             private fun hasInvalidAnchorValues(storedTiming: StoredTrialTiming.Anchored): Boolean =
                 storedTiming.elapsedDurationMillis < 0L ||
-                    storedTiming.anchorWallClockMillis <= 0L ||
+                    storedTiming.observedWallClockMillis !in 1L..storedTiming.anchorWallClockMillis ||
                     storedTiming.anchorElapsedRealtimeMillis < 0L ||
                     storedTiming.anchorBootCount?.let { it < 0L } == true
 

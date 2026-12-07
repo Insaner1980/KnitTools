@@ -32,6 +32,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -513,6 +515,7 @@ internal class PatternImageImportViewModel
                         savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
                         updateOperation(operationId) { it.copy(attachmentPending = false) }
                         withContext(NonCancellable) { deleteGeneratedPdf(output.first) }
+                        currentCoroutineContext().ensureActive()
                     }
                     showRecoverableError(PatternImageImportError.ATTACHMENT, operationId)
                     return

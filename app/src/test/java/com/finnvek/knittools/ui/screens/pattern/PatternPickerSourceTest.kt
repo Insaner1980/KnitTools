@@ -1,11 +1,26 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import com.finnvek.knittools.ProjectSourceFiles
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PatternPickerSourceTest {
+    @Test
+    fun `a failed add can return only to the same visit to project documents`() {
+        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+        val openDocuments = source.blockBetween("onOpenDocuments = {", "onOpenProjectNotes =")
+        val picker = source.blockBetween("if (showDocumentPicker) {", "onImportFromRavelry = onImportFromRavelry")
+
+        assertTrue(openDocuments.contains("documentSheetVisit++"))
+        assertTrue(picker.contains("val pickerVisit = documentSheetVisit"))
+        assertTrue(picker.contains("if (documentSheetVisit == pickerVisit)"))
+        assertEquals(1, picker.lineSequence().count { it.trim() == "showDocumentSheet = true" })
+        assertTrue(picker.contains("if (!succeeded) showAddError()"))
+        assertTrue(picker.contains("if (result !is ProjectDocumentMutationResult.Added) showAddError()"))
+    }
+
     @Test
     fun `same counter entry project transition preserves separate image drafts`() {
         val picker = ProjectSourceFiles.read(PATTERN_PICKER)

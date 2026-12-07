@@ -515,7 +515,18 @@ class NotesEditorViewModel
             restoredDraftNeedsReview = false
             val patch = savedStateHandle.get<String>(NOTES_DRAFT_PATCH_KEY)
             val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
-            val diskDraft = draftFileMutex.withLock { draftFileId()?.let { draftStorage.read(loadedProjectId, it) } }
+            val diskDraft =
+                draftFileId()?.let { id ->
+                    val read =
+                        try {
+                            Result.success(draftFileMutex.withLock { draftStorage.read(loadedProjectId, id) })
+                        } catch (failure: IOException) {
+                            Result.failure(failure)
+                        }
+                    // Discard retires the file ID even if its read is still in flight.
+                    if (draftFileId() != id) return null
+                    read.getOrThrow()
+                }
             draftRevision = maxOf(draftRevision, patchRevision, diskDraft?.revision ?: 0L)
             if (diskDraft != null && diskDraft.revision > patchRevision) {
                 return diskDraft

@@ -288,7 +288,9 @@ class OptimizedSmokeTest {
             find(By.text("$pdfName.pdf").clazz("android.widget.TextView")).click()
             val openOnce = By.res("android:id/button_once")
             if (device.wait(Until.hasObject(openOnce), 5_000)) {
-                device.findObject(By.pkg("android").text(string("app_name")))?.click()
+                val candidates = device.findObjects(By.pkg("android").text(string("app_name")))
+                check(candidates.size == 1) { "Expected one KnitTools PDF handler, found ${candidates.size}" }
+                candidates.single().click()
                 device.wait(Until.findObject(openOnce.enabled(true)), 5_000)?.click()
             }
             text("Save pattern")

@@ -108,8 +108,7 @@ class MyYarnCardSourceTest {
                 .substringAfter("LaunchedEffect(state.saveSuccessId) {")
                 .substringBefore("ManualYarnCardSheet(")
         assertTrue(successEffect.contains("submittedAtSuccessId ?: return@LaunchedEffect"))
-        assertTrue(successEffect.contains("state.saveSuccessId > submittedAt"))
-        assertTrue(successEffect.contains("showManualYarnSheet = false"))
+        assertTrue(successEffect.contains("if (state.saveSuccessId > submittedAt) showManualYarnSheet = false"))
         assertTrue(screen.contains("if (!actions.onCreateYarnCard(input)) {"))
         val dismissal =
             screen
@@ -120,7 +119,10 @@ class MyYarnCardSourceTest {
         assertTrue(dismissal.contains("showManualYarnSheet = false"))
         val awaitingRetry = "actionAwaitingEntitlement == PendingYarnProAction.RetryCreation"
         assertTrue(dismissal.contains("if ($awaitingRetry) actionAwaitingEntitlement = null"))
-        assertTrue(retryBranch.contains("if (showManualYarnSheet) actions.onRetryCreateYarnCard()"))
+        assertTrue(
+            retryBranch.contains("if (showManualYarnSheet) retryCreationFailed = !actions.onRetryCreateYarnCard()"),
+        )
+        assertTrue(screen.contains("retryCreationFailed -> stringResource(R.string.yarn_card_retry_save)"))
         assertTrue(navGraph.contains("onRetryCreateYarnCard = libraryViewModel::retryCreateManualYarnCard"))
         assertTrue(navGraph.contains("onCreateYarnCard = libraryViewModel::createManualYarnCard"))
     }

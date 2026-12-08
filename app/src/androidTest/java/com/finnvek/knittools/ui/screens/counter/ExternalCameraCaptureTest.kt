@@ -53,16 +53,13 @@ class ExternalCameraCaptureTest {
     private lateinit var repository: CounterRepository
     private var scenario: ActivityScenario<MainActivity>? = null
     private var originalLanguage: AppLanguage? = null
+    private var originalAccessibilityFlags: Int? = null
     private var owner = 0L
     private val projectName = "External camera ${UUID.randomUUID()}"
 
     @Before
     fun setup() {
         org.junit.Assume.assumeTrue(app.packageName.endsWith(".activepolicytest") && ProPolicyTestControl.isActive)
-        instrumentation.uiAutomation.serviceInfo =
-            instrumentation.uiAutomation.serviceInfo.apply {
-                flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
-            }
         assumeTrue(
             "This external UI driver requires the AOSP camera handler",
             instrumentation.uiAutomation
@@ -80,6 +77,11 @@ class ExternalCameraCaptureTest {
                 .orEmpty()
                 .contains(Manifest.permission.CAMERA),
         )
+        instrumentation.uiAutomation.serviceInfo =
+            instrumentation.uiAutomation.serviceInfo.apply {
+                originalAccessibilityFlags = flags
+                flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+            }
         repository = EntryPointAccessors.fromApplication(app, WidgetEntryPoint::class.java).counterRepository()
         runBlocking(Dispatchers.IO) {
             originalLanguage =
@@ -128,11 +130,18 @@ class ExternalCameraCaptureTest {
             scenario?.close()
             if (owner > 0) runBlocking(Dispatchers.IO) { repository.deleteProject(owner) }
         } finally {
-            originalLanguage?.let { language ->
-                try {
-                    runBlocking { app.preferencesManager.get().setAppLanguage(language) }
-                } finally {
-                    ProPolicyTestControl.reset()
+            try {
+                originalLanguage?.let { language ->
+                    try {
+                        runBlocking { app.preferencesManager.get().setAppLanguage(language) }
+                    } finally {
+                        ProPolicyTestControl.reset()
+                    }
+                }
+            } finally {
+                originalAccessibilityFlags?.let { original ->
+                    instrumentation.uiAutomation.serviceInfo =
+                        instrumentation.uiAutomation.serviceInfo.apply { flags = original }
                 }
             }
         }

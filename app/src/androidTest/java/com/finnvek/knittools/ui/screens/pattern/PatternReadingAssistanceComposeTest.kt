@@ -315,9 +315,15 @@ class PatternReadingAssistanceComposeTest {
     fun guideDragsCommitAfterPreviewRecomposition() {
         var horizontalCommit: Float? = null
         var verticalCommit: Float? = null
+        var composedHorizontalPreview = 0.5f
+        var composedVerticalPreview = 0.5f
         composeRule.setContent {
             var horizontal by remember { mutableFloatStateOf(0.5f) }
             var vertical by remember { mutableFloatStateOf(0.5f) }
+            androidx.compose.runtime.SideEffect {
+                composedHorizontalPreview = horizontal
+                composedVerticalPreview = vertical
+            }
             MaterialTheme {
                 Box(Modifier.width(320.dp).height(640.dp)) {
                     ReadingLineOverlay(
@@ -356,16 +362,20 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Horizontal reading line").performTouchInput {
+        val horizontalGuide = composeRule.onNodeWithContentDescription("Horizontal reading line")
+        horizontalGuide.performTouchInput {
             down(center)
             moveTo(center + Offset(0f, 120f))
-            up()
         }
-        composeRule.onNodeWithContentDescription("Vertical guide").performTouchInput {
+        composeRule.waitUntil(5_000) { composedHorizontalPreview > 0.5f }
+        horizontalGuide.performTouchInput { up() }
+        val verticalGuide = composeRule.onNodeWithContentDescription("Vertical guide")
+        verticalGuide.performTouchInput {
             down(center)
             moveTo(center + Offset(120f, 0f))
-            up()
         }
+        composeRule.waitUntil(5_000) { composedVerticalPreview > 0.5f }
+        verticalGuide.performTouchInput { up() }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             horizontalCommit != null && verticalCommit != null

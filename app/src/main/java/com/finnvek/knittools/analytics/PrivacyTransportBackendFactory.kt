@@ -75,7 +75,9 @@ internal class PrivacyTransportBackend(
             try {
                 if (candidates.any { it.first != null }) committedGeneration() else null
             } catch (_: IOException) {
-                return BackendResponse.transientError()
+                if (candidates.none { it.first == null }) return BackendResponse.transientError()
+                // DataTransport acknowledges the whole batch. In a mixed batch, keep billing moving and drop diagnostics.
+                null
             }
         val allowed =
             candidates.mapNotNull { (generation, event) ->

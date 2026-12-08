@@ -33,6 +33,27 @@ interface PatternAnnotationLayerDao {
     @Insert
     suspend fun insert(layer: PatternAnnotationLayerEntity): Long
 
+    @Query(
+        """
+        UPDATE pattern_annotation_layers SET documentKey = :newKey
+        WHERE projectId = :projectId AND documentKey = :oldKey AND NOT EXISTS (
+            SELECT 1 FROM pattern_annotation_layers WHERE projectId = :projectId AND documentKey = :newKey
+        )
+        """,
+    )
+    suspend fun rekeyProjectLayer(
+        projectId: Long,
+        oldKey: String,
+        newKey: String,
+    ): Int
+
+    @Query("UPDATE pattern_bookmarks SET documentKey = :newKey WHERE projectId = :projectId AND documentKey = :oldKey")
+    suspend fun rekeyProjectBookmarks(
+        projectId: Long,
+        oldKey: String,
+        newKey: String,
+    )
+
     @Query("UPDATE pattern_annotation_layers SET isActive = 0, updatedAt = :updatedAt WHERE projectId = :projectId")
     suspend fun deactivateProjectLayers(
         projectId: Long,

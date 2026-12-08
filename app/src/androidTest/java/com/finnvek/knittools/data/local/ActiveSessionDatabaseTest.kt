@@ -40,20 +40,35 @@ class ActiveSessionDatabaseTest {
     fun concurrentInsertsLeaveExactlyOneGlobalActiveSession() =
         runTest {
             database.counterProjectDao().insert(CounterProjectEntity(id = 7L, name = "Cardigan"))
+            database.counterProjectDao().insert(CounterProjectEntity(id = 8L, name = "Scarf"))
             val results =
                 coroutineScope {
-                    listOf("one", "two")
-                        .map { token ->
+                    listOf(7L, 8L)
+                        .map { projectId ->
                             async {
-                                runCatching {
-                                    database.sessionDao().insertActiveSession(activeSession(token))
-                                }.isSuccess
+                                val session = activeSession("project-$projectId").copy(projectId = projectId)
+                                try {
+                                    database.sessionDao().insertActiveSession(session)
+                                    session
+                                } catch (failure: SQLiteConstraintException) {
+                                    if (!failure.message.orEmpty().contains(
+                                            "UNIQUE constraint failed: active_sessions.singletonId",
+                                        )
+                                    ) {
+                                        throw failure
+                                    }
+                                    null
+                                }
                             }
                         }.awaitAll()
                 }
 
-            assertEquals(1, results.count { it })
-            assertEquals(7L, database.sessionDao().getActiveSession()?.projectId)
+            val inserted = results.filterNotNull().single()
+            assertEquals(inserted, database.sessionDao().getActiveSession())
+            database.openHelper.writableDatabase.query("SELECT COUNT(*) FROM active_sessions").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(1, cursor.getInt(0))
+            }
         }
 
     @Test

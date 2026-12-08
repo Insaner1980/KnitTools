@@ -10,6 +10,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +67,7 @@ class MigrationAuditTest {
                 val room =
                     Room
                         .databaseBuilder(context, KnitToolsDatabase::class.java, name)
-                        .openHelperFactory(PreservingSQLiteOpenHelperFactory())
+                        .openHelperFactory(::RecoverableOpenHelper)
                         .addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)
                         .addCallback(PatternAnnotationSchemaConstraints.callback)
                         .addCallback(ActiveSessionSchemaConstraints.callback)
@@ -74,8 +75,15 @@ class MigrationAuditTest {
                         .build()
                 try {
                     val db = room.openHelper.writableDatabase
-                    assertPreserved(before, rows(db), start, KNITTOOLS_DATABASE_VERSION)
-                    probeForeignKey(db)
+                    val reopened = rows(db)
+                    assertPreserved(before, reopened, start, KNITTOOLS_DATABASE_VERSION)
+                    if (start < 17) {
+                        val annotation = reopened.getValue("pattern_annotations").single { it["id"] == "42" }
+                        val payload = JSONObject(requireNotNull(annotation["payloadJson"]))
+                        assertEquals("invalid", payload.getString("legacyColor"))
+                        assertEquals("", payload.getString("legacyPathData"))
+                    }
+                    probeForeignKey(db, enableForeignKeys = false)
                     probeRequiredColumns(db)
                     val original = rows(db)
                     try {
@@ -466,8 +474,11 @@ class MigrationAuditTest {
             }
         }
 
-    private fun probeForeignKey(db: SupportSQLiteDatabase) {
-        db.execSQL("PRAGMA foreign_keys = ON")
+    private fun probeForeignKey(
+        db: SupportSQLiteDatabase,
+        enableForeignKeys: Boolean = true,
+    ) {
+        if (enableForeignKeys) db.execSQL("PRAGMA foreign_keys = ON")
         try {
             db.execSQL("UPDATE counter_history SET projectId = 999999 WHERE id = 41")
             fail("Expected foreign key rejection")

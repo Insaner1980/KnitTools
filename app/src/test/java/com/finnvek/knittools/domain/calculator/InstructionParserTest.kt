@@ -6,6 +6,28 @@ import org.junit.Test
 
 class InstructionParserTest {
     @Test
+    fun `fractional counts and swatch measurements are rejected without breaking decimals`() {
+        val fractions =
+            listOf(
+                "Increase 1/2 stitches across 20 stitches",
+                "Increase 1/2 evenly across 20 stitches",
+                "Width is 3 1/2 inches with 20 stitches",
+                "Height is 1/2 in with 12 rows",
+                "Swatch height is 1/2 and contains 12 rows",
+                "Measured 3-1/2 in with 20 stitches",
+                "My swatch is 3½ in with 20 stitches",
+                "Gauge: 20 / 1 1/2 inches",
+                "Width is 3/2 inches with a gauge of 20 stitches",
+            )
+        fractions.forEach { input ->
+            assertTrue(input, InstructionParser.parse(input) is ParsedInstruction.Failure)
+        }
+        val decimal = InstructionParser.parse("Width is 5.5 inches with 20 stitches") as ParsedInstruction.GaugeSwatch
+        assertEquals(5.5, requireNotNull(decimal.width), 0.0)
+        assertEquals(20, requireNotNull(decimal.stitches))
+    }
+
+    @Test
     fun swatchWidthUsesItsOwnLengthUnit() {
         val parsed = InstructionParser.parse("I got 18 stitches per 3 inches using 30 cm needles")
         assertEquals(

@@ -233,6 +233,7 @@
     <string name="edit_yarn_details">Redigera detaljer</string>
     <string name="add_yarn_photo">Lägg till garnfoto</string>
     <string name="change_yarn_photo">Byt garnfoto</string>
+    <string name="yarn_card_retry_save">Tryck på Spara igen för att spara garnet.</string>
     <string name="manual_yarn_optional_details">Börja med ett namn. Märke, grovlek, färg och färgbad är valfria.</string>
     <string name="project_yarn_quantity_format">Antal: %d</string>
     <string name="save_to_my_yarn">Spara i Mitt garn</string>

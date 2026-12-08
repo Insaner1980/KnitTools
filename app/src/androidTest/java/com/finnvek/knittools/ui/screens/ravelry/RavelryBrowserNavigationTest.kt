@@ -4,12 +4,10 @@ import android.Manifest
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.os.PatternMatcher
 import android.os.SystemClock
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebBackForwardList
@@ -123,7 +121,10 @@ class RavelryBrowserNavigationTest {
                         val view = browser(scenario)
                         assertPreviousPages(view)
                         assertTrue(view.height > 100)
-                        if (width >= 800) assertTrue("Web page uses available width", view.width > 600)
+                        if (width >= 800) {
+                            val widthDp = view.width / view.resources.displayMetrics.density
+                            assertTrue("Web page uses available width: $widthDp dp", widthDp > 600f)
+                        }
                         println("ADAPTIVE_BROWSER window=${width}x$height web=${view.width}x${view.height}")
                     }
                 }
@@ -346,14 +347,17 @@ class RavelryBrowserNavigationTest {
     @Test
     fun checkoutDocumentMissedByRequestFiltersOpensOnlyThePatternOnce() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val patternIntent =
-            IntentFilter(Intent.ACTION_VIEW).apply {
-                addCategory(Intent.CATEGORY_BROWSABLE)
-                addDataScheme("https")
-                addDataAuthority("www.ravelry.com", null)
-                addDataPath("/patterns/library/restoration-first", PatternMatcher.PATTERN_LITERAL)
+        val launchedUrls = mutableListOf<String>()
+        val monitor =
+            object : Instrumentation.ActivityMonitor() {
+                override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                    val url = intent.data ?: return null
+                    if (intent.action != Intent.ACTION_VIEW || url.scheme !in listOf("http", "https")) return null
+                    launchedUrls += url.toString()
+                    return Instrumentation.ActivityResult(0, null)
+                }
             }
-        val monitor = instrumentation.addMonitor(patternIntent, Instrumentation.ActivityResult(0, null), true)
+        instrumentation.addMonitor(monitor)
         try {
             launchBrowser(installHistoryFixture = false).use { scenario ->
                 val view = browser(scenario)
@@ -363,7 +367,11 @@ class RavelryBrowserNavigationTest {
                 onMain {
                     view.loadDataWithBaseURL(checkout, "<p>Checkout form</p>", "text/html", "UTF-8", null)
                 }
-                waitUntil { monitor.hits == 1 }
+                waitUntil {
+                    var launched = false
+                    onMain { launched = launchedUrls.isNotEmpty() }
+                    launched
+                }
                 awaitUrl(scenario, PURCHASE_NOTICE_URL)
                 val expected = JSONObject.quote(view.context.getString(R.string.ravelry_purchase_in_browser))
                 var notice: String? = null
@@ -373,7 +381,7 @@ class RavelryBrowserNavigationTest {
                     onMain { shown = notice == expected }
                     shown
                 }
-                assertEquals(1, monitor.hits)
+                onMain { assertEquals(listOf(FIRST), launchedUrls) }
             }
         } finally {
             instrumentation.removeMonitor(monitor)

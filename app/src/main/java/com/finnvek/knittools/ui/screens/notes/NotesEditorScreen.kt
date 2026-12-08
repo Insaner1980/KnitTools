@@ -349,6 +349,7 @@ private val NotesOutputTransformation =
         val text = asCharSequence().toString()
         val characters = BreakIterator.getCharacterInstance().apply { setText(text) }
         var lineStart = 0
+        var displayOffset = 0
         while (lineStart < text.length) {
             val lineEnd = text.indexOf('\n', lineStart).takeIf { it >= 0 } ?: text.length
             var paragraphStart = lineStart
@@ -361,8 +362,12 @@ private val NotesOutputTransformation =
                     space?.plus(1)
                         ?: characters.preceding(limit + 1).takeIf { it > paragraphStart }
                         ?: characters.following(paragraphStart)
-                // Bound Android's native layout work for long unbroken text while preserving edit offsets.
-                addStyle(ParagraphStyle(), paragraphStart, end)
+                if (end - paragraphStart > MAX_LAYOUT_PARAGRAPH_LENGTH) {
+                    replace(paragraphStart + displayOffset, end + displayOffset, "\uFFFD")
+                    displayOffset += 1 - (end - paragraphStart)
+                } else {
+                    addStyle(ParagraphStyle(), paragraphStart + displayOffset, end + displayOffset)
+                }
                 paragraphStart = end
             }
             lineStart = lineEnd + 1

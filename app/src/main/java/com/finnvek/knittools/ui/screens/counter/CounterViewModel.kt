@@ -338,6 +338,9 @@ class CounterViewModel
         private var projectSelectionVersion = 0L
         private var counterStateVersion = 0L
         private var counterActionVersion = 0L
+        private val counterWriteMutex = Mutex()
+        private val pendingCounterWrites = mutableMapOf<Long, Int>()
+        internal val currentProjectSelectionVersion: Long get() = projectSelectionVersion
         private var lastConfirmedCounterProject: CounterProject? = null
         private var sessionTotalRequestVersion = 0L
         private var pendingNotesBase: PendingNotesSave? = null
@@ -664,15 +667,20 @@ class CounterViewModel
                 _uiState.update { it.copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId) }
                 return project
             }
-            val countChanged = previousState.counter.count != project.count
+            val effectiveProject =
+                if (selectionVersion in pendingCounterWrites) {
+                    project.copy(count = previousState.counter.count, currentStitch = previousState.currentStitch)
+                } else {
+                    project
+                }
+            val countChanged = previousState.counter.count != effectiveProject.count
             lastConfirmedCounterProject = project
             counterStateVersion++
             _uiState.update { state ->
                 val observed =
                     state
-                        .withObservedProject(
-                            project,
-                        ).copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
+                        .withObservedProject(effectiveProject)
+                        .copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
                 if (pendingNotesBase?.selectionVersion == selectionVersion) {
                     observed.copy(notes = state.notes)
                 } else {
@@ -680,7 +688,7 @@ class CounterViewModel
                 }
             }
             if (countChanged) {
-                syncRepeatSectionCounters(project.count, _uiState.value.projectCounters, persist = true)
+                syncRepeatSectionCounters(effectiveProject.count, _uiState.value.projectCounters, persist = true)
             }
             selectedLinkedYarnIds.value = project.yarnCardIds
             if (previousObservedProject != null && previousObservedProject.toWidgetData() != project.toWidgetData()) {
@@ -2050,12 +2058,8 @@ class CounterViewModel
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
-            persistCount(
-                change = MainCounterChange.Increment,
-                // CPD-ON
-                previousValue = state.counter.count,
-                newValue = updatedCounter.count,
-            )
+            persistCount(MainCounterChange.Increment)
+            // CPD-ON
         }
 
         fun dismissReadingLineNotice() {
@@ -2125,11 +2129,7 @@ class CounterViewModel
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
-            persistCount(
-                change = MainCounterChange.Decrement,
-                previousValue = state.counter.count,
-                newValue = updatedCounter.count,
-            )
+            persistCount(MainCounterChange.Decrement)
         }
         // CPD-ON
 
@@ -2140,7 +2140,8 @@ class CounterViewModel
             val selectionVersion = projectSelectionVersion
             val actionVersion = ++counterActionVersion
             launchProjectContentMutation {
-                val changed = repository.applyMainCounterChange(projectId, MainCounterChange.Undo)
+                val changed =
+                    counterWriteMutex.withLock { repository.applyMainCounterChange(projectId, MainCounterChange.Undo) }
                 if (!changed) return@launchProjectContentMutation true
                 inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
@@ -2191,11 +2192,7 @@ class CounterViewModel
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
             _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
-            persistCount(
-                change = MainCounterChange.Reset,
-                previousValue = state.counter.count,
-                newValue = updatedCounter.count,
-            )
+            persistCount(MainCounterChange.Reset)
         }
 
         fun incrementSecondary() {
@@ -3359,18 +3356,24 @@ class CounterViewModel
             return parseMapping(mapping)
         }
 
-        private fun persistCount(
-            change: MainCounterChange,
-            previousValue: Int,
-            newValue: Int,
-        ) {
-            if (newValue == previousValue) return
+        private fun persistCount(change: MainCounterChange) {
             val actionVersion = ++counterActionVersion
             val state = _uiState.value
             val projectId = state.projectId ?: return
             val selectionVersion = projectSelectionVersion
+            pendingCounterWrites[selectionVersion] = (pendingCounterWrites[selectionVersion] ?: 0) + 1
             viewModelScope.launch {
-                val changed = applyCountChange(projectId, change)
+                val changed =
+                    try {
+                        counterWriteMutex.withLock { applyCountChange(projectId, change) }
+                    } finally {
+                        val remaining = requireNotNull(pendingCounterWrites[selectionVersion]) - 1
+                        if (remaining == 0) {
+                            pendingCounterWrites.remove(selectionVersion)
+                        } else {
+                            pendingCounterWrites[selectionVersion] = remaining
+                        }
+                    }
                 if (changed) inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
                 val persisted = loadProjectAfterCountChange(projectId)

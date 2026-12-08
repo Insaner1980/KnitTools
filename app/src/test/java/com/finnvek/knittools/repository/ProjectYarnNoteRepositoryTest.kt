@@ -4,13 +4,17 @@ import android.content.Context
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
+import com.finnvek.knittools.data.local.LinkSavedCardUsageResult
 import com.finnvek.knittools.data.local.ProjectYarnNoteDao
 import com.finnvek.knittools.data.local.ProjectYarnNoteEntity
+import com.finnvek.knittools.data.local.ProjectYarnUsageDao
 import com.finnvek.knittools.data.local.YarnCardDao
 import com.finnvek.knittools.data.local.YarnCardEntity
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.model.ProjectYarnNote
 import com.finnvek.knittools.domain.model.YarnCardStatus
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -112,6 +116,32 @@ class ProjectYarnNoteRepositoryTest {
             assertEquals(7L to 88L, noteDao.savedYarnCardLink)
             assertEquals(mapOf(10L to "88"), projectDao.updatedYarnCardIds)
             assertEquals(1, transactionRunner.runCount)
+        }
+
+    @Test
+    fun `a usage conflict after a card insert aborts the transaction`() =
+        runTest {
+            val dao = mockk<ProjectYarnNoteDao>(relaxed = true)
+            val yarnCards = mockk<YarnCardRepository>(relaxed = true)
+            val usageDao = mockk<ProjectYarnUsageDao>()
+            var committed = false
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        val result = block()
+                        committed = true
+                        return result
+                    }
+                }
+            coEvery { dao.getById(7L) } returns ProjectYarnNoteEntity(id = 7L, projectId = 10L, name = "Wool")
+            coEvery { yarnCards.saveCardInCurrentTransaction(any()) } returns 88L
+            coEvery { usageDao.linkSavedCard(10L, 7L, 88L) } returns LinkSavedCardUsageResult.Conflict
+            val repository = ProjectYarnNoteRepository(dao, yarnCards, runner, usageDao)
+
+            assertNull(repository.saveToMyYarn(7L))
+            coVerify(exactly = 1) { dao.updateSavedYarnCardId(7L, 88L, any()) }
+            coVerify(exactly = 1) { usageDao.linkSavedCard(10L, 7L, 88L) }
+            assertTrue(!committed)
         }
 
     @Test

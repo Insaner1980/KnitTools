@@ -41,8 +41,21 @@ class ReferenceResourceLocalizationTest {
         val defaults = ProjectSourceFiles.textResources("values")
         ProjectSourceFiles.configuredResourceDirectories().forEach { directory ->
             val resources = defaults + ProjectSourceFiles.textResources(directory)
-            defaults.forEach { (name, original) ->
+            defaults.forEach resource@{ (name, original) ->
                 val localized = resources.getValue(name)
+                if (localized.tagName == "string-array" || localized.tagName == "array") {
+                    val baseItems = original.getElementsByTagName("item")
+                    val localizedItems = localized.getElementsByTagName("item")
+                    assertEquals("$directory $name item count", baseItems.length, localizedItems.length)
+                    for (index in 0 until baseItems.length) {
+                        assertEquals(
+                            "$directory $name item $index",
+                            formatArguments(resourceText(baseItems.item(index) as Element, defaults)),
+                            formatArguments(resourceText(localizedItems.item(index) as Element, resources)),
+                        )
+                    }
+                    return@resource
+                }
                 val variants =
                     if (localized.tagName == "plurals") {
                         val items = localized.getElementsByTagName("item")

@@ -92,6 +92,39 @@ class CrashReportingTest {
         }
 
     @Test
+    fun `revocation retries disabling collection while diagnostic tagging stays blocked`() =
+        runTest {
+            var attempts = 0
+            every { client.setCrashlyticsCollectionEnabled(false) } answers {
+                assertNull(reporting.captureGeneration)
+                if (++attempts == 1) throw IllegalStateException("Could not disable collection yet")
+            }
+
+            reporting.applyConsent(app, GRANT)
+            choices.value = PrivacyChoices(crash = false)
+            reporting.applyConsent(app, null)
+            reporting.applyConsent(app, null)
+
+            assertEquals(2, attempts)
+            assertNull(reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun `revocation disables the SDK following an unsuccessful enable response`() =
+        runTest {
+            val enableFailure = IllegalStateException("Enable response failed")
+            every { client.setCrashlyticsCollectionEnabled(true) } throws enableFailure
+
+            reporting.applyConsent(app, GRANT)
+            assertNull(reporting.captureGeneration)
+            choices.value = PrivacyChoices(crash = false)
+            reporting.applyConsent(app, null)
+
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(false) }
+        }
+
+    @Test
     fun `initialization waits for durable preparation and a matching current grant`() =
         runTest {
             every { editor.commit() } returns false
@@ -116,19 +149,40 @@ class CrashReportingTest {
         }
 
     @Test
-    fun partialSetupCanRecoverOnlyForTheOriginalGrant() =
+    fun partialSetupRetriesForTheSameCommittedGrantWithoutPreparingStorageAgain() =
         runTest {
-            var available = false
+            var attempts = 0
             every { FirebaseCrashlytics.getInstance() } answers {
-                if (!available) throw IllegalStateException("SDK not ready")
+                if (++attempts == 1) throw IllegalStateException("SDK not ready")
                 client
             }
+
             reporting.applyConsent(app, GRANT)
-            assertNull(reporting.captureGeneration)
-            available = true
-            reporting.applyConsent(app, GRANT)
+
             assertEquals(GRANT, reporting.captureGeneration)
+            assertEquals(2, attempts)
+            verify(exactly = 1) { editor.commit() }
             verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun partialSetupNeverRetriesForAReplacementGrant() =
+        runTest {
+            var attempts = 0
+            every { FirebaseCrashlytics.getInstance() } answers {
+                if (++attempts == 1) {
+                    choices.value = PrivacyChoices(crash = true, crashGeneration = "replacement")
+                    throw IllegalStateException("SDK not ready")
+                }
+                client
+            }
+
+            reporting.applyConsent(app, GRANT)
+            reporting.applyConsent(app, "replacement")
+
+            assertNull(reporting.captureGeneration)
+            assertEquals(1, attempts)
+            verify(exactly = 0) { client.setCrashlyticsCollectionEnabled(true) }
         }
 
     @Test

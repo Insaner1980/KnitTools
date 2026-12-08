@@ -18,7 +18,7 @@ class CounterJourneyRequestTest {
     fun requestWaitsForReadinessBlockAndResumeAndIsConsumedOnlyOnce() {
         val request = mutableStateOf<CounterLaunchRequest?>(journeyRequest(TrialJourneyAction.Widget))
         val state = mutableStateOf(readyState().copy(proAccessReady = false))
-        val blocked = mutableStateOf(true)
+        val blocked = mutableStateOf(false)
         val actions = mutableListOf<TrialJourneyAction>()
         val handled = mutableListOf<String>()
         compose.setContent {
@@ -36,13 +36,19 @@ class CounterJourneyRequestTest {
         }
         compose.runOnIdle {
             assertTrue(actions.isEmpty())
+            assertTrue(handled.isEmpty())
+            blocked.value = true
             state.value = readyState()
         }
-        compose.runOnIdle { assertTrue(actions.isEmpty()) }
-        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.runOnIdle {
-            blocked.value = false
             assertTrue(actions.isEmpty())
+            assertTrue(handled.isEmpty())
+        }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        compose.runOnIdle { blocked.value = false }
+        compose.runOnIdle {
+            assertTrue(actions.isEmpty())
+            assertTrue(handled.isEmpty())
         }
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitUntil { actions.size == 1 }

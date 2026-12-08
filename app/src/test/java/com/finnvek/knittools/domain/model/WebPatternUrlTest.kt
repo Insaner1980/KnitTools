@@ -6,6 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebPatternUrlTest {
+    @Test fun acceptsOneTrailingRootDotAndRetainsHostValidation() {
+        val value = validUrl("https://example.com./pattern")
+        assertEquals("https://example.com./pattern", value.originalUrl)
+        assertEquals("https://example.com/pattern", value.canonicalUrl)
+        assertTrue(validUrl("https://ravelry.com./patterns/library/scarf").isRavelryPattern)
+        assertInvalid("https://localhost./pattern")
+        assertInvalid("https://example.com../pattern")
+        assertInvalid("https://example..com./pattern")
+    }
+
     @Test fun resolvesDotSegmentsWithoutCollapsingSlashesOrChangingTheQuery() {
         assertEquals(
             "https://example.com/a//chart?path=../x#../y",
@@ -191,7 +201,6 @@ class WebPatternUrlTest {
     fun `rejects invalid IDNA hostname and overlong URL`() {
         assertInvalid("https://bad_host.example/pattern")
         assertInvalid("https://%65xample.com/pattern")
-        assertInvalid("https://example.com./pattern")
         assertInvalid("https://example.com/" + "a".repeat(2_100))
         val compressedHost = "https://[2606:4700:4700::1111]/"
         assertInvalid(compressedHost + "a".repeat(WEB_PATTERN_URL_MAX_LENGTH - compressedHost.length))

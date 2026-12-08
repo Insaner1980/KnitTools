@@ -73,6 +73,24 @@ class PrivacyTransportBackendTest {
         verify(exactly = 1) { delegate.send(any()) }
     }
 
+    @Test fun unreadableConsentDropsDiagnosticsFromAMixedBatchAndDeliversBillingOnce() {
+        every { delegate.decorate(any()) } answers { firstArg() }
+        val unavailable = PrivacyTransportBackend(delegate, { "original" }) { throw java.io.IOException() }
+        val sent = slot<BackendRequest>()
+        every { delegate.send(capture(sent)) } returns BackendResponse.ok(0L, null)
+        val mixed = request("FIREBASE_CRASHLYTICS_REPORT", "PLAY_BILLING_LIBRARY")
+        val stamped =
+            BackendRequest
+                .builder()
+                .setEvents(mixed.events.map(unavailable::decorate))
+                .setExtras(mixed.extras)
+                .build()
+
+        assertEquals(BackendResponse.Status.OK, unavailable.send(stamped).status)
+        assertEquals(listOf("PLAY_BILLING_LIBRARY"), sent.captured.events.map { it.transportName })
+        verify(exactly = 1) { delegate.send(any()) }
+    }
+
     @Test fun revocationWhilePreparingEventsDropsDiagnosticsAndKeepsBilling() {
         every { delegate.decorate(any()) } answers { firstArg() }
         captured = "first"

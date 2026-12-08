@@ -138,6 +138,10 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         pendingCaptureFile?.delete()
         pdf?.delete()
         regressionFiles.forEach { it.delete() }
+        if (com.finnvek.knittools.pro.ProPolicyTestControl.isActive) {
+            com.finnvek.knittools.pro.ProPolicyTestControl
+                .reset()
+        }
     }
 
     @Test
@@ -296,7 +300,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         requestExport()
         val stale = results.launches.last { it.kind == "export" }
         val original = documents(ownerA).single()
-        val secondSource = pdfFixture()
+        val secondSource = pdfFixture(pageCount = 2)
         rule.runOnUiThread {
             model.value!!.attachPattern(secondSource.toString(), "Second", expectedProjectId = ownerA)
         }
@@ -321,7 +325,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         android.os.ParcelFileDescriptor.open(target, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
             android.graphics.pdf
                 .PdfRenderer(descriptor)
-                .use { assertEquals(1, it.pageCount) }
+                .use { assertEquals(2, it.pageCount) }
         }
         val bytes = target.readBytes()
         rule.runOnUiThread { results.reply(current, Activity.RESULT_OK, Uri.fromFile(target)) }
@@ -454,7 +458,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     }
 
     @Test
-    fun repeatedCameraResultWritesOnlyOnePhoto() {
+    fun repeatingCameraRegistryDispatchDoesNotWriteAnotherPhoto() {
         showGallery()
         requestPhoto()
         val request = results.camera()
@@ -981,13 +985,15 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         pendingCaptureFile = file
     }
 
-    private fun pdfFixture(): Uri {
+    private fun pdfFixture(pageCount: Int = 1): Uri {
         val file = File(app.cacheDir, "external-results-${UUID.randomUUID()}.pdf")
         val document = PdfDocument()
         try {
-            val page = document.startPage(PdfDocument.PageInfo.Builder(100, 100, 1).create())
-            page.canvas.drawColor(android.graphics.Color.WHITE)
-            document.finishPage(page)
+            repeat(pageCount) { index ->
+                val page = document.startPage(PdfDocument.PageInfo.Builder(100, 100, index + 1).create())
+                page.canvas.drawColor(android.graphics.Color.WHITE)
+                document.finishPage(page)
+            }
             file.outputStream().use(document::writeTo)
         } finally {
             document.close()

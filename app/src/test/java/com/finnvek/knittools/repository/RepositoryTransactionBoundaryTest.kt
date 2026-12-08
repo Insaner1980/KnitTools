@@ -38,14 +38,17 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.IOException
-import java.nio.file.Files
 import kotlin.coroutines.CoroutineContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LargeClass") // Testit todentavat repositoryjen yhteisen transaktiorajan samoilla apuvälineillä.
 class RepositoryTransactionBoundaryTest {
+    @get:Rule val temporary = TemporaryFolder()
+
     @Test
     fun `yarn card project link updates both stores inside one transaction`() =
         runTest {
@@ -56,6 +59,14 @@ class RepositoryTransactionBoundaryTest {
             coEvery { yarnDao.getCard(5L) } returns YarnCardEntity(id = 5L, yarnName = "Sock")
             coEvery { projectDao.getAllProjectsOnce() } returns
                 listOf(CounterProjectEntity(id = 7L, yarnCardIds = "1,2"))
+            val transactions = mutableListOf<Int?>()
+            coEvery { projectDao.updateYarnCardIds(7L, "1,2,5", any()) } answers {
+                transactions += runner.runCount.takeIf { runner.isRunning }
+            }
+            coEvery { yarnDao.updateLinkedProjectId(5L, 7L) } answers {
+                transactions += runner.runCount.takeIf { runner.isRunning }
+                1
+            }
             val repository =
                 YarnCardRepository(
                     yarnDao,
@@ -68,6 +79,7 @@ class RepositoryTransactionBoundaryTest {
             repository.updateLinkedProjectId(5L, 7L)
 
             assertEquals(1, runner.runCount)
+            assertEquals(listOf(1, 1), transactions)
             coVerifyOrder {
                 projectDao.updateYarnCardIds(7L, "1,2,5", any())
                 yarnDao.updateLinkedProjectId(5L, 7L)
@@ -100,6 +112,9 @@ class RepositoryTransactionBoundaryTest {
                     UnconfinedTestDispatcher(testScheduler),
                 )
 
+            coEvery { projectDao.clearLinkedPatternIds(listOf(4L), any()) } answers { assertTrue(runner.isRunning) }
+            coEvery { patternDao.deleteByIds(listOf(4L)) } answers { assertTrue(runner.isRunning) }
+
             repository.deleteByIds(listOf(4L))
 
             assertEquals(1, runner.runCount)
@@ -113,9 +128,9 @@ class RepositoryTransactionBoundaryTest {
     @Suppress("LongMethod") // Tapahtumajärjestys pidetään yhdessä näkyvänä transaktiorajan todentamiseksi.
     fun `project delete commits database cleanup before removing files`() =
         runTest {
-            val runner = RecordingTransactionRunner()
-            // CPD-OFF: Testin skenaariokohtainen asetelma pidetaan paikallisena ja luettavana.
             val events = mutableListOf<String>()
+            val runner = RecordingTransactionRunner { events += "transaction-exit" }
+            // CPD-OFF: Testin skenaariokohtainen asetelma pidetaan paikallisena ja luettavana.
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
             val yarnRepository = mockk<YarnCardRepository>(relaxed = true)
             val savedPatternRepository = mockk<SavedPatternRepository>(relaxed = true)
@@ -124,7 +139,7 @@ class RepositoryTransactionBoundaryTest {
             // CPD-ON
             val patternDocumentStorage = mockk<PatternDocumentStorage>(relaxed = true)
             val context = mockk<Context>(relaxed = true)
-            var cleanupInputsReadInsideTransaction = false
+            var cleanupInputsReadInsideTransaction: Boolean? = null
             coEvery { yarnRepository.clearLinkedProject(7L) } coAnswers {
                 events += "clear-yarn"
             }
@@ -164,14 +179,16 @@ class RepositoryTransactionBoundaryTest {
 
             repository.deleteProject(7L)
 
-            assertTrue(cleanupInputsReadInsideTransaction)
+            assertEquals(false, cleanupInputsReadInsideTransaction)
             // Aktiivisen istunnon ennakkotarkistus ja varsinainen poisto ovat omat transaktionsa.
             assertEquals(2, runner.runCount)
             assertEquals(
                 listOf(
+                    "transaction-exit",
                     "read-document-uris",
                     "clear-yarn",
                     "delete-project",
+                    "transaction-exit",
                     "delete-files",
                     "delete-captures",
                     "cleanup-pattern",
@@ -193,6 +210,9 @@ class RepositoryTransactionBoundaryTest {
             val context = mockk<Context>(relaxed = true)
             coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L)
             coEvery { sessionDao.getActiveSession() } returns null
+            var photoCleanupOnIo = false
+            every { photoStorage.deleteProjectPhotos(context, 7L) } answers
+                { photoCleanupOnIo = ioDispatcher.isDispatching }
             val repository =
                 CounterRepository(
                     dao = projectDao,
@@ -213,6 +233,8 @@ class RepositoryTransactionBoundaryTest {
             repository.deleteProject(7L)
 
             assertEquals(1, ioDispatcher.dispatchCount)
+            assertTrue(photoCleanupOnIo)
+            verify(exactly = 1) { photoStorage.deleteProjectPhotos(context, 7L) }
         }
 
     @Test
@@ -289,8 +311,13 @@ class RepositoryTransactionBoundaryTest {
                 documentWriteInsideTransaction = runner.isRunning
                 ProjectDocumentMutationResult.Added(document)
             }
+            var metadataWriteInsideTransaction = false
+            coEvery { projectDao.updatePatternInformation(7L, document.savedPatternId, "Pattern", any()) } answers {
+                metadataWriteInsideTransaction = runner.isRunning
+            }
             repository.attachPattern(7L, "content://pattern", "Pattern", 0, null)
 
+            assertTrue(metadataWriteInsideTransaction)
             assertFalse(preflightInsideTransaction)
             assertTrue(documentWriteInsideTransaction)
             assertEquals(1, runner.runCount)
@@ -426,10 +453,7 @@ class RepositoryTransactionBoundaryTest {
             val context = mockk<Context>(relaxed = true)
             val photoUri = "content://com.finnvek.knittools.fileprovider/yarn_photos/yarn.jpg"
             every { context.packageName } returns "com.finnvek.knittools"
-            every { context.filesDir } returns
-                Files
-                    .createTempDirectory("knittools-files")
-                    .toFile()
+            every { context.filesDir } returns temporary.newFolder()
             every { context.contentResolver.delete(any(), null, null) } returns 1
             coEvery { yarnDao.getCards(listOf(5L)) } returns
                 // CPD-ON
@@ -464,10 +488,7 @@ class RepositoryTransactionBoundaryTest {
             val yarnDao = mockk<YarnCardDao>(relaxed = true)
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
             val context = mockk<Context>(relaxed = true)
-            val filesDir =
-                Files
-                    .createTempDirectory("knittools-files")
-                    .toFile()
+            val filesDir = temporary.newFolder()
             val photoFile = filesDir.resolve("yarn_photos/5/yarn.jpg")
             val photoUri = photoFile.toURI().toString()
             checkNotNull(photoFile.parentFile).mkdirs()
@@ -550,10 +571,7 @@ class RepositoryTransactionBoundaryTest {
             val context = mockk<Context>(relaxed = true)
             val patternUri = "content://com.finnvek.knittools.fileprovider/patterns/4/pdf/pattern.pdf"
             every { context.packageName } returns "com.finnvek.knittools"
-            every { context.filesDir } returns
-                Files
-                    .createTempDirectory("knittools-files")
-                    .toFile()
+            every { context.filesDir } returns temporary.newFolder()
             every { context.contentResolver.delete(any(), null, null) } returns 1
             coEvery { patternDao.getByIds(listOf(4L)) } returns
                 listOf(
@@ -593,10 +611,7 @@ class RepositoryTransactionBoundaryTest {
             val patternDao = mockk<SavedPatternDao>(relaxed = true)
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
             val context = mockk<Context>(relaxed = true)
-            val file =
-                Files
-                    .createTempFile("pattern", ".pdf")
-                    .toFile()
+            val file = temporary.newFile("pattern.pdf")
             val patternUri = "file://${file.absolutePath.replace('\\', '/')}"
             every { context.filesDir } returns file.parentFile
             coEvery { patternDao.getByLocalPdfUri(patternUri) } returns null
@@ -624,7 +639,7 @@ class RepositoryTransactionBoundaryTest {
             val patternDao = mockk<SavedPatternDao>(relaxed = true)
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
             val context = mockk<Context>(relaxed = true)
-            val file = Files.createTempFile("pattern", ".pdf").toFile()
+            val file = temporary.newFile("pattern.pdf")
             val patternUri = "file://${file.absolutePath.replace('\\', '/')}"
             every { context.filesDir } returns file.parentFile
             coEvery { patternDao.getByIds(listOf(4L)) } returns
@@ -767,7 +782,9 @@ class RepositoryTransactionBoundaryTest {
         }
 }
 
-private class RecordingTransactionRunner : DatabaseTransactionRunner {
+private class RecordingTransactionRunner(
+    private val onExit: () -> Unit = {},
+) : DatabaseTransactionRunner {
     var runCount: Int = 0
     var isRunning: Boolean = false
         private set
@@ -779,6 +796,7 @@ private class RecordingTransactionRunner : DatabaseTransactionRunner {
             block()
         } finally {
             isRunning = false
+            onExit()
         }
     }
 }
@@ -793,12 +811,19 @@ private class CancellingTransactionRunner : DatabaseTransactionRunner {
 
 private class RecordingDispatcher : CoroutineDispatcher() {
     var dispatchCount: Int = 0
+    var isDispatching = false
+        private set
 
     override fun dispatch(
         context: CoroutineContext,
         block: Runnable,
     ) {
         dispatchCount += 1
-        block.run()
+        isDispatching = true
+        try {
+            block.run()
+        } finally {
+            isDispatching = false
+        }
     }
 }

@@ -74,7 +74,7 @@ fun IncreaseDecreaseScreen(
                 MeasurementNumberParser.parse(currentStitches, locale, integer = true).value?.toInt()
                     ?: return@derivedStateOf null
             val change =
-                MeasurementNumberParser.parse(changeBy, locale, integer = true).value?.toInt()
+                MeasurementNumberParser.parse(changeBy, locale, integer = true, allowZero = true).value?.toInt()
                     ?: return@derivedStateOf null
             IncreaseDecreaseCalculator.calculate(current, change, mode, style)
         }

@@ -34,6 +34,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -582,7 +583,11 @@ class ProjectYarnUsageScreenTest {
     }
 
     private fun openNote() {
-        composeRule.onNodeWithContentDescription("Track usage for $yarnName").performScrollTo().performClick()
+        val trackUsage = "Track usage for $yarnName"
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithContentDescription(trackUsage).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithContentDescription(trackUsage).performScrollTo().performClick()
     }
 
     private fun chooseUnit(index: Int) {

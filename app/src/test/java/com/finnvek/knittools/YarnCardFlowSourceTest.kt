@@ -19,7 +19,9 @@ class YarnCardFlowSourceTest {
         assertTrue(navGraph.contains("val yarnDeleteErrorId by libraryViewModel.yarnDeleteError.id"))
         assertTrue(navGraph.contains("deleteErrorId = yarnDeleteErrorId"))
         assertTrue(navGraph.contains("deliverDeleteError = libraryViewModel.yarnDeleteError::deliver"))
-        assertTrue(screen.contains("LibraryErrorSnackbarEffect(state.deleteErrorId, actions.deliverDeleteError,"))
+        val deleteEffect =
+            Regex("""LibraryErrorSnackbarEffect\(\s*state\.deleteErrorId,\s*actions\.deliverDeleteError,""")
+        assertTrue(deleteEffect.containsMatchIn(screen))
         assertTrue(screen.contains("LibrarySnackbarHost(hostState = snackbarHostState)"))
     }
 

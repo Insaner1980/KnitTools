@@ -153,6 +153,7 @@ class ReminderRepositoryTest {
 
             assertEquals(ReminderMutationResult.Success(55L), result)
             assertEquals("x".repeat(199), fakeDao.lastInserted?.message)
+            val insertCount = fakeDao.insertCount
             assertEquals(
                 ReminderMutationResult.InvalidReminder,
                 repository.insert(RowReminder(projectId = 1L, targetRow = 0, message = "Message")),
@@ -165,6 +166,7 @@ class ReminderRepositoryTest {
                 ReminderMutationResult.InvalidReminder,
                 repository.insert(RowReminder(projectId = 1L, targetRow = 1, message = "   ")),
             )
+            assertEquals(insertCount, fakeDao.insertCount)
         }
 
     @Test
@@ -198,6 +200,8 @@ class ReminderRepositoryTest {
     ) : RowReminderDao {
         private val stored = reminders.associateBy(RowReminderEntity::id).toMutableMap()
         var lastInserted: RowReminderEntity? = null
+        var insertCount: Int = 0
+            private set
         var lastUpdated: RowReminderEntity? = null
         var lastDeletedId: Long? = null
 
@@ -206,6 +210,7 @@ class ReminderRepositoryTest {
 
         override suspend fun insert(reminder: RowReminderEntity): Long {
             lastInserted = reminder
+            insertCount++
             return 55L
         }
 

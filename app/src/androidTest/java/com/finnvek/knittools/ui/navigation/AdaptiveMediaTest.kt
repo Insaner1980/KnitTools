@@ -553,18 +553,16 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
     private fun scrollTo(value: String) = rule.scrollToText(value, ::list)
 
     private fun assertThumbnails() {
-        val notes =
-            rule
-                .onAllNodes(
-                    SemanticsMatcher("photo caption") {
-                        it.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { value ->
-                            value.text.matches(Regex("Photo \\d+"))
-                        }
-                    },
-                ).fetchSemanticsNodes()
-        assertTrue(notes.isNotEmpty())
+        val caption =
+            SemanticsMatcher("photo caption") {
+                it.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { value ->
+                    value.text.matches(Regex("Photo \\d+"))
+                }
+            }
+        val thumbnails = rule.onAllNodes(hasClickAction() and caption).fetchSemanticsNodes()
+        assertTrue(thumbnails.isNotEmpty())
         val maximumWidth = 220 * rule.activity.resources.displayMetrics.density + 1
-        notes.forEach { assertTrue("Bounded thumbnail ${it.boundsInWindow}", it.boundsInWindow.width <= maximumWidth) }
+        thumbnails.forEach { assertTrue("Bounded thumbnail ${it.size}", it.size.width <= maximumWidth) }
     }
 
     private fun photoCaptions(): Set<String> =

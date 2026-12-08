@@ -1,5 +1,6 @@
 package com.finnvek.knittools.repository
 import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -127,7 +128,7 @@ class AuditPart07YarnBoundaryTest(
                 YarnCardRepository(cards, database.counterProjectDao(), context, gate, Dispatchers.IO, proManager = pro)
             notes = ProjectYarnNoteRepository(noteWrites, yarn, gate, usageWrites)
             usage = ProjectYarnUsageRepository(usageWrites, noteWrites, cards, gate, Dispatchers.IO)
-            counter = RoomCounterTestFixture(database, context).counterRepository()
+            counter = RoomCounterTestFixture(database, context).counterRepository(transactions = gate)
             database.counterProjectDao().insert(CounterProjectEntity(id = 1, name = "Owner", count = 7, updatedAt = 10))
             database.counterProjectDao().insert(
                 CounterProjectEntity(id = 2, name = "Destination", count = 11, updatedAt = 20),
@@ -389,10 +390,22 @@ class AuditPart07YarnBoundaryTest(
                 "BEGIN SELECT RAISE(ABORT, 'audit-owning-write'); END",
         )
         val result = runCatching { mutate() }
-        assertTrue(
-            "Owning SQL trigger must reject delivery",
-            result.isFailure || result.getOrNull() == YarnUsageResult.PersistenceFailure,
-        )
+        val exception = result.exceptionOrNull()
+        if (exception != null) {
+            assertTrue(
+                "Owning SQL trigger must reject delivery",
+                generateSequence(exception) { it.cause }
+                    .any { it is SQLiteConstraintException && it.message.orEmpty().contains("audit-owning-write") },
+            )
+        } else {
+            assertEquals(YarnUsageResult.PersistenceFailure, result.getOrThrow())
+            assertTrue(
+                gate.lastWriteFailure
+                    ?.message
+                    .orEmpty()
+                    .contains("audit-owning-write"),
+            )
+        }
         assertEquals("Every persisted table rolls back", before, database.auditSnapshot())
         assertEquals("Failure preserves original private photo", bytes, photo.readBytes().toList())
         database.openHelper.writableDatabase.execSQL("DROP TRIGGER audit_yarn_fail")
@@ -418,19 +431,22 @@ class AuditPart07YarnBoundaryTest(
             val action = async(Dispatchers.IO) { mutate() }
             gate.reached.await()
             val attempted = CompletableDeferred<Unit>()
-            val competing =
-                async(Dispatchers.IO) {
-                    attempted.complete(Unit)
-                    competitor()
+            val entered = CompletableDeferred<Unit>()
+            gate.contenderAttempted = attempted
+            gate.contenderEntered = entered
+            val competing = async(Dispatchers.IO) { competitor() }
+            try {
+                attempted.await()
+                if (operation == 1071) {
+                    // Status is a single column SQL write; the relink can finish before it.
+                    assertEquals(true, competing.await())
+                } else {
+                    assertFalse("Concurrent writer waits for the open Room transaction", entered.isCompleted)
+                    assertFalse(competing.isCompleted)
                 }
-            attempted.await()
-            if (operation == 1071) {
-                // Status is a single column SQL write; the relink can finish before it.
-                assertEquals(true, competing.await())
-            } else {
-                assertFalse("Concurrent writer waits for the open Room transaction", competing.isCompleted)
+            } finally {
+                gate.release.complete(Unit)
             }
-            gate.release.complete(Unit)
             assertSuccess(action.await(), verifyState = false)
             val other = competing.await()
             when (operation) {
@@ -702,12 +718,19 @@ class AuditPart07YarnBoundaryTest(
         private val room: DatabaseTransactionRunner,
     ) : BoundaryPause<Phase>(),
         DatabaseTransactionRunner {
+        var lastWriteFailure: SQLiteConstraintException? = null
+            private set
+        var contenderAttempted: CompletableDeferred<Unit>? = null
+        var contenderEntered: CompletableDeferred<Unit>? = null
+
         override suspend fun <T> run(block: suspend () -> T): T {
             val selected = phase.get().takeUnless { it == Phase.BEFORE_WRITE }
             if (selected != null) phase.compareAndSet(selected, null)
             if (selected == Phase.BEFORE_READ) pause()
+            contenderAttempted?.complete(Unit)
             val result =
                 room.run {
+                    contenderEntered?.complete(Unit)
                     val value = block()
                     if (selected == Phase.BEFORE_COMMIT) pause()
                     value
@@ -718,7 +741,12 @@ class AuditPart07YarnBoundaryTest(
 
         suspend fun <T> write(block: suspend () -> T): T {
             if (phase.compareAndSet(Phase.BEFORE_WRITE, null)) pause()
-            return block()
+            return try {
+                block()
+            } catch (failure: SQLiteConstraintException) {
+                lastWriteFailure = failure
+                throw failure
+            }
         }
 
         suspend fun <T> single(block: suspend () -> T): T {

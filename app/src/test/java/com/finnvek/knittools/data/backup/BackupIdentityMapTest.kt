@@ -10,6 +10,7 @@ import io.mockk.verify
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -168,6 +169,7 @@ class BackupIdentityMapTest {
             identities.apply("project_documents", row)
             assertEquals(JsonPrimitive(expected), row["documentKey"])
         }
+        val restoredKeys = mutableSetOf<String>()
         for (key in listOf(
             "saved:999:v1",
             "legacy-project:999",
@@ -179,12 +181,9 @@ class BackupIdentityMapTest {
             identities.apply("pattern_bookmarks", first)
             identities.apply("pattern_annotation_layers", second)
             assertEquals(first, second)
-            assertTrue(
-                first
-                    .getValue("documentKey")
-                    .jsonPrimitive.content
-                    .startsWith("restored-key:"),
-            )
+            val restored = first.getValue("documentKey").jsonPrimitive.content
+            assertTrue(restored.startsWith("restored-key:"))
+            assertTrue(restoredKeys.add(restored))
         }
     }
 
@@ -197,8 +196,10 @@ class BackupIdentityMapTest {
         assertEquals(JsonPrimitive("BOOT_IDENTITY_UNAVAILABLE"), row["recoveryReason"])
         assertEquals(JsonNull, row["recoverySuggestedDurationSeconds"])
         assertEquals(JsonPrimitive(0), row["recoveryPromptShown"])
-        assertNotEquals(JsonPrimitive("old"), row["sessionToken"])
-        assertNotEquals(row["sessionToken"], row["recoveryIntervalToken"])
+        val sessionToken = requireNotNull(row.getValue("sessionToken").jsonPrimitive.contentOrNull)
+        assertTrue(sessionToken.isNotBlank())
+        assertNotEquals("old", sessionToken)
+        assertNotEquals(JsonPrimitive(sessionToken), row["recoveryIntervalToken"])
     }
 
     @Test fun missingRequiredReferencesAndOverflowAreRejected() {

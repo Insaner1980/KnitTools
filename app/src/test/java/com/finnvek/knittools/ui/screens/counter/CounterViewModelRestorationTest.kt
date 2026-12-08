@@ -248,9 +248,11 @@ class CounterViewModelRestorationTest {
             val nextResult = CompletableDeferred<CounterProject?>()
             coEvery { repository.getProject(8L) } coAnswers { nextResult.await() }
             activeRows.value = emptyList()
+            var started = false
             var cancelled = false
             every { repository.observeProject(7L) } returns
                 flow {
+                    started = true
                     try {
                         emit(result.await())
                     } finally {
@@ -262,6 +264,7 @@ class CounterViewModelRestorationTest {
             val closed = recordClosedEvents(vm)
             vm.allPhotos.launchIn(backgroundScope)
             runCurrent()
+            assertTrue(started)
             vm.selectProjectByIdForLaunch(8L)
             runCurrent()
             assertFalse(states.any { it.shouldLeaveCounter })
@@ -270,10 +273,10 @@ class CounterViewModelRestorationTest {
             runCurrent()
             val selected = vm.uiState.value
             val photos = vm.allPhotos.value
+            assertTrue(cancelled)
             result.complete(completed)
             runCurrent()
 
-            assertTrue(cancelled)
             assertEquals(8L, restored.get<Long>("counter.selected_project_id"))
             assertEquals(8L, selected.projectId)
             assertEquals(13, selected.counter.count)

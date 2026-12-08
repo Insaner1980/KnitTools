@@ -230,6 +230,34 @@ class SessionMetricsTest {
     }
 
     @Test
+    fun `recorded end preserves the day when duration exceeds elapsed wall time`() {
+        val zone = ZoneId.of("UTC")
+        val date = LocalDate.of(2026, 12, 7)
+        val midnight =
+            date
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant()
+                .toEpochMilli()
+        val session =
+            KnitSession(
+                projectId = 1L,
+                startedAt = midnight - 60_000L,
+                endedAt = midnight - 30_000L,
+                startRow = 0,
+                endRow = 2,
+                durationMinutes = 2,
+                durationSeconds = 120L,
+            )
+
+        assertEquals(mapOf(date to 120L), SessionMetrics.dailyActivitySeconds(listOf(session), date, zone))
+        assertEquals(
+            setOf(date),
+            SessionMetrics.paceBuckets(listOf(session), null, PaceGroupingInterval.DAY, zone).keys,
+        )
+    }
+
+    @Test
     fun `daily activity keeps the session start zone after the device zone changes`() {
         val sessionZone = ZoneId.of("Pacific/Kiritimati")
         val currentDeviceZone = ZoneId.of("Pacific/Honolulu")

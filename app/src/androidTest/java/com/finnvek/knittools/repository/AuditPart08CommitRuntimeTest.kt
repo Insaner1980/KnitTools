@@ -82,13 +82,17 @@ class AuditPart08CommitRuntimeTest(
                     )
                 val beforeUsage = usages.getById(usageId)
                 val reached = CompletableDeferred<Unit>()
+                val injectedFailure = IOException("Actual transaction rollback")
                 val gate =
                     object : DatabaseTransactionRunner {
                         override suspend fun <T> run(block: suspend () -> T): T {
                             val result =
                                 db.withTransaction {
                                     val value = block()
-                                    if (phase == "failure") throw IOException("Actual transaction rollback")
+                                    if (phase == "failure") {
+                                        reached.complete(Unit)
+                                        throw injectedFailure
+                                    }
                                     if (phase == "before") {
                                         reached.complete(Unit)
                                         awaitCancellation()
@@ -141,10 +145,11 @@ class AuditPart08CommitRuntimeTest(
                         try {
                             mutate()
                             error("Expected actual storage failure")
-                        } catch (_: IOException) {
-                            // The transaction executed its real DAO statement and then rolled back.
+                        } catch (failure: IOException) {
+                            assertTrue("Expected injected rollback failure", failure === injectedFailure)
                         }
                     }
+                    assertTrue("The DAO statement reached the rollback gate", reached.isCompleted)
                 } else {
                     val mutation = launch(Dispatchers.IO) { mutate() }
                     try {
@@ -159,11 +164,19 @@ class AuditPart08CommitRuntimeTest(
                 if (phase != "after") {
                     assertEquals(beforeUsage, usages.getById(usageId))
                     assertEquals(listOf(beforePhoto), photos.getAllPhotosOnce())
-                    assertEquals(listOf(original.name), directory.listFiles()!!.map { it.name })
+                    assertEquals(
+                        listOf(original.name),
+                        requireNotNull(directory.listFiles()) {
+                            "Could not list progress photo directory"
+                        }.map { it.name },
+                    )
                 } else {
                     when (operation) {
                         "usage-update" -> {
-                            assertEquals(9.0, usages.getById(usageId)!!.usedMeters)
+                            assertEquals(
+                                9.0,
+                                requireNotNull(usages.getById(usageId)) { "Updated yarn usage is missing" }.usedMeters,
+                            )
                         }
 
                         "usage-delete" -> {
@@ -180,7 +193,11 @@ class AuditPart08CommitRuntimeTest(
 
                         "photo-save" -> {
                             val saved = photos.getAllPhotosOnce().single { it.id != photoId }
-                            assertTrue(File(Uri.parse(saved.photoUri).path!!).isFile)
+                            assertTrue(
+                                File(
+                                    requireNotNull(Uri.parse(saved.photoUri).path) { "Saved photo has no file path" },
+                                ).isFile,
+                            )
                         }
 
                         else -> {

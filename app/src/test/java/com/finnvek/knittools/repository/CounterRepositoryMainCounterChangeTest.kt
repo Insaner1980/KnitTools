@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -610,14 +611,43 @@ class CounterRepositoryReadingGuideTest {
                 buildRepository(projectDao, linkedCounterDao(7L, 0, 0), projectDocumentRepository = documentRepository)
 
             repository.updateCurrentPatternPage(7L, 2)
+            assertNull(document.rowMapping)
+            document = projectDocument(currentPage = 1, readingLineYFraction = 0.4f)
             repository.commitManualReadingLinePosition(7L, 0.8f)
+            assertNull(document.rowMapping)
 
             coVerify {
                 documentRepository.updateViewerStateInTransaction(
                     match { it.currentPage == 2 && it.readingLineYFraction == 0.4f && !it.readingLineFollowCurrentRow },
                 )
                 documentRepository.updateViewerStateInTransaction(
-                    match { it.currentPage == 2 && it.readingLineYFraction == 0.8f && !it.readingLineFollowCurrentRow },
+                    match { it.currentPage == 1 && it.readingLineYFraction == 0.8f && !it.readingLineFollowCurrentRow },
+                )
+            }
+        }
+
+    @Test
+    fun `reading line writes clamp out of range positions on the active document`() =
+        runTest {
+            val projectDao = mockk<CounterProjectDao>(relaxed = true)
+            val documents = mockk<ProjectDocumentRepository>(relaxed = true)
+            val active = projectDocument()
+            coEvery { documents.getActiveDocument(7L) } returns active
+            coEvery { documents.updateViewerStateInTransaction(any()) } returns true
+            val repository =
+                buildRepository(projectDao, linkedCounterDao(7L, 0, 0), projectDocumentRepository = documents)
+
+            repository.updateReadingLine(7L, true, 1.5f)
+            repository.updateReadingLine(7L, false, 0.4f)
+
+            coVerify(exactly = 1) {
+                documents.updateViewerStateInTransaction(
+                    active.copy(readingLineEnabled = true, readingLineYFraction = 0.95f),
+                )
+            }
+            coVerify(exactly = 1) {
+                documents.updateViewerStateInTransaction(
+                    active.copy(readingLineEnabled = false, readingLineYFraction = 0.4f),
                 )
             }
         }

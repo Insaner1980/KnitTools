@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -137,6 +138,7 @@ class AuditPart14ToolsRuntimeTest {
             rule.onNodeWithText(name).assertIsDisplayed().performClick()
             val selectedWeight = rule.activity.getString(R.string.total_weight, "200")
             rule.onNodeWithText(selectedWeight).performScrollTo().assertIsDisplayed()
+            rule.onAllNodes(hasSetTextAction())[0].performScrollTo().assertTextContains("501")
             input(1, "0")
             rule.onNodeWithText(selectedWeight).assertDoesNotExist()
         } finally {
@@ -166,6 +168,7 @@ class AuditPart14ToolsRuntimeTest {
                         context.getString(header),
                         context.getString(unit),
                     )
+                rule.waitUntil(5_000) { rule.onAllNodesWithText(measurementHeader).fetchSemanticsNodes().isNotEmpty() }
                 rule.onNodeWithText(measurementHeader).assertIsDisplayed()
                 rule.onNodeWithText(context.getString(firstRow)).assertIsDisplayed()
             }

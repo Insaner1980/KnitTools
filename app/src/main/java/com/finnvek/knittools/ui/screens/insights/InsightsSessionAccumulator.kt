@@ -35,6 +35,8 @@ internal class InsightsSessionAccumulator(
     private val previousSeconds = mutableMapOf<LocalDate, Long>()
     private val projects = mutableMapOf<Long, SessionMetricSummary>()
     private val projectUnits = mutableMapOf<Long, MainCounterLabelSlot?>()
+    private val lastSessionStarts = facts.projects.associate { it.projectId to it.lastSessionAt }
+    private val lastSessionDates = mutableMapOf<Long, LocalDate>()
     val allSessionsMeasureRows: Boolean
         get() = projectUnits.isNotEmpty() && projectUnits.values.all { it?.labelType == MainCounterLabelType.ROWS }
     val activeDates = InsightsActivityDates()
@@ -67,6 +69,7 @@ internal class InsightsSessionAccumulator(
         )
 
     fun add(session: KnitSession) {
+        recordLastSessionDate(session)
         val one = listOf(session)
         val contribution = SessionMetrics.summarize(one, params.startMillis, params.zone)
         summary += contribution
@@ -95,6 +98,13 @@ internal class InsightsSessionAccumulator(
         if (params.timeRange == TimeRange.ALL_TIME) fabric.add(session)
     }
 
+    private fun recordLastSessionDate(session: KnitSession) {
+        if (session.startedAt == lastSessionStarts[session.projectId]) {
+            lastSessionDates[session.projectId] =
+                Instant.ofEpochMilli(session.startedAt).atZone(session.analyticsZoneOr(params.zone)).toLocalDate()
+        }
+    }
+
     fun chart(interval: PaceGroupingInterval): SessionPaceAccumulator {
         require(interval == axis.interval)
         return chart
@@ -120,7 +130,8 @@ internal class InsightsSessionAccumulator(
                     minutes[index],
                     metric.totalRows,
                     project.lastSessionAt,
-                    Instant.ofEpochMilli(project.lastSessionAt).atZone(params.zone).toLocalDate(),
+                    lastSessionDates[project.projectId]
+                        ?: Instant.ofEpochMilli(project.lastSessionAt).atZone(params.zone).toLocalDate(),
                     metric.totalSeconds,
                     projectUnits[project.projectId],
                 )

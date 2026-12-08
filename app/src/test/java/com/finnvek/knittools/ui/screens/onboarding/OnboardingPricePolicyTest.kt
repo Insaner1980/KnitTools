@@ -60,6 +60,10 @@ class OnboardingPricePolicyTest {
             onboardingPriceMode(true, ProStatus.PRO_PURCHASED, false, BillingProductStatus.Loading, null),
         )
         assertEquals(
+            OnboardingPriceMode.Skip,
+            onboardingPriceMode(true, ProStatus.PRO_PURCHASED, false, BillingProductStatus.Available, offer),
+        )
+        assertEquals(
             OnboardingPriceMode.Continue,
             onboardingPriceMode(true, ProStatus.TRIAL_ACTIVE, false, BillingProductStatus.Loading, null),
         )

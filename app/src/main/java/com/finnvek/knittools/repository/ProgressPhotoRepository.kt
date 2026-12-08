@@ -13,6 +13,7 @@ import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -157,11 +158,22 @@ class ProgressPhotoRepository
             if (idChunks.isEmpty()) return
             val photos = idChunks.flatMap { chunk -> dao.getByIds(chunk) }
             if (photos.isEmpty()) return
-            transactionRunner.run {
-                photos
-                    .map { it.id }
-                    .distinctSqliteQueryChunks()
-                    .forEach { chunk -> dao.deleteByIds(chunk) }
+            val photoIdChunks = photos.map { it.id }.distinctSqliteQueryChunks()
+            try {
+                transactionRunner.run {
+                    photoIdChunks.forEach { chunk -> dao.deleteByIds(chunk) }
+                }
+            } catch (cancelled: CancellationException) {
+                withContext(ioDispatcher + NonCancellable) {
+                    // Room can commit before cancellation reaches the caller. Confirm which rows are gone.
+                    val remainingIds =
+                        runCatching { photoIdChunks.flatMap { dao.getByIds(it) }.mapTo(mutableSetOf()) { it.id } }
+                            .getOrNull()
+                    if (remainingIds != null) {
+                        cleanupDeletedPhotos(photos.filterNot { it.id in remainingIds })
+                    }
+                }
+                throw cancelled
             }
             cleanupDeletedPhotos(photos)
         }

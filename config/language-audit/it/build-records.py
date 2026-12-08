@@ -3,6 +3,7 @@ from pathlib import Path
 import collections
 import csv
 import hashlib
+import io
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -25,15 +26,18 @@ def read(path):
 def digest(path):
     return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
 
+outputs = {}
+
 def dump(name, value):
-    (OUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    outputs[name] = json.dumps(value, ensure_ascii=False, indent=2) + '\n'
 
 def tsv(name, rows, fields):
-    with (OUT / name).open('w', encoding='utf-8', newline='') as f:
+    with io.StringIO(newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields, delimiter='\t', lineterminator='\n')
         w.writeheader()
         for row in rows:
             w.writerow({k: str(row.get(k, '')).replace('\t', '\\t').replace('\r', '').replace('\n', '\\n') for k in fields})
+        outputs[name] = f.getvalue()
 
 def resources(directory):
     result = {}
@@ -44,6 +48,12 @@ def resources(directory):
                 assert key not in result, key
                 result[key] = (p.relative_to(ROOT).as_posix(), e)
     return result
+
+reviewed_inputs = json.loads((OUT / 'input-hashes.json').read_text('utf-8'))
+changed_inputs = [path for path, expected_hash in reviewed_inputs.items()
+    if not (ROOT / path).is_file() or digest(path) != expected_hash]
+if changed_inputs:
+    raise SystemExit('Italian audit inputs need a new review. No outputs written:\n' + '\n'.join(changed_inputs))
 
 target = resources('app/src/main/res/values-it')
 default = resources('app/src/main/res/values')
@@ -320,4 +330,6 @@ summary=dict(keys=len(target),strings=sum(e.tag=='string' for _,e in target.valu
     aliases=aliases,needle_rows=len(needles),size_rows=size_count,abbreviation_tokens=len(abbr),yarn_categories=len(weights),chart_symbols=len(symbols),care_symbols=len(care),
     shared_inputs=len(shared),shared_changes=[x['path'] for x in shared if x['result']!='MATCH'],unrelated_changes_since_start=changed_unrelated,input_files=len(inputs),structural_result='PASS')
 dump('inventory-summary.json',summary)
+for filename, content in outputs.items():
+    (OUT / filename).write_text(content, encoding='utf-8', newline='')
 print(json.dumps(summary,ensure_ascii=False,indent=2))

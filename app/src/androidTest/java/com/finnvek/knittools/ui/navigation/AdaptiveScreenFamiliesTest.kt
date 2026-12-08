@@ -147,10 +147,19 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
     @After
     fun restoreDisplay() {
         if (initialized) {
-            Espresso.closeSoftKeyboard()
-            windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
-            shell("wm size ${originalSize ?: "reset"}")
-            ProPolicyTestControl.setPurchased(false)
+            try {
+                Espresso.closeSoftKeyboard()
+            } finally {
+                try {
+                    windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
+                } finally {
+                    try {
+                        shell("wm size ${originalSize ?: "reset"}")
+                    } finally {
+                        ProPolicyTestControl.setPurchased(false)
+                    }
+                }
+            }
         }
     }
 

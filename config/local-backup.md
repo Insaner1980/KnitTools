@@ -2,7 +2,7 @@
 
 ## Current compatibility
 
-The database uses Room 2.8.5 and schema 30. Backups include 18 of its 20 tables. The installation-local `onboarding_projects` and `project_creation_receipts` tables are excluded. `BackupArchive.kt` accepts archive format 1, data versions 1 and 2, and schemas 25 through 30. The schema-25 inventory and dated test receipts below describe earlier work.
+The database uses Room 2.8.5 and schema 31. Backups include 18 of its 20 tables. The installation-local `onboarding_projects` and `project_creation_receipts` tables are excluded. `BackupArchive.kt` accepts archive format 1, data versions 1 and 2, and schemas 25 through 31. The schema-25 inventory and dated test receipts below describe earlier work.
 
 ## Storage audit and design (2026-09-13)
 
@@ -26,7 +26,7 @@ Use logical JSON-lines table export inside one Room transaction, with the existi
 
 Restore validates the archive and loads it into a separate current-schema Room database, including production constraint callbacks. Only afterwards can the user confirm replacement. New durable files have fresh names. One transaction replaces all 18 tables in the live singleton; rollback leaves old rows and old files intact. IDs are rebased above the destination high-water marks so stale UI/widget actions and delayed old-project cleanup cannot target restored content. Relationships and document keys are rebased together. A private file journal records cleanup candidates before publishing any new files. On success, failure, or next startup, cleanup retains every currently referenced file and deletes only unreferenced journal candidates. This uses the committed database as the recovery authority, including a crash between SQL commit and journal cleanup.
 
-The reader accepts archive format 1 and Room schemas 25 through 30. Exports use data version 1 unless distinct source PDFs have identical bytes. Those exports use data version 2 and require a reader that supports it.
+The reader accepts archive format 1 and Room schemas 25 through 31. Exports use data version 1 unless distinct source PDFs have identical bytes. Those exports use data version 2 and require a reader that supports it.
 
 ## Product and archive contract
 

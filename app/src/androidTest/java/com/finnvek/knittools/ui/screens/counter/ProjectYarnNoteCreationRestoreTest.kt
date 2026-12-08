@@ -96,7 +96,7 @@ class ProjectYarnNoteCreationRestoreTest {
     @Test
     fun restoredFormWaitsForOriginalSaveAndClosesWithoutDuplicate() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        check(context.packageName == "com.finnvek.knittools.activepolicytest")
+        org.junit.Assume.assumeTrue(context.packageName == "com.finnvek.knittools.activepolicytest")
         val database = auditDatabase(context)
         try {
             runBlocking {

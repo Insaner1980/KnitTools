@@ -7,8 +7,9 @@ import com.finnvek.knittools.data.local.ActiveSessionSchemaConstraints
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.SessionEntity
+import com.finnvek.knittools.data.time.SessionTimeSource
 import com.finnvek.knittools.domain.model.KnitSession
-import kotlinx.coroutines.delay
+import com.finnvek.knittools.domain.model.SessionTimeSnapshot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,7 +35,12 @@ class AuditPart12SessionLimitTest {
                         "SELECT n,1,1000,61000,0,1,1,60,1,'Europe/Helsinki' FROM seq",
                 )
                 assertEquals(99_999L, db.sessionDao().countCompletedSessions())
-                val repository = RoomCounterTestFixture(db, context).counterRepository()
+                var now = SessionTimeSnapshot(100_000L, 10_000L, 1L, "Europe/Helsinki")
+                val clock =
+                    object : SessionTimeSource {
+                        override fun snapshot() = now
+                    }
+                val repository = RoomCounterTestFixture(db, context).counterRepository(sessionTimeSource = clock)
                 val started = repository.startSession(1) as StartSessionResult.Started
                 val last =
                     KnitSession(
@@ -47,20 +53,22 @@ class AuditPart12SessionLimitTest {
                     )
                 repository.insertSession(last)
                 assertEquals(100_000L, db.sessionDao().countCompletedSessions())
-                delay(1_100)
-                val stopped = repository.stopSession(started.session.sessionToken, 1, 0, 0)
-                if (stopped is StopSessionResult.NeedsRecoveryReview) {
-                    assertEquals(
-                        RecoveryResolutionResult.HistoryLimitReached,
-                        repository.editRecoveryDurationAndStop(
-                            started.session.sessionToken,
-                            requireNotNull(stopped.session.recoveryIntervalToken),
-                            60,
+                now = now.copy(wallClockMillis = 101_100L, elapsedRealtimeMillis = 11_100L)
+                val token = started.session.sessionToken
+                assertEquals(StopSessionResult.HistoryLimitReached, repository.stopSession(token, 1, 0, 0))
+                now = now.copy(bootCount = 2L)
+                val recovery = repository.stopSession(token, 1, 0, 0)
+                assertTrue(recovery is StopSessionResult.NeedsRecoveryReview)
+                assertEquals(
+                    RecoveryResolutionResult.HistoryLimitReached,
+                    repository.editRecoveryDurationAndStop(
+                        token,
+                        requireNotNull(
+                            (recovery as StopSessionResult.NeedsRecoveryReview).session.recoveryIntervalToken,
                         ),
-                    )
-                } else {
-                    assertEquals(StopSessionResult.HistoryLimitReached, stopped)
-                }
+                        60,
+                    ),
+                )
                 assertEquals(started.session.sessionToken, db.sessionDao().getActiveSession()?.sessionToken)
                 assertTrue(
                     runCatching {

@@ -94,14 +94,15 @@ class AuditPart08LoadingUiTest {
             bitmap.recycle()
         }
         assertTrue(detail, layouts.isNotEmpty())
-        val size = node.fetchSemanticsNode().size
+        val semantics = node.fetchSemanticsNode()
+        val origin = semantics.positionInRoot
+        val visible = semantics.boundsInRoot
         layouts.forEach { layout ->
-            // Compose's semantics paragraph can retain maxWidth even when the actual text node is narrower.
-            // Check the rendered line extents, as GaugeScreenTest does, rather than paragraph-box overflow.
-            val width = minOf(size.width, layout.size.width)
             repeat(layout.lineCount) { line ->
-                assertTrue(detail, layout.getLineLeft(line) >= -1f && layout.getLineRight(line) <= width + 1f)
-                assertTrue(detail, layout.getLineBottom(line) <= size.height + 1f)
+                assertTrue(detail, origin.x + layout.getLineLeft(line) >= visible.left - 1f)
+                assertTrue(detail, origin.x + layout.getLineRight(line) <= visible.right + 1f)
+                assertTrue(detail, origin.y + layout.getLineTop(line) >= visible.top - 1f)
+                assertTrue(detail, origin.y + layout.getLineBottom(line) <= visible.bottom + 1f)
                 assertTrue(detail, !layout.isLineEllipsized(line))
             }
         }

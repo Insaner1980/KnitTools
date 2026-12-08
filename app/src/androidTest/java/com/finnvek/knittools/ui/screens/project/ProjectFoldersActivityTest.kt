@@ -34,6 +34,7 @@ import com.finnvek.knittools.data.local.ProjectFolderAssignmentEntity
 import com.finnvek.knittools.data.local.ProjectFolderEntity
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
+import com.finnvek.knittools.pro.findForegroundAppRoot
 import com.finnvek.knittools.pro.setTestProStatus
 import com.finnvek.knittools.ui.descendants
 import com.finnvek.knittools.widget.CounterWidgetReceiver
@@ -85,7 +86,9 @@ class ProjectFoldersActivityTest {
         val automation = instrumentation.uiAutomation
         val info = automation.serviceInfo
         originalAccessibilityFlags = info.flags
-        info.flags = info.flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        info.flags =
+            info.flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+            AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         automation.serviceInfo = info
         val app = ApplicationProvider.getApplicationContext<App>()
         database = app.database.get()
@@ -292,14 +295,32 @@ class ProjectFoldersActivityTest {
         waitForContentDescription(ALL_PROJECTS_SELECTED_DESCRIPTION)
         waitForText(folderProjectName)
         waitForText(widgetProjectName)
-        assertFixtureData()
+        assertFixtureData(allowSessionCheckpoint = true)
     }
 
-    private fun assertFixtureData() {
+    private fun assertFixtureData(allowSessionCheckpoint: Boolean = false) {
         runBlocking {
             assertEquals(folderId, database.projectFolderDao().getAssignment(folderProjectId)?.folderId)
             assertNull(database.projectFolderDao().getAssignment(widgetProjectId))
-            assertEquals(activeSessionFixture, database.sessionDao().getActiveSession())
+            val stored = checkNotNull(database.sessionDao().getActiveSession())
+            if (allowSessionCheckpoint) {
+                // Finishing the previous task can checkpoint elapsed time when the app pauses.
+                val initialElapsedMillis = activeSessionFixture.segmentStartedElapsedRealtimeMillis
+                val checkpointMillis = stored.segmentStartedElapsedRealtimeMillis - initialElapsedMillis
+                assertTrue(checkpointMillis >= 0L)
+                assertEquals(checkpointMillis / 1_000L, stored.checkpointedDurationSeconds)
+                assertEquals(
+                    activeSessionFixture.copy(
+                        checkpointedDurationSeconds = stored.checkpointedDurationSeconds,
+                        segmentStartedAtWallMillis = stored.segmentStartedAtWallMillis,
+                        segmentStartedElapsedRealtimeMillis = stored.segmentStartedElapsedRealtimeMillis,
+                        updatedAtWallMillis = stored.updatedAtWallMillis,
+                    ),
+                    stored,
+                )
+            } else {
+                assertEquals(activeSessionFixture, stored)
+            }
         }
     }
 
@@ -566,10 +587,7 @@ class ProjectFoldersActivityTest {
         val automation = instrumentation.uiAutomation
         // A widget or Activity transition can leave the previous Compose tree cached.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
-        val root = automation.rootInActiveWindow
-        return root
-            ?.takeIf { it.packageName == instrumentation.targetContext.packageName }
-            ?.let { findNode(it, matches) }
+        return instrumentation.findForegroundAppRoot()?.let { findNode(it, matches) }
     }
 
     private fun findNode(

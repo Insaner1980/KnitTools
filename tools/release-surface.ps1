@@ -245,7 +245,7 @@ function Get-RelativeFilesForRoots {
 
         if ((Get-Item -LiteralPath $path).PSIsContainer) {
             $files += @(
-                Get-ChildItem -LiteralPath $path -Recurse -File |
+                Get-ChildItem -LiteralPath $path -Recurse -File -Force |
                     ForEach-Object {
                         $_.FullName.Substring($RepoRoot.Length + 1).Replace("\", "/")
                     }
@@ -452,18 +452,18 @@ function Test-ExportedSurface {
 
     try {
         $package = "com.finnvek.knittools"
-        $expected = @{
+        $expected = [hashtable]::new(@{
             "activity|${package}.MainActivity" = "true"
             "receiver|${package}.widget.CounterWidgetReceiver" = "true"
             "receiver|${package}.widget.CounterWidgetActions" = "false"
             "provider|androidx.core.content.FileProvider" = "false"
-        }
-        $dependencyPermissions = @{
+        }, [StringComparer]::Ordinal)
+        $dependencyPermissions = [hashtable]::new(@{
             "service|androidx.glance.appwidget.GlanceRemoteViewsService" = "android.permission.BIND_REMOTEVIEWS"
             "service|androidx.work.impl.background.systemjob.SystemJobService" = "android.permission.BIND_JOB_SERVICE"
             "receiver|androidx.work.impl.diagnostics.DiagnosticsReceiver" = "android.permission.DUMP"
             "receiver|androidx.profileinstaller.ProfileInstallReceiver" = "android.permission.DUMP"
-        }
+        }, [StringComparer]::Ordinal)
 
         $manifestInputs = @([pscustomobject]@{ Path = $relativePath; Overlay = $false; Built = $false })
         $overlay = "app/src/release/AndroidManifest.xml"
@@ -481,7 +481,7 @@ function Test-ExportedSurface {
         foreach ($inputManifest in $manifestInputs) {
             $relativePath = $inputManifest.Path
             $xml = Read-XmlFile $relativePath
-            $components = @{}
+            $components = [hashtable]::new([StringComparer]::Ordinal)
             $toolsNamespace = "http://schemas.android.com/tools"
             foreach ($node in @($xml.DocumentElement.SelectNodes(
                 "application/activity|application/activity-alias|application/receiver|application/service|application/provider"
@@ -810,8 +810,10 @@ function Test-FirebaseBoundary {
                 (Get-AndroidAttribute $_ "name") -eq "firebase_crashlytics_collection_enabled"
             })
             $providers = @($app.SelectNodes("provider") | ForEach-Object { Get-AndroidAttribute $_ "name" })
-            $cct = @($app.SelectNodes("service/meta-data") | Where-Object {
-                (Get-AndroidAttribute $_ "value") -eq "cct"
+            $cct = @($app.SelectNodes("service") | Where-Object {
+                (Get-AndroidAttribute $_ "name") -ceq "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            } | ForEach-Object { $_.SelectNodes("meta-data") } | Where-Object {
+                (Get-AndroidAttribute $_ "value") -ceq "cct"
             } | ForEach-Object { Get-AndroidAttribute $_ "name" })
             if ($meta.Count -ne 1 -or (Get-AndroidAttribute $meta[0] "value") -ne "false" -or
                 "com.google.firebase.provider.FirebaseInitProvider" -in $providers -or
@@ -893,7 +895,7 @@ function Test-SentryBoundary {
         ) | Where-Object { Test-Path -LiteralPath (Join-RepoPath $_) }
         $sentryAliases = @(
             foreach ($line in Get-CodeLines "gradle/libs.versions.toml") {
-                if ($line.Text -match '^\s*([\w.-]+)\s*=\s*\{.*\b(?:group\s*=\s*"io\.sentry"|module\s*=\s*"io\.sentry:)') {
+                if ($line.Text -match '^\s*([\w.-]+)\s*=\s*(?:["'']io\.sentry:|\{.*\b(?:group\s*=\s*["'']io\.sentry["'']|module\s*=\s*["'']io\.sentry:))') {
                     $Matches[1] -replace '[-_]', '.'
                 }
             }
@@ -1067,8 +1069,13 @@ function Get-KnownRavelrySecretValues {
 
     $debugCredentialsPath = Join-RepoPath "debug.credentials.properties"
     if (Test-Path -LiteralPath $debugCredentialsPath) {
-        $rawLines = Get-Content -LiteralPath $debugCredentialsPath -Encoding UTF8
-        foreach ($line in $rawLines) {
+        $rawLines = @(Get-Content -LiteralPath $debugCredentialsPath -Encoding UTF8)
+        for ($index = 0; $index -lt $rawLines.Count; $index++) {
+            $line = $rawLines[$index]
+            if ($line -match '^\s*[#!]') { continue }
+            while ($index + 1 -lt $rawLines.Count -and [regex]::Match($line, '\\+$').Length % 2 -eq 1) {
+                $line = $line.Substring(0, $line.Length - 1) + $rawLines[++$index].TrimStart()
+            }
             if ($line -notmatch '^\s*([^#!=:\s][^!=:]*)\s*[=:]\s*(.*)\s*$') {
                 continue
             }
@@ -1105,6 +1112,29 @@ function Test-TextFileContainsSecret {
     return $false
 }
 
+function Test-StreamContainsSecret {
+    param([IO.Stream]$Stream, [string[]]$Needles)
+
+    if ($Needles.Count -eq 0) { return $false }
+    $encoding = [Text.Encoding]::GetEncoding(28591)
+    $reader = [IO.StreamReader]::new($Stream, $encoding, $false, 8192, $true)
+    try {
+        $buffer = [char[]]::new(65536)
+        $overlap = ($Needles | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum - 1
+        $tail = ''
+        while (($read = $reader.Read($buffer, 0, $buffer.Length)) -gt 0) {
+            $chunk = $tail + [string]::new($buffer, 0, $read)
+            foreach ($needle in $Needles) {
+                if ($chunk.IndexOf($needle, [StringComparison]::Ordinal) -ge 0) { return $true }
+            }
+            $tail = $chunk.Substring([Math]::Max(0, $chunk.Length - $overlap))
+        }
+        return $false
+    } finally {
+        $reader.Dispose()
+    }
+}
+
 function Test-BinaryFileContainsSecret {
     param(
         [string]$RelativePath,
@@ -1131,16 +1161,8 @@ function Test-BinaryFileContainsSecret {
                 foreach ($entry in $archive.Entries) {
                     $stream = $entry.Open()
                     try {
-                        $reader = [System.IO.StreamReader]::new($stream, $byteEncoding, $false)
-                        try {
-                            $text = $reader.ReadToEnd()
-                            foreach ($needle in $needles) {
-                                if ($text.IndexOf($needle, [System.StringComparison]::Ordinal) -ge 0) {
-                                    return $true
-                                }
-                            }
-                        } finally {
-                            $reader.Dispose()
+                        if (Test-StreamContainsSecret -Stream $stream -Needles $needles) {
+                            return $true
                         }
                     } finally {
                         $stream.Dispose()
@@ -1154,15 +1176,16 @@ function Test-BinaryFileContainsSecret {
         }
     }
 
-    $bytes = [System.IO.File]::ReadAllBytes($path)
-    $haystack = $byteEncoding.GetString($bytes)
-    foreach ($needle in $needles) {
-        if ($haystack.IndexOf($needle, [System.StringComparison]::Ordinal) -ge 0) {
-            return $true
+    try {
+        $stream = [IO.File]::OpenRead($path)
+        try {
+            return Test-StreamContainsSecret -Stream $stream -Needles $needles
+        } finally {
+            $stream.Dispose()
         }
+    } catch {
+        throw "Unable to read checked binary: $RelativePath"
     }
-
-    return $false
 }
 
 function Remove-SecretValuesFromDiagnostic {
@@ -1335,7 +1358,9 @@ function Test-RoomSchema {
             '(?(nested)(?!))\)\s*(?:(?:public|internal)\s+)?abstract\s+class\s+(?<class>[A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:androidx\.room\.)?RoomDatabase\b'
         $databases = @(
             foreach ($file in Get-RelativeFiles -RelativeDirectory $sourceRoot -Filter "*.kt") {
-                $text = [string](Read-TextFile $file) -replace '(?s)/\*.*?\*/', ''
+                $raw = Read-TextFile $file
+                if ($raw -notmatch '@(?:androidx\.room\.)?Database\s*\(') { continue }
+                $text = (Get-CodeLines $file).Text -join "`n"
                 foreach ($declaration in [regex]::Matches($text, $declarationPattern)) {
                     [pscustomobject]@{
                         Path = $file

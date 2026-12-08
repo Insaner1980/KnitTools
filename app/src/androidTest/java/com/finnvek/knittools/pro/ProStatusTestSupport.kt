@@ -1,10 +1,18 @@
 package com.finnvek.knittools.pro
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.finnvek.knittools.domain.model.SessionTimeSnapshot
+
+@Suppress("UNCHECKED_CAST")
+internal fun trialTestDataStore(context: Context): DataStore<Preferences> =
+    TrialManager.Companion::class.java
+        .getDeclaredMethod("getTrialDataStore", Context::class.java)
+        .apply { isAccessible = true }
+        .invoke(TrialManager.Companion, context) as DataStore<Preferences>
 
 internal suspend fun DataStore<Preferences>.seedTrialClock(
     now: SessionTimeSnapshot,
@@ -17,7 +25,7 @@ internal suspend fun DataStore<Preferences>.seedTrialClock(
         it[longPreferencesKey("trial_elapsed_duration_millis")] = elapsed
         it[longPreferencesKey("trial_anchor_wall_clock_millis")] = now.wallClockMillis
         it[longPreferencesKey("trial_anchor_elapsed_realtime_millis")] = now.elapsedRealtimeMillis
-        it[longPreferencesKey("trial_anchor_boot_count")] = checkNotNull(now.bootCount)
+        now.bootCount?.let { bootCount -> it[longPreferencesKey("trial_anchor_boot_count")] = bootCount }
     }
 }
 

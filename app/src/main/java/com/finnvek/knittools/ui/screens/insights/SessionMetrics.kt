@@ -306,11 +306,11 @@ private fun KnitSession.activeDurationSeconds(): Long =
     }
 
 private fun KnitSession.effectiveEndedAt(): Long {
+    if (endedAt > startedAt) return endedAt
     val start = Instant.ofEpochMilli(startedAt)
     val seconds = activeDurationSeconds().coerceAtLeast(1L)
     val remainingSeconds = Duration.between(start, Instant.ofEpochMilli(Long.MAX_VALUE)).seconds
-    val durationEnd = if (seconds > remainingSeconds) Long.MAX_VALUE else start.plusSeconds(seconds).toEpochMilli()
-    return maxOf(endedAt, durationEnd)
+    return if (seconds > remainingSeconds) Long.MAX_VALUE else start.plusSeconds(seconds).toEpochMilli()
 }
 
 private fun Instant.boundedEpochMillis(): Long =

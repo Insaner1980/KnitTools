@@ -67,6 +67,7 @@ class ProjectFolderMoveViewModelTest {
             viewModel.prepareProject(9)
             viewModel.retry()
             coVerify(exactly = 0) { repository.moveProjects(setOf(9), any()) }
+            coVerify(exactly = 2) { repository.moveProjects(any(), any()) }
         }
 
     @Test

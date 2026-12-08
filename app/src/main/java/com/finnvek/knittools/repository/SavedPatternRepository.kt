@@ -190,6 +190,9 @@ class SavedPatternRepository
             }
         }
 
+        internal suspend fun findSavedPatternIdByLocalPdfUri(localPdfUri: String): Long? =
+            dao.getByLocalPdfUri(localPdfUri)?.id
+
         internal suspend fun saveImportedPatternIfMissingInCurrentTransaction(
             patternUrl: String,
             name: String,

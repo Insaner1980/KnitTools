@@ -301,14 +301,18 @@ class AuditPart07DocumentBoundaryTest(
                     assertEquals(competingState, database.auditSnapshot())
                     // A count-only change does not reinterpret the explicit captured row as the new count.
                     val freshMapping = requireNotNull(documents.getDocument(a.id)).rowMapping
+                    assertTrue(
+                        fixture.counterRepository().applyMainCounterChange(projectId, MainCounterChange.Increment),
+                    )
+                    val afterCountChange = database.auditSnapshot()
                     val confirmed = serializeMapping(parseMapping(freshMapping) + RowMarker(10, 0, 0.65f))
                     assertTrue(counter.updatePatternRowMappingIfUnchanged(projectId, confirmed, a.id, freshMapping))
                     val stored = parseMapping(requireNotNull(documents.getDocument(a.id)).rowMapping)
                     assertTrue(stored.contains(RowMarker(10, 0, 0.65f)))
                     assertTrue(stored.contains(RowMarker(11, 1, 0.5f)))
                     assertTrue(stored.contains(RowMarker(99, 2, 0.9f)))
-                    assertEquals(11, database.counterProjectDao().getProject(projectId)?.count)
-                    assertUnrelated(competingState)
+                    assertEquals(12, database.counterProjectDao().getProject(projectId)?.count)
+                    assertUnrelated(afterCountChange)
                 }
 
                 1027, 1031 -> {
@@ -396,6 +400,11 @@ class AuditPart07DocumentBoundaryTest(
                 "Shared chart",
             ) is ProjectDocumentMutationResult.Added,
         )
+        val library = database.savedPatternDao().getByLocalPdfUri(a.localPdfUri)
+        if (library != null) {
+            fixture.savedPatternRepository.deleteById(library.id)
+        }
+        assertNull(database.savedPatternDao().getByLocalPdfUri(a.localPdfUri))
         assertEquals(a.localPdfUri, documents.getDocuments(otherProjectId).single().localPdfUri)
     }
 

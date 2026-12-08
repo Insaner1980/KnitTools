@@ -29,16 +29,16 @@ internal object ProjectSourceFiles {
 
     fun file(relativePath: String): Path = projectRoot().resolve(relativePath)
 
-    fun localizedStringFiles(): List<Path> {
+    fun localizedStringFiles(includeFeatureFiles: Boolean = false): List<Path> {
         val root = file("app/src/main/res")
         val result = mutableListOf<Path>()
         Files.walk(root).use { paths ->
             paths
                 .filter { path ->
-                    path.fileName.toString() == "strings.xml" &&
-                        path.parent.fileName
-                            .toString()
-                            .startsWith("values")
+                    val name = path.fileName.toString()
+                    val featureFile = includeFeatureFiles && name.startsWith("strings_") && name.endsWith(".xml")
+                    val directory = path.parent.fileName
+                    directory.toString().startsWith("values") && (name == "strings.xml" || featureFile)
                 }.forEach(result::add)
         }
         return result

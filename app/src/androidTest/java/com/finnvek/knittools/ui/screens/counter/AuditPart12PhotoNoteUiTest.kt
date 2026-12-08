@@ -56,6 +56,7 @@ import org.junit.runners.Parameterized
 import java.io.File
 import java.util.Locale
 import java.util.UUID
+import com.finnvek.knittools.ui.navigation.awaitKeyboard as awaitStableKeyboardInsets
 
 @RunWith(Parameterized::class)
 class AuditPart12PhotoNoteUiTest(
@@ -149,11 +150,14 @@ class AuditPart12PhotoNoteUiTest(
                     }
                 }
             }
-            val values = photoNoteEmojiCases() + ("b".repeat(101) to "b".repeat(100))
-            for ((input, expected) in values) {
-                editNote(
-                    input,
-                ).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))
+            awaitKeyboard(visible = false)
+            val values = listOf("b".repeat(101) to "b".repeat(100)) + photoNoteEmojiCases().asReversed()
+            var savedNote = requireNotNull(photo.note)
+            for ((index, sample) in values.withIndex()) {
+                val (input, expected) = sample
+                // The first edit checks the real keyboard. The subsequent input uses Compose semantics.
+                editNote(savedNote, input, expectKeyboard = index == 0)
+                    .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))
                 val save = compose.onNode(hasText(localized.getString(R.string.save)) and hasAnyAncestor(isDialog()))
                 save.assertIsDisplayed()
                 val density = localized.resources.displayMetrics.density
@@ -172,8 +176,9 @@ class AuditPart12PhotoNoteUiTest(
                             .note
                     },
                 )
+                savedNote = expected
             }
-            editNote("Cancelled change")
+            editNote(savedNote, "Cancelled change")
             compose
                 .onNode(
                     hasText(localized.getString(R.string.cancel)) and hasAnyAncestor(isDialog()),
@@ -181,7 +186,7 @@ class AuditPart12PhotoNoteUiTest(
                 .performTouchInput { click() }
             awaitKeyboard(visible = false)
             assertEquals(
-                "b".repeat(100),
+                savedNote,
                 runBlocking {
                     db
                         .progressPhotoDao()
@@ -193,7 +198,7 @@ class AuditPart12PhotoNoteUiTest(
             db.close()
             db = photoNoteTestDatabase(context, name)
             val stored = runBlocking { db.progressPhotoDao().getAllPhotosOnce().single() }
-            assertEquals("b".repeat(100), stored.note)
+            assertEquals(savedNote, stored.note)
             assertEquals(uri, stored.photoUri)
             assertEquals(projectId, stored.projectId)
             assertEquals(42, stored.rowNumber)
@@ -206,10 +211,16 @@ class AuditPart12PhotoNoteUiTest(
         }
     }
 
-    private fun editNote(input: String): SemanticsNodeInteraction {
+    private fun editNote(
+        initialText: String,
+        input: String,
+        expectKeyboard: Boolean = false,
+    ): SemanticsNodeInteraction {
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)).performTouchInput { longClick() }
         val field = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
-        field.assertIsDisplayed()
+        field
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(initialText)))
         val activityWindow = compose.activity.window.decorView
         compose.waitUntil(10_000) {
             WindowInspector.getGlobalWindowViews().any { it !== activityWindow && it.hasWindowFocus() }
@@ -223,21 +234,24 @@ class AuditPart12PhotoNoteUiTest(
             }
         // Route the tap through Android so the window manager focuses the same dialog that receives the IME.
         assertEquals("", shell("input tap ${origin[0] + center.x.toInt()} ${origin[1] + center.y.toInt()}").trim())
-        awaitKeyboard(visible = true)
-        return field.assertIsFocused().performSemanticsAction(SemanticsActions.SetText) {
+        field.assertIsFocused()
+        if (expectKeyboard) awaitKeyboard(visible = true)
+        return field.performSemanticsAction(SemanticsActions.SetText) {
             assertTrue(it(AnnotatedString(input)))
         }
     }
 
     private fun awaitKeyboard(visible: Boolean) {
         val activityWindow = compose.activity.window.decorView
-        compose.waitUntil(10_000) {
+        compose.waitUntil(conditionDescription = "Keyboard window visible=$visible", timeoutMillis = 10_000) {
             // A floating dialog can miss the IME inset notification while the keyboard is on screen.
             val windows = automation.windows
             windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION } &&
                 windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == visible &&
                 (visible || activityWindow.hasWindowFocus())
         }
+        // The next dialog needs a settled IME handoff from the focused Activity.
+        if (!visible) compose.awaitStableKeyboardInsets(visible = false)
     }
 
     companion object {

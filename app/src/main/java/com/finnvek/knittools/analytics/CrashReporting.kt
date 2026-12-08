@@ -7,6 +7,7 @@ import com.finnvek.knittools.App
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import java.nio.file.Files
@@ -21,77 +22,82 @@ internal class CrashReporting {
         private set
     private var initializedGeneration: String? = null
     private var client: FirebaseCrashlytics? = null
+    private var collectionMayBeEnabled = false
 
     /** Called serially by the application IO collector. The SDK owns a process-lifetime handler. */
-    @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.
     suspend fun applyConsent(
         app: App,
         generation: String?,
     ) {
-        try {
-            if (initializedGeneration != null) {
-                updateInitializedConsent(app, generation)
+        repeat(SETUP_ATTEMPTS) { attempt ->
+            try {
+                if (initializedGeneration != null) {
+                    updateInitializedConsent(app, generation)
+                    return
+                }
+                if (generation == null || committedGeneration(app) != generation) return
+                prepareStorage(app, generation)
+                if (committedGeneration(app) != generation) return
+
+                // Once initialization starts this process must never tag another generation's work.
+                initializedGeneration = generation
+                captureGeneration = generation
+                enableCollection(initializeClient(app))
                 return
-            }
-            if (generation == null) return
-            val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
-            if (marker.getString("prepared_generation", null) != generation) {
-                clearPreviousSessions(app.filesDir.toPath())
-                var attempts = 0
-                while (!marker.edit().putString("prepared_generation", generation).commit()) {
-                    if (++attempts >= 3) return
-                    kotlinx.coroutines.delay(100L * attempts)
-                    if (app.preferencesManager
-                            .get()
-                            .privacyChoices
-                            .first()
-                            ?.crashGeneration != generation
-                    ) {
-                        return
-                    }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                captureGeneration = null
+                if (attempt + 1 == SETUP_ATTEMPTS) {
+                    Log.w("CrashReporting", "Could not start crash reporting")
+                } else {
+                    delay(100L shl attempt)
                 }
             }
-            if (app.preferencesManager
-                    .get()
-                    .privacyChoices
-                    .first()
-                    ?.crashGeneration != generation
-            ) {
-                return
-            }
-            // Once initialization starts this process must never tag another generation's work.
-            initializedGeneration = generation
-            captureGeneration = generation
-            initializeClient(app).setCrashlyticsCollectionEnabled(true)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            captureGeneration = null
-            Log.w("CrashReporting", "Could not start crash reporting")
         }
     }
+
+    @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.
+    private fun prepareStorage(
+        app: App,
+        generation: String,
+    ) {
+        val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
+        if (marker.getString("prepared_generation", null) == generation) return
+        clearPreviousSessions(app.filesDir.toPath())
+        if (!marker.edit().putString("prepared_generation", generation).commit()) {
+            throw IOException("Could not save crash storage preparation")
+        }
+    }
+
+    private suspend fun committedGeneration(app: App): String? =
+        app.preferencesManager
+            .get()
+            .privacyChoices
+            .first()
+            ?.crashGeneration
 
     private suspend fun updateInitializedConsent(
         app: App,
         generation: String?,
     ) {
-        if (generation != initializedGeneration && captureGeneration != null) {
+        if (generation != initializedGeneration) {
             captureGeneration = null
-            client?.setCrashlyticsCollectionEnabled(false)
-        } else if (generation == initializedGeneration && captureGeneration == null) {
-            // A transient unreadable preference can recover to the same grant. A new grant always has a new ID.
-            if (app.preferencesManager
-                    .get()
-                    .privacyChoices
-                    .first()
-                    ?.crashGeneration != generation
-            ) {
-                return
+            if (collectionMayBeEnabled) {
+                checkNotNull(client).setCrashlyticsCollectionEnabled(false)
+                collectionMayBeEnabled = false
             }
-            val sdk = client ?: initializeClient(app)
-            sdk.setCrashlyticsCollectionEnabled(true)
+        } else if (captureGeneration == null) {
+            // A transient unreadable preference can recover to the same grant. A new grant always has a new ID.
+            if (committedGeneration(app) != generation) return
             captureGeneration = generation
+            enableCollection(client ?: initializeClient(app))
         }
+    }
+
+    private fun enableCollection(sdk: FirebaseCrashlytics) {
+        collectionMayBeEnabled = true
+        sdk.setCrashlyticsCollectionEnabled(true)
     }
 
     private fun initializeClient(app: App): FirebaseCrashlytics {
@@ -112,5 +118,9 @@ internal class CrashReporting {
             if (Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) continue
             Files.walk(path).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::delete) }
         }
+    }
+
+    private companion object {
+        const val SETUP_ATTEMPTS = 3
     }
 }

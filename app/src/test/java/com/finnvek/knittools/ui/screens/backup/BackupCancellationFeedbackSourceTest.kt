@@ -27,8 +27,9 @@ class BackupCancellationFeedbackSourceTest {
         assertTrue(Regex("""state\.busy -> \{\s*onCancel\(\)\s*}""").containsMatchIn(toolbar))
         assertTrue(Regex("else -> \\{\\s+onCancel\\(\\)\\s+onBack\\(\\)").containsMatchIn(toolbar))
         val progress = screen.substringAfter("private fun BackupProgress(").substringBefore("private fun phaseMessage")
-        assertTrue(progress.contains("if (phase != BackupPhase.RESTORING)"))
-        assertTrue(progress.contains("CancelButton(onCancel"))
+        assertTrue(
+            Regex("""if \(phase != BackupPhase\.RESTORING\) \{\s*CancelButton\(onCancel""").containsMatchIn(progress),
+        )
     }
 
     @Test fun incompleteDestinationGuidanceExistsInEveryConfiguredLocale() {

@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -136,7 +137,8 @@ fun MyYarnScreen(
     var pendingProAction by rememberSaveable { mutableStateOf<PendingYarnProAction?>(null) }
     var actionAwaitingEntitlement by rememberSaveable { mutableStateOf<PendingYarnProAction?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val deleteFailedMessage = stringResource(R.string.generic_error_unknown)
+    val operationFailedMessage = stringResource(R.string.generic_error_unknown)
+    var retryCreationFailed by rememberSaveable { mutableStateOf(false) }
     val requestAddYarn = {
         if (state.canCreateYarnCard) {
             showManualYarnSheet = true
@@ -152,9 +154,20 @@ fun MyYarnScreen(
         }
     }
 
-    LibraryErrorSnackbarEffect(state.deleteErrorId, actions.deliverDeleteError, snackbarHostState, deleteFailedMessage)
-
-    LibraryErrorSnackbarEffect(state.saveErrorId, actions.deliverSaveError, snackbarHostState, deleteFailedMessage)
+    LibraryErrorSnackbarEffect(
+        state.deleteErrorId,
+        actions.deliverDeleteError,
+        snackbarHostState,
+        operationFailedMessage,
+    )
+    if (!showManualYarnSheet) {
+        LibraryErrorSnackbarEffect(
+            state.saveErrorId,
+            actions.deliverSaveError,
+            snackbarHostState,
+            operationFailedMessage,
+        )
+    }
 
     LaunchedEffect(state.canCreateYarnCard, actionAwaitingEntitlement) {
         val action = actionAwaitingEntitlement ?: return@LaunchedEffect
@@ -166,7 +179,7 @@ fun MyYarnScreen(
             }
 
             PendingYarnProAction.RetryCreation -> {
-                if (showManualYarnSheet) actions.onRetryCreateYarnCard()
+                if (showManualYarnSheet) retryCreationFailed = !actions.onRetryCreateYarnCard()
             }
         }
     }
@@ -188,23 +201,42 @@ fun MyYarnScreen(
 
     if (showManualYarnSheet) {
         var submittedAtSuccessId by rememberSaveable { mutableStateOf<Long?>(null) }
+        var showSaveError by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(state.saveErrorId) {
+            if (state.saveErrorId > 0) {
+                actions.deliverSaveError(state.saveErrorId) { onShown ->
+                    showSaveError = true
+                    withFrameNanos { }
+                    onShown()
+                }
+            }
+        }
         LaunchedEffect(state.saveSuccessId) {
             val submittedAt = submittedAtSuccessId ?: return@LaunchedEffect
             if (state.saveSuccessId > submittedAt) showManualYarnSheet = false
         }
         ManualYarnCardSheet(
             saving = state.isSaving,
+            errorMessage =
+                when {
+                    retryCreationFailed -> stringResource(R.string.yarn_card_retry_save)
+                    showSaveError -> operationFailedMessage
+                    else -> null
+                },
             awaitingRetry =
                 pendingProAction == PendingYarnProAction.RetryCreation ||
                     actionAwaitingEntitlement == PendingYarnProAction.RetryCreation,
             onSave = { input ->
                 submittedAtSuccessId = state.saveSuccessId
+                showSaveError = false
+                retryCreationFailed = false
                 if (!actions.onCreateYarnCard(input)) {
                     pendingProAction = PendingYarnProAction.RetryCreation
                 }
             },
             onDismiss = {
                 showManualYarnSheet = false
+                retryCreationFailed = false
                 if (actionAwaitingEntitlement == PendingYarnProAction.RetryCreation) actionAwaitingEntitlement = null
                 if (pendingProAction == PendingYarnProAction.RetryCreation) pendingProAction = null
             },
@@ -278,6 +310,7 @@ internal fun ManualYarnCardSheet(
     showQuantity: Boolean = true,
     saving: Boolean = false,
     awaitingRetry: Boolean = false,
+    errorMessage: String? = null,
     @StringRes titleRes: Int = R.string.add_yarn_to_my_yarn,
     // Muokkauksessa ohje jätetään pois: "Aloita nimestä" ei päde, kun nimi on jo annettu.
     @StringRes bodyRes: Int? = R.string.manual_yarn_optional_details,
@@ -319,6 +352,9 @@ internal fun ManualYarnCardSheet(
                 },
             ),
     ) {
+        errorMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
         LabeledTextField(
             readOnly = readOnly,
             value = yarnName,

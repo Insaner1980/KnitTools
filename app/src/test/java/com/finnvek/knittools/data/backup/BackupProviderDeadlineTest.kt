@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 
 class BackupProviderDeadlineTest {
     @Test
-    fun stalledOptionalMetadataReturnsWithoutWaitingForTheProvider() =
+    fun stalledOptionalMetadataReturnsAndDoesNotBlockDestinationCleanup() =
         runBlocking {
             val releaseLookup = CountDownLatch(1)
             val cancelled = CountDownLatch(1)
@@ -34,6 +34,7 @@ class BackupProviderDeadlineTest {
                 assertNull(name)
                 assertTrue(cancelled.await(5, TimeUnit.SECONDS))
                 assertNull(ContentResolverBackupProviderIo.readOptionalMetadata({}) { "second lookup" })
+                assertEquals("removed", ContentResolverBackupProviderIo.runProviderCleanup { "removed" })
             } finally {
                 releaseLookup.countDown()
             }

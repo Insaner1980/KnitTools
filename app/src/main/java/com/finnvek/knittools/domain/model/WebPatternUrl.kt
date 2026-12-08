@@ -179,6 +179,7 @@ private fun normalizePublicHost(
                 .host(rawHost)
                 .build()
                 .host
+                .removeSuffix(".")
         } catch (_: IllegalArgumentException) {
             return null
         }

@@ -238,6 +238,7 @@
     <string name="edit_yarn_details">Modifica dettagli</string>
     <string name="add_yarn_photo">Aggiungi foto del filato</string>
     <string name="change_yarn_photo">Cambia foto del filato</string>
+    <string name="yarn_card_retry_save">Tocca di nuovo Salva per salvare questo filato.</string>
     <string name="manual_yarn_optional_details">Inizia con un nome. Marca, spessore, colore e bagno sono facoltativi.</string>
     <string name="project_yarn_quantity_format">Quantità: %d</string>
     <string name="save_to_my_yarn">Salva in “Il mio filato”</string>

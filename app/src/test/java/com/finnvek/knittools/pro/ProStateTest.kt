@@ -74,11 +74,10 @@ class ProStateTest {
 
     @Test
     fun `debug override unlocks every feature without changing purchase state`() {
-        assertTrue("Unit-testit ajetaan debug variantissa", BuildConfig.DEBUG)
         val state = ProState(status = ProStatus.TRIAL_EXPIRED)
 
         ProFeature.entries.forEach { feature ->
-            assertEquals(!ProPolicyTestControl.isActive, state.hasFeature(feature))
+            assertEquals(BuildConfig.DEBUG && !ProPolicyTestControl.isActive, state.hasFeature(feature))
             assertTrue(
                 "$feature pitäisi olla auki debug-overridella",
                 state.hasFeature(feature, debugUnlockAllFeatures = true),

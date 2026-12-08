@@ -22,7 +22,11 @@ class ContentResolverBackupProviderIoTest {
 
     private val resolver = mockk<ContentResolver>()
     private val context = mockk<Context> { every { contentResolver } returns resolver }
-    private val uri = mockk<Uri> { every { scheme } returns ContentResolver.SCHEME_CONTENT }
+    private val uri =
+        mockk<Uri> {
+            every { scheme } returns ContentResolver.SCHEME_CONTENT
+            every { authority } returns "backup"
+        }
 
     @Test
     fun missingReadAssetCanBeRetriedWithoutOpeningTheRawFile() =

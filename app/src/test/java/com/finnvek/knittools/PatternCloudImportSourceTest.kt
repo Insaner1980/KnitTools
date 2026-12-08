@@ -36,22 +36,24 @@ class PatternCloudImportSourceTest {
         val viewModel = ProjectSourceFiles.read(COUNTER_VIEW_MODEL)
         val copyIndex = viewModel.indexOf("patternDocumentStorage.copyPdfToInternal(")
         val finallyIndex = viewModel.indexOf("} finally {", copyIndex)
-        val releaseIndex =
-            viewModel.indexOf(
-                "if (acquiredGrant)",
-                finallyIndex,
-            )
-
         assertTrue(copyIndex >= 0)
         assertTrue(finallyIndex > copyIndex)
-        assertTrue(releaseIndex > finallyIndex)
+        val start = viewModel.indexOf('{', finallyIndex)
+        var depth = 1
+        val end =
+            (start + 1 until viewModel.length).first { index ->
+                when (viewModel[index]) {
+                    '{' -> depth++
+                    '}' -> depth--
+                }
+                depth == 0
+            }
         val release =
-            viewModel
-                .substring(releaseIndex)
-                .substringAfter("releasePersistableUriPermission(")
-                .substringBefore(")")
-        assertTrue(release.contains("sourceUri"))
-        assertTrue(release.contains("Intent.FLAG_GRANT_READ_URI_PERMISSION"))
+            Regex("""releasePersistableUriPermission\(\s*sourceUri,\s*Intent\.FLAG_GRANT_READ_URI_PERMISSION,?\s*\)""")
+        assertTrue(
+            "The copy's finally body must release the acquired grant",
+            release.containsMatchIn(viewModel.substring(start, end)),
+        )
     }
 
     @Test

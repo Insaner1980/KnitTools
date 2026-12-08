@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.screens.pattern
 
 import android.content.Context
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.net.toUri
@@ -81,10 +82,13 @@ class LibraryPatternAvailabilityRuntimeTest {
         var rendered: PatternRenderState? = null
         composeRule.setContent {
             KnitToolsTheme {
-                val state = rememberPatternRenderState(source.value, 0) {}
-                SideEffect {
-                    observedSource = source.value
-                    rendered = state
+                val uri = source.value
+                key(uri) {
+                    val state = rememberPatternRenderState(uri, 0) {}
+                    SideEffect {
+                        observedSource = uri
+                        rendered = state
+                    }
                 }
             }
         }

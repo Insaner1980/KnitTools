@@ -24,6 +24,12 @@ class ProjectLocalizationSourceTest {
     }
 
     @Test
+    fun `placeholder check detects undeclared conversions and skips literal percent escapes`() {
+        assertEquals(listOf("%1\$s", "%2\$d"), formatPlaceholders("%2\$d %% %1\$s"))
+        assertEquals(listOf("%1\$s", "%2\$f"), formatPlaceholders("%1\$s %2\$f"))
+    }
+
+    @Test
     fun `default project formats keep the exact English wording`() {
         val source = ProjectSourceFiles.read(DEFAULT_STRINGS)
 
@@ -37,7 +43,7 @@ class ProjectLocalizationSourceTest {
         val source = ProjectSourceFiles.read(PROJECT_LIST_ITEM)
 
         assertTrue(source.contains(".getRelativeTimeSpanString("))
-        assertTrue(source.contains("if (now - timestamp < DateUtils.MINUTE_IN_MILLIS)"))
+        assertTrue(source.contains("if (now - timestamp in 0 until DateUtils.MINUTE_IN_MILLIS)"))
         assertFalse(source.contains("DateUtils.DAY_IN_MILLIS"))
         assertFalse(source.contains("DateUtils.WEEK_IN_MILLIS"))
         assertFalse(source.contains("formatDateRange("))
@@ -60,6 +66,7 @@ class ProjectLocalizationSourceTest {
         FORMAT_PLACEHOLDER_REGEX
             .findAll(value)
             .map { it.value }
+            .filterNot { it == "%%" }
             .sorted()
             .toList()
 
@@ -70,7 +77,8 @@ class ProjectLocalizationSourceTest {
         private const val STRING_VALUE_REGEX = "<string name=\\\"%s\\\">([^<]*)</string>"
         private const val MIDDLE_DOT = '\u00b7'
 
-        private val FORMAT_PLACEHOLDER_REGEX = "%\\d+\\$[sd]".toRegex()
+        private val FORMAT_PLACEHOLDER_REGEX =
+            Regex("""%%|%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?(?:[tT][a-zA-Z]|[a-zA-Z])""")
         private val EXPECTED_LOCALE_DIRECTORIES =
             setOf(
                 "values",

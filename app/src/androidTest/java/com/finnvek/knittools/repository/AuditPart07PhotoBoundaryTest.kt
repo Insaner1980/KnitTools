@@ -75,8 +75,14 @@ class AuditPart07PhotoBoundaryTest(
         private val reached = CompletableDeferred<String>()
         private val release = CompletableDeferred<Unit>()
         private val blockFirst = AtomicBoolean(true)
+        private val pruneReferenceRead = CompletableDeferred<Unit>()
         private val gatedDao =
             object : YarnCardDao by dao {
+                override fun getAllCards(): kotlinx.coroutines.flow.Flow<List<YarnCardEntity>> {
+                    pruneReferenceRead.complete(Unit)
+                    return dao.getAllCards()
+                }
+
                 override suspend fun updatePhotoUri(
                     id: Long,
                     photoUri: String,
@@ -115,11 +121,15 @@ class AuditPart07PhotoBoundaryTest(
                 assertEquals(before, dao.getCard(1))
                 assertTrue(old.exists())
                 val prune = async(start = CoroutineStart.UNDISPATCHED) { repository.pruneUnreferencedPhotoFiles() }
-                assertFalse("Prune must wait for unpublished copy", prune.isCompleted)
-                assertTrue(copied.exists())
-                release.complete(Unit)
+                try {
+                    assertFalse("Prune must wait for unpublished copy", pruneReferenceRead.isCompleted)
+                    assertTrue(copied.exists())
+                } finally {
+                    release.complete(Unit)
+                }
                 assertTrue(pending.await())
                 prune.await()
+                assertTrue("Prune reads references after publication", pruneReferenceRead.isCompleted)
                 assertEquals(before.copy(photoUri = uri(copied)), dao.getCard(1))
                 assertTrue(copied.exists())
                 assertFalse(old.exists())

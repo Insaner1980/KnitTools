@@ -74,7 +74,9 @@ class BillingPriceRefreshTest {
 
                 manager.onPriceViewResumed()
                 runCurrent()
-                manager.launchPurchaseFlow(activity, manager.selectedOffer.value)
+                val refreshedQuote = manager.selectedOffer.value
+                assertEquals(14_990_000L, refreshedQuote?.priceAmountMicros)
+                manager.launchPurchaseFlow(activity, refreshedQuote)
 
                 verify(exactly = 1) { client.launchBillingFlow(activity, any()) }
             } finally {

@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
+import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
 @Composable
@@ -40,10 +41,7 @@ internal fun PatternAnnotationLayerPanel(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             if (showTitle) {
-                Text(
-                    text = stringResource(R.string.pattern_annotations_layers),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                SectionLabel(text = stringResource(R.string.pattern_annotations_layers))
             }
             PatternAnnotationLayerRow(
                 title = stringResource(R.string.pattern_annotations_master),

@@ -233,6 +233,7 @@
     <string name="edit_yarn_details">Details bearbeiten</string>
     <string name="add_yarn_photo">Garnfoto hinzufügen</string>
     <string name="change_yarn_photo">Garnfoto ändern</string>
+    <string name="yarn_card_retry_save">Tippe erneut auf Speichern, um dieses Garn zu speichern.</string>
     <string name="manual_yarn_optional_details">Beginne mit einem Namen. Marke, Stärke, Farbe und Partie sind optional.</string>
     <string name="project_yarn_quantity_format">Menge: %d</string>
     <string name="save_to_my_yarn">In meinem Garn speichern</string>

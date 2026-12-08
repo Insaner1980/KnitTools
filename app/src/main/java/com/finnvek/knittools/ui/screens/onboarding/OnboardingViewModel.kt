@@ -196,13 +196,18 @@ class OnboardingViewModel
                 writes.withLock {
                     try {
                         persist(draft)
-                        if (demoConsent != null && demoConsent == privacyChoices.value) {
-                            analytics.track(UsageEvent.ONBOARDING_DEMO_USED)
-                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         _state.update { it.copy(messageRes = R.string.journey_save_failed) }
+                        return@launch
+                    }
+                }
+                if (demoConsent != null) {
+                    viewModelScope.launch {
+                        if (demoConsent == privacyChoices.value) {
+                            runCatching { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+                        }
                     }
                 }
             }

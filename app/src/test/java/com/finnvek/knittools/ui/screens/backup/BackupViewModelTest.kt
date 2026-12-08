@@ -125,7 +125,11 @@ class BackupViewModelTest {
     @Test fun completedExportCannotBeCancelledWhileOnboardingIsSaving() =
         runTest(dispatcher) {
             val saved = CompletableDeferred<Unit>()
-            coEvery { onboarding.markBackupCreated() } coAnswers { saved.await() }
+            var onboardingSaved = false
+            coEvery { onboarding.markBackupCreated() } coAnswers {
+                saved.await()
+                onboardingSaved = true
+            }
             val viewModel = BackupViewModel(repository, onboarding)
             store.put("backup", viewModel)
             viewModel.export(uri)
@@ -140,6 +144,7 @@ class BackupViewModelTest {
                 saved.complete(Unit)
                 runCurrent()
             }
+            assertTrue(onboardingSaved)
         }
 
     private fun cancellation(phase: BackupPhase) =

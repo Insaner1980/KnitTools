@@ -155,7 +155,6 @@ fun ProjectListScreen(
     val completed = content.completed
     val activeSession = content.activeSession
     val activeSessionDuration by viewModel.activeSessionDuration.collectAsStateWithLifecycle()
-    SideEffect { onStartupReady(!content.isLoading) }
     val pendingCompletionSessionAction by viewModel.pendingCompletionSessionAction.collectAsStateWithLifecycle()
     val pendingDeletionSessionAction by viewModel.pendingDeletionSessionAction.collectAsStateWithLifecycle()
     val continueKnitting = content.continueKnitting
@@ -169,6 +168,10 @@ fun ProjectListScreen(
     val sortOrder = content.preferences.projectSortOrder
     val folderState by viewModel.folderState.collectAsStateWithLifecycle()
     val selectedFolderFilter by viewModel.selectedFolderFilter.collectAsStateWithLifecycle()
+    val folderLoadingFailed =
+        folderState.snapshot == null && folderState.readFailed &&
+            selectedFolderFilter != ProjectFolderFilter.AllProjects
+    SideEffect { onStartupReady(!content.isLoading || folderLoadingFailed) }
     val hasHiddenCompletedProjects by viewModel.hasHiddenCompletedProjects.collectAsStateWithLifecycle()
     val projectCreationError by viewModel.projectCreationError.collectAsStateWithLifecycle()
     val folders = folderState.snapshot?.folders.orEmpty()
@@ -228,8 +231,9 @@ fun ProjectListScreen(
             restoreSelectorFocus = false
         }
     }
-    CollectWithLifecycleEffect({ viewModel.folderEvents }) { result ->
-        when (result) {
+    CollectWithLifecycleEffect({ viewModel.folderEvents }) { event ->
+        if (!viewModel.ownsFolderEvent(event)) return@CollectWithLifecycleEffect
+        when (val result = event.result) {
             is ProjectFolderMutationResult.Created, is ProjectFolderMutationResult.Renamed -> {
                 showFolderNameDialog = false
             }
@@ -722,6 +726,7 @@ fun ProjectListScreen(
                         folders = folders,
                         hasHiddenCompletedProjects = hasHiddenCompletedProjects,
                         isLoading = content.isLoading,
+                        folderLoadingFailed = folderLoadingFailed,
                         hasAnyProject = content.hasAnyProject,
                         showBackupNotice = showBackupNotice,
                         showPrivacyUpdate = showPrivacyUpdate,
@@ -737,6 +742,7 @@ fun ProjectListScreen(
                         onToggleSelection = { viewModel.toggleProjectSelection(it) },
                         onEnterMultiSelect = { viewModel.enterMultiSelectMode(it) },
                         onShowCompleted = viewModel::toggleShowCompleted,
+                        onRetryFolderLoading = viewModel::retryFolderLoading,
                         onCreateProject = requestProjectCreation,
                         onDismissWelcome = viewModel::dismissWelcome,
                         onOpenTools = { viewModel.chooseWelcomeTools(onOpenTools) },
@@ -1129,6 +1135,7 @@ data class ProjectListContentState(
     val folders: List<ProjectFolder> = emptyList(),
     val hasHiddenCompletedProjects: Boolean = false,
     val isLoading: Boolean = false,
+    val folderLoadingFailed: Boolean = false,
     val hasAnyProject: Boolean = true,
     val showBackupNotice: Boolean = false,
     val showPrivacyUpdate: Boolean = false,
@@ -1147,6 +1154,7 @@ data class ProjectListContentActions(
     // CPD-ON
     val onDeleteSwipe: (Long, String) -> Unit,
     val onShowCompleted: () -> Unit = {},
+    val onRetryFolderLoading: () -> Unit = {},
     val onCreateProject: () -> Unit = {},
     val onDismissWelcome: () -> Unit = {},
     val onOpenTools: () -> Unit = {},
@@ -1194,6 +1202,18 @@ private fun ProjectListContent(
                         },
                 ),
         ) {
+            if (state.folderLoadingFailed) {
+                fullWidthItem {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FolderError(
+                            message = stringResource(R.string.folder_load_error),
+                            onRetry = actions.onRetryFolderLoading,
+                            enabled = true,
+                        )
+                    }
+                }
+                return@LazyVerticalGrid
+            }
             if (state.isLoading) {
                 fullWidthItem { Text(stringResource(R.string.folder_loading)) }
                 return@LazyVerticalGrid

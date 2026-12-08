@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
@@ -11,6 +12,7 @@ import com.finnvek.knittools.App
 import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.R
 import com.finnvek.knittools.pro.ProPolicyTestControl
+import com.finnvek.knittools.pro.findForegroundAppRoot
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.widget.WidgetEntryPoint
@@ -33,7 +35,9 @@ abstract class HistoryNavigationTest(
     private var purchaseOverridden = false
     protected var id = 0L
     protected val name = namePrefix + UUID.randomUUID().toString().take(8)
-    protected val automation get() = InstrumentationRegistry.getInstrumentation().uiAutomation
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    protected val automation get() = instrumentation.uiAutomation
+    private var originalAccessibilityFlags: Int? = null
 
     protected fun label(resource: Int): String {
         val stepResource =
@@ -54,6 +58,10 @@ abstract class HistoryNavigationTest(
         check(app.packageName.endsWith(".notestest") || app.packageName.endsWith(".activepolicytest")) {
             "Runtime fixtures require an isolated test package"
         }
+        val serviceInfo = automation.serviceInfo
+        originalAccessibilityFlags = serviceInfo.flags
+        serviceInfo.flags = serviceInfo.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        automation.serviceInfo = serviceInfo
         repository = EntryPointAccessors.fromApplication(app, WidgetEntryPoint::class.java).counterRepository()
         runBlocking(Dispatchers.IO) {
             if (ProPolicyTestControl.isActive) {
@@ -81,7 +89,13 @@ abstract class HistoryNavigationTest(
             try {
                 runBlocking(Dispatchers.IO) { if (id > 0) repository.deleteProject(id) }
             } finally {
-                if (purchaseOverridden) ProPolicyTestControl.reset()
+                try {
+                    if (purchaseOverridden) ProPolicyTestControl.reset()
+                } finally {
+                    originalAccessibilityFlags?.let { flags ->
+                        automation.serviceInfo = automation.serviceInfo.apply { this.flags = flags }
+                    }
+                }
             }
         }
     }
@@ -151,9 +165,11 @@ abstract class HistoryNavigationTest(
 
     protected fun find(matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
-        val root = automation.rootInActiveWindow ?: return null
+        val root = findAppWindow() ?: return null
         return find(root, matches)
     }
+
+    protected fun findAppWindow(): AccessibilityNodeInfo? = instrumentation.findForegroundAppRoot()
 
     private fun find(
         node: AccessibilityNodeInfo,

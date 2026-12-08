@@ -19,9 +19,11 @@ import com.finnvek.knittools.data.local.PatternAnnotationSchemaConstraints
 import com.finnvek.knittools.data.local.PatternBookmarkEntity
 import com.finnvek.knittools.data.local.ProjectDocumentSchemaConstraints
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
+import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.domain.model.FreehandPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
+import com.finnvek.knittools.domain.model.PatternAnnotationDocumentKey
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.PatternAnnotationPayloadCodec
 import com.finnvek.knittools.domain.model.ProjectDocument
@@ -243,6 +245,66 @@ class ProjectDocumentRuntimeIntegrationTest {
             assertTrue(repository.remove(secondProject, secondDocument.id) is ProjectDocumentMutationResult.Removed)
             assertTrue(repository.getDocuments(secondProject).isEmpty())
             assertNull(layerRepository.getActiveProjectLayer(secondProject))
+        }
+
+    @Test
+    fun reattachingAnUnlinkedMigratedPdfReusesItsProjectLayerAndBookmark() =
+        runTest {
+            val projects = database.counterProjectDao()
+            val projectId = projects.insert(CounterProjectEntity(name = "Migrated project"))
+            val otherProjectId = projects.insert(CounterProjectEntity(name = "Unrelated project"))
+            val file = createPdf("legacy-chart.pdf", Color.GREEN)
+            val uri = Uri.fromFile(file).toString()
+            val savedPatternId =
+                requireNotNull(savedPatternRepository.saveImportedPatternIfMissing(uri, "Library chart"))
+            val legacyKey = PatternAnnotationDocumentKey.legacyProject(projectId)
+            val savedKey = PatternAnnotationDocumentKey.savedPattern(savedPatternId)
+            val legacyDocument =
+                ProjectDocument(
+                    projectId = projectId,
+                    savedPatternId = null,
+                    documentKey = legacyKey,
+                    label = "Migrated chart",
+                    localPdfUri = uri,
+                    sortOrder = 0,
+                    isPrimary = true,
+                    currentPage = 0,
+                    rowMapping = null,
+                    readingLineEnabled = false,
+                    readingLineYFraction = 0.5f,
+                    readingLineFollowCurrentRow = false,
+                    verticalReadingGuideEnabled = false,
+                    verticalReadingGuideXFraction = 0.5f,
+                    createdAt = 1L,
+                    updatedAt = 1L,
+                )
+            val documentId = database.projectDocumentDao().insert(legacyDocument.toEntity())
+            val layer = layerRepository.activateProjectLayer(projectId, legacyKey)
+            val otherKey = PatternAnnotationDocumentKey.legacyProject(otherProjectId)
+            val other = layerRepository.activateProjectLayer(otherProjectId, otherKey)
+            val annotations = database.patternAnnotationDao()
+            val annotation = annotation(layer.id, 0)
+            val annotationId = annotations.insert(annotation)
+            val bookmarks = database.patternBookmarkDao()
+            val bookmark = bookmark(projectId, legacyKey, "Saved row")
+            val bookmarkId = bookmarks.insert(bookmark)
+
+            assertTrue(repository.remove(projectId, documentId) is ProjectDocumentMutationResult.Removed)
+            assertTrue(repository.getDocuments(projectId).isEmpty())
+            assertNull(layerRepository.getActiveProjectLayer(projectId))
+            assertTrue(file.isFile)
+            val reattached =
+                repository.addSavedPattern(
+                    projectId,
+                    savedPatternId,
+                ) as ProjectDocumentMutationResult.Added
+
+            assertEquals(savedKey, reattached.document.documentKey)
+            assertEquals(layer.id, layerRepository.getActiveProjectLayer(projectId)?.id)
+            assertNull(database.patternAnnotationLayerDao().getProjectLayer(projectId, legacyKey))
+            assertEquals(annotation.copy(id = annotationId), annotations.getPageBounded(layer.id, 0).single())
+            assertEquals(bookmark.copy(id = bookmarkId, documentKey = savedKey), bookmarks.getById(bookmarkId))
+            assertEquals(other, layerRepository.getActiveProjectLayer(otherProjectId))
         }
 
     @Test

@@ -44,20 +44,27 @@ internal fun rememberAnnotationModeControls(
 ): AnnotationModeControls {
     var active by rememberSaveable(patternUri) { mutableStateOf(false) }
     var showLayers by rememberSaveable(patternUri) { mutableStateOf(false) }
-    BackHandler(enabled = active) { active = false }
+    val documentLoaded = patternUri != null
+    val annotationActive = documentLoaded && active
+    BackHandler(enabled = annotationActive) { active = false }
     // Lukutilassa kosketus selaa: edellisellä kerralla valittu kynä ei saa jäädä piirtämään.
-    LaunchedEffect(active, activeTool) {
-        if (!active && activeTool != PatternAnnotationTool.BROWSE) onToolSelected(PatternAnnotationTool.BROWSE)
+    LaunchedEffect(annotationActive, activeTool) {
+        if (!annotationActive &&
+            activeTool != PatternAnnotationTool.BROWSE
+        ) {
+            onToolSelected(PatternAnnotationTool.BROWSE)
+        }
     }
     return AnnotationModeControls(
-        active = active,
+        active = annotationActive,
         toggle = {
-            val entering = !active
-            active = entering
-            if (entering && activeTool == PatternAnnotationTool.BROWSE) onToolSelected(PatternAnnotationTool.PEN)
+            if (documentLoaded) {
+                active = !active
+                if (active && activeTool == PatternAnnotationTool.BROWSE) onToolSelected(PatternAnnotationTool.PEN)
+            }
         },
-        showLayers = showLayers,
-        openLayers = { showLayers = true },
+        showLayers = documentLoaded && showLayers,
+        openLayers = { if (documentLoaded) showLayers = true },
         closeLayers = { showLayers = false },
     )
 }

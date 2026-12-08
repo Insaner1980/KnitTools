@@ -286,6 +286,12 @@ fun ProjectContentHost(
     var showStitchDialog by rememberSaveable { mutableStateOf(false) }
     var enableStitchTrackingOnConfirm by rememberSaveable { mutableStateOf(false) }
     var showPatternPicker by rememberSaveable { mutableStateOf(false) }
+    var patternPickerProjectId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    fun openPatternPicker() {
+        patternPickerProjectId = state.projectId
+        showPatternPicker = true
+    }
     var initialCameraRequestId by rememberSaveable { mutableStateOf<String?>(null) }
     var patternPickerMode by rememberSaveable { mutableStateOf(PatternPickerMode.INITIAL_PROJECT_PATTERN) }
     var pendingWebPatternId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -589,7 +595,7 @@ fun ProjectContentHost(
                 onShowDocuments = { showDocumentsSheet = true },
                 onShowPatternPicker = {
                     patternPickerMode = PatternPickerMode.INITIAL_PROJECT_PATTERN
-                    showPatternPicker = true
+                    openPatternPicker()
                 },
                 onOpenSavedPatternDetail = { state.linkedPattern?.id?.let(onSavedPatternDetail) },
                 onOpenNotes = requestNotes,
@@ -721,6 +727,7 @@ fun ProjectContentHost(
                 notes = state.notes,
                 notesSaveFailed = state.notesSaveFailed,
                 showPatternPicker = showPatternPicker,
+                patternPickerProjectId = patternPickerProjectId,
                 initialCameraRequestId = initialCameraRequestId,
                 projectId = state.projectId,
                 isRestoringProject = state.isRestoringProject,
@@ -835,7 +842,7 @@ fun ProjectContentHost(
                 showDocumentsSheet = false
                 projectDocumentError = null
                 patternPickerMode = PatternPickerMode.ADD_READABLE_PROJECT_DOCUMENT
-                showPatternPicker = true
+                openPatternPicker()
             },
             onClearError = { projectDocumentError = null },
         )
@@ -1229,7 +1236,7 @@ fun ProjectContentHost(
                 TrialJourneyAction.PatternCamera -> {
                     initialCameraRequestId = journeyRequest?.requestId
                     patternPickerMode = PatternPickerMode.ADD_READABLE_PROJECT_DOCUMENT
-                    showPatternPicker = true
+                    openPatternPicker()
                 }
 
                 else -> {
@@ -1266,7 +1273,7 @@ fun ProjectContentHost(
 
                                 ProjectSetupItem.PATTERN -> {
                                     patternPickerMode = PatternPickerMode.INITIAL_PROJECT_PATTERN
-                                    showPatternPicker = true
+                                    openPatternPicker()
                                 }
 
                                 ProjectSetupItem.YARN -> {
@@ -1305,7 +1312,7 @@ fun ProjectContentHost(
                                 } else {
                                     PatternPickerMode.ADD_READABLE_PROJECT_DOCUMENT
                                 }
-                            showPatternPicker = true
+                            openPatternPicker()
                         }
                     },
                     onReminders = { openProjectContent { showRemindersSheet = true } },
@@ -1928,6 +1935,7 @@ data class CounterSheetState(
     val showNotesSheet: Boolean,
     val notes: String,
     val showPatternPicker: Boolean,
+    val patternPickerProjectId: Long? = null,
     val projectId: Long?,
     val savedPatterns: List<SavedPattern>,
     val canUseCameraScan: Boolean,
@@ -1957,7 +1965,7 @@ data class CounterSheetActions(
     val onNotesExpand: () -> Unit,
     val onPatternPickerDismiss: () -> Unit,
     val onPatternFileSelected: (String, String, Long) -> Unit,
-    val onSavedPatternSelected: (SavedPattern) -> Unit,
+    val onSavedPatternSelected: (SavedPattern, Long?) -> Unit,
     val onImportFromRavelry: () -> Unit,
     val onAddWebPattern: () -> Unit,
     val onSeePro: () -> Unit,
@@ -2018,7 +2026,7 @@ private fun CounterScreenSheets(
             proAccessReady = state.proAccessReady,
             mode = state.patternPickerMode,
             excludedSavedPatternIds = state.attachedSavedPatternIds,
-            onSavedPatternSelected = actions.onSavedPatternSelected,
+            onSavedPatternSelected = { actions.onSavedPatternSelected(it, state.patternPickerProjectId) },
             onDocumentSelected = actions.onPatternFileSelected,
             onImportFromRavelry = actions.onImportFromRavelry,
             onAddWebPattern = actions.onAddWebPattern,
@@ -2433,18 +2441,21 @@ private fun rememberCounterSheetActions(
             onPatternFileSelected = { uri, name, owner ->
                 attachProjectPatternWithFeedback(viewModel, uri, name, owner, onPatternImportResult)
             },
-            onSavedPatternSelected = { pattern ->
-                // Pyynnön projekti kulkee tuloksen mukana, jottei myöhäinen tulos osu uuteen projektiin.
-                val requestProjectId = viewModel.uiState.value.projectId
-                if (pattern.isWebPatternCompatible && requestProjectId == null) {
-                    onPatternMetadataAttachFailed()
-                } else if (pattern.isWebPatternCompatible && requestProjectId != null) {
-                    viewModel.attachSavedPatternMetadata(pattern.id, projectId = requestProjectId) { result ->
+            onSavedPatternSelected = onSelect@{ pattern, requestProjectId ->
+                if (requestProjectId == null || requestProjectId != viewModel.uiState.value.projectId) return@onSelect
+                if (pattern.isWebPatternCompatible) {
+                    val selectionVersion = viewModel.currentProjectSelectionVersion
+                    viewModel.attachSavedPatternMetadata(pattern.id, projectId = requestProjectId) onResult@{ result ->
+                        if (selectionVersion != viewModel.currentProjectSelectionVersion ||
+                            requestProjectId != viewModel.uiState.value.projectId
+                        ) {
+                            return@onResult
+                        }
                         when (result) {
                             is SavedPatternMetadataMutationResult.Attached,
                             is SavedPatternMetadataMutationResult.AlreadyAttached,
                             -> {
-                                if (requestProjectId == viewModel.uiState.value.projectId) onHidePatternPicker()
+                                onHidePatternPicker()
                             }
 
                             is SavedPatternMetadataMutationResult.ReplacementRequired -> {

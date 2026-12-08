@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.billing.BillingProductStatus
+import com.finnvek.knittools.billing.BillingUserMessage
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.TrialManager
@@ -49,6 +50,7 @@ class TrialJourneyStartViewModelTest {
         every { billing.purchaseQueryFailed } returns MutableStateFlow(false)
         every { billing.selectedOffer } returns MutableStateFlow(null)
         every { billing.productStatus } returns MutableStateFlow(BillingProductStatus.Loading)
+        every { billing.productQueryInFlight } returns MutableStateFlow(false)
         every { billing.purchaseFlowInFlight } returns MutableStateFlow(false)
         every { billing.purchaseMessages } returns MutableSharedFlow()
     }
@@ -118,6 +120,33 @@ class TrialJourneyStartViewModelTest {
                 assertFalse("Unexpected journey for $result", coordinator.pending.value)
                 assertFalse(viewModel.isStartingTrial.value)
             }
+        }
+
+    @Test
+    fun `unchanged price refresh clears only its transient message`() =
+        runTest {
+            val refreshing = MutableStateFlow(false)
+            val messages = MutableSharedFlow<BillingUserMessage>(extraBufferCapacity = 1)
+            every { billing.productQueryInFlight } returns refreshing
+            every { billing.purchaseMessages } returns messages
+            val model = ProUpgradeViewModel(manager, billing, coordinator)
+            store.put("upgrade", model)
+            runCurrent()
+
+            refreshing.value = true
+            messages.tryEmit(BillingUserMessage.PRICE_REFRESHING)
+            runCurrent()
+            assertEquals(R.string.billing_price_refreshing, model.statusMessageRes.value)
+            refreshing.value = false
+            runCurrent()
+            assertEquals(null, model.statusMessageRes.value)
+
+            refreshing.value = true
+            messages.tryEmit(BillingUserMessage.PURCHASE_CANCELLED)
+            runCurrent()
+            refreshing.value = false
+            runCurrent()
+            assertEquals(R.string.billing_purchase_cancelled, model.statusMessageRes.value)
         }
 
     @Test

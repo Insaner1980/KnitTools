@@ -65,6 +65,8 @@ class BillingManager
 
         private val _productStatus = MutableStateFlow<BillingProductStatus>(BillingProductStatus.Loading)
         val productStatus: StateFlow<BillingProductStatus> = _productStatus.asStateFlow()
+        private val _productQueryInFlight = MutableStateFlow(false)
+        val productQueryInFlight: StateFlow<Boolean> = _productQueryInFlight.asStateFlow()
 
         private val _purchaseMessages = MutableSharedFlow<BillingUserMessage>(extraBufferCapacity = 1)
         val purchaseMessages: SharedFlow<BillingUserMessage> = _purchaseMessages.asSharedFlow()
@@ -241,22 +243,7 @@ class BillingManager
                 return
             }
 
-            val productDetailsParams =
-                BillingFlowParams.ProductDetailsParams
-                    .newBuilder()
-                    .setProductDetails(details)
-                    .apply {
-                        if (offer.offerToken.isNotBlank()) {
-                            setOfferToken(offer.offerToken)
-                        }
-                    }.build()
-
-            val flowParams =
-                BillingFlowParams
-                    .newBuilder()
-                    .setProductDetailsParamsList(listOf(productDetailsParams))
-                    .build()
-
+            val flowParams = billingFlowParams(details, offer.offerToken)
             purchaseFlowGeneration++
             _purchaseFlowInFlight.value = true
             val result =
@@ -323,8 +310,17 @@ class BillingManager
                 }
             }
             if (_selectedOffer.value == null) _productStatus.value = BillingProductStatus.Loading
-            productQueryJob = scope.launch(start = CoroutineStart.LAZY) { queryProductDetails(client, generation) }
-            productQueryJob?.start()
+            val query =
+                scope.launch(start = CoroutineStart.LAZY) {
+                    try {
+                        queryProductDetails(client, generation)
+                    } finally {
+                        if (generation == productQueryGeneration) _productQueryInFlight.value = false
+                    }
+                }
+            productQueryJob = query
+            _productQueryInFlight.value = true
+            if (!query.start()) _productQueryInFlight.value = false
         }
 
         suspend fun restorePurchasesWithResult(): RestorePurchasesResult {
@@ -710,6 +706,7 @@ class BillingManager
             productQueryGeneration++
             productQueryJob?.cancel()
             productQueryJob = null
+            _productQueryInFlight.value = false
             offerExpiryJob?.cancel()
             offerExpiryJob = null
             _productDetails.value = null
@@ -728,6 +725,23 @@ class BillingManager
             private const val RESTORE_CONNECTION_WAIT_TIMEOUT_MS = 2_000L
         }
     }
+
+private fun billingFlowParams(
+    details: ProductDetails,
+    offerToken: String,
+): BillingFlowParams {
+    val productParams =
+        BillingFlowParams.ProductDetailsParams
+            .newBuilder()
+            .setProductDetails(details)
+            .apply {
+                if (offerToken.isNotBlank()) setOfferToken(offerToken)
+            }.build()
+    return BillingFlowParams
+        .newBuilder()
+        .setProductDetailsParamsList(listOf(productParams))
+        .build()
+}
 
 private fun Purchase.isProPurchaseInState(state: Int): Boolean =
     BillingManager.PRODUCT_ID in products && purchaseState == state
@@ -821,7 +835,7 @@ internal fun selectOneTimePurchaseOffer(
     val launch = permanentOffers.filter { it.launchDetails(nowMillis) != null }.minWithOrNull(ordering)
     val selected =
         launch ?: permanentOffers
-            .filter { it.offerId != "launch" && it.validTimeWindow == null }
+            .filter { it.offerId == null && it.validTimeWindow == null }
             .minWithOrNull(ordering)
     return selected?.let {
         SelectedOneTimeOffer(

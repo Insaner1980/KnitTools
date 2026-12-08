@@ -82,6 +82,11 @@ data class PendingProjectListSessionAction(
     val celebrateCompletion: Boolean = false,
 )
 
+internal data class ProjectFolderEvent(
+    val result: ProjectFolderMutationResult,
+    val selectionGeneration: Long?,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 @Suppress("TooManyFunctions") // Näkymämalli pitää listan käyttäjätoiminnot eksplisiittisinä.
@@ -109,8 +114,12 @@ class ProjectListViewModel
         private var folderObservation: Job? = null
         private var failedFolderMove: Pair<Set<Long>, Long?>? = null
 
-        private val folderEventChannel = Channel<ProjectFolderMutationResult>(Channel.BUFFERED)
-        val folderEvents = folderEventChannel.receiveAsFlow()
+        private val folderEventChannel = Channel<ProjectFolderEvent>(Channel.BUFFERED)
+        internal val folderEvents = folderEventChannel.receiveAsFlow()
+
+        internal fun ownsFolderEvent(event: ProjectFolderEvent): Boolean =
+            event.selectionGeneration == null || event.selectionGeneration == selectionGeneration
+
         private val sessionErrorChannel = Channel<Int>(Channel.BUFFERED)
         val sessionErrors = sessionErrorChannel.receiveAsFlow()
 
@@ -671,12 +680,7 @@ class ProjectListViewModel
             val folders = folderState.value.snapshot?.folders
             if (filter is ProjectFolderFilter.Folder && folders?.none { it.id == filter.folderId } == true) return
             _selectedFolderFilter.value = filter
-            savedStateHandle["project_folder_filter"] =
-                when (filter) {
-                    ProjectFolderFilter.AllProjects -> "all"
-                    ProjectFolderFilter.Unfiled -> "unfiled"
-                    is ProjectFolderFilter.Folder -> "folder:${filter.folderId}"
-                }
+            savedStateHandle["project_folder_filter"] = filter.savedFolderFilter()
             exitMultiSelectMode()
         }
 
@@ -728,14 +732,13 @@ class ProjectListViewModel
         fun moveSelectedProjects(folderId: Long?) {
             val ids = selectedProjectIds.value.toSet()
             val generation = selectionGeneration
-            mutateFolder {
+            mutateFolder(moveGeneration = generation) {
                 folderRepository.moveProjects(ids, folderId).also { result ->
                     if (generation == selectionGeneration) {
                         failedFolderMove = if (result.isSuccess) null else ids to folderId
                     }
                     if (result.isSuccess) {
                         analytics.track(UsageEvent.PROJECTS_MOVED)
-                        if (generation == selectionGeneration) exitMultiSelectMode()
                     }
                 }
             }
@@ -754,6 +757,7 @@ class ProjectListViewModel
 
         private fun mutateFolder(
             isNameEdit: Boolean = false,
+            moveGeneration: Long? = null,
             operation: suspend () -> ProjectFolderMutationResult,
         ) {
             if (folderState.value.isMutating) return
@@ -761,8 +765,11 @@ class ProjectListViewModel
             viewModelScope.launch {
                 try {
                     val result = operation()
+                    if (moveGeneration != null && moveGeneration != selectionGeneration) return@launch
                     if (result.isSuccess) {
-                        folderEventChannel.send(result)
+                        if (moveGeneration != null) exitMultiSelectMode()
+                        val completedMoveGeneration = if (moveGeneration != null) selectionGeneration else null
+                        folderEventChannel.send(ProjectFolderEvent(result, completedMoveGeneration))
                     } else {
                         _folderState.update { it.withMutationError(result, isNameEdit) }
                     }
@@ -842,6 +849,13 @@ private fun PendingProjectListSessionAction.withVisibleProjects(
     visibleIds: Set<Long>,
 ): PendingProjectListSessionAction = copy(projectIds = projectIds.intersect(visibleIds))
 
+private fun ProjectFolderFilter.savedFolderFilter(): String =
+    when (this) {
+        ProjectFolderFilter.AllProjects -> "all"
+        ProjectFolderFilter.Unfiled -> "unfiled"
+        is ProjectFolderFilter.Folder -> "folder:$folderId"
+    }
+
 private fun restoreFolderFilter(value: String?): ProjectFolderFilter =
     when {
         value == "unfiled" -> {
@@ -897,14 +911,15 @@ private fun observeProjectListContent(
                 val (welcomeDismissed, showBackupNotice) = onboarding
                 val waitingForFolders = folders.isLoading && filter != ProjectFolderFilter.AllProjects
                 val completedIds = buildSet(completed.size) { completed.forEach { add(it.id) } }
+                val currentActive = active.filterNot { it.id in completedIds }.distinctBy { it.id }
                 ProjectListContent(
                     isLoading = waitingForFolders || !sessionRefreshed,
                     hasAnyProject = hasAnyProject,
-                    activeProjectCount = active.size,
+                    activeProjectCount = currentActive.size,
                     welcomeDismissed = welcomeDismissed,
                     showBackupNotice = showBackupNotice,
                     preferences = prefs,
-                    active = filterProjects(active.filterNot { it.id in completedIds }, folders, filter),
+                    active = filterProjects(currentActive, folders, filter),
                     completed = filterProjects(completed, folders, filter),
                     activeSession = session,
                 )

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -71,17 +72,17 @@ class InAppReviewManager
                 if (launchedInProcess || !reviewEligibility.first()) return
                 val manager = ReviewManagerFactory.create(context)
                 val reviewInfo = manager.requestReviewFlow().await()
-                currentCoroutineContext().ensureActive()
-                if (activity.isFinishing ||
-                    activity.isDestroyed ||
-                    (activity is LifecycleOwner && activity.lifecycle.currentState != Lifecycle.State.RESUMED)
-                ) {
-                    return
-                }
-                manager.launchReviewFlow(activity, reviewInfo)
-                launchedInProcess = true
+                val requestContext = currentCoroutineContext()
+                requestContext.ensureActive()
+                if (!activity.canLaunchReview()) return
                 withContext(NonCancellable) {
-                    if (!recordReviewLaunch()) recordReviewLaunch()
+                    if (!recordReviewLaunch() && !recordReviewLaunch()) return@withContext
+                    if (!requestContext.isActive || !activity.canLaunchReview()) {
+                        context.reviewDataStore.editPreferencesSafely { it.remove(KEY_REVIEW_REQUESTED) }
+                        return@withContext
+                    }
+                    launchedInProcess = true
+                    manager.launchReviewFlow(activity, reviewInfo)
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -91,6 +92,10 @@ class InAppReviewManager
                 requestMutex.unlock()
             }
         }
+
+        private fun Activity.canLaunchReview(): Boolean =
+            !isFinishing && !isDestroyed &&
+                (this !is LifecycleOwner || lifecycle.currentState == Lifecycle.State.RESUMED)
 
         private suspend fun recordReviewLaunch(): Boolean =
             context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }

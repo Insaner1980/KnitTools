@@ -50,6 +50,8 @@ class PatternViewerSourceTest {
 
         assertTrue(viewer.contains("var readingLineEnabled by rememberSaveable(patternUri)"))
         assertTrue(viewer.contains("var readingLineYFraction by rememberSaveable(patternUri)"))
+        assertTrue(viewer.contains("readingLineYFraction = horizontalPreview ?: readingLineYFraction"))
+        assertTrue(viewer.contains("onReadingLineDragCancel = { horizontalPreview = null }"))
         assertTrue(viewer.contains("var verticalReadingGuideEnabled by rememberSaveable(patternUri)"))
         assertTrue(viewer.contains("var verticalReadingGuideXFraction by rememberSaveable(patternUri)"))
     }
@@ -80,7 +82,9 @@ class PatternViewerSourceTest {
             viewport.contains(".transformable(state = transformableState, canPan = { viewportState.scale > 1f })"),
         )
         assertTrue(source.contains("ReadingLineOverlay("))
-        assertTrue(source.contains("dragAmount / scale"))
+        val graphicsLayerIndex = viewport.indexOf(".graphicsLayer(")
+        assertTrue(graphicsLayerIndex >= 0)
+        assertTrue(graphicsLayerIndex < viewport.indexOf("overlay(layout)"))
         assertTrue(source.contains("READING_LINE_MIN_Y_FRACTION"))
         assertTrue(source.contains("READING_LINE_MAX_Y_FRACTION"))
     }
@@ -95,7 +99,8 @@ class PatternViewerSourceTest {
         assertTrue(source.contains("onDragEnd = { actions.onYFractionCommit(lastYFraction) }"))
         assertTrue(source.contains("onDragCancel = {"))
         assertTrue(source.contains("onVerticalDrag = { change, dragAmount ->"))
-        assertTrue(source.contains("dragAmount / scale.coerceAtLeast(1f)"))
+        assertTrue(source.contains("dragAmount / containerHeightPx"))
+        assertFalse(source.contains("dragAmount / scale"))
     }
 
     @Test
@@ -235,55 +240,6 @@ class PatternViewerSourceTest {
         assertTrue(overlayBlock.contains("onDragStart = {"))
         assertTrue(overlayBlock.contains("actions.onDragStart()"))
         assertTrue(overlayBlock.contains("onDragCancel = { actions.onDragCancel() }"))
-    }
-
-    @Test
-    fun `bookmark jump focuses the persisted bookmark page`() {
-        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
-        val jumpBlock =
-            source.blockBetween(
-                "is PatternViewerEvent.BookmarkJumped -> {",
-                "accessibilityAnnouncement =",
-            )
-
-        assertTrue(jumpBlock.contains("pageIndex = event.bookmark.pageIndex"))
-    }
-
-    @Test
-    fun `bookmark jump entry points keep feedback sheet open until success`() {
-        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
-        val sheet = source.blockBetween("if (showBookmarkSheet) {", "if (showDocumentSheet) {")
-        val success = source.blockBetween("is PatternViewerEvent.BookmarkJumped -> {", "accessibilityAnnouncement =")
-
-        assertTrue(sheet.contains("onJump = patternViewerViewModel::jumpToBookmark"))
-        assertTrue(sheet.contains("onPrevious = patternViewerViewModel::jumpToPreviousBookmark"))
-        assertTrue(sheet.contains("onNext = patternViewerViewModel::jumpToNextBookmark"))
-        assertTrue(sheet.contains("onDismiss = { showBookmarkSheet = false }"))
-        assertTrue(sheet.contains("onClearError = patternViewerViewModel::clearError"))
-        assertFalse(sheet.substringAfter("onAdd =").contains("showBookmarkSheet = false"))
-        assertTrue(success.contains("showBookmarkSheet = false"))
-        assertTrue(success.contains("requestId = event.requestId"))
-        assertTrue(success.contains("yFraction = event.bookmark.yFraction"))
-        assertTrue(source.contains("if (viewportFocusRequest?.requestId == requestId)"))
-        assertTrue(source.contains("viewportFocusRequest = null"))
-    }
-
-    @Test
-    fun `bookmark failure surface localizes errors and retains jump retry and dismissal`() {
-        val sheet =
-            ProjectSourceFiles.read(
-                "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternBookmarkSheet.kt",
-            )
-
-        assertTrue(sheet.contains("state.error?.let { stringResource(it.messageRes()) }"))
-        assertTrue(sheet.contains("PatternBookmarkError.JUMP_FAILURE -> R.string.generic_error_unknown"))
-        assertTrue(sheet.contains("PatternBookmarkError.STALE_DOCUMENT -> R.string.pattern_bookmark_stale_document"))
-        assertTrue(sheet.contains("PatternBookmarkError.NOT_FOUND -> R.string.pattern_bookmark_not_found"))
-        assertTrue(sheet.contains("onClick = actions.onClearError"))
-        assertTrue(sheet.contains("onDismissRequest = actions.onDismiss"))
-        assertTrue(sheet.contains("onJump = { actions.onJump(bookmark.id) }"))
-        assertTrue(sheet.contains("enabled = state.canGoPrevious && !state.isMutating"))
-        assertTrue(sheet.contains("enabled = state.canGoNext && !state.isMutating"))
     }
 
     @Test
@@ -685,8 +641,6 @@ class PatternViewerSourceTest {
                 """counterViewModel\.commitManualReadingLinePosition\(\s*""" +
                     """sanitizedYFraction,\s*selectedDocument\?\.id,?\s*\)""",
             )
-        const val PATTERN_VIEWER_SCREEN =
-            "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternViewerScreen.kt"
         const val PATTERN_ANNOTATION_VIEW_MODEL =
             "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternAnnotationViewModel.kt"
         const val PATTERN_DOCUMENT_VIEWPORT =
@@ -699,6 +653,60 @@ class PatternViewerSourceTest {
             "app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt"
     }
 }
+
+class PatternViewerBookmarkSourceTest {
+    @Test
+    fun `bookmark jump focuses the persisted bookmark page`() {
+        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+        val jumpBlock =
+            source.blockBetween(
+                "is PatternViewerEvent.BookmarkJumped -> {",
+                "accessibilityAnnouncement =",
+            )
+
+        assertTrue(jumpBlock.contains("pageIndex = event.bookmark.pageIndex"))
+    }
+
+    @Test
+    fun `bookmark jump entry points keep feedback sheet open until success`() {
+        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+        val sheet = source.blockBetween("if (showBookmarkSheet) {", "if (showDocumentSheet) {")
+        val success = source.blockBetween("is PatternViewerEvent.BookmarkJumped -> {", "accessibilityAnnouncement =")
+
+        assertTrue(sheet.contains("onJump = patternViewerViewModel::jumpToBookmark"))
+        assertTrue(sheet.contains("onPrevious = patternViewerViewModel::jumpToPreviousBookmark"))
+        assertTrue(sheet.contains("onNext = patternViewerViewModel::jumpToNextBookmark"))
+        assertTrue(sheet.contains("onDismiss = { showBookmarkSheet = false }"))
+        assertTrue(sheet.contains("onClearError = patternViewerViewModel::clearError"))
+        assertFalse(sheet.substringAfter("onAdd =").contains("showBookmarkSheet = false"))
+        assertTrue(success.contains("showBookmarkSheet = false"))
+        assertTrue(success.contains("requestId = event.requestId"))
+        assertTrue(success.contains("yFraction = event.bookmark.yFraction"))
+        assertTrue(source.contains("if (viewportFocusRequest?.requestId == requestId)"))
+        assertTrue(source.contains("viewportFocusRequest = null"))
+    }
+
+    @Test
+    fun `bookmark failure surface localizes errors and retains jump retry and dismissal`() {
+        val sheet =
+            ProjectSourceFiles.read(
+                "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternBookmarkSheet.kt",
+            )
+
+        assertTrue(sheet.contains("state.error?.let { stringResource(it.messageRes()) }"))
+        assertTrue(sheet.contains("PatternBookmarkError.JUMP_FAILURE -> R.string.generic_error_unknown"))
+        assertTrue(sheet.contains("PatternBookmarkError.STALE_DOCUMENT -> R.string.pattern_bookmark_stale_document"))
+        assertTrue(sheet.contains("PatternBookmarkError.NOT_FOUND -> R.string.pattern_bookmark_not_found"))
+        assertTrue(sheet.contains("onClick = actions.onClearError"))
+        assertTrue(sheet.contains("onDismissRequest = actions.onDismiss"))
+        assertTrue(sheet.contains("onJump = { actions.onJump(bookmark.id) }"))
+        assertTrue(sheet.contains("enabled = state.canGoPrevious && !state.isMutating"))
+        assertTrue(sheet.contains("enabled = state.canGoNext && !state.isMutating"))
+    }
+}
+
+private const val PATTERN_VIEWER_SCREEN =
+    "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternViewerScreen.kt"
 
 internal fun String.blockBetween(
     start: String,

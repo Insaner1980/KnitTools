@@ -203,12 +203,14 @@ class OnboardingViewModel
                         return@launch
                     }
                 }
-                if (demoConsent != null) {
-                    viewModelScope.launch {
-                        if (demoConsent == privacyChoices.value) {
-                            runCatching { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
-                        }
-                    }
+                demoConsent?.let(::trackDemoUse)
+            }
+        }
+
+        private fun trackDemoUse(consent: PrivacyChoices) {
+            viewModelScope.launch {
+                if (consent == privacyChoices.value) {
+                    runCatching { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
                 }
             }
         }

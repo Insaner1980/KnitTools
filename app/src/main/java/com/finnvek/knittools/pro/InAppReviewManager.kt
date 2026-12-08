@@ -76,7 +76,7 @@ class InAppReviewManager
                 requestContext.ensureActive()
                 if (!activity.canLaunchReview()) return
                 withContext(NonCancellable) {
-                    if (!recordReviewLaunch() && !recordReviewLaunch()) return@withContext
+                    if (!recordReviewLaunch()) return@withContext
                     if (!requestContext.isActive || !activity.canLaunchReview()) {
                         context.reviewDataStore.editPreferencesSafely { it.remove(KEY_REVIEW_REQUESTED) }
                         return@withContext
@@ -97,8 +97,12 @@ class InAppReviewManager
             !isFinishing && !isDestroyed &&
                 (this !is LifecycleOwner || lifecycle.currentState == Lifecycle.State.RESUMED)
 
-        private suspend fun recordReviewLaunch(): Boolean =
-            context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }
+        private suspend fun recordReviewLaunch(): Boolean {
+            repeat(2) {
+                if (context.reviewDataStore.editPreferencesSafely { it[KEY_REVIEW_REQUESTED] = true }) return true
+            }
+            return false
+        }
 
         companion object {
             private val Context.reviewDataStore by preferencesDataStore(

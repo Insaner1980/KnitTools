@@ -752,9 +752,10 @@ class MainActivity : AppCompatActivity() {
             )
         val context = applicationContext
         val intentData =
-            counterLaunchValidation.validate(data, ioDispatcher) { candidateLaunchId ->
-                CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)
-            }
+            counterLaunchValidation
+                .validateAsync(data, ioDispatcher) { candidateLaunchId ->
+                    CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)
+                }.await()
         return CounterLaunchRequest.fromIntentData(
             intentData = intentData,
             consumedRequestId = consumedRequestId,

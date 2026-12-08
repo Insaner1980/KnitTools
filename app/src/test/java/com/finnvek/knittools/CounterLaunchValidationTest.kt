@@ -28,20 +28,20 @@ class CounterLaunchValidationTest {
                 var consumed = 0
                 val oldActivity =
                     launch(start = CoroutineStart.UNDISPATCHED) {
-                        validation.validate(data, dispatcher) {
-                            consumed++
-                            true
-                        }
+                        val pending =
+                            validation.validateAsync(data, dispatcher) {
+                                consumed++
+                                true
+                            }
+                        pending.await()
                     }
                 oldActivity.cancel()
                 runCurrent()
 
-                assertTrue(
-                    validation.validate(data, dispatcher) { error("Token consumed twice") }.isTrustedCounterLaunch,
-                )
-                assertFalse(
-                    validation.validate(data.copy(projectId = 25L), dispatcher) { false }.isTrustedCounterLaunch,
-                )
+                val restored = validation.validateAsync(data, dispatcher) { error("Token consumed twice") }
+                assertTrue(restored.await().isTrustedCounterLaunch)
+                val differentProject = validation.validateAsync(data.copy(projectId = 25L), dispatcher) { false }
+                assertFalse(differentProject.await().isTrustedCounterLaunch)
                 assertEquals(1, consumed)
             } finally {
                 Dispatchers.resetMain()

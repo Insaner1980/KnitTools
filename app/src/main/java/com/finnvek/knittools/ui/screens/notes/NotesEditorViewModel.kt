@@ -369,11 +369,7 @@ class NotesEditorViewModel
                     if (debounce) delay(DEBOUNCE_MS)
                     activeWrite = write
                     try {
-                        if (!reconcileInterruptedWrite(loadedProjectId)) return@launch
-                        val requestedNotes = _uiState.value.notes
-                        write.submittedNotes = requestedNotes
-                        val saved = !hasLocalEdits || persistNotes(loadedProjectId, requestedNotes)
-                        if (saved && isActive && write.exitAfterSave) requestExit()
+                        savePendingNotes(loadedProjectId, write)
                     } catch (cancelled: CancelledNotesMerge) {
                         recordCancelledMerge(write, cancelled)
                         throw cancelled
@@ -386,6 +382,17 @@ class NotesEditorViewModel
                         if (activeWrite === write) activeWrite = null
                     }
                 }
+        }
+
+        private suspend fun savePendingNotes(
+            loadedProjectId: Long,
+            write: NotesWrite,
+        ) {
+            if (!reconcileInterruptedWrite(loadedProjectId)) return
+            val requestedNotes = _uiState.value.notes
+            write.submittedNotes = requestedNotes
+            val saved = !hasLocalEdits || persistNotes(loadedProjectId, requestedNotes)
+            if (saved && currentCoroutineContext().isActive && write.exitAfterSave) requestExit()
         }
 
         private suspend fun recordCancelledMerge(

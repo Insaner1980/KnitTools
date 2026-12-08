@@ -167,7 +167,7 @@ class ProgressPhotoRepository
                 withContext(ioDispatcher + NonCancellable) {
                     // Room can commit before cancellation reaches the caller. Confirm which rows are gone.
                     val remainingIds =
-                        runCatching { photoIdChunks.flatMap { dao.getByIds(it) }.mapTo(mutableSetOf()) { it.id } }
+                        runCatching { photoIdChunks.flatMap { dao.getByIds(it) }.map { it.id }.toSet() }
                             .getOrNull()
                     if (remainingIds != null) {
                         cleanupDeletedPhotos(photos.filterNot { it.id in remainingIds })

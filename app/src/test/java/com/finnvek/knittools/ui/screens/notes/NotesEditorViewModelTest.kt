@@ -889,7 +889,7 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
-    fun `failed draft read recovers a matching patch for review without deleting the file`() =
+    fun `failed draft read keeps the patch read only through retry and editor shutdown`() =
         runTest {
             val fileId = UUID.randomUUID()
             val handle =
@@ -910,8 +910,24 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
 
             assertEquals("Base and edit", editor.uiState.value.notes)
             assertTrue(editor.uiState.value.saveFailed)
-            assertFalse(editor.uiState.value.draftReadFailed)
+            assertTrue(editor.uiState.value.draftReadFailed)
+            assertFalse(editor.uiState.value.draftRecoveryFailed)
+
+            editor.onNotesChanged("Replacement")
+            editor.saveImmediately(exitAfterSave = true)
+            editor.saveImmediately()
+            advanceUntilIdle()
+            assertFalse(editor.uiState.value.exitRequested)
+            assertEquals("Base and edit", editor.uiState.value.notes)
+            coVerify(exactly = 2) { storage.read(1L, fileId) }
+
+            val store = ViewModelStore()
+            store.put("editor", editor)
+            store.clear()
+            advanceUntilIdle()
             assertEquals(fileId.toString(), handle.get<String>("notesDraftFileId"))
+            assertTrue(handle.contains("notesDraftPatch"))
+            coVerify(exactly = 0) { storage.write(1L, fileId, any()) }
             coVerify(exactly = 0) { storage.delete(1L, fileId) }
             coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
         }
@@ -970,15 +986,22 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
-    fun `newer disk draft wins over an older saved state patch`() =
+    fun `retry after a read failure saves the newer disk draft over the older saved state patch`() =
         runTest {
             val base = "Existing notes. ".repeat(1_500)
-            every { repository.observeProject(1L) } returns
-                flowOf(CounterProject(id = 1L, name = "Test", notes = base, notesCreated = true))
-            val storage = mockk<NotesDraftStorage>()
+            val newest = base + "Newest edit"
+            val project = CounterProject(id = 1L, name = "Test", notes = base, notesCreated = true)
+            every { repository.observeProject(1L) } returns flowOf(project)
+            coEvery { repository.saveProjectNotes(1L, base, newest, false) } returns
+                ProjectNotesSaveResult.Saved(project.copy(notes = newest))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
             val disk = mutableMapOf<java.util.UUID, NotesDraft>()
             var writable = false
-            coEvery { storage.read(1L, any()) } answers { disk[secondArg()] }
+            var readable = true
+            coEvery { storage.read(1L, any()) } answers {
+                if (!readable) throw IOException("Temporary failure")
+                disk[secondArg()]
+            }
             coEvery { storage.write(1L, any(), any()) } answers {
                 if (writable) disk[secondArg()] = thirdArg()
                 writable
@@ -991,11 +1014,25 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
             val oldSnapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
             assertTrue(oldSnapshot.contains("notesDraftPatch"))
             writable = true
-            editor.onNotesChanged(base + "Newest edit")
+            editor.onNotesChanged(newest)
             runCurrent()
+            editor.viewModelScope.cancel()
+            readable = false
             val restored = createEditor(oldSnapshot, storage)
             runCurrent()
-            assertEquals(base + "Newest edit", restored.uiState.value.notes)
+            assertEquals(base + "First edit", restored.uiState.value.notes)
+            assertTrue(restored.uiState.value.draftReadFailed)
+
+            readable = true
+            restored.saveImmediately()
+            runCurrent()
+            assertEquals(newest, restored.uiState.value.notes)
+            assertFalse(restored.uiState.value.draftReadFailed)
+            advanceUntilIdle()
+            assertFalse(restored.uiState.value.saveFailed)
+            assertNull(oldSnapshot.get<String>("notesDraftFileId"))
+            coVerify(exactly = 1) { repository.saveProjectNotes(1L, base, newest, false) }
+            coVerify(exactly = 0) { repository.saveProjectNotes(1L, base, base + "First edit", false) }
         }
 
     @Test

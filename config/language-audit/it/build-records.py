@@ -317,12 +317,15 @@ inputs={x['resource_path'] for x in rows}
 for refs in callers.values():
     inputs.update(x.rsplit(':',1)[0] for x in refs)
 inputs.update(['AGENTS.md','CODEX.md','CLAUDE.md','LANGUAGE_AUDIT.md','config/language-audit/shared-fixes.md','app/build.gradle.kts','gradle/libs.versions.toml','gradle/gradle-daemon-jvm.properties','config/posthog.md'])
-inputs.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'app/src/main/res/values').glob('*.xml'))
+for locale_dir in ('values', 'values-it'):
+    inputs.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'app/src/main/res'/locale_dir).glob('*.xml'))
 inputs.update(x['path'] for x in shared)
 inputs.update([BASE+'repository/CounterRepository.kt',BASE+'repository/ProjectFolderRepository.kt',BASE+'repository/BackupRepository.kt',BASE+'repository/SavedPatternRepository.kt',BASE+'repository/ProjectDocumentRepository.kt',BASE+'pro/ProState.kt',BASE+'pro/TrialManager.kt',BASE+'ui/screens/counter/YarnUsagePresentation.kt'])
 inputs.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'app/src/test').rglob('*SourceTest.kt') if p.name in ('CountPluralResourcesSourceTest.kt',))
 inputs.add('app/src/test/java/com/finnvek/knittools/ReferenceResourceLocalizationTest.kt')
-dump('input-hashes.json',{p:digest(p) for p in sorted(inputs)})
+input_set_changes = sorted(inputs.symmetric_difference(reviewed_inputs))
+if input_set_changes:
+    raise SystemExit('Italian audit input set needs a new review. No outputs written:\n' + '\n'.join(input_set_changes))
 changed_unrelated=[p for p,h in start['files'].items() if not p.startswith(('app/src/main/res/values-it/','config/language-audit/it/')) and (not (ROOT/p).is_file() or digest(p)!=h)]
 summary=dict(keys=len(target),strings=sum(e.tag=='string' for _,e in target.values()),plurals=sum(e.tag=='plurals' for _,e in target.values()),resource_variants=resource_rows,
     rows=len(rows),by_kind=dict(collections.Counter(x['kind'] for x in rows)),by_batch=dict(sorted(collections.Counter(x['batch'] for x in rows).items())),

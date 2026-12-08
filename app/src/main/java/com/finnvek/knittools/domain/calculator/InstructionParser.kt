@@ -67,7 +67,7 @@ object InstructionParser {
     private val bareGaugePair =
         Regex(
             """\b(?:GAUGE|TENSION)\s*+:?\s*+($DECIMAL)\s*(?:[/,X]|PER\b)?\s*($DECIMAL)""" +
-                """(?:\s*$STITCHES\s*/\s*$ROWS)?""",
+                """(?:\s*(?<labels>$STITCHES\s*/\s*$ROWS))?""",
         )
     private val extraBareCount = Regex("""^\s*[/,X]\s*(?!$DECIMAL\s*$LENGTH_UNIT)\d""")
 
@@ -171,9 +171,11 @@ object InstructionParser {
     private fun containsUnsupportedFraction(text: String): Boolean {
         if (!unsupportedFraction.containsMatchIn(text)) return false
         val gauge = bareGaugePair.find(text) ?: return true
-        val suffixStart = gauge.range.last + 1
-        val basis = explicitGaugeBasis.find(text, suffixStart) ?: return true
-        if (!text.subSequence(suffixStart, basis.range.first).isBlank()) return true
+        if (gauge.groups["labels"] == null) {
+            val suffixStart = gauge.range.last + 1
+            val basis = explicitGaugeBasis.find(text, suffixStart) ?: return true
+            if (!text.subSequence(suffixStart, basis.range.first).isBlank()) return true
+        }
         return unsupportedFraction.containsMatchIn(text.replaceRange(gauge.range, " "))
     }
 

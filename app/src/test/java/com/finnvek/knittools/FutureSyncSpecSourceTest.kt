@@ -13,11 +13,16 @@ class FutureSyncSpecSourceTest {
 
         val spec = ProjectSourceFiles.read(specPath)
         assertTrue(spec.contains("Manual export/import or backup/restore comes before continuous sync."))
-        assertTrue(
-            spec.contains(
-                "Do not market continuous cross-device sync until conflict handling and background sync exist.",
-            ),
-        )
+        val marketingGate =
+            spec.lineSequence().first {
+                it.startsWith(
+                    "Market continuous cross-device sync only after",
+                )
+            }
+        listOf("conflict handling", "background sync", "offline behavior", "OAuth and token storage", "Pro gate")
+            .forEach { requirement ->
+                assertTrue("$requirement is missing from the marketing gate", marketingGate.contains(requirement))
+            }
         assertTrue(spec.contains("Pro gate"))
         assertTrue(spec.contains("conflict handling"))
         assertTrue(spec.contains("multi-device"))

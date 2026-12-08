@@ -346,6 +346,28 @@ class ProjectDocumentRepositoryTest {
         }
 
     @Test
+    fun `legacy document removal preserves its edits for the matching library PDF before losing the URI`() =
+        runTest {
+            val legacyKey = "legacy-project:$PROJECT_ID"
+            val only = document(id = 10L, primary = true, key = legacyKey)
+            coEvery { documentDao.getById(10L) } returns only
+            coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(only)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns null
+            coEvery { savedPatternRepository.findSavedPatternIdByLocalPdfUri(only.localPdfUri) } returns null andThen
+                70L
+
+            assertTrue(repository.remove(PROJECT_ID, 10L) is ProjectDocumentMutationResult.Removed)
+            coVerify(exactly = 0) { layerRepository.rekeyProjectDocumentInTransaction(any(), any(), any()) }
+
+            assertTrue(repository.remove(PROJECT_ID, 10L) is ProjectDocumentMutationResult.Removed)
+            coVerifyOrder {
+                layerRepository.rekeyProjectDocumentInTransaction(PROJECT_ID, legacyKey, "saved:70:v1")
+                projectDao.clearLegacyPatternUriIfMatching(PROJECT_ID, only.localPdfUri)
+                documentDao.delete(10L, PROJECT_ID)
+            }
+        }
+
+    @Test
     fun `removing secondary preserves existing primary and tolerates cleanup failure`() =
         runTest {
             val primary = document(id = 10L, primary = true, key = "local:a")

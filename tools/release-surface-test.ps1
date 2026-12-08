@@ -226,7 +226,13 @@ function Test-SecretScanReadFailure {
 function Test-GitReadFailure {
     $fixture = New-Fixture -Name "git-read-failure"
     Remove-Item -LiteralPath (Join-Path $fixture ".git") -Recurse -Force
-    $result = Run-ReleaseSurface -Fixture $fixture
+    $ceiling = [Environment]::GetEnvironmentVariable("GIT_CEILING_DIRECTORIES", "Process")
+    try {
+        $env:GIT_CEILING_DIRECTORIES = Split-Path -Parent $fixture
+        $result = Run-ReleaseSurface -Fixture $fixture
+    } finally {
+        Restore-ProcessEnvironmentVariable -Name "GIT_CEILING_DIRECTORIES" -Value $ceiling
+    }
     $expectedLine = "[FAIL] firebase-boundary:"
     $expectedMessage = "git ls-files failed for app/google-services.json"
     Add-SelfTestResult `
@@ -324,6 +330,13 @@ try {
             $manifest = '<manifest xmlns:tools="http://schemas.android.com/tools"><application><activity tools:node="removeAll" /></application></manifest>'
             Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') $manifest
         }
+        Test-Mutation -Name 'room-commented-annotation-options' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'line-commented Room options do not count as real metadata' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('    version = KNITTOOLS_DATABASE_VERSION,', "    // version = KNITTOOLS_DATABASE_VERSION,`n    version = 32,").Replace('    exportSchema = true,', '    // exportSchema = true,'))
+        }
+
         Test-Mutation -Name 'commented-manual-migration-entry' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'commented list entry cannot supply a migration edge' -Mutate {
             param($fixture)
             $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
@@ -621,6 +634,31 @@ try {
                 $env:KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET = "phase9-secret-probe"
             }
 
+        Test-Mutation -Name "hidden-and-continued-secret" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 1 checked file(s)" -ForbiddenOutput "synthetic-continued-value" -PassMessage "continued properties and hidden files are scanned with redaction" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/.config-probe"
+            Set-FileText $path "synthetic-continued-value"
+            if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+                [IO.File]::SetAttributes($path, [IO.FileAttributes]::Hidden)
+            }
+            Set-FileText (Join-Path $fixture "debug.credentials.properties") "ravelry.client.secret=synthetic-\`n    continued-value"
+        }
+
+        Test-Mutation -Name "cct-metadata-on-unrelated-service" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -ExpectedDetail "route legacy CCT jobs through the privacy filter" -PassMessage "only the transport discovery service can register the privacy backend" -Mutate {
+            param($fixture)
+            $relative = "app/build/intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml"
+            $target = Join-Path $fixture $relative
+            New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+            [xml]$manifest = Get-Content -LiteralPath (Join-Path $fixture "app/src/main/AndroidManifest.xml") -Raw
+            $app = $manifest.DocumentElement.SelectSingleNode("application")
+            $android = "http://schemas.android.com/apk/res/android"
+            $firebase = $app.SelectNodes("provider") | Where-Object { $_.GetAttribute("name", $android) -eq "com.google.firebase.provider.FirebaseInitProvider" }
+            if ($firebase) { [void]$app.RemoveChild($firebase) }
+            $discovery = $app.SelectNodes("service") | Where-Object { $_.GetAttribute("name", $android) -eq "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" }
+            $discovery.SetAttribute("name", $android, "com.finnvek.knittools.SyntheticUnrelatedService")
+            $manifest.Save($target)
+        }
+
         Test-Mutation -Name "root-gradle-secret" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 1 checked file(s)" -ForbiddenOutput "synthetic-case-secret" -PassMessage "root Gradle properties are checked without disclosing configured values" -Mutate {
             param($fixture)
             $env:KNITTOOLS_RAVELRY_OAUTH2_CLIENT_SECRET = "synthetic-case-secret"
@@ -699,6 +737,13 @@ try {
                 Set-FileText -Path $path -Text '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:allowBackup="true" /></manifest>'
             }
 
+        Test-Mutation -Name "exported-component-name-case" -ExpectedStatus "FAIL" -ExpectedCheck "exported-components" -PassMessage "component class names are matched with exact casing" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('.MainActivity', '.mainActivity'))
+        }
+
         Test-Mutation `
             -Name "release-sentry-catalog-alias" `
             -ExpectedStatus "FAIL" `
@@ -712,6 +757,14 @@ try {
                 $build = Join-Path $fixture "app/build.gradle.kts"
                 Add-Content -LiteralPath $build -Value "`ndependencies {`n    releaseImplementation(`n        libs.vendor.get`n    )`n}"
             }
+
+        Test-Mutation -Name "release-sentry-string-alias" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "string-form Sentry coordinate is detected through a neutral alias" -Mutate {
+            param($fixture)
+            $catalog = Join-Path $fixture "gradle/libs.versions.toml"
+            $text = Get-Content -LiteralPath $catalog -Raw
+            Set-FileText $catalog ($text.Replace('[libraries]', "[libraries]`n" + 'vendor-sdk = "io.sentry:sentry-android-core:9.0.0"'))
+            Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'dependencies { releaseImplementation(libs.vendor.sdk) }'
+        }
 
         Test-Mutation -Name "release-sentry-bundle-get" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "resolving a catalog bundle cannot hide Sentry" -Mutate {
             param($fixture)
@@ -825,7 +878,7 @@ try {
                 param($fixture)
                 $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/MainActivity.kt"
                 $text = Get-Content -Raw -LiteralPath $path
-                $mutated = $text.Replace("CounterLaunchTokenStore.consumeLaunchId(this@MainActivity, candidateLaunchId)", "false")
+                $mutated = $text.Replace("CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)", "false")
                 if ($mutated -ceq $text) {
                     throw "Widget launch token consumption call not found"
                 }

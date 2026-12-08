@@ -120,7 +120,7 @@ class OnboardingStateRepositoryTest {
         }
 
     @Test
-    fun `failed draft persistence is reported and draft reads do not hide IO failure`() =
+    fun `failed draft persistence is reported`() =
         runBlocking {
             val repository = OnboardingStateRepository(failingStore(IOException("unavailable")))
             assertFalse(
@@ -129,7 +129,29 @@ class OnboardingStateRepositoryTest {
                         .OnboardingDraft("stable"),
                 ),
             )
-            assertTrue(runCatching { repository.draft.first() }.exceptionOrNull() is IOException)
+        }
+
+    @Test
+    fun `a transient draft read failure preserves the stored step`() =
+        runBlocking {
+            var reads = 0
+            val saved = preferencesOf(stringPreferencesKey("journey_draft_v1") to """{"id":"saved","step":"Project"}""")
+            val dataStore =
+                object : DataStore<Preferences> {
+                    override val data =
+                        flow {
+                            if (reads++ == 0) throw IOException("unavailable")
+                            emit(saved)
+                        }
+
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                        error("Loading a draft must not write it")
+                }
+            val draft = OnboardingStateRepository(dataStore).draft.first()
+
+            assertEquals("saved", draft?.id)
+            assertEquals(OnboardingStep.Project, draft?.step)
+            assertEquals(2, reads)
         }
 
     @get:Rule

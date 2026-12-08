@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.CancellationSignal
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
-import com.finnvek.knittools.data.backup.BackupProviderIo
 import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.ui.screens.pattern.PatternImageImportLimits
@@ -79,7 +78,6 @@ class PatternDocumentStorage
         @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
         private val pdfCopyMutex = Mutex()
-        private var pdfProviderIo: BackupProviderIo? = null
 
         fun createCaptureImageFile(
             context: Context,
@@ -192,28 +190,32 @@ class PatternDocumentStorage
             return uniqueUris to duplicatesIgnored
         }
 
-        private fun copySelectedImage(
+        private suspend fun copySelectedImage(
             context: Context,
             sourceUri: Uri,
             stagedFile: File,
             onChunk: () -> Unit,
-        ): Long {
-            val input =
-                try {
-                    context.contentResolver.openInputStream(sourceUri)
-                } catch (failure: IOException) {
-                    stageFailure(PatternImageStageFailure.UNREADABLE, failure)
-                } catch (failure: SecurityException) {
-                    stageFailure(PatternImageStageFailure.UNREADABLE, failure)
-                } ?: stageFailure(PatternImageStageFailure.UNREADABLE)
-            return try {
-                input.use {
-                    PatternImageStagingFiles.copyBounded(
-                        input = it,
-                        target = stagedFile,
-                        maxBytes = PatternImageImportLimits.MAX_BYTES_PER_IMAGE,
-                        onChunk = onChunk,
-                    )
+        ): Long =
+            try {
+                if (sourceUri.scheme == ContentResolver.SCHEME_FILE) {
+                    val sourcePath = sourceUri.path ?: throw IOException("Image source is unavailable")
+                    File(sourcePath).inputStream().use { input ->
+                        PatternImageStagingFiles.copyBounded(
+                            input,
+                            stagedFile,
+                            PatternImageImportLimits.MAX_BYTES_PER_IMAGE,
+                            onChunk,
+                        )
+                    }
+                } else {
+                    stagedFile.parentFile?.mkdirs()
+                    ContentResolverBackupProviderIo(context).readTo(
+                        sourceUri,
+                        PatternImageImportLimits.MAX_BYTES_PER_IMAGE,
+                        { PatternImageStagingFiles.openSpaceCheckedOutput(stagedFile) },
+                        onChunk,
+                    ) { throw PatternImageTooLargeException() }
+                    stagedFile.length()
                 }
             } catch (failure: PatternImageTooLargeException) {
                 stageFailure(PatternImageStageFailure.IMAGE_TOO_LARGE, failure)
@@ -221,8 +223,9 @@ class PatternDocumentStorage
                 stageFailure(PatternImageStageFailure.LOW_STORAGE, failure)
             } catch (failure: IOException) {
                 stageFailure(PatternImageStageFailure.UNREADABLE, failure)
+            } catch (failure: SecurityException) {
+                stageFailure(PatternImageStageFailure.UNREADABLE, failure)
             }
-        }
 
         private fun validateStagedImage(stagedFile: File): PatternImageInfo =
             try {
@@ -482,7 +485,7 @@ class PatternDocumentStorage
             val copyContext = coroutineContext
             when (sourceUri.scheme) {
                 ContentResolver.SCHEME_CONTENT -> {
-                    val provider = pdfProviderIo ?: ContentResolverBackupProviderIo(context).also { pdfProviderIo = it }
+                    val provider = ContentResolverBackupProviderIo(context)
                     provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }
                 }
 

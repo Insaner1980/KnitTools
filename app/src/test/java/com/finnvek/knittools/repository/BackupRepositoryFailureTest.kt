@@ -147,26 +147,27 @@ class BackupRepositoryFailureTest {
             }
         }
 
-    @Test fun providerSizeMustBeAnIntegerBeforeZeroCanAuthorizeCleanup() {
-        val destination = mockk<Uri> { every { scheme } returns "content" }
-        val resolver = mockk<ContentResolver>()
-        val context = mockk<Context> { every { contentResolver } returns resolver }
-        val cursor =
-            mockk<Cursor>(relaxed = true) {
-                every { moveToFirst() } returns true
-                every { getLong(0) } returns 0L
-            }
-        every { resolver.query(destination, arrayOf(OpenableColumns.SIZE), null, null, null) } returns cursor
+    @Test fun providerSizeMustBeAnIntegerBeforeZeroCanAuthorizeCleanup() =
+        runTest {
+            val destination = mockk<Uri> { every { scheme } returns "content" }
+            val resolver = mockk<ContentResolver>()
+            val context = mockk<Context> { every { contentResolver } returns resolver }
+            val cursor =
+                mockk<Cursor>(relaxed = true) {
+                    every { moveToFirst() } returns true
+                    every { getLong(0) } returns 0L
+                }
+            every { resolver.query(destination, arrayOf(OpenableColumns.SIZE), null, null, null, any()) } returns cursor
 
-        for (columnType in listOf(Cursor.FIELD_TYPE_NULL, Cursor.FIELD_TYPE_FLOAT, Cursor.FIELD_TYPE_STRING)) {
-            every { cursor.getType(0) } returns columnType
+            for (columnType in listOf(Cursor.FIELD_TYPE_NULL, Cursor.FIELD_TYPE_FLOAT, Cursor.FIELD_TYPE_STRING)) {
+                every { cursor.getType(0) } returns columnType
+                assertFalse(IncompleteDestination.isEmpty(context, destination))
+            }
+            every { cursor.getType(0) } returns Cursor.FIELD_TYPE_INTEGER
+            assertTrue(IncompleteDestination.isEmpty(context, destination))
+            every { cursor.getLong(0) } returns 1L
             assertFalse(IncompleteDestination.isEmpty(context, destination))
         }
-        every { cursor.getType(0) } returns Cursor.FIELD_TYPE_INTEGER
-        assertTrue(IncompleteDestination.isEmpty(context, destination))
-        every { cursor.getLong(0) } returns 1L
-        assertFalse(IncompleteDestination.isEmpty(context, destination))
-    }
 
     @Test fun failedReadsAndInvalidArchivesLeaveNoPreviewOrTemporaryFiles() =
         runTest {
@@ -283,6 +284,7 @@ class BackupRepositoryFailureTest {
             runCurrent()
 
             assertTrue(cancellation.isCompleted)
+            cancellation.await()
             preparation.cancelAndJoin()
             runCurrent()
             assertTrue(File(root, "manual-backup").listFiles().orEmpty().isEmpty())

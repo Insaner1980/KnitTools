@@ -33,6 +33,7 @@ class ProUpgradeViewModel
         val productStatus: StateFlow<BillingProductStatus> = billingManager.productStatus
         val purchaseFlowInFlight: StateFlow<Boolean> = billingManager.purchaseFlowInFlight
 
+        private val priceRefreshingMessage = BillingUserMessage.PRICE_REFRESHING.toMessageRes()
         private val _statusMessageRes = MutableStateFlow<Int?>(null)
         val statusMessageRes: StateFlow<Int?> = _statusMessageRes.asStateFlow()
 
@@ -44,7 +45,14 @@ class ProUpgradeViewModel
         init {
             viewModelScope.launch {
                 billingManager.purchaseMessages.collect { message ->
-                    _statusMessageRes.value = message.toMessageRes()
+                    if (message != BillingUserMessage.PRICE_REFRESHING || billingManager.productQueryInFlight.value) {
+                        _statusMessageRes.value = message.toMessageRes()
+                    }
+                }
+            }
+            viewModelScope.launch {
+                billingManager.productQueryInFlight.collect { inFlight ->
+                    if (!inFlight) _statusMessageRes.compareAndSet(priceRefreshingMessage, null)
                 }
             }
         }

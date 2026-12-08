@@ -43,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,7 +71,7 @@ class WidgetEntitlementRuntimeTest {
             awaitCount(2)
 
             query()
-            await {
+            await("Widget displays locked access after a successful empty purchase query") {
                 app.getString(R.string.widget_pro_required) in texts() ||
                     app.getString(R.string.upgrade_to_pro) in texts()
             }
@@ -107,7 +108,9 @@ class WidgetEntitlementRuntimeTest {
 
             val queries = withContext(Dispatchers.Main) { client.queries }
             click(app.getString(R.string.retry))
-            await { withContext(Dispatchers.Main) { client.queries > queries } }
+            await("Tapping retry reaches the synthetic ownership client") {
+                withContext(Dispatchers.Main) { client.queries > queries }
+            }
             assertRetry()
             assertFalse(billing.purchaseStateReady.value)
 
@@ -176,6 +179,9 @@ class WidgetEntitlementRuntimeTest {
     ) {
         val billing = app.billingManager.get()
         val client = AuditPart15BillingClient()
+        private val ownershipCache = DataStorePurchaseOwnershipCache(app)
+        private val clientField =
+            BillingManager::class.java.getDeclaredField("billingClient").apply { isAccessible = true }
         private val repository =
             EntryPointAccessors.fromApplication(app, WidgetEntryPoint::class.java).counterRepository()
         private val host = AppWidgetHost(app, 110014)
@@ -189,14 +195,15 @@ class WidgetEntitlementRuntimeTest {
             withContext(Dispatchers.Main) {
                 ProPolicyTestControl.reset()
                 billing.destroy()
-                BillingManager::class.java
-                    .getDeclaredField(
-                        "billingClient",
-                    ).apply { isAccessible = true }
-                    .set(billing, client)
+                clientField.set(billing, client)
+                // Reset any previous synthetic ownership, then exercise the unresolved state.
+                assertTrue(billing.queryPurchases())
+                billing.destroy()
+                ownershipCache.write(false)
+                clientField.set(billing, client)
                 ProPolicyTestControl.setTrialState(TrialState(hasStarted = true))
             }
-            await {
+            await("Synthetic widget fixture starts with unresolved purchase ownership") {
                 !app.proManager
                     .get()
                     .initialStateReady.value
@@ -253,7 +260,7 @@ class WidgetEntitlementRuntimeTest {
                     R.string.upgrade_to_pro,
                     R.string.retry,
                 ).map(app::getString)
-            await { texts().any { it in outcomes } }
+            await("Widget renders an entitlement message") { texts().any { it in outcomes } }
             val labels = texts()
             assertFalse(
                 "Unresolved ownership must not ask for a purchase: $labels",
@@ -283,7 +290,9 @@ class WidgetEntitlementRuntimeTest {
                 assertEquals(0, repository.getProject(created.projectId)?.count)
                 awaitText("New active widget project")
                 click(app.getString(R.string.counter_increase), description = true)
-                await { repository.getProject(created.projectId)?.count == 1 }
+                await("Increment applies to the newly selected project") {
+                    repository.getProject(created.projectId)?.count == 1
+                }
             } finally {
                 repository.deleteProject(created.projectId)
             }
@@ -292,7 +301,8 @@ class WidgetEntitlementRuntimeTest {
         suspend fun sendAction(intent: Intent) {
             val completed = CompletableDeferred<Unit>()
             app.sendOrderedBroadcast(
-                intent,
+                // Glance widget clicks use the foreground queue, which avoids unrelated background broadcasts.
+                Intent(intent).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
                 null,
                 object : BroadcastReceiver() {
                     override fun onReceive(
@@ -310,14 +320,15 @@ class WidgetEntitlementRuntimeTest {
             withTimeout(20_000) { completed.await() }
         }
 
-        suspend fun awaitCount(count: Int) = await { repository.getProject(projectId)?.count == count }
+        suspend fun awaitCount(count: Int) =
+            await("Widget action persists count $count") { repository.getProject(projectId)?.count == count }
 
         suspend fun awaitCounter(count: String) {
             awaitText(count)
             assertFalse(app.getString(R.string.widget_pro_required) in texts())
         }
 
-        suspend fun awaitText(text: String) = await { text in texts() }
+        suspend fun awaitText(text: String) = await("Widget displays $text") { text in texts() }
 
         fun click(
             label: String,
@@ -358,8 +369,10 @@ class WidgetEntitlementRuntimeTest {
                 client.queryCode = BillingClient.BillingResponseCode.OK
                 client.purchases = emptyList()
                 billing.queryPurchases()
-                ProPolicyTestControl.reset()
                 billing.destroy()
+                ownershipCache.write(false)
+                ProPolicyTestControl.reset()
+                billing.initialize()
             }
         }
     }
@@ -368,6 +381,16 @@ class WidgetEntitlementRuntimeTest {
         fun purchase() =
             Purchase("""{"productId":"knittools_pro","purchaseState":0,"acknowledged":true}""", "synthetic-signature")
 
-        suspend fun await(condition: suspend () -> Boolean) = withTimeout(15_000) { while (!condition()) delay(50) }
+        suspend fun await(
+            description: String,
+            condition: suspend () -> Boolean,
+        ) {
+            val reached =
+                withTimeoutOrNull(15_000) {
+                    while (!condition()) delay(50)
+                    true
+                }
+            assertTrue(description, reached == true)
+        }
     }
 }

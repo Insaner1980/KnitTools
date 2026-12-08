@@ -58,10 +58,14 @@ class CounterRepositoryInsightsTest {
             val repository = repository(StandardTestDispatcher(testScheduler))
             every { dao.observeSessionChanges() } returns flowOf(true)
             stubEmptySessionMetadata()
-            // Reuse a single 256-row fixture; only IDs vary between reads.
-            var page = 0
+            val sessions = List(10_496) { index -> session((index + 1L) * 3) }
             coEvery { dao.getInsightSessionBatch(any()) } answers {
-                if (page++ < 41) List(256) { row -> session((page - 1L) * 256 + row + 1) } else emptyList()
+                val afterId = firstArg<Long>()
+                sessions
+                    .asSequence()
+                    .filter { it.id > afterId }
+                    .take(256)
+                    .toList()
             }
             val result =
                 repository
@@ -69,14 +73,14 @@ class CounterRepositoryInsightsTest {
                         null,
                         null,
                         java.time.ZoneOffset.UTC,
-                        { longArrayOf(0) },
-                    ) { total, batch ->
+                        { mutableListOf<Long>() },
+                    ) { ids, batch ->
                         assertTrue(batch.size <= 256)
-                        total[0] += batch.size
+                        ids += batch.map { it.id }
                     }.first()
-            assertEquals(10_496L, result[0])
+            assertEquals(sessions.map { it.id }, result)
             coVerify(exactly = 1) { dao.getInsightSessionBatch(Long.MIN_VALUE) }
-            coVerify(exactly = 1) { dao.getInsightSessionBatch(10_496L) }
+            coVerify(exactly = 1) { dao.getInsightSessionBatch(sessions.last().id) }
         }
 
     @Test fun rangeAndProjectAreBothPassedToEachBatchQuery() =

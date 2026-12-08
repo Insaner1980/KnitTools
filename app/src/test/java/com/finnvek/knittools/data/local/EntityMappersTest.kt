@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.local
 
+import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.FreehandPayload
@@ -331,8 +332,11 @@ class EntityMappersTest {
                 endedAt = 1_700_000_961L,
                 startRow = 12,
                 endRow = 20,
-                durationMinutes = 36,
+                durationMinutes = 1,
+                durationSeconds = 95,
+                rowsWorked = 5,
                 zoneId = "Europe/Helsinki",
+                counterUnit = "ROUNDS",
             ),
         )
     }
@@ -536,7 +540,10 @@ class EntityMappersTest {
                 startRow = entity.startRow,
                 endRow = entity.endRow,
                 durationMinutes = entity.durationMinutes,
+                durationSeconds = entity.durationSeconds,
+                rowsWorked = entity.rowsWorked,
                 zoneId = entity.zoneId,
+                counterUnit = MainCounterLabelSlot(MainCounterLabelType.ROUNDS),
             )
 
         assertMapsBothWays(

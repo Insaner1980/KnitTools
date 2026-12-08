@@ -24,6 +24,16 @@ class OneTimePurchaseOfferTest {
     }
 
     @Test
+    fun `untimed non-launch discount is not a permanent purchase option`() {
+        val product = mockk<ProductDetails>()
+        val promo = oneTimeOffer("Discount", "promo-token", "promo", 9_990_000L)
+        every { product.oneTimePurchaseOfferDetailsList } returns listOf(promo)
+        every { product.oneTimePurchaseOfferDetails } returns promo
+
+        assertNull(selectOneTimePurchaseOffer(product))
+    }
+
+    @Test
     fun `one time offer selection rejects rental only product`() {
         val product = mockk<ProductDetails>()
         val rental = oneTimeOffer("rental", "rental-token", null, 1_000_000L)

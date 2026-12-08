@@ -19,7 +19,14 @@ enum class StandardYarnWeight(
 
     companion object {
         /** Tyhjä arvo tai vakiopaksuus; muu teksti (esim. Ravelryn "Light Fingering") on käyttäjän oma. */
-        fun isStandardOrBlank(value: String): Boolean =
-            value.isBlank() || entries.any { it.label.equals(value.trim(), ignoreCase = true) }
+        fun isStandardOrBlank(value: String): Boolean = value.isBlank() || standardLabel(value.trim()) != null
+
+        fun normalizeLabel(value: String): String {
+            val trimmed = value.trim()
+            return standardLabel(trimmed) ?: trimmed
+        }
+
+        private fun standardLabel(trimmed: String): String? =
+            entries.firstOrNull { it.label.equals(trimmed, ignoreCase = true) }?.label
     }
 }

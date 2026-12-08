@@ -36,7 +36,7 @@ sealed class ParsedInstruction {
 object InstructionParser {
     private const val NUMBER_START = """(?<![\d.\-])"""
     private const val DECIMAL = """\d++(?:\.\d++)?+"""
-    private const val INTEGER = """\d++(?!\.\d)"""
+    private const val INTEGER = """\d++(?!\.\d|\s*[/⁄]\s*\d)"""
     private const val STITCHES = """(?:STITCH(?:ES)?|STS?)\b"""
     private const val ROWS = """(?:ROWS?|R)\b"""
     private const val LENGTH_UNIT = """(?:CM|IN(?:CH(?:ES)?)?)\b"""
@@ -52,6 +52,13 @@ object InstructionParser {
     private val explicitGaugeBasis = Regex("""(?:\b(?:PER|OVER|TO|IN|ACROSS)\s+|[=/]\s*)($DECIMAL)\s*($LENGTH_UNIT)""")
     private val unitOnlyGaugeBasis = Regex("""(?:\b(?:PER|OVER|TO|IN|ACROSS)\s+|[=/]\s*)$LENGTH_UNIT""")
     private val measuredLength = Regex("""$NUMBER_START($DECIMAL)\s*($LENGTH_UNIT)""")
+    private const val FRACTION = """\d++\s*[/⁄]\s*\d++"""
+    private const val NAMED_MEASUREMENT = """\b(?:WIDTH|WIDE|HEIGHT|TALL|LONG|MEASURED)\s*(?:(?:IS|=|:)\s*)?"""
+    private val unsupportedFraction =
+        Regex(
+            """\d++[\s-]+$FRACTION|$FRACTION\s*(?:$STITCHES|$ROWS|$LENGTH_UNIT)|""" +
+                """$NAMED_MEASUREMENT$FRACTION|[¼-¾⅐-⅞]""",
+        )
     private val commaDecimalMeasurement = Regex("""\d,\d++\s*(?!IN\s+\d)(?:$STITCHES|$ROWS|$LENGTH_UNIT)""")
     private val gaugeStitchesPattern = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES""")
     private val gaugeRowsPattern = Regex("""^\s*(?:AND|[,/&X])?\s*($DECIMAL)\s*$ROWS""")
@@ -147,7 +154,7 @@ object InstructionParser {
     internal fun parseWithRegex(text: String): ParsedInstruction {
         oversizedInputFailure(text)?.let { return it }
         val upper = fixTypos(text.uppercase())
-        if (commaDecimalMeasurement.containsMatchIn(upper)) {
+        if (commaDecimalMeasurement.containsMatchIn(upper) || containsUnsupportedFraction(upper)) {
             return ParsedInstruction.Failure("parse_failed", ParsedInstruction.ErrorType.PARSE_FAILED)
         }
 
@@ -155,6 +162,15 @@ object InstructionParser {
         return parseIncreaseDecrease(upper)
             ?: parseGauge(upper)
             ?: ParsedInstruction.Failure("parse_failed", ParsedInstruction.ErrorType.PARSE_FAILED)
+    }
+
+    private fun containsUnsupportedFraction(text: String): Boolean {
+        if (!unsupportedFraction.containsMatchIn(text)) return false
+        val gauge = bareGaugePair.find(text) ?: return true
+        val suffixStart = gauge.range.last + 1
+        val basis = explicitGaugeBasis.find(text, suffixStart) ?: return true
+        if (!text.subSequence(suffixStart, basis.range.first).isBlank()) return true
+        return unsupportedFraction.containsMatchIn(text.replaceRange(gauge.range, " "))
     }
 
     // --- Increase/Decrease -patternien tunnistus ---

@@ -29,11 +29,15 @@ class PatternAnnotationRepository
         fun observePage(
             layerId: Long,
             page: Int,
+            onReadFailure: () -> Unit = {},
         ): Flow<List<PatternAnnotation>> =
             dao
                 .observePage(layerId, page)
                 .map { annotations -> annotations.mapNotNull { it.toDomain() } }
-                .retryOnRepositoryReadFailureIf(retryIf = { it !is PatternAnnotationPageLimitException })
+                .retryOnRepositoryReadFailureIf(
+                    retryIf = { it !is PatternAnnotationPageLimitException },
+                    onReadFailure = onReadFailure,
+                )
 
         suspend fun getForTextEdit(annotation: PatternAnnotation): PatternAnnotation? =
             dao.getPageBounded(annotation.layerId, annotation.page).firstOrNull { it.id == annotation.id }?.toDomain()

@@ -45,6 +45,30 @@ test("transcripts and direct Ravelry credentials remain review candidates", () =
     "app/build.gradle.kts").length, 1);
 });
 
+test("stream grants must apply to the sharing intent and remain enabled", () => {
+  const beginning = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri); ";
+  for (const body of [
+    'other.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); other.clipData = ClipData.newRawUri("label", uri)',
+    'addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("label", uri); removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)',
+    'addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("label", uri); if (condition) { removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }',
+    'if (condition) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = ClipData.newRawUri("label", uri)',
+    'addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); if (condition) clipData = ClipData.newRawUri("label", uri)',
+    'val flagsForLater = Intent.FLAG_GRANT_READ_URI_PERMISSION; clipData = ClipData.newRawUri("label", uri)',
+  ]) {
+    assert.equal(androidUriShareWithoutClipData.match(beginning + body + " }", productionPath).length, 1, body);
+  }
+  assert.equal(androidUriShareWithoutClipData.match(
+    beginning + '}\nother.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); other.clipData = ClipData.newRawUri("label", uri)',
+    productionPath).length, 1);
+});
+
+test("nested Kotlin comments do not contribute share-grant tokens", () => {
+  const nested = '/* start /* nested */ addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) */';
+  const content = 'Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri); ' +
+    nested + '; clipData = ClipData.newRawUri("label", uri) }';
+  assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);
+});
+
 test("ClipData must contain the same URI as EXTRA_STREAM", () => {
   for (const assignment of [
     "clipData = null",
@@ -242,6 +266,8 @@ for (const expression of [
   String.raw`"escaped slash: \\" + syntheticToken`,
   `'(' + format(value) + syntheticToken`,
   '"""raw ) ( " text""" + syntheticToken',
+  '"text: ${normalize(")")}" + syntheticToken',
+  '"""raw: ${normalize(")") }""" + syntheticToken',
 ]) {
   test(`sensitive argument survives log call boundaries: ${expression}`, () => {
     const content = `android.util.Log.d(TAG, ${expression})`;
@@ -491,6 +517,7 @@ test("flags FileProvider roots with a missing path and preserves narrow paths", 
   const file = "app/src/main/res/xml/file_paths.xml";
   assert.equal(fileproviderBroadPath.match('<paths><files-path name="files" /></paths>', file).length, 1);
   assert.deepEqual(fileproviderBroadPath.match('<paths><files-path name="files" path="exports/" /></paths>', file), []);
+  assert.equal(fileproviderBroadPath.match('<paths><files-path name="files" path="exports/.." /></paths>', file).length, 1);
 });
 
 test("flags each exported Android component without crossing manifest tags", () => {

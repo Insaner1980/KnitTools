@@ -50,10 +50,63 @@ export function regexCandidates(
 }
 
 export function kotlinStructuralCode(content: string): string {
-  return content.replace(
-    /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"""[\s\S]*?"""|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
-    (text) => text.replace(/[^\r\n]/g, " "),
-  );
+  const tokens = /\/\*|\/\/[^\r\n]*|"""|"|'/g;
+  let code = "";
+  let offset = 0;
+  for (let match = tokens.exec(content); match; match = tokens.exec(content)) {
+    const start = match.index;
+    const end = match[0] === "/*"
+      ? kotlinCommentEnd(content, start)
+      : match[0].startsWith("//")
+        ? tokens.lastIndex
+        : kotlinStringEnd(content, start, match[0]);
+    code += content.slice(offset, start) + content.slice(start, end).replace(/[^\r\n]/g, " ");
+    offset = end;
+    tokens.lastIndex = end;
+  }
+  return code + content.slice(offset);
+}
+
+function kotlinCommentEnd(content: string, start: number): number {
+  const comments = /\/\*|\*\//g;
+  comments.lastIndex = start + 2;
+  let depth = 1;
+  for (let token = comments.exec(content); token; token = comments.exec(content)) {
+    depth += token[0] === "/*" ? 1 : -1;
+    if (depth === 0) return comments.lastIndex;
+  }
+  return content.length;
+}
+
+function kotlinStringEnd(content: string, start: number, quote: string): number {
+  for (let index = start + quote.length; index < content.length; index++) {
+    if (quote !== '"""' && content[index] === "\\") {
+      index++;
+    } else if (content.startsWith(quote, index)) {
+      return index + quote.length;
+    } else if (quote !== "'" && content.startsWith("${", index)) {
+      index = kotlinTemplateEnd(content, index + 2) - 1;
+    }
+  }
+  return content.length;
+}
+
+function kotlinTemplateEnd(content: string, start: number): number {
+  const tokens = /\/\*|\/\/[^\r\n]*|"""|"|'|[{}]/g;
+  tokens.lastIndex = start;
+  let depth = 1;
+  for (let token = tokens.exec(content); token; token = tokens.exec(content)) {
+    if (token[0] === "{") {
+      depth++;
+    } else if (token[0] === "}") {
+      if (--depth === 0) return tokens.lastIndex;
+    } else if (token[0] === "/*") {
+      tokens.lastIndex = kotlinCommentEnd(content, token.index);
+    } else if (!token[0].startsWith("//")) {
+      tokens.lastIndex = kotlinStringEnd(content, token.index, token[0]);
+    }
+  }
+  return content.length;
 }
 
 export function kotlinClassHeaderCode(content: string): string {

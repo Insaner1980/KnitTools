@@ -156,9 +156,10 @@ class CounterRepositoryDomainApiTest {
             coEvery { projectDao.getProject(7L) } returns
                 CounterProjectEntity(id = 7L, name = "Done", isCompleted = true)
             coEvery { projectDao.getProject(8L) } returns null
+            coEvery { projectDao.getProject(9L) } returns CounterProjectEntity(id = 9L, name = "Active")
 
-            assertFalse(repository.updateProjectStitchCount(7L, 0, enableTracking = true))
-            assertFalse(repository.updateProjectStitchCount(7L, -1, enableTracking = true))
+            assertFalse(repository.updateProjectStitchCount(9L, 0, enableTracking = true))
+            assertFalse(repository.updateProjectStitchCount(9L, -1, enableTracking = true))
             assertFalse(repository.updateProjectStitchCount(7L, 100, enableTracking = true))
             assertFalse(repository.updateProjectStitchCount(8L, 100, enableTracking = true))
 
@@ -311,9 +312,15 @@ class CounterRepositoryDomainApiTest {
 
             coEvery { projectFolderDao.getById(5L) } returns
                 ProjectFolderEntity(id = 5L, name = "Gifts", normalizedName = "gifts", sortOrder = 0)
-            coEvery { projectDao.insert(any()) } returns 12L
+            val transactions = mutableListOf<Int?>()
+            coEvery { projectDao.insert(any()) } answers {
+                transactions += runner.activeTransaction
+                12L
+            }
             val assignment = slot<ProjectFolderAssignmentEntity>()
-            coEvery { projectFolderDao.insertOrReplaceAssignment(capture(assignment)) } returns Unit
+            coEvery { projectFolderDao.insertOrReplaceAssignment(capture(assignment)) } answers {
+                transactions += runner.activeTransaction
+            }
 
             assertEquals(
                 ProjectCreationResult.Created(12L, wasFirstProject = true),
@@ -324,6 +331,7 @@ class CounterRepositoryDomainApiTest {
                 ),
             )
             assertEquals(ProjectFolderAssignmentEntity(projectId = 12L, folderId = 5L), assignment.captured)
+            assertEquals(listOf(2, 2), transactions)
             assertEquals(2, runner.runCount)
         }
 
@@ -1037,9 +1045,16 @@ class CounterRepositoryDomainApiTest {
 
 private class ProjectCreationTransactionRunner : DatabaseTransactionRunner {
     var runCount: Int = 0
+        private set
+    var activeTransaction: Int? = null
+        private set
 
     override suspend fun <T> run(block: suspend () -> T): T {
-        runCount += 1
-        return block()
+        activeTransaction = ++runCount
+        try {
+            return block()
+        } finally {
+            activeTransaction = null
+        }
     }
 }

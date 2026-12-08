@@ -6,7 +6,7 @@ This document is a future product and architecture boundary, not a v1 implementa
 
 Manual export/import or backup/restore comes before continuous sync.
 
-Do not market continuous cross-device sync until conflict handling and background sync exist.
+Market continuous cross-device sync only after conflict handling, background sync, offline behavior, OAuth and token storage, and the Pro gate are specified and implemented.
 
 The current v1 Drive/Dropbox pattern PDF import remains a Storage Access Framework document picker path. It does not add a cloud account, provider SDK, OAuth token storage, background worker, server, or multi-device state model.
 

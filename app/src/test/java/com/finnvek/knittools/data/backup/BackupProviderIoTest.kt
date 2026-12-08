@@ -33,13 +33,19 @@ import java.util.concurrent.atomic.AtomicInteger
 class BackupProviderIoTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    private val providerUri =
+        mockk<Uri> {
+            every { scheme } returns "content"
+            every { authority } returns "backup"
+        }
+
     @Test fun missingDescriptorFailsWithoutWritingData() =
         runBlocking {
             val target = temporary.newFile()
 
             val failure =
                 runCatching {
-                    providerIo(TestRequest(open = { null })).read(mockk(), target, 1024)
+                    providerIo(TestRequest(open = { null })).read(providerUri, target, 1024)
                 }.exceptionOrNull()
 
             assertTrue(failure is IOException)
@@ -84,7 +90,7 @@ class BackupProviderIoTest {
             val io = providerIo(request)
 
             try {
-                val failure = runCatching { io.read(mockk(), temporary.newFile(), 1024) }.exceptionOrNull()
+                val failure = runCatching { io.read(providerUri, temporary.newFile(), 1024) }.exceptionOrNull()
 
                 assertTrue(failure is IOException)
                 allowCancellation.countDown()
@@ -97,17 +103,26 @@ class BackupProviderIoTest {
 
     @Test fun zeroAndPartialReadStallsCloseTheDescriptorAndFail() =
         runBlocking {
-            for (prefix in listOf(byteArrayOf(), "partial".toByteArray())) {
-                val input = BlockingInputStream(prefix)
-                val handle = TestHandle(input = input)
-                val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
-                val target = temporary.newFile()
+            val stalledUri = mockk<Uri> { every { authority } returns "stalled-read" }
+            ProviderExecutors().use { executors ->
+                for (prefix in listOf(byteArrayOf(), "partial".toByteArray())) {
+                    val input = BlockingInputStream(prefix)
+                    val handle = TestHandle(input = input)
+                    val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
+                    val target = temporary.newFile()
+                    val io = executors.io(request, timeoutMillis = 500)
 
-                val failure = runCatching { providerIo(request).read(mockk(), target, 1024) }.exceptionOrNull()
+                    val failure = runCatching { io.read(stalledUri, target, 1024) }.exceptionOrNull()
 
-                assertTrue(failure is IOException)
-                assertTrue(input.awaitClosed())
-                assertArrayEquals(prefix, target.readBytes())
+                    assertTrue(failure is IOException)
+                    assertEquals("Provider made no progress", failure?.message)
+                    assertTrue(input.started.await(2, TimeUnit.SECONDS))
+                    assertTrue(input.awaitClosed())
+                    assertArrayEquals(prefix, target.readBytes())
+                    // The next transfer must start after both the worker and the abort tasks exit.
+                    executors.worker.submit {}.get(2, TimeUnit.SECONDS)
+                    executors.closer.submit {}.get(2, TimeUnit.SECONDS)
+                }
             }
         }
 
@@ -120,7 +135,7 @@ class BackupProviderIoTest {
 
             val failure =
                 runCatching {
-                    providerIo(request).write(source, mockk { every { scheme } returns "content" }, 1024)
+                    providerIo(request).write(source, providerUri, 1024)
                 }.exceptionOrNull()
 
             assertTrue(failure is IOException)
@@ -144,7 +159,12 @@ class BackupProviderIoTest {
                     closeDescriptor = handle::close,
                 )
 
-            val failure = runCatching { providerIo(request).read(mockk(), temporary.newFile(), 1024) }.exceptionOrNull()
+            val failure =
+                runCatching {
+                    providerIo(
+                        request,
+                    ).read(providerUri, temporary.newFile(), 1024)
+                }.exceptionOrNull()
 
             assertTrue(cancelOpenStarted.await(2, TimeUnit.SECONDS))
             assertTrue(input.awaitClosed())
@@ -164,7 +184,7 @@ class BackupProviderIoTest {
 
             val failure =
                 runCatching {
-                    providerIo(TestRequest(open = { handle })).read(mockk(), target, 1024)
+                    providerIo(TestRequest(open = { handle })).read(providerUri, target, 1024)
                 }.exceptionOrNull()
 
             assertTrue(failure is IOException)
@@ -178,7 +198,7 @@ class BackupProviderIoTest {
             val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
             val operation =
                 async(start = CoroutineStart.UNDISPATCHED) {
-                    providerIo(request, 5_000).read(mockk(), temporary.newFile(), 1024)
+                    providerIo(request, 5_000).read(providerUri, temporary.newFile(), 1024)
                 }
             assertTrue(input.started.await(2, TimeUnit.SECONDS))
 
@@ -232,7 +252,7 @@ class BackupProviderIoTest {
                 try {
                     val result =
                         async(start = CoroutineStart.UNDISPATCHED) {
-                            runCatching { io.read(mockk(), target, 1024) }
+                            runCatching { io.read(providerUri, target, 1024) }
                         }
                     assertTrue(reading.await(2, TimeUnit.SECONDS))
                     assertEquals("Provider made no progress", result.await().exceptionOrNull()?.message)
@@ -247,7 +267,7 @@ class BackupProviderIoTest {
 
                     releaseAbort.countDown()
                     executors.closer.submit {}.get(2, TimeUnit.SECONDS)
-                    io.read(mockk(), rejected, 1024)
+                    io.read(providerUri, rejected, 1024)
                     assertTrue(rejected.isFile)
                 } finally {
                     releaseRead.countDown()
@@ -286,7 +306,7 @@ class BackupProviderIoTest {
                 val target = temporary.newFile()
                 val scope = CoroutineScope(Dispatchers.Unconfined)
                 try {
-                    val result = scope.async(start = CoroutineStart.UNDISPATCHED) { io.read(mockk(), target, 1024) }
+                    val result = scope.async(start = CoroutineStart.UNDISPATCHED) { io.read(providerUri, target, 1024) }
                     assertTrue(creatingStream.await(2, TimeUnit.SECONDS))
                     result.cancel(CancellationException("user cancel"))
                     withTimeout(2_000) { result.join() }
@@ -298,7 +318,7 @@ class BackupProviderIoTest {
                     executors.worker.submit {}.get(2, TimeUnit.SECONDS)
                     executors.closer.submit {}.get(2, TimeUnit.SECONDS)
                     assertFalse(target.exists())
-                    io.read(mockk(), target, 1024)
+                    io.read(providerUri, target, 1024)
                     assertTrue(target.isFile)
                 } finally {
                     releaseStream.countDown()
@@ -318,9 +338,9 @@ class BackupProviderIoTest {
             val io = providerIo(request)
             val missingParent = File(temporary.root, "missing-parent/target.tmp")
 
-            assertTrue(runCatching { io.read(mockk(), missingParent, 1024) }.exceptionOrNull() is IOException)
+            assertTrue(runCatching { io.read(providerUri, missingParent, 1024) }.exceptionOrNull() is IOException)
             assertEquals(0, openings.get())
-            io.read(mockk(), temporary.newFile(), 1024)
+            io.read(providerUri, temporary.newFile(), 1024)
             assertEquals(1, openings.get())
         }
 
@@ -332,13 +352,13 @@ class BackupProviderIoTest {
             val target = temporary.newFile()
 
             providerIo(TestRequest(open = { readHandle }, closeDescriptor = readHandle::close), 500)
-                .read(mockk(), target, 1024)
+                .read(providerUri, target, 1024)
 
             assertArrayEquals(bytes, target.readBytes())
             val output = ByteArrayOutputStream()
             val writeHandle = TestHandle(output = output)
             providerIo(TestRequest(open = { writeHandle }, closeDescriptor = writeHandle::close))
-                .write(target, mockk { every { scheme } returns "content" }, 1024)
+                .write(target, providerUri, 1024)
             assertArrayEquals(bytes, output.toByteArray())
         }
 
@@ -359,7 +379,7 @@ class BackupProviderIoTest {
         io: BackupProviderIo,
         target: File,
     ) {
-        val failure = runCatching { io.read(mockk(), target, 1024) }.exceptionOrNull()
+        val failure = runCatching { io.read(providerUri, target, 1024) }.exceptionOrNull()
         assertEquals("A previous provider operation is still running", failure?.message)
         assertFalse(target.exists())
     }

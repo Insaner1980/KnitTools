@@ -58,6 +58,7 @@ class PostHogLiveDeliveryTest {
             }
         val delivered = CopyOnWriteArrayList<String>()
         val attempted = CopyOnWriteArrayList<String>()
+        val unexpectedAcknowledgements = CopyOnWriteArrayList<String>()
         val acknowledged = CountDownLatch(3)
         val transport =
             OkHttpClient
@@ -103,9 +104,19 @@ class PostHogLiveDeliveryTest {
                                     ).getJSONObject("results")
                                 names.forEach { (uuid, name) ->
                                     val result = results.optJSONObject(uuid)?.optString("result")
-                                    if (!result.isNullOrBlank() && result != "retry" && result != "drop") {
-                                        delivered.add(name)
-                                        acknowledged.countDown()
+                                    when (result) {
+                                        "ok", "warning" -> {
+                                            delivered.add(name)
+                                            acknowledged.countDown()
+                                        }
+
+                                        "retry", "drop" -> {
+                                            Unit
+                                        }
+
+                                        else -> {
+                                            unexpectedAcknowledgements.add("$name: $result")
+                                        }
                                     }
                                 }
                             }
@@ -163,9 +174,10 @@ class PostHogLiveDeliveryTest {
             analytics.track(UsageEvent.BACKUP_EXPORT_SUCCEEDED, UsageDetail.VERIFICATION)
             analytics.track(UsageEvent.GUIDE_TOPIC_OPENED, UsageDetail.GUIDE_TOOLS, UsageDetail.VERIFICATION)
             requireNotNull(sdk).flush()
+            val allAcknowledged = acknowledged.await(45, TimeUnit.SECONDS)
             assertTrue(
-                "EU ingestion did not acknowledge all three synthetic events",
-                acknowledged.await(45, TimeUnit.SECONDS),
+                "EU ingestion did not acknowledge all three synthetic events. Unexpected results: $unexpectedAcknowledgements",
+                allAcknowledged,
             )
             analytics.setEnabled(false)
             analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.VERIFICATION)

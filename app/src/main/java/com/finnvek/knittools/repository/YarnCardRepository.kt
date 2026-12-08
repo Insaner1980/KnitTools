@@ -13,6 +13,7 @@ import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.YarnPhotoStorage
 import com.finnvek.knittools.di.IoDispatcher
+import com.finnvek.knittools.domain.model.StandardYarnWeight
 import com.finnvek.knittools.domain.model.YARN_CARD_IDS_MAX_TOKENS
 import com.finnvek.knittools.domain.model.YarnCard
 import com.finnvek.knittools.domain.model.YarnCardStatus
@@ -103,6 +104,7 @@ class YarnCardRepository
             val normalizedCard =
                 cardWithPreservedDetails.copy(
                     status = YarnCardStatus.normalize(cardWithPreservedDetails.status),
+                    weightCategory = StandardYarnWeight.normalizeLabel(cardWithPreservedDetails.weightCategory),
                     linkedProjectId = linkedProjectId,
                 )
             val upsertedId = dao.upsert(normalizedCard.toEntity())

@@ -81,6 +81,12 @@ class InAppUpdateManager
                 .addOnSuccessListener { info ->
                     if (resumeCheck !== request) return@addOnSuccessListener
                     resumeCheck = null
+                    if (info.updateAvailability() != UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                        updateFlowInProgress = false
+                        completingPromptId = 0L
+                        _downloadedUpdatePromptId.value = 0L
+                        return@addOnSuccessListener
+                    }
                     val status = info.installStatus()
                     if (status == InstallStatus.DOWNLOADED) {
                         notifyUpdateDownloaded()
@@ -114,7 +120,6 @@ class InAppUpdateManager
                 .addOnFailureListener {
                     if (completingPromptId == promptId) {
                         completingPromptId = 0L
-                        notifyUpdateDownloaded()
                         checkDownloadedOnResume()
                     }
                 }

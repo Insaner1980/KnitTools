@@ -140,6 +140,7 @@ class PostHogAnalyticsConcurrencyTest {
     fun `revoking consent blocks SDK transport before initialization returns`() {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
+        val startupAttempts = AtomicInteger()
         val transported = AtomicInteger()
         val transport =
             OkHttpClient
@@ -159,18 +160,21 @@ class PostHogAnalyticsConcurrencyTest {
             postHogClientFactory("test-token", AnalyticsQueueStorage(temporary.root), transport) { config ->
                 entered.countDown()
                 check(release.await(10, TimeUnit.SECONDS))
+                startupAttempts.incrementAndGet()
                 val startupRequest = Request.Builder().url("https://analytics.invalid/config").build()
                 requireNotNull(config.httpClient).newCall(startupRequest).execute().close()
                 mockk<PostHogInterface>(relaxed = true)
             }
         val analytics = PostHogAnalytics(factory, scope, Dispatchers.IO)
-        val workers = Executors.newSingleThreadExecutor()
+        val workers = Executors.newFixedThreadPool(2)
         try {
             val initializing = workers.submit { analytics.setEnabled(true) }
             assertTrue(entered.await(5, TimeUnit.SECONDS))
-            analytics.setEnabled(false)
+            val revoking = workers.submit { analytics.setEnabled(false) }
+            revoking.get(5, TimeUnit.SECONDS)
             release.countDown()
             initializing.get(5, TimeUnit.SECONDS)
+            assertEquals(1, startupAttempts.get())
             assertEquals(0, transported.get())
         } finally {
             release.countDown()

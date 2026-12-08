@@ -146,8 +146,8 @@ class BillingManagerTest : BillingManagerTestFixture() {
             )
 
         assertTrue(source.contains("val offer ="))
-        assertTrue(source.contains("if (offer.offerToken.isNotBlank())"))
-        assertTrue(source.contains("setOfferToken(offer.offerToken)"))
+        assertTrue(source.contains("billingFlowParams(details, offer.offerToken)"))
+        assertTrue(source.contains("if (offerToken.isNotBlank()) setOfferToken(offerToken)"))
     }
 
     @Test

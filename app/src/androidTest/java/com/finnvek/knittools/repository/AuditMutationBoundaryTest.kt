@@ -636,6 +636,9 @@ class AuditMutationBoundaryTest(
         assertEquals(20, database.counterProjectDao().getProject(2)!!.count)
         for (original in originalDocuments) {
             val current = database.projectDocumentDao().getById(original.id) ?: continue
+            if (operation == 999 && original.id != documentId) {
+                assertEquals("Only the selected document can be renamed", original.label, current.label)
+            }
             assertEquals(
                 "Document identity and reader state survive metadata mutation",
                 original,

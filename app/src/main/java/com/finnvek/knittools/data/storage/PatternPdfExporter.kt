@@ -3,6 +3,7 @@ package com.finnvek.knittools.data.storage
 import android.content.Context
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.ChartTrackerHighlight
 import com.finnvek.knittools.domain.model.PatternAnnotation
@@ -240,28 +241,9 @@ class PatternPdfExporter private constructor(
         tempFile: File,
         destinationUri: Uri,
     ) {
-        val resolver = context.contentResolver
-        val destinationWasEmpty = IncompleteDestination.isEmpty(context, destinationUri)
-        val output =
-            resolver.openOutputStream(destinationUri, "wt")
-                ?: throw IOException("Pattern PDF destination is unavailable")
-        var copied = false
-        // use säilyttää alkuperäisen virheen tai peruutuksen siivousvirheen rinnalla.
-        AutoCloseable {
-            if (!copied && destinationWasEmpty) IncompleteDestination.delete(context, destinationUri)
-        }.use {
-            output.buffered().use { target ->
-                tempFile.inputStream().buffered().use { input ->
-                    val buffer = ByteArray(COPY_BUFFER_SIZE)
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        target.write(buffer, 0, count)
-                    }
-                }
-            }
-            copied = true
+        IncompleteDestination.writeWithCleanup(context, destinationUri) {
+            ContentResolverBackupProviderIo(context, useAssetForWrite = true)
+                .write(tempFile, destinationUri, limits.maxTemporaryOutputBytes)
         }
     }
 
@@ -269,7 +251,6 @@ class PatternPdfExporter private constructor(
         private const val EXPORT_TEMP_DIRECTORY = "pattern_exports"
         private const val EXPORT_TEMP_PREFIX = "annotated-pattern-"
         private const val EXPORT_TEMP_SUFFIX = ".tmp"
-        private const val COPY_BUFFER_SIZE = 16 * 1024
 
         fun createForTest(
             context: Context,

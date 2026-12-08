@@ -22,12 +22,14 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.Semaphore
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -69,17 +71,17 @@ internal class ContentResolverBackupProviderIo internal constructor(
     private val watchdogExecutor: ScheduledExecutorService = watchdog,
     private val descriptorCloserExecutor: ExecutorService = descriptorCloser,
 ) : BackupProviderIo {
-    private val operationActive = AtomicBoolean()
-
     @Inject
     constructor(
         @ApplicationContext context: Context,
+    ) : this(context, useAssetForWrite = false)
+
+    internal constructor(
+        context: Context,
+        useAssetForWrite: Boolean,
     ) : this(
-        AndroidBackupProviderEndpoint(context.contentResolver),
+        AndroidBackupProviderEndpoint(context.contentResolver, useAssetForWrite),
         NO_PROGRESS_TIMEOUT_MILLIS,
-        worker,
-        watchdog,
-        descriptorCloser,
     )
 
     override suspend fun read(
@@ -88,9 +90,24 @@ internal class ContentResolverBackupProviderIo internal constructor(
         maxBytes: Long,
         check: () -> Unit,
     ) {
-        transfer(endpoint.request(source, "r"), { FileOutputStream(target) }) { handle, deadline, output ->
+        readTo(
+            source,
+            maxBytes,
+            { FileOutputStream(target) },
+            check,
+        ) { throw BackupException(BackupError.CORRUPT) }
+    }
+
+    internal suspend fun readTo(
+        source: Uri,
+        maxBytes: Long,
+        openOutput: () -> OutputStream,
+        check: () -> Unit,
+        tooLarge: () -> Nothing,
+    ) {
+        transfer(source, "r", openOutput) { handle, deadline, output ->
             val input = deadline.call { handle.inputStream() }
-            val bytesRead = copyFromProvider(input, output, maxBytes, deadline, check)
+            val bytesRead = copyFromProvider(input, output, maxBytes, deadline, check, tooLarge)
             val declaredLength = handle.declaredLength
             BackupFormat.requireValid(
                 declaredLength == AssetFileDescriptor.UNKNOWN_LENGTH || bytesRead == declaredLength,
@@ -109,7 +126,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         if (destination.scheme == "file" && destination.path?.let(::File)?.canonicalFile == source.canonicalFile) {
             throw IOException("Backup destination must not overwrite its source archive")
         }
-        transfer(endpoint.request(destination, "wt"), { FileInputStream(source) }) { handle, deadline, input ->
+        transfer(destination, "wt", { FileInputStream(source) }) { handle, deadline, input ->
             val output = deadline.call { handle.outputStream() }
             copyToProvider(input, output, maxBytes, deadline, check)
             deadline.call { output.flush() }
@@ -118,15 +135,31 @@ internal class ContentResolverBackupProviderIo internal constructor(
     }
 
     private suspend fun <LocalStream : Closeable> transfer(
-        request: BackupProviderRequest,
+        uri: Uri,
+        mode: String,
         openLocalStream: () -> LocalStream,
         block: (BackupProviderHandle, ProviderDeadline, LocalStream) -> Unit,
     ) {
         val caller = currentCoroutineContext()
         caller.ensureActive()
-        if (!operationActive.compareAndSet(false, true)) {
-            throw IOException("A previous provider operation is still running")
-        }
+        val request = endpoint.request(uri, mode)
+        val provider = uri.authority.orEmpty()
+        val admissionError =
+            when {
+                !transferSlots.tryAcquire() -> {
+                    IOException("Provider transfers are busy")
+                }
+
+                !activeProviders.add(provider) -> {
+                    transferSlots.release()
+                    IOException("A previous provider operation is still running")
+                }
+
+                else -> {
+                    null
+                }
+            }
+        if (admissionError != null) throw admissionError
         val completion = CompletableDeferred<Result<Unit>>()
         val deadline =
             ProviderDeadline(
@@ -134,7 +167,10 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 noProgressTimeoutMillis,
                 watchdogExecutor,
                 descriptorCloserExecutor,
-                onFinished = { operationActive.set(false) },
+                onFinished = {
+                    activeProviders.remove(provider)
+                    transferSlots.release()
+                },
                 closeDescriptor = request::closeDescriptor,
             ) { failure -> completion.complete(Result.failure(failure)) }
         val stream = runCatching(openLocalStream).onFailure { deadline.finish() }.getOrThrow()
@@ -199,6 +235,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         maxBytes: Long,
         deadline: ProviderDeadline,
         check: () -> Unit,
+        tooLarge: () -> Nothing,
     ): Long {
         BackupFormat.requireValid(maxBytes >= 0L)
         var total = 0L
@@ -213,7 +250,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 continue
             }
             resetDeadline = true
-            BackupFormat.requireValid(total <= maxBytes && count.toLong() <= maxBytes - total)
+            if (total > maxBytes || count.toLong() > maxBytes - total) tooLarge()
             total += count
             output.write(buffer, 0, count)
         }
@@ -244,6 +281,9 @@ internal class ContentResolverBackupProviderIo internal constructor(
         private const val COPY_BUFFER_SIZE = 64 * 1024
         private const val METADATA_TIMEOUT_MILLIS = 2_000L
         private val metadataActive = AtomicBoolean()
+        private val cleanupActive = AtomicBoolean()
+        private val transferSlots = Semaphore(2)
+        private val activeProviders = ConcurrentHashMap.newKeySet<String>()
         private val threadNumber = AtomicInteger()
         private val threadFactory =
             ThreadFactory { task ->
@@ -256,21 +296,30 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 removeOnCancelPolicy = true
             }
 
-        internal suspend fun readOptionalMetadata(
+        internal suspend fun <T> readOptionalMetadata(
             cancelQuery: () -> Unit,
-            lookup: () -> String?,
-        ): String? {
+            lookup: () -> T?,
+        ): T? = runBoundedProviderCall(metadataActive, cancelQuery, lookup)
+
+        internal suspend fun <T> runProviderCleanup(cleanup: () -> T): T? =
+            runBoundedProviderCall(cleanupActive, {}, cleanup)
+
+        private suspend fun <T> runBoundedProviderCall(
+            active: AtomicBoolean,
+            cancel: () -> Unit,
+            operation: () -> T?,
+        ): T? {
             val caller = currentCoroutineContext()
             caller.ensureActive()
-            if (!metadataActive.compareAndSet(false, true)) return null
-            val completion = CompletableDeferred<Result<String?>>()
+            if (!active.compareAndSet(false, true)) return null
+            val completion = CompletableDeferred<Result<T?>>()
             val deadline =
                 ProviderDeadline(
-                    cancelQuery,
+                    cancel,
                     METADATA_TIMEOUT_MILLIS,
                     watchdog,
                     descriptorCloser,
-                    onFinished = { metadataActive.set(false) },
+                    onFinished = { active.set(false) },
                 ) { failure -> completion.complete(Result.failure(failure)) }
             try {
                 worker.execute {
@@ -279,7 +328,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
                             runCatching {
                                 deadline.call {
                                     caller.ensureActive()
-                                    lookup()
+                                    operation()
                                 }
                             }
                         } finally {
@@ -332,17 +381,19 @@ internal interface BackupProviderHandle : Closeable {
 
 private class AndroidBackupProviderEndpoint(
     private val resolver: ContentResolver,
+    private val useAssetForWrite: Boolean,
 ) : BackupProviderEndpoint {
     override fun request(
         uri: Uri,
         mode: String,
-    ): BackupProviderRequest = AndroidBackupProviderRequest(resolver, uri, mode)
+    ): BackupProviderRequest = AndroidBackupProviderRequest(resolver, uri, mode, useAssetForWrite)
 }
 
 private class AndroidBackupProviderRequest(
     private val resolver: ContentResolver,
     private val uri: Uri,
     private val mode: String,
+    private val useAssetForWrite: Boolean,
 ) : BackupProviderRequest {
     private val signal = CancellationSignal()
     private val cancelled = AtomicBoolean()
@@ -350,7 +401,7 @@ private class AndroidBackupProviderRequest(
 
     override fun open(): BackupProviderHandle? {
         val asset =
-            if (mode == "r") {
+            if (mode == "r" || useAssetForWrite) {
                 resolver.openAssetFileDescriptor(uri, mode, signal) ?: return null
             } else {
                 null
@@ -381,14 +432,15 @@ private class AndroidBackupProviderRequest(
 
 private class AndroidBackupProviderHandle(
     private val descriptor: ParcelFileDescriptor,
-    private val readAsset: AssetFileDescriptor?,
+    private val asset: AssetFileDescriptor?,
 ) : BackupProviderHandle,
     Closeable by descriptor {
-    override val declaredLength: Long get() = readAsset?.declaredLength ?: AssetFileDescriptor.UNKNOWN_LENGTH
+    override val declaredLength: Long get() = asset?.declaredLength ?: AssetFileDescriptor.UNKNOWN_LENGTH
 
-    override fun inputStream(): InputStream = checkNotNull(readAsset).createInputStream()
+    override fun inputStream(): InputStream = checkNotNull(asset).createInputStream()
 
-    override fun outputStream(): OutputStream = ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
+    override fun outputStream(): OutputStream =
+        asset?.createOutputStream() ?: ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
 
     override fun checkError() = descriptor.checkError()
 

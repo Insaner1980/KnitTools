@@ -11,7 +11,7 @@ $tokens = $null
 $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'release-surface.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'Source parse failed' }
-foreach ($name in @('Join-RepoPath', 'Test-BinaryFileContainsSecret', 'Remove-SecretValuesFromDiagnostic', 'Test-KnownRavelrySecrets')) {
+foreach ($name in @('Join-RepoPath', 'Test-StreamContainsSecret', 'Test-BinaryFileContainsSecret', 'Remove-SecretValuesFromDiagnostic', 'Test-KnownRavelrySecrets')) {
     $node = $ast.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
     if ($null -eq $node) { throw "Missing function: $name" }
     . ([scriptblock]::Create($node.Extent.Text))
@@ -20,6 +20,16 @@ $script:KnownRavelrySecrets = @($secret)
 function Get-RelativeFilesForRoots { param($Roots) if ($Roots -contains 'app/build/outputs/apk') { return @($script:checkedFile) } }
 function Add-Pass { param($Check, $Message) $script:result = 'PASS'; $script:message = $Message }
 function Add-Fail { param($Check, $Message, $RelativePath) $script:result = 'FAIL'; $script:message = $Message }
+function Test-ExclusiveArchiveAccess {
+    param([string]$Path)
+    try {
+        $probe = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        $probe.Dispose()
+        return $true
+    } catch [IO.IOException] {
+        return $false
+    }
+}
 function New-Archive {
     param([string]$Name, [string]$Content, [IO.Compression.CompressionLevel]$Level, [Text.Encoding]$Encoding = [Text.Encoding]::UTF8)
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $fixture $Name), [IO.Compression.ZipArchiveMode]::Create)
@@ -37,7 +47,7 @@ function New-Archive {
 }
 try {
     New-Item -ItemType Directory -Path $fixture | Out-Null
-    $content = ('synthetic padding ' * 100) + $secret + (' more padding' * 100)
+    $content = ('a' * 65531) + $secret + (' more padding' * 100)
     foreach ($extension in @('apk', 'aab')) {
         foreach ($level in @('Optimal', 'NoCompression')) {
             $name = "$level.$extension"
@@ -53,8 +63,16 @@ try {
                 throw "Secret detection/redaction failed: $name"
             }
             Write-Output "PASS: detects synthetic secret in $name, value redacted"
-            # A rename immediately after scanning verifies disposal on an early match.
-            Move-Item -LiteralPath (Join-Path $fixture $name) -Destination (Join-Path $fixture "$name.checked")
+            if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+                $path = Join-Path $fixture $name
+                if (-not (Test-ExclusiveArchiveAccess $path)) { throw "Archive handle remains open: $name" }
+                $held = [IO.Compression.ZipFile]::OpenRead($path)
+                try {
+                    if (Test-ExclusiveArchiveAccess $path) { throw "Handle check did not detect the open control: $name" }
+                } finally {
+                    $held.Dispose()
+                }
+            }
         }
     }
     New-Archive 'clean.apk' 'clean synthetic content' 'Optimal'

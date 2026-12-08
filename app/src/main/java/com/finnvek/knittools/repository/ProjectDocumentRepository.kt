@@ -614,12 +614,30 @@ class ProjectDocumentRepository
                 val now = System.currentTimeMillis()
                 updatePrimary(target, fallback, now)
                 updateActiveLayer(target, fallback)
+                preserveLegacyLayerForReattachment(target)
                 projectDao.clearLegacyPatternUriIfMatching(projectId, target.localPdfUri)
                 if (documentDao.delete(documentId, projectId) != 1) {
                     abortMutation(ProjectDocumentMutationResult.StaleAction)
                 }
                 normalizeOrder(projectId, remaining, now)
                 return ProjectDocumentMutationResult.Removed(target, documentDao.getPrimary(projectId)?.toDomain())
+            }
+
+            private suspend fun preserveLegacyLayerForReattachment(target: ProjectDocument) {
+                if (target.documentKey != PatternAnnotationDocumentKey.legacyProject(target.projectId)) return
+                val matchingSavedPattern =
+                    target.savedPatternId
+                        ?.let { savedPatternRepository.getById(it) }
+                        ?.takeIf { it.localPdfUri == target.localPdfUri }
+                val savedId =
+                    matchingSavedPattern?.id
+                        ?: savedPatternRepository.findSavedPatternIdByLocalPdfUri(target.localPdfUri)
+                        ?: return
+                layerRepository.rekeyProjectDocumentInTransaction(
+                    target.projectId,
+                    target.documentKey,
+                    PatternAnnotationDocumentKey.savedPattern(savedId),
+                )
             }
 
             private suspend fun updatePrimary(

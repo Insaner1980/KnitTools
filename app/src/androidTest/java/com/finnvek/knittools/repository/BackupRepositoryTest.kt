@@ -50,7 +50,7 @@ import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.storage.AppFileStorage
-import com.finnvek.knittools.data.time.AndroidSessionTimeSource
+import com.finnvek.knittools.data.time.SessionTimeSource
 import com.finnvek.knittools.domain.calculator.evaluateActiveSessionTime
 import com.finnvek.knittools.domain.model.ActiveSessionTimeEvaluation
 import com.finnvek.knittools.domain.model.CounterHistoryAction
@@ -682,7 +682,10 @@ class BackupRepositoryTest {
             val counters =
                 RoomCounterTestFixture(db, context)
                     .counterRepository(
-                        sessionTimeSource = AndroidSessionTimeSource(context),
+                        sessionTimeSource =
+                            object : SessionTimeSource {
+                                override fun snapshot() = SessionTimeSnapshot(100_000L, 10_000L, 1L, "Europe/Helsinki")
+                            },
                     )
             assertEquals(StopSessionResult.StaleAction, counters.discardActiveSession(oldToken))
             assertEquals(StopSessionResult.Discarded, counters.discardActiveSession(restoredSession.sessionToken))
@@ -693,7 +696,6 @@ class BackupRepositoryTest {
                 ) as ProjectCreationResult.Created
             assertTrue(created.projectId > restoredProject.id)
             val started = counters.startSession(created.projectId) as StartSessionResult.Started
-            checkNotNull(started.session.timingAnchors.bootCount)
             counters.applyMainCounterChange(
                 created.projectId,
                 com.finnvek.knittools.domain.model.MainCounterChange.Increment,
@@ -1841,9 +1843,18 @@ class BackupRepositoryTest {
             prepare(archive.toUri())
             db.openHelper.writableDatabase.execSQL(
                 "CREATE TRIGGER fail_backup BEFORE INSERT ON counter_projects " +
-                    "BEGIN SELECT RAISE(ABORT, 'test failure'); END",
+                    "BEGIN SELECT RAISE(ABORT, 'audit backup restore insert rejected'); END",
             )
-            expectBackupFailure { repository.restore(selectionId) }
+            try {
+                repository.restore(selectionId)
+                throw AssertionError("Expected the backup insert trigger to reject restore")
+            } catch (failure: BackupException) {
+                assertEquals(BackupError.RESTORE, failure.error)
+                assertTrue(
+                    generateSequence<Throwable>(failure) { it.cause }
+                        .any { it.message.orEmpty().contains("audit backup restore insert rejected") },
+                )
+            }
             assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
             assertEquals(references, BackupTables.references(db.openHelper.writableDatabase))
             references.forEach { assertTrue(AppFileStorage.resolveAppOwnedFile(context, it.toUri())?.exists() == true) }

@@ -98,10 +98,11 @@ class PostHogAndroidConsentRuntimeTest {
                 assertEquals(listOf(A), old.queuedNames())
                 assertEquals(1, old.queue.size)
                 assertTrue(harness.deliveries.isEmpty())
-                assertEquals(0, harness.inFlight.get())
+                // SDK startup requests run independently of the event queue.
+                assertEquals(0, harness.eventsInFlight.get())
                 val oldRecord = old.eventFiles().single().readBytes()
                 harness.persistPreferenceSentinel()
-                evidence("A queued", "diskRecords=1; queueSize=1; deliveries=0; inFlight=0")
+                evidence("A queued", "diskRecords=1; queueSize=1; deliveries=0; eventsInFlight=0")
 
                 assertTrue(first.store.writeUsageAnalyticsConsent(false))
                 val revoked = first.store.data.first()
@@ -238,6 +239,7 @@ class PostHogAndroidConsentRuntimeTest {
         val deliveries = CopyOnWriteArrayList<List<String>>()
         val paths = CopyOnWriteArrayList<String>()
         val inFlight = AtomicInteger()
+        val eventsInFlight = AtomicInteger()
         val dnsAttempts = AtomicInteger()
         private val preferenceNames = mutableSetOf<String>()
         private val stopped = mutableSetOf<PostHogTestInstance>()
@@ -248,11 +250,13 @@ class PostHogAndroidConsentRuntimeTest {
                     dnsAttempts.incrementAndGet()
                     error("RW-07C forbids DNS")
                 }.addInterceptor { chain ->
+                    val request = chain.request()
+                    val eventRequest = request.url.encodedPath == "/i/v1/analytics/events"
                     inFlight.incrementAndGet()
+                    if (eventRequest) eventsInFlight.incrementAndGet()
                     try {
-                        val request = chain.request()
                         paths.add(request.url.encodedPath)
-                        if (request.url.encodedPath == "/i/v1/analytics/events") {
+                        if (eventRequest) {
                             assertEquals("Bearer $TOKEN", request.header("Authorization"))
                             val buffer = Buffer()
                             requireNotNull(request.body).writeTo(buffer)
@@ -282,6 +286,7 @@ class PostHogAndroidConsentRuntimeTest {
                             .body("""{"results":{}}""".toResponseBody())
                             .build()
                     } finally {
+                        if (eventRequest) eventsInFlight.decrementAndGet()
                         inFlight.decrementAndGet()
                     }
                 }.build()

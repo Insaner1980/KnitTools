@@ -75,6 +75,16 @@ class PatternAnnotationLayerRepository
             return checkNotNull(entity.copy(id = id).toDomain())
         }
 
+        internal suspend fun rekeyProjectDocumentInTransaction(
+            projectId: Long,
+            oldKey: String,
+            newKey: String,
+        ) {
+            if (dao.rekeyProjectLayer(projectId, oldKey, newKey) == 1) {
+                dao.rekeyProjectBookmarks(projectId, oldKey, newKey)
+            }
+        }
+
         suspend fun deactivateProjectLayers(projectId: Long) {
             transactionRunner.run {
                 deactivateProjectLayersInTransaction(projectId)

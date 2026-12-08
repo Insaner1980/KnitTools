@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.finnvek.knittools.data.local.ActiveSessionSchemaConstraints
 import com.finnvek.knittools.data.local.CounterProjectDao
 import com.finnvek.knittools.data.local.CounterProjectEntity
+import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.PatternAnnotationSchemaConstraints
 import com.finnvek.knittools.data.local.ProjectCompletionEntity
@@ -406,14 +407,34 @@ class ActiveProjectPolicyRoomTest {
                 throw failure
             }
             val attempted = CompletableDeferred<Unit>()
-            val second =
-                async(Dispatchers.IO) {
-                    attempted.complete(Unit)
-                    repository.completeProjectWithSessionChoice(id, null, 300L)
+            val entered = CompletableDeferred<Unit>()
+            val fixture = RoomCounterTestFixture(database, context)
+            val secondRunner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        attempted.complete(Unit)
+                        return fixture.transactionRunner.run {
+                            entered.complete(Unit)
+                            block()
+                        }
+                    }
                 }
-            attempted.await()
-            assertFalse(second.isCompleted)
-            resume.complete(Unit)
+            val secondDao =
+                object : CounterProjectDao by dao {
+                    override suspend fun getProject(id: Long): CounterProjectEntity? {
+                        assertTrue("The contender reads inside its transaction", entered.isCompleted)
+                        return dao.getProject(id)
+                    }
+                }
+            val contender = fixture.counterRepository(projectDao = secondDao, transactions = secondRunner)
+            val second = async(Dispatchers.IO) { contender.completeProjectWithSessionChoice(id, null, 300L) }
+            try {
+                kotlinx.coroutines.withTimeout(10_000) { attempted.await() }
+                assertFalse("The contender cannot enter before the first transaction commits", entered.isCompleted)
+                assertFalse(second.isCompleted)
+            } finally {
+                resume.complete(Unit)
+            }
             assertTrue(first.await() is ProjectCompletionResult.CompletedNow)
             assertEquals(ProjectCompletionResult.Completed, second.await())
             assertEquals(

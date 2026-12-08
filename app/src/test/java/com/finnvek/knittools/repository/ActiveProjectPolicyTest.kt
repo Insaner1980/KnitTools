@@ -189,6 +189,7 @@ class ActiveProjectPolicyTest {
                 ProjectReactivationResult.PersistenceFailure,
                 repository(failingRunner).reactivateProject(7L, 100L),
             )
+            coVerify(exactly = 1) { dao.reactivateProject(7L, any()) }
             coEvery { dao.getProject(7L) } throws CancellationException("cancel")
             try {
                 repository().reactivateProject(7L, 100L)

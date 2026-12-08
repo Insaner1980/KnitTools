@@ -87,7 +87,15 @@ class ProjectYarnNoteRepository
 
         suspend fun saveToMyYarn(noteId: Long): Long? {
             yarnCardRepository.awaitNewCardAccess()
-            return transactionRunner.run {
+            return try {
+                saveNoteToMyYarn(noteId)
+            } catch (_: UsageLinkConflict) {
+                null
+            }
+        }
+
+        private suspend fun saveNoteToMyYarn(noteId: Long): Long? =
+            transactionRunner.run {
                 val note = dao.getById(noteId)?.toDomain()?.normalized() ?: return@run null
                 val existingCard = note.savedYarnCardId?.let { yarnCardRepository.getCard(it) }
                 if (existingCard != null) {
@@ -118,11 +126,12 @@ class ProjectYarnNoteRepository
                     usageDao.linkSavedCard(note.projectId, note.id, yarnCardId) ==
                     LinkSavedCardUsageResult.Conflict
                 ) {
-                    return@run null
+                    throw UsageLinkConflict()
                 }
                 yarnCardId
             }
-        }
+
+        private class UsageLinkConflict : RuntimeException()
 
         private fun ProjectYarnNote.normalized(): ProjectYarnNote =
             copy(

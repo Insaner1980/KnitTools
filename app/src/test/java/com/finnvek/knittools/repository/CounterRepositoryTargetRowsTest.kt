@@ -59,11 +59,8 @@ class CounterRepositoryTargetRowsTest {
             val repository = buildRepository(fake)
 
             repository.setTargetRows(projectId = 1, targetRows = 150)
-            assertEquals(150, fake.lastTargetRows)
-
             repository.setTargetRows(projectId = 1, targetRows = null)
-            assertEquals(null, fake.lastTargetRows)
-            assertEquals(true, fake.targetRowsWasSetToNull)
+            assertEquals(listOf(1L to 150, 1L to null), fake.targetRowWrites)
         }
 }
 
@@ -101,8 +98,7 @@ private class FakeCounterProjectDao(
 
     var lastUpdateCount: Int? = null
     var lastDeletedHistoryId: Long? = null
-    var lastTargetRows: Int? = null
-    var targetRowsWasSetToNull: Boolean = false
+    val targetRowWrites = mutableListOf<Pair<Long, Int?>>()
 
     override suspend fun getProject(id: Long): CounterProjectEntity =
         CounterProjectEntity(
@@ -130,8 +126,7 @@ private class FakeCounterProjectDao(
         targetRows: Int?,
         updatedAt: Long,
     ) {
-        lastTargetRows = targetRows
-        if (targetRows == null) targetRowsWasSetToNull = true
+        targetRowWrites += id to targetRows
     }
 }
 

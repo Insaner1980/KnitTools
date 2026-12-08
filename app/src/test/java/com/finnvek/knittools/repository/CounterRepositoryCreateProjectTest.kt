@@ -86,16 +86,17 @@ class CounterRepositoryCreateProjectTest {
     @Test
     fun `onboarding replay returns the receipt even after the free slot is used`() =
         runTest {
-            var receipt: Long? = null
+            val receipts = mutableMapOf<String, Long>()
             val transaction = TrackingTransactionRunner()
-            coEvery { dao.findOnboardingProjectId("stable") } answers { receipt }
+            coEvery { dao.findOnboardingProjectId(any()) } answers { receipts[firstArg<String>()] }
             coEvery { dao.insert(any()) } answers {
                 assertTrue(transaction.inTransaction)
                 7L
             }
             coEvery { dao.insertOnboardingProject(any()) } answers {
                 assertTrue(transaction.inTransaction)
-                receipt = firstArg<com.finnvek.knittools.data.local.OnboardingProjectEntity>().projectId
+                val receipt = firstArg<com.finnvek.knittools.data.local.OnboardingProjectEntity>()
+                receipts[receipt.draftId] = receipt.projectId
             }
             val repository = repository(transaction)
             val draft =

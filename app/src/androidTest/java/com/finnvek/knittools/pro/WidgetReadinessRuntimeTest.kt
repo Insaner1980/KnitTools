@@ -9,6 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,15 +53,16 @@ class WidgetReadinessRuntimeTest {
         assertTrue(manager.initialStateReady.value)
     }
 
-    @Test fun readinessTimeoutDoesNotInventPurchasedAccess() =
-        runBlocking(Dispatchers.IO) {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun readinessTimeoutDoesNotInventPurchasedAccess() =
+        runTest {
             org.junit.Assume.assumeTrue(ProPolicyTestControl.isActive)
             val manager = controlledManager()
             ProPolicyTestControl.setTrialState(TrialState(hasStarted = true))
-            val start = SystemClock.elapsedRealtime()
+            val start = currentTime
             assertEquals(ProActionAccess.Unknown, manager.featureAccessAfterInitialLoad(ProFeature.WIDGET))
-            val elapsed = SystemClock.elapsedRealtime() - start
-            assertTrue("Widget readiness took $elapsed ms", elapsed in 1_900L..3_999L)
+            assertEquals(2_000L, currentTime - start)
             assertFalse(manager.initialStateReady.value)
             assertFalse(manager.proState.value.status == ProStatus.PRO_PURCHASED)
         }

@@ -134,10 +134,6 @@ data class KnitToolsNavRequests(
             patternShareImport != null
 }
 
-// The counter consumes its trial action only after the destination is ready.
-private fun CounterLaunchRequest?.blocksEntryActionsOn(route: String?): Boolean =
-    this != null && (journeyAction == null || route != Screen.Counter.route)
-
 @Composable
 fun KnitToolsNavHost(
     modifier: Modifier = Modifier,

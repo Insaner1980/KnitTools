@@ -581,11 +581,6 @@ class NotesEditorViewModel
             clearDraftFile()
         }
 
-        private fun fitsSavedState(
-            notes: String,
-            baseNotes: String,
-        ): Boolean = notes.length.toLong() + baseNotes.length <= MAX_INLINE_DRAFT_CHARS
-
         private suspend fun retainFinalDraft(
             loadedProjectId: Long,
             notes: String,
@@ -684,6 +679,11 @@ class NotesEditorViewModel
             private const val NOTES_DRAFT_PATCH_KEY = "notesDraftPatch"
             private const val NOTES_DRAFT_REVISION_KEY = "notesDraftRevision"
             private const val NOTES_CREATION_AUTHORIZED_KEY = "notesCreationAuthorized"
+
+            private fun fitsSavedState(
+                notes: String,
+                baseNotes: String,
+            ): Boolean = notes.length.toLong() + baseNotes.length <= MAX_INLINE_DRAFT_CHARS
         }
     }
 

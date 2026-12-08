@@ -29,6 +29,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -169,6 +170,17 @@ class AuditPart10LayoutTest(
             }
         }
         compose.waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithTag("main-counter-value", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertEquals(formatIntegerForDisplay(Int.MAX_VALUE.toLong(), locale), layout.layoutInput.text.text)
+        assertEquals(1, layout.lineCount)
+        assertFalse(layout.hasVisualOverflow)
+        assertFalse(layout.isLineEllipsized(0))
         save("maximum-counter")
         compose.runOnIdle { assertTrue(failures.joinToString("\n"), failures.isEmpty()) }
     }

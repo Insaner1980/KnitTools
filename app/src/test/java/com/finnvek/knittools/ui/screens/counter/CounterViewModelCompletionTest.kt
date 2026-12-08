@@ -398,5 +398,6 @@ class CounterViewModelCompletionTest : CounterViewModelFixture() {
         }
     }
 
-    private fun TestScope.viewModel(): CounterViewModel = emptyCounterViewModel(repository, dispatcher)
+    private fun TestScope.viewModel(): CounterViewModel =
+        registerViewModel(emptyCounterViewModel(repository, dispatcher))
 }

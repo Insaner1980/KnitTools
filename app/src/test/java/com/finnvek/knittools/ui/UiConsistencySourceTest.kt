@@ -105,7 +105,7 @@ class UiConsistencySourceTest {
             sources
                 .mapValues { (_, text) ->
                     sheetCall.findAll(text).count { match ->
-                        "containerColor = MaterialTheme.colorScheme.surface" !in callArguments(text, match.range.last)
+                        !hasSharedSheetSurface(callArguments(text, match.range.last))
                     }
                 }.filterValues { it > 0 }
         assertEquals(
@@ -113,6 +113,25 @@ class UiConsistencySourceTest {
             emptyMap<String, Int>(),
             withoutSurface,
         )
+    }
+
+    @Test
+    fun `sheet surface check requires the complete Material surface value`() {
+        assertTrue(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surface,"))
+        assertFalse(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surfaceVariant,"))
+        assertFalse(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surfaceContainer,"))
+    }
+
+    @Test
+    fun `sheet title lookup uses only the helper called by the sheet`() {
+        val helpers =
+            """
+            private fun Untitled() = Text("No title")
+            private fun Titled() { SheetTitle(text = title) }
+            """.trimIndent().codeOnly()
+
+        assertFalse(hasSheetTitle(helpers, "{ Untitled() }"))
+        assertTrue(hasSheetTitle(helpers, "{ Titled() }"))
     }
 
     @Test
@@ -390,9 +409,17 @@ class UiConsistencySourceTest {
         return Regex("""\b([A-Z]\w+)\(""").findAll(block).any { call ->
             val declaration = Regex("""fun ${call.groupValues[1]}\(""").find(fileText) ?: return@any false
             val bodyStart = declaration.range.last + callArguments(fileText, declaration.range.last).length
-            trailingBlock(fileText, bodyStart).containsTitle()
+            val nextDeclaration = Regex("""(?m)^[ \t]*(?:\w+[ \t]+)*fun[ \t]+""").find(fileText, bodyStart)
+            trailingBlock(
+                fileText.substring(bodyStart, nextDeclaration?.range?.first ?: fileText.length),
+                0,
+            ).containsTitle()
         }
     }
+
+    private fun hasSharedSheetSurface(arguments: String): Boolean =
+        Regex("""(?:^|[(,])\s*containerColor\s*=\s*MaterialTheme\.colorScheme\.surface\s*(?:,|$)""")
+            .containsMatchIn(arguments)
 
     private fun String.containsTitle(): Boolean = titleCall.containsMatchIn(this)
 

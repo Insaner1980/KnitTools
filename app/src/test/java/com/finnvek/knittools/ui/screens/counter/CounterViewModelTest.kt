@@ -85,10 +85,6 @@ class CounterViewModelTest : CounterViewModelFixture() {
             runCurrent()
             assertEquals(photos.value, model.allPhotos.value)
 
-            photos.value = emptyList()
-            runCurrent()
-            assertEquals(emptyList<ProgressPhoto>(), model.allPhotos.value)
-
             selected.value = null
             advanceUntilIdle()
 

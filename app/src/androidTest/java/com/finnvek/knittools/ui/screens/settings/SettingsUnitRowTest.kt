@@ -1,10 +1,12 @@
 package com.finnvek.knittools.ui.screens.settings
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
@@ -19,6 +21,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,23 +39,34 @@ class SettingsUnitRowTest(
     fun longLabelKeepsTipVisibleAndSeparateFromToggle() {
         val checked = mutableStateOf(false)
         var changes = 0
+        var measuredWidth = 0
+        var expectedWidth = 0
         compose.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-                KnitToolsTheme(isDarkTheme = dark) {
-                    Box(Modifier.width(width.dp)) {
-                        SwitchRowWithTip(
-                            label = "Använd brittiska/amerikanska mått",
-                            checked = checked.value,
-                            onCheckedChange = {
-                                checked.value = it
-                                changes++
-                            },
-                            tipTitle = "Måttenheter",
-                            tipDescription = "Längder visas i tum och yards.",
-                        )
+            BoxWithConstraints {
+                val hostDensity = LocalDensity.current.density
+                val fixtureDensity = Density(hostDensity * minOf(1f, maxWidth.value / width), fontScale)
+                expectedWidth = with(fixtureDensity) { width.dp.roundToPx() }
+                CompositionLocalProvider(LocalDensity provides fixtureDensity) {
+                    KnitToolsTheme(isDarkTheme = dark) {
+                        Box(Modifier.width(width.dp).onSizeChanged { measuredWidth = it.width }) {
+                            SwitchRowWithTip(
+                                label = "Använd brittiska/amerikanska mått",
+                                checked = checked.value,
+                                onCheckedChange = {
+                                    checked.value = it
+                                    changes++
+                                },
+                                tipTitle = "Måttenheter",
+                                tipDescription = "Längder visas i tum och yards.",
+                            )
+                        }
                     }
                 }
             }
+        }
+        compose.runOnIdle {
+            assertTrue(expectedWidth > 0)
+            assertEquals(expectedWidth, measuredWidth)
         }
         compose.onNodeWithContentDescription("Måttenheter").assertIsDisplayed().performClick()
         compose.onNodeWithText("Längder visas i tum och yards.").assertIsDisplayed()

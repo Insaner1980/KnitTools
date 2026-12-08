@@ -77,6 +77,8 @@ class CodeReviewPart09ImageRuntimeTest : CounterActivityTestFixture() {
     fun nativeWriterFailureCannotEstablishReadablePdf() {
         check(app.packageName.endsWith(".activepolicytest"))
         val target = File(app.cacheDir, "part09-${UUID.randomUUID()}.pdf")
+        val control = File(app.cacheDir, "part09-control-${UUID.randomUUID()}.pdf")
+        var injectedWriteFailure = false
         try {
             val document = PdfDocument()
             val failure =
@@ -84,11 +86,16 @@ class CodeReviewPart09ImageRuntimeTest : CounterActivityTestFixture() {
                     val page = document.startPage(PdfDocument.PageInfo.Builder(100, 100, 1).create())
                     page.canvas.drawColor(Color.RED)
                     document.finishPage(page)
+                    control.outputStream().use(document::writeTo)
+                    PdfPageRenderer(app, control.toUri()).use { assertEquals(1, it.pageCount) }
                     runCatching {
                         target.outputStream().use { output ->
                             document.writeTo(
                                 object : OutputStream() {
-                                    override fun write(value: Int) = throw IOException("Synthetic disk failure")
+                                    override fun write(value: Int) {
+                                        injectedWriteFailure = true
+                                        throw IOException("Synthetic disk failure")
+                                    }
 
                                     override fun write(
                                         bytes: ByteArray,
@@ -96,6 +103,7 @@ class CodeReviewPart09ImageRuntimeTest : CounterActivityTestFixture() {
                                         count: Int,
                                     ) {
                                         output.write(bytes, offset, minOf(count, 8))
+                                        injectedWriteFailure = true
                                         throw IOException("Synthetic disk failure")
                                     }
                                 },
@@ -118,8 +126,10 @@ class CodeReviewPart09ImageRuntimeTest : CounterActivityTestFixture() {
                     )
                 },
             )
+            assertTrue("The PDF writer must reach fault injection", injectedWriteFailure)
             assertFalse(readable)
         } finally {
+            control.delete()
             target.delete()
         }
     }

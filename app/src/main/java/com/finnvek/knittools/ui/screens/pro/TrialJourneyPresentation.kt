@@ -80,6 +80,7 @@ internal fun rememberTrialJourneyVisible(
     presentation: TrialJourneyPresentation,
     eligible: Boolean,
     actionVersion: Int = 0,
+    routeAllowed: Boolean = true,
     onConsume: () -> Unit,
 ): Boolean {
     // Actions temporarily hide the sheet; only an explicit dismissal consumes the journey.
@@ -94,14 +95,18 @@ internal fun rememberTrialJourneyVisible(
             consume()
         }
     }
-    LaunchedEffect(presentation.pending, eligible, activeWithFacts, visible, actionVersion) {
+    LaunchedEffect(presentation.pending, eligible, activeWithFacts, visible, actionVersion, routeAllowed) {
+        if (!routeAllowed) {
+            visible = false
+            return@LaunchedEffect
+        }
         if (presentation.pending && eligible && activeWithFacts && !visible) {
             // Alkuperäisen lomakkeen tai ulkoisen toiminnon annetaan avautua ensin.
             delay(TRIAL_JOURNEY_SETTLE_MILLIS)
             visible = true
         }
     }
-    return visible && presentation.pending && presentation.ready && activeWithFacts
+    return routeAllowed && visible && presentation.pending && presentation.ready && activeWithFacts
 }
 
 private const val TRIAL_JOURNEY_SETTLE_MILLIS = 2_000L

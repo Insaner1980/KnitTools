@@ -189,6 +189,7 @@ class MainCounterStepSheetTest(
             texts[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             layouts.forEach { layout ->
                 assertEquals(fontScale, layout.layoutInput.density.fontScale)
+                assertFalse(layout.layoutInput.text.text, layout.didOverflowHeight)
                 repeat(layout.lineCount) { line ->
                     assertFalse(layout.layoutInput.text.text, layout.isLineEllipsized(line))
                     assertTrue(

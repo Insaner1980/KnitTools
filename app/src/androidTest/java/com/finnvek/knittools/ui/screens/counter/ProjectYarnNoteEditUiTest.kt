@@ -25,6 +25,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -304,11 +306,11 @@ class ProjectYarnNoteEditUiTest(
         input("name").performScrollTo().performTextReplacement("My draft")
         runBlocking { repository.delete(4) }
         save()
-        compose
-            .onNodeWithText(
-                context.getString(R.string.project_yarn_edit_missing),
-            ).performScrollTo()
-            .assertIsDisplayed()
+        val message = context.getString(R.string.project_yarn_edit_missing)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(message).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithText(message).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.save)).assertIsDisplayed().assertIsNotEnabled()
         assertEquals(null, runBlocking { database.projectYarnNoteDao().getById(4) })
     }
@@ -404,7 +406,11 @@ class ProjectYarnNoteEditUiTest(
     }
 
     private fun openEditor() {
-        compose.onNodeWithContentDescription(context.getString(R.string.more_options)).performScrollTo().performClick()
+        val moreOptions = context.getString(R.string.more_options)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(moreOptions).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription(moreOptions).performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.project_overview_edit)).performClick()
         compose.onNodeWithText(context.getString(R.string.project_yarn_edit_title)).assertExists()
     }

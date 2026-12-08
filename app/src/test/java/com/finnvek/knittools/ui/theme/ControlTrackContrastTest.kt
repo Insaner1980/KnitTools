@@ -12,8 +12,8 @@ class ControlTrackContrastTest {
 
     @Test
     fun `slider inactive tracks clear contrast minimum against reader palette in both themes`() {
-        assertTrue(contrastRatio(DarkSliderInactiveTrack, Background) >= 1.8)
-        assertTrue(contrastRatio(LightSliderInactiveTrack, LightBackground) >= 1.8)
+        assertTrue(contrastRatio(DarkSliderInactiveTrack, Background) >= 3.0)
+        assertTrue(contrastRatio(LightSliderInactiveTrack, LightBackground) >= 3.0)
         assertTrue(contrastRatio(Primary, Background) > contrastRatio(DarkSliderInactiveTrack, Background))
         assertTrue(contrastRatio(Primary, LightBackground) > contrastRatio(LightSliderInactiveTrack, LightBackground))
     }

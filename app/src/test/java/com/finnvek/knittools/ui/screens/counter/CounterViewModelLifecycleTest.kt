@@ -108,6 +108,7 @@ class CounterViewModelLifecycleTest {
             vm.selectProjectByIdForLaunch(9L) { loaded = it }
             runCurrent()
 
+            coVerify(exactly = 1) { CounterWidgetState.syncAll(any(), match { it.projectId == 9L }) }
             assertTrue(loaded)
             assertEquals(9L, vm.uiState.value.projectId)
             assertEquals(2, vm.uiState.value.counter.count)

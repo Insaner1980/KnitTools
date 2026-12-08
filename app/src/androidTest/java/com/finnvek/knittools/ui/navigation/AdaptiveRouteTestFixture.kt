@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.navigation
 
 import android.graphics.Rect
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.window.layout.FoldingFeature
@@ -13,9 +14,14 @@ import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.data.datastore.AppLanguage
 import com.finnvek.knittools.data.datastore.ThemeMode
 import com.finnvek.knittools.pro.ProPolicyTestControl
+import com.finnvek.knittools.repository.onboardingDataStore
 import com.finnvek.knittools.ui.TestContentSplashRule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
+import org.junit.rules.ExternalResource
 
 abstract class AdaptiveRouteTestFixture {
     @get:Rule(order = 0)
@@ -25,6 +31,27 @@ abstract class AdaptiveRouteTestFixture {
     val splash = TestContentSplashRule()
 
     @get:Rule(order = 2)
+    val welcome =
+        object : ExternalResource() {
+            private var previous: Preferences? = null
+
+            override fun before() {
+                if (InstrumentationRegistry.getArguments().getString("adaptiveResizeAllowed") != "true") return
+                check(app.packageName == "com.finnvek.knittools.activepolicytest")
+                runBlocking(Dispatchers.IO) {
+                    previous = app.onboardingDataStore.data.first()
+                    app.onboardingStateRepository.get().dismissWelcome()
+                }
+            }
+
+            override fun after() {
+                previous?.let { saved ->
+                    runBlocking(Dispatchers.IO) { app.onboardingDataStore.updateData { saved } }
+                }
+            }
+        }
+
+    @get:Rule(order = 3)
     val rule = createAndroidComposeRule<MainActivity>()
 
     protected val app: App = ApplicationProvider.getApplicationContext()

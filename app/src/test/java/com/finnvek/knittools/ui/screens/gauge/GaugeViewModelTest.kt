@@ -612,6 +612,24 @@ class GaugeViewModelTest {
         }
 
     @Test
+    fun `Measure ignores invalid hidden inputs but checks its swatch dimensions`() {
+        val vm = model()
+        vm.edit(GaugeField.PATTERN_STITCHES, "invalid")
+        vm.onAction(GaugeAction.Task(GaugeTask.MEASURE))
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_4_INCHES))
+        assertEquals(GaugeBasis.PER_4_INCHES, vm.state.value.basis)
+
+        vm.edit(GaugeField.SWATCH_HEIGHT, "invalid")
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_10_CM))
+        assertEquals(GaugeBasis.PER_4_INCHES, vm.state.value.basis)
+        assertTrue(
+            vm.state.value
+                .input(GaugeField.SWATCH_HEIGHT)
+                .touched,
+        )
+    }
+
+    @Test
     fun `manual gauge text follows basis changes before and after the swatch is hidden`() {
         val vm = model()
         vm.onAction(GaugeAction.SwatchInput(false))

@@ -485,6 +485,7 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             shell("settings put system font_scale 2.0")
             rule.waitUntil(15_000) { rule.activity.resources.configuration.fontScale == 2f }
             text(label(R.string.counter_step_increase, 5, label(R.string.main_counter_rows))).performClick()
+            waitCount(25)
             assertSessionControlsVisible()
             text(R.string.counter_mark_complete).assertIsDisplayed().performClick()
             text(R.string.complete_project_title).assertIsDisplayed()
@@ -926,11 +927,18 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
     private fun assertActionAboveKeyboard(resource: Int) {
         scrollTo(label(resource))
         rule.waitUntil(10_000) {
-            val view = WindowInspector.getGlobalWindowViews().last { it.isAttachedToWindow && it.hasWindowFocus() }
-            val insets = ViewCompat.getRootWindowInsets(view) ?: return@waitUntil false
-            val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-            text(resource).fetchSemanticsNode().boundsInWindow.bottom <=
-                bounds.height() - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom + 1
+            val action = text(resource).fetchSemanticsNode()
+            rule.runOnIdle {
+                val view =
+                    WindowInspector.getGlobalWindowViews().lastOrNull { it.isAttachedToWindow && it.hasWindowFocus() }
+                        ?: return@runOnIdle false
+                val insets = ViewCompat.getRootWindowInsets(view) ?: return@runOnIdle false
+                val ime = WindowInsetsCompat.Type.ime()
+                val imeBottom = insets.getInsets(ime).bottom
+                val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
+                insets.isVisible(ime) && imeBottom > 0 &&
+                    action.boundsInWindow.bottom <= bounds.height() - imeBottom + 1
+            }
         }
         text(resource).assertIsDisplayed()
         text(R.string.cancel).assertIsDisplayed()

@@ -28,6 +28,10 @@ data class CounterLaunchRequest(
     }
 }
 
+// The counter consumes its trial action only after the destination is ready.
+internal fun CounterLaunchRequest?.blocksEntryActionsOn(route: String?): Boolean =
+    this != null && (journeyAction == null || route != Screen.Counter.route)
+
 data class CounterLaunchIntentData(
     val shouldOpenCounter: Boolean,
     val projectId: Long?,

@@ -512,6 +512,28 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
         }
 
     @Test
+    fun `project removed during replacement closes the dialog and reports project unavailable`() =
+        runTest {
+            coEvery { patterns.createWebPattern(any()) } returns WebPatternMutationResult.Created(15L)
+            coEvery { projects.attachSavedPatternMetadata(42L, 15L, null) } returns
+                SavedPatternMetadataMutationResult.ReplacementRequired(88L)
+            coEvery { projects.attachSavedPatternMetadata(42L, 15L, 88L) } returns
+                SavedPatternMetadataMutationResult.ProjectMissing
+            val editor = model(routeHandle(WebPatternEditorOrigin.Project, projectId = 42L))
+            editor.updateTitle("Replacement")
+            editor.updateUrl("https://example.com/replacement")
+            editor.save()
+            advanceUntilIdle()
+            assertNotNull(editor.uiState.value.pendingReplacement)
+
+            editor.confirmReplacement()
+            advanceUntilIdle()
+
+            assertNull(editor.uiState.value.pendingReplacement)
+            assertEquals(WebPatternEditorError.ProjectUnavailable, editor.uiState.value.error)
+        }
+
+    @Test
     fun `stale replacement confirmation closes old dialog`() =
         runTest {
             coEvery { patterns.createWebPattern(any()) } returns WebPatternMutationResult.Created(15L)

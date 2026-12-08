@@ -16,7 +16,7 @@ intervals, not counter taps or background ticks. Zone-aware daily analysis may
 inspect up to 366 day segments per session, or 36,600,000 contributions for a full
 history; ordinary sessions cover one or two days.
 
-Current exports use format version 1, data version 1 or 2, and Room schema 30.
+Current exports use format version 1, data version 1 or 2, and Room schema 31.
 Existing accepted archives remain readable, but older app versions with the
 10,000-session ceiling reject larger archives. The full 100,000-session restore
 still needs on-device resource verification. JVM boundary checks do not establish

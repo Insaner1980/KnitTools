@@ -1,9 +1,11 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import com.finnvek.knittools.data.local.toDomain
+import com.finnvek.knittools.domain.model.CalloutPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.PatternCalloutSymbol
+import com.finnvek.knittools.domain.model.TextBoxPayload
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,6 +77,21 @@ class AuditPart12AnnotationCommandTest {
                                     inserted.id
                             }.toDomain()
                     assertEquals(inserted.payload, persisted?.payload)
+                    when (val payload = requireNotNull(persisted).payload) {
+                        is TextBoxPayload -> {
+                            assertEquals("Literal äö 日本語", payload.text)
+                        }
+
+                        is CalloutPayload -> {
+                            assertEquals("Title", payload.title)
+                            assertEquals("Description", payload.description)
+                            assertEquals(PatternCalloutSymbol.NOTE, payload.symbol)
+                        }
+
+                        else -> {
+                            Unit
+                        }
+                    }
                     main { fixture.vm.undo() }
                     fixture.awaitState { !it.isSaving && it.projectAnnotations.size == 1 && it.canRedo }
                     main { fixture.vm.redo() }
@@ -91,6 +108,7 @@ class AuditPart12AnnotationCommandTest {
                     main {
                         fixture.vm.setActiveTool(PatternAnnotationTool.LINE)
                         fixture.vm.beginStroke(NormalizedPatternPoint(0.1f, 0.1f))
+                        fixture.vm.appendStrokePoint(NormalizedPatternPoint(0.3f, 0.4f))
                         fixture.vm.setCurrentPage(1)
                         fixture.vm.commitStroke(0f)
                     }
@@ -113,7 +131,14 @@ class AuditPart12AnnotationCommandTest {
             val fixture = AnnotationTextTestFixture()
             try {
                 fixture.start()
-                repeat(51) { index ->
+                main { fixture.vm.addTextBox("History 0") }
+                val firstInsertedId =
+                    fixture
+                        .awaitState { !it.isSaving && it.projectAnnotations.size == 2 }
+                        .projectAnnotations
+                        .single { it.id != fixture.id }
+                        .id
+                for (index in 1..50) {
                     main { fixture.vm.addTextBox("History $index") }
                     fixture.awaitState { !it.isSaving && it.projectAnnotations.size == index + 2 }
                 }
@@ -123,13 +148,8 @@ class AuditPart12AnnotationCommandTest {
                 }
                 assertFalse(fixture.vm.uiState.value.canUndo)
                 main { fixture.vm.undo() }
-                assertEquals(
-                    2,
-                    fixture.db
-                        .patternAnnotationDao()
-                        .getPageBounded(fixture.layer, 0)
-                        .size,
-                )
+                val remaining = fixture.db.patternAnnotationDao().getPageBounded(fixture.layer, 0)
+                assertEquals(listOf(fixture.id, firstInsertedId).sorted(), remaining.map { it.id }.sorted())
                 assertEquals(
                     1,
                     fixture.db

@@ -68,11 +68,42 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             runCurrent()
             model.increment()
             runCurrent()
+            assertEquals(2, reads)
             assertEquals(2, model.uiState.value.counter.count)
             release.complete(Unit)
             advanceUntilIdle()
             assertEquals(2, reads)
             assertEquals(2, model.uiState.value.counter.count)
+        }
+
+    @Test
+    fun `metadata observation keeps two pending taps visible and both taps persist`() =
+        runTest {
+            val model = viewModel()
+            advanceUntilIdle()
+            val release = CompletableDeferred<Unit>()
+            var writes = 0
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } coAnswers {
+                writes++
+                release.await()
+                observedProject.value = observedProject.value.copy(count = writes)
+                true
+            }
+            coEvery { repository.getProject(7L) } answers { observedProject.value }
+
+            model.increment()
+            runCurrent()
+            observedProject.value = observedProject.value.copy(name = "Renamed")
+            runCurrent()
+            assertEquals("Renamed", model.uiState.value.projectName)
+            assertEquals(1, model.uiState.value.counter.count)
+            model.increment()
+            assertEquals(2, model.uiState.value.counter.count)
+
+            release.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(2, model.uiState.value.counter.count)
+            coVerify(exactly = 2) { repository.applyMainCounterChange(7L, MainCounterChange.Increment) }
         }
 
     @Test

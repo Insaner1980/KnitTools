@@ -82,6 +82,7 @@ fun IncomingPdfSheet(
                 onValueChange = { name = it.takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH) },
                 label = stringResource(R.string.web_pattern_title_label),
                 singleLine = true,
+                readOnly = busy,
             )
             if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             if (projects.isNotEmpty()) {

@@ -107,15 +107,21 @@ class CounterContentMutationsTest : CounterViewModelFixture() {
             }
             advanceUntilIdle()
             val draft = ProjectCounterDraft("New", null, 1)
-            assertTrue(viewModel.addProjectCounter(draft))
-            viewModel.incrementProjectCounter(counter)
-            viewModel.decrementProjectCounter(counter)
-            viewModel.resetProjectCounter(19L)
-            viewModel.renameProjectCounter(19L, "Body")
-            viewModel.deleteProjectCounter(19L)
-            advanceUntilIdle()
+            val actions =
+                listOf(
+                    { assertTrue(viewModel.addProjectCounter(draft)) },
+                    { viewModel.incrementProjectCounter(counter) },
+                    { viewModel.decrementProjectCounter(counter) },
+                    { viewModel.resetProjectCounter(19L) },
+                    { viewModel.renameProjectCounter(19L, "Body") },
+                    { viewModel.deleteProjectCounter(19L) },
+                )
+            actions.forEachIndexed { index, action ->
+                action()
+                advanceUntilIdle()
+                assertEquals(index + 1, errors.size)
+            }
 
-            assertEquals(6, errors.size)
             assertEquals(listOf(counter), viewModel.uiState.value.projectCounters)
             coEvery { counters.addCounter(any()) } returns ProjectCounterMutationResult.Success(20L)
             assertTrue(viewModel.addProjectCounter(draft))

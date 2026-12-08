@@ -238,6 +238,7 @@
     <string name="edit_yarn_details">Modifier les détails</string>
     <string name="add_yarn_photo">Ajouter une photo du fil</string>
     <string name="change_yarn_photo">Changer la photo du fil</string>
+    <string name="yarn_card_retry_save">Appuyez de nouveau sur Enregistrer pour enregistrer ce fil.</string>
     <string name="manual_yarn_optional_details">Commencez par un nom. La marque, la grosseur, la couleur et le bain sont facultatifs.</string>
     <string name="project_yarn_quantity_format">Quantité : %d</string>
     <string name="save_to_my_yarn">Enregistrer dans Mon fil</string>

@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
@@ -43,6 +44,7 @@ import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.repository.SavedPatternRepository
 import com.finnvek.knittools.repository.WebPatternInput
 import com.finnvek.knittools.repository.WebPatternMutationResult
+import com.finnvek.knittools.ui.navigation.PatternShareCoordinatorViewModel
 import com.finnvek.knittools.ui.navigation.Screen
 import com.finnvek.knittools.ui.navigation.WebPatternEditorOrigin
 import com.finnvek.knittools.ui.navigation.WebPatternEditorRoute
@@ -721,9 +723,25 @@ class PatternShareActivityLifecycleTest {
             val currentActivity = checkNotNull(activity)
             currentActivity.awaitClearedShareIntent()
 
-            val warmIntent = shareIntent("https://example.com/warm")
+            val warmUrl = "https://example.com/warm"
+            val warmIntent = shareIntent(warmUrl)
             instrumentation.runOnMainSync {
+                val coordinator = ViewModelProvider(currentActivity)[PatternShareCoordinatorViewModel::class.java]
+                val state =
+                    PatternShareCoordinatorViewModel::class.java
+                        .getDeclaredField("savedStateHandle")
+                        .apply { isAccessible = true }
+                        .get(coordinator) as SavedStateHandle
+                val previous = state.get<Long>("pattern_share_next_request_id") ?: 0L
                 instrumentation.callActivityOnNewIntent(currentActivity, warmIntent)
+                assertEquals(previous + 1L, state.get<Long>("pattern_share_next_request_id"))
+                assertEquals(
+                    1,
+                    listOf("pattern_share_pending_url", "pattern_share_queued_url").count {
+                        state.get<String>(it) ==
+                            warmUrl
+                    },
+                )
             }
             currentActivity.awaitClearedShareIntent()
         } finally {

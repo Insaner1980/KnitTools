@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
@@ -91,7 +92,10 @@ fun DurationHero(
         val scale = fittedPrimarySize.value / InsightsDimens.HeroPrimaryNumberFontSize.value
 
         // Kaikki ajot samalle perusviivalle, vaikka kokoja on neljä
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.Bottom,
+        ) {
             runs.forEach { run ->
                 if (run.startsSecondaryPair) {
                     Spacer(modifier = Modifier.width(InsightsDimens.HeroUnitToMinutesSpacing))

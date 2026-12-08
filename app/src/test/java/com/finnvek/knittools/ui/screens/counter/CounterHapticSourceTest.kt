@@ -7,7 +7,7 @@ import org.junit.Test
 
 class CounterHapticSourceTest {
     @Test
-    fun `extra counter actions own haptic feedback exactly once`() {
+    fun `extra counter action handlers place haptic feedback before model calls`() {
         val counterScreen = ProjectSourceFiles.read(COUNTER_SCREEN)
         val counterWorkspace = ProjectSourceFiles.read(COUNTER_WORKSPACE)
         val multiCounterComponents = ProjectSourceFiles.read(MULTI_COUNTER_COMPONENTS)

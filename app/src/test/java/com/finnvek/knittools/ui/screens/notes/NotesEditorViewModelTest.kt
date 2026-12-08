@@ -1,6 +1,8 @@
 package com.finnvek.knittools.ui.screens.notes
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.data.storage.NotesDraft
 import com.finnvek.knittools.data.storage.NotesDraftStorage
 import com.finnvek.knittools.domain.model.CounterProject
@@ -702,6 +704,41 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `cancelled post-save read does not repeat an already committed notes edit`() =
+        runTest {
+            val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
+            val observations = MutableStateFlow(project)
+            val saved = CompletableDeferred<ProjectNotesSaveResult>()
+            val committed = project.copy(notes = "Base external local")
+            every { repository.observeProject(1L) } returns observations
+            coEvery { repository.saveProjectNotes(1L, any(), any(), false) } coAnswers { saved.await() }
+            var reads = 0
+            coEvery { repository.getProject(1L) } coAnswers {
+                if (++reads == 1) awaitCancellation()
+                committed
+            }
+            val editor = createEditor()
+            val store = ViewModelStore().apply { put("editor", editor) }
+            runCurrent()
+            editor.onNotesChanged("Base local")
+            editor.saveImmediately()
+            runCurrent()
+            observations.value = project.copy(notes = "Base earlier observation")
+            runCurrent()
+            saved.complete(ProjectNotesSaveResult.Saved(committed))
+            runCurrent()
+            assertEquals(1, reads)
+
+            editor.viewModelScope.cancel()
+            runCurrent()
+            store.clear()
+            advanceUntilIdle()
+
+            assertEquals(2, reads)
+            coVerify(exactly = 1) { repository.saveProjectNotes(1L, any(), any(), false) }
+        }
+
+    @Test
     fun `failed post-save read preserves the draft until retry reads the committed notes`() =
         runTest {
             val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
@@ -849,6 +886,34 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
             runCurrent()
 
             assertEquals(edited, restored.uiState.value.notes)
+        }
+
+    @Test
+    fun `failed draft read recovers a matching patch for review without deleting the file`() =
+        runTest {
+            val fileId = UUID.randomUUID()
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "projectId" to 1L,
+                        "notesDraftFileId" to fileId.toString(),
+                        "notesDraftRevision" to 2L,
+                        "notesDraftPatch" to requireNotNull(encodeNotesDraftPatch("Base", "Base and edit", 16_384)),
+                    ),
+                )
+            every { repository.observeProject(1L) } returns
+                flowOf(CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
+            coEvery { storage.read(1L, fileId) } throws IOException("Temporary failure")
+            val editor = createEditor(handle, storage)
+            advanceUntilIdle()
+
+            assertEquals("Base and edit", editor.uiState.value.notes)
+            assertTrue(editor.uiState.value.saveFailed)
+            assertFalse(editor.uiState.value.draftReadFailed)
+            assertEquals(fileId.toString(), handle.get<String>("notesDraftFileId"))
+            coVerify(exactly = 0) { storage.delete(1L, fileId) }
+            coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
         }
 
     @Test

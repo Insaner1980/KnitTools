@@ -369,18 +369,30 @@ class NotesEditorViewModel
                     if (debounce) delay(DEBOUNCE_MS)
                     activeWrite = write
                     try {
-                        if (!reconcileInterruptedWrite(loadedProjectId)) return@launch
-                        val requestedNotes = _uiState.value.notes
-                        write.submittedNotes = requestedNotes
-                        val saved = !hasLocalEdits || persistNotes(loadedProjectId, requestedNotes)
-                        if (saved && isActive && write.exitAfterSave) requestExit()
+                        savePendingNotes(loadedProjectId, write)
                     } catch (cancelled: CancelledNotesMerge) {
                         recordCancelledMerge(write, cancelled)
+                        throw cancelled
+                    } catch (cancelled: CancellationException) {
+                        if (write.committed && activeWrite === write && hasLocalEdits) {
+                            interruptedWrite = submittedWrite(currentCoroutineContext()[Job])
+                        }
                         throw cancelled
                     } finally {
                         if (activeWrite === write) activeWrite = null
                     }
                 }
+        }
+
+        private suspend fun savePendingNotes(
+            loadedProjectId: Long,
+            write: NotesWrite,
+        ) {
+            if (!reconcileInterruptedWrite(loadedProjectId)) return
+            val requestedNotes = _uiState.value.notes
+            write.submittedNotes = requestedNotes
+            val saved = !hasLocalEdits || persistNotes(loadedProjectId, requestedNotes)
+            if (saved && currentCoroutineContext().isActive && write.exitAfterSave) requestExit()
         }
 
         private suspend fun recordCancelledMerge(
@@ -517,15 +529,15 @@ class NotesEditorViewModel
             val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
             val diskDraft =
                 draftFileId()?.let { id ->
-                    val read =
-                        try {
-                            Result.success(draftFileMutex.withLock { draftStorage.read(loadedProjectId, id) })
-                        } catch (failure: IOException) {
-                            Result.failure(failure)
-                        }
+                    val read = draftStorage.readDraftFile(draftFileMutex, loadedProjectId, id)
                     // Discard retires the file ID even if its read is still in flight.
                     if (draftFileId() != id) return null
-                    read.getOrThrow()
+                    read.getOrElse { failure ->
+                        val recovered = patch?.let { restoreNotesDraftPatch(it, storedNotes) } ?: throw failure
+                        draftRevision = maxOf(draftRevision, patchRevision)
+                        restoredDraftNeedsReview = true
+                        return recovered
+                    }
                 }
             draftRevision = maxOf(draftRevision, patchRevision, diskDraft?.revision ?: 0L)
             if (diskDraft != null && diskDraft.revision > patchRevision) {
@@ -568,11 +580,6 @@ class NotesEditorViewModel
             clearInlineDraft()
             clearDraftFile()
         }
-
-        private fun fitsSavedState(
-            notes: String,
-            baseNotes: String,
-        ): Boolean = notes.length.toLong() + baseNotes.length <= MAX_INLINE_DRAFT_CHARS
 
         private suspend fun retainFinalDraft(
             loadedProjectId: Long,
@@ -672,5 +679,21 @@ class NotesEditorViewModel
             private const val NOTES_DRAFT_PATCH_KEY = "notesDraftPatch"
             private const val NOTES_DRAFT_REVISION_KEY = "notesDraftRevision"
             private const val NOTES_CREATION_AUTHORIZED_KEY = "notesCreationAuthorized"
+
+            private fun fitsSavedState(
+                notes: String,
+                baseNotes: String,
+            ): Boolean = notes.length.toLong() + baseNotes.length <= MAX_INLINE_DRAFT_CHARS
         }
+    }
+
+private suspend fun NotesDraftStorage.readDraftFile(
+    mutex: Mutex,
+    projectId: Long,
+    fileId: UUID,
+): Result<NotesDraft?> =
+    try {
+        Result.success(mutex.withLock { read(projectId, fileId) })
+    } catch (failure: IOException) {
+        Result.failure(failure)
     }

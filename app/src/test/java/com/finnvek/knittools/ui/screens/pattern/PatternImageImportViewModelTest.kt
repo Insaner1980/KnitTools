@@ -242,7 +242,9 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
         runTest {
             val firstPage = page("first")
             val firstUri = uri("content://first")
-            val requestId = viewModel().authorizeGalleryPicker(7L)
+            val original = viewModel()
+            val requestId = requireNotNull(original.authorizeGalleryPicker(7L))
+            assertTrue(original.markGalleryPickerLaunched(requestId))
             val restoredHandle =
                 SavedStateHandle(savedStateHandle.keys().associateWith { savedStateHandle.get<Any?>(it) })
             val restoredViewModel = viewModel(restoredHandle)

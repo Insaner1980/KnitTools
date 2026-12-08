@@ -208,8 +208,11 @@ class AdaptiveActivityTest {
             Espresso.pressBack()
             rule.onNodeWithText(rule.activity.getString(R.string.tool_gauge_converter)).assertIsDisplayed()
         } finally {
-            rule.runOnUiThread { rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-            shell("wm size ${originalSize ?: "reset"}")
+            try {
+                rule.runOnUiThread { rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            } finally {
+                shell("wm size ${originalSize ?: "reset"}")
+            }
         }
     }
 
@@ -250,22 +253,17 @@ class AdaptiveActivityTest {
     private fun assertKeyboardAvoidance() {
         // Android's inset animation is not a Compose idling resource.
         rule.waitUntil(15_000) {
-            val insets = ViewCompat.getRootWindowInsets(rule.activity.window.decorView) ?: return@waitUntil false
-            val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-            val keyboardTop = bounds.height() - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            val bar = rule.onAllNodesWithTag("navigation-bottom-bar").fetchSemanticsNodes().singleOrNull()
-            insets.isVisible(WindowInsetsCompat.Type.ime()) &&
-                bar != null &&
-                bar.boundsInWindow.bottom <= keyboardTop + 1
-        }
-        val keyboardTop =
+            val bar =
+                rule.onAllNodesWithTag("navigation-bottom-bar").fetchSemanticsNodes().singleOrNull()
+                    ?: return@waitUntil false
             rule.runOnIdle {
+                val insets = ViewCompat.getRootWindowInsets(rule.activity.window.decorView) ?: return@runOnIdle false
+                val ime = WindowInsetsCompat.Type.ime()
+                val imeBottom = insets.getInsets(ime).bottom
                 val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-                val insets = checkNotNull(ViewCompat.getRootWindowInsets(rule.activity.window.decorView))
-                bounds.height() - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                insets.isVisible(ime) && imeBottom > 0 && bar.boundsInWindow.bottom <= bounds.height() - imeBottom + 1
             }
-        val bar = rule.onNodeWithTag("navigation-bottom-bar").fetchSemanticsNode().boundsInWindow
-        assertTrue("Navigation must stay above the IME: $bar, keyboard top $keyboardTop", bar.bottom <= keyboardTop + 1)
+        }
         recordWindow("ime-visible")
     }
 

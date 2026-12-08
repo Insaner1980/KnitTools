@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -45,11 +46,17 @@ internal data class PatternViewportState(
     fun applyTransform(
         zoomChange: Float,
         panChange: Offset,
+        centroidFromCenter: Offset = Offset.Zero,
     ): PatternViewportState {
         val nextScale = (scale * zoomChange).coerceIn(PATTERN_VIEWPORT_MIN_SCALE, PATTERN_VIEWPORT_MAX_SCALE)
         return copy(
             scale = nextScale,
-            offset = if (nextScale > PATTERN_VIEWPORT_MIN_SCALE) offset + panChange else Offset.Zero,
+            offset =
+                if (nextScale > PATTERN_VIEWPORT_MIN_SCALE) {
+                    centroidFromCenter + (offset - centroidFromCenter) * (nextScale / scale) + panChange
+                } else {
+                    Offset.Zero
+                },
         )
     }
 
@@ -131,9 +138,11 @@ internal fun PatternDocumentViewport(
             panY = bounded.offset.y / pageSize.height.coerceAtLeast(1f)
         }
         val transformableState =
-            rememberTransformableState { _, zoomChange, panChange, _ ->
+            rememberTransformableState { centroid, zoomChange, panChange, _ ->
                 val current = PatternViewportState(scale, Offset(panX * pageSize.width, panY * pageSize.height))
-                updateViewport(current.applyTransform(zoomChange, panChange))
+                val pageCenter = Offset(pageSize.width / 2f, pageSize.height / 2f)
+                val anchor = if (centroid.isSpecified) centroid - pageCenter else Offset.Zero
+                updateViewport(current.applyTransform(zoomChange, panChange, anchor))
             }
         val layout = PatternViewportLayout(viewportState, viewportState.toPageCoordinateTransform(pageSize))
         // Keep the page-relative top anchor; pixel offsets from another viewport are not portable.

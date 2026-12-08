@@ -27,7 +27,7 @@ class LifecycleFlowCollectionSourceTest {
 
             assertTrue(
                 "Vanha virhetunniste voidaan toistaa tiedostossa $path",
-                source.contains(condition),
+                source.filterNot(Char::isWhitespace).contains(condition.filterNot(Char::isWhitespace)),
             )
         }
     }

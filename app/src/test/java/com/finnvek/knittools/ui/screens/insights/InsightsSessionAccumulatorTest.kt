@@ -79,6 +79,30 @@ class InsightsSessionAccumulatorTest {
         }
     }
 
+    @Test fun lastWorkedDateUsesTheLatestSessionZone() {
+        val deviceZone = ZoneOffset.UTC
+        val startedAt =
+            today
+                .atStartOfDay(deviceZone)
+                .toInstant()
+                .plusSeconds(1800L)
+                .toEpochMilli()
+        val latest =
+            session(today, 1, 60, 2).copy(
+                startedAt = startedAt,
+                endedAt = startedAt + 60_000L,
+                zoneId = "Pacific/Honolulu",
+            )
+        val facts = SessionInsightsFacts(true, listOf(SessionProjectActivity(1, startedAt)))
+        val accumulator = InsightsSessionAccumulator(params(TimeRange.ALL_TIME).copy(zone = deviceZone), facts)
+        accumulator.add(latest)
+        accumulator.add(latest.copy(startedAt = startedAt - 60_000L, zoneId = deviceZone.id))
+
+        val project = accumulator.timePerProject(emptyList()).single()
+        assertEquals(startedAt, project.lastSessionAt)
+        assertEquals(today.minusDays(1), project.lastSessionDate)
+    }
+
     @Test fun perProjectUnitRequiresMatchingSnapshotsAcrossAllContributingSessions() {
         val row = session(today, 1, 60, 3)
         val facts = SessionInsightsFacts(true, listOf(SessionProjectActivity(1, row.startedAt)))
@@ -200,8 +224,8 @@ class InsightsSessionAccumulatorTest {
         assertEquals(18_000L, accumulator.summary.totalSeconds)
     }
 
-    @Test fun lastWorkedDateUsesTheSameZoneAsTheCalendar() {
-        val session = session(today.minusDays(1), 2, 60, 1, ZoneId.of("UTC"))
+    @Test fun legacyLastWorkedDateFallsBackToTheCalendarZone() {
+        val session = session(today.minusDays(1), 2, 60, 1, ZoneOffset.UTC).copy(zoneId = null)
         val facts = SessionInsightsFacts(true, listOf(SessionProjectActivity(2, session.startedAt)))
 
         fun lastWorkedDate(zone: String): LocalDate {

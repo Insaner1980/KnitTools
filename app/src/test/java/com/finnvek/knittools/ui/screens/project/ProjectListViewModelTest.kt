@@ -241,7 +241,7 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
         }
 
     @Test
-    fun `created project navigation waits for a collector after recreation`() =
+    fun `created project navigation waits for a late collector on the same view model`() =
         runTest {
             every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns true
             coEvery { repository.createProject(any(), any(), any(), any(), true, null, options = any()) } returns
@@ -845,10 +845,9 @@ class ProjectSelectionViewModelTest : ProjectListViewModelFixture() {
             vm.exitMultiSelectMode()
             deletion.complete(ProjectDeletionResult.NeedsActiveSessionDiscard(session))
             runCurrent()
+            assertEquals(null, vm.pendingDeletionSessionAction.value)
             vm.resolvePendingDeletion(session)
             runCurrent()
-
-            assertEquals(null, vm.pendingDeletionSessionAction.value)
             coVerify(exactly = 0) { repository.deleteProjectResolvingActiveSession(1L, true, any()) }
         }
 

@@ -95,6 +95,16 @@ class PrivacyUpgradeRuntimeTest {
         }
         ActivityScenario.launch(MainActivity::class.java).use {
             rule.waitUntil(15_000) { rule.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty() }
+            val grid = rule.onNode(hasScrollToIndexAction())
+            rule.onNodeWithText("Privacy fixture").assertExists()
+            val foundNotice =
+                try {
+                    grid.performScrollToNode(hasText(notice))
+                    true
+                } catch (_: AssertionError) {
+                    false
+                }
+            assertTrue("The privacy notice should stay absent across the project grid", !foundNotice)
             rule.onNodeWithText(notice).assertDoesNotExist()
             assertTrue(rule.onAllNodesWithTag("onboarding").fetchSemanticsNodes().isEmpty())
         }

@@ -233,6 +233,7 @@
     <string name="edit_yarn_details">Rediger detaljer</string>
     <string name="add_yarn_photo">Tilføj garnfoto</string>
     <string name="change_yarn_photo">Skift garnfoto</string>
+    <string name="yarn_card_retry_save">Tryk på Gem igen for at gemme dette garn.</string>
     <string name="manual_yarn_optional_details">Start med et navn. Mærke, tykkelse, farve og indfarvningsparti er valgfrie.</string>
     <string name="project_yarn_quantity_format">Antal: %d</string>
     <string name="save_to_my_yarn">Gem i Mit garn</string>

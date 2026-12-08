@@ -55,7 +55,7 @@ internal fun projectTimestampText(
 ): String {
     val now = System.currentTimeMillis()
     val relativeTime =
-        if (now - timestamp < DateUtils.MINUTE_IN_MILLIS) {
+        if (now - timestamp in 0 until DateUtils.MINUTE_IN_MILLIS) {
             stringResource(R.string.just_now)
         } else {
             DateUtils

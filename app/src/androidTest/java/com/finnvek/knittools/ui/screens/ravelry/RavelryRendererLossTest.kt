@@ -69,7 +69,7 @@ class RavelryRendererLossTest {
             println("RENDERER_FIXTURE loaded crash=$crash")
             repeat(2) { iteration ->
                 val old = browser(scenario)
-                val exit = AtomicReference<Boolean?>()
+                val exit = AtomicReference<RendererExit?>()
                 scenario.onActivity {
                     val delegate = old.webViewClient
                     old.webViewClient = FixtureClient(delegate, exit)
@@ -83,7 +83,10 @@ class RavelryRendererLossTest {
                     }
                 }
                 waitUntil { exit.get() != null }
-                assertEquals(crash, exit.get())
+                val observedExit = requireNotNull(exit.get())
+                assertEquals(crash, observedExit.didCrash)
+                assertFalse(observedExit.attached)
+                assertTrue(observedExit.handled)
                 assertEquals(appPid, Process.myPid())
                 assertFailureUi(scenario, context)
                 scenario.onActivity { assertNull(old.parent) }
@@ -167,11 +170,13 @@ class RavelryRendererLossTest {
         scenario: ActivityScenario<MainActivity>,
         url: String,
     ) {
+        val loaded = AtomicReference<String?>()
         scenario.onActivity {
             val view = requireNotNull(findBrowser(it.findViewById(android.R.id.content)))
-            view.webViewClient = FixtureClient(view.webViewClient)
+            view.webViewClient = FixtureClient(view.webViewClient, finished = loaded)
             view.loadUrl(url)
         }
+        waitUntil { loaded.get() == url }
         awaitPage(scenario, url)
     }
 
@@ -188,10 +193,19 @@ class RavelryRendererLossTest {
         }
     }
 
+    private data class RendererExit(
+        val didCrash: Boolean,
+        val attached: Boolean,
+        val handled: Boolean,
+    )
+
     private class FixtureClient(
         val delegate: WebViewClient,
-        val exit: AtomicReference<Boolean?>? = null,
+        val exit: AtomicReference<RendererExit?>? = null,
+        val finished: AtomicReference<String?>? = null,
     ) : WebViewClient() {
+        private var startedUrl: String? = null
+
         override fun shouldInterceptRequest(
             view: WebView,
             request: WebResourceRequest,
@@ -210,7 +224,18 @@ class RavelryRendererLossTest {
             view: WebView,
             url: String?,
             favicon: Bitmap?,
-        ) = delegate.onPageStarted(view, url, favicon)
+        ) {
+            startedUrl = url
+            delegate.onPageStarted(view, url, favicon)
+        }
+
+        override fun onPageFinished(
+            view: WebView,
+            url: String?,
+        ) {
+            delegate.onPageFinished(view, url)
+            if (url == startedUrl) finished?.set(url)
+        }
 
         override fun doUpdateVisitedHistory(
             view: WebView,
@@ -223,9 +248,7 @@ class RavelryRendererLossTest {
             detail: RenderProcessGoneDetail,
         ): Boolean {
             val handled = delegate.onRenderProcessGone(view, detail)
-            assertTrue(handled)
-            assertFalse(view.isAttachedToWindow)
-            exit?.set(detail.didCrash())
+            exit?.set(RendererExit(detail.didCrash(), view.isAttachedToWindow, handled))
             return handled
         }
     }

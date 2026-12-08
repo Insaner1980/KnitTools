@@ -351,14 +351,23 @@ class AdaptiveInsightsTest : AdaptiveRouteTestFixture() {
         screenshot("$surface-${fold.orientation}")
     }
 
-    private fun storedData(): List<String> =
+    private fun storedData(): List<List<Any?>> =
         runBlocking(Dispatchers.IO) {
             listOf("counter_projects", "sessions", "project_completions", "active_sessions").flatMap { table ->
                 db.openHelper.readableDatabase.query("SELECT * FROM $table ORDER BY 1").use { cursor ->
                     buildList {
                         while (cursor.moveToNext()) {
                             add(
-                                (0 until cursor.columnCount).joinToString { cursor.getString(it).orEmpty() },
+                                (0 until cursor.columnCount).map { column ->
+                                    when (cursor.getType(column)) {
+                                        android.database.Cursor.FIELD_TYPE_NULL -> null
+                                        android.database.Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(column)
+                                        android.database.Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(column)
+                                        android.database.Cursor.FIELD_TYPE_STRING -> cursor.getString(column)
+                                        android.database.Cursor.FIELD_TYPE_BLOB -> cursor.getBlob(column).toList()
+                                        else -> error("Unknown SQLite type for column $column")
+                                    }
+                                },
                             )
                         }
                     }

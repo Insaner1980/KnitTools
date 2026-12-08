@@ -229,15 +229,15 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
                 val requests = mutableListOf<String>()
                 observeSession(active)
                 coEvery { repository.addRecoveryInterval(any(), any(), 60L) } coAnswers {
-                    requests += "${firstArg<String>()}/${secondArg<String>()}"
+                    requests += "add/${firstArg<String>()}/${secondArg<String>()}"
                     RecoveryResolutionResult.PersistenceFailure
                 }
                 coEvery { repository.editRecoveryDurationAndStop(any(), any(), 60L) } coAnswers {
-                    requests += "${firstArg<String>()}/${secondArg<String>()}"
+                    requests += "edit/${firstArg<String>()}/${secondArg<String>()}"
                     RecoveryResolutionResult.PersistenceFailure
                 }
                 coEvery { repository.discardRecoveryInterval(any(), any()) } coAnswers {
-                    requests += "${firstArg<String>()}/${secondArg<String>()}"
+                    requests += "discard/${firstArg<String>()}/${secondArg<String>()}"
                     RecoveryResolutionResult.PersistenceFailure
                 }
                 val viewModel = viewModel()
@@ -256,7 +256,9 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
                 submittedTargets += requests.toList()
             }
 
-            assertEquals(List(3) { listOf("existing/old-interval", "existing/old-interval") }, submittedTargets)
+            val expected =
+                listOf("add", "edit", "discard").map { operation -> List(2) { "$operation/existing/old-interval" } }
+            assertEquals(expected, submittedTargets)
         }
 
     @Test
@@ -539,6 +541,25 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `persisted undo works without a transient previous count`() =
+        runTest {
+            observedProject.value = observedProject.value.copy(count = 2)
+            every { repository.observeCanUndo(7L) } returns flowOf(true)
+            val model = viewModel()
+            advanceUntilIdle()
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Undo) } returns true
+            coEvery { repository.getProject(7L) } returns observedProject.value.copy(count = 1)
+            assertTrue(model.uiState.value.canUndo)
+            assertEquals(2, model.uiState.value.counter.count)
+
+            model.undo()
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { repository.applyMainCounterChange(7L, MainCounterChange.Undo) }
+            assertEquals(1, model.uiState.value.counter.count)
+        }
+
+    @Test
     fun `committed undo recovers through observation when a follow-up read fails`() =
         runTest {
             observedProject.value = observedProject.value.copy(count = 2)
@@ -600,7 +621,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
     private fun observeSession(active: MutableStateFlow<ActiveWorkSession>) {
         every { repository.observeActiveSession() } returns active
-        coEvery { repository.refreshActiveSession() } returns active.value
+        coEvery { repository.refreshActiveSession() } answers { active.value }
     }
 
     private fun TestScope.beginPendingStop(

@@ -233,6 +233,7 @@
     <string name="edit_yarn_details">Muokkaa tietoja</string>
     <string name="add_yarn_photo">Lisää lankakuva</string>
     <string name="change_yarn_photo">Vaihda lankakuva</string>
+    <string name="yarn_card_retry_save">Tallenna lanka napauttamalla uudelleen Tallenna.</string>
     <string name="manual_yarn_optional_details">Aloita nimestä. Merkki, paksuusluokka, väri ja värjäyserä ovat valinnaisia.</string>
     <string name="project_yarn_quantity_format">Määrä: %d</string>
     <string name="save_to_my_yarn">Tallenna omiin lankoihin</string>

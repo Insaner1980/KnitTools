@@ -37,6 +37,7 @@ import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -198,9 +199,17 @@ class InsightsCounterUnitsRuntimeTest {
                         }
                     }
                 } finally {
-                    withContext(Dispatchers.Main) { models.clear() }
-                    database.close()
-                    context.deleteDatabase(databaseName)
+                    withContext(NonCancellable) {
+                        try {
+                            withContext(Dispatchers.Main) { models.clear() }
+                        } finally {
+                            try {
+                                database.close()
+                            } finally {
+                                context.deleteDatabase(databaseName)
+                            }
+                        }
+                    }
                 }
             }
         }

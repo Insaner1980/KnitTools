@@ -337,9 +337,9 @@ class WebPatternEditorViewModel
                         }
 
                         SavedPatternMetadataMutationResult.ProjectMissing -> {
-                            setError(
-                                WebPatternEditorError.ProjectUnavailable,
-                            )
+                            mutableUiState.update {
+                                it.copy(pendingReplacement = null, error = WebPatternEditorError.ProjectUnavailable)
+                            }
                         }
 
                         SavedPatternMetadataMutationResult.PatternMissing -> {

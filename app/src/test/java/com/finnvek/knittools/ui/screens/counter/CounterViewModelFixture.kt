@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.local.ProjectDocumentDao
@@ -60,6 +61,8 @@ import org.junit.Before
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class CounterViewModelFixture {
+    private val models = ViewModelStore()
+    private var nextModelId = 0
     protected val dispatcher = StandardTestDispatcher()
     protected val repository = mockk<CounterRepository>(relaxed = true)
     protected val reviewManager = mockk<InAppReviewManager>(relaxed = true)
@@ -85,6 +88,7 @@ abstract class CounterViewModelFixture {
 
     @After
     fun tearDown() {
+        models.clear()
         unmockkObject(ProcessLifecycleOwner.Companion, CounterWidgetState)
         Dispatchers.resetMain()
     }
@@ -183,8 +187,11 @@ abstract class CounterViewModelFixture {
             ioDispatcher = dispatcher,
             applicationScope = backgroundScope,
             onboardingStateRepository = onboardingStateRepository,
-        )
+        ).let(::registerViewModel)
     }
+
+    protected fun registerViewModel(model: CounterViewModel): CounterViewModel =
+        model.also { models.put("counter-${nextModelId++}", it) }
 
     protected fun TestScope.collectErrors(flow: Flow<Unit>): List<Unit> {
         val errors = mutableListOf<Unit>()

@@ -38,7 +38,7 @@ class InsightsHeroAnimationTest {
     @Test
     fun heroRetargetsFromItsDisplayedValueWithoutJumpingToTheNewTarget() {
         composeRule.mainClock.autoAdvance = false
-        val targetMinutes = mutableIntStateOf(60)
+        val targetMinutes = mutableIntStateOf(15)
         composeRule.setContent {
             KnitToolsTheme(isDarkTheme = false) {
                 InsightsHero(
@@ -53,12 +53,19 @@ class InsightsHeroAnimationTest {
         }
 
         composeRule.mainClock.advanceTimeBy(600L)
-        composeRule.onNodeWithText("1").assertExists()
-        composeRule.runOnIdle { targetMinutes.intValue = 120 }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.onNodeWithText("1").assertExists()
+        composeRule.onNodeWithText("15").assertExists()
+        composeRule.runOnIdle { targetMinutes.intValue = 45 }
+        composeRule.mainClock.advanceTimeBy(200L)
+        val intermediate =
+            androidx.compose.ui.test.SemanticsMatcher("duration strictly between 15 and 45 minutes") { node ->
+                node.config
+                    .getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }
+                    .any { text -> text.text.toIntOrNull()?.let { it in 16..44 } == true }
+            }
+        composeRule.onNode(intermediate).assertExists()
+        composeRule.onNodeWithText("45").assertDoesNotExist()
 
         composeRule.mainClock.advanceTimeBy(600L)
-        composeRule.onNodeWithText("2").assertExists()
+        composeRule.onNodeWithText("45").assertExists()
     }
 }

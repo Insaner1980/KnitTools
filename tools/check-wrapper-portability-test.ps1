@@ -101,11 +101,15 @@ exit $LASTEXITCODE
         $count += 2
 
         Set-Content -LiteralPath $target -Value 'Write-Error "synthetic checker argument rejection"; $global:LASTEXITCODE = 0'
+        $previousErrorPreference = $ErrorActionPreference
         try {
+            $ErrorActionPreference = 'Continue'
             & (Join-Path $project 'tools/tc.ps1') -SyntheticInvalidArgument
             throw 'tc did not stop on the forwarded checker error'
         } catch {
             if ($_.Exception.Message -notlike '*synthetic checker argument rejection*') { throw }
+        } finally {
+            $ErrorActionPreference = $previousErrorPreference
         }
         $count++
     } finally {

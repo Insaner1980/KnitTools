@@ -9,10 +9,15 @@ private val POTENTIAL_UNSUPPORTED_URL_PATTERN =
 
 private val ADJACENT_URL_WRAPPER = Regex("""(?i)(?<=[)\]}])[(\[{]+(?=[a-z][a-z0-9+.-]*://)""")
 
-private fun Regex.urlMatches(
-    text: CharSequence,
-    startIndex: Int = 0,
-): Sequence<MatchResult> = findAll(text, startIndex).filter { it.groups[1] != null }
+private fun Regex.urlRanges(text: CharSequence): Sequence<IntRange> =
+    sequence {
+        var startIndex = 0
+        while (true) {
+            val match = findAll(text, startIndex).firstOrNull { it.groups[1] != null } ?: break
+            startIndex = match.sharedUrlEnd(text)
+            yield(match.range.first until startIndex)
+        }
+    }
 
 sealed interface WebPatternShareParseResult {
     data class WebLink(
@@ -46,18 +51,14 @@ fun parseWebPatternSharedText(
         return WebPatternShareParseResult.TooLong
     }
     if (text.isNullOrBlank()) return WebPatternShareParseResult.Empty
-    val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlMatches(text)
+    val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlRanges(text)
     if (potentialUrls.any { it.exceedsSharedUrlLimit(text) }) {
         return WebPatternShareParseResult.TooLong
     }
 
     val distinctUrls = linkedMapOf<String, WebPatternUrl>()
-    var nextMatchStart = 0
-    while (true) {
-        val match = SHARED_URL_PATTERN.urlMatches(text, nextMatchStart).firstOrNull() ?: break
-        val range = match.range.first until match.sharedUrlEnd(text)
-        nextMatchStart = range.last + 1
-        val candidate = text.subSequence(range.first, nextMatchStart).toString().sharedUrlCandidate(text, range)
+    for (range in SHARED_URL_PATTERN.urlRanges(text)) {
+        val candidate = text.subSequence(range.first, range.last + 1).toString().sharedUrlCandidate(text, range)
         val validation =
             validateWebPatternUrl(candidate) as? WebPatternUrlValidation.Valid
                 ?: return WebPatternShareParseResult.Invalid
@@ -81,13 +82,14 @@ fun parseWebPatternSharedText(
     }
 }
 
-private fun MatchResult.exceedsSharedUrlLimit(text: CharSequence): Boolean {
-    if (value.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
-    val unwrapped = value.trimExplicitWrappers(text, range.first)
+private fun IntRange.exceedsSharedUrlLimit(text: CharSequence): Boolean {
+    if (last - first + 1 <= WEB_PATTERN_URL_MAX_LENGTH) return false
+    val value = text.subSequence(first, last + 1).toString()
+    val unwrapped = value.trimExplicitWrappers(text, first)
     if (unwrapped.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
     val sentenceUrl = value.trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
     return sentenceUrl.length > WEB_PATTERN_URL_MAX_LENGTH ||
-        sentenceUrl != value.sharedUrlCandidate(text, range)
+        sentenceUrl != value.sharedUrlCandidate(text, this)
 }
 
 private fun MatchResult.sharedUrlEnd(text: CharSequence): Int {

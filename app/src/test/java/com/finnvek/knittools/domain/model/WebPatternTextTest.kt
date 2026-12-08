@@ -328,6 +328,16 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun `share parser applies the length limit to each adjacent wrapped URL`() {
+        val url = "https://example.com/".padEnd(WEB_PATTERN_URL_MAX_LENGTH, 'a')
+        val otherUrl = url.replace("example.com", "example.org")
+        val repeated = parseWebPatternSharedText("($url)[$url]", null) as WebPatternShareParseResult.WebLink
+        assertEquals(url, repeated.url.originalUrl)
+        assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("($url)[$otherUrl]", null))
+        assertEquals(WebPatternShareParseResult.TooLong, parseWebPatternSharedText("($url)[${otherUrl}a]", null))
+    }
+
+    @Test
     fun `share parser rejects multiple distinct URLs including mixed Ravelry`() {
         assertTrue(
             parseWebPatternSharedText(

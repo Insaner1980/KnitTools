@@ -28,6 +28,14 @@ class InstructionParserTest {
     }
 
     @Test
+    fun `paired stitch and row labels distinguish a slash gauge from a fractional stitch count`() {
+        assertEquals(ParsedInstruction.Gauge(20.0, 28.0), InstructionParser.parse("Gauge: 20/28 sts/rows per 10 cm"))
+        for (input in listOf("Gauge: 1/2 sts per 10 cm", "Gauge: 20/28 sts/rows per 10 cm, width is 1/2 in")) {
+            assertTrue(input, InstructionParser.parse(input) is ParsedInstruction.Failure)
+        }
+    }
+
+    @Test
     fun swatchWidthUsesItsOwnLengthUnit() {
         val parsed = InstructionParser.parse("I got 18 stitches per 3 inches using 30 cm needles")
         assertEquals(

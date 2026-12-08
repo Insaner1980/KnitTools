@@ -14,8 +14,13 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CrashReportingTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -92,22 +98,49 @@ class CrashReportingTest {
         }
 
     @Test
-    fun `revocation retries disabling collection while diagnostic tagging stays blocked`() =
+    fun `one revocation retries past three failures with diagnostic tagging blocked`() =
         runTest {
             var attempts = 0
             every { client.setCrashlyticsCollectionEnabled(false) } answers {
                 assertNull(reporting.captureGeneration)
-                if (++attempts == 1) throw IllegalStateException("Could not disable collection yet")
+                if (++attempts <= 3) throw IllegalStateException("Could not disable collection yet")
             }
-
-            reporting.applyConsent(app, GRANT)
+            backgroundScope.launch { reporting.observeConsent(app) }
+            runCurrent()
             choices.value = PrivacyChoices(crash = false)
-            reporting.applyConsent(app, null)
-            reporting.applyConsent(app, null)
+            runCurrent()
+            assertEquals(1, attempts)
+            advanceTimeBy(60_000L)
+            runCurrent()
 
-            assertEquals(2, attempts)
+            assertEquals(4, attempts)
             assertNull(reporting.captureGeneration)
             verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun `restored consent and observer cancellation stop pending disable retries`() =
+        runTest {
+            every { client.setCrashlyticsCollectionEnabled(false) } throws IllegalStateException("Unavailable")
+            val observer = backgroundScope.launch { reporting.observeConsent(app) }
+            runCurrent()
+            val grant = choices.value
+            choices.value = null
+            runCurrent()
+            assertNull(reporting.captureGeneration)
+            choices.value = grant
+            runCurrent()
+            advanceTimeBy(60_000L)
+            assertEquals(GRANT, reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(false) }
+
+            choices.value = PrivacyChoices(crash = true, crashGeneration = "replacement")
+            runCurrent()
+            assertNull(reporting.captureGeneration)
+            observer.cancelAndJoin()
+            advanceTimeBy(60_000L)
+            verify(exactly = 2) { client.setCrashlyticsCollectionEnabled(false) }
+            verify(exactly = 2) { client.setCrashlyticsCollectionEnabled(true) }
         }
 
     @Test

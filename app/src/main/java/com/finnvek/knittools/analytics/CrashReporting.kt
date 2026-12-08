@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -27,14 +28,15 @@ internal class CrashReporting {
     private var client: FirebaseCrashlytics? = null
     private var collectionMayBeEnabled = false
 
-    suspend fun observeConsent(app: App) {
-        app.preferencesManager
-            .get()
-            .privacyChoices
-            .map { it?.crashGeneration }
-            .distinctUntilChanged()
-            .collectLatest { applyConsent(app, it) }
-    }
+    suspend fun observeConsent(app: App) =
+        withContext(app.ioDispatcher) {
+            app.preferencesManager
+                .get()
+                .privacyChoices
+                .map { it?.crashGeneration }
+                .distinctUntilChanged()
+                .collectLatest { applyConsent(app, it) }
+        }
 
     /** Called serially by the application IO collector. The SDK owns a process-lifetime handler. */
     suspend fun applyConsent(
@@ -49,18 +51,7 @@ internal class CrashReporting {
 
         repeat(SETUP_ATTEMPTS) { attempt ->
             try {
-                if (committedGeneration(app) != generation) return
-                if (initializedGeneration == null) {
-                    prepareStorage(app, generation)
-                    if (committedGeneration(app) != generation) return
-                    // Once initialization starts this process must never tag another generation's work.
-                    initializedGeneration = generation
-                }
-
-                captureGeneration = generation
-                val sdk = client ?: initializeClient(app)
-                collectionMayBeEnabled = true
-                sdk.setCrashlyticsCollectionEnabled(true)
+                enableIfGranted(app, generation)
                 return
             } catch (cancelled: CancellationException) {
                 captureGeneration = null
@@ -74,6 +65,23 @@ internal class CrashReporting {
                 }
             }
         }
+    }
+
+    private suspend fun enableIfGranted(
+        app: App,
+        generation: String,
+    ) {
+        if (committedGeneration(app) != generation) return
+        if (initializedGeneration == null) {
+            prepareStorage(app, generation)
+            if (committedGeneration(app) != generation) return
+            // Once initialization starts this process must never tag another generation's work.
+            initializedGeneration = generation
+        }
+        captureGeneration = generation
+        val sdk = client ?: initializeClient(app)
+        collectionMayBeEnabled = true
+        sdk.setCrashlyticsCollectionEnabled(true)
     }
 
     @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.

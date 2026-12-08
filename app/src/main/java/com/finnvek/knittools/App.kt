@@ -156,7 +156,7 @@ class App :
 
     private fun observePrivacyChoices() {
         if (BuildConfig.CRASH_REPORTING_ENABLED) {
-            applicationScope.launch(ioDispatcher) {
+            applicationScope.launch {
                 processCrashReporting.observeConsent(this@App)
             }
         }

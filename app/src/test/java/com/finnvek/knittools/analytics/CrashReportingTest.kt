@@ -16,9 +16,12 @@ import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -26,12 +29,14 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import kotlin.coroutines.ContinuationInterceptor
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CrashReportingTest {
@@ -100,6 +105,10 @@ class CrashReportingTest {
     @Test
     fun `one revocation retries past three failures with diagnostic tagging blocked`() =
         runTest {
+            val ioDispatcher = StandardTestDispatcher(testScheduler)
+            every { app.ioDispatcher } returns ioDispatcher
+            every { preferences.privacyChoices } returns
+                choices.onStart { assertSame(ioDispatcher, currentCoroutineContext()[ContinuationInterceptor]) }
             var attempts = 0
             every { client.setCrashlyticsCollectionEnabled(false) } answers {
                 assertNull(reporting.captureGeneration)
@@ -121,6 +130,7 @@ class CrashReportingTest {
     @Test
     fun `restored consent and observer cancellation stop pending disable retries`() =
         runTest {
+            every { app.ioDispatcher } returns StandardTestDispatcher(testScheduler)
             every { client.setCrashlyticsCollectionEnabled(false) } throws IllegalStateException("Unavailable")
             val observer = backgroundScope.launch { reporting.observeConsent(app) }
             runCurrent()

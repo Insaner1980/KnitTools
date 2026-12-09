@@ -22,13 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.domain.calculator.IncreaseDecreaseCalculator
 import com.finnvek.knittools.domain.calculator.MeasurementNumberParser
-import com.finnvek.knittools.domain.calculator.ParsedInstruction
 import com.finnvek.knittools.domain.model.IncreaseDecreaseMessage
 import com.finnvek.knittools.domain.model.IncreaseDecreaseMode
 import com.finnvek.knittools.domain.model.IncreaseDecreaseResult
@@ -40,7 +37,6 @@ import com.finnvek.knittools.ui.components.InfoTipText
 import com.finnvek.knittools.ui.components.LabelWithInfo
 import com.finnvek.knittools.ui.components.NumberInputField
 import com.finnvek.knittools.ui.components.NumberInputOptions
-import com.finnvek.knittools.ui.components.PasteInstructionButton
 import com.finnvek.knittools.ui.components.ResultCard
 import com.finnvek.knittools.ui.components.ResultNumberInset
 import com.finnvek.knittools.ui.components.ResultPlaceholder
@@ -49,16 +45,9 @@ import com.finnvek.knittools.ui.components.ToolInputCard
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.components.rememberSaveableText
-import com.finnvek.knittools.ui.screens.home.HomeViewModel
 
 @Composable
-fun IncreaseDecreaseScreen(
-    onBack: () -> Unit,
-    onSeePro: () -> Unit = {},
-    homeViewModel: HomeViewModel = hiltViewModel(),
-) {
-    val proState by homeViewModel.proState.collectAsStateWithLifecycle()
-    val proAccessReady by homeViewModel.proAccessReady.collectAsStateWithLifecycle()
+fun IncreaseDecreaseScreen(onBack: () -> Unit) {
     var currentStitches by rememberSaveableText()
     var changeBy by rememberSaveableText()
     var mode by rememberSaveable { mutableStateOf(IncreaseDecreaseMode.INCREASE) }
@@ -96,21 +85,6 @@ fun IncreaseDecreaseScreen(
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PasteInstructionButton(
-                proState = proState,
-                proAccessReady = proAccessReady,
-                onSeePro = onSeePro,
-                hintText = stringResource(R.string.instruction_hint_increase),
-                onResult = { parsed ->
-                    applyIncDecInstruction(parsed, style)?.let { (st, ch, m) ->
-                        currentStitches = st
-                        changeBy = ch
-                        mode = m
-                        true
-                    } ?: false
-                },
-            )
-
             ToolInputCard {
                 SegmentedToggle(
                     options = modeOptions,
@@ -213,16 +187,6 @@ private fun PatternResultCard(
             }
         }
     }
-}
-
-private fun applyIncDecInstruction(
-    parsed: ParsedInstruction,
-    style: KnittingStyle,
-): Triple<String, String, IncreaseDecreaseMode>? {
-    if (parsed !is ParsedInstruction.IncreaseDecrease) return null
-    val mode = if (parsed.isIncrease) IncreaseDecreaseMode.INCREASE else IncreaseDecreaseMode.DECREASE
-    if (!IncreaseDecreaseCalculator.calculate(parsed.currentStitches, parsed.changeBy, mode, style).isValid) return null
-    return Triple(parsed.currentStitches.toString(), parsed.changeBy.toString(), mode)
 }
 
 private fun IncreaseDecreaseMode.labelRes(): Int =

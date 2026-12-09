@@ -8,6 +8,5 @@
     <ID>TooManyFunctions:CounterRepository.kt:CounterRepository</ID>
     <ID>TooManyFunctions:CounterScreen.kt:com.finnvek.knittools.ui.screens.counter.CounterScreen.kt</ID>
     <ID>TooManyFunctions:CounterViewModel.kt:CounterViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:InstructionParser.kt:InstructionParser</ID>
   </CurrentIssues>
 </SmellBaseline>

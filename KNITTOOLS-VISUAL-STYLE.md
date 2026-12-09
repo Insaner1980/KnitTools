@@ -1106,7 +1106,6 @@ Use this index to look up the icon namespace and variant used for individual sur
 | [InfoNote.kt](app/src/main/java/com/finnvek/knittools/ui/components/InfoNote.kt) | `Icons.Outlined.Info` |
 | [InfoTip.kt](app/src/main/java/com/finnvek/knittools/ui/components/InfoTip.kt) | `Icons.Outlined.Info` |
 | [OverviewSection.kt](app/src/main/java/com/finnvek/knittools/ui/components/OverviewSection.kt) | `Icons.AutoMirrored.Filled.KeyboardArrowRight`, `Icons.Default.Check` |
-| [PasteInstructionButton.kt](app/src/main/java/com/finnvek/knittools/ui/components/PasteInstructionButton.kt) | `Icons.Outlined.FilterVintage` |
 | [ProjectFilterPill.kt](app/src/main/java/com/finnvek/knittools/ui/components/ProjectFilterPill.kt) | `Icons.Filled.Check` |
 | [ScreenTitleSelector.kt](app/src/main/java/com/finnvek/knittools/ui/components/ScreenTitleSelector.kt) | `Icons.Filled.ArrowDropDown` |
 | [StatusMessage.kt](app/src/main/java/com/finnvek/knittools/ui/components/StatusMessage.kt) | `Icons.Outlined.CheckCircle`, `Icons.Outlined.ErrorOutline`, `Icons.Outlined.Info` |

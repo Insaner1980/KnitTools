@@ -424,14 +424,6 @@
     <string name="care_symbols">Entretien</string>
     <string name="no_saved_yarns">Aucune fiche de fil enregistrée pour le moment</string>
 
-    <!-- Instruction parser -->
-    <string name="paste_instruction">Coller l’instruction</string>
-    <string name="instruction_hint">Collez ici votre instruction de tricot</string>
-    <string name="instruction_hint_increase">Instructions en anglais uniquement, par exemple « Increase 12 stitches evenly across 96 stitches »</string>
-    <string name="instruction_hint_gauge">Instructions en anglais uniquement, par exemple « 22 stitches and 30 rows per 10cm » ou « width 30 cm, 22 stitches »</string>
-    <string name="parsing_instruction">Analyse en cours…</string>
-    <string name="instruction_parsed">Valeurs remplies à partir de l’instruction</string>
-    <string name="instruction_parse_failed">Impossible de comprendre l’instruction ; essayez de la reformuler</string>
     <string name="generic_error_unknown">Un problème est survenu ; réessayez</string>
 
     <!-- Camera permission -->

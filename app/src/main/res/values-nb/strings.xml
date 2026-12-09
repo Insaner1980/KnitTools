@@ -417,14 +417,6 @@
     <string name="care_symbols">Vedlikehold</string>
     <string name="no_saved_yarns">Ingen garnkort lagret ennå</string>
 
-    <!-- Instruction parser -->
-    <string name="paste_instruction">Lim inn instruksjon</string>
-    <string name="instruction_hint">Lim inn strikkeinstruksjonen her</string>
-    <string name="instruction_hint_increase">Kun engelske instruksjoner, f.eks. \"Increase 12 stitches evenly across 96 stitches\"</string>
-    <string name="instruction_hint_gauge">Kun engelske instruksjoner, f.eks. \"22 stitches and 30 rows per 10cm\" eller \"width 30 cm, 22 stitches\"</string>
-    <string name="parsing_instruction">Tolker…</string>
-    <string name="instruction_parsed">Verdier fylt inn fra instruksjon</string>
-    <string name="instruction_parse_failed">Forsto ikke instruksjonen — prøv å formulere den annerledes</string>
     <string name="generic_error_unknown">Noe gikk galt — prøv igjen</string>
 
     <!-- Camera permission -->

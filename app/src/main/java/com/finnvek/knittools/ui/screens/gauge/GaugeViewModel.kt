@@ -11,18 +11,14 @@ import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.domain.calculator.MeasurementNumberError
 import com.finnvek.knittools.domain.calculator.MeasurementNumberFormatter
 import com.finnvek.knittools.domain.calculator.MeasurementNumberParser
-import com.finnvek.knittools.domain.calculator.ParsedInstruction
 import com.finnvek.knittools.domain.model.GaugeBasis
 import com.finnvek.knittools.domain.model.MeasurementUnit
-import com.finnvek.knittools.pro.ProFeature
-import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.repository.CounterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -37,7 +33,6 @@ class GaugeViewModel
         private val savedStateHandle: SavedStateHandle,
         preferencesManager: PreferencesManager,
         repository: CounterRepository,
-        proManager: ProManager,
         private val analytics: UsageAnalytics = UsageAnalytics.NONE,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(restore())
@@ -62,10 +57,6 @@ class GaugeViewModel
                 }
                 trackResultIfNeeded()
             }
-            viewModelScope.launch {
-                combine(proManager.proState, proManager.initialStateReady) { pro, ready -> pro to ready }
-                    .collect { (pro, ready) -> mutableState.update { it.copy(proState = pro, proAccessReady = ready) } }
-            }
             val argument = savedStateHandle.get<Any?>("projectId")
             val projectId = optionalGaugeProjectId(argument)
             if (projectId == null) {
@@ -87,8 +78,8 @@ class GaugeViewModel
         fun onAction(
             action: GaugeAction,
             locale: Locale = Locale.getDefault(),
-        ): Boolean {
-            if (!state.value.ready) return false
+        ) {
+            if (!state.value.ready) return
             when (action) {
                 is GaugeAction.Edit -> edit(action.field, action.text, locale)
                 is GaugeAction.Blur -> blur(action.field)
@@ -99,12 +90,10 @@ class GaugeViewModel
                 is GaugeAction.FromUnit -> switchFromUnit(action.unit)
                 is GaugeAction.ToUnit -> mutableState.update { it.copy(toUnit = action.unit) }
                 is GaugeAction.SwatchInput -> switchSwatchInput(action.enabled)
-                is GaugeAction.Paste -> if (!paste(action.instruction)) return false
                 is GaugeAction.Copy -> copyResult(action)
             }
             trackResultIfNeeded()
             save()
-            return true
         }
 
         private fun switchSwatchInput(enabled: Boolean) {
@@ -265,106 +254,6 @@ class GaugeViewModel
             if (invalid.isNotEmpty()) eventChannel.trySend(GaugeUiEvent.Message(R.string.measurement_complete_number))
             return invalid.isEmpty()
         }
-
-        private fun paste(instruction: ParsedInstruction): Boolean {
-            val current = state.value
-            if (current.task != GaugeTask.ADJUST || !current.proState.hasFeature(ProFeature.INSTRUCTION_PASTE)) {
-                return false
-            }
-            return when (instruction) {
-                is ParsedInstruction.Gauge -> pasteGauge(instruction)
-                is ParsedInstruction.GaugeSwatch -> pasteSwatch(instruction)
-                else -> false
-            }
-        }
-
-        private fun pasteGauge(instruction: ParsedInstruction.Gauge): Boolean {
-            val current = state.value
-            val basisMm =
-                if (instruction.unit == ParsedInstruction.GaugeUnit.PER_10_CM) {
-                    GaugeBasis.PER_10_CM.lengthMm
-                } else {
-                    GaugeBasis.PER_4_INCHES.lengthMm
-                }
-            val stitchInput =
-                pasteInput(GaugeField.ACTUAL_STITCHES, instruction.stitchesPer10cm / basisMm * current.basis.lengthMm)
-            val rowInput =
-                pasteInput(GaugeField.ACTUAL_ROWS, instruction.rowsPer10cm / basisMm * current.basis.lengthMm)
-            if (stitchInput.canonicalValue == null || rowInput.canonicalValue == null) return false
-            mutableState.update {
-                it.copy(
-                    fields =
-                        it.fields +
-                            mapOf(
-                                GaugeField.ACTUAL_STITCHES to stitchInput,
-                                GaugeField.ACTUAL_ROWS to rowInput,
-                            ),
-                    useSwatch = false,
-                    manualStitchGauge = true,
-                    manualRowGauge = true,
-                )
-            }
-            return true
-        }
-
-        private fun pasteSwatch(instruction: ParsedInstruction.GaugeSwatch): Boolean {
-            val current = state.value
-            val width = instruction.width
-            val stitches = instruction.stitches
-            val height = instruction.height
-            val rows = instruction.rows
-            val hasStitchAxis = width != null && stitches != null
-            val hasRowAxis = height != null && rows != null
-            if (!hasStitchAxis && !hasRowAxis) return false
-            val sourceUnit = swatchSourceUnit(instruction.lengthUnit, current.lengthUnit)
-            val inputs = mutableMapOf<GaugeField, GaugeInput>()
-            if (hasStitchAxis) {
-                val displayWidth = current.lengthUnit.fromMillimeters(sourceUnit.toMillimeters(width))
-                inputs[GaugeField.SWATCH_WIDTH] = pasteInput(GaugeField.SWATCH_WIDTH, displayWidth)
-                inputs[GaugeField.SWATCH_STITCHES] =
-                    fieldInput(GaugeField.SWATCH_STITCHES, stitches.toString(), Locale.US)
-            }
-            if (hasRowAxis) {
-                val displayHeight = current.lengthUnit.fromMillimeters(sourceUnit.toMillimeters(height))
-                inputs[GaugeField.SWATCH_HEIGHT] = pasteInput(GaugeField.SWATCH_HEIGHT, displayHeight)
-                inputs[GaugeField.SWATCH_ROWS] = fieldInput(GaugeField.SWATCH_ROWS, rows.toString(), Locale.US)
-            }
-            if (inputs.values.any { it.canonicalValue == null }) return false
-            val updated =
-                current.copy(
-                    fields = current.fields + inputs,
-                    useSwatch = true,
-                    manualStitchGauge = current.manualStitchGauge && !hasStitchAxis,
-                    manualRowGauge = current.manualRowGauge && !hasRowAxis,
-                )
-            if ((hasStitchAxis && updated.stitchDensity == null) ||
-                (hasRowAxis && updated.rowDensity == null)
-            ) {
-                return false
-            }
-            mutableState.value = updated
-            return true
-        }
-
-        private fun swatchSourceUnit(
-            unit: ParsedInstruction.LengthUnit?,
-            fallback: MeasurementUnit,
-        ): MeasurementUnit =
-            when (unit) {
-                ParsedInstruction.LengthUnit.CM -> MeasurementUnit.CM
-                ParsedInstruction.LengthUnit.INCHES -> MeasurementUnit.INCH
-                null -> fallback
-            }
-
-        private fun pasteInput(
-            field: GaugeField,
-            value: Double,
-        ): GaugeInput =
-            fieldInput(
-                field,
-                if (value.isFinite()) MeasurementNumberFormatter.formatEditing(value) else value.toString(),
-                Locale.US,
-            )
 
         private fun save() {
             val current = state.value

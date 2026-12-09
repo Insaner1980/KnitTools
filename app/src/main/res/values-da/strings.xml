@@ -417,14 +417,6 @@
     <string name="care_symbols">Pleje</string>
     <string name="no_saved_yarns">Ingen garnkort gemt endnu</string>
 
-    <!-- Instruction parser -->
-    <string name="paste_instruction">Indsæt instruktion</string>
-    <string name="instruction_hint">Indsæt din strikkeinstruktion her</string>
-    <string name="instruction_hint_increase">Kun engelske instruktioner, f.eks. \"Increase 12 stitches evenly across 96 stitches\"</string>
-    <string name="instruction_hint_gauge">Kun engelske instruktioner, f.eks. \"22 stitches and 30 rows per 10cm\" eller \"width 30 cm, 22 stitches\"</string>
-    <string name="parsing_instruction">Fortolker…</string>
-    <string name="instruction_parsed">Værdier udfyldt ud fra instruktionen</string>
-    <string name="instruction_parse_failed">Kunne ikke forstå instruktionen — prøv at formulere den anderledes</string>
     <string name="generic_error_unknown">Noget gik galt — prøv igen</string>
 
     <!-- Camera permission -->

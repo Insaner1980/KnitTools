@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Count from your home screen</string>
     <!-- Aloitusnäytön laskuripienoisohjelman hyöty. -->
     <string name="onboarding_pro_widget_body">Add the counter widget and count without opening the app.</string>
-    <!-- Ohjetekstin liittämisen Pro-kehotteen täsmällinen otsikko. -->
-    <string name="pro_prompt_instruction_paste_title">Fill the calculator from your pattern</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokentät. -->
-    <string name="pro_prompt_instruction_paste_body">Paste an instruction and the numbers fill in for you.</string>
     <!-- Kokeilun yhteiset ehdot: ei maksutapaa eikä automaattista veloitusta. -->
     <string name="onboarding_pro_trial_terms">Try it free for 14 days. No payment method needed, and the trial never turns into a charge.</string>
     <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Patterns and PDFs you\'ve already added stay available.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">Your project and counter data stay available in KnitTools.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto; laskureita voi käyttää maksutta. -->
-    <string name="onboarding_pro_retention_paste">The calculators stay free to use.</string>
     <!-- Pro-sivun pääotsikko; englannissa Title Case. -->
     <string name="onboarding_pro_intro">More projects, deeper tools</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien osio. -->
@@ -336,8 +330,8 @@
     <string name="onboarding_pro_group_projects_body">Keep several projects in progress, add project notes and progress photos, and build your yarn library.</string>
     <!-- Pro-lisäominaisuuksien laskenta ja työskentely -ryhmä. -->
     <string name="onboarding_pro_group_workflow_title">Counting and workflow</string>
-    <!-- Kuvista PDF:ksi ja ohjetekstin jäsennys erotetaan maksuttomasta PDF-lukemisesta ja laskureista. -->
-    <string name="onboarding_pro_group_workflow_body">Add repeat, shaping and section counters, row reminders and the home-screen widget. Turn pattern photos into a PDF and fill calculators from pasted instructions.</string>
+    <!-- Kuvista tehtävä PDF erotetaan maksuttomasta PDF-lukemisesta. -->
+    <string name="onboarding_pro_group_workflow_body">Add repeat, shaping and section counters, row reminders and the home-screen widget. Turn pattern photos into a PDF.</string>
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Insights</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->

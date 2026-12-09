@@ -424,14 +424,6 @@
     <string name="care_symbols">Cura</string>
     <string name="no_saved_yarns">Nessuna scheda filato salvata per ora</string>
 
-    <!-- Instruction parser -->
-    <string name="paste_instruction">Incolla istruzione</string>
-    <string name="instruction_hint">Incolla qui l\'istruzione di maglia</string>
-    <string name="instruction_hint_increase">Solo istruzioni in inglese, ad esempio \"Increase 12 stitches evenly across 96 stitches\"</string>
-    <string name="instruction_hint_gauge">Solo istruzioni in inglese, ad esempio \"22 stitches and 30 rows per 10cm\" oppure \"width 30 cm, 22 stitches\"</string>
-    <string name="parsing_instruction">Analisi…</string>
-    <string name="instruction_parsed">Valori compilati dall\'istruzione</string>
-    <string name="instruction_parse_failed">Impossibile capire l\'istruzione — prova a riformularla</string>
     <string name="generic_error_unknown">Qualcosa è andato storto — riprova</string>
 
     <!-- Camera permission -->

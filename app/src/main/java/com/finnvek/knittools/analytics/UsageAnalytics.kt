@@ -142,7 +142,6 @@ enum class UsageDetail(
     PRO_PATTERN_CAMERA("feature", "pattern_camera"),
     PRO_PATTERN_GALLERY("feature", "pattern_gallery"),
     PRO_WIDGET("feature", "widget"),
-    PRO_INSTRUCTION_PASTE("feature", "instruction_paste"),
     PRO_WIDGET_PIN("feature", "widget_pin"),
     GUIDE_CONTINUE("topic", "continue"),
     GUIDE_PATTERN("topic", "pattern"),

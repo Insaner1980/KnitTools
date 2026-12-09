@@ -275,10 +275,6 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_widget_body">Legg til tellerwidgeten og tell uten å åpne appen.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="pro_prompt_instruction_paste_title">Fyll ut kalkulatoren fra oppskriften</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="pro_prompt_instruction_paste_body">Lim inn en instruksjon, så fylles tallene ut for deg.</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_trial_terms">Prøv gratis i 14 dager. Du trenger ingen betalingsmåte, og du blir aldri belastet når prøveperioden er over.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_purchase_terms">Pro er et engangskjøp. Alt du har opprettet, forblir tilgjengelig.</string>
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Oppskrifter og PDF-er du allerede har lagt til, forblir tilgjengelige.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_retention_widget">Prosjekt- og tellerdataene dine forblir tilgjengelige i KnitTools.</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_retention_paste">Kalkulatorene er fortsatt gratis å bruke.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_intro">Flere prosjekter, flere muligheter</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -337,7 +331,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_workflow_title">Telling og arbeidsflyt</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_group_workflow_body">Legg til tellere for repetisjoner, forming og deler av arbeidet, radpåminnelser og en widget på startskjermen. Gjør oppskriftsbilder om til en PDF, og fyll ut kalkulatorer fra innlimte instruksjoner.</string>
+    <string name="onboarding_pro_group_workflow_body">Legg til tellere for repetisjoner, forming og deler av arbeidet, radpåminnelser og en widget på startskjermen. Gjør oppskriftsbilder om til en PDF.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_insights_title">Innsikt</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->

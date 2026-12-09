@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Cuenta desde la pantalla de inicio</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_widget_body">Añade el widget del contador y cuenta sin abrir la aplicación.</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokenttiä; laskureita voi käyttää myös käsin. -->
-    <string name="pro_prompt_instruction_paste_title">Rellena la calculadora desde tu patrón</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokenttiä; laskureita voi käyttää myös käsin. -->
-    <string name="pro_prompt_instruction_paste_body">Pega una instrucción y los números se rellenarán automáticamente.</string>
     <!-- Kokeilu kestää 14 päivää ilman maksutapaa eikä muutu automaattiseksi veloitukseksi. -->
     <string name="onboarding_pro_trial_terms">Pruébalo gratis durante 14 días. No necesitas un método de pago y la prueba nunca se convierte en un cobro.</string>
     <!-- Pro on kertaostos; aiemmin luotu sisältö säilyy saatavilla. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Los patrones y PDF que ya has añadido siguen disponibles.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">Los datos de tus proyectos y contadores siguen disponibles en KnitTools.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto, mutta laskureiden käyttö säilyy maksuttomana. -->
-    <string name="onboarding_pro_retention_paste">Las calculadoras siguen siendo gratuitas.</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_intro">Más proyectos, herramientas más completas</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
@@ -337,7 +331,7 @@
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_workflow_title">Conteo y flujo de trabajo</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
-    <string name="onboarding_pro_group_workflow_body">Añade contadores de repeticiones, aumentos y disminuciones y secciones, recordatorios de vueltas y el widget de la pantalla de inicio. Convierte fotos del patrón en un PDF y rellena las calculadoras pegando instrucciones.</string>
+    <string name="onboarding_pro_group_workflow_body">Añade contadores de repeticiones, aumentos y disminuciones y secciones, recordatorios de vueltas y el widget de la pantalla de inicio. Convierte fotos del patrón en un PDF.</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_insights_title">Estadísticas</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->

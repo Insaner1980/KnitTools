@@ -73,7 +73,6 @@ class ProActionAccessTest {
             "Add reminder" to ProFeature.ROW_REMINDERS,
             "Photos to PDF" to ProFeature.PATTERN_CAMERA_SCAN,
             "Compact repeat" to ProFeature.SECONDARY_COUNTER,
-            "Paste instruction" to ProFeature.INSTRUCTION_PASTE,
             "Pin widget" to ProFeature.WIDGET,
             "Guide insights" to ProFeature.INSIGHTS_CHARTS,
         )

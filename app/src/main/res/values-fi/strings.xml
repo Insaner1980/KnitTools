@@ -417,14 +417,6 @@
     <string name="care_symbols">Hoito</string>
     <string name="no_saved_yarns">Lankakortteja ei ole vielä tallennettu</string>
 
-    <!-- Instruction parser -->
-    <string name="paste_instruction">Liitä ohjeteksti</string>
-    <string name="instruction_hint">Liitä neuleohje tähän</string>
-    <string name="instruction_hint_increase">Vain englanninkieliset ohjeet, esim. \"Increase 12 stitches evenly across 96 stitches\"</string>
-    <string name="instruction_hint_gauge">Vain englanninkieliset ohjeet, esim. \"22 stitches and 30 rows per 10cm\" tai \"width 30 cm, 22 stitches\"</string>
-    <string name="parsing_instruction">Jäsennetään…</string>
-    <string name="instruction_parsed">Arvot täytetty ohjeesta</string>
-    <string name="instruction_parse_failed">Ohjetta ei ymmärretty — kokeile muotoilla se toisin</string>
     <string name="generic_error_unknown">Jotain meni pieleen — yritä uudelleen</string>
 
     <!-- Kameran käyttöoikeus -->

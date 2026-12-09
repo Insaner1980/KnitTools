@@ -49,7 +49,6 @@ enum class ProPromptSource {
     PatternCamera,
     PatternGallery,
     Widget,
-    InstructionPaste,
     WidgetPin,
 }
 
@@ -82,7 +81,6 @@ fun ProPromptSheet(
             ProPromptSource.PatternCamera -> UsageDetail.PRO_PATTERN_CAMERA
             ProPromptSource.PatternGallery -> UsageDetail.PRO_PATTERN_GALLERY
             ProPromptSource.Widget -> UsageDetail.PRO_WIDGET
-            ProPromptSource.InstructionPaste -> UsageDetail.PRO_INSTRUCTION_PASTE
             ProPromptSource.WidgetPin -> UsageDetail.PRO_WIDGET_PIN
         }
     LaunchedEffect(request.source) { analytics.track(UsageEvent.PRO_PROMPT_SHOWN, detail) }
@@ -275,8 +273,6 @@ private fun ProPromptRequest.title(): String =
             ProPromptSource.Widget,
             ProPromptSource.WidgetPin,
             -> R.string.pro_prompt_widget_pin_title
-
-            ProPromptSource.InstructionPaste -> R.string.pro_prompt_instruction_paste_title
         },
     )
 
@@ -329,10 +325,6 @@ private fun ProPromptRequest.body(status: ProStatus): String =
             -> {
                 R.string.onboarding_pro_widget_body
             }
-
-            ProPromptSource.InstructionPaste -> {
-                R.string.pro_prompt_instruction_paste_body
-            }
         },
     )
 
@@ -363,7 +355,5 @@ private fun ProPromptRequest.retention(): String =
             ProPromptSource.Widget,
             ProPromptSource.WidgetPin,
             -> R.string.onboarding_pro_retention_widget
-
-            ProPromptSource.InstructionPaste -> R.string.onboarding_pro_retention_paste
         },
     )

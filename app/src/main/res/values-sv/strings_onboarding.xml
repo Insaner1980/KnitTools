@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Räkna från startskärmen</string>
     <!-- Aloitusnäytön laskuripienoisohjelman hyöty. -->
     <string name="onboarding_pro_widget_body">Lägg till räknarwidgeten och räkna utan att öppna appen.</string>
-    <!-- Ohjetekstin liittämisen Pro-kehotteen täsmällinen otsikko. -->
-    <string name="pro_prompt_instruction_paste_title">Fyll i kalkylatorn från mönstret</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokentät. -->
-    <string name="pro_prompt_instruction_paste_body">Klistra in en instruktion så fylls siffrorna i åt dig.</string>
     <!-- Kokeilun yhteiset ehdot: ei maksutapaa eikä automaattista veloitusta. -->
     <string name="onboarding_pro_trial_terms">Prova gratis i 14 dagar. Ingen betalningsmetod behövs och provperioden leder aldrig till en debitering.</string>
     <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Mönster och PDF-filer du redan har lagt till finns kvar.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">Dina projekt- och räknardata finns kvar i KnitTools.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto; laskureita voi käyttää maksutta. -->
-    <string name="onboarding_pro_retention_paste">Kalkylatorerna är fortfarande gratis att använda.</string>
     <!-- Pro-sivun pääotsikko; englannissa Title Case. -->
     <string name="onboarding_pro_intro">Fler projekt, fler verktyg</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien osio. -->
@@ -336,8 +330,8 @@
     <string name="onboarding_pro_group_projects_body">Ha flera projekt igång, lägg till projektanteckningar och foton av dina framsteg och bygg ditt garnbibliotek.</string>
     <!-- Pro-lisäominaisuuksien laskenta ja työskentely -ryhmä. -->
     <string name="onboarding_pro_group_workflow_title">Räkning och arbetsflöde</string>
-    <!-- Kuvista PDF:ksi ja ohjetekstin jäsennys erotetaan maksuttomasta PDF-lukemisesta ja laskureista. -->
-    <string name="onboarding_pro_group_workflow_body">Lägg till räknare för upprepningar, formning och grupper av varv, varvpåminnelser och startskärmswidgeten. Gör om mönsterfoton till en PDF och fyll i kalkylatorer från inklistrade instruktioner.</string>
+    <!-- Kuvista tehtävä PDF erotetaan maksuttomasta PDF-lukemisesta. -->
+    <string name="onboarding_pro_group_workflow_body">Lägg till räknare för upprepningar, formning och grupper av varv, varvpåminnelser och startskärmswidgeten. Gör om mönsterfoton till en PDF.</string>
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Insikter</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->

@@ -158,9 +158,18 @@ internal fun PatternAvailabilityBadge(availability: PatternAvailability) {
     val colors = MaterialTheme.colorScheme
     val (containerColor, contentColor) =
         when (availability) {
-            PatternAvailability.Free -> colors.secondaryContainer to colors.onSecondaryContainer
-            PatternAvailability.Paid -> colors.tertiaryContainer to colors.onTertiaryContainer
-            PatternAvailability.Unknown -> colors.onSurfaceVariant.copy(alpha = 0.15f) to colors.onSurfaceVariant
+            PatternAvailability.Free -> {
+                MaterialTheme.knitToolsColors.actionContainer to
+                    MaterialTheme.knitToolsColors.primaryReadable
+            }
+
+            PatternAvailability.Paid -> {
+                colors.tertiaryContainer to colors.onTertiaryContainer
+            }
+
+            PatternAvailability.Unknown -> {
+                colors.onSurfaceVariant.copy(alpha = 0.15f) to colors.onSurfaceVariant
+            }
         }
     val text = stringResource(patternAvailabilityLabelRes(availability))
     Box(

@@ -163,7 +163,7 @@ class InsightsDeviceBudgetTest {
             val receipt = File(context.getExternalFilesDir(null), "insights-device-budget.csv")
             try {
                 receipt.writeText(
-                    "sessions,seed_ms,fold_ms,writer_wait_ms,max_sampled_pss_kib,max_sampled_java_bytes,batches,total_seconds,total_rows\n",
+                    "sessions,seed_ms,fold_ms,writer_elapsed_ms,max_sampled_pss_kib,max_sampled_java_bytes,batches,total_seconds,total_rows\n",
                 )
                 val runner = RoomDatabaseTransactionRunner(database)
                 val repository = RoomCounterTestFixture(database, context).counterRepository()

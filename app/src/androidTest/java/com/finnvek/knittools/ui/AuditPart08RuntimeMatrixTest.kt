@@ -16,6 +16,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -119,6 +120,7 @@ class AuditPart08RuntimeMatrixTest {
             val filter =
                 android.content.IntentFilter(android.provider.MediaStore.ACTION_PICK_IMAGES).apply {
                     addAction(android.content.Intent.ACTION_OPEN_DOCUMENT)
+                    addAction(PickVisualMedia.ACTION_SYSTEM_FALLBACK_PICK_IMAGES)
                     addCategory(android.content.Intent.CATEGORY_OPENABLE)
                     addDataType("image/*")
                 }
@@ -138,6 +140,7 @@ class AuditPart08RuntimeMatrixTest {
         ProPolicyTestControl.setPurchased(true)
         runBlocking(Dispatchers.IO) {
             db.clearAllTables()
+            app.preferencesManager.get().setUseImperial(false)
             app.preferencesManager.get().setAppLanguage(
                 AppLanguage.valueOf(arguments.getString("auditLanguage", "ENGLISH")),
             )
@@ -331,11 +334,6 @@ class AuditPart08RuntimeMatrixTest {
         val backup = app.backupRepository.get()
         val name = "audit13-${java.util.UUID.randomUUID()}.knittools-backup"
         val archive = File(app.cacheDir, name)
-        runBlocking(Dispatchers.IO) {
-            backup.export(Uri.fromFile(archive))
-            val old = checkNotNull(db.counterProjectDao().getProject(projectId))
-            db.counterProjectDao().update(old.copy(name = "Changed after backup"))
-        }
         val resolver = app.contentResolver
         val values =
             android.content.ContentValues().apply {
@@ -344,8 +342,16 @@ class AuditPart08RuntimeMatrixTest {
                 put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/KnitToolsAudit")
                 put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
             }
-        val download = checkNotNull(resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+        var inserted: Uri? = null
         try {
+            runBlocking(Dispatchers.IO) {
+                backup.export(Uri.fromFile(archive))
+                val old = checkNotNull(db.counterProjectDao().getProject(projectId))
+                db.counterProjectDao().update(old.copy(name = "Changed after backup"))
+            }
+            val download =
+                checkNotNull(resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+            inserted = download
             checkNotNull(resolver.openOutputStream(download)).use { target ->
                 archive.inputStream().use { it.copyTo(target) }
             }
@@ -479,8 +485,11 @@ class AuditPart08RuntimeMatrixTest {
                 }
             capture("restored-created-and-session-saved")
         } finally {
-            resolver.delete(download, null, null)
-            archive.delete()
+            try {
+                inserted?.let { resolver.delete(it, null, null) }
+            } finally {
+                archive.delete()
+            }
         }
     }
 
@@ -494,7 +503,14 @@ class AuditPart08RuntimeMatrixTest {
         hideKeyboard()
         capture("folder-form")
         tap("cancel")
-        see("folder_sheet_title")
+        val foldersTitle = s("folder_sheet_title")
+        await {
+            val windows = automation.windows
+            val focusedWindow = windows.firstOrNull { it.isFocused } ?: return@await false
+            // Back must reach the folder sheet after the editor and its keyboard give up input focus.
+            windows.none { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } &&
+                nodes().any { it.windowId == focusedWindow.id && it.isVisibleToUser && matches(it, foldersTitle) }
+        }
         back()
         see("tab_projects")
         tap("new_project")
@@ -601,10 +617,13 @@ class AuditPart08RuntimeMatrixTest {
         }
         tap("counter_increase")
         await { runBlocking { repository.getProject(projectId)!!.secondaryCount == 3 } }
+        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
         tap("counter_decrease")
         await { runBlocking { repository.getProject(projectId)!!.secondaryCount == 2 } }
+        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
         tapText(app.getString(com.finnvek.knittools.R.string.counter_increase_named, s("stitch_tracker_label")))
         await { runBlocking { repository.getProject(projectId)!!.currentStitch == 1 } }
+        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
         tapText(app.getString(com.finnvek.knittools.R.string.counter_decrease_named, s("stitch_tracker_label")))
         await { runBlocking { repository.getProject(projectId)!!.currentStitch == 0 } }
         assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
@@ -1046,7 +1065,15 @@ class AuditPart08RuntimeMatrixTest {
         tap("project_actions_title")
         tap("counter_history_title")
         see("counter_history_title")
+        val increase = s("counter_history_increase")
+        await { nodes().any { it.isVisibleToUser && it.contentDescription?.startsWith("$increase.") == true } }
         capture("counter-history")
+        runBlocking(Dispatchers.IO) {
+            val dao = db.counterProjectDao()
+            dao.deleteHistoryById(requireNotNull(dao.getLatestHistory(projectId)).id)
+        }
+        see("counter_history_empty_title")
+        assertFalse(nodes().any { it.isVisibleToUser && it.contentDescription?.startsWith("$increase.") == true })
         back()
     }
 
@@ -1267,22 +1294,27 @@ class AuditPart08RuntimeMatrixTest {
         scenario!!.recreate()
         runBlocking { db.yarnCardDao().delete(cardId) }
         scenario!!.onActivity { activity ->
-            activity.activityResultRegistry.dispatchResult(
-                requestCode,
-                android.app.Activity.RESULT_OK,
-                Intent().setData(Uri.fromFile(photo)),
+            assertTrue(
+                activity.activityResultRegistry.dispatchResult(
+                    requestCode,
+                    android.app.Activity.RESULT_OK,
+                    Intent().setData(Uri.fromFile(photo)),
+                ),
             )
         }
         seeText("Audit other yarn")
         tapText("Audit other yarn")
         scenario!!.onActivity { activity ->
+            // The registry can retain an in-flight code after its launcher is gone.
+            // Deliver it again and verify that neither yarn card receives the photo.
             activity.activityResultRegistry.dispatchResult(
                 requestCode,
                 android.app.Activity.RESULT_OK,
                 Intent().setData(Uri.fromFile(photo)),
             )
         }
-        SystemClock.sleep(600)
+        automation.waitForIdle(300, 5_000)
+        see("add_yarn_photo")
         assertEquals(null, runBlocking { db.yarnCardDao().getCard(cardId) })
         assertTrue(
             runBlocking {
@@ -1336,15 +1368,16 @@ class AuditPart08RuntimeMatrixTest {
         launch()
         tap("tab_tools")
         listOf(
-            "tool_gauge_converter",
-            "tool_increase_decrease",
-            "tool_cast_on_calculator",
-            "tool_yarn_estimator",
-            "tool_ravelry",
-        ).forEach { name ->
+            "tool_gauge_converter" to "measurement_title",
+            "tool_increase_decrease" to "mode_increase",
+            "tool_cast_on_calculator" to "desired_width",
+            "tool_yarn_estimator" to "choose_from_my_yarn",
+            "tool_ravelry" to "ravelry_browser_hint",
+        ).forEach { (name, destination) ->
             seek(s(name))
             capture(name)
             tap(name)
+            see(destination)
             capture("opened-$name")
             back()
         }

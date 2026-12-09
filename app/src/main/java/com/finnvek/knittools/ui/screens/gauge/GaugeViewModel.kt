@@ -193,7 +193,13 @@ class GaugeViewModel
         private fun switchBasis(basis: GaugeBasis) {
             if (basis == state.value.basis) return
             val fields = GaugeField.entries.filter { it.isLength || it.isGauge }
-            if (!canConvert(fields)) return
+            val visibleFields =
+                if (state.value.task == GaugeTask.MEASURE) {
+                    listOf(GaugeField.SWATCH_WIDTH, GaugeField.SWATCH_HEIGHT)
+                } else {
+                    fields
+                }
+            if (!canConvert(visibleFields)) return
             val conversionFailed =
                 fields.any { field ->
                     state.value.fields[field]?.canonicalValue?.let {

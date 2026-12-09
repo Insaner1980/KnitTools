@@ -255,8 +255,10 @@ class AdaptiveInsightsContentTest {
         var size by mutableStateOf(800 to 700)
         val restoration = restoration({ state }, { size })
         list().performScrollToKey("chart-heading")
+        val unselectedHeading = heading()
         selectBucket(1, data.chartBuckets.size)
         val selectedText = heading()
+        assertTrue(selectedText != unselectedHeading)
         list().performScrollToKey("project-15")
         rule.onNode(hasText("Project 15", substring = true)).assertIsDisplayed()
         rule.runOnIdle { state = data.copy(isLoading = true, chartBuckets = emptyList(), projectFabric = null) }
@@ -269,12 +271,16 @@ class AdaptiveInsightsContentTest {
         list().performScrollToKey("chart-heading")
         assertEquals(selectedText, heading())
         selectBucket(2, data.chartBuckets.size)
-        assertTrue(selectedText != heading())
-        // A real data refresh can remove the selected identity without resetting the range.
+        val secondHeading = heading()
+        assertTrue(secondHeading != selectedText)
+        assertTrue(secondHeading != unselectedHeading)
+        // A data refresh can remove the selected bucket while keeping the range.
         rule.runOnIdle { state = data.copy(chartBuckets = data.chartBuckets.drop(3)) }
-        assertTrue(heading() != selectedText)
-        rule.runOnIdle { state = data.copy(timeRange = TimeRange.THIS_WEEK) }
-        assertTrue(heading() != selectedText)
+        assertEquals(unselectedHeading, heading())
+        selectBucket(2, data.chartBuckets.size - 3)
+        assertTrue(heading() != unselectedHeading)
+        rule.runOnIdle { state = state.copy(timeRange = TimeRange.THIS_WEEK) }
+        assertEquals(unselectedHeading, heading())
     }
 
     @Test

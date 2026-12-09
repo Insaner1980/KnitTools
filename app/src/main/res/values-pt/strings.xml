@@ -238,6 +238,7 @@
     <string name="edit_yarn_details">Editar detalhes</string>
     <string name="add_yarn_photo">Adicionar foto do fio</string>
     <string name="change_yarn_photo">Alterar foto do fio</string>
+    <string name="yarn_card_retry_save">Toque novamente em Guardar para guardar este fio.</string>
     <string name="manual_yarn_optional_details">Comece por um nome. Marca, espessura, cor e lote são opcionais.</string>
     <string name="project_yarn_quantity_format">Quantidade: %d</string>
     <string name="save_to_my_yarn">Guardar em «O meu fio»</string>

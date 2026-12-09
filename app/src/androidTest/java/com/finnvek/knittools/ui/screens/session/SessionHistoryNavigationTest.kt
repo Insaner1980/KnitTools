@@ -63,10 +63,10 @@ class SessionHistoryNavigationTest : HistoryNavigationTest("Session context ") {
         }
         clickText(label(R.string.tab_insights))
         awaitSelectedTab(R.string.tab_insights)
-        val insightsWindowId = requireNotNull(automation.rootInActiveWindow).windowId
+        val insightsWindowId = requireNotNull(findAppWindow()).windowId
         clickText(label(R.string.all_projects))
-        await("project filter popup") {
-            automation.rootInActiveWindow?.let { it.windowId != insightsWindowId } == true
+        await("project in the filter popup") {
+            find { it.windowId != insightsWindowId && hasText(it, name) } != null
         }
         clickText(name)
         clickText(label(R.string.session_history_title))

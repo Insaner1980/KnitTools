@@ -242,6 +242,7 @@
     <string name="edit_yarn_details">Edit details</string>
     <string name="add_yarn_photo">Add yarn photo</string>
     <string name="change_yarn_photo">Change yarn photo</string>
+    <string name="yarn_card_retry_save">Tap Save again to save this yarn.</string>
     <string name="manual_yarn_optional_details">Start with a name. Brand, weight, color, and dye lot are optional.</string>
     <string name="project_yarn_quantity_format" tools:ignore="PluralsCandidate">Quantity: %d</string>
     <string name="save_to_my_yarn">Save to My Yarn</string>

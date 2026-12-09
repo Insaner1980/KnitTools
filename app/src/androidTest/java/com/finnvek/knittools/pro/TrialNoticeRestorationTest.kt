@@ -2,13 +2,11 @@ package com.finnvek.knittools.pro
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -23,6 +21,7 @@ import com.finnvek.knittools.data.datastore.AppLanguage
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.storage.writeOnePagePdf
 import com.finnvek.knittools.data.time.AndroidSessionTimeSource
+import com.finnvek.knittools.repository.onboardingDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -53,6 +52,8 @@ class TrialNoticeRestorationTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private var originalAccessibilityFlags: Int? = null
     private var originalTrialPreferences: Preferences? = null
+    private var originalLanguage: AppLanguage? = null
+    private var originalOnboarding: Preferences? = null
 
     @Before
     fun setup() =
@@ -62,7 +63,9 @@ class TrialNoticeRestorationTest {
             instrumentation.uiAutomation.serviceInfo =
                 instrumentation.uiAutomation.serviceInfo.apply {
                     originalAccessibilityFlags = flags
-                    flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+                    flags =
+                        flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+                        AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
                 }
             ProPolicyTestControl.setPurchased(false)
             ProPolicyTestControl.setTrialState(TrialState())
@@ -72,7 +75,10 @@ class TrialNoticeRestorationTest {
                     .initialStateReady
                     .first { it }
             }
-            app.preferencesManager.get().setAppLanguage(AppLanguage.ENGLISH)
+            val preferences = app.preferencesManager.get()
+            originalLanguage = preferences.preferences.first().appLanguage
+            preferences.setAppLanguage(AppLanguage.ENGLISH)
+            originalOnboarding = app.onboardingDataStore.data.first()
             // These fixtures represent an existing user after onboarding.
             val onboarding = app.onboardingStateRepository.get()
             onboarding.dismissWelcome()
@@ -86,7 +92,7 @@ class TrialNoticeRestorationTest {
                     .getDeclaredField("trialManager")
                     .apply { isAccessible = true }
                     .get(app.proManager.get()) as TrialManager
-            val store = trialDataStore()
+            val store = trialTestDataStore(app)
             originalTrialPreferences = store.data.first()
             val now = AndroidSessionTimeSource(app).snapshot()
             store.seedTrialClock(now, TimeUnit.DAYS.toMillis(15))
@@ -109,15 +115,25 @@ class TrialNoticeRestorationTest {
             try {
                 originalTrialPreferences?.let { previous ->
                     runBlocking(Dispatchers.IO) {
-                        trialDataStore().updateData { previous }
+                        trialTestDataStore(app).updateData { previous }
                         trialManager.initialize()
                     }
                 }
             } finally {
-                if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
-                originalAccessibilityFlags?.let { original ->
-                    instrumentation.uiAutomation.serviceInfo =
-                        instrumentation.uiAutomation.serviceInfo.apply { flags = original }
+                try {
+                    runBlocking(Dispatchers.IO) {
+                        try {
+                            originalOnboarding?.let { previous -> app.onboardingDataStore.updateData { previous } }
+                        } finally {
+                            originalLanguage?.let { app.preferencesManager.get().setAppLanguage(it) }
+                        }
+                    }
+                } finally {
+                    if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
+                    originalAccessibilityFlags?.let { original ->
+                        instrumentation.uiAutomation.serviceInfo =
+                            instrumentation.uiAutomation.serviceInfo.apply { flags = original }
+                    }
                 }
             }
         }
@@ -155,22 +171,32 @@ class TrialNoticeRestorationTest {
     fun purchaseFeedbackSurvivesTheNoticeBeingHiddenDuringCheckout() {
         launch()
         waitText(R.string.trial_ended_screen_title)
+        lateinit var inFlight: MutableStateFlow<Boolean>
+        var originalState = false
         checkNotNull(scenario).onActivity { activity ->
             val field = activity.billingManager.javaClass.getDeclaredField("_purchaseFlowInFlight")
             field.isAccessible = true
             @Suppress("UNCHECKED_CAST")
-            val inFlight = field.get(activity.billingManager) as MutableStateFlow<Boolean>
-            inFlight.value = true
+            val flow = field.get(activity.billingManager) as MutableStateFlow<Boolean>
+            inFlight = flow
+            originalState = flow.value
+            flow.value = true
         }
-        waitForTrialUi("Notice hidden during checkout") { findText(text(R.string.trial_ended_screen_title)) == null }
-        checkNotNull(scenario).onActivity { activity ->
-            activity.billingManager.onPurchasesUpdated(
-                BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.USER_CANCELED).build(),
-                null,
-            )
+        try {
+            waitForTrialUi(
+                "Notice hidden during checkout",
+            ) { findText(text(R.string.trial_ended_screen_title)) == null }
+            checkNotNull(scenario).onActivity { activity ->
+                activity.billingManager.onPurchasesUpdated(
+                    BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.USER_CANCELED).build(),
+                    null,
+                )
+            }
+            waitText(R.string.billing_purchase_cancelled)
+            waitText(R.string.pro_continue_free)
+        } finally {
+            instrumentation.runOnMainSync { inFlight.value = originalState }
         }
-        waitText(R.string.billing_purchase_cancelled)
-        waitText(R.string.pro_continue_free)
     }
 
     @Test
@@ -255,7 +281,6 @@ class TrialNoticeRestorationTest {
         verifySuppressedLaunch(
             MainActivity.createWidgetProPromptLaunchIntent(app),
             R.string.pro_prompt_widget_pin_title,
-            restoredText = null,
         )
     }
 
@@ -318,10 +343,17 @@ class TrialNoticeRestorationTest {
             waitText(R.string.trial_ended_screen_title)
             deliver(MainActivity.createCounterLaunchIntent(app, id))
             waitText("Trial notice target")
+            waitText(R.string.counter_add_row)
             assertNoNotice()
             recreate()
             waitText("Trial notice target")
+            waitText(R.string.counter_add_row)
             assertNoNotice()
+
+            val host = checkNotNull(scenario)
+            host.moveToState(Lifecycle.State.CREATED)
+            host.moveToState(Lifecycle.State.RESUMED)
+            waitText(R.string.trial_ended_screen_title)
         } finally {
             runBlocking(Dispatchers.IO) {
                 app.database
@@ -398,7 +430,7 @@ class TrialNoticeRestorationTest {
         runBlocking(Dispatchers.IO) {
             val now = AndroidSessionTimeSource(app).snapshot()
             val elapsed = TimeUnit.DAYS.toMillis((TrialManager.TRIAL_DURATION_DAYS - daysRemaining).toLong())
-            trialDataStore().seedTrialClock(now, elapsed)
+            trialTestDataStore(app).seedTrialClock(now, elapsed)
             trialManager.initialize()
             ProPolicyTestControl.setTrialState(trialManager.trialState.value)
             withTimeout(10_000) {
@@ -411,7 +443,6 @@ class TrialNoticeRestorationTest {
     private fun verifySuppressedLaunch(
         intent: Intent,
         expectedText: Int,
-        restoredText: Int? = expectedText,
     ) {
         launch()
         waitText(R.string.trial_ended_screen_title)
@@ -419,7 +450,7 @@ class TrialNoticeRestorationTest {
         waitText(expectedText)
         assertNoNotice()
         recreate()
-        if (restoredText == null) waitRootReady() else waitText(restoredText)
+        waitText(expectedText)
         assertNoNotice()
     }
 
@@ -467,18 +498,29 @@ class TrialNoticeRestorationTest {
     private fun waitText(id: Int) = waitText(text(id))
 
     private fun waitText(value: String) {
-        waitForTrialUi("Visible text: $value") { findText(value)?.isVisibleToUser == true }
+        waitForTrialUi("Visible text: $value", instrumentation::describeAccessibilityWindows) {
+            findText(value)?.isVisibleToUser == true
+        }
     }
 
     private fun assertNoNotice() {
         instrumentation.waitForIdleSync()
-        assertEquals(null, findText(text(R.string.trial_ended_screen_title)))
-        assertEquals(null, findText(text(R.string.trial_three_days_left)))
+        lateinit var root: AccessibilityNodeInfo
+        waitForTrialUi("Active KnitTools window", instrumentation::describeAccessibilityWindows) {
+            val current = instrumentation.findForegroundAppRoot() ?: return@waitForTrialUi false
+            root = current
+            true
+        }
+        assertEquals(
+            null,
+            findTrialText(root, text(R.string.trial_ended_screen_title), includeContentDescription = true),
+        )
+        assertEquals(null, findTrialText(root, text(R.string.trial_three_days_left), includeContentDescription = true))
     }
 
     private fun waitRootReady() {
-        waitForTrialUi("Projects root after splash and startup gates") {
-            instrumentation.uiAutomation.rootInActiveWindow?.let(::hasVisibleStartupReady) == true
+        waitForTrialUi("Projects root after splash and startup gates", instrumentation::describeAccessibilityWindows) {
+            instrumentation.findForegroundAppRoot()?.let(::hasVisibleStartupReady) == true
         }
     }
 
@@ -497,13 +539,6 @@ class TrialNoticeRestorationTest {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
         return instrumentation.findTrialText(value, includeContentDescription = true)
     }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun trialDataStore(): DataStore<Preferences> =
-        TrialManager.Companion::class.java
-            .getDeclaredMethod("getTrialDataStore", Context::class.java)
-            .apply { isAccessible = true }
-            .invoke(TrialManager.Companion, app) as DataStore<Preferences>
 
     @Suppress("UNCHECKED_CAST")
     private fun initialStateReady(): MutableStateFlow<Boolean> =

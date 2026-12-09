@@ -3,17 +3,47 @@ package com.finnvek.knittools.pro
 import android.app.Instrumentation
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+
+internal fun Instrumentation.findForegroundAppRoot(): AccessibilityNodeInfo? {
+    val automation = uiAutomation
+    val appPackage = targetContext.packageName
+    val activeRoot = automation.rootInActiveWindow
+    val windows = automation.windows
+    // Input focus can move before the accessibility active root is updated.
+    val foreground = windows.firstOrNull { it.isFocused } ?: windows.firstOrNull { it.isActive }
+    if (activeRoot != null &&
+        activeRoot.packageName?.toString() == appPackage &&
+        (foreground == null || foreground.id == activeRoot.windowId)
+    ) {
+        return activeRoot
+    }
+
+    return foreground
+        ?.takeIf { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && (it.isFocused || activeRoot == null) }
+        ?.root
+        ?.takeIf { it.packageName?.toString() == appPackage }
+}
+
+internal fun Instrumentation.describeAccessibilityWindows(): String {
+    val automation = uiAutomation
+    val activePackage = automation.rootInActiveWindow?.packageName
+    val foreground =
+        automation.windows
+            .filter { it.isFocused || it.isActive }
+            .joinToString { "type=${it.type}, package=${it.root?.packageName}, focused=${it.isFocused}" }
+    return "active root=$activePackage, foreground windows=[$foreground]"
+}
 
 internal fun Instrumentation.findTrialText(
     value: String,
     includeContentDescription: Boolean = false,
 ): AccessibilityNodeInfo? {
-    val root = uiAutomation.rootInActiveWindow ?: return null
-    if (root.packageName?.toString() != targetContext.packageName) return null
+    val root = findForegroundAppRoot() ?: return null
     return findTrialText(root, value, includeContentDescription)
 }
 
-private fun findTrialText(
+internal fun findTrialText(
     node: AccessibilityNodeInfo,
     value: String,
     includeContentDescription: Boolean,
@@ -35,7 +65,7 @@ internal fun Instrumentation.clickTrialText(
     value: String,
     includeContentDescription: Boolean = false,
 ) {
-    waitForTrialUi("Clickable text: $value") {
+    waitForTrialUi("Clickable text: $value", this::describeAccessibilityWindows) {
         var node = findTrialText(value, includeContentDescription) ?: return@waitForTrialUi false
         while (!node.isClickable) node = node.parent ?: return@waitForTrialUi false
         node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
@@ -44,11 +74,14 @@ internal fun Instrumentation.clickTrialText(
 
 internal fun waitForTrialUi(
     message: String,
+    describeFailure: (() -> String)? = null,
     condition: () -> Boolean,
 ) {
     val deadline = SystemClock.uptimeMillis() + 15_000
     while (!condition()) {
-        check(SystemClock.uptimeMillis() < deadline) { message }
+        check(SystemClock.uptimeMillis() < deadline) {
+            describeFailure?.let { "$message (${it()})" } ?: message
+        }
         SystemClock.sleep(50)
     }
 }

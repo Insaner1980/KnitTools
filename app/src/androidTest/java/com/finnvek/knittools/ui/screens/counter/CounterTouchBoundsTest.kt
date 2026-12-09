@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.screens.counter
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -53,44 +55,71 @@ class CounterTouchBoundsTest(
         var increments = 0
         var surfaceIncrements = 0
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var measuredWidth = 0
+        var expectedWidth = 0
         compose.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                KnitToolsTheme(isDarkTheme = dark) {
-                    Box(Modifier.width(widthDp.dp).background(MaterialTheme.colorScheme.background)) {
-                        CounterWorkspace(
-                            scaffoldPadding = PaddingValues(0.dp),
-                            state = CounterUiState(projectId = 1, counter = CounterState(count = 10, stepSize = step)),
-                            projectCountersActions = ProjectCountersSectionActions({}, {}, {}, { _, _ -> }, {}, {}),
-                            actions =
-                                CounterWorkspaceActions(
-                                    onSurfaceIncrement = { surfaceIncrements += step },
-                                    onDecrement = { decrements++ },
-                                    onIncrement = { increments++ },
-                                    onUndo = {},
-                                    onOpenPattern = {},
-                                    onShowDocuments = {},
-                                    onShowPatternPicker = {},
-                                    onOpenSavedPatternDetail = {},
-                                    onOpenNotes = {},
-                                    onOpenYarn = {},
-                                    onOpenPhotos = {},
-                                    onOpenReminders = {},
-                                    onShowAddCounter = {},
-                                    onDecrementSecondary = {},
-                                    onIncrementSecondary = {},
-                                    onDecrementStitch = {},
-                                    onIncrementStitch = {},
-                                    onShowTargetDialog = {},
-                                    onDismissReminder = {},
-                                    onStopSession = {},
-                                    onResolveSessionRecovery = {},
-                                    onShowStepSize = { stepOpens++ },
-                                ),
-                        )
+            BoxWithConstraints {
+                val hostDensity = LocalDensity.current.density
+                val fixtureDensity = Density(hostDensity * minOf(1f, maxWidth.value / widthDp), fontScale)
+                expectedWidth = with(fixtureDensity) { widthDp.dp.roundToPx() }
+                CompositionLocalProvider(LocalDensity provides fixtureDensity) {
+                    KnitToolsTheme(isDarkTheme = dark) {
+                        Box(
+                            Modifier
+                                .width(widthDp.dp)
+                                .onSizeChanged { measuredWidth = it.width }
+                                .background(MaterialTheme.colorScheme.background),
+                        ) {
+                            CounterWorkspace(
+                                scaffoldPadding = PaddingValues(0.dp),
+                                state =
+                                    CounterUiState(
+                                        projectId = 1,
+                                        counter = CounterState(count = 10, stepSize = step),
+                                    ),
+                                projectCountersActions =
+                                    ProjectCountersSectionActions(
+                                        {},
+                                        {},
+                                        {},
+                                        { _, _ -> },
+                                        {},
+                                        {},
+                                    ),
+                                actions =
+                                    CounterWorkspaceActions(
+                                        onSurfaceIncrement = { surfaceIncrements += step },
+                                        onDecrement = { decrements++ },
+                                        onIncrement = { increments++ },
+                                        onUndo = {},
+                                        onOpenPattern = {},
+                                        onShowDocuments = {},
+                                        onShowPatternPicker = {},
+                                        onOpenSavedPatternDetail = {},
+                                        onOpenNotes = {},
+                                        onOpenYarn = {},
+                                        onOpenPhotos = {},
+                                        onOpenReminders = {},
+                                        onShowAddCounter = {},
+                                        onDecrementSecondary = {},
+                                        onIncrementSecondary = {},
+                                        onDecrementStitch = {},
+                                        onIncrementStitch = {},
+                                        onShowTargetDialog = {},
+                                        onDismissReminder = {},
+                                        onStopSession = {},
+                                        onResolveSessionRecovery = {},
+                                        onShowStepSize = { stepOpens++ },
+                                    ),
+                            )
+                        }
                     }
                 }
             }
+        }
+        compose.runOnIdle {
+            assertTrue(expectedWidth > 0)
+            assertEquals(expectedWidth, measuredWidth)
         }
         compose
             .onNodeWithContentDescription(context.getString(R.string.counter_decrease_row))

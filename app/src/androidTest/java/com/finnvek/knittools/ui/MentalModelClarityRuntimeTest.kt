@@ -279,7 +279,7 @@ class MentalModelClarityRuntimeTest {
             )
         val saved = mutableStateOf(0L)
         val snackbar = SnackbarHostState()
-        var usageOpened = false
+        var usageSource: YarnUsageSource? = null
         render {
             LaunchedEffect(saved.value) {
                 if (saved.value != 0L) {
@@ -319,7 +319,7 @@ class MentalModelClarityRuntimeTest {
                             it.name,
                         )
                     },
-                onUsage = { usageOpened = true },
+                onUsage = { usageSource = it.item.source },
             )
         }
         rule.onNode(isDialog()).performTouchInput { swipeUp() }
@@ -344,7 +344,7 @@ class MentalModelClarityRuntimeTest {
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        rule.runOnIdle { assertTrue(usageOpened) }
+        rule.runOnIdle { assertEquals(YarnUsageSource(projectYarnNoteId = notes.value[1].id), usageSource) }
         rule.onNodeWithText(notes.value.last().name).performScrollTo().assertIsDisplayed()
         capture("yarn-third-entry")
     }

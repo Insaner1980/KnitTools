@@ -81,6 +81,7 @@ import com.finnvek.knittools.repository.TrialJourneyStateRepository
 import com.finnvek.knittools.ui.LocalUsageAnalytics
 import com.finnvek.knittools.ui.ProvidePreferenceAwareHapticFeedback
 import com.finnvek.knittools.ui.SplashLogoDrawable
+import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.ProPriceDetails
 import com.finnvek.knittools.ui.layout.LocalAdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.LocalWindowFolds
@@ -99,7 +100,6 @@ import com.finnvek.knittools.ui.navigation.TopLevelDestination
 import com.finnvek.knittools.ui.navigation.receiveFromIntent
 import com.finnvek.knittools.ui.navigation.restoreInterruptedReceive
 import com.finnvek.knittools.ui.navigation.toPatternSharePayload
-import com.finnvek.knittools.ui.navigation.withValidatedCounterLaunchTrust
 import com.finnvek.knittools.ui.screens.backup.BackupScreen
 import com.finnvek.knittools.ui.screens.pro.TrialJourneyCoordinator
 import com.finnvek.knittools.ui.screens.pro.TrialJourneyPresentation
@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
             // Flexible mode — lataustulos käsitellään installStateListenerissa
         }
 
+    private val counterLaunchValidation: CounterLaunchValidation by viewModels()
     private var counterLaunchRequest by mutableStateOf<CounterLaunchRequest?>(null)
     private var openProUpgradeRequest by mutableStateOf(false)
     private var openWidgetProPromptRequest by mutableStateOf(false)
@@ -182,6 +183,7 @@ class MainActivity : AppCompatActivity() {
     private var launchRequestJob: Job? = null
     private var launchRequestsReady by mutableStateOf(false)
     private var suppressPassiveTrialNotice by mutableStateOf(true)
+    private var passiveTrialNoticeBlockedByNavigation by mutableStateOf(true)
     private var showTrialEndedNotice by mutableStateOf(false)
     private var showTrialThreeDayNotice by mutableStateOf(false)
     private var trialNoticeResumeGeneration by mutableLongStateOf(0L)
@@ -193,10 +195,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Samsung Android 14 can keep the transferred splash surface active after removal.
+        // Android 12L can omit the exit callback. Samsung Android 14 can retain the transferred surface.
         val usePlatformSplashExit =
-            Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.S_V2 ||
+                (
+                    Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                        Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+                )
         // Saman prosessin uudelleenluonti ei saa uutta aloitusikkunaa; prosessin palautus odottaa oikeaa splashiä.
         startupSplashRemoved = lastNonConfigurationInstance != null || usePlatformSplashExit
         // AppCompat bypasses ComponentActivity's content-view draw listener. Render the ready frame
@@ -210,7 +215,8 @@ class MainActivity : AppCompatActivity() {
             )
         }
         suppressPassiveTrialNotice = savedInstanceState?.getBoolean(STATE_SUPPRESS_PASSIVE_TRIAL_NOTICE) == true
-        splashScreen.setKeepOnScreenCondition { !startupThemeLoaded }
+        // A locale change can recreate the Activity before it draws its first frame.
+        splashScreen.setKeepOnScreenCondition { !startupThemeLoaded && !isDestroyed }
         if (!usePlatformSplashExit) {
             splashScreen.setOnExitAnimationListener(::animateSplashExit)
         }
@@ -245,28 +251,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val icon = splash.iconView
-        (icon as? ImageView)?.setImageDrawable(null)
         val logo = SplashLogoDrawable(BitmapFactory.decodeResource(resources, R.drawable.splash_logo))
-        val insetX = (icon.width * SPLASH_LOGO_INSET).toInt()
-        val insetY = (icon.height * SPLASH_LOGO_INSET).toInt()
-        logo.setBounds(insetX, insetY, icon.width - insetX, icon.height - insetY)
-        icon.overlay.add(logo)
         val animator =
-            ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = SPLASH_EXIT_DURATION_MILLIS
-                interpolator = LinearInterpolator()
-                addUpdateListener {
-                    val elapsed = (it.animatedValue as Float) * SPLASH_EXIT_DURATION_MILLIS
-                    logo.elapsedMillis = elapsed
-                    splash.view.alpha = 1f - ((elapsed - SPLASH_REVEAL_MILLIS) / SPLASH_FADE_MILLIS).coerceIn(0f, 1f)
-                }
-                doOnEnd {
-                    icon.overlay.remove(logo)
-                    splash.remove()
-                    startupSplashRemoved = true
-                    splashExitAnimator = null
-                }
+            createSplashExitAnimator(splash, logo) {
+                startupSplashRemoved = true
+                splashExitAnimator = null
             }
         splashExitAnimator = animator
         animator.start()
@@ -373,6 +362,7 @@ class MainActivity : AppCompatActivity() {
                             startupSplashRemoved,
                             destinationReady,
                             !suppressPassiveTrialNotice,
+                            !passiveTrialNoticeBlockedByNavigation,
                             controlsReady,
                             incomingPdf == null,
                             !receivingPdf,
@@ -442,6 +432,7 @@ class MainActivity : AppCompatActivity() {
                             externalEntryActive = incomingPdf != null || receivingPdf,
                             onOnboardingVisible = { onboardingVisible = it },
                             onStartupReady = { destinationReady = it },
+                            onPassiveTrialNoticeBlocked = { passiveTrialNoticeBlockedByNavigation = it },
                             startupGatesReady = controlsReady,
                             onScreenViewed = analytics::screenViewed,
                             startDestination = TopLevelDestination.Projects.route,
@@ -521,6 +512,7 @@ class MainActivity : AppCompatActivity() {
                 if (counterLaunchRequest?.requestId == requestId) {
                     consumedCounterLaunchRequestId = requestId
                     counterLaunchRequest = null
+                    counterLaunchValidation.clear()
                     clearCounterLaunchIntent()
                 }
             },
@@ -563,6 +555,7 @@ class MainActivity : AppCompatActivity() {
                 incomingPdfViewModel.receiveFromIntent(intent, contentResolver)
         if (isShareImport) {
             counterLaunchRequest = null
+            counterLaunchValidation.clear()
         }
         suppressPassiveTrialNotice =
             savedInstanceState?.getBoolean(STATE_SUPPRESS_PASSIVE_TRIAL_NOTICE) == true ||
@@ -611,6 +604,17 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         billingManager.refreshPurchasesOnResume()
         reviewAttemptedThisResume = false
+        val launchingExternalDestination =
+            !launchRequestsReady || counterLaunchRequest != null || openProUpgradeRequest || openWidgetProPromptRequest
+        val handlingExternalImport =
+            incomingPdfViewModel.pending.value != null || incomingPdfViewModel.receiving.value ||
+                patternShareCoordinator.pending.value != null
+        // A recreated activity must honor the suppression restored from its saved state.
+        if (trialNoticeResumeGeneration > 0L &&
+            !launchingExternalDestination && !handlingExternalImport && !passiveTrialNoticeBlockedByNavigation
+        ) {
+            suppressPassiveTrialNotice = false
+        }
         trialNoticeResumeGeneration += 1L
         inAppUpdateManager.checkDownloadedOnResume()
         lifecycleScope.launch {
@@ -670,6 +674,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 counterLaunchRequest =
                     if (isShareImport) {
+                        counterLaunchValidation.clear()
                         null
                     } else {
                         intent.toCounterLaunchRequest(consumedRequestId = null)
@@ -739,18 +744,18 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun Intent?.toCounterLaunchRequest(consumedRequestId: String?): CounterLaunchRequest? {
         if (this == null) return null
-        val shouldOpenCounter = getBooleanExtra(EXTRA_OPEN_COUNTER, false)
-        val launchId = getStringExtra(EXTRA_COUNTER_LAUNCH_ID)
+        val data =
+            CounterLaunchIntentData(
+                shouldOpenCounter = getBooleanExtra(EXTRA_OPEN_COUNTER, false),
+                projectId = getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L },
+                launchId = getStringExtra(EXTRA_COUNTER_LAUNCH_ID),
+            )
+        val context = applicationContext
         val intentData =
-            withContext(ioDispatcher) {
-                CounterLaunchIntentData(
-                    shouldOpenCounter = shouldOpenCounter,
-                    projectId = getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L },
-                    launchId = launchId,
-                ).withValidatedCounterLaunchTrust { candidateLaunchId ->
-                    CounterLaunchTokenStore.consumeLaunchId(this@MainActivity, candidateLaunchId)
-                }
-            }
+            counterLaunchValidation
+                .validateAsync(data, ioDispatcher) { candidateLaunchId ->
+                    CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)
+                }.await()
         return CounterLaunchRequest.fromIntentData(
             intentData = intentData,
             consumedRequestId = consumedRequestId,
@@ -771,10 +776,6 @@ class MainActivity : AppCompatActivity() {
         private const val ACTION_OPEN_PRO_UPGRADE = "com.finnvek.knittools.action.OPEN_PRO_UPGRADE"
         private const val ACTION_OPEN_WIDGET_PRO_PROMPT = "com.finnvek.knittools.action.OPEN_WIDGET_PRO_PROMPT"
         private const val MIME_TYPE_TEXT_PLAIN = "text/plain"
-        private const val SPLASH_EXIT_DURATION_MILLIS = 760L
-        private const val SPLASH_REVEAL_MILLIS = 640f
-        private const val SPLASH_FADE_MILLIS = 120f
-        private const val SPLASH_LOGO_INSET = 0.1f
         private const val STATE_CONSUMED_COUNTER_LAUNCH_REQUEST_ID =
             "com.finnvek.knittools.state.CONSUMED_COUNTER_LAUNCH_REQUEST_ID"
         private const val STATE_PENDING_COUNTER_LAUNCH_REQUEST_ID = "pending_counter_launch_request_id"
@@ -798,6 +799,38 @@ class MainActivity : AppCompatActivity() {
                 action = ACTION_OPEN_WIDGET_PRO_PROMPT
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
+    }
+}
+
+private const val SPLASH_EXIT_DURATION_MILLIS = 760L
+private const val SPLASH_REVEAL_MILLIS = 640f
+private const val SPLASH_FADE_MILLIS = 120f
+private const val SPLASH_LOGO_INSET = 0.1f
+
+private fun createSplashExitAnimator(
+    splash: SplashScreenViewProvider,
+    logo: SplashLogoDrawable,
+    onFinished: () -> Unit,
+): ValueAnimator {
+    val icon = splash.iconView
+    (icon as? ImageView)?.setImageDrawable(null)
+    val insetX = (icon.width * SPLASH_LOGO_INSET).toInt()
+    val insetY = (icon.height * SPLASH_LOGO_INSET).toInt()
+    logo.setBounds(insetX, insetY, icon.width - insetX, icon.height - insetY)
+    icon.overlay.add(logo)
+    return ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = SPLASH_EXIT_DURATION_MILLIS
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            val elapsed = (it.animatedValue as Float) * SPLASH_EXIT_DURATION_MILLIS
+            logo.elapsedMillis = elapsed
+            splash.view.alpha = 1f - ((elapsed - SPLASH_REVEAL_MILLIS) / SPLASH_FADE_MILLIS).coerceIn(0f, 1f)
+        }
+        doOnEnd {
+            icon.overlay.remove(logo)
+            splash.remove()
+            onFinished()
+        }
     }
 }
 
@@ -942,9 +975,13 @@ internal fun TrialEndedDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onContinueFree) {
-                Text(stringResource(if (endingSoon) R.string.trial_notice_acknowledge else R.string.pro_continue_free))
-            }
+            CancelButton(
+                onClick = onContinueFree,
+                text =
+                    stringResource(
+                        if (endingSoon) R.string.trial_notice_acknowledge else R.string.pro_continue_free,
+                    ),
+            )
         },
     )
 }

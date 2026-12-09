@@ -27,6 +27,18 @@ class PatternDocumentViewportTest {
     }
 
     @Test
+    fun `pinch keeps the page point under the centroid at a bounded scale`() {
+        val anchor = Offset(40f, -30f)
+        val original = PatternViewportState(scale = 2f, offset = Offset(20f, -10f))
+        val pagePoint = (anchor - original.offset) / original.scale
+        val zoomed = original.applyTransform(zoomChange = 10f, panChange = Offset.Zero, centroidFromCenter = anchor)
+
+        assertEquals(5f, zoomed.scale)
+        assertEquals(anchor, pagePoint * zoomed.scale + zoomed.offset)
+        assertEquals(Offset.Zero, PatternViewportState().applyTransform(2f, Offset.Zero).offset)
+    }
+
+    @Test
     fun `pan accumulates only while zoomed in`() {
         val zoomed =
             PatternViewportState()

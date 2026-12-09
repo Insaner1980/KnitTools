@@ -107,7 +107,7 @@
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_project_page_title">Página del proyecto y contador</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_project_page_body">Al tocar un proyecto se abre su página con el patrón, el hilo, las notas y las fotos. Continuar abre el contador.</string>
+    <string name="guide_continue_project_page_body">Al tocar un proyecto se abre su página con el patrón, el hilo, las notas y las fotos. «Seguir tejiendo» o «Seguir con el ganchillo» abre el contador.</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_find_title">Encuéntralo de nuevo</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->

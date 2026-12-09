@@ -495,21 +495,28 @@ fun PatternViewerScreen(
                     state =
                         PatternViewerBottomBarState(
                             countSlot = counterSlot,
+                            countEnabled =
+                                selectedDocument != null && selectedDocument.projectId == counterState.projectId &&
+                                    !counterState.isCompleted,
                             currentPage = currentPage,
                             totalPages = renderState.renderer?.pageCount ?: 0,
                         ),
                     actions =
                         PatternViewerBottomBarActions(
                             onPreviousRow = {
+                                val current = counterViewModel.uiState.value
                                 if (selectedDocument != null &&
-                                    counterViewModel.uiState.value.projectId == selectedDocument.projectId
+                                    current.projectId == selectedDocument.projectId &&
+                                    !current.isCompleted
                                 ) {
                                     counterViewModel.decrement()
                                 }
                             },
                             onNextRow = {
+                                val current = counterViewModel.uiState.value
                                 if (selectedDocument != null &&
-                                    counterViewModel.uiState.value.projectId == selectedDocument.projectId
+                                    current.projectId == selectedDocument.projectId &&
+                                    !current.isCompleted
                                 ) {
                                     counterViewModel.increment()
                                 }
@@ -1003,6 +1010,7 @@ internal fun ProjectDocumentsSheet(
                                 coroutineScope.launch {
                                     sheetState.hide()
                                     onOpenPatternInformation()
+                                    onDismiss()
                                 }
                             },
                         ) {
@@ -1535,6 +1543,7 @@ fun LibraryPatternViewerScreen(
     var currentPage by rememberSaveable(patternUri) { mutableIntStateOf(0) }
     var readingLineEnabled by rememberSaveable(patternUri) { mutableStateOf(false) }
     var readingLineYFraction by rememberSaveable(patternUri) { mutableFloatStateOf(DEFAULT_READING_LINE_Y_FRACTION) }
+    var horizontalPreview by remember(patternUri) { mutableStateOf<Float?>(null) }
     var verticalReadingGuideEnabled by rememberSaveable(patternUri) { mutableStateOf(false) }
     var verticalPreview by remember(patternUri) { mutableStateOf<Float?>(null) }
     var verticalReadingGuideXFraction by rememberSaveable(patternUri) {
@@ -1632,7 +1641,7 @@ fun LibraryPatternViewerScreen(
                     patternName = patternName,
                     countSlot = null,
                     readingLineEnabled = readingLineEnabled,
-                    readingLineYFraction = readingLineYFraction,
+                    readingLineYFraction = horizontalPreview ?: readingLineYFraction,
                     readingLineFollowCurrentRow = null,
                     verticalReadingGuideEnabled = verticalReadingGuideEnabled,
                     verticalReadingGuideXFraction = verticalPreview ?: verticalReadingGuideXFraction,
@@ -1646,9 +1655,12 @@ fun LibraryPatternViewerScreen(
             actions =
                 PatternViewerContentActions(
                     onReadingLineDragStart = {},
-                    onReadingLineYFractionChange = { readingLineYFraction = sanitizeReadingLineYFraction(it) },
-                    onReadingLineYFractionCommit = { readingLineYFraction = sanitizeReadingLineYFraction(it) },
-                    onReadingLineDragCancel = {},
+                    onReadingLineYFractionChange = { horizontalPreview = sanitizeReadingLineYFraction(it) },
+                    onReadingLineYFractionCommit = {
+                        readingLineYFraction = sanitizeReadingLineYFraction(it)
+                        horizontalPreview = null
+                    },
+                    onReadingLineDragCancel = { horizontalPreview = null },
                     onVerticalGuideDragStart = {},
                     onVerticalGuideXFractionChange = { verticalPreview = sanitizeReadingGuideFraction(it) },
                     onVerticalGuideXFractionCommit = {
@@ -2739,9 +2751,8 @@ internal fun ReadingLineOverlay(
                             onVerticalDrag = { change, dragAmount ->
                                 change.consume()
                                 if (containerHeightPx <= 0f) return@detectVerticalDragGestures
-                                val adjustedDrag = dragAmount / scale.coerceAtLeast(1f)
                                 lastYFraction =
-                                    (lastYFraction + (adjustedDrag / containerHeightPx)).coerceIn(
+                                    (lastYFraction + (dragAmount / containerHeightPx)).coerceIn(
                                         READING_LINE_MIN_Y_FRACTION,
                                         READING_LINE_MAX_Y_FRACTION,
                                     )
@@ -2854,9 +2865,8 @@ internal fun VerticalReadingGuideOverlay(
                             onHorizontalDrag = { change, dragAmount ->
                                 change.consume()
                                 if (containerWidthPx <= 0f) return@detectHorizontalDragGestures
-                                val adjustedDrag = dragAmount / scale.coerceAtLeast(1f)
                                 lastXFraction =
-                                    (lastXFraction + (adjustedDrag / containerWidthPx)).coerceIn(
+                                    (lastXFraction + (dragAmount / containerWidthPx)).coerceIn(
                                         READING_LINE_MIN_Y_FRACTION,
                                         READING_LINE_MAX_Y_FRACTION,
                                     )

@@ -84,20 +84,24 @@ class AuditPart16RenderTest {
             assertTrue(locked.await(5, TimeUnit.SECONDS))
             composeRule.runOnIdle { page.intValue = 1 }
             composeRule.waitForIdle()
+            var blockedPageThread: Thread? = null
             composeRule.waitUntil(5_000) {
-                Thread.getAllStackTraces().any { (thread, stack) ->
-                    thread.state == Thread.State.BLOCKED &&
-                        stack.any {
-                            it.className == "com.finnvek.knittools.data.storage.PdfPageRenderer" &&
-                                it.methodName.startsWith("renderPage")
-                        }
-                }
+                blockedPageThread =
+                    Thread
+                        .getAllStackTraces()
+                        .entries
+                        .firstOrNull { (thread, stack) ->
+                            thread.state == Thread.State.BLOCKED && stack.any(::renderFrame)
+                        }?.key
+                blockedPageThread != null
             }
             composeRule.runOnIdle { page.intValue = 2 }
             composeRule.waitForIdle()
             assertTrue("Bookmark focus must wait for its rendered page", consumed.isEmpty())
             release.countDown()
             assertTrue("Render barrier timed out", barrier.get(5, TimeUnit.SECONDS))
+            val oldRender = requireNotNull(blockedPageThread)
+            composeRule.waitUntil(5_000) { oldRender.stackTrace.none(::renderFrame) }
             composeRule.waitUntil(15_000) {
                 state?.renderedBitmap?.let { !it.isRecycled && it.getPixel(0, 0) == Color.BLUE } == true
             }
@@ -119,4 +123,8 @@ class AuditPart16RenderTest {
             source.delete()
         }
     }
+
+    private fun renderFrame(frame: StackTraceElement): Boolean =
+        frame.className == "com.finnvek.knittools.data.storage.PdfPageRenderer" &&
+            frame.methodName.startsWith("renderPage")
 }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -199,10 +198,21 @@ fun PatternPickerSheet(
             sheetState = sheetState,
             onDismissRequest = {
                 when {
-                    imageImportState.isBusy -> imageImportViewModel.cancelImport(sessionId)
-                    imageImportState.selection.pages.isNotEmpty() -> showDiscardConfirmation = true
-                    imageImportState.cameraCapturePending -> imageImportViewModel.cancelImport(sessionId)
-                    else -> onDismiss()
+                    imageImportState.isBusy -> {
+                        imageImportViewModel.cancelImport(sessionId)
+                    }
+
+                    imageImportState.selection.pages.isNotEmpty() || imageImportState.attachmentPending -> {
+                        showDiscardConfirmation = true
+                    }
+
+                    imageImportState.cameraCapturePending -> {
+                        imageImportViewModel.cancelImport(sessionId)
+                    }
+
+                    else -> {
+                        onDismiss()
+                    }
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,
@@ -629,7 +639,7 @@ private fun PatternPickerSavedPatterns(
                         .fillMaxWidth()
                         .background(
                             color = MaterialTheme.knitToolsColors.cardContainer,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                         ).clickable { onSavedPatternSelected(pattern) }
                         .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),

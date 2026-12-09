@@ -130,7 +130,11 @@ class SharedAuditSymbolsRuntimeTest {
         assertFalse(bitmap("lifted_inc_left").sameAs(bitmap("lifted_inc_right")))
         assertFalse(bitmap("k3tog").sameAs(bitmap("sk2p")))
         assertFalse(bitmap("cable_2_2_left").sameAs(bitmap("cable_2_2_right")))
-        assertEquals(bitmap("cable_2_2_left").width * 3, bitmap("cable_3_3_left").width * 2)
+        // Compose rounds each symbol width independently at the current display density.
+        with(rule.density) {
+            assertEquals(64.dp.roundToPx(), bitmap("cable_2_2_left").width)
+            assertEquals(96.dp.roundToPx(), bitmap("cable_3_3_left").width)
+        }
         val purlDecrease = bitmap("p2tog")
         assertTrue(purlDecrease.hasInkNear(0.35f, 0.35f))
         assertTrue(purlDecrease.hasInkNear(0.5f, 0.5f))

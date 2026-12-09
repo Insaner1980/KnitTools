@@ -106,7 +106,7 @@ class PatternShareQueueRuntimeTest {
         assertEquals("com.finnvek.knittools.activepolicytest", app.packageName)
         launchActivity()
         val database = app.database.get()
-        val savedPath = "queued-while-saving-first"
+        val savedPath = "queued-while-saving-${java.util.UUID.randomUUID()}"
         val savedUrl = "https://example.invalid/$savedPath"
         try {
             deliver(savedPath, "First saved pattern")
@@ -127,6 +127,8 @@ class PatternShareQueueRuntimeTest {
                     waitUntil { rule.onAllNodes(save).fetchSemanticsNodes().isEmpty() }
                     deliverDirectly("https://example.invalid/queued-while-saving-next", "Next shared pattern")
                     rule.waitForIdle()
+                    assertEquals("First saved pattern", fieldText(WEB_PATTERN_TITLE_FIELD_TAG))
+                    assertEquals(savedUrl, fieldText(WEB_PATTERN_URL_FIELD_TAG))
                 } finally {
                     releaseTransaction.complete(Unit)
                 }
@@ -223,9 +225,10 @@ class PatternShareQueueRuntimeTest {
         title: String,
         path: String,
     ) {
-        val expected = listOf(title, "https://example.invalid/$path").sorted()
-        waitUntil { editorTexts().sorted() == expected }
-        assertEquals(expected, editorTexts().sorted())
+        val url = "https://example.invalid/$path"
+        waitUntil { fieldText(WEB_PATTERN_TITLE_FIELD_TAG) == title && fieldText(WEB_PATTERN_URL_FIELD_TAG) == url }
+        assertEquals(title, fieldText(WEB_PATTERN_TITLE_FIELD_TAG))
+        assertEquals(url, fieldText(WEB_PATTERN_URL_FIELD_TAG))
     }
 
     private fun editorTexts(): List<String> =

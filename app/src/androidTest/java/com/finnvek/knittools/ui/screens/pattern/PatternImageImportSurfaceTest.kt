@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -15,14 +18,18 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -103,6 +110,48 @@ class PatternImageImportSurfaceTest {
             .onNodeWithText(string(R.string.pattern_image_cancel_conversion))
             .assertIsEnabled()
             .assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun createErrorIsVisibleWhilePageListStaysScrolled() {
+        val pageCount = 8
+        var importState by mutableStateOf(state(List(pageCount) { page("page-${it + 1}") }))
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.height(420.dp)) {
+                    PatternImageImportSurface(
+                        state = importState,
+                        onAddMore = {},
+                        onMoveEarlier = {},
+                        onMoveLater = {},
+                        onRemove = {},
+                        onCreate = {
+                            importState =
+                                importState.copy(
+                                    phase = PatternImageImportPhase.ERROR,
+                                    error = PatternImageImportError.ATTACHMENT,
+                                )
+                        },
+                        onCancel = {},
+                        onPreviewFailed = {},
+                    )
+                }
+            }
+        }
+
+        val title = composeRule.onNodeWithText(string(R.string.pattern_image_import_title))
+        val lastPage = composeRule.onNodeWithText(string(R.string.pattern_page_indicator, pageCount, pageCount))
+        title.assertIsDisplayed()
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(pageCount)
+        title.assertIsNotDisplayed()
+        lastPage.assertIsDisplayed()
+
+        composeRule
+            .onNodeWithText(string(R.string.pattern_image_create_pdf))
+            .assertIsDisplayed()
+            .performClick()
+        composeRule.onNodeWithText(string(R.string.pattern_image_error_attachment)).assertIsDisplayed()
+        lastPage.assertIsDisplayed()
     }
 
     @Test

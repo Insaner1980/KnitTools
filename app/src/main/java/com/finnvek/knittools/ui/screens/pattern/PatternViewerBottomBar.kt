@@ -41,6 +41,7 @@ import com.finnvek.knittools.ui.layout.LocalAdaptiveContentSize
 import com.finnvek.knittools.ui.navigation.LocalEntryActionsBlocked
 import com.finnvek.knittools.ui.screens.counter.CounterViewModel
 import com.finnvek.knittools.ui.theme.PatternViewerDimens
+import com.finnvek.knittools.ui.theme.knitToolsColors
 
 @Composable
 internal fun ProjectReadingLineNotice(
@@ -67,6 +68,7 @@ internal data class PatternViewerBottomBarState(
     val countSlot: MainCounterCountSlot,
     val currentPage: Int,
     val totalPages: Int,
+    val countEnabled: Boolean = true,
 )
 
 internal data class PatternViewerBottomBarActions(
@@ -84,7 +86,7 @@ internal fun PatternViewerBottomBar(
 ) {
     Surface(
         tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.knitToolsColors.cardContainer,
     ) {
         BoxWithConstraints(
             modifier =
@@ -123,12 +125,12 @@ internal fun PatternViewerBottomBar(
                     maxOf(labelWidth(pageLabel), labelWidth(pageSample)) + controlsWidth
             if (constraints.maxWidth >= minimumWidth) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BottomBarCountControls(label = countLabel, actions = actions, modifier = Modifier.weight(1f))
+                    BottomBarCountControls(countLabel, state.countEnabled, actions, Modifier.weight(1f))
                     BottomBarPageControls(state = state, label = pageLabel, actions = actions)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(PatternViewerDimens.BottomBarRowSpacing)) {
-                    BottomBarCountControls(label = countLabel, actions = actions)
+                    BottomBarCountControls(countLabel, state.countEnabled, actions)
                     BottomBarPageControls(state = state, label = pageLabel, actions = actions)
                 }
             }
@@ -139,6 +141,7 @@ internal fun PatternViewerBottomBar(
 @Composable
 private fun BottomBarCountControls(
     label: String,
+    enabled: Boolean,
     actions: PatternViewerBottomBarActions,
     modifier: Modifier = Modifier,
 ) {
@@ -156,6 +159,7 @@ private fun BottomBarCountControls(
         Spacer(modifier = Modifier.width(PatternViewerDimens.BottomBarCountSpacing))
         IconButton(
             onClick = actions.onPreviousRow,
+            enabled = enabled,
             modifier = Modifier.size(PatternViewerDimens.BottomBarButtonSize),
         ) {
             Icon(
@@ -165,6 +169,7 @@ private fun BottomBarCountControls(
         }
         IconButton(
             onClick = actions.onNextRow,
+            enabled = enabled,
             modifier = Modifier.size(PatternViewerDimens.BottomBarButtonSize),
         ) {
             Icon(

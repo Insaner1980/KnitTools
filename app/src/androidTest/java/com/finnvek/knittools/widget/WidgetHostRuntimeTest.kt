@@ -24,8 +24,10 @@ import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.ui.descendants
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,18 +55,24 @@ class WidgetHostRuntimeTest {
                     )
                 check(created is ProjectCreationResult.Created)
                 val projectId = created.projectId
-                repository.setTargetRows(projectId, WORST_CASE_TARGET)
-                val host = AppWidgetHost(app, 110013)
-                val manager = AppWidgetManager.getInstance(app)
-                val ids = mutableListOf<Int>()
-                val scenario = ActivityScenario.launch(ComponentActivity::class.java)
+                val cleanup = mutableListOf<suspend () -> Unit>({ repository.deleteProject(projectId) })
+                var failure: Throwable? = null
                 try {
+                    repository.setTargetRows(projectId, WORST_CASE_TARGET)
+                    val host = AppWidgetHost(app, 110013)
+                    val manager = AppWidgetManager.getInstance(app)
+                    val ids = mutableSetOf<Int>()
+                    val scenario = ActivityScenario.launch(ComponentActivity::class.java)
+                    cleanup += { scenario.close() }
                     val widgetData = checkNotNull(repository.getProject(projectId)).toWidgetData()
                     CounterWidgetState.save(app, widgetData)
                     instrumentation.uiAutomation.adoptShellPermissionIdentity("android.permission.BIND_APPWIDGET")
+                    cleanup += { instrumentation.uiAutomation.dropShellPermissionIdentity() }
+                    cleanup += { host.stopListening() }
                     host.startListening()
                     for ((width, height) in listOf(120 to 48, 120 to 80, 160 to 160, 300 to 160)) {
                         val id = host.allocateAppWidgetId().also { ids.add(it) }
+                        cleanup += { if (id in ids) host.deleteAppWidgetId(id) }
                         val options =
                             Bundle().apply {
                                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
@@ -170,12 +178,26 @@ class WidgetHostRuntimeTest {
                         host.deleteAppWidgetId(id)
                         ids.remove(id)
                     }
+                } catch (original: Throwable) {
+                    failure = original
+                    throw original
                 } finally {
-                    ids.forEach(host::deleteAppWidgetId)
-                    host.stopListening()
-                    instrumentation.uiAutomation.dropShellPermissionIdentity()
-                    scenario.close()
-                    repository.deleteProject(projectId)
+                    withContext(NonCancellable) {
+                        val original = failure
+                        cleanup.asReversed().forEach { release ->
+                            try {
+                                release()
+                            } catch (releaseFailure: Throwable) {
+                                val first = failure
+                                if (first == null) {
+                                    failure = releaseFailure
+                                } else if (first !== releaseFailure) {
+                                    first.addSuppressed(releaseFailure)
+                                }
+                            }
+                        }
+                        if (original == null) failure?.let { throw it }
+                    }
                 }
             } finally {
                 ProPolicyTestControl.setPurchased(false)
@@ -196,6 +218,10 @@ class WidgetHostRuntimeTest {
         assertTrue(
             "Widget element is not vertically clipped: ${visible.height()}/${view.height}",
             visible.height() >= view.height - 1,
+        )
+        assertTrue(
+            "Widget element is not horizontally clipped: ${visible.width()}/${view.width}",
+            visible.width() >= view.width,
         )
     }
 

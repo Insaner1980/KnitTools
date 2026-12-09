@@ -111,7 +111,7 @@ Cause: `repository/SavedPatternRepository.kt:203`, `designerName = context.getSt
 Change:
 1. Stop writing the label: save `designerName = null` for imported PDFs. The saved pattern's source (PDF) is already a separate field.
 2. Display: wherever a saved pattern shows its designer line (Saved Patterns list card, pattern detail, Add Pattern list, Save pattern sheet), show nothing when `designerName` is null. The PDF `BadgePill` already says the type, so "Imported PDF" plus a "PDF" pill was redundant.
-3. Migration: add a Room migration (next schema version) that sets `designerName = NULL` where it equals any locale's value of `imported_pattern_designer` ("Imported PDF", "Tuotu PDF" and the other 10 translations; list them literally in the migration with a Finnish comment explaining why). Update `KnitToolsDatabaseMigrationSourceTest` and the schema JSON. `CLAUDE.md` says "Room v29": update the number.
+3. Migration: add a Room migration (next schema version) that sets `designerName = NULL` only for legacy local PDF imports where it equals any locale's value of `imported_pattern_designer` ("Imported PDF", "Tuotu PDF" and the other 10 translations; list them literally in the migration with a Finnish comment explaining why). Update `KnitToolsDatabaseMigrationSourceTest` and the schema JSON. `CLAUDE.md` says "Room v29": update the number.
 4. Delete `imported_pattern_designer` from all locales if it becomes unused.
 
 Accept: switching the app language never leaves an English "Imported PDF" in the UI, and existing rows are cleaned.

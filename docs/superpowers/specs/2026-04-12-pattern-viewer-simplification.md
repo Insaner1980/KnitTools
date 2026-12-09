@@ -1,7 +1,8 @@
 # Pattern Viewer Simplification
 
 **Type:** Redesign — strip complexity, keep core value  
-**Status:** Spec ready for implementation  
+**Status:** Historical proposal. See the [current PDF workflows](../../../PROJECT.md#patterns-project-documents-and-pdf-workflows) for the implemented reader and annotation tools.
+
 **Pro only:** Nano instruction display yes, PDF viewer no
 
 ---

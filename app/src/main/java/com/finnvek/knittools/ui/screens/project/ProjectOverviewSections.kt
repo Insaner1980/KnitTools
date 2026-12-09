@@ -56,6 +56,7 @@ import com.finnvek.knittools.ui.screens.counter.LinkedYarnSummary
 import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
 import com.finnvek.knittools.ui.screens.counter.reminderDetailText
 import com.finnvek.knittools.ui.screens.counter.yarnUsageAmount
+import com.finnvek.knittools.ui.theme.FontScaleThresholds
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
 import java.util.Date
@@ -165,7 +166,7 @@ private fun ProjectOverviewYarnAmounts(
     BoxWithConstraints {
         val columns =
             if (maxWidth >= ProjectOverviewDimens.YarnGridMinWidthForFourColumns &&
-                LocalDensity.current.fontScale <= 1.15f
+                LocalDensity.current.fontScale <= FontScaleThresholds.YARN_GRID_FOUR_COLUMNS_MAX
             ) {
                 4
             } else {

@@ -1,6 +1,8 @@
 package com.finnvek.knittools.ui.screens.notes
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.data.storage.NotesDraft
 import com.finnvek.knittools.data.storage.NotesDraftStorage
 import com.finnvek.knittools.domain.model.CounterProject
@@ -702,6 +704,41 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `cancelled post-save read does not repeat an already committed notes edit`() =
+        runTest {
+            val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
+            val observations = MutableStateFlow(project)
+            val saved = CompletableDeferred<ProjectNotesSaveResult>()
+            val committed = project.copy(notes = "Base external local")
+            every { repository.observeProject(1L) } returns observations
+            coEvery { repository.saveProjectNotes(1L, any(), any(), false) } coAnswers { saved.await() }
+            var reads = 0
+            coEvery { repository.getProject(1L) } coAnswers {
+                if (++reads == 1) awaitCancellation()
+                committed
+            }
+            val editor = createEditor()
+            val store = ViewModelStore().apply { put("editor", editor) }
+            runCurrent()
+            editor.onNotesChanged("Base local")
+            editor.saveImmediately()
+            runCurrent()
+            observations.value = project.copy(notes = "Base earlier observation")
+            runCurrent()
+            saved.complete(ProjectNotesSaveResult.Saved(committed))
+            runCurrent()
+            assertEquals(1, reads)
+
+            editor.viewModelScope.cancel()
+            runCurrent()
+            store.clear()
+            advanceUntilIdle()
+
+            assertEquals(2, reads)
+            coVerify(exactly = 1) { repository.saveProjectNotes(1L, any(), any(), false) }
+        }
+
+    @Test
     fun `failed post-save read preserves the draft until retry reads the committed notes`() =
         runTest {
             val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
@@ -852,6 +889,50 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
+    fun `failed draft read keeps the patch read only through retry and editor shutdown`() =
+        runTest {
+            val fileId = UUID.randomUUID()
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "projectId" to 1L,
+                        "notesDraftFileId" to fileId.toString(),
+                        "notesDraftRevision" to 2L,
+                        "notesDraftPatch" to requireNotNull(encodeNotesDraftPatch("Base", "Base and edit", 16_384)),
+                    ),
+                )
+            every { repository.observeProject(1L) } returns
+                flowOf(CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
+            coEvery { storage.read(1L, fileId) } throws IOException("Temporary failure")
+            val editor = createEditor(handle, storage)
+            advanceUntilIdle()
+
+            assertEquals("Base and edit", editor.uiState.value.notes)
+            assertTrue(editor.uiState.value.saveFailed)
+            assertTrue(editor.uiState.value.draftReadFailed)
+            assertFalse(editor.uiState.value.draftRecoveryFailed)
+
+            editor.onNotesChanged("Replacement")
+            editor.saveImmediately(exitAfterSave = true)
+            editor.saveImmediately()
+            advanceUntilIdle()
+            assertFalse(editor.uiState.value.exitRequested)
+            assertEquals("Base and edit", editor.uiState.value.notes)
+            coVerify(exactly = 2) { storage.read(1L, fileId) }
+
+            val store = ViewModelStore()
+            store.put("editor", editor)
+            store.clear()
+            advanceUntilIdle()
+            assertEquals(fileId.toString(), handle.get<String>("notesDraftFileId"))
+            assertTrue(handle.contains("notesDraftPatch"))
+            coVerify(exactly = 0) { storage.write(1L, fileId, any()) }
+            coVerify(exactly = 0) { storage.delete(1L, fileId) }
+            coVerify(exactly = 0) { repository.saveProjectNotes(any(), any(), any(), any()) }
+        }
+
+    @Test
     fun diskDraftSurvivesFailedReadAndCanBeRetried() =
         runTest {
             val fileId = java.util.UUID.randomUUID()
@@ -905,15 +986,22 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         }
 
     @Test
-    fun `newer disk draft wins over an older saved state patch`() =
+    fun `retry after a read failure saves the newer disk draft over the older saved state patch`() =
         runTest {
             val base = "Existing notes. ".repeat(1_500)
-            every { repository.observeProject(1L) } returns
-                flowOf(CounterProject(id = 1L, name = "Test", notes = base, notesCreated = true))
-            val storage = mockk<NotesDraftStorage>()
+            val newest = base + "Newest edit"
+            val project = CounterProject(id = 1L, name = "Test", notes = base, notesCreated = true)
+            every { repository.observeProject(1L) } returns flowOf(project)
+            coEvery { repository.saveProjectNotes(1L, base, newest, false) } returns
+                ProjectNotesSaveResult.Saved(project.copy(notes = newest))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
             val disk = mutableMapOf<java.util.UUID, NotesDraft>()
             var writable = false
-            coEvery { storage.read(1L, any()) } answers { disk[secondArg()] }
+            var readable = true
+            coEvery { storage.read(1L, any()) } answers {
+                if (!readable) throw IOException("Temporary failure")
+                disk[secondArg()]
+            }
             coEvery { storage.write(1L, any(), any()) } answers {
                 if (writable) disk[secondArg()] = thirdArg()
                 writable
@@ -926,11 +1014,25 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
             val oldSnapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
             assertTrue(oldSnapshot.contains("notesDraftPatch"))
             writable = true
-            editor.onNotesChanged(base + "Newest edit")
+            editor.onNotesChanged(newest)
             runCurrent()
+            editor.viewModelScope.cancel()
+            readable = false
             val restored = createEditor(oldSnapshot, storage)
             runCurrent()
-            assertEquals(base + "Newest edit", restored.uiState.value.notes)
+            assertEquals(base + "First edit", restored.uiState.value.notes)
+            assertTrue(restored.uiState.value.draftReadFailed)
+
+            readable = true
+            restored.saveImmediately()
+            runCurrent()
+            assertEquals(newest, restored.uiState.value.notes)
+            assertFalse(restored.uiState.value.draftReadFailed)
+            advanceUntilIdle()
+            assertFalse(restored.uiState.value.saveFailed)
+            assertNull(oldSnapshot.get<String>("notesDraftFileId"))
+            coVerify(exactly = 1) { repository.saveProjectNotes(1L, base, newest, false) }
+            coVerify(exactly = 0) { repository.saveProjectNotes(1L, base, base + "First edit", false) }
         }
 
     @Test

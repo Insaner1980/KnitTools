@@ -35,6 +35,7 @@ class AdaptiveMediaGeometryTest {
         val image = Size(1200f, 800f)
         val state = PhotoViewportState().transform(3f, Offset(2000f, -2000f), Size(360f, 700f), image)
         assertEquals(3f, state.scale)
+        assertEquals(360f, state.offset(Size(360f, 700f), image).x)
         for (viewport in listOf(Size(360f, 700f), Size(800f, 270f), Size(800f, 1150f), Size(1280f, 670f))) {
             val offset = state.offset(viewport, image)
             val fit = minOf(viewport.width / image.width, viewport.height / image.height)

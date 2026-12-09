@@ -38,6 +38,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Currency
 import java.util.Locale
 
 @RunWith(Parameterized::class)
@@ -158,8 +161,12 @@ class OnboardingLocalePresentationTest(
     fun priceArgumentsFollowPlayCurrencyAndLocalizedDateKeepsTimezone() {
         show { ProPriceDetails(quote, BillingProductStatus.Available, true, {}) }
         compose.onNodeWithText(text(R.string.pro_launch_price, price)).assertExists()
-        val fullPrice = formatOfferFullPrice(quote, Locale.forLanguageTag(language))
-        assertTrue(fullPrice != null)
+        val amount = if (currency == "BRL") BigDecimal("32.90") else BigDecimal("14.99")
+        val fullPrice =
+            NumberFormat
+                .getCurrencyInstance(Locale.forLanguageTag(language))
+                .apply { this.currency = Currency.getInstance(quote.priceCurrencyCode) }
+                .format(amount)
         compose.onNodeWithText(text(R.string.pro_price_after_launch, fullPrice)).assertExists()
         val prefix = text(R.string.pro_launch_ends_at, "").trim()
         val deadline = compose.onNodeWithText(prefix, substring = true).fetchSemanticsNode()

@@ -45,6 +45,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.floor
@@ -66,6 +67,7 @@ internal fun InsightsProjectFabric(
         remember(locale) {
             DateTimeFormatter.ofPattern(localizedDateTimePattern(locale, "MMM"), locale)
         }
+    val dayFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     val monthLabels =
         remember(model, monthFormatter, locale) {
             projectFabricMonthLabels(model, monthFormatter, locale)
@@ -137,6 +139,13 @@ internal fun InsightsProjectFabric(
             currentOnSelectDay(next)
             return true
         }
+
+        fun calendarDay(step: Int): LocalDate? = adjacentProjectFabricDay(model.days, selectedDate, step)
+
+        fun selectCalendarDay(step: Int): Boolean {
+            currentOnSelectDay(calendarDay(step) ?: return false)
+            return true
+        }
         Canvas(
             modifier =
                 Modifier
@@ -147,6 +156,8 @@ internal fun InsightsProjectFabric(
                         when (event.key) {
                             Key.DirectionLeft -> moveSelection(STEP_PREVIOUS)
                             Key.DirectionRight -> moveSelection(STEP_NEXT)
+                            Key.DirectionUp -> selectCalendarDay(STEP_PREVIOUS)
+                            Key.DirectionDown -> selectCalendarDay(STEP_NEXT)
                             else -> false
                         }
                     }.focusable()
@@ -165,7 +176,17 @@ internal fun InsightsProjectFabric(
                     }.clearAndSetSemantics {
                         this.contentDescription = contentDescription
                         customActions =
-                            listOf(
+                            listOfNotNull(
+                                calendarDay(STEP_PREVIOUS)?.let { date ->
+                                    CustomAccessibilityAction(
+                                        dayFormatter.format(date),
+                                    ) { selectCalendarDay(STEP_PREVIOUS) }
+                                },
+                                calendarDay(STEP_NEXT)?.let { date ->
+                                    CustomAccessibilityAction(
+                                        dayFormatter.format(date),
+                                    ) { selectCalendarDay(STEP_NEXT) }
+                                },
                                 CustomAccessibilityAction(previousActiveDayLabel) {
                                     moveSelection(STEP_PREVIOUS)
                                 },
@@ -296,6 +317,16 @@ internal fun projectFabricRowIndex(
     date: LocalDate,
     firstDayOfWeek: DayOfWeek,
 ): Int = (date.dayOfWeek.value - firstDayOfWeek.value + DAYS_PER_WEEK) % DAYS_PER_WEEK
+
+internal fun adjacentProjectFabricDay(
+    days: List<InsightsProjectFabricDay>,
+    selectedDate: LocalDate?,
+    step: Int,
+): LocalDate? {
+    val index = days.indexOfFirst { it.date == selectedDate }
+    if (index < 0) return (if (step < 0) days.lastOrNull() else days.firstOrNull())?.date
+    return days.getOrNull(index + step)?.date
+}
 
 internal fun moveProjectFabricSelection(
     days: List<InsightsProjectFabricDay>,

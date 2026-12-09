@@ -237,8 +237,9 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
 
             controlsReady.value = true
             runCurrent()
-            assertTrue(model.choices.value!!.canStartProject)
-            assertEquals(pro, model.choices.value!!.proState)
+            val choices = requireNotNull(model.choices.value) { "Controls readiness did not publish PDF choices" }
+            assertTrue(choices.canStartProject)
+            assertEquals(pro, choices.proState)
             assertFalse(model.proAccessReady.value)
 
             accessReady.value = true
@@ -508,14 +509,23 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
     @Test
     fun `discard uses reference aware cleanup after view model is cleared`() =
         runTest {
+            val release = CompletableDeferred<Unit>()
+            var completed = false
+            coEvery { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) } coAnswers {
+                release.await()
+                completed = true
+            }
             val model = viewModel(handle(stagedUri))
             model.discard()
             runCurrent()
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
             models.clear()
+            assertFalse(completed)
+            release.complete(Unit)
             advanceUntilIdle()
 
             assertNull(model.pending.value)
-            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
+            assertTrue(completed)
         }
 
     @Test

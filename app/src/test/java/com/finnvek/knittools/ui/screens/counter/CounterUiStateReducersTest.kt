@@ -263,15 +263,19 @@ class CounterUiStateReducersTest {
     @Test
     fun `counter change recomputes active alert from new row`() {
         val staleReminder = RowReminder(projectId = 2L, targetRow = 5, message = "Marker")
-        val result =
+        val nextReminder = RowReminder(projectId = 2L, targetRow = 6, message = "Turn")
+        val starting =
             CounterUiState(
+                projectId = 2L,
                 counter = CounterState(count = 5),
-                reminders = listOf(staleReminder),
+                reminders = listOf(staleReminder, nextReminder),
                 activeAlert = staleReminder,
-            ).withCounterChange(CounterState(count = 0), resetStitch = false)
+            )
 
-        assertEquals(0, result.counter.count)
-        assertNull(result.activeAlert)
+        val matching = starting.withCounterChange(CounterState(count = 6), resetStitch = false)
+        assertEquals(nextReminder, matching.activeAlert)
+        val missing = starting.withCounterChange(CounterState(count = 0), resetStitch = false)
+        assertNull(missing.activeAlert)
     }
 
     // CPD-OFF: Testin skenaariokohtainen asetelma pidetaan paikallisena ja luettavana.

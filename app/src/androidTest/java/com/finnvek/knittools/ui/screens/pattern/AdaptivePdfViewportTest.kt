@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.captureToImage
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.ui.pinchZoomIn
@@ -42,19 +45,22 @@ class AdaptivePdfViewportTest {
         val page = ImageBitmap(400, 1000)
         val restoration = StateRestorationTester(rule)
         restoration.setContent {
-            KnitToolsTheme(isDarkTheme = false) {
-                Box(Modifier.requiredSize(size.first.dp, size.second.dp)) {
-                    PatternDocumentViewport(
-                        renderedBitmapProvider = { page },
-                        contentDescription = "Synthetic page",
-                        modifier = Modifier.fillMaxSize().testTag("reader"),
-                        overlay = { viewport ->
-                            layout = viewport
-                            Canvas(Modifier.fillMaxSize()) {
-                                drawCircle(Color.Red, 8f, Offset(this.size.width * 0.4f, this.size.height * 0.6f))
-                            }
-                        },
-                    )
+            // Keep the synthetic viewport sizes independent of the test device's display density.
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    Box(Modifier.requiredSize(size.first.dp, size.second.dp)) {
+                        PatternDocumentViewport(
+                            renderedBitmapProvider = { page },
+                            contentDescription = "Synthetic page",
+                            modifier = Modifier.fillMaxSize().testTag("reader"),
+                            overlay = { viewport ->
+                                layout = viewport
+                                Canvas(Modifier.fillMaxSize()) {
+                                    drawCircle(Color.Red, 8f, Offset(this.size.width * 0.4f, this.size.height * 0.6f))
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

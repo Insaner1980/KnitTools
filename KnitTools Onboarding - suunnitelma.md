@@ -1,6 +1,6 @@
 # KnitTools: onboarding ja Pro-esitys, suunnitelma
 
-Tila: **ehdotus päätettäväksi**. Koodia ei ole muutettu tämän dokumentin perusteella.
+Tila: **historiallinen ehdotus**. Hyväksytty suunta on [toteutussuunnitelmassa](KnitTools%20Onboarding%20-%20Implementation%20Plan.md) ja toteutettu toiminta [projektikuvauksessa](PROJECT.md).
 Päivitetty: 2026-10-29.
 Pohja: `PROJECT.md`, nykyinen koodi (haara `codex/audit-korjaukset-20261018`) ja muistiinpano `mobile-onboarding.md` (12 käytäntöä).
 

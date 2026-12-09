@@ -86,21 +86,44 @@ class InsightsViewModelTest {
     @Test
     fun `isPro uses insights charts feature gate`() =
         runTest {
-            val values = mutableListOf<Boolean>()
             val viewModel = createViewModel()
-            val job =
-                launch {
-                    viewModel.isPro.take(2).toList(values)
-                }
-            advanceUntilIdle()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            runCurrent()
 
-            assertFalse(viewModel.isPro.value)
+            assertFalse(viewModel.uiState.value.isPro)
+            streakFeature.value = true
+            runCurrent()
+            assertTrue(viewModel.uiState.value.canUseStreak)
+            assertFalse(viewModel.uiState.value.isPro)
+
             insightsFeature.value = true
-            advanceUntilIdle()
+            runCurrent()
+            assertTrue(viewModel.uiState.value.isPro)
+        }
 
-            assertEquals(listOf(false, true), values)
-            assertTrue(viewModel.isPro.value)
-            job.cancel()
+    @Test
+    fun `returning after entitlement expires never restores old chart data`() =
+        runTest {
+            insightsFeature.value = true
+            streakFeature.value = true
+            val zone = ZoneId.systemDefault()
+            val today = LocalDate.now(zone)
+            stubSessions(repository, flowOf(listOf(sessionAt(today, 10, 0, 12, 30, zone))))
+            val model = createViewModel()
+            val original = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.uiState.collect() }
+            val unlocked = model.uiState.first { it.hasSessionData && it.isPro }
+            assertTrue(unlocked.chartBuckets.isNotEmpty())
+            original.cancelAndJoin()
+            advanceTimeBy(5_001)
+            runCurrent()
+
+            insightsFeature.value = false
+            streakFeature.value = false
+            val states = mutableListOf<InsightsUiState>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.uiState.collect { states += it } }
+            val renewed = model.uiState.first { it.hasSessionData }
+            assertTrue(states.none { it.isPro || it.canUseStreak || it.chartBuckets.isNotEmpty() })
+            assertEquals(12L, renewed.totalRows)
         }
 
     @Test

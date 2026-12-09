@@ -28,6 +28,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -350,14 +351,50 @@ class ProjectFoldersViewModelTest {
             vm.enterMultiSelectMode(1)
             vm.toggleProjectSelection(5)
             val result = ProjectFolderMutationResult.ProjectsMoved(setOf(1L, 5L), 2L)
-            coEvery { folderRepository.moveProjects(setOf(1L, 5L), 2L) } returns result
+            val commit = CompletableDeferred<ProjectFolderMutationResult>()
+            coEvery { folderRepository.moveProjects(setOf(1L, 5L), 2L) } coAnswers { commit.await() }
             val events = mutableListOf<ProjectFolderMutationResult>()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.folderEvents.collect { events += it } }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.folderEvents.collect { events += it.result }
+            }
             vm.moveSelectedProjects(2)
+            runCurrent()
+            assertTrue(vm.isMultiSelectMode.value)
+            assertEquals(setOf(1L, 5L), vm.selectedProjectIds.value)
+            assertTrue(events.isEmpty())
+
+            commit.complete(result)
+            runCurrent()
             assertFalse(vm.isMultiSelectMode.value)
             assertTrue(vm.selectedProjectIds.value.isEmpty())
             assertEquals(listOf(result), events)
             coVerify(exactly = 1) { folderRepository.moveProjects(setOf(1L, 5L), 2L) }
+        }
+
+    @Test
+    fun `old folder move results cannot dismiss or add an error to a new selection`() =
+        runTest {
+            val vm = viewModel()
+            val events = mutableListOf<ProjectFolderEvent>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.folderEvents.collect { events += it } }
+            for (result in listOf(
+                ProjectFolderMutationResult.ProjectsMoved(setOf(1L), 2L),
+                ProjectFolderMutationResult.PersistenceFailure,
+            )) {
+                val commit = CompletableDeferred<ProjectFolderMutationResult>()
+                coEvery { folderRepository.moveProjects(setOf(1L), 2L) } coAnswers { commit.await() }
+                vm.enterMultiSelectMode(1L)
+                vm.moveSelectedProjects(2L)
+                runCurrent()
+                vm.exitMultiSelectMode()
+                vm.enterMultiSelectMode(2L)
+                commit.complete(result)
+                runCurrent()
+
+                assertEquals(setOf(2L), vm.selectedProjectIds.value)
+                assertEquals(null, vm.folderState.value.mutationError)
+                assertTrue(events.isEmpty())
+            }
         }
 
     @Test
@@ -381,7 +418,7 @@ class ProjectFoldersViewModelTest {
             val events = mutableListOf<ProjectFolderMutationResult>()
             val collector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    vm.folderEvents.collect { events += it }
+                    vm.folderEvents.collect { events += it.result }
                 }
             runCurrent()
             assertEquals(listOf(created, renamed, deleted), events)
@@ -390,7 +427,7 @@ class ProjectFoldersViewModelTest {
             val replayedEvents = mutableListOf<ProjectFolderMutationResult>()
             val replayCollector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    vm.folderEvents.collect { replayedEvents += it }
+                    vm.folderEvents.collect { replayedEvents += it.result }
                 }
             runCurrent()
             assertTrue(replayedEvents.isEmpty())
@@ -415,7 +452,7 @@ class ProjectFoldersViewModelTest {
             val events = mutableListOf<ProjectFolderMutationResult>()
             val collector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    vm.folderEvents.collect { events += it }
+                    vm.folderEvents.collect { events += it.result }
                 }
             runCurrent()
             assertEquals(listOf(result), events)
@@ -424,7 +461,7 @@ class ProjectFoldersViewModelTest {
             val replayedEvents = mutableListOf<ProjectFolderMutationResult>()
             val replayCollector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    vm.folderEvents.collect { replayedEvents += it }
+                    vm.folderEvents.collect { replayedEvents += it.result }
                 }
             runCurrent()
             assertTrue(replayedEvents.isEmpty())

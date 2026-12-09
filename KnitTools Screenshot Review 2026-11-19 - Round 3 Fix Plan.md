@@ -146,7 +146,7 @@ Change:
    - Dark: one step lighter than the dark dialog surface (`SurfaceHighest` `0xFF454535`). Add `DarkSurfaceDialogTrack`, around `0xFF55553F`; tune it until the track edge is visible.
    - Unselected labels must keep at least 4.5:1 against the track in both themes. Write a unit test like `YarnPaletteContrastTest`.
 2. **Slider inactive track:** a separate, quieter token.
-   - Light: a warm taupe clearly lighter than the active primary and darker than the toolbar background (`0xFFE9E4D0`), for example `0xFFC9C2A8`.
+   - Light: a warm taupe clearly lighter than the active primary and darker than the toolbar background (`0xFFE9E4D0`), for example `0xFF827A61`.
    - Dark: around `0xFF4E4E3C` against the dark toolbar.
    - Requirement: at least 1.8:1 against the toolbar background, so the track is visible, and visually lighter than the active track.
 3. Delete `LightControlTrack` / `DarkControlTrack` if they become unused.

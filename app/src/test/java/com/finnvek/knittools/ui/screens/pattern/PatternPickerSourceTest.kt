@@ -109,7 +109,17 @@ class PatternPickerSourceTest {
         val viewModel = ProjectSourceFiles.read(COUNTER_VIEW_MODEL)
         val repository = ProjectSourceFiles.read(COUNTER_REPOSITORY)
 
-        assertTrue(counterScreen.contains("} else if (pattern.isWebPatternCompatible && requestProjectId != null) {"))
+        val attachAction =
+            counterScreen
+                .substringAfter(
+                    "onSavedPatternSelected = onSelect@{",
+                ).substringBefore("onImportFromRavelry =")
+        assertTrue(
+            attachAction.contains(
+                "if (requestProjectId == null || requestProjectId != viewModel.uiState.value.projectId)",
+            ),
+        )
+        assertTrue(attachAction.contains("if (pattern.isWebPatternCompatible) {"))
         assertTrue(
             counterScreen.contains("viewModel.attachSavedPatternMetadata(pattern.id, projectId = requestProjectId)"),
         )
@@ -154,7 +164,7 @@ class PatternPickerSourceTest {
         assertTrue(resultHandler.contains("showDocumentsSheet = true"))
         assertTrue(screen.contains("error = projectDocumentError"))
         assertTrue(addAction.contains("projectDocumentError = null"))
-        assertTrue(addAction.contains("showPatternPicker = true"))
+        assertTrue(addAction.contains("openPatternPicker()"))
         assertTrue(viewer.contains("text = stringResource(error.messageRes())"))
         assertTrue(viewer.contains("ProjectDocumentError.MUTATION_FAILURE -> R.string.project_documents_error_generic"))
         ProjectSourceFiles.localizedStringFiles().forEach { file ->

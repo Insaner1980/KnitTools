@@ -233,6 +233,7 @@
     <string name="edit_yarn_details">Details bewerken</string>
     <string name="add_yarn_photo">Garenfoto toevoegen</string>
     <string name="change_yarn_photo">Garenfoto wijzigen</string>
+    <string name="yarn_card_retry_save">Tik opnieuw op Opslaan om dit garen op te slaan.</string>
     <string name="manual_yarn_optional_details">Begin met een naam. Merk, garendikte, kleur en verfbad zijn optioneel.</string>
     <string name="project_yarn_quantity_format">Aantal: %d</string>
     <string name="save_to_my_yarn">Opslaan in Mijn garen</string>

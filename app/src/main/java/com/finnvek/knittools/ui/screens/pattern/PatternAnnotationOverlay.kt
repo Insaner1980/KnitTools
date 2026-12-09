@@ -276,7 +276,7 @@ private fun updateAnnotationPointerGesture(
     }
     val point = change.toNormalizedPoint(coordinateTransform, pressureEnabled) ?: return state
     when (state.gestureTool) {
-        PatternAnnotationTool.ERASER -> actions.onEraseStroke(point)
+        PatternAnnotationTool.ERASER -> if (change.position != change.previousPosition) actions.onEraseStroke(point)
         PatternAnnotationTool.SELECT -> Unit
         else -> actions.onAppendStrokePoint(point)
     }

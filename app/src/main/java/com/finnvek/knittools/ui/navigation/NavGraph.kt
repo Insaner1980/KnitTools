@@ -143,6 +143,7 @@ fun KnitToolsNavHost(
     actions: KnitToolsNavActions = KnitToolsNavActions(),
     onScreenViewed: (String?) -> Unit = {},
     onStartupReady: (Boolean) -> Unit = {},
+    onPassiveTrialNoticeBlocked: (Boolean) -> Unit = {},
     startupGatesReady: Boolean = false,
     launchRequestsReady: Boolean = true,
     externalEntryActive: Boolean = false,
@@ -156,7 +157,7 @@ fun KnitToolsNavHost(
     var internalCounterLaunch by rememberSaveable(stateSaver = CounterLaunchRequestSaver) {
         mutableStateOf<CounterLaunchRequest?>(null)
     }
-    var showWidgetProPrompt by remember { mutableStateOf(false) }
+    var showWidgetProPrompt by rememberSaveable { mutableStateOf(false) }
     val currentPatternShareImport by rememberUpdatedState(
         requests.patternShareImport.takeUnless { externalEntryActive },
     )
@@ -231,12 +232,12 @@ fun KnitToolsNavHost(
         rememberTrialJourneyVisible(
             presentation = trialJourney,
             actionVersion = journeyActionVersion,
+            routeAllowed = isTrialJourneyRoute(currentRoute),
             eligible =
                 listOf(
                     trialJourney.ready,
                     trialJourney.facts != null,
                     startupGatesReady,
-                    isTrialJourneyRoute(currentRoute),
                     journeyDeferredEntry == null,
                     destinationLifecycle == Lifecycle.State.RESUMED,
                     LocalWindowInfo.current.isWindowFocused,
@@ -324,14 +325,18 @@ fun KnitToolsNavHost(
         LocalEntryActionsBlocked.current ||
             showTrialJourney ||
             showWidgetProPrompt ||
-            // The counter consumes its trial action only after the destination is ready.
-            (
-                effectiveCounterLaunch != null &&
-                    (effectiveCounterLaunch.journeyAction == null || currentRoute != Screen.Counter.route)
-            ) ||
+            effectiveCounterLaunch.blocksEntryActionsOn(currentRoute) ||
             requests.openProUpgrade ||
             requests.openWidgetProPrompt ||
             requests.patternShareImport != null
+    SideEffect {
+        onPassiveTrialNoticeBlocked(
+            showWidgetProPrompt || showTrialJourney ||
+                currentRoute == Screen.WebPatternEditor.ROUTE ||
+                currentRoute == Screen.RavelryBrowser.ROUTE ||
+                currentRoute == Screen.ProUpgrade.route,
+        )
+    }
     CompositionLocalProvider(LocalEntryActionsBlocked provides entryActionsBlocked) {
         KnitToolsNavigationScaffold(
             navControllerProvider = { navController },

@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.screens.pattern
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -61,120 +63,129 @@ internal fun PatternImageImportSurface(
             (state.phase == PatternImageImportPhase.IDLE || state.phase == PatternImageImportPhase.ERROR) &&
             state.selection.pages.isEmpty() &&
             !state.cameraCapturePending
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val footerScrollState = rememberScrollState()
+    LaunchedEffect(state.error) {
+        if (state.error != null) footerScrollState.scrollTo(0)
+    }
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 24.dp),
     ) {
-        Text(
-            text = stringResource(R.string.pattern_image_import_title),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Text(
-            text =
-                pluralStringResource(
-                    R.plurals.pattern_images_selected,
-                    state.selection.pages.size,
-                    state.selection.pages.size,
-                ),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-
-        state.error?.let { error ->
-            Text(
-                text = stringResource(error.messageResource()),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-            )
-        }
-
-        if (state.duplicatesIgnored > 0) {
-            Text(
-                text =
-                    pluralStringResource(
-                        R.plurals.pattern_image_duplicates_ignored,
-                        state.duplicatesIgnored,
-                        state.duplicatesIgnored,
-                    ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            itemsIndexed(
-                items = state.selection.pages,
-                key = { _, page -> page.id },
-            ) { index, page ->
-                PatternImagePageRow(
-                    page = page,
-                    index = index,
-                    totalPages = state.selection.pages.size,
-                    enabled = canEditPages,
-                    onMoveEarlier = { onMoveEarlier(page.id) },
-                    onMoveLater = { onMoveLater(page.id) },
-                    onRemove = { onRemove(page.id) },
-                    onPreviewFailed = { onPreviewFailed(page.id) },
-                )
-            }
-        }
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 240.dp)
-                    .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            PatternImageProgress(state)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+        val footerHeight = minOf(240.dp, maxHeight / 3)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(
-                    onClick = onAddMore,
-                    enabled =
-                        cameraRetake ||
-                            (
-                                canEditPages &&
-                                    state.origin == PatternImageImportOrigin.GALLERY &&
-                                    state.selection.pages.size < PatternImageImportLimits.MAX_PAGES
-                            ),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        stringResource(
-                            if (cameraRetake) R.string.pattern_picker_camera_scan else R.string.pattern_image_add_more,
-                        ),
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = stringResource(R.string.pattern_image_import_title),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        Text(
+                            text =
+                                pluralStringResource(
+                                    R.plurals.pattern_images_selected,
+                                    state.selection.pages.size,
+                                    state.selection.pages.size,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+
+                        if (state.duplicatesIgnored > 0) {
+                            Text(
+                                text =
+                                    pluralStringResource(
+                                        R.plurals.pattern_image_duplicates_ignored,
+                                        state.duplicatesIgnored,
+                                        state.duplicatesIgnored,
+                                    ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                    }
+                }
+                itemsIndexed(
+                    items = state.selection.pages,
+                    key = { _, page -> page.id },
+                ) { index, page ->
+                    PatternImagePageRow(
+                        page = page,
+                        index = index,
+                        totalPages = state.selection.pages.size,
+                        enabled = canEditPages,
+                        onMoveEarlier = { onMoveEarlier(page.id) },
+                        onMoveLater = { onMoveLater(page.id) },
+                        onRemove = { onRemove(page.id) },
+                        onPreviewFailed = { onPreviewFailed(page.id) },
                     )
                 }
-                Button(
-                    onClick = onCreate,
-                    enabled =
-                        !busy &&
-                            (
-                                state.attachmentPending ||
-                                    (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
-                            ),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(R.string.pattern_image_create_pdf))
-                }
             }
-            CancelButton(
-                onClick = onCancel,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                text = stringResource(if (busy) R.string.pattern_image_cancel_conversion else R.string.cancel),
-            )
+
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = footerHeight)
+                        .verticalScroll(footerScrollState),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                state.error?.let { error ->
+                    Text(
+                        text = stringResource(error.messageResource()),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    )
+                }
+
+                PatternImageProgress(state)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onAddMore,
+                        enabled =
+                            cameraRetake ||
+                                (
+                                    canEditPages &&
+                                        state.origin == PatternImageImportOrigin.GALLERY &&
+                                        state.selection.pages.size < PatternImageImportLimits.MAX_PAGES
+                                ),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (cameraRetake) {
+                                    R.string.pattern_picker_camera_scan
+                                } else {
+                                    R.string.pattern_image_add_more
+                                },
+                            ),
+                        )
+                    }
+                    Button(
+                        onClick = onCreate,
+                        enabled =
+                            !busy &&
+                                (
+                                    state.attachmentPending ||
+                                        (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
+                                ),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.pattern_image_create_pdf))
+                    }
+                }
+                CancelButton(
+                    onClick = onCancel,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    text = stringResource(if (busy) R.string.pattern_image_cancel_conversion else R.string.cancel),
+                )
+            }
         }
     }
 }

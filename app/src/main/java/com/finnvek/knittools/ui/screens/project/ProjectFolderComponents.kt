@@ -27,6 +27,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -126,7 +129,8 @@ fun ProjectFoldersSheet(
     focusFolderId: Long? = null,
     focusCreateFolder: Boolean = false,
 ) {
-    val sheetState = rememberExpandedModalSheetState()
+    val canDismiss by rememberUpdatedState(!isMutating)
+    val sheetState = rememberExpandedModalSheetState { canDismiss || it != SheetValue.Hidden }
     val createFocusRequester = remember { FocusRequester() }
     val folderFocusRequesters = remember { mutableStateMapOf<Long, FocusRequester>() }
 
@@ -140,7 +144,8 @@ fun ProjectFoldersSheet(
 
     ModalBottomSheet(
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
-        onDismissRequest = { if (!isMutating) onDismiss() },
+        onDismissRequest = { if (canDismiss) onDismiss() },
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = canDismiss),
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
@@ -341,7 +346,8 @@ fun MoveToFolderSheet(
     fallbackFocusRequester: FocusRequester? = null,
     projectName: String? = null,
 ) {
-    val sheetState = rememberExpandedModalSheetState()
+    val canDismiss by rememberUpdatedState(!isMoving)
+    val sheetState = rememberExpandedModalSheetState { canDismiss || it != SheetValue.Hidden }
     LaunchedEffect(isLoading, folders, sheetState) {
         if (!isLoading) {
             // Kohdista ladatun sisällön uusi ankkuri myös ilman järjestelmäanimaatioita.
@@ -358,7 +364,8 @@ fun MoveToFolderSheet(
     // CPD-OFF: Siirtolomakkeen Compose-rakenne pidetaan toiminnon yhteydessa.
     ModalBottomSheet(
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
-        onDismissRequest = { if (!isMoving) onDismiss() },
+        onDismissRequest = { if (canDismiss) onDismiss() },
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = canDismiss),
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
@@ -659,7 +666,7 @@ private fun FolderOptionLabel(
 }
 
 @Composable
-private fun FolderError(
+internal fun FolderError(
     message: String,
     onRetry: (() -> Unit)?,
     enabled: Boolean,

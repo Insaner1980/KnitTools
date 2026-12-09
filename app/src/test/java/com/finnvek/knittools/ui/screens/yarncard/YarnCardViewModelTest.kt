@@ -287,9 +287,13 @@ class YarnCardViewModelTest {
         runTest {
             val vm = createViewModel()
 
+            vm.updateManualDetails(ManualYarnCardInput(yarnName = "Sock yarn"))
+            advanceUntilIdle()
+            coVerify(exactly = 0) { repository.saveCard(any()) }
+
+            vm.loadFromCard(YarnCard(id = 7L, yarnName = "Sock yarn"))
             vm.updateManualDetails(ManualYarnCardInput(yarnName = " "))
             advanceUntilIdle()
-
             coVerify(exactly = 0) { repository.saveCard(any()) }
         }
 

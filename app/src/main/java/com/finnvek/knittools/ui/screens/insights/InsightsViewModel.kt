@@ -147,36 +147,16 @@ class InsightsViewModel
         @param:ApplicationScope private val applicationScope: CoroutineScope,
         private val analytics: UsageAnalytics = UsageAnalytics.NONE,
     ) : ViewModel() {
-        val isPro: StateFlow<Boolean> =
-            proManager
-                .hasFeatureFlow(ProFeature.INSIGHTS_CHARTS)
-                .stateIn(
-                    viewModelScope,
-                    SharingStarted.WhileSubscribed(5000),
-                    proManager.hasFeature(ProFeature.INSIGHTS_CHARTS),
-                )
-        val canUseStreak: StateFlow<Boolean> =
-            proManager
-                .hasFeatureFlow(ProFeature.STREAK)
-                .stateIn(
-                    viewModelScope,
-                    SharingStarted.WhileSubscribed(5000),
-                    proManager.hasFeature(ProFeature.STREAK),
-                )
-        private val proFeatureGates: StateFlow<InsightsProFeatureGates> =
-            combine(isPro, canUseStreak) { chartsAllowed, streakAllowed ->
+        private val proFeatureGates =
+            combine(
+                proManager.hasFeatureFlow(ProFeature.INSIGHTS_CHARTS),
+                proManager.hasFeatureFlow(ProFeature.STREAK),
+            ) { chartsAllowed, streakAllowed ->
                 InsightsProFeatureGates(
                     canUseCharts = chartsAllowed,
                     canUseStreak = streakAllowed,
                 )
-            }.stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                InsightsProFeatureGates(
-                    canUseCharts = proManager.hasFeature(ProFeature.INSIGHTS_CHARTS),
-                    canUseStreak = proManager.hasFeature(ProFeature.STREAK),
-                ),
-            )
+            }
 
         val selectedProjectId: StateFlow<Long?> = savedStateHandle.getStateFlow("selectedProjectId", null)
         val timeRange: StateFlow<TimeRange> = savedStateHandle.getStateFlow("timeRange", TimeRange.ALL_TIME)

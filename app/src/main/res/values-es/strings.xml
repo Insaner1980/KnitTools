@@ -238,6 +238,7 @@
     <string name="edit_yarn_details">Editar detalles</string>
     <string name="add_yarn_photo">Añadir foto del hilo</string>
     <string name="change_yarn_photo">Cambiar foto del hilo</string>
+    <string name="yarn_card_retry_save">Toca Guardar otra vez para guardar este hilo.</string>
     <string name="manual_yarn_optional_details">Empieza con un nombre. La marca, el grosor, el color y el lote son opcionales.</string>
     <string name="project_yarn_quantity_format">Cantidad: %d</string>
     <string name="save_to_my_yarn">Guardar en Mi hilo</string>

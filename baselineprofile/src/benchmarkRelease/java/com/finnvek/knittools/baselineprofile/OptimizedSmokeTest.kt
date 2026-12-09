@@ -2,7 +2,6 @@ package com.finnvek.knittools.baselineprofile
 
 import android.app.DownloadManager
 import android.content.Intent
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
@@ -192,7 +191,7 @@ class OptimizedSmokeTest {
             device.pressBack()
             tap("Settings")
             scrollTo("Backup & Restore").click()
-            val backupName = "optimized-smoke-backup-${SystemClock.uptimeMillis()}.knittools-backup"
+            val backupName = "optimized-smoke-backup-${java.util.UUID.randomUUID()}.knittools-backup"
             exportBackup(backupName)
             capture("R08-exported")
             device.pressBack()
@@ -225,7 +224,7 @@ class OptimizedSmokeTest {
     @Test
     fun pdfImportBookmarksAnnotationsAndExternalShare() =
         with(ui) {
-            val pdfName = "optimized-smoke-pattern-${SystemClock.uptimeMillis()}"
+            val pdfName = "smoke-pdf-${java.util.UUID.randomUUID()}"
             val displayName = pdfName.replaceFirstChar(Char::uppercase)
             createPdf("$pdfName.pdf")
             createProject("PDF project")

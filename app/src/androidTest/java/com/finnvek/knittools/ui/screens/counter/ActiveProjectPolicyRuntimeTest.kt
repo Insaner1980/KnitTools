@@ -208,7 +208,13 @@ class ActiveProjectPolicyRuntimeTest {
         waitText(text(R.string.onboarding_pro_reactivation_title))
         screenshot("en-reactivation")
         click(R.string.pro_prompt_not_now)
+        waitFor { findText(text(R.string.onboarding_pro_reactivation_title)) == null }
+        runBlocking { repository.archiveProject(active, 199L) }
+        idle()
+        assertEquals(0, runBlocking { repository.getActiveProjectCount() })
         assertTrue(runBlocking { requireNotNull(repository.getProject(completed)).isCompleted })
+        runBlocking { repository.reactivateProject(active, 199L, canCreateAdditionalProjects = false) }
+        assertEquals(1, runBlocking { repository.getActiveProjectCount() })
         action(R.string.reactivate_project)
         waitText(text(R.string.onboarding_pro_reactivation_title))
         runBlocking { repository.archiveProject(active, 200L) }
@@ -568,8 +574,14 @@ class ActiveProjectPolicyRuntimeTest {
             record.put("diagnosticError", failure.stackTraceToString())
         }
         record.put("observationDurationMs", SystemClock.elapsedRealtime() - started)
-        val folder = File(app.getExternalFilesDir(null), "active-policy/runtime-diagnostics").apply { mkdirs() }
-        File(folder, "$diagnosticRun-${testName.methodName}.jsonl").appendText("$record\n")
+        try {
+            val folder = File(app.getExternalFilesDir(null), "active-policy/runtime-diagnostics").apply { mkdirs() }
+            File(folder, "$diagnosticRun-${testName.methodName}.jsonl").appendText("$record\n")
+        } catch (_: java.io.IOException) {
+            // Diagnostics do not replace the UI result.
+        } catch (_: SecurityException) {
+            // Diagnostics do not replace the UI result.
+        }
     }
 
     private fun diagnosticNode(node: AccessibilityNodeInfo): JSONObject {

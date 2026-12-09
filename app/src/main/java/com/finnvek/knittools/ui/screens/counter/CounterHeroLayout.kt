@@ -210,7 +210,7 @@ internal fun rememberCounterHeroLayout(
                 minimumBodyHeight = 0.dp,
                 numberMaximumHeight = primaryNumberSpace,
                 forceInlineSessionStrip = true,
-                sessionStripSpace = inlineStripHeight,
+                sessionStripSpace = stripSpace,
                 supportingControlsPlacement = SupportingControlsPlacement.BelowHero,
             )
         }

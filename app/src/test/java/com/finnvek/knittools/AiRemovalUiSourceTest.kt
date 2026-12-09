@@ -9,7 +9,7 @@ import java.nio.file.Path
 class AiRemovalUiSourceTest {
     @Test
     fun `removed AI summary copy is not exposed in UI resources`() {
-        val stringFiles = ProjectSourceFiles.localizedStringFiles()
+        val stringFiles = ProjectSourceFiles.localizedStringFiles(includeFeatureFiles = true)
         val offenders =
             stringFiles.filter { file ->
                 val text = ProjectSourceFiles.read(file)
@@ -36,7 +36,7 @@ class AiRemovalUiSourceTest {
                 "etiquetas de fio",
             )
         val offenders =
-            ProjectSourceFiles.localizedStringFiles().filter { file ->
+            ProjectSourceFiles.localizedStringFiles(includeFeatureFiles = true).filter { file ->
                 val text = ProjectSourceFiles.read(file)
                 removedYarnScanPhrases.any { phrase -> text.contains(phrase) }
             }
@@ -47,7 +47,7 @@ class AiRemovalUiSourceTest {
     @Test
     fun `pattern camera UI copy uses photo and PDF language instead of scan language`() {
         val offenders =
-            ProjectSourceFiles.localizedStringFiles().filter { file ->
+            ProjectSourceFiles.localizedStringFiles(includeFeatureFiles = true).filter { file ->
                 val text = ProjectSourceFiles.read(file)
                 patternCameraValues(text).any { value ->
                     value.contains("scan", ignoreCase = true) ||
@@ -70,7 +70,7 @@ class AiRemovalUiSourceTest {
         assertTrue(baseStrings.contains("Yarn notes, quantities, and linked projects"))
         assertTrue(finnishStrings.contains("Lankamuistiinpanot, määrät ja linkitetyt projektit"))
 
-        ProjectSourceFiles.localizedStringFiles().forEach { file ->
+        ProjectSourceFiles.localizedStringFiles(includeFeatureFiles = true).forEach { file ->
             val text = ProjectSourceFiles.read(file)
             val myYarnValues = myYarnValues(text)
             listOf("brand", "brands", "weight", "weights", "color", "colors").forEach { token ->
@@ -107,7 +107,7 @@ class AiRemovalUiSourceTest {
     fun `voice and microphone surfaces are not exposed in live app sources`() {
         val strings =
             ProjectSourceFiles
-                .localizedStringFiles()
+                .localizedStringFiles(includeFeatureFiles = true)
                 .joinToString(separator = "\n") { ProjectSourceFiles.read(it) }
         val counterScreen = ProjectSourceFiles.read(COUNTER_SCREEN)
         val manifest = ProjectSourceFiles.read(MANIFEST)

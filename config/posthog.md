@@ -2,7 +2,7 @@
 
 ## Configuration
 
-- SDK: `com.posthog:posthog-android`, pinned in the version catalog.
+- SDK: `com.posthog:posthog-android` 4.1.0, pinned in the version catalog.
 - Ingestion: `https://eu.i.posthog.com`; project 274433.
 - Local config: ignored root `posthog.properties`, containing `projectToken=<project token>`.
 - CI alternative: `KNITTOOLS_POSTHOG_PROJECT_TOKEN`. The environment value takes precedence.
@@ -49,7 +49,6 @@ After consent, the Android SDK includes the app's display language as `$app_lang
 | `widget pin requested`, `widget installed`, `widget counter changed` | Pin request, first actual widget installation (`onEnabled`), and committed widget counter changes. Additional widgets do not generate another installed event while one exists |
 | `insights range changed`, `insights chart viewed` | Fixed `range`; chart viewing once per range per ViewModel, when real data is visible. No project filters or statistics values |
 | `welcome demo used`, `welcome tools chosen`, `welcome dismissed`, `guide opened`, `guide topic opened` | Welcome actions and fixed guide `topic` |
-| `tip shown/acted/dismissed` | Visible tips and their actions, with a fixed `tip` name |
 | `pro prompt shown/dismissed`, `pro details requested` | Contextual prompt visibility and actions with fixed `feature`; no billing, trial, ownership or price information |
 
 `UsageAnalytics` accepts only `UsageEvent` and `UsageDetail` enum values, not arbitrary strings or maps. No project IDs, names, counter values, text, URLs, photos, documents, billing state, account identifiers, raw errors or logs are passed. Screen arguments are discarded and unknown screen names are dropped. All events disable GeoIP enrichment. SDK-generated pseudonymous IDs and SDK device/app metadata remain; identities are not linked to Firebase or Ravelry accounts. This is pseudonymous usage analytics, not a promise of zero device metadata.

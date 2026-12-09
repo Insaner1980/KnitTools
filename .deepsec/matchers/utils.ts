@@ -55,12 +55,20 @@ export function kotlinStructuralCode(content: string): string {
   let offset = 0;
   for (let match = tokens.exec(content); match; match = tokens.exec(content)) {
     const start = match.index;
+    const interpolations: Array<{ start: number; end: number }> = [];
     const end = match[0] === "/*"
       ? kotlinCommentEnd(content, start)
       : match[0].startsWith("//")
         ? tokens.lastIndex
-        : kotlinStringEnd(content, start, match[0]);
-    code += content.slice(offset, start) + content.slice(start, end).replace(/[^\r\n]/g, " ");
+        : kotlinStringEnd(content, start, match[0], (start, end) => interpolations.push({ start, end }));
+    code += content.slice(offset, start);
+    let maskedOffset = start;
+    for (const interpolation of interpolations) {
+      code += content.slice(maskedOffset, interpolation.start).replace(/[^\r\n]/g, " ");
+      code += "{" + kotlinStructuralCode(content.slice(interpolation.start + 1, interpolation.end - 1)) + "}";
+      maskedOffset = interpolation.end;
+    }
+    code += content.slice(maskedOffset, end).replace(/[^\r\n]/g, " ");
     offset = end;
     tokens.lastIndex = end;
   }
@@ -78,14 +86,21 @@ function kotlinCommentEnd(content: string, start: number): number {
   return content.length;
 }
 
-function kotlinStringEnd(content: string, start: number, quote: string): number {
+function kotlinStringEnd(
+  content: string,
+  start: number,
+  quote: string,
+  onTemplate?: (start: number, end: number) => void,
+): number {
   for (let index = start + quote.length; index < content.length; index++) {
     if (quote !== '"""' && content[index] === "\\") {
       index++;
     } else if (content.startsWith(quote, index)) {
       return index + quote.length;
     } else if (quote !== "'" && content.startsWith("${", index)) {
-      index = kotlinTemplateEnd(content, index + 2) - 1;
+      const end = kotlinTemplateEnd(content, index + 2);
+      if (content[end - 1] === "}") onTemplate?.(index + 1, end);
+      index = end - 1;
     }
   }
   return content.length;

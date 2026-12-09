@@ -194,7 +194,7 @@ class BackupBudgetTest {
     }
 
     @Test fun danglingChartCounterIdsShareTheProjectCounterBudgetAndDuplicatesDoNot() {
-        val limits = BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 4)
+        val limits = BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 5)
         val budget = BackupBudget(limits)
         for (id in 1L..2L) {
             budget.addRow("project_counters")

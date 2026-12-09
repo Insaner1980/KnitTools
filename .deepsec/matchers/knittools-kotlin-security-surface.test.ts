@@ -86,6 +86,34 @@ test("ClipData must contain the same URI as EXTRA_STREAM", () => {
     productionPath), []);
 });
 
+test("share checks the final stream and an unconditional read-grant expression", () => {
+  const start = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, firstUri); ";
+  const grant = "addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); ";
+  const clip = 'clipData = ClipData.newRawUri("label", firstUri); ';
+  for (const body of [
+    grant + clip + "putExtra(Intent.EXTRA_STREAM, secondUri)",
+    grant + "firstUri = secondUri; " + clip,
+    grant + clip + "setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION.inv())",
+    clip + "flags = flags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv()",
+  ]) {
+    assert.equal(androidUriShareWithoutClipData.match(start + body + " }", productionPath).length, 1, body);
+  }
+  assert.deepEqual(androidUriShareWithoutClipData.match(start + grant + clip + " }", productionPath), []);
+});
+
+test("share scan retains executable Kotlin templates and skips their literal text", () => {
+  const expression = 'val rendered = "${Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri) }}"';
+  const text = 'val rendered = "Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri) }"';
+  assert.equal(androidUriShareWithoutClipData.match(expression, productionPath).length, 1);
+  assert.deepEqual(androidUriShareWithoutClipData.match(text, productionPath), []);
+});
+
+test("file provider paths normalize XML-encoded path characters", () => {
+  const path = "app/src/main/res/xml/file_paths.xml";
+  assert.equal(fileproviderBroadPath.match('<files-path path="&#46;&#x2f;" />', path).length, 1);
+  assert.deepEqual(fileproviderBroadPath.match('<files-path path="exports&#x2f;" />', path), []);
+});
+
 for (const [base, label] of [
   ["AppCompatActivity", "Android activity entry point"],
   ["GlanceAppWidgetReceiver", "Glance app widget receiver entry point"],
@@ -249,6 +277,18 @@ private suspend fun later(uri: Uri) {
   clipData = ClipData.newRawUri("synthetic", uri)
 }`;
     assert.deepEqual(androidUriShareWithoutClipData.match(content, productionPath), []);
+  });
+  test(`${action} keeps a review candidate when a nested block changes the shared URI`, () => {
+    const content = `fun share(original: Uri, replacement: Uri): Intent {
+  var selected = original
+  return Intent(Intent.${action}).apply {
+    putExtra(Intent.EXTRA_STREAM, selected)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    run { selected = replacement }
+    clipData = ClipData.newRawUri("PDF", selected)
+  }
+}`;
+    assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);
   });
 }
 

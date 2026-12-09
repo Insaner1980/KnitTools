@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Laske aloitusnäytöltä</string>
     <!-- Aloitusnäytön laskuripienoisohjelman hyöty. -->
     <string name="onboarding_pro_widget_body">Lisää laskuripienoisohjelma ja laske avaamatta sovellusta.</string>
-    <!-- Ohjetekstin liittämisen Pro-kehotteen täsmällinen otsikko. -->
-    <string name="pro_prompt_instruction_paste_title">Täytä laskuri ohjeesi tiedoilla</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokentät. -->
-    <string name="pro_prompt_instruction_paste_body">Liitä ohjeteksti, niin luvut täyttyvät puolestasi.</string>
     <!-- Kokeilun yhteiset ehdot: ei maksutapaa eikä automaattista veloitusta. -->
     <string name="onboarding_pro_trial_terms">Kokeile maksutta 14 päivää. Maksutapaa ei tarvita, eikä kokeilu koskaan muutu veloitukseksi.</string>
     <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Jo lisäämäsi ohjeet ja PDF:t säilyvät käytettävissä.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">Projektin ja laskurin tiedot säilyvät käytettävissä KnitToolsissa.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto; laskureita voi käyttää maksutta. -->
-    <string name="onboarding_pro_retention_paste">Laskurit säilyvät maksuttomina.</string>
     <!-- Pro-sivun pääotsikko; englannissa Title Case. -->
     <string name="onboarding_pro_intro">Enemmän projekteja ja monipuolisemmat työkalut</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien osio. -->
@@ -336,8 +330,8 @@
     <string name="onboarding_pro_group_projects_body">Pidä useita projekteja työn alla, lisää muistiinpanoja ja edistymiskuvia sekä rakenna oma lankakirjastosi.</string>
     <!-- Pro-lisäominaisuuksien laskenta ja työskentely -ryhmä. -->
     <string name="onboarding_pro_group_workflow_title">Laskeminen ja työskentely</string>
-    <!-- Kuvista PDF:ksi ja ohjetekstin jäsennys erotetaan maksuttomasta PDF-lukemisesta ja laskureista. -->
-    <string name="onboarding_pro_group_workflow_body">Lisää toisto-, muotoilu- ja jaksolaskureita, kerrosmuistutuksia sekä aloitusnäytön pienoisohjelma. Tee ohjekuvista PDF ja täytä laskurit liitetyn ohjetekstin tiedoilla.</string>
+    <!-- Kuvista tehtävä PDF erotetaan maksuttomasta PDF-lukemisesta. -->
+    <string name="onboarding_pro_group_workflow_body">Lisää toisto-, muotoilu- ja jaksolaskureita, kerrosmuistutuksia sekä aloitusnäytön pienoisohjelma. Tee ohjekuvista PDF.</string>
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Tilastot</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->

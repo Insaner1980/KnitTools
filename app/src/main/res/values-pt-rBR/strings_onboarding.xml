@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Conte pela tela inicial</string>
     <!-- Aloitusnäytön laskuripienoisohjelman hyöty. -->
     <string name="onboarding_pro_widget_body">Adicione o widget do contador e conte sem abrir o aplicativo.</string>
-    <!-- Ohjetekstin liittämisen Pro-kehotteen täsmällinen otsikko. -->
-    <string name="pro_prompt_instruction_paste_title">Preencha a calculadora a partir da receita</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokentät. -->
-    <string name="pro_prompt_instruction_paste_body">Cole uma instrução e os números são preenchidos automaticamente.</string>
     <!-- Kokeilun yhteiset ehdot: ei maksutapaa eikä automaattista veloitusta. -->
     <string name="onboarding_pro_trial_terms">Experimente grátis por 14 dias. Não precisa informar uma forma de pagamento, e a avaliação nunca gera uma cobrança.</string>
     <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">As receitas e os PDFs que você já adicionou continuam disponíveis.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">Os dados dos projetos e contadores continuam disponíveis no KnitTools.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto; laskureita voi käyttää maksutta. -->
-    <string name="onboarding_pro_retention_paste">As calculadoras continuam gratuitas.</string>
     <!-- Pro-sivun pääotsikko; englannissa Title Case. -->
     <string name="onboarding_pro_intro">Mais projetos, mais ferramentas</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien osio. -->
@@ -336,8 +330,8 @@
     <string name="onboarding_pro_group_projects_body">Mantenha vários projetos em andamento, adicione notas e fotos do progresso e crie sua biblioteca de fios.</string>
     <!-- Pro-lisäominaisuuksien laskenta ja työskentely -ryhmä. -->
     <string name="onboarding_pro_group_workflow_title">Contagem e fluxo de trabalho</string>
-    <!-- Kuvista PDF:ksi ja ohjetekstin jäsennys erotetaan maksuttomasta PDF-lukemisesta ja laskureista. -->
-    <string name="onboarding_pro_group_workflow_body">Adicione contadores de repetições, modelagem e conjuntos de carreiras, lembretes de carreira e o widget da tela inicial. Transforme fotos de receitas em um PDF e preencha calculadoras a partir de instruções coladas.</string>
+    <!-- Kuvista tehtävä PDF erotetaan maksuttomasta PDF-lukemisesta. -->
+    <string name="onboarding_pro_group_workflow_body">Adicione contadores de repetições, modelagem e conjuntos de carreiras, lembretes de carreira e o widget da tela inicial. Transforme fotos de receitas em um PDF.</string>
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Estatísticas</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->

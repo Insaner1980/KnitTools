@@ -57,7 +57,7 @@ class AuditPart14ToolsRuntimeTest {
             }
         }
         rule.runOnUiThread {
-            home = HomeViewModel(app.proManager.get(), app.preferencesManager.get())
+            home = HomeViewModel(app.preferencesManager.get())
             store.put("home", home)
         }
     }
@@ -83,7 +83,7 @@ class AuditPart14ToolsRuntimeTest {
     }
 
     @Test fun increaseAndDecreaseModesReplaceTheVisibleTotal() {
-        rule.setContent { KnitToolsTheme { IncreaseDecreaseScreen(onBack = {}, homeViewModel = home) } }
+        rule.setContent { KnitToolsTheme { IncreaseDecreaseScreen(onBack = {}) } }
         input(0, "17")
         input(1, "3")
         val unit = rule.activity.getString(R.string.unit_st)

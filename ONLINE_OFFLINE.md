@@ -13,7 +13,7 @@ This document distinguishes local app work, website/service requests, and Androi
 | Notes and reminders | Local notes/base-merge saving and in-app row reminders | No cloud processing or scheduled push service |
 | Work sessions | Start/Stop, persistent timing anchors, recovery review, and completed history | No background server timer; device clock/boot anchors determine recovery |
 | Insights | Local session/project/completion aggregation and activity fabric | Charts/streak access depends on Pro state, not remote calculation |
-| Calculators and references | Measurements/gauge, cast-on, increase/decrease, yarn estimates, regex paste and static references | No model/API call; regex paste remains entitlement-gated |
+| Calculators and references | Measurements/gauge, cast-on, increase/decrease, yarn estimates and static references | No model/API call |
 | Yarn and usage | Local card edits/links/photos, project notes and nullable meter amounts | New Library cards require Pro; no stash cloud service |
 | Progress photos | Local capture, storage, gallery and All Photos | A selected external/cloud image source may need its provider's network |
 | Saved Patterns | Existing source metadata and private PDFs remain local | Remote HTTPS thumbnails and website opening need network |
@@ -38,8 +38,6 @@ Room, DataStore, app-owned files and pure domain logic supply:
 - Private PDFs and project document management, reading guides/calibration/bookmarks, bounded annotation tools and rasterized marked-PDF creation.
 - Progress photos, camera/gallery photo-to-PDF conversion, Library metadata and locally copied documents/images.
 - Locale-aware Insights, local calculators and reference tables, widget state and preferences.
-
-Calculator paste uses `domain/calculator/InstructionParser`, a bounded regex parser for selected English forms. There is no generative model, language-service request, voice recognizer, or cloud note rewrite. Reference translations do not imply arbitrary-language instruction parsing.
 
 ## Ravelry And Pattern Websites
 

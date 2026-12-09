@@ -12,20 +12,13 @@ import com.finnvek.knittools.data.datastore.AppPreferences
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.domain.calculator.MeasurementNumberError
 import com.finnvek.knittools.domain.calculator.MeasurementNumberFormatter
-import com.finnvek.knittools.domain.calculator.ParsedInstruction
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.GaugeBasis
 import com.finnvek.knittools.domain.model.MeasurementUnit
-import com.finnvek.knittools.pro.ProManager
-import com.finnvek.knittools.pro.ProPolicyTestControl
-import com.finnvek.knittools.pro.ProState
-import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.repository.CounterRepository
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkObject
-import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,34 +50,26 @@ class GaugeViewModelTest {
     }
 
     private val preferences = MutableStateFlow(AppPreferences())
-    private val pro = MutableStateFlow(ProState())
-    private val proReady = MutableStateFlow(false)
     private val project = MutableStateFlow<CounterProject?>(CounterProject(id = 7, name = "Measurement fixture"))
     private val manager = mockk<PreferencesManager>()
     private val repository = mockk<CounterRepository>()
-    private val proManager = mockk<ProManager>()
     private val stores = mutableListOf<ViewModelStore>()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        mockkObject(ProPolicyTestControl)
-        every { ProPolicyTestControl.isActive } returns true
         every { manager.preferences } returns preferences
-        every { proManager.proState } returns pro
-        every { proManager.initialStateReady } returns proReady
         every { repository.observeProject(7) } returns project
     }
 
     @After
     fun tearDown() {
         stores.forEach { it.clear() }
-        unmockkObject(ProPolicyTestControl)
         Dispatchers.resetMain()
     }
 
     private fun model(handle: SavedStateHandle = SavedStateHandle()): GaugeViewModel =
-        GaugeViewModel(handle, manager, repository, proManager).also { model ->
+        GaugeViewModel(handle, manager, repository).also { model ->
             stores += ViewModelStore().apply { put("gauge", model) }
         }
 
@@ -126,7 +111,7 @@ class GaugeViewModelTest {
     fun `result analytics is once per tool and copy waits for clipboard confirmation`() =
         runTest {
             val analytics = mockk<UsageAnalytics>(relaxed = true)
-            val vm = GaugeViewModel(SavedStateHandle(), manager, repository, proManager, analytics)
+            val vm = GaugeViewModel(SavedStateHandle(), manager, repository, analytics)
             stores += ViewModelStore().apply { put("gauge", vm) }
             vm.onAction(GaugeAction.Task(GaugeTask.CONVERT))
             vm.edit(GaugeField.CONVERSION, "25.4")
@@ -147,7 +132,7 @@ class GaugeViewModelTest {
         }
         val restoredHandle = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
         val analytics = mockk<UsageAnalytics>(relaxed = true)
-        val restored = GaugeViewModel(restoredHandle, manager, repository, proManager, analytics)
+        val restored = GaugeViewModel(restoredHandle, manager, repository, analytics)
         stores += ViewModelStore().apply { put("gauge", restored) }
 
         assertTrue(restored.state.value.hasResult)
@@ -493,57 +478,6 @@ class GaugeViewModelTest {
                 }
             }
         }
-
-    @Test
-    fun `Pro paste converts exact basis and is not replayed on recreation`() {
-        val handle = SavedStateHandle()
-        val vm = model(handle)
-        val paste = GaugeAction.Paste(ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES))
-        vm.onAction(paste)
-        assertNull(vm.state.value.stitchDensity)
-        pro.value = ProState(status = ProStatus.PRO_PURCHASED)
-        vm.onAction(paste)
-        assertEquals(20.0 / 101.6, vm.state.value.stitchDensity ?: 0.0, 1e-15)
-        vm.edit(GaugeField.ACTUAL_STITCHES, "22")
-        val restored = model(SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) }))
-        assertEquals(0.22, restored.state.value.stitchDensity ?: 0.0, 0.0)
-    }
-
-    @Test
-    fun `paste accepts active trial but rejects expired trial while marker readiness stays separate`() {
-        val vm = model()
-        val paste = GaugeAction.Paste(ParsedInstruction.Gauge(20.0, 28.0))
-        pro.value = ProState(status = ProStatus.TRIAL_ACTIVE)
-        vm.onAction(paste)
-        assertEquals(0.2, vm.state.value.stitchDensity ?: 0.0, 0.0)
-        assertFalse(vm.state.value.proAccessReady)
-        proReady.value = true
-        assertTrue(vm.state.value.proAccessReady)
-        pro.value = ProState(status = ProStatus.TRIAL_EXPIRED)
-        vm.onAction(GaugeAction.Paste(ParsedInstruction.Gauge(30.0, 40.0)))
-        assertEquals(0.2, vm.state.value.stitchDensity ?: 0.0, 0.0)
-    }
-
-    @Test
-    fun `partial swatch paste preserves manual opposite axis and rejects nonfinite paste`() {
-        pro.value = ProState(status = ProStatus.PRO_PURCHASED)
-        val vm = model()
-        vm.edit(GaugeField.ACTUAL_ROWS, "30")
-        vm.onAction(GaugeAction.Paste(ParsedInstruction.GaugeSwatch(width = 14.0, stitches = 33)))
-        assertEquals(0.3, vm.state.value.rowDensity ?: 0.0, 0.0)
-        assertEquals(33.0 / 140.0, vm.state.value.stitchDensity ?: 0.0, 0.0)
-        val accepted = vm.state.value
-        assertFalse(vm.onAction(GaugeAction.Paste(ParsedInstruction.Gauge(Double.POSITIVE_INFINITY, 28.0))))
-        assertEquals(accepted, vm.state.value)
-
-        assertFalse(vm.onAction(GaugeAction.Paste(ParsedInstruction.GaugeSwatch(width = 8.0))))
-        assertEquals(accepted, vm.state.value)
-
-        vm.onAction(GaugeAction.Task(GaugeTask.CONVERT))
-        val converter = vm.state.value
-        assertFalse(vm.onAction(GaugeAction.Paste(ParsedInstruction.Gauge(24.0, 36.0))))
-        assertEquals(converter, vm.state.value)
-    }
 
     @Test
     fun `finite swatch inputs with overflowed density produce an actionable range error`() {

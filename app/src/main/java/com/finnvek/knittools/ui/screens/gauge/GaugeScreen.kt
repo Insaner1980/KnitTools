@@ -32,12 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
-import com.finnvek.knittools.domain.calculator.ParsedInstruction
 import com.finnvek.knittools.domain.model.GaugeBasis
 import com.finnvek.knittools.domain.model.MeasurementUnit
 import com.finnvek.knittools.ui.components.CollectWithLifecycleEffect
 import com.finnvek.knittools.ui.components.InfoNote
-import com.finnvek.knittools.ui.components.PasteInstructionButton
 import com.finnvek.knittools.ui.components.ToolInputCard
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
@@ -46,7 +44,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun GaugeScreen(
     onBack: () -> Unit,
-    onSeePro: () -> Unit = {},
     viewModelProvider: @Composable () -> GaugeViewModel = { hiltViewModel() },
 ) {
     val viewModel = viewModelProvider()
@@ -76,9 +73,7 @@ fun GaugeScreen(
     GaugeContent(
         state = state,
         onAction = { viewModel.onAction(it, locale) },
-        onPaste = { viewModel.onAction(GaugeAction.Paste(it), locale) },
         onBack = onBack,
-        onSeePro = onSeePro,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     )
 }
@@ -101,9 +96,7 @@ fun GaugeContent(
     state: GaugeUiState,
     onAction: (GaugeAction) -> Unit,
     onBack: () -> Unit,
-    onPaste: (ParsedInstruction) -> Boolean,
     modifier: Modifier = Modifier,
-    onSeePro: () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -147,7 +140,7 @@ fun GaugeContent(
                     when (state.task) {
                         GaugeTask.MEASURE -> SwatchFields(state, onAction)
                         GaugeTask.CALCULATE -> CalculateFields(state, onAction)
-                        GaugeTask.ADJUST -> AdjustmentFields(state, onAction, onSeePro, onPaste)
+                        GaugeTask.ADJUST -> AdjustmentFields(state, onAction)
                         GaugeTask.CONVERT -> Unit
                     }
                     GaugeWarning(state.task)
@@ -341,16 +334,7 @@ private fun CalculateFields(
 private fun AdjustmentFields(
     state: GaugeUiState,
     onAction: (GaugeAction) -> Unit,
-    onSeePro: () -> Unit,
-    onPaste: (ParsedInstruction) -> Boolean,
 ) {
-    PasteInstructionButton(
-        proState = state.proState,
-        proAccessReady = state.proAccessReady,
-        onSeePro = onSeePro,
-        hintText = stringResource(R.string.instruction_hint_gauge),
-        onResult = onPaste,
-    )
     ActualGaugeFields(state, onAction)
     ToolInputCard(title = stringResource(R.string.pattern_gauge)) {
         GaugeNumericField(state, GaugeField.PATTERN_STITCHES, onAction)

@@ -274,10 +274,6 @@
     <string name="pro_prompt_widget_pin_title">Conta dalla schermata Home</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_widget_body">Aggiungi il widget del contatore e conta senza aprire l’app.</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokenttiä; laskureita voi käyttää myös käsin. -->
-    <string name="pro_prompt_instruction_paste_title">Compila la calcolatrice dal modello</string>
-    <!-- Ohjetekstin liittäminen täyttää laskurin numerokenttiä; laskureita voi käyttää myös käsin. -->
-    <string name="pro_prompt_instruction_paste_body">Incolla un’istruzione e i numeri si inseriscono automaticamente.</string>
     <!-- Kokeilu kestää 14 päivää ilman maksutapaa eikä muutu automaattiseksi veloitukseksi. -->
     <string name="onboarding_pro_trial_terms">Prova gratis per 14 giorni. Non serve un metodo di pagamento e la prova non si trasforma mai in un addebito.</string>
     <!-- Pro on kertaostos; aiemmin luotu sisältö säilyy saatavilla. -->
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">I modelli e i PDF che hai già aggiunto restano disponibili.</string>
     <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
     <string name="onboarding_pro_retention_widget">I dati dei tuoi progetti e contatori restano disponibili in KnitTools.</string>
-    <!-- Ohjetekstin jäsennys on Pro-toiminto, mutta laskureiden käyttö säilyy maksuttomana. -->
-    <string name="onboarding_pro_retention_paste">Le calcolatrici restano gratuite.</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_intro">Più progetti, strumenti più completi</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
@@ -337,7 +331,7 @@
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_workflow_title">Conteggio e flusso di lavoro</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
-    <string name="onboarding_pro_group_workflow_body">Aggiungi contatori di ripetizioni, aumenti e diminuzioni e sezioni, promemoria delle righe e il widget per la schermata Home. Trasforma le foto del modello in un PDF e compila le calcolatrici incollando le istruzioni.</string>
+    <string name="onboarding_pro_group_workflow_body">Aggiungi contatori di ripetizioni, aumenti e diminuzioni e sezioni, promemoria delle righe e il widget per la schermata Home. Trasforma le foto del modello in un PDF.</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_insights_title">Statistiche</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->

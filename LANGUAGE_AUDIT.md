@@ -154,7 +154,7 @@ Inspect these implementation areas as part of the owning batches. Paths below ar
 | Content | Starting points | Required audit consequence |
 | --- | --- | --- |
 | Main counter meaning | `domain/model/CraftType.kt`, `domain/model/MainCounterLabelType.kt`, `domain/calculator/CounterValueFormatter.kt`, `ui/components/MainCounterDisplayText.kt` | Trace selected units, custom labels, counts, targets, and action descriptions. A craft default does not override the user's explicit unit. |
-| Generated instructions | `domain/calculator/IncreaseDecreaseCalculator.kt`, `domain/calculator/InstructionParser.kt`, `ui/screens/increase/IncreaseDecreaseScreen.kt` | Include generated `K`, `M1`, and decrease notation and the explanations needed to understand it in each language. |
+| Generated instructions | `domain/calculator/IncreaseDecreaseCalculator.kt`, `ui/screens/increase/IncreaseDecreaseScreen.kt` | Include generated `K`, `M1`, and decrease notation and the explanations needed to understand it in each language. |
 | Gauge and measurements | `domain/calculator/MeasurementCalculator.kt`, `MeasurementNumberParser.kt`, `MeasurementNumberFormatter.kt`, `ui/screens/gauge/GaugePresentation.kt` | Verify numerical meaning, dimensions, input syntax, rounded versus exact results, and composed output. |
 | Cast-on and yarn calculations | `domain/calculator/CastOnCalculator.kt`, `YarnEstimator.kt`, `YarnUsageCalculator.kt` | Review arithmetic and the text describing the result, not only field labels. |
 | Abbreviations | `domain/calculator/AbbreviationData.kt` | Review abbreviation token, meaning, description, and search behavior together. |
@@ -364,7 +364,7 @@ Work in these batches rather than loading all language files into one undifferen
 | B11 | PDF markup, tools, annotation layers, undo/redo, selection, marked-PDF export; annotation keys, `pattern_annotations.xml` where present. | Editable project layer versus read-only shared layer, tool actions, export scope, source preservation, progress, and cancellation/error messages. Follow default keys even where English stores them in `strings.xml`. |
 | B12 | Notes, progress photos, photo library/viewer, photo deletion, sharing; note/photo/gallery copy and corresponding callers. | Local editing/autosave meaning, save state, captured versus imported images, destructive action scope, and natural text around inserted names. User content itself is excluded. |
 | B13 | Measurements and Gauge; `measurement_*`, gauge labels, swatch examples, `GaugePresentation.kt`. | Stitch/row axes, density basis, length conversions, original/target/actual values, exact versus rounded output, estimation warnings, localized parsing, Copy output, and simultaneous presence of related labels. |
-| B14 | Increase/Decrease and its pasted examples; `increase_*`, `decrease_*`, `mode_*`, `style_*`, relevant `instruction_*` and tips. | Knit operation and net result, flat/circular behavior, generated notation, consumed stitches, distribution of operations, errors, and examples that the real regex parser accepts. |
+| B14 | Increase/Decrease; `increase_*`, `decrease_*`, `mode_*`, `style_*` and tips. | Knit operation and net result, flat/circular behavior, generated notation, consumed stitches, distribution of operations and errors. |
 | B15 | Cast On; `cast_on*`, `desired_width`, `stitch_gauge`, `pattern_repeat_optional`, `edge_stitches*`, `stitches_result`, `actual_width`, `adjusted_*`. | Desired body width, total edge stitches, repeat rounding, adjusted alternatives, actual resulting width, and metric/imperial gauge basis. |
 | B16 | Yarn Estimator; `total_yarn_needed`, `length_per_skein`, `weight_per_skein`, `estimated_skeins`, `total_weight`, `extra_skein_note`, relevant yarn tool copy. | Required length versus package length, exact versus purchased skeins, rounding upward, meaning of total weight, uncertainty, dye-lot advice, and unsupported absolute recommendations. |
 | B17 | Needle Sizes and Size Charts; `needle_*`, `header_mm/us/uk/jp`, `size_*`, `NeedleSizeData.kt`, `SizeChartData.kt`. | Every table cell, regional size system, approximation, unit, age/category heading, body versus garment dimension, circumference versus flat width, and missing-value representation. |
@@ -665,7 +665,6 @@ The following existing tests were found during preparation. None was executed as
 | --- | --- | --- |
 | `com.finnvek.knittools.ReferenceResourceLocalizationTest` | Translatable key/type parity across configured directories, duplicate keys, alias resolution, plural `other` presence. | Does not read naturalness or establish technique facts. |
 | `com.finnvek.knittools.ui.CountPluralResourcesSourceTest` | Selected count resources and expected plural-resource usage in source. | Selected keys/callers only; does not validate all quantity wording or runtime grammar. |
-| `com.finnvek.knittools.InstructionHintLocalizationTest` | Advertised localized parser examples and relevant quote escaping. | Tests those examples, not arbitrary language input or every technical claim. |
 | `com.finnvek.knittools.MeasurementsLocalizationTest` | Measurement resource parity, placeholders, quantities, and selected presentation contracts. | Resource checks do not replace calculator/factual review. |
 | `com.finnvek.knittools.PatternReadingAssistanceLocalizationTest` | Reading-assistance key coverage. | Does not prove wording correctly describes a rendered action. |
 | `com.finnvek.knittools.ProjectDocumentLocalizationTest` | Project-document resource coverage. | Does not establish document-operation consequences. |
@@ -694,7 +693,7 @@ These are existing classes to select when the changed scope warrants them. Excep
 | Locale-sensitive output | `ui.LocaleSensitiveFormattingSourceTest`, `ui.components.LocaleFormattingTest`, `domain.calculator.LocaleNumberFormatterTest`, `ui.screens.insights.InsightsRowFormattingTest` |
 | Durations and pace | `domain.calculator.DurationDisplayFormatterTest`, `domain.calculator.MinutesPerRowFormatterTest` |
 | Measurement calculations | `domain.calculator.MeasurementCalculatorTest`, `domain.calculator.MeasurementNumberParserTest`, `domain.calculator.MeasurementNumberFormatterTest` |
-| Increase/decrease and examples | `domain.calculator.IncreaseDecreaseCalculatorTest`, `domain.calculator.InstructionParserTest`, `InstructionHintLocalizationTest` |
+| Increase/decrease | `domain.calculator.IncreaseDecreaseCalculatorTest` |
 | Cast-on and yarn | `domain.calculator.CastOnCalculatorTest`, `domain.calculator.YarnEstimatorTest`, `domain.calculator.YarnUsageCalculatorTest`, `domain.model.StandardYarnWeightTest` |
 | Reference data | `domain.calculator.AbbreviationDataTest`, `ChartSymbolDataTest`, `NeedleSizeDataTest`, `SizeChartDataTest`, `ReferenceDataSourceTest` in the same calculator package |
 | Reference screen contracts | `ui.screens.needles.NeedleSizeLabelTest`, `ui.screens.sizecharts.SizeChartScreenSourceTest` |
@@ -712,7 +711,7 @@ Device-side tests also exist, including `ui.screens.counter.YarnUsageLocalizatio
 4. A failed command, unavailable report, or test startup failure is not a pass. Diagnose the owning scope and rerun when possible.
 5. If another chat changes an input during a check, discard the affected result and rerun after the inputs are stable.
 6. Run debug assembly only when needed for the planned rendered check or a relevant build concern. A doc-only change does not require an APK build.
-7. Add/update a focused test only for a real uncovered regression mechanism, such as argument reversal or a changed parser example. Do not add tests whose only assertion is that every edited sentence equals its new spelling.
+7. Add/update a focused test only for a real uncovered regression mechanism, such as argument reversal. Do not add tests whose only assertion is that every edited sentence equals its new spelling.
 8. Fix regressions introduced by the authorized work. Record unrelated pre-existing failures separately; do not weaken checks to get green output.
 9. Do not use mocks as proof of actual database commit/rollback or device rendering. Such behavior is outside a normal text edit; escalate its scope if relevant.
 10. Stop validation once the changed behavior and required language checks are adequately proven. No unrelated scans, dependency checks, benchmarks, or broad cleanup.

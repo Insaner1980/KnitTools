@@ -275,10 +275,6 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_widget_body">Füge das Zähler-Widget hinzu und zähle, ohne die App zu öffnen.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="pro_prompt_instruction_paste_title">Fülle den Rechner aus deiner Anleitung</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="pro_prompt_instruction_paste_body">Füge eine Anweisung ein, und die Zahlen werden für dich eingetragen.</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_trial_terms">14 Tage kostenlos testen. Keine Zahlungsmethode nötig, und die Testphase wird nie kostenpflichtig.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_purchase_terms">Pro ist ein einmaliger Kauf. Alles, was du erstellt hast, bleibt verfügbar.</string>
@@ -300,8 +296,6 @@
     <string name="onboarding_pro_retention_pattern_pdf">Bereits hinzugefügte Anleitungen und PDFs bleiben verfügbar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_retention_widget">Deine Projekt- und Zählerdaten bleiben in KnitTools verfügbar.</string>
-    <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_retention_paste">Die Rechner bleiben kostenlos nutzbar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_intro">Mehr Projekte, mehr Möglichkeiten</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -337,7 +331,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_workflow_title">Zählen und Arbeitsabläufe</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_group_workflow_body">Füge Wiederholungs-, Formgebungs- und Abschnittszähler, Reihenerinnerungen und das Startbildschirm-Widget hinzu. Erstelle aus Anleitungsfotos eine PDF und fülle Rechner mit eingefügten Anweisungen.</string>
+    <string name="onboarding_pro_group_workflow_body">Füge Wiederholungs-, Formgebungs- und Abschnittszähler, Reihenerinnerungen und das Startbildschirm-Widget hinzu. Erstelle aus Anleitungsfotos eine PDF.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_insights_title">Einblicke</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->

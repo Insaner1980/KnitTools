@@ -748,10 +748,7 @@ private fun NavGraphBuilder.toolsGraph(navController: NavHostController) {
         }
         gaugeDestination(navController)
         composable(Screen.IncreaseDecrease.route) {
-            IncreaseDecreaseScreen(
-                onBack = { navController.popBackStack() },
-                onSeePro = { navController.navigateSingleTopTo(Screen.ProUpgrade.route) },
-            )
+            IncreaseDecreaseScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.CastOn.route) {
             CastOnScreen(onBack = { navController.popBackStack() })
@@ -778,10 +775,7 @@ private fun NavGraphBuilder.gaugeDestination(navController: NavHostController) {
                 },
             ),
     ) {
-        GaugeScreen(
-            onBack = { navController.popBackStack() },
-            onSeePro = { navController.navigateSingleTopTo(Screen.ProUpgrade.route) },
-        )
+        GaugeScreen(onBack = { navController.popBackStack() })
     }
 }
 

@@ -8,6 +8,14 @@ import org.junit.Test
 
 class CounterStringResourcesSourceTest {
     @Test
+    fun `reminder confirmation quotes are escaped in every locale`() {
+        ProjectSourceFiles.configuredResourceDirectories().forEach { directory ->
+            val text = ProjectSourceFiles.textResources(directory).getValue("delete_reminder_confirm").textContent
+            assertFalse("$directory has an unescaped reminder quote", Regex("""(?<!\\)"""").containsMatchIn(text))
+        }
+    }
+
+    @Test
     fun `Finnish rounds target format uses kierros`() {
         val source = ProjectSourceFiles.read("app/src/main/res/values-fi/strings.xml")
         val format = counterString(source, "counter_round_value_of_target_format")

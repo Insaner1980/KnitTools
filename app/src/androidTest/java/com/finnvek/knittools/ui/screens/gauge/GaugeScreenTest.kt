@@ -31,12 +31,9 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -65,8 +62,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.domain.model.MeasurementUnit
-import com.finnvek.knittools.pro.ProState
-import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
@@ -188,7 +183,7 @@ class GaugeScreenTest {
                 LocalDensity provides Density(LocalDensity.current.density, 1f),
             ) {
                 KnitToolsTheme {
-                    GaugeContent(GaugeUiState(ready = true, task = task.value, fields = fields), {}, {}, { false })
+                    GaugeContent(GaugeUiState(ready = true, task = task.value, fields = fields), {}, {})
                 }
             }
         }
@@ -508,7 +503,7 @@ class GaugeScreenTest {
                 LocalConfiguration provides localized.resources.configuration,
             ) {
                 KnitToolsTheme(isDarkTheme = false) {
-                    GaugeContent(state.value, onAction = {}, onBack = { backCount++ }, onPaste = { false })
+                    GaugeContent(state.value, onAction = {}, onBack = { backCount++ })
                 }
             }
         }
@@ -520,55 +515,6 @@ class GaugeScreenTest {
         composeRule.onNodeWithTag("measurement_project_unavailable").assertIsDisplayed()
         composeRule.onNodeWithContentDescription(localized.getString(R.string.back)).performClick()
         composeRule.runOnIdle { assertEquals(1, backCount) }
-    }
-
-    @Test
-    fun existingProPasteActionStaysGatedAndAcceptedInputContinuesOnce() {
-        val localized = localizedContext(Locale.US)
-        val state = mutableStateOf(GaugeUiState(ready = true))
-        val actions = mutableListOf<GaugeAction>()
-        composeRule.setContent {
-            CompositionLocalProvider(
-                LocalContext provides localized,
-                LocalConfiguration provides localized.resources.configuration,
-            ) {
-                KnitToolsTheme(isDarkTheme = false) {
-                    GaugeContent(
-                        state.value,
-                        onAction = { actions += it },
-                        onBack = {},
-                        onPaste = {
-                            actions += GaugeAction.Paste(it)
-                            true
-                        },
-                    )
-                }
-            }
-        }
-        val pasteLabel = localized.getString(R.string.paste_instruction)
-        composeRule.onNodeWithText(pasteLabel).performScrollTo().assertIsDisplayed()
-        composeRule
-            .onNodeWithContentDescription(localized.getString(R.string.pro_badge_locked_description))
-            .assertDoesNotExist()
-        composeRule.runOnIdle { state.value = state.value.copy(proAccessReady = true) }
-        composeRule
-            .onNodeWithContentDescription(
-                localized.getString(R.string.pro_badge_locked_description),
-                substring = true,
-            ).assertIsDisplayed()
-        composeRule.runOnIdle {
-            state.value = state.value.copy(proState = ProState(status = ProStatus.PRO_PURCHASED))
-        }
-        composeRule.onNodeWithText(pasteLabel).performScrollTo().performClick()
-        composeRule
-            .onNode(
-                hasSetTextAction() and hasText(localized.getString(R.string.instruction_hint_gauge)),
-            ).performScrollTo()
-            .performTextReplacement("22 stitches and 30 rows per 10cm")
-        composeRule.onAllNodesWithText(pasteLabel)[1].performScrollTo().performClick()
-        composeRule.waitUntil(5_000) { actions.filterIsInstance<GaugeAction.Paste>().size == 1 }
-        composeRule.onAllNodesWithText(pasteLabel).assertCountEquals(1)
-        composeRule.runOnIdle { assertEquals(1, actions.filterIsInstance<GaugeAction.Paste>().size) }
     }
 
     private fun verifyNarrowLayout(dark: Boolean) {
@@ -696,7 +642,6 @@ class GaugeScreenTest {
                     handle,
                     PreferencesManager(context),
                     entryPoint.counterRepository(),
-                    entryPoint.proManager(),
                 )
             viewModelStore.put("measurement-" + modelNumber++, model)
         }

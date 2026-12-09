@@ -85,6 +85,37 @@ exit $LASTEXITCODE
             }
         }
     }
+    $previousRoot = [Environment]::GetEnvironmentVariable('ANDROID_CHECK_ROOT', 'Process')
+    $previousTokens = [Environment]::GetEnvironmentVariable('PMD_CPD_MINIMUM_TOKENS', 'Process')
+    $custom = Join-Path $fixture 'custom'
+    $target = Join-Path $custom 'tools/InvokeProjectCheck.ps1'
+    try {
+        $env:ANDROID_CHECK_ROOT = $custom
+        Set-Content -LiteralPath $target -Value '$global:LASTEXITCODE = 0'
+        $env:PMD_CPD_MINIMUM_TOKENS = $null
+        & (Join-Path $project 'tools/pc.ps1') -PlanOnly
+        if (Test-Path -LiteralPath Env:PMD_CPD_MINIMUM_TOKENS) { throw 'pc left its temporary default in the caller' }
+        $env:PMD_CPD_MINIMUM_TOKENS = '73'
+        & (Join-Path $project 'tools/pc.ps1') -PlanOnly
+        if ($env:PMD_CPD_MINIMUM_TOKENS -ne '73') { throw 'pc changed the caller default' }
+        $count += 2
+
+        Set-Content -LiteralPath $target -Value 'Write-Error "synthetic checker argument rejection"; $global:LASTEXITCODE = 0'
+        $previousErrorPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            & (Join-Path $project 'tools/tc.ps1') -SyntheticInvalidArgument
+            throw 'tc did not stop on the forwarded checker error'
+        } catch {
+            if ($_.Exception.Message -notlike '*synthetic checker argument rejection*') { throw }
+        } finally {
+            $ErrorActionPreference = $previousErrorPreference
+        }
+        $count++
+    } finally {
+        $env:ANDROID_CHECK_ROOT = $previousRoot
+        $env:PMD_CPD_MINIMUM_TOKENS = $previousTokens
+    }
     Write-Output "check-wrapper-portability-test: $count passed; isolated targets only"
 } finally {
     $resolved = [IO.Path]::GetFullPath($fixture)

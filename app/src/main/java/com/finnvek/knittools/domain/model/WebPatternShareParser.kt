@@ -7,7 +7,17 @@ private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*(://[^\s<>\"]+)
 private val POTENTIAL_UNSUPPORTED_URL_PATTERN =
     Regex("""(?i)\b[a-z][a-z0-9+.-]*(:(?![a-z][a-z0-9+.-]*://)[^\s<>\"]+)?""")
 
-private fun Regex.urlMatches(text: CharSequence): Sequence<MatchResult> = findAll(text).filter { it.groups[1] != null }
+private val ADJACENT_URL_WRAPPER = Regex("""(?i)(?<=[)\]}])[(\[{]+(?=[a-z][a-z0-9+.-]*://)""")
+
+private fun Regex.urlRanges(text: CharSequence): Sequence<IntRange> =
+    sequence {
+        var startIndex = 0
+        while (true) {
+            val match = findAll(text, startIndex).firstOrNull { it.groups[1] != null } ?: break
+            startIndex = match.sharedUrlEnd(text)
+            yield(match.range.first until startIndex)
+        }
+    }
 
 sealed interface WebPatternShareParseResult {
     data class WebLink(
@@ -41,22 +51,20 @@ fun parseWebPatternSharedText(
         return WebPatternShareParseResult.TooLong
     }
     if (text.isNullOrBlank()) return WebPatternShareParseResult.Empty
-    val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlMatches(text)
+    val potentialUrls = POTENTIAL_UNSUPPORTED_URL_PATTERN.urlRanges(text)
     if (potentialUrls.any { it.exceedsSharedUrlLimit(text) }) {
         return WebPatternShareParseResult.TooLong
     }
 
     val distinctUrls = linkedMapOf<String, WebPatternUrl>()
-    var foundMatch = false
-    for (match in SHARED_URL_PATTERN.urlMatches(text)) {
-        foundMatch = true
-        val candidate = match.sharedUrlCandidate(text)
+    for (range in SHARED_URL_PATTERN.urlRanges(text)) {
+        val candidate = text.subSequence(range.first, range.last + 1).toString().sharedUrlCandidate(text, range)
         val validation =
             validateWebPatternUrl(candidate) as? WebPatternUrlValidation.Valid
                 ?: return WebPatternShareParseResult.Invalid
         distinctUrls.putIfAbsent(validation.value.canonicalUrl, validation.value)
     }
-    if (!foundMatch) {
+    if (distinctUrls.isEmpty()) {
         return if (potentialUrls.any()) {
             WebPatternShareParseResult.Invalid
         } else {
@@ -74,16 +82,32 @@ fun parseWebPatternSharedText(
     }
 }
 
-private fun MatchResult.exceedsSharedUrlLimit(text: CharSequence): Boolean {
-    if (value.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
-    val unwrapped = value.trimExplicitWrapper(text.getOrNull(range.first - 1))
+private fun IntRange.exceedsSharedUrlLimit(text: CharSequence): Boolean {
+    if (last - first + 1 <= WEB_PATTERN_URL_MAX_LENGTH) return false
+    val value = text.subSequence(first, last + 1).toString()
+    val unwrapped = value.trimExplicitWrappers(text, first)
     if (unwrapped.length <= WEB_PATTERN_URL_MAX_LENGTH) return false
     val sentenceUrl = value.trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
     return sentenceUrl.length > WEB_PATTERN_URL_MAX_LENGTH ||
-        sentenceUrl != sharedUrlCandidate(text)
+        sentenceUrl != value.sharedUrlCandidate(text, this)
 }
 
-private fun MatchResult.sharedUrlCandidate(text: CharSequence): String {
+private fun MatchResult.sharedUrlEnd(text: CharSequence): Int {
+    val urlStart = range.first
+    val preceding = text.getOrNull(urlStart - 1) ?: return range.last + 1
+    if (preceding !in SHARED_OPENING_DELIMITERS) return range.last + 1
+    val token = value
+    for (wrapper in ADJACENT_URL_WRAPPER.findAll(token)) {
+        val previous = token.substring(0, wrapper.range.first)
+        if (previous != previous.trimExplicitWrappers(text, urlStart)) return urlStart + wrapper.range.first
+    }
+    return range.last + 1
+}
+
+private fun String.sharedUrlCandidate(
+    text: CharSequence,
+    range: IntRange,
+): String {
     val hasSurroundingText =
         (range.first - 1 downTo 0)
             .asSequence()
@@ -103,9 +127,14 @@ private fun MatchResult.sharedUrlCandidate(text: CharSequence): String {
         (precedingCharacter == '<' && followingCharacter == '>') ||
             (precedingCharacter == '"' && followingCharacter == '"')
     return if (pairedWrapper) {
-        value
+        this
     } else {
-        value.trimSharedUrlPunctuation(hasSurroundingText, precedingCharacter)
+        val unwrapped = trimExplicitWrappers(text, range.first)
+        if (unwrapped != this || !hasSurroundingText || '?' in this || '#' in this) {
+            unwrapped
+        } else {
+            dropUnmatchedClosingSuffix().trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
+        }
     }
 }
 
@@ -114,19 +143,28 @@ private fun sanitizeSharedWebPatternTitle(subject: String?): String {
     return (validateWebPatternTitle(subject) as? WebPatternTitleValidation.Valid)?.value.orEmpty()
 }
 
-private fun String.trimSharedUrlPunctuation(
-    hasSurroundingText: Boolean,
-    precedingCharacter: Char?,
+private fun String.trimExplicitWrappers(
+    text: CharSequence,
+    start: Int,
 ): String {
-    val unwrapped = trimExplicitWrapper(precedingCharacter)
-    if (unwrapped != this) return unwrapped
-    if (!hasSurroundingText || '?' in this || '#' in this) return this
-    return dropUnmatchedClosingSuffix().trimEnd { it in SHARED_SENTENCE_PUNCTUATION }
+    val preceding = text.getOrNull(start - 1) ?: return this
+    if (preceding !in SHARED_OPENING_DELIMITERS) return trimExplicitWrapper(preceding)
+    var wrapperStart = start - 1
+    while (wrapperStart > 0 && text[wrapperStart - 1] in SHARED_OPENING_DELIMITERS) wrapperStart--
+    val balances = delimiterBalances()
+    var end = length
+    for (index in wrapperStart until start) {
+        val wrapper = SHARED_OPENING_DELIMITERS.indexOf(text[index])
+        var close = end - 1
+        while (close >= 0 && this[close] in SHARED_SENTENCE_PUNCTUATION) close--
+        if (close < 0 || this[close] != SHARED_CLOSING_DELIMITERS[wrapper] || balances[wrapper] <= 0) break
+        balances[wrapper]--
+        end = close
+    }
+    return substring(0, end)
 }
 
 private fun String.trimExplicitWrapper(precedingCharacter: Char?): String {
-    val openingDelimiterIndex = precedingCharacter?.let { SHARED_OPENING_DELIMITERS.indexOf(it) } ?: -1
-    if (openingDelimiterIndex >= 0) return dropUnmatchedClosingSuffix(openingDelimiterIndex)
     val closingQuote =
         when (precedingCharacter) {
             '\'' -> '\''
@@ -141,7 +179,7 @@ private fun String.trimExplicitWrapper(precedingCharacter: Char?): String {
     return this
 }
 
-private fun String.dropUnmatchedClosingSuffix(wrapperIndex: Int? = null): String {
+private fun String.dropUnmatchedClosingSuffix(): String {
     val delimiterBalances = delimiterBalances()
     var trimmedEnd = length
     var index = lastIndex
@@ -154,7 +192,6 @@ private fun String.dropUnmatchedClosingSuffix(wrapperIndex: Int? = null): String
             }
 
             delimiterIndex >= 0 && delimiterBalances[delimiterIndex] > 0 -> {
-                if (wrapperIndex != null) return if (delimiterIndex == wrapperIndex) substring(0, index) else this
                 delimiterBalances[delimiterIndex] -= 1
                 trimmedEnd = index
                 index -= 1

@@ -40,7 +40,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.nio.file.Files
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SavedPatternRepositoryDomainApiTest {
@@ -212,7 +211,7 @@ class SavedPatternRepositoryDomainApiTest {
                     UnconfinedTestDispatcher(testScheduler),
                 )
 
-            val filesDir = Files.createTempDirectory("knittools-import").toFile()
+            val filesDir = temporary.newFolder()
             val pdf = File(filesDir, "pattern.pdf")
             try {
                 pdf.writeText("%PDF-1.7")
@@ -310,12 +309,9 @@ class SavedPatternRepositoryDomainApiTest {
     @Test
     fun `saved pattern repository finds reusable imported PDF with same content`() =
         runTest {
-            val filesDir =
-                java.nio.file.Files
-                    .createTempDirectory("knittools-files")
-                    .toFile()
-            val existingFile = java.io.File(filesDir, "pattern_pdfs/1/pattern.pdf")
-            val candidateFile = java.io.File(filesDir, "pattern_pdfs/1/pattern-1.pdf")
+            val filesDir = temporary.newFolder()
+            val existingFile = File(filesDir, "pattern_pdfs/1/pattern.pdf")
+            val candidateFile = File(filesDir, "pattern_pdfs/1/pattern-1.pdf")
             requireNotNull(existingFile.parentFile).mkdirs()
             existingFile.writeText("pdf bytes")
             candidateFile.writeText("pdf bytes")

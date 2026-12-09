@@ -2,6 +2,7 @@ package com.finnvek.knittools.repository
 
 import android.content.Context
 import com.finnvek.knittools.data.local.CounterProjectDao
+import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.SavedPatternDao
 import com.finnvek.knittools.data.local.SavedPatternEntity
@@ -211,7 +212,23 @@ class WebPatternRepositoryTest {
             coEvery { dao.getByCanonicalUrlExcludingId("https://example.com/new", 7L) } returns null
             coEvery { dao.getAllOnce() } returns listOf(current)
             val updated = slot<SavedPatternEntity>()
-            val repository = repository()
+            var transactionRuns = 0
+            var active: Int? = null
+            val transactions = mutableListOf<Int?>()
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        active = ++transactionRuns
+                        try {
+                            return block()
+                        } finally {
+                            active = null
+                        }
+                    }
+                }
+            coEvery { dao.update(capture(updated)) } answers { transactions += active }
+            coEvery { projectDao.updateLinkedPatternName(7L, "New title", any()) } answers { transactions += active }
+            val repository = repository(runner)
 
             val result =
                 repository.updateWebPattern(
@@ -227,6 +244,7 @@ class WebPatternRepositoryTest {
             assertEquals("https://example.com/thumb.jpg", updated.captured.thumbnailUrl)
             assertTrue(updated.captured.updatedAt > current.updatedAt)
             coVerify(exactly = 1) { projectDao.updateLinkedPatternName(7L, "New title", updated.captured.updatedAt) }
+            assertEquals(listOf(1, 1), transactions)
         }
 
     // CPD-ON
@@ -435,12 +453,14 @@ class WebPatternRepositoryTest {
             }
         }
 
-    private fun repository(): SavedPatternRepository =
+    private fun repository(
+        transactionRunner: DatabaseTransactionRunner = ImmediateDatabaseTransactionRunner,
+    ): SavedPatternRepository =
         SavedPatternRepository(
             dao = dao,
             context = context,
             counterProjectDao = projectDao,
-            transactionRunner = ImmediateDatabaseTransactionRunner,
+            transactionRunner = transactionRunner,
             ioDispatcher = UnconfinedTestDispatcher(),
         )
 

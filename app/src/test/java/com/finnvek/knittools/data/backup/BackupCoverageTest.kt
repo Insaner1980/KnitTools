@@ -41,7 +41,8 @@ class BackupCoverageTest {
     }
 
     @Test fun deeplyNestedInputIsRejectedBeforeDeserialization() {
-        assertThrows(BackupException::class.java) { BackupFormat.requireJsonDepth("[".repeat(100_000), 4) }
+        BackupFormat.requireJsonDepth("[[[[1]]]]", 4)
+        assertThrows(BackupException::class.java) { BackupFormat.requireJsonDepth("[[[[[1]]]]]", 4) }
         BackupFormat.requireJsonDepth("""["text with [brackets]",1]""", 1)
     }
 }

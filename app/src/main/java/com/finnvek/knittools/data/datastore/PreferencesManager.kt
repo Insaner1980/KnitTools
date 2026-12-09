@@ -65,6 +65,7 @@ class PreferencesManager
         private val _storedAppLanguageApplied = MutableStateFlow(false)
         val storedAppLanguageApplied: StateFlow<Boolean> = _storedAppLanguageApplied.asStateFlow()
         private val languageMutex = Mutex()
+        private var systemLanguageHandoffStarted = false
 
         val preferences: Flow<AppPreferences> =
             context.dataStore.safePreferencesData.map { prefs ->
@@ -184,7 +185,7 @@ class PreferencesManager
                         } else if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
                             syncAppLanguageMirror()
                         } else {
-                            migrateStoredLanguageToSystemIfNeeded(prefs)
+                            return@withLock migrateStoredLanguageToSystemIfNeeded(prefs)
                         }
                         true
                     }
@@ -223,14 +224,17 @@ class PreferencesManager
             }
         }
 
-        private suspend fun migrateStoredLanguageToSystemIfNeeded(prefs: Preferences) {
-            val storedLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE])
-            if (storedLanguage != AppLanguage.SYSTEM && currentAppLanguageTags().isEmpty()) {
-                applyAppLanguage(storedLanguage)
+        private suspend fun migrateStoredLanguageToSystemIfNeeded(prefs: Preferences): Boolean {
+            if (!systemLanguageHandoffStarted) {
+                val storedLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE])
+                if (storedLanguage != AppLanguage.SYSTEM && currentAppLanguageTags().isEmpty()) {
+                    applyAppLanguage(storedLanguage)
+                }
+                systemLanguageHandoffStarted = true
             }
 
             val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
-            context.dataStore.editPreferencesSafely {
+            return context.dataStore.editPreferencesSafely {
                 it[KEY_APP_LANGUAGE] = currentLanguage.value
                 it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
             }

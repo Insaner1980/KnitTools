@@ -156,10 +156,8 @@ class App :
 
     private fun observePrivacyChoices() {
         if (BuildConfig.CRASH_REPORTING_ENABLED) {
-            applicationScope.launch(ioDispatcher) {
-                preferencesManager.get().privacyChoices.map { it?.crashGeneration }.distinctUntilChanged().collect {
-                    processCrashReporting.applyConsent(this@App, it)
-                }
+            applicationScope.launch {
+                processCrashReporting.observeConsent(this@App)
             }
         }
         if (BuildConfig.POSTHOG_ENABLED && BuildConfig.POSTHOG_PROJECT_TOKEN.isNotBlank()) {

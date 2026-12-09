@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.data.local.PatternAnnotationDao
+import com.finnvek.knittools.data.local.PatternAnnotationEntity
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
@@ -110,7 +112,7 @@ class PatternAnnotationPageLimitViewModelTest {
     fun hidingEditableLayerRejectsPendingGestureAndOrdinaryWrites() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             val model = route.viewModel()
             val store = androidx.lifecycle.ViewModelStore().apply { put("hidden-layer-writes", model) }
             try {
@@ -136,7 +138,7 @@ class PatternAnnotationPageLimitViewModelTest {
     fun longStrokeKeepsItsEndpointAndStaysWithinThePayloadLimit() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             val model = route.viewModel()
             val store = androidx.lifecycle.ViewModelStore().apply { put("long-stroke", model) }
             try {
@@ -161,8 +163,8 @@ class PatternAnnotationPageLimitViewModelTest {
     fun hiddenEditablePageCannotBeCleared() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
-            every { route.annotationRepository.observePage(41L, 0) } returns flowOf(listOf(annotation(41L, 0)))
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns flowOf(listOf(annotation(41L, 0)))
             val model = route.viewModel()
             val store = androidx.lifecycle.ViewModelStore().apply { put("hidden-layer", model) }
             try {
@@ -173,6 +175,53 @@ class PatternAnnotationPageLimitViewModelTest {
                 model.clearEditablePage()
                 runCurrent()
                 coVerify(exactly = 0) { route.annotationRepository.clearPage(any(), any()) }
+            } finally {
+                store.clear()
+            }
+        }
+
+    @Test
+    fun `annotation retry retains the read error until an empty page is loaded`() =
+        runTest {
+            val dao = mockk<PatternAnnotationDao>()
+            val route = projectRoute(PatternAnnotationRepository(dao))
+            val failFirstRead = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val masterPage = MutableStateFlow(emptyList<PatternAnnotationEntity>())
+            var attempts = 0
+            every { dao.observePage(31L, 0) } returns masterPage
+            every { dao.observePage(41L, 0) } returns
+                flow {
+                    if (attempts++ == 0) {
+                        emit(emptyList())
+                        failFirstRead.await()
+                        throw IOException("Page unavailable")
+                    }
+                    release.await()
+                    emit(emptyList())
+                }
+            val model = route.viewModel()
+            val store = androidx.lifecycle.ViewModelStore().apply { put("retry-page", model) }
+            try {
+                runCurrent()
+                assertEquals(PatternAnnotationLoadError.NONE, model.uiState.value.loadError)
+                failFirstRead.complete(Unit)
+                runCurrent()
+                assertEquals(PatternAnnotationLoadError.READ_FAILED, model.uiState.value.loadError)
+                advanceTimeBy(repositoryReadRetryDelayMillis(attempt = 0))
+                runCurrent()
+                assertEquals(2, attempts)
+                masterPage.value = listOf(annotation(31L, 0).toEntity())
+                runCurrent()
+                assertEquals(PatternAnnotationLoadError.READ_FAILED, model.uiState.value.loadError)
+
+                release.complete(Unit)
+                runCurrent()
+                assertEquals(PatternAnnotationLoadError.NONE, model.uiState.value.loadError)
+                assertTrue(
+                    model.uiState.value.projectAnnotations
+                        .isEmpty(),
+                )
             } finally {
                 store.clear()
             }
@@ -194,8 +243,8 @@ class PatternAnnotationPageLimitViewModelTest {
                     ShapePayload(NormalizedPatternPoint(0f, 0f), NormalizedPatternPoint(1f, 1f), 0, 2f),
                     0L,
                 )
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(listOf(visible))
-            every { annotationRepository.observePage(31L, 1) } returns
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(listOf(visible))
+            every { annotationRepository.observePage(31L, 1, any()) } returns
                 flow { throw PatternAnnotationPageLimitException() }
             val viewModel =
                 PatternAnnotationViewModel(
@@ -220,6 +269,7 @@ class PatternAnnotationPageLimitViewModelTest {
             )
             assertEquals(null, viewModel.uiState.value.editableLayerId)
             viewModel.eraseStrokeAt(NormalizedPatternPoint(0.5f, 0.5f))
+            runCurrent()
             coVerify(exactly = 0) { annotationRepository.deleteAnnotation(any()) }
             viewModel.setCurrentPage(0)
             advanceUntilIdle()
@@ -295,7 +345,7 @@ class PatternAnnotationViewModelTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             val masterLayer = layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns masterLayer
-            every { annotationRepository.observePage(31L, any()) } answers {
+            every { annotationRepository.observePage(31L, any(), any()) } answers {
                 // CPD-ON
                 flowOf(listOf(annotation(layerId = 31L, page = secondArg())))
             }
@@ -344,8 +394,8 @@ class PatternAnnotationViewModelTest {
     fun `project route combines read only master and editable project annotations`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(31L, 0) } returns flowOf(listOf(annotation(31L, 0)))
-            every { route.annotationRepository.observePage(41L, 0) } returns flowOf(listOf(annotation(41L, 0)))
+            every { route.annotationRepository.observePage(31L, 0, any()) } returns flowOf(listOf(annotation(31L, 0)))
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns flowOf(listOf(annotation(41L, 0)))
 
             val viewModel = route.viewModel()
             advanceUntilIdle()
@@ -377,9 +427,9 @@ class PatternAnnotationViewModelTest {
     fun `selection prioritizes project layer and ignores annotations in hidden layers`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(31L, 0) } returns
+            every { route.annotationRepository.observePage(31L, 0, any()) } returns
                 flowOf(listOf(annotation(layerId = 31L, page = 0, zIndex = 100L)))
-            every { route.annotationRepository.observePage(41L, 0) } returns flowOf(listOf(annotation(41L, 0)))
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns flowOf(listOf(annotation(41L, 0)))
             val viewModel = route.viewModel()
             advanceUntilIdle()
             val hitPoint = NormalizedPatternPoint(0.5f, 0.5f)
@@ -416,8 +466,8 @@ class PatternAnnotationViewModelTest {
     fun `project keeps active annotation document when saved pattern link disappears`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
-            every { route.annotationRepository.observePage(41L, 0) } returns
+            every { route.annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns
                 flowOf(listOf(annotation(layerId = 41L, page = 0)))
             val viewModel = route.viewModel()
             advanceUntilIdle()
@@ -447,7 +497,7 @@ class PatternAnnotationViewModelTest {
             val masterLayer = layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } throws
                 IOException("temporary") andThen masterLayer
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             val viewModel =
                 PatternAnnotationViewModel(
                     SavedStateHandle(mapOf("savedPatternId" to 12L)),
@@ -489,7 +539,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             val masterLayer = layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns masterLayer
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } returns 55L
             val viewModel =
                 PatternAnnotationViewModel(
@@ -539,7 +589,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, any()) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, any(), any()) } returns flowOf(emptyList())
             val viewModel =
                 PatternAnnotationViewModel(
                     SavedStateHandle(mapOf("savedPatternId" to 12L)),
@@ -571,7 +621,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } throws IOException("write failed")
             // CPD-ON
             val viewModel =
@@ -617,7 +667,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } throws CancellationException("cancelled")
             val viewModel =
                 PatternAnnotationViewModel(
@@ -647,7 +697,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } returns 55L
             coEvery { annotationRepository.deleteAnnotation(55L) } throws CancellationException("cancelled")
             val viewModel =
@@ -686,7 +736,7 @@ class PatternAnnotationGestureTest {
             val writeGate = CompletableDeferred<Unit>()
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } coAnswers {
                 writeGate.await()
                 55L
@@ -734,7 +784,7 @@ class PatternAnnotationGestureTest {
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } returns 61L
             val removed = mockk<DeletedPatternAnnotations>()
             coEvery { annotationRepository.deleteAnnotation(61L) } returns removed
@@ -795,7 +845,7 @@ class PatternAnnotationGestureTest {
             }
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns
                 layer(id = 31L, owner = PatternAnnotationOwner.SavedPattern(12L, documentKey))
-            every { annotationRepository.observePage(31L, 0) } returns
+            every { annotationRepository.observePage(31L, 0, any()) } returns
                 flowOf(listOf(lowerShape, topShape, separateShape))
             val viewModel =
                 PatternAnnotationViewModel(
@@ -877,7 +927,7 @@ class PatternAnnotationGestureTest {
             every { layerRepository.observeLayers(any()) } returns flowOf(listOf(projectLayer))
             every { projectDocumentRepository.observeDocuments(7L) } returns flowOf(listOf(projectDocument()))
             coEvery { layerRepository.getOrCreateMasterLayer(12L, documentKey) } returns masterLayer
-            every { annotationRepository.observePage(31L, 0) } returns
+            every { annotationRepository.observePage(31L, 0, any()) } returns
                 flowOf(
                     listOf(
                         PatternAnnotation(
@@ -890,7 +940,7 @@ class PatternAnnotationGestureTest {
                         ),
                     ),
                 )
-            every { annotationRepository.observePage(41L, 0) } returns flowOf(emptyList())
+            every { annotationRepository.observePage(41L, 0, any()) } returns flowOf(emptyList())
             coEvery { annotationRepository.insertAnnotation(any()) } returns 202L
             val viewModel =
                 PatternAnnotationViewModel(
@@ -1017,8 +1067,8 @@ class PatternAnnotationOrderingViewModelTest {
             )
 
         init {
-            every { route.annotationRepository.observePage(31L, 0) } returns flowOf(emptyList())
-            every { route.annotationRepository.observePage(41L, 0) } returns annotations
+            every { route.annotationRepository.observePage(31L, 0, any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns annotations
             coEvery { route.annotationRepository.replaceIfUnchanged(any(), any()) } coAnswers {
                 val changed = secondArg<List<PatternAnnotation>>().associateBy { it.id }
                 annotations.value = annotations.value.map { changed[it.id] ?: it }
@@ -1064,7 +1114,7 @@ class PatternAnnotationPressureViewModelTest {
     fun `tool switches keep pen preference while highlighter input draft and payload ignore pressure`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             val saved = mutableListOf<PatternAnnotation>()
             coEvery { route.annotationRepository.insertAnnotation(capture(saved)) } answers { saved.size.toLong() }
             val viewModel = route.viewModel()
@@ -1148,7 +1198,7 @@ class PatternAnnotationDocumentSelectionTest {
         val route = projectRoute()
         val gate = CompletableDeferred<Unit>()
         val writes = mutableListOf<PatternAnnotation>()
-        every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+        every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
         coEvery { route.annotationRepository.insertAnnotation(any()) } coAnswers {
             writes += firstArg<PatternAnnotation>()
             if (writes.size == 1) {
@@ -1198,7 +1248,7 @@ class PatternAnnotationDocumentSelectionTest {
     fun `degenerate shape is discarded without blocking the next valid stroke`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             coEvery { route.annotationRepository.insertAnnotation(any()) } returns 101L
             val viewModel = route.viewModel()
             advanceUntilIdle()
@@ -1223,7 +1273,7 @@ class PatternAnnotationDocumentSelectionTest {
         runTest {
             val route = projectRoute()
             val gate = CompletableDeferred<Unit>()
-            every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             coEvery { route.annotationRepository.insertAnnotation(any()) } returnsMany listOf(101L, 102L)
             coEvery { route.annotationRepository.deleteAnnotation(101L) } coAnswers {
                 gate.await()
@@ -1261,7 +1311,7 @@ class PatternAnnotationDocumentSelectionTest {
             route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
             coEvery { route.layerRepository.getOrCreateMasterLayer(13L, secondaryKey) } returns
                 layer(id = 32L, owner = PatternAnnotationOwner.SavedPattern(13L, secondaryKey))
-            every { route.annotationRepository.observePage(any(), 0) } answers {
+            every { route.annotationRepository.observePage(any(), 0, any()) } answers {
                 flowOf(listOf(annotation(layerId = firstArg(), page = 0)))
             }
             val viewModel = route.viewModel()
@@ -1312,7 +1362,7 @@ class PatternAnnotationDocumentSelectionTest {
             route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
             coEvery { route.layerRepository.getOrCreateMasterLayer(13L, secondaryKey) } returns
                 layer(id = 32L, owner = PatternAnnotationOwner.SavedPattern(13L, secondaryKey))
-            every { route.annotationRepository.observePage(any(), 0) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), 0, any()) } returns flowOf(emptyList())
             coEvery { route.annotationRepository.insertAnnotation(any()) } coAnswers {
                 writeGate.await()
                 77L
@@ -1356,7 +1406,7 @@ class PatternAnnotationDocumentSelectionTest {
             val allAnnotations = listOf(31L, 32L, 41L, 42L).map { annotation(layerId = it, page = 0) }
             coEvery { route.layerRepository.getOrCreateMasterLayer(13L, secondaryKey) } returns
                 layer(id = 32L, owner = PatternAnnotationOwner.SavedPattern(13L, secondaryKey))
-            every { route.annotationRepository.observePage(any(), 0) } answers {
+            every { route.annotationRepository.observePage(any(), 0, any()) } answers {
                 val layerId = firstArg<Long>()
                 flowOf(allAnnotations.filter { it.layerId == layerId })
             }
@@ -1388,7 +1438,7 @@ class PatternAnnotationDocumentSelectionTest {
     fun `history keeps only the newest 50 of 51 committed commands`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), 0) } returns flowOf(emptyList())
+            every { route.annotationRepository.observePage(any(), 0, any()) } returns flowOf(emptyList())
             var nextId = 0L
             val deletedIds = mutableListOf<Long>()
             coEvery { route.annotationRepository.insertAnnotation(any()) } answers { ++nextId }
@@ -1428,8 +1478,8 @@ class PatternAnnotationDocumentSelectionTest {
             val route = projectRoute()
             val master = listOf(trackerAnnotation(101L, 31L, 0), trackerAnnotation(102L, 31L, 0))
             val project = trackerAnnotation(103L, 41L, 0)
-            every { route.annotationRepository.observePage(31L, 0) } returns flowOf(master)
-            every { route.annotationRepository.observePage(41L, 0) } returns flowOf(listOf(project))
+            every { route.annotationRepository.observePage(31L, 0, any()) } returns flowOf(master)
+            every { route.annotationRepository.observePage(41L, 0, any()) } returns flowOf(listOf(project))
             val viewModel = route.viewModel()
             advanceUntilIdle()
             assertEquals(setOf(101L, 102L), viewModel.uiState.value.trackerHighlights.keys)
@@ -1459,7 +1509,7 @@ class PatternAnnotationDocumentSelectionTest {
                     trackerAnnotation(id = 102L, layerId = 41L, page = 1),
                     trackerAnnotation(id = 103L, layerId = 41L, page = 2),
                 )
-            every { fixture.route.annotationRepository.observePage(any(), 0) } returns flowOf(emptyList())
+            every { fixture.route.annotationRepository.observePage(any(), 0, any()) } returns flowOf(emptyList())
             coEvery { fixture.route.annotationRepository.getForLayersForExport(any(), any(), any()) } returns trackers
             val viewModel = fixture.route.viewModel(pdfExporter = fixture.exporter)
             advanceUntilIdle()
@@ -1490,7 +1540,7 @@ class PatternAnnotationDocumentSelectionTest {
             val project = fixture.route.project
             project.value = project.value.copy(count = 9_999)
             val trackers = (0..2).map { index -> trackerAnnotation(101L + index, 41L, index) }
-            every { fixture.route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+            every { fixture.route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
             coEvery { fixture.route.annotationRepository.getForLayersForExport(any(), any(), any()) } returns trackers
             val viewModel = fixture.route.viewModel(pdfExporter = fixture.exporter)
             advanceUntilIdle()
@@ -1508,7 +1558,7 @@ class PatternAnnotationDocumentSelectionTest {
     fun `export rejects annotation limit plus one before exporter or success state`() =
         runTest {
             val fixture = PdfExportFixture()
-            every { fixture.route.annotationRepository.observePage(any(), 0) } returns flowOf(emptyList())
+            every { fixture.route.annotationRepository.observePage(any(), 0, any()) } returns flowOf(emptyList())
             coEvery {
                 fixture.route.annotationRepository.getForLayersForExport(
                     any(),
@@ -1545,7 +1595,7 @@ class PatternAnnotationDocumentSelectionTest {
         val sourceUri = mockk<Uri>()
         val destinationRequests = mutableListOf<String>()
         every { sourceUri.toString() } returns "file:///document-51.pdf"
-        every { route.annotationRepository.observePage(any(), 0) } returns flowOf(emptyList())
+        every { route.annotationRepository.observePage(any(), 0, any()) } returns flowOf(emptyList())
         coEvery {
             route.annotationRepository.getForLayersForExport(
                 any(),
@@ -1584,7 +1634,7 @@ class PatternAnnotationDocumentSelectionTest {
     fun `detaching document hides retained annotation layers`() =
         runTest {
             val route = projectRoute()
-            every { route.annotationRepository.observePage(any(), 0) } answers {
+            every { route.annotationRepository.observePage(any(), 0, any()) } answers {
                 flowOf(listOf(annotation(layerId = firstArg(), page = 0)))
             }
             val viewModel = route.viewModel()
@@ -2298,7 +2348,7 @@ private class WriteFixture(
         coEvery { repository.getForTextEdit(any()) } coAnswers {
             rows.value.firstOrNull { it.id == firstArg<PatternAnnotation>().id }
         }
-        every { repository.observePage(any(), any()) } answers {
+        every { repository.observePage(any(), any(), any()) } answers {
             val layerId = firstArg<Long>()
             val page = secondArg<Int>()
             rows.map { current -> current.filter { it.layerId == layerId && it.page == page } }
@@ -3132,7 +3182,7 @@ private class ExportFixture(
             coEvery { route.layerRepository.getOrCreateMasterLayer(libraryId, owner.documentKey) } returns
                 layer(31L, owner)
         }
-        every { route.annotationRepository.observePage(any(), any()) } returns flowOf(emptyList())
+        every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
         coEvery { route.annotationRepository.getForLayersForExport(any(), any(), any()) } answers {
             val ids = firstArg<List<Long>>()
             queries += ids
@@ -3280,10 +3330,9 @@ private data class PdfExportFixture(
     val style: PatternAnnotationRenderStyle = mockk(),
 )
 
-private fun projectRoute(): ProjectRoute {
+private fun projectRoute(annotationRepository: PatternAnnotationRepository = mockk()): ProjectRoute {
     val counterRepository = mockk<CounterRepository>()
     val layerRepository = mockk<PatternAnnotationLayerRepository>()
-    val annotationRepository = mockk<PatternAnnotationRepository>()
     val projectDocumentRepository = mockk<ProjectDocumentRepository>()
     val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
     val projectOwner = PatternAnnotationOwner.Project(7L, documentKey)

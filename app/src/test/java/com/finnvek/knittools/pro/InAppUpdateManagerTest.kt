@@ -177,12 +177,27 @@ class InAppUpdateManagerTest {
     }
 
     @Test
+    fun `resume ignores an undefined install status without an update in progress`() {
+        val removed =
+            mockk<AppUpdateInfo> {
+                every { updateAvailability() } returns UpdateAvailability.UPDATE_NOT_AVAILABLE
+                every { installStatus() } returns InstallStatus.DOWNLOADED
+            }
+        every { appUpdateManager.appUpdateInfo } returnsMany listOf(successTask(downloadedInfo()), successTask(removed))
+        val manager = InAppUpdateManager(appUpdateManager)
+
+        manager.checkDownloadedOnResume()
+        assertTrue(manager.downloadedUpdatePromptId.value > 0L)
+        manager.checkDownloadedOnResume()
+
+        assertEquals(0L, manager.downloadedUpdatePromptId.value)
+        verify(exactly = 0) { removed.installStatus() }
+    }
+
+    @Test
     fun `downloaded prompt is emitted only once while same update remains downloaded`() =
         runTest {
-            val updateInfo =
-                mockk<AppUpdateInfo> {
-                    every { installStatus() } returns InstallStatus.DOWNLOADED
-                }
+            val updateInfo = downloadedInfo()
             every { appUpdateManager.appUpdateInfo } returns successTask(updateInfo)
             val manager = InAppUpdateManager(appUpdateManager)
 
@@ -207,16 +222,16 @@ class InAppUpdateManagerTest {
         manager.checkDownloadedOnResume()
         manager.cleanup()
         manager.checkDownloadedOnResume()
-        obsolete.succeed(mockk { every { installStatus() } returns InstallStatus.DOWNLOADED })
+        obsolete.succeed(downloadedInfo())
 
         assertEquals(0L, manager.downloadedUpdatePromptId.value)
-        current.succeed(mockk { every { installStatus() } returns InstallStatus.DOWNLOADED })
+        current.succeed(downloadedInfo())
         assertEquals(1L, manager.downloadedUpdatePromptId.value)
     }
 
     @Test
     fun `restart requests at most one completion while installation is pending`() {
-        val info = mockk<AppUpdateInfo> { every { installStatus() } returns InstallStatus.DOWNLOADED }
+        val info = downloadedInfo()
         every { appUpdateManager.appUpdateInfo } returns successTask(info)
         every { appUpdateManager.completeUpdate() } returns pendingTask<Void>().task
         val manager = InAppUpdateManager(appUpdateManager)
@@ -230,10 +245,10 @@ class InAppUpdateManagerTest {
     }
 
     @Test
-    fun `completeUpdate failure re-emits downloaded prompt`() =
+    fun `completeUpdate failure waits for confirmed downloaded status before restoring the prompt`() =
         runTest {
             val install = pendingTask<Void>()
-            val info = mockk<AppUpdateInfo> { every { installStatus() } returns InstallStatus.DOWNLOADED }
+            val info = downloadedInfo()
             every { appUpdateManager.appUpdateInfo } returns successTask(info)
             every { appUpdateManager.completeUpdate() } returns install.task
             val manager = InAppUpdateManager(appUpdateManager)
@@ -249,13 +264,17 @@ class InAppUpdateManagerTest {
                 every { appUpdateManager.appUpdateInfo } returns recheck.task
                 install.fail(IllegalStateException("install failed"))
                 recheck.fail(IllegalStateException("status unavailable"))
+                expectNoEvents()
+
+                every { appUpdateManager.appUpdateInfo } returns successTask(downloadedInfo())
+                manager.checkDownloadedOnResume()
                 assertEquals(2L, awaitItem())
             }
         }
 
     @Test
     fun `downloaded state survives activity cleanup and failed installation remains retryable`() {
-        val updateInfo = mockk<AppUpdateInfo> { every { installStatus() } returns InstallStatus.DOWNLOADED }
+        val updateInfo = downloadedInfo()
         val install = pendingTask<Void>()
         every { appUpdateManager.appUpdateInfo } returns successTask(updateInfo)
         every { appUpdateManager.completeUpdate() } returns install.task
@@ -279,6 +298,12 @@ class InAppUpdateManagerTest {
         manager.completeUpdate(2L)
         verify(exactly = 2) { appUpdateManager.completeUpdate() }
     }
+
+    private fun downloadedInfo(): AppUpdateInfo =
+        mockk {
+            every { updateAvailability() } returns UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+            every { installStatus() } returns InstallStatus.DOWNLOADED
+        }
 
     private fun flexibleUpdateInfo(): AppUpdateInfo =
         mockk {

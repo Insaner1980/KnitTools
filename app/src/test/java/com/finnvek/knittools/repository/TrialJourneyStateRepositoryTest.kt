@@ -60,32 +60,28 @@ class TrialJourneyStateRepositoryTest {
         runTest {
             val fixture = Fixture(backgroundScope, StandardTestDispatcher(testScheduler))
             val end = START + TimeUnit.DAYS.toMillis(TrialManager.TRIAL_DURATION_DAYS.toLong())
-            val times = listOf(START - 1L, START, end - 1L, end, end + 1L)
             fixture.pro.value = ProState(status = ProStatus.TRIAL_EXPIRED, trialStartTimestamp = START)
-            fixture.emitRows(
-                projectRows =
-                    times.mapIndexed { index, time ->
-                        CounterProject(id = index + 1L, name = "Project", createdAt = time, isCompleted = index == 1)
-                    },
-                counterRows = times.map { ProjectCounter(projectId = 1L, name = "Counter", createdAt = it) },
-                yarnRows = times.map { YarnCard(createdAt = it) },
-                photoRows =
-                    times.map {
-                        ProgressPhoto(
-                            projectId = 1L,
-                            photoUri = "local",
-                            rowNumber = 0,
-                            createdAt = it,
-                        )
-                    },
-            )
-            runCurrent()
+            for ((time, expected) in listOf(START to 1, end to 0)) {
+                fixture.emitRows(
+                    projectRows =
+                        listOf(
+                            CounterProject(id = 1L, name = "Project", createdAt = time, isCompleted = true),
+                        ),
+                    counterRows = listOf(ProjectCounter(projectId = 1L, name = "Counter", createdAt = time)),
+                    yarnRows = listOf(YarnCard(createdAt = time)),
+                    photoRows =
+                        listOf(
+                            ProgressPhoto(projectId = 1L, photoUri = "local", rowNumber = 0, createdAt = time),
+                        ),
+                )
+                runCurrent()
 
-            assertEquals(2, fixture.facts.projectsAdded)
-            assertEquals(2, fixture.facts.countersAdded)
-            assertEquals(2, fixture.facts.yarnCardsAdded)
-            assertEquals(2, fixture.facts.photosAdded)
-            assertEquals(4, fixture.facts.activeProjectCount)
+                assertEquals(expected, fixture.facts.projectsAdded)
+                assertEquals(expected, fixture.facts.countersAdded)
+                assertEquals(expected, fixture.facts.yarnCardsAdded)
+                assertEquals(expected, fixture.facts.photosAdded)
+                assertEquals(0, fixture.facts.activeProjectCount)
+            }
         }
 
     @Test

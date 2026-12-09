@@ -26,29 +26,70 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
           break;
         }
       }
-      const shareBlock = code.slice(index, endIndex);
+      const apply = /^Intent\.ACTION_SEND(?:_MULTIPLE)?\s*\)\s*\.apply\s*\{/.exec(code.slice(index, endIndex));
+      const bodyStart = apply ? index + apply[0].length : index;
+      let bodyEnd = endIndex;
+      if (apply) {
+        let braces = 1;
+        for (const token of code.slice(bodyStart, endIndex).matchAll(/[{}]/g)) {
+          braces += token[0] === "{" ? 1 : -1;
+          if (braces === 0) {
+            bodyEnd = bodyStart + token.index;
+            break;
+          }
+        }
+      }
+      const shareBlock = code.slice(bodyStart, bodyEnd);
       if (!shareBlock.includes("Intent.EXTRA_STREAM")) return [];
 
-      const hasReadGrant = shareBlock.includes("FLAG_GRANT_READ_URI_PERMISSION");
-      const streamUri = /\bputExtra\s*\(\s*Intent\.EXTRA_STREAM\s*,\s*([\w.]+)\s*\)/.exec(shareBlock)?.[1];
-      const assignments = [...shareBlock.matchAll(/\bclipData\s*=(?!=)/g)];
+      // Only unconditional, unqualified operations on this Intent's apply receiver can prove a grant.
+      const receiverCode = withoutNestedBlocks(shareBlock);
+      const flagChanges = /(?<![\w.])(?:(addFlags|setFlags|removeFlags)\s*\(([^()]*)\)|flags\s*=(?!=)\s*([^;\r\n]+))/g;
+      let hasReadGrant = false;
+      for (const [, operation, argument, assignment] of receiverCode.matchAll(flagChanges)) {
+        const readGrant = /\bFLAG_GRANT_READ_URI_PERMISSION\b/.test(argument ?? assignment ?? "");
+        if (operation === "addFlags") hasReadGrant ||= readGrant;
+        else if (operation === "removeFlags") hasReadGrant &&= !readGrant;
+        else hasReadGrant = readGrant;
+      }
+      const streamUri = /(?<![\w.])putExtra\s*\(\s*Intent\.EXTRA_STREAM\s*,\s*([\w.]+)\s*\)/.exec(receiverCode)?.[1];
+      const assignments = [...receiverCode.matchAll(/(?<![\w.])clipData\s*=(?!=)/g)];
       const lastAssignment = assignments.at(-1);
       const clipUri = lastAssignment && /^\bclipData\s*=\s*ClipData\.(?:newRawUri\s*\([^,]*,|newUri\s*\([^,]*,[^,]*,)\s*([\w.]+)\s*\)/
-        .exec(shareBlock.slice(lastAssignment.index))?.[1];
+        .exec(receiverCode.slice(lastAssignment.index))?.[1];
       // Only a direct same-URI assignment is enough to dismiss this review candidate.
       const hasClipData = streamUri != null && clipUri === streamUri;
-      if (hasReadGrant && hasClipData) return [];
+      const uncertainWrites = [...shareBlock.matchAll(/\b(?:removeFlags\s*\(|setFlags\s*\(|flags\s*=|clipData\s*=)/g)]
+        .some((write) => receiverCode.slice(write.index, write.index + write[0].length) !== write[0]);
+      const hasControlFlow = /\b(?:if|else|when|for|while|do|return|throw)\b|&&|\|\||\?:/.test(receiverCode);
+      if (apply && hasReadGrant && hasClipData && !uncertainWrites && !hasControlFlow) return [];
+
+      const issue = hasControlFlow || uncertainWrites
+        ? "EXTRA_STREAM content URI share without a proven unconditional read grant and ClipData assignment"
+        : hasReadGrant
+          ? "EXTRA_STREAM content URI share without ClipData"
+          : "EXTRA_STREAM content URI share without FLAG_GRANT_READ_URI_PERMISSION";
 
       return [
         candidate(
           "android-uri-share-without-clipdata",
           content,
           index,
-          hasReadGrant
-            ? "EXTRA_STREAM content URI share without ClipData"
-            : "EXTRA_STREAM content URI share without FLAG_GRANT_READ_URI_PERMISSION",
+          issue,
         ),
       ];
     });
   },
 };
+
+function withoutNestedBlocks(code: string): string {
+  let depth = 0;
+  return code.replace(/[\s\S]/g, (character) => {
+    if (character === "{") depth++;
+    if (character === "}") {
+      depth--;
+      return " ";
+    }
+    return depth === 0 || /[\r\n]/.test(character) ? character : " ";
+  });
+}

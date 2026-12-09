@@ -336,11 +336,15 @@ class AuditPart15RoomTest {
                     ),
                 )
                 app.backupRepository.get().export(Uri.fromFile(archive))
+                val archivedProject = requireNotNull(live.counterProjectDao().getProject(id))
+                live.clearAllTables()
+                assertTrue(live.counterProjectDao().getAllProjectsOnce().isEmpty())
                 status(ProStatus.TRIAL_EXPIRED)
                 val selection = java.util.UUID.randomUUID()
                 app.backupRepository.get().prepare(Uri.fromFile(archive), selection)
                 app.backupRepository.get().restore(selection)
                 val restored = live.counterProjectDao().getAllProjectsOnce().single()
+                assertEquals(archivedProject.copy(id = restored.id), restored)
                 assertEquals(3, counters.getCountersForProject(restored.id).first().size)
                 assertEquals(1, yarn.getAllCards().first().size)
                 assertEquals(

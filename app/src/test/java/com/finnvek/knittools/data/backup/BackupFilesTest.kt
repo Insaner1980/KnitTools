@@ -230,6 +230,14 @@ class BackupFilesTest {
 
         fun document(reference: String) = mutableMapOf<String, JsonElement>("localPdfUri" to JsonPrimitive(reference))
 
+        val copied = document("$path#2")
+        current.rebase("project_documents", copied)
+        assertTrue(
+            copied
+                .getValue("localPdfUri")
+                .jsonPrimitive.content
+                .startsWith("file:"),
+        )
         assertThrows(BackupException::class.java) { legacy.rebase("project_documents", document("$path#2")) }
         for (suffix in listOf("", "1", "02", "2001", "2#3")) {
             assertThrows(BackupException::class.java) { current.rebase("project_documents", document("$path#$suffix")) }

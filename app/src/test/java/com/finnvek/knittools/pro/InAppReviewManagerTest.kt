@@ -122,7 +122,7 @@ class InAppReviewManagerTest {
             try {
                 testScheduler.runCurrent()
                 verify(exactly = 1) { play.requestReviewFlow() }
-                verify(exactly = 1) { play.launchReviewFlow(any(), any()) }
+                verify(exactly = 0) { play.launchReviewFlow(any(), any()) }
                 assertFalse(persisted.value[requested] == true)
             } finally {
                 allowWrites.complete(Unit)
@@ -133,6 +133,7 @@ class InAppReviewManagerTest {
             assertTrue(persisted.value[requested] == true)
             assertEquals(20, persisted.value[actionCount])
             verify(exactly = 1) { play.requestReviewFlow() }
+            verify(exactly = 1) { play.launchReviewFlow(any(), any()) }
         }
 
     @Test

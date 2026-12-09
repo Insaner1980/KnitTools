@@ -256,6 +256,32 @@ class DeletionCleanupOrderingTest {
         }
 
     @Test
+    fun `cancellation reported after bulk deletion only cleans files for confirmed missing rows`() =
+        runTest {
+            val dao = mockk<ProgressPhotoDao>(relaxed = true)
+            val storage = mockk<ProgressPhotoStorage>(relaxed = true)
+            val context = mockk<Context>(relaxed = true)
+            val retained = photoEntity(id = 4L, uri = SECOND_PHOTO_URI)
+            coEvery { dao.getByIds(listOf(PHOTO_ID, 4L)) } returns listOf(photoEntity(), retained) andThen
+                listOf(retained)
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        block()
+                        throw CancellationException("Commit happened before the caller resumed")
+                    }
+                }
+            val repository =
+                ProgressPhotoRepository(dao, storage, context, UnconfinedTestDispatcher(testScheduler), runner)
+
+            val failure = runCatching { repository.deletePhotos(listOf(PHOTO_ID, 4L)) }.exceptionOrNull()
+
+            assertTrue(failure is CancellationException)
+            verify(exactly = 1) { storage.deletePhoto(context, PROJECT_ID, PHOTO_URI) }
+            verify(exactly = 0) { storage.deletePhoto(context, PROJECT_ID, SECOND_PHOTO_URI) }
+        }
+
+    @Test
     fun `bulk photo database failure leaves all physical files untouched`() =
         runTest {
             val dao = mockk<ProgressPhotoDao>(relaxed = true)

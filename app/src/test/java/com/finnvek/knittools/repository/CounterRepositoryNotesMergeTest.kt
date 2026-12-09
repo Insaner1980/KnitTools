@@ -5,6 +5,29 @@ import org.junit.Test
 
 class CounterRepositoryNotesMergeTest {
     @Test
+    fun `concurrent edits to separate lines preserve both changes without stale copies`() {
+        val base = "Needles: 3\nYarn: cotton"
+        val local = "Needles: 4\nYarn: cotton"
+        val external = "Needles: 3\nYarn: wool"
+        val merged = "Needles: 4\nYarn: wool"
+
+        assertEquals(merged, mergeProjectNotes(base, local, external))
+        assertEquals(merged, mergeProjectNotes(base, external, local))
+        assertEquals(merged, mergeProjectNotes(base, local, merged))
+    }
+
+    @Test
+    fun `a line insertion or deletion merges with a separate line replacement`() {
+        val base = "Needles: 3\nGauge: 20\nYarn: cotton"
+        val external = "Needles: 3\nGauge: 20\nYarn: wool"
+        val deleted = "Needles: 3\nYarn: cotton"
+        val inserted = "Needles: 3\nHook: 2\nGauge: 20\nYarn: cotton"
+
+        assertEquals("Needles: 3\nYarn: wool", mergeProjectNotes(base, deleted, external))
+        assertEquals("Needles: 3\nHook: 2\nGauge: 20\nYarn: wool", mergeProjectNotes(base, inserted, external))
+    }
+
+    @Test
     fun replayingDeletionOfARepeatedBlockPreservesTheCommittedMerge() {
         val separator = "\n\n---\n\n"
         val base = "A${separator}A"

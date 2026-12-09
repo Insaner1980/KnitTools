@@ -16,6 +16,7 @@ import java.lang.reflect.Proxy
 class AuditPart15AnalyticsTest {
     @Test fun everyAllowedEventRespectsConsentAndContainsOnlyAllowlistedProperties() {
         val captured = mutableListOf<Pair<String, Map<*, *>>>()
+        val nonEventProperties = mutableListOf<List<Map<*, *>?>>()
         var initializations = 0
         val client =
             Proxy.newProxyInstance(
@@ -24,8 +25,13 @@ class AuditPart15AnalyticsTest {
             ) { _, method, args ->
                 if (method.name == "capture") {
                     captured +=
-                        (args[0] as String) to
-                        (args.filterIsInstance<Map<*, *>>().firstOrNull() ?: emptyMap<Any, Any>())
+                        (args[0] as String) to (args[2] as? Map<*, *> ?: emptyMap<Any, Any>())
+                    nonEventProperties +=
+                        listOf(
+                            args[3] as Map<*, *>?, // User properties
+                            args[4] as Map<*, *>?, // Set-once user properties
+                            args[5] as Map<*, *>?, // Groups
+                        )
                 }
                 when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
@@ -80,6 +86,8 @@ class AuditPart15AnalyticsTest {
         assertFalse(captured.toString().contains("987"))
         assertFalse(captured.toString().contains("private-text"))
         assertTrue(captured.all { it.second["\$geoip_disable"] == true })
+        assertEquals(captured.size, nonEventProperties.size)
+        assertTrue(nonEventProperties.all { arguments -> arguments.all { it.isNullOrEmpty() } })
         analytics.setEnabled(false)
         val count = captured.size
         UsageEvent.entries.forEach(analytics::track)

@@ -6,6 +6,49 @@ import org.junit.Test
 
 class InstructionParserTest {
     @Test
+    fun `fractional counts and swatch measurements are rejected without breaking decimals`() {
+        val fractions =
+            listOf(
+                "Increase 1/2 stitches across 20 stitches",
+                "Increase 1/2 evenly across 20 stitches",
+                "Width is 3 1/2 inches with 20 stitches",
+                "Height is 1/2 in with 12 rows",
+                "Swatch height is 1/2 and contains 12 rows",
+                "Measured 3-1/2 in with 20 stitches",
+                "My swatch is 3½ in with 20 stitches",
+                "Gauge: 20 / 1 1/2 inches",
+                "Width is 3/2 inches with a gauge of 20 stitches",
+            )
+        fractions.forEach { input ->
+            assertTrue(input, InstructionParser.parse(input) is ParsedInstruction.Failure)
+        }
+        val decimal = InstructionParser.parse("Width is 5.5 inches with 20 stitches") as ParsedInstruction.GaugeSwatch
+        assertEquals(5.5, requireNotNull(decimal.width), 0.0)
+        assertEquals(20, requireNotNull(decimal.stitches))
+    }
+
+    @Test
+    fun `paired stitch and row labels distinguish a slash gauge from a fractional stitch count`() {
+        for (suffix in listOf("", " per 10 cm")) {
+            assertEquals(ParsedInstruction.Gauge(20.0, 28.0), InstructionParser.parse("Gauge: 20/28 sts/rows$suffix"))
+        }
+        assertEquals(
+            ParsedInstruction.Gauge(20.0, 28.0, ParsedInstruction.GaugeUnit.PER_4_INCHES),
+            InstructionParser.parse("Over 4 inches, gauge 20/28 sts/rows"),
+        )
+        val unsupported =
+            listOf(
+                "Gauge: 1/2 sts per 10 cm",
+                "Gauge: 20/28 sts/rows per 10 cm, width is 1/2 in",
+                "Gauge: 20/28 sts/rows, width is 1/2 in",
+                "Gauge: 20/28 sts/rows per 5 cm",
+            )
+        for (input in unsupported) {
+            assertTrue(input, InstructionParser.parse(input) is ParsedInstruction.Failure)
+        }
+    }
+
+    @Test
     fun swatchWidthUsesItsOwnLengthUnit() {
         val parsed = InstructionParser.parse("I got 18 stitches per 3 inches using 30 cm needles")
         assertEquals(

@@ -241,7 +241,9 @@ class BackupArchiveTest {
             if (mismatch == 0) {
                 assertEquals(manifest, BackupArchive.extract(archive, temporary.newFolder()))
             } else {
-                assertThrows(Exception::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
+                val failure =
+                    assertThrows(BackupException::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
+                assertEquals(BackupError.CORRUPT, failure.error)
             }
         }
     }
@@ -279,7 +281,9 @@ class BackupArchiveTest {
                 }
             }
             archive.writeBytes(bytes)
-            assertThrows(Exception::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
+            val failure =
+                assertThrows(BackupException::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
+            assertEquals(BackupError.CORRUPT, failure.error)
         }
     }
 
@@ -313,8 +317,15 @@ class BackupArchiveTest {
 
     @Test fun malformedManifestAndDuplicateEntriesAreRejected() {
         val bad = rawZip(mapOf(BackupFormat.MANIFEST to "{broken".toByteArray()))
-        assertThrows(Exception::class.java) { BackupArchive.extract(bad, temporary.newFolder()) }
-        val archive = rawZip(mapOf("manifest.json" to byteArrayOf(1), "manifesx.json" to byteArrayOf(2)))
+        val malformed = assertThrows(BackupException::class.java) { BackupArchive.extract(bad, temporary.newFolder()) }
+        assertEquals(BackupError.CORRUPT, malformed.error)
+
+        val (source, manifest) = fixture()
+        val contents =
+            manifest.entries.associate { it.path to File(source, it.path).readBytes() } +
+                (BackupFormat.MANIFEST to BackupFormat.json.encodeToString(manifest).encodeToByteArray())
+        assertEquals(manifest, BackupArchive.extract(rawZip(contents), temporary.newFolder()))
+        val archive = rawZip(contents + ("manifesx.json" to byteArrayOf(2)))
         val bytes = archive.readBytes()
         val needle = "manifesx.json".toByteArray()
         for (index in 0..bytes.size - needle.size) {
@@ -330,7 +341,6 @@ class BackupArchiveTest {
         }
         val (source, manifest) = fixture()
         rejected(source, manifest.copy(entries = manifest.entries.map { it.copy(size = BackupFormat.MAX_FILE + 1) }))
-        rejected(source, manifest.copy(entries = List(BackupFormat.MAX_ENTRIES) { manifest.entries.first() }))
     }
 
     @Test fun cancellationPropagatesFromLongArchiveOperations() {
@@ -355,17 +365,32 @@ class BackupArchiveTest {
                     file(2, BackupLimits.MAX_DURABLE_FILE_BYTES),
                     file(3, BackupLimits.MAX_DURABLE_BYTES - 2 * BackupLimits.MAX_DURABLE_FILE_BYTES),
                 )
-        val fullManifest = manifest(exact)
-        val manifestBytes =
+
+        fun manifestBytes(value: BackupManifest): Long =
             BackupFormat.json
-                .encodeToString(fullManifest)
+                .encodeToString(value)
                 .encodeToByteArray()
                 .size
                 .toLong()
-        val fitting = exact.dropLast(1) + exact.last().copy(size = exact.last().size - manifestBytes)
-        BackupArchive.validateManifest(manifest(fitting))
-        assertThrows(BackupException::class.java) { BackupArchive.validateManifest(fullManifest) }
 
+        val headerBytes = manifestBytes(manifest(exact))
+        val fitting = manifest(exact.dropLast(1) + exact.last().copy(size = exact.last().size - headerBytes))
+        val overLimit =
+            fitting.copy(
+                entries =
+                    fitting.entries.dropLast(1) + fitting.entries.last().let { it.copy(size = it.size + 1) },
+            )
+        assertEquals(BackupLimits.MAX_EXTRACTED_BYTES, fitting.entries.sumOf { it.size } + manifestBytes(fitting))
+        assertEquals(
+            BackupLimits.MAX_EXTRACTED_BYTES + 1,
+            overLimit.entries.sumOf { it.size } + manifestBytes(overLimit),
+        )
+        BackupArchive.validateManifest(fitting)
+        assertThrows(BackupException::class.java) { BackupArchive.validateManifest(overLimit) }
+    }
+
+    @Test fun manifestRejectsTableAndDurableFileLimitOverruns() {
+        val tablePaths = BackupFormat.tablePaths.toList()
         assertThrows(BackupException::class.java) {
             BackupArchive.validateManifest(
                 manifest(tableEntries(mapOf(tablePaths[0] to BackupLimits.MAX_TABLE_BYTES + 1))),

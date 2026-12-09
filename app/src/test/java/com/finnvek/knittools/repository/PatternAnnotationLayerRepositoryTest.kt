@@ -22,8 +22,14 @@ class PatternAnnotationLayerRepositoryTest {
             val runner = CountingTransactionRunner()
             val repository = PatternAnnotationLayerRepository(dao, runner)
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
-            coEvery { dao.getSavedPatternLayer(12L, documentKey) } returns null
-            coEvery { dao.insert(any()) } returns 41L
+            coEvery { dao.getSavedPatternLayer(12L, documentKey) } answers {
+                assertTrue(runner.isRunning)
+                null
+            }
+            coEvery { dao.insert(any()) } answers {
+                assertTrue(runner.isRunning)
+                41L
+            }
 
             val layer = repository.getOrCreateMasterLayer(12L, documentKey)
 
@@ -51,7 +57,11 @@ class PatternAnnotationLayerRepositoryTest {
             val repository = PatternAnnotationLayerRepository(dao, runner)
             val documentKey = PatternAnnotationDocumentKey.savedPattern(12L)
             val existing = projectLayer(id = 51L, projectId = 7L, documentKey = documentKey, isActive = false)
-            coEvery { dao.getProjectLayer(7L, documentKey) } returns existing
+            coEvery { dao.getProjectLayer(7L, documentKey) } answers {
+                assertTrue(runner.isRunning)
+                existing
+            }
+            coEvery { dao.setActive(51L, true, any()) } answers { assertTrue(runner.isRunning) }
 
             val layer = repository.activateProjectLayer(7L, documentKey)
 
@@ -73,8 +83,14 @@ class PatternAnnotationLayerRepositoryTest {
             val runner = CountingTransactionRunner()
             val repository = PatternAnnotationLayerRepository(dao, runner)
             val documentKey = PatternAnnotationDocumentKey.savedPattern(13L)
-            coEvery { dao.getProjectLayer(7L, documentKey) } returns null
-            coEvery { dao.insert(any()) } returns 52L
+            coEvery { dao.getProjectLayer(7L, documentKey) } answers {
+                assertTrue(runner.isRunning)
+                null
+            }
+            coEvery { dao.insert(any()) } answers {
+                assertTrue(runner.isRunning)
+                52L
+            }
 
             val layer = repository.activateProjectLayer(7L, documentKey)
 
@@ -101,6 +117,8 @@ class PatternAnnotationLayerRepositoryTest {
             val runner = CountingTransactionRunner()
             val repository = PatternAnnotationLayerRepository(dao, runner)
 
+            coEvery { dao.deactivateProjectLayers(7L, any()) } answers { assertTrue(runner.isRunning) }
+
             repository.deactivateProjectLayers(7L)
 
             assertEquals(1, runner.runCount)
@@ -125,9 +143,17 @@ class PatternAnnotationLayerRepositoryTest {
 
 private class CountingTransactionRunner : DatabaseTransactionRunner {
     var runCount = 0
+        private set
+    var isRunning = false
+        private set
 
     override suspend fun <T> run(block: suspend () -> T): T {
         runCount += 1
-        return block()
+        isRunning = true
+        try {
+            return block()
+        } finally {
+            isRunning = false
+        }
     }
 }

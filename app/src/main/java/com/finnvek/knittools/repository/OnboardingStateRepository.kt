@@ -15,17 +15,20 @@ import com.finnvek.knittools.data.datastore.safePreferencesData
 import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.OnboardingStep
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -74,7 +77,11 @@ class OnboardingStateRepository internal constructor(
 
     val draft: Flow<OnboardingDraft?> =
         dataStore.data
-            .onEach(::removeLegacyPreferences)
+            .retryWhen { failure, attempt ->
+                if (failure !is IOException || attempt >= DRAFT_READ_RETRIES) return@retryWhen false
+                delay(100L shl attempt.toInt())
+                true
+            }.onEach(::removeLegacyPreferences)
             .map { prefs ->
                 prefs[KEY_JOURNEY_DRAFT]?.let {
                     try {
@@ -186,6 +193,7 @@ class OnboardingStateRepository internal constructor(
     }
 
     private companion object {
+        const val DRAFT_READ_RETRIES = 2L
         val draftJson = Json { ignoreUnknownKeys = true }
         val KEY_JOURNEY_DRAFT = stringPreferencesKey("journey_draft_v1")
         val KEY_INITIALIZED_VERSION = intPreferencesKey("initialized_version")

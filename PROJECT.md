@@ -9,7 +9,7 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | Inspected | November 30, 2026, Europe/Helsinki |
 | Checkout | Local working tree on `codex/welcome-privacy-measurement`, based on `67904fbd0b2bfd720b753e3a20f18d8566909909` |
 | App ID and namespace | `com.finnvek.knittools` |
-| App version | `1.0.0`, version code `1` |
+| App version | `1.0.0`, version code `3` |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
 | Room | Version 31, 20 tables, 219 columns, exported versions 1–31 |
@@ -1471,7 +1471,7 @@ Expected validation/missing/stale/feature failures use typed result models. Read
 
 ### Room ownership and constraints
 
-[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 31 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–31 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 30's identity hash is `ace4bffcc35c1793691d11a906a75b63`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 31 adds nullable counter units to active and saved sessions. Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows.
+[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 31 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–31 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 31's identity hash is `c7f795eb825e238818044caab161605c`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 31 adds nullable counter units to active and saved sessions. Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows.
 
 | Table | Entity / DAO | Canonical writer / meaning |
 | --- | --- | --- |
@@ -1621,6 +1621,7 @@ Primary key: `id` (auto-generated).
 | `durationSeconds` | INTEGER | No | `0` |
 | `rowsWorked` | INTEGER | No | `0` |
 | `zoneId` | TEXT | Yes | — |
+| `counterUnit` | TEXT | Yes | — |
 
 Indexes: `index_sessions_projectId` (`projectId`); `index_sessions_startedAt` (`startedAt`); `index_sessions_endedAt_startedAt` (`endedAt`, `startedAt`); `index_sessions_projectId_endedAt_startedAt` (`projectId`, `endedAt`, `startedAt`).
 
@@ -1637,6 +1638,7 @@ Primary key: `singletonId`.
 | `projectId` | INTEGER | No | — |
 | `startedAtWallMillis` | INTEGER | No | — |
 | `startZoneId` | TEXT | No | — |
+| `counterUnit` | TEXT | Yes | — |
 | `startRow` | INTEGER | No | — |
 | `lastObservedRow` | INTEGER | No | — |
 | `trustedLastObservedRow` | INTEGER | No | — |
@@ -1951,7 +1953,7 @@ Primary key is `attemptId` (TEXT). The unique `index_project_creation_receipts_p
 
 ### Migration chain
 
-Room exports every version 1–29. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
+Room exports every version 1–31. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
 
 | Transition | Implemented change / preservation boundary |
 | --- | --- |
@@ -1984,6 +1986,7 @@ Room exports every version 1–29. Versions 1→2 and 2→3 use declared auto-mi
 | 27→28 | `MIGRATION_27_28` adds nullable `counter_history.sessionUndoJson` TEXT for session row-accounting undo snapshots; preserves existing history with null snapshots |
 | 28→29 | `MIGRATION_28_29` adds ordinary project creation receipts and their unique project index |
 | 29→30 | Rebuilds `saved_patterns` with nullable `designerName`, clears localized import labels for legacy local PDFs and preserves saved IDs, document links, layers, annotations and triggers. [SavedPatternMigration30.kt](app/src/main/java/com/finnvek/knittools/data/local/SavedPatternMigration30.kt) |
+| 30→31 | `MIGRATION_30_31` adds nullable `counterUnit` to active and saved sessions. Earlier session rows retain null units and their original data. |
 
 Migration 24→25 requires a credible completion timestamp at/after creation; it does not invent all historical completion cycles. Session null zones and completion null zones keep the established current-device-zone fallback. Migration 18→19 must preserve tables that reference the rebuilt saved-pattern table; a successful table rebuild without those rows is not a correct migration.
 

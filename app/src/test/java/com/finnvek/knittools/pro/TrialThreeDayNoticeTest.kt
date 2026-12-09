@@ -21,6 +21,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.junit.After
@@ -49,11 +50,13 @@ class TrialThreeDayNoticeTest {
             val committed = CompletableDeferred<Unit>()
             val resume = CompletableDeferred<Unit>()
             var pauseNext = false
+            var refreshEntered = false
             val pausedStore =
                 object : DataStore<Preferences> {
                     override val data = delegate.data
 
                     override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                        if (committed.isCompleted) refreshEntered = true
                         val result = delegate.updateData(transform)
                         if (pauseNext) {
                             pauseNext = false
@@ -69,13 +72,19 @@ class TrialThreeDayNoticeTest {
             time.advanceDays(11L)
             pauseNext = true
             val claim = async { manager.claimTrialThreeDayNotice() }
-            committed.await()
-            time.advanceDays(3L)
-            val refresh = async(start = CoroutineStart.UNDISPATCHED) { manager.startTrial() }
-            assertFalse(refresh.isCompleted)
-            resume.complete(Unit)
+            val refresh =
+                try {
+                    withTimeout(5_000L) { committed.await() }
+                    time.advanceDays(3L)
+                    async(start = CoroutineStart.UNDISPATCHED) { manager.startTrial() }.also {
+                        assertFalse(refreshEntered)
+                    }
+                } finally {
+                    resume.complete(Unit)
+                }
             assertTrue(claim.await())
             assertEquals(TrialStartResult.AlreadyExpired, refresh.await())
+            assertTrue(refreshEntered)
             assertFalse(manager.trialState.value.isActive)
             assertEquals(0, manager.trialState.value.daysRemaining)
         }

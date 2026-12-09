@@ -265,14 +265,17 @@ class PatternAnnotationViewModel
         private val pageAnnotations =
             combine(layers, currentPage) { selection, page -> selection to page }
                 .flatMapLatest { (selection, page) ->
+                    val failedLayers = mutableSetOf<Long>()
                     combine(
-                        observePage(selection.masterLayer, page),
-                        observePage(selection.projectLayer, page),
+                        observePage(selection.masterLayer, page, failedLayers),
+                        observePage(selection.projectLayer, page, failedLayers),
                     ) { master, project ->
                         PageAnnotations(page = page, selection = selection, master = master, project = project)
                     }.catch { failure ->
                         if (failure !is PatternAnnotationPageLimitException) throw failure
                         emit(PageAnnotations(page = page, selection = selection, limitExceeded = true))
+                    }.onEach {
+                        if (failedLayers.isEmpty()) annotationReadFailed.value = false
                     }.onStart { emit(PageAnnotations()) }
                 }.onEach { annotations ->
                     interaction.update { state ->
@@ -285,7 +288,7 @@ class PatternAnnotationViewModel
                             state
                         }
                     }
-                }.withReadRecovery(annotationReadFailed)
+                }.retryOnRepositoryReadFailure { annotationReadFailed.value = true }
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.Eagerly,
@@ -1433,8 +1436,15 @@ class PatternAnnotationViewModel
         private fun observePage(
             layer: PatternAnnotationLayer?,
             page: Int,
-        ): Flow<List<PatternAnnotation>> =
-            layer?.let { annotationRepository.observePage(it.id, page) } ?: flowOf(emptyList())
+            failedLayers: MutableSet<Long>,
+        ): Flow<List<PatternAnnotation>> {
+            if (layer == null) return flowOf(emptyList())
+            return annotationRepository
+                .observePage(layer.id, page) {
+                    failedLayers += layer.id
+                    annotationReadFailed.value = true
+                }.onEach { failedLayers -= layer.id }
+        }
 
         private fun <T> Flow<T>.withReadRecovery(readFailed: MutableStateFlow<Boolean>): Flow<T> =
             retryOnRepositoryReadFailure { readFailed.value = true }

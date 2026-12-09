@@ -48,7 +48,11 @@ class BackupProviderAdmissionTest {
     private val workers = Executors.newSingleThreadExecutor()
     private val closers = Executors.newFixedThreadPool(2)
     private val watchdog = ScheduledThreadPoolExecutor(1).apply { removeOnCancelPolicy = true }
-    private val uri = mockk<Uri> { every { scheme } returns "content" }
+    private val uri =
+        mockk<Uri> {
+            every { scheme } returns "content"
+            every { authority } returns "backup"
+        }
 
     @After fun stopExecutors() {
         listOf(workers, closers, watchdog).forEach { it.shutdown() }
@@ -103,6 +107,41 @@ class BackupProviderAdmissionTest {
                 releaseOpen.countDown()
                 releaseClose.countDown()
                 releaseCancel.countDown()
+            }
+        }
+
+    @Test fun anotherProviderCanReadWhileTheTimedOutProviderIsStillBlocked() =
+        runBlocking {
+            val releaseOpen = CountDownLatch(1)
+            val anotherUri = mockk<Uri> { every { authority } returns "another" }
+            val anotherWorkers = Executors.newSingleThreadExecutor()
+            val io =
+                provider { _ ->
+                    Request(open = {
+                        releaseOpen.awaitBounded()
+                        throw IOException("Released stalled open")
+                    })
+                }
+            val another =
+                ContentResolverBackupProviderIo(
+                    BackupProviderEndpoint { _, _ ->
+                        Request(open = { Handle(input = ByteArrayInputStream("next backup".toByteArray())) })
+                    },
+                    2_000,
+                    anotherWorkers,
+                    watchdog,
+                    closers,
+                )
+            try {
+                assertTrue(runCatching { io.read(uri, temporary.newFile(), 1024) }.exceptionOrNull() is IOException)
+                assertReadAndWriteRejected(io)
+                val target = temporary.newFile()
+                another.read(anotherUri, target, 1024)
+                assertEquals("next backup", target.readText())
+            } finally {
+                releaseOpen.countDown()
+                anotherWorkers.shutdown()
+                assertTrue(anotherWorkers.awaitTermination(5, TimeUnit.SECONDS))
             }
         }
 

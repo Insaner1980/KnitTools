@@ -314,6 +314,30 @@ class WebPatternTextTest {
     }
 
     @Test
+    fun `share parser separates adjacent wrappers and preserves parentheses within URLs`() {
+        val first = "https://example.com/p(q)"
+        val second = "https://example.org/chart"
+        val nested = parseWebPatternSharedText("([($first)])", null) as WebPatternShareParseResult.WebLink
+        assertEquals(first, nested.url.originalUrl)
+        assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("($first)($second)", null))
+        assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("(($first))[$second]", null))
+
+        val embedded = "https://example.com/chart?next=($second)"
+        val link = parseWebPatternSharedText("($embedded)", null) as WebPatternShareParseResult.WebLink
+        assertEquals(embedded, link.url.originalUrl)
+    }
+
+    @Test
+    fun `share parser applies the length limit to each adjacent wrapped URL`() {
+        val url = "https://example.com/".padEnd(WEB_PATTERN_URL_MAX_LENGTH, 'a')
+        val otherUrl = url.replace("example.com", "example.org")
+        val repeated = parseWebPatternSharedText("($url)[$url]", null) as WebPatternShareParseResult.WebLink
+        assertEquals(url, repeated.url.originalUrl)
+        assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("($url)[$otherUrl]", null))
+        assertEquals(WebPatternShareParseResult.TooLong, parseWebPatternSharedText("($url)[${otherUrl}a]", null))
+    }
+
+    @Test
     fun `share parser rejects multiple distinct URLs including mixed Ravelry`() {
         assertTrue(
             parseWebPatternSharedText(

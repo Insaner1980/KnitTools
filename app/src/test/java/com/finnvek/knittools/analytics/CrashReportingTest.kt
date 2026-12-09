@@ -14,20 +14,31 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import kotlin.coroutines.ContinuationInterceptor
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CrashReportingTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -92,6 +103,71 @@ class CrashReportingTest {
         }
 
     @Test
+    fun `one revocation retries past three failures with diagnostic tagging blocked`() =
+        runTest {
+            val ioDispatcher = StandardTestDispatcher(testScheduler)
+            every { app.ioDispatcher } returns ioDispatcher
+            every { preferences.privacyChoices } returns
+                choices.onStart { assertSame(ioDispatcher, currentCoroutineContext()[ContinuationInterceptor]) }
+            var attempts = 0
+            every { client.setCrashlyticsCollectionEnabled(false) } answers {
+                assertNull(reporting.captureGeneration)
+                if (++attempts <= 3) throw IllegalStateException("Could not disable collection yet")
+            }
+            backgroundScope.launch { reporting.observeConsent(app) }
+            runCurrent()
+            choices.value = PrivacyChoices(crash = false)
+            runCurrent()
+            assertEquals(1, attempts)
+            advanceTimeBy(60_000L)
+            runCurrent()
+
+            assertEquals(4, attempts)
+            assertNull(reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun `restored consent and observer cancellation stop pending disable retries`() =
+        runTest {
+            every { app.ioDispatcher } returns StandardTestDispatcher(testScheduler)
+            every { client.setCrashlyticsCollectionEnabled(false) } throws IllegalStateException("Unavailable")
+            val observer = backgroundScope.launch { reporting.observeConsent(app) }
+            runCurrent()
+            val grant = choices.value
+            choices.value = null
+            runCurrent()
+            assertNull(reporting.captureGeneration)
+            choices.value = grant
+            runCurrent()
+            advanceTimeBy(60_000L)
+            assertEquals(GRANT, reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(false) }
+
+            choices.value = PrivacyChoices(crash = true, crashGeneration = "replacement")
+            runCurrent()
+            assertNull(reporting.captureGeneration)
+            observer.cancelAndJoin()
+            advanceTimeBy(60_000L)
+            verify(exactly = 2) { client.setCrashlyticsCollectionEnabled(false) }
+            verify(exactly = 2) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun `revocation disables the SDK following an unsuccessful enable response`() =
+        runTest {
+            val enableFailure = IllegalStateException("Enable response failed")
+            every { client.setCrashlyticsCollectionEnabled(true) } throws enableFailure
+
+            reporting.applyConsent(app, GRANT)
+            assertNull(reporting.captureGeneration)
+            choices.value = PrivacyChoices(crash = false)
+            reporting.applyConsent(app, null)
+
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(false) }
+        }
+
+    @Test
     fun `initialization waits for durable preparation and a matching current grant`() =
         runTest {
             every { editor.commit() } returns false
@@ -116,19 +192,40 @@ class CrashReportingTest {
         }
 
     @Test
-    fun partialSetupCanRecoverOnlyForTheOriginalGrant() =
+    fun partialSetupRetriesForTheSameCommittedGrantWithoutPreparingStorageAgain() =
         runTest {
-            var available = false
+            var attempts = 0
             every { FirebaseCrashlytics.getInstance() } answers {
-                if (!available) throw IllegalStateException("SDK not ready")
+                if (++attempts == 1) throw IllegalStateException("SDK not ready")
                 client
             }
+
             reporting.applyConsent(app, GRANT)
-            assertNull(reporting.captureGeneration)
-            available = true
-            reporting.applyConsent(app, GRANT)
+
             assertEquals(GRANT, reporting.captureGeneration)
+            assertEquals(2, attempts)
+            verify(exactly = 1) { editor.commit() }
             verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+        }
+
+    @Test
+    fun partialSetupNeverRetriesForAReplacementGrant() =
+        runTest {
+            var attempts = 0
+            every { FirebaseCrashlytics.getInstance() } answers {
+                if (++attempts == 1) {
+                    choices.value = PrivacyChoices(crash = true, crashGeneration = "replacement")
+                    throw IllegalStateException("SDK not ready")
+                }
+                client
+            }
+
+            reporting.applyConsent(app, GRANT)
+            reporting.applyConsent(app, "replacement")
+
+            assertNull(reporting.captureGeneration)
+            assertEquals(1, attempts)
+            verify(exactly = 0) { client.setCrashlyticsCollectionEnabled(true) }
         }
 
     @Test

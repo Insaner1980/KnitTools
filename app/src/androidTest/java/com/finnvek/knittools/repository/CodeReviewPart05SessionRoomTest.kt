@@ -22,6 +22,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -181,6 +182,7 @@ class CodeReviewPart05SessionRoomTest {
                             async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
                                 repository.stopSession(active.sessionToken, 65L, 0, 12)
                             }
+                        assertFalse("Stop waits for the held transaction", stop.isCompleted)
                         release.complete(Unit)
                         count.await()
                         assertEquals(StopSessionResult.StaleAction, stop.await())
@@ -241,6 +243,7 @@ class CodeReviewPart05SessionRoomTest {
                             async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
                                 repository.applyMainCounterChange(1L, MainCounterChange.Increment)
                             }
+                        assertFalse("Count waits for the held transaction", count.isCompleted)
                         release.complete(Unit)
                         stop.await()
                         assertTrue(count.await())

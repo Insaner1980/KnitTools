@@ -39,7 +39,7 @@ Package entries are under `app/src/main/java/com/finnvek/knittools`. The applica
 
 ## Build And Test
 
-Use the [checked-in Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) with **JDK 17 (Eclipse Temurin)** and the configured Android SDK. Current configuration uses compile SDK 37.2, target SDK 37, minimum SDK 29, and Room schema 30. The version catalog and Gradle files are authoritative.
+Use the [checked-in Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) with **JDK 17 (Eclipse Temurin)** and the configured Android SDK. Current configuration uses compile SDK 37.2, target SDK 37, minimum SDK 29, and Room schema 31. The version catalog and Gradle files are authoritative.
 
 From Windows PowerShell:
 
@@ -73,7 +73,7 @@ Release minifies/shrinks resources and configures Crashlytics mapping upload. An
 - [AGENTS.md](AGENTS.md) / [CODEX.md](CODEX.md): aligned working rules.
 - [CLAUDE.md](CLAUDE.md): product wording, UX, and visual direction.
 - [ONLINE_OFFLINE.md](ONLINE_OFFLINE.md): current feature network requirements.
-- [PRIVACY-POLICY.md](PRIVACY-POLICY.md): current technical privacy draft; publisher contact remains missing.
+- [PRIVACY-POLICY.md](PRIVACY-POLICY.md): technical privacy policy and publisher contact information.
 
 Older plans and reports describe intent or dated evidence; current implementation/configuration wins when they disagree. This overview was checked against source on 2026-10-11; no new build, device, provider, billing, telemetry, or deployment run was performed for this documentation update.
 

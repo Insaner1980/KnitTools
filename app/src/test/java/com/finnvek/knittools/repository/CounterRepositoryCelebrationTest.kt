@@ -21,6 +21,7 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
     private val history = mutableListOf<CounterHistoryEntity>()
     private val completionEvents = mutableListOf<ProjectCompletionEntity>()
     private var failCommit = false
+    private var beforeCommit: () -> Unit = {}
     private var insideTransaction = false
 
     @Before
@@ -67,9 +68,18 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
     @Test
     fun `failed counter commit publishes no result and rolls back count and history`() =
         runTest {
+            var attemptedCount: Int? = null
+            var attemptedHistory: CounterHistoryEntity? = null
+            beforeCommit = {
+                attemptedCount = project.count
+                attemptedHistory = history.singleOrNull()
+            }
             failCommit = true
             val result = runCatching { repository.applyMainCounterChange(7L, MainCounterChange.Increment) }
             assertTrue(result.isFailure)
+            assertEquals(10, attemptedCount)
+            assertEquals("increment", attemptedHistory?.action)
+            assertEquals(10, attemptedHistory?.newValue)
             assertEquals(9, project.count)
             assertTrue(history.isEmpty())
         }
@@ -160,6 +170,7 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
             return try {
                 SnapshotTransactionRunner().run {
                     val result = block()
+                    beforeCommit()
                     check(!failCommit) { "forced commit failure" }
                     result
                 }

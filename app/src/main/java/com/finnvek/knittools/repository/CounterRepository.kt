@@ -1843,21 +1843,26 @@ class CounterRepository
                 }
             if (conflict != null) return conflict
 
-            var cleanup: ProjectFileCleanup? = null
-            val result =
-                transactionRunner.run {
-                    val project = dao.getProject(id) ?: return@run ProjectDeletionResult.ProjectUnavailable
-                    val active = sessionDao.getActiveSession()
-                    if (active?.projectId == project.id) {
-                        if (!discardActiveSession || !active.matchesDecision(expectedSession)) {
-                            return@run ProjectDeletionResult.NeedsActiveSessionDiscard(active.toDomain())
+            val (result, cleanup) =
+                fileReferenceCoordinator.withReferenceLock {
+                    val cleanup =
+                        captureProjectCleanup(id)
+                            ?: return@withReferenceLock ProjectDeletionResult.ProjectUnavailable to null
+                    val result =
+                        transactionRunner.run {
+                            val project = dao.getProject(id) ?: return@run ProjectDeletionResult.ProjectUnavailable
+                            val active = sessionDao.getActiveSession()
+                            if (active?.projectId == project.id) {
+                                if (!discardActiveSession || !active.matchesDecision(expectedSession)) {
+                                    return@run ProjectDeletionResult.NeedsActiveSessionDiscard(active.toDomain())
+                                }
+                                sessionDao.deleteActiveSession(active.sessionToken)
+                            }
+                            yarnCardRepository.clearLinkedProject(id)
+                            dao.delete(id)
+                            ProjectDeletionResult.Deleted
                         }
-                        sessionDao.deleteActiveSession(active.sessionToken)
-                    }
-                    cleanup = captureProjectCleanup(id) ?: return@run ProjectDeletionResult.ProjectUnavailable
-                    yarnCardRepository.clearLinkedProject(id)
-                    dao.delete(id)
-                    ProjectDeletionResult.Deleted
+                    result to cleanup
                 }
             if (result == ProjectDeletionResult.Deleted) {
                 cleanup?.let { finishProjectDeletion(it) }
@@ -2368,12 +2373,87 @@ internal fun mergeProjectNotes(
     if (requestedNotes == baseNotes) return currentNotes
     val mergedDeletion = mergeDeletedNoteBlocks(baseNotes, requestedNotes, currentNotes)
     return when {
-        mergedDeletion != null -> mergedDeletion
-        currentNotes.containsMergedNoteBlock(requestedNotes) -> currentNotes
-        requestedNotes.containsMergedNoteBlock(currentNotes) -> requestedNotes
-        baseNotes.isEmpty() -> combineNoteBlocks(requestedNotes, currentNotes)
-        else -> mergeNoteSuffixes(baseNotes, requestedNotes, currentNotes)
+        mergedDeletion != null -> {
+            mergedDeletion
+        }
+
+        currentNotes.containsMergedNoteBlock(requestedNotes) -> {
+            currentNotes
+        }
+
+        requestedNotes.containsMergedNoteBlock(currentNotes) -> {
+            requestedNotes
+        }
+
+        baseNotes.isEmpty() -> {
+            combineNoteBlocks(requestedNotes, currentNotes)
+        }
+
+        else -> {
+            mergeIndependentNoteLines(baseNotes, requestedNotes, currentNotes)
+                ?: mergeNoteSuffixes(baseNotes, requestedNotes, currentNotes)
+        }
     }
+}
+
+private fun mergeIndependentNoteLines(
+    base: String,
+    requested: String,
+    current: String,
+): String? {
+    val baseLines = base.split('\n')
+    val requestedLines = requested.split('\n')
+    val currentLines = current.split('\n')
+    if (baseLines.size != requestedLines.size || baseLines.size != currentLines.size) {
+        return mergeDisjointNoteRanges(baseLines, requestedLines, currentLines)
+    }
+
+    val merged =
+        baseLines.mapIndexed { index, original ->
+            val local = requestedLines[index]
+            val stored = currentLines[index]
+            when {
+                local == original -> stored
+                stored == original || stored == local -> local
+                else -> return null
+            }
+        }
+    return merged.joinToString("\n")
+}
+
+private data class NoteLineChange(
+    val start: Int,
+    val end: Int,
+    val replacement: List<String>,
+)
+
+private fun mergeDisjointNoteRanges(
+    base: List<String>,
+    requested: List<String>,
+    current: List<String>,
+): String? {
+    val changes = listOf(changedNoteLines(base, requested), changedNoteLines(base, current))
+    val (first, second) = changes.sortedWith(compareBy(NoteLineChange::start, NoteLineChange::end))
+    if (first.end > second.start || (first.start == second.start && first.end == second.end)) return null
+    return buildList {
+        addAll(base.subList(0, first.start))
+        addAll(first.replacement)
+        addAll(base.subList(first.end, second.start))
+        addAll(second.replacement)
+        addAll(base.subList(second.end, base.size))
+    }.joinToString("\n")
+}
+
+private fun changedNoteLines(
+    base: List<String>,
+    edited: List<String>,
+): NoteLineChange {
+    val shorterSize = minOf(base.size, edited.size)
+    var start = 0
+    while (start < shorterSize && base[start] == edited[start]) start++
+    var suffix = 0
+    while (start + suffix < shorterSize && base[base.lastIndex - suffix] == edited[edited.lastIndex - suffix]) suffix++
+    return NoteLineChange(start, base.size - suffix, edited.subList(start, edited.size - suffix))
 }
 
 private fun mergeNoteSuffixes(

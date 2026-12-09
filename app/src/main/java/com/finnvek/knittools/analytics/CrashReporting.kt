@@ -7,7 +7,12 @@ import com.finnvek.knittools.App
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -21,76 +26,100 @@ internal class CrashReporting {
         private set
     private var initializedGeneration: String? = null
     private var client: FirebaseCrashlytics? = null
+    private var collectionMayBeEnabled = false
+
+    suspend fun observeConsent(app: App) =
+        withContext(app.ioDispatcher) {
+            app.preferencesManager
+                .get()
+                .privacyChoices
+                .map { it?.crashGeneration }
+                .distinctUntilChanged()
+                .collectLatest { applyConsent(app, it) }
+        }
 
     /** Called serially by the application IO collector. The SDK owns a process-lifetime handler. */
-    @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.
     suspend fun applyConsent(
         app: App,
         generation: String?,
     ) {
-        try {
-            if (initializedGeneration != null) {
-                updateInitializedConsent(app, generation)
+        if (initializedGeneration != null && initializedGeneration != generation) {
+            disableCollection()
+            return
+        }
+        if (generation == null || captureGeneration == generation) return
+
+        repeat(SETUP_ATTEMPTS) { attempt ->
+            try {
+                enableIfGranted(app, generation)
                 return
-            }
-            if (generation == null) return
-            val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
-            if (marker.getString("prepared_generation", null) != generation) {
-                clearPreviousSessions(app.filesDir.toPath())
-                var attempts = 0
-                while (!marker.edit().putString("prepared_generation", generation).commit()) {
-                    if (++attempts >= 3) return
-                    kotlinx.coroutines.delay(100L * attempts)
-                    if (app.preferencesManager
-                            .get()
-                            .privacyChoices
-                            .first()
-                            ?.crashGeneration != generation
-                    ) {
-                        return
-                    }
+            } catch (cancelled: CancellationException) {
+                captureGeneration = null
+                throw cancelled
+            } catch (_: Exception) {
+                captureGeneration = null
+                if (attempt + 1 == SETUP_ATTEMPTS) {
+                    Log.w("CrashReporting", "Could not start crash reporting")
+                } else {
+                    delay(100L shl attempt)
                 }
             }
-            if (app.preferencesManager
-                    .get()
-                    .privacyChoices
-                    .first()
-                    ?.crashGeneration != generation
-            ) {
-                return
-            }
-            // Once initialization starts this process must never tag another generation's work.
-            initializedGeneration = generation
-            captureGeneration = generation
-            initializeClient(app).setCrashlyticsCollectionEnabled(true)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            captureGeneration = null
-            Log.w("CrashReporting", "Could not start crash reporting")
         }
     }
 
-    private suspend fun updateInitializedConsent(
+    private suspend fun enableIfGranted(
         app: App,
-        generation: String?,
+        generation: String,
     ) {
-        if (generation != initializedGeneration && captureGeneration != null) {
-            captureGeneration = null
-            client?.setCrashlyticsCollectionEnabled(false)
-        } else if (generation == initializedGeneration && captureGeneration == null) {
-            // A transient unreadable preference can recover to the same grant. A new grant always has a new ID.
-            if (app.preferencesManager
-                    .get()
-                    .privacyChoices
-                    .first()
-                    ?.crashGeneration != generation
-            ) {
-                return
+        if (committedGeneration(app) != generation) return
+        if (initializedGeneration == null) {
+            prepareStorage(app, generation)
+            if (committedGeneration(app) != generation) return
+            // Once initialization starts this process must never tag another generation's work.
+            initializedGeneration = generation
+        }
+        captureGeneration = generation
+        val sdk = client ?: initializeClient(app)
+        collectionMayBeEnabled = true
+        sdk.setCrashlyticsCollectionEnabled(true)
+    }
+
+    @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.
+    private fun prepareStorage(
+        app: App,
+        generation: String,
+    ) {
+        val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
+        if (marker.getString("prepared_generation", null) == generation) return
+        clearPreviousSessions(app.filesDir.toPath())
+        if (!marker.edit().putString("prepared_generation", generation).commit()) {
+            throw IOException("Could not save crash storage preparation")
+        }
+    }
+
+    private suspend fun committedGeneration(app: App): String? =
+        app.preferencesManager
+            .get()
+            .privacyChoices
+            .first()
+            ?.crashGeneration
+
+    private suspend fun disableCollection() {
+        captureGeneration = null
+        var retryDelay = INITIAL_DISABLE_RETRY_MS
+        while (collectionMayBeEnabled) {
+            try {
+                checkNotNull(client).setCrashlyticsCollectionEnabled(false)
+                collectionMayBeEnabled = false
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (retryDelay == INITIAL_DISABLE_RETRY_MS) {
+                    Log.w("CrashReporting", "Could not disable crash reporting, will retry")
+                }
+                delay(retryDelay)
+                retryDelay = (retryDelay * 2).coerceAtMost(MAX_DISABLE_RETRY_MS)
             }
-            val sdk = client ?: initializeClient(app)
-            sdk.setCrashlyticsCollectionEnabled(true)
-            captureGeneration = generation
         }
     }
 
@@ -112,5 +141,11 @@ internal class CrashReporting {
             if (Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) continue
             Files.walk(path).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::delete) }
         }
+    }
+
+    private companion object {
+        const val SETUP_ATTEMPTS = 3
+        const val INITIAL_DISABLE_RETRY_MS = 100L
+        const val MAX_DISABLE_RETRY_MS = 60_000L
     }
 }

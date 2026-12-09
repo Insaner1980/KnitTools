@@ -549,6 +549,26 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
     @Test
     fun `counter changes checkpoint trusted duration and net row progress atomically`() =
         runTest {
+            var transactionCount = 0
+            var activeTransaction: Int? = null
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        activeTransaction = ++transactionCount
+                        try {
+                            return block()
+                        } finally {
+                            activeTransaction = null
+                        }
+                    }
+                }
+            val counterTransactions = mutableListOf<Int>()
+            val sessionTransactions = mutableListOf<Int>()
+            coEvery { sessionDao.updateActiveSession(any()) } answers {
+                sessionTransactions += requireNotNull(activeTransaction)
+                active = firstArg()
+                1
+            }
             var project = CounterProjectEntity(id = 7L, name = "Cardigan", count = 12, stepSize = 1)
             coEvery { projectDao.getProject(7L) } answers { project }
             coEvery {
@@ -562,17 +582,21 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
                     linkedCounterDeltasJson = any(),
                 )
             } answers {
+                counterTransactions += requireNotNull(activeTransaction)
                 project = project.copy(count = secondArg())
             }
             val counterDao = repositoryProjectCounterDao()
-            repository = buildRepository(counterDao)
+            repository = buildRepository(counterDao, runner)
             repository.startSession(7L)
+            sessionTransactions.clear()
             timeSource.advance(seconds = 10L)
 
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Increment)
             timeSource.advance(seconds = 5L)
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Decrement)
 
+            assertEquals(2, counterTransactions.size)
+            assertEquals(counterTransactions.toSet(), sessionTransactions.toSet())
             assertEquals(15L, active?.checkpointedDurationSeconds)
             assertEquals(0, active?.trustedRowsWorked)
             assertEquals(12, active?.lastObservedRow)
@@ -647,7 +671,13 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
         }
 
     @Test
-    fun `undo reset restores net active row progress without counting restored counter value`() =
+    fun `undo reset restores the recorded row snapshot`() = verifyUndoReset(recordSnapshot = true)
+
+    @Test
+    fun `undo legacy reset preserves net active row progress without counting the restored counter`() =
+        verifyUndoReset(recordSnapshot = false)
+
+    private fun verifyUndoReset(recordSnapshot: Boolean) =
         runTest {
             var project = CounterProjectEntity(id = 7L, name = "Cardigan", count = 12, stepSize = 1)
             coEvery { projectDao.getProject(7L) } answers { project }
@@ -657,7 +687,14 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
             val history = mutableListOf<CounterHistoryEntity>()
             coEvery { projectDao.getLatestHistory(7L) } answers { history.lastOrNull() }
             coEvery { projectDao.deleteHistoryById(any()) } answers {
-                history.removeAt(history.lastIndex)
+                val id = firstArg<Long>()
+                history.removeAll { it.id == id }
+            }
+            if (recordSnapshot) {
+                coEvery { projectDao.updateLatestHistorySessionUndo(7L, any()) } answers {
+                    val index = history.lastIndex
+                    history[index] = history[index].copy(sessionUndoJson = secondArg())
+                }
             }
             coEvery {
                 projectDao.updateCounterStateWithHistory(
@@ -686,9 +723,11 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Increment)
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Increment)
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Reset)
+            assertEquals(recordSnapshot, history.last().sessionUndoJson != null)
             repository.applyMainCounterChange(7L, com.finnvek.knittools.domain.model.MainCounterChange.Undo)
 
             assertEquals(14, project.count)
+            assertEquals(listOf(1L, 2L), history.map { it.id })
             assertEquals(2, active?.trustedRowsWorked)
             assertEquals(2, active?.unreviewedRowsWorked)
             assertEquals(14, active?.lastObservedRow)

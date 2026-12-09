@@ -56,7 +56,7 @@ object InstructionParser {
     private const val NAMED_MEASUREMENT = """\b(?:WIDTH|WIDE|HEIGHT|TALL|LONG|MEASURED)\s*(?:(?:IS|=|:)\s*)?"""
     private val unsupportedFraction =
         Regex(
-            """\d++[\s-]+$FRACTION|$FRACTION\s*(?:$STITCHES|$ROWS|$LENGTH_UNIT)|""" +
+            """(?<!\d)(?:\d++[\s-]+$FRACTION|$FRACTION\s*(?:$STITCHES|$ROWS|$LENGTH_UNIT))|""" +
                 """$NAMED_MEASUREMENT$FRACTION|[¼-¾⅐-⅞]""",
         )
     private val commaDecimalMeasurement = Regex("""\d,\d++\s*(?!IN\s+\d)(?:$STITCHES|$ROWS|$LENGTH_UNIT)""")
@@ -64,7 +64,11 @@ object InstructionParser {
     private val gaugeRowsPattern = Regex("""^\s*(?:AND|[,/&X])?\s*($DECIMAL)\s*$ROWS""")
     private val perInchStitches = Regex("""$NUMBER_START($DECIMAL)\s*$STITCHES\s*$PER_INCH""")
     private val perInchRows = Regex("""$NUMBER_START($DECIMAL)\s*$ROWS\s*$PER_INCH""")
-    private val bareGaugePair = Regex("""\b(?:GAUGE|TENSION)\s*+:?\s*+($DECIMAL)\s*(?:[/,X]|PER\b)?\s*($DECIMAL)""")
+    private val bareGaugePair =
+        Regex(
+            """\b(?:GAUGE|TENSION)\s*+:?\s*+($DECIMAL)\s*(?:[/,X]|PER\b)?\s*($DECIMAL)""" +
+                """(?:\s*(?<labels>$STITCHES\s*/\s*$ROWS))?""",
+        )
     private val extraBareCount = Regex("""^\s*[/,X]\s*(?!$DECIMAL\s*$LENGTH_UNIT)\d""")
 
     fun parse(instruction: String): ParsedInstruction = parseWithRegex(instruction)
@@ -167,9 +171,11 @@ object InstructionParser {
     private fun containsUnsupportedFraction(text: String): Boolean {
         if (!unsupportedFraction.containsMatchIn(text)) return false
         val gauge = bareGaugePair.find(text) ?: return true
-        val suffixStart = gauge.range.last + 1
-        val basis = explicitGaugeBasis.find(text, suffixStart) ?: return true
-        if (!text.subSequence(suffixStart, basis.range.first).isBlank()) return true
+        if (gauge.groups["labels"] == null) {
+            val suffixStart = gauge.range.last + 1
+            val basis = explicitGaugeBasis.find(text, suffixStart) ?: return true
+            if (!text.subSequence(suffixStart, basis.range.first).isBlank()) return true
+        }
         return unsupportedFraction.containsMatchIn(text.replaceRange(gauge.range, " "))
     }
 

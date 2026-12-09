@@ -878,7 +878,7 @@ try {
                 param($fixture)
                 $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/MainActivity.kt"
                 $text = Get-Content -Raw -LiteralPath $path
-                $mutated = $text.Replace("CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)", "false")
+                $mutated = $text.Replace("CounterLaunchTokenStore.consumeLaunchId(", "missingLaunchTokenCheck(")
                 if ($mutated -ceq $text) {
                     throw "Widget launch token consumption call not found"
                 }

@@ -126,13 +126,21 @@ class NotesEditorViewModel
                             try {
                                 restoreDraft(loadedProjectId, project.notes)
                             } catch (_: IOException) {
+                                // The patch is only a preview until the disk revision can be compared.
+                                val preview =
+                                    savedStateHandle.get<String>(NOTES_DRAFT_PATCH_KEY)?.let {
+                                        restoreNotesDraftPatch(it, latestStoredNotes)?.notes
+                                    }
                                 _uiState.update {
                                     it.copy(
                                         projectName = project.name,
-                                        notes = latestStoredNotes,
+                                        notes = preview ?: latestStoredNotes,
+                                        notesCreated = project.notesCreated,
                                         isLoaded = true,
                                         canEditNotes = true,
+                                        isMissingProject = false,
                                         draftReadFailed = true,
+                                        draftRecoveryFailed = false,
                                         saveFailed = true,
                                     )
                                 }
@@ -149,6 +157,7 @@ class NotesEditorViewModel
                     val shouldAdoptNotes =
                         hasRestoredDraft ||
                             !_uiState.value.isLoaded ||
+                            _uiState.value.draftReadFailed ||
                             !hasLocalEdits
                     if (shouldAdoptNotes) {
                         persistedNotes =
@@ -388,6 +397,7 @@ class NotesEditorViewModel
             loadedProjectId: Long,
             write: NotesWrite,
         ) {
+            if (_uiState.value.draftReadFailed) return
             if (!reconcileInterruptedWrite(loadedProjectId)) return
             val requestedNotes = _uiState.value.notes
             write.submittedNotes = requestedNotes
@@ -532,12 +542,7 @@ class NotesEditorViewModel
                     val read = draftStorage.readDraftFile(draftFileMutex, loadedProjectId, id)
                     // Discard retires the file ID even if its read is still in flight.
                     if (draftFileId() != id) return null
-                    read.getOrElse { failure ->
-                        val recovered = patch?.let { restoreNotesDraftPatch(it, storedNotes) } ?: throw failure
-                        draftRevision = maxOf(draftRevision, patchRevision)
-                        restoredDraftNeedsReview = true
-                        return recovered
-                    }
+                    read.getOrThrow()
                 }
             draftRevision = maxOf(draftRevision, patchRevision, diskDraft?.revision ?: 0L)
             if (diskDraft != null && diskDraft.revision > patchRevision) {
@@ -599,7 +604,7 @@ class NotesEditorViewModel
                     !state.isMissingProject &&
                     hasLocalEdits
             val draftBeforeClear = state.notes
-            if (!shouldFlush || restoredDraftNeedsReview) return
+            if (!shouldFlush || state.draftReadFailed || restoredDraftNeedsReview) return
             val baseBeforeClear = persistedNotes
             val interrupted = interruptedWrite ?: submittedWrite()
 

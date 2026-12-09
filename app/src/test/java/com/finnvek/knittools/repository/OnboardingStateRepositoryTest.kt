@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.junit.After
@@ -152,6 +154,32 @@ class OnboardingStateRepositoryTest {
             assertEquals("saved", draft?.id)
             assertEquals(OnboardingStep.Project, draft?.step)
             assertEquals(2, reads)
+        }
+
+    @Test
+    fun `persistent draft read failure reaches the caller and retry restores the saved draft`() =
+        runTest {
+            val failure = IOException("unavailable")
+            var available = false
+            var reads = 0
+            val saved = preferencesOf(stringPreferencesKey("journey_draft_v1") to """{"id":"saved","step":"Ready"}""")
+            val dataStore =
+                object : DataStore<Preferences> by failingStore(failure) {
+                    override val data =
+                        flow {
+                            reads++
+                            if (!available) throw failure
+                            emit(saved)
+                        }
+                }
+            val repository = OnboardingStateRepository(dataStore)
+
+            val error = runCatching { withTimeout(2_000L) { repository.draft.first() } }.exceptionOrNull()
+            assertTrue(error is IOException)
+            assertEquals(failure.message, error?.message)
+            assertEquals(3, reads)
+            available = true
+            assertEquals(OnboardingDraft("saved", step = OnboardingStep.Ready), repository.draft.first())
         }
 
     @get:Rule

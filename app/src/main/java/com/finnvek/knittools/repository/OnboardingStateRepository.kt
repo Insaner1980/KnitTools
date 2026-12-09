@@ -78,8 +78,8 @@ class OnboardingStateRepository internal constructor(
     val draft: Flow<OnboardingDraft?> =
         dataStore.data
             .retryWhen { failure, attempt ->
-                if (failure !is IOException) return@retryWhen false
-                delay(100L shl attempt.coerceAtMost(5L).toInt())
+                if (failure !is IOException || attempt >= DRAFT_READ_RETRIES) return@retryWhen false
+                delay(100L shl attempt.toInt())
                 true
             }.onEach(::removeLegacyPreferences)
             .map { prefs ->
@@ -193,6 +193,7 @@ class OnboardingStateRepository internal constructor(
     }
 
     private companion object {
+        const val DRAFT_READ_RETRIES = 2L
         val draftJson = Json { ignoreUnknownKeys = true }
         val KEY_JOURNEY_DRAFT = stringPreferencesKey("journey_draft_v1")
         val KEY_INITIALIZED_VERSION = intPreferencesKey("initialized_version")

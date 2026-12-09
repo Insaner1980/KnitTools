@@ -1,6 +1,9 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
+import android.content.UriPermission
 import android.net.Uri
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.storage.AppFileStorage
@@ -17,6 +20,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,6 +42,7 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
     private val copied = "file:///pattern_pdfs/7/imported.pdf"
     private val uri = mockk<Uri>()
     private val context = mockk<Context>(relaxed = true)
+    private val resolver = mockk<ContentResolver>(relaxed = true)
     private val storage = mockk<PatternDocumentStorage>()
     private val patterns = mockk<SavedPatternRepository>(relaxed = true)
     private val feedback = mutableListOf<ProjectDocumentError?>()
@@ -47,8 +52,9 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
         mockkStatic(Uri::class)
         mockkObject(AppFileStorage)
         every { Uri.parse(source) } returns uri
-        every { context.contentResolver.persistedUriPermissions } returns emptyList()
-        every { AppFileStorage.isAppOwnedUri(context, uri) } returns false
+        every { context.contentResolver } returns resolver
+        every { resolver.persistedUriPermissions } returns emptyList()
+        every { AppFileStorage.resolveAppOwnedFile(context, uri) } returns null
         coEvery { storage.copyPdfToInternal(context, 7L, uri, "pattern.pdf") } returns copied
         coEvery { patterns.findReusableImportedPatternUrl(copied, "pattern.pdf") } returns null
         coEvery { repository.isPatternDocumentAttached(7L, copied) } returns false
@@ -155,13 +161,41 @@ class CounterPatternImportFeedbackTest : CounterViewModelFixture() {
         }
 
     @Test
-    fun `successful import has no error feedback`() =
+    fun `successful import preserves the existing persisted read grant for the source PDF`() =
         runTest {
+            val readGrant = mockk<UriPermission>()
+            every { readGrant.uri } returns uri
+            every { readGrant.isReadPermission } returns true
+            every { resolver.persistedUriPermissions } returns listOf(readGrant)
             val vm = importViewModel()
 
             selectPdf(vm)
             advanceUntilIdle()
 
+            assertEquals(listOf<ProjectDocumentError?>(null), feedback)
+            coVerify(exactly = 1) { storage.copyPdfToInternal(context, 7L, uri, "pattern.pdf") }
+            coVerify(exactly = 1) { repository.attachPattern(7L, copied, any(), 0, null) }
+            verify(exactly = 0) { resolver.releasePersistableUriPermission(any(), any()) }
+        }
+
+    @Test
+    fun `successful import releases its new read grant after the PDF copy completes`() =
+        runTest {
+            val copyResult = CompletableDeferred<String?>()
+            coEvery { storage.copyPdfToInternal(context, 7L, uri, "pattern.pdf") } coAnswers { copyResult.await() }
+            val vm = importViewModel()
+
+            selectPdf(vm)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { storage.copyPdfToInternal(context, 7L, uri, "pattern.pdf") }
+            verify(exactly = 1) { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            verify(exactly = 0) { resolver.releasePersistableUriPermission(any(), any()) }
+
+            copyResult.complete(copied)
+            advanceUntilIdle()
+
+            verify(exactly = 1) { resolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             assertEquals(listOf<ProjectDocumentError?>(null), feedback)
             coVerify(exactly = 1) { repository.attachPattern(7L, copied, any(), 0, null) }
         }

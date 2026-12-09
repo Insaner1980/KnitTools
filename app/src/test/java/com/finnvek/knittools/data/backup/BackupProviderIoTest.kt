@@ -25,6 +25,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -87,30 +88,32 @@ class BackupProviderIoTest {
                         released.countDown()
                     },
                 )
-            val io = providerIo(request)
+            ProviderExecutors().use { executors ->
+                val io = executors.io(request)
+                try {
+                    val failure = runCatching { io.read(providerUri, temporary.newFile(), 1024) }.exceptionOrNull()
 
-            try {
-                val failure = runCatching { io.read(providerUri, temporary.newFile(), 1024) }.exceptionOrNull()
-
-                assertTrue(failure is IOException)
-                allowCancellation.countDown()
-                assertTrue("Provider open cancellation did not finish", released.await(2, TimeUnit.SECONDS))
-                assertTrue(cancellations.get() > 0)
-            } finally {
-                allowCancellation.countDown()
+                    assertTrue(failure is IOException)
+                    assertEquals("Provider made no progress", failure?.message)
+                    allowCancellation.countDown()
+                    assertTrue("Provider open cancellation did not finish", released.await(2, TimeUnit.SECONDS))
+                    assertTrue(cancellations.get() > 0)
+                } finally {
+                    allowCancellation.countDown()
+                }
             }
         }
 
     @Test fun zeroAndPartialReadStallsCloseTheDescriptorAndFail() =
         runBlocking {
             val stalledUri = mockk<Uri> { every { authority } returns "stalled-read" }
-            ProviderExecutors().use { executors ->
-                for (prefix in listOf(byteArrayOf(), "partial".toByteArray())) {
+            for (prefix in listOf(byteArrayOf(), "partial".toByteArray())) {
+                ProviderExecutors().use { executors ->
                     val input = BlockingInputStream(prefix)
                     val handle = TestHandle(input = input)
                     val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
                     val target = temporary.newFile()
-                    val io = executors.io(request, timeoutMillis = 500)
+                    val io = executors.io(request)
 
                     val failure = runCatching { io.read(stalledUri, target, 1024) }.exceptionOrNull()
 
@@ -119,9 +122,6 @@ class BackupProviderIoTest {
                     assertTrue(input.started.await(2, TimeUnit.SECONDS))
                     assertTrue(input.awaitClosed())
                     assertArrayEquals(prefix, target.readBytes())
-                    // The next transfer must start after both the worker and the abort tasks exit.
-                    executors.worker.submit {}.get(2, TimeUnit.SECONDS)
-                    executors.closer.submit {}.get(2, TimeUnit.SECONDS)
                 }
             }
         }
@@ -133,14 +133,14 @@ class BackupProviderIoTest {
             val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
             val source = temporary.newFile().apply { writeText("archive") }
 
-            val failure =
-                runCatching {
-                    providerIo(request).write(source, providerUri, 1024)
-                }.exceptionOrNull()
+            ProviderExecutors().use { executors ->
+                val failure = runCatching { executors.io(request).write(source, providerUri, 1024) }.exceptionOrNull()
 
-            assertTrue(failure is IOException)
-            assertTrue(output.awaitClosed())
-            assertEquals("archive", output.bytes.toString(Charsets.UTF_8.name()))
+                assertTrue(failure is IOException)
+                assertEquals("Provider made no progress", failure?.message)
+                assertTrue(output.awaitClosed())
+                assertEquals("archive", output.bytes.toString(Charsets.UTF_8.name()))
+            }
         }
 
     @Test fun blockedOpenCancellationCannotPreventDescriptorClosure() =
@@ -154,22 +154,26 @@ class BackupProviderIoTest {
                     open = { handle },
                     cancelOpen = {
                         cancelOpenStarted.countDown()
-                        releaseCancelOpen.await(2, TimeUnit.SECONDS)
+                        assertTrue(releaseCancelOpen.await(5, TimeUnit.SECONDS))
                     },
-                    closeDescriptor = handle::close,
+                    closeDescriptor = {
+                        assertTrue(cancelOpenStarted.await(2, TimeUnit.SECONDS))
+                        handle.close()
+                    },
                 )
 
-            val failure =
-                runCatching {
-                    providerIo(
-                        request,
-                    ).read(providerUri, temporary.newFile(), 1024)
-                }.exceptionOrNull()
+            ProviderExecutors(closer = Executors.newFixedThreadPool(2)).use { executors ->
+                val io = executors.io(request)
+                try {
+                    val failure = runCatching { io.read(providerUri, temporary.newFile(), 1024) }.exceptionOrNull()
 
-            assertTrue(cancelOpenStarted.await(2, TimeUnit.SECONDS))
-            assertTrue(input.awaitClosed())
-            assertTrue(failure is IOException)
-            releaseCancelOpen.countDown()
+                    assertTrue(failure is IOException)
+                    assertEquals("Provider made no progress", failure?.message)
+                    assertTrue(input.awaitClosed())
+                } finally {
+                    releaseCancelOpen.countDown()
+                }
+            }
         }
 
     @Test fun reliablePipeErrorAfterEofFailsInsteadOfAcceptingTruncatedBytes() =
@@ -196,18 +200,21 @@ class BackupProviderIoTest {
             val input = BlockingInputStream()
             val handle = TestHandle(input = input)
             val request = TestRequest(open = { handle }, closeDescriptor = handle::close)
-            val operation =
-                async(start = CoroutineStart.UNDISPATCHED) {
-                    providerIo(request, 5_000).read(providerUri, temporary.newFile(), 1024)
-                }
-            assertTrue(input.started.await(2, TimeUnit.SECONDS))
+            ProviderExecutors().use { executors ->
+                val io = executors.io(request, 5_000)
+                val operation =
+                    async(start = CoroutineStart.UNDISPATCHED) {
+                        io.read(providerUri, temporary.newFile(), 1024)
+                    }
+                assertTrue(input.started.await(2, TimeUnit.SECONDS))
 
-            operation.cancel(CancellationException("user cancel"))
-            val failure = runCatching { operation.await() }.exceptionOrNull()
+                operation.cancel(CancellationException("user cancel"))
+                val failure = runCatching { operation.await() }.exceptionOrNull()
 
-            assertTrue(input.awaitClosed())
-            assertTrue(failure is CancellationException)
-            assertEquals("user cancel", failure?.message)
+                assertTrue(input.awaitClosed())
+                assertTrue(failure is CancellationException)
+                assertEquals("user cancel", failure?.message)
+            }
         }
 
     @Test fun timeoutReturnsWhileReadAndAbortAreStuckAndDiscardsLateBytes() =
@@ -384,14 +391,15 @@ class BackupProviderIoTest {
         assertFalse(target.exists())
     }
 
-    private class ProviderExecutors : AutoCloseable {
+    private class ProviderExecutors(
+        val closer: ExecutorService = Executors.newSingleThreadExecutor(),
+    ) : AutoCloseable {
         val worker = Executors.newSingleThreadExecutor()
-        val closer = Executors.newSingleThreadExecutor()
         private val scheduler = Executors.newSingleThreadScheduledExecutor()
 
         fun io(
             request: BackupProviderRequest,
-            timeoutMillis: Long,
+            timeoutMillis: Long = 500,
         ): BackupProviderIo =
             ContentResolverBackupProviderIo(
                 BackupProviderEndpoint { _, _ -> request },
@@ -403,8 +411,15 @@ class BackupProviderIoTest {
 
         override fun close() {
             val all = listOf(worker, scheduler, closer)
-            all.forEach { it.shutdownNow() }
-            all.forEach { assertTrue(it.awaitTermination(2, TimeUnit.SECONDS)) }
+            try {
+                // The worker and watchdog can both submit abort tasks until they finish.
+                for (executor in all) {
+                    executor.shutdown()
+                    assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS))
+                }
+            } finally {
+                all.forEach { it.shutdownNow() }
+            }
         }
     }
 

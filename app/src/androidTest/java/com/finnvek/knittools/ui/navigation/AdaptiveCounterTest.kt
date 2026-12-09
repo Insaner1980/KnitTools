@@ -572,7 +572,8 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
             val bounds = node.getUnclippedBoundsInRoot()
             assertTrue(
                 "Fully visible together: $bounds in $viewport",
-                bounds.top >= viewport.top && bounds.bottom <= viewport.bottom,
+                bounds.top >= viewport.top && bounds.bottom <= viewport.bottom &&
+                    bounds.left >= viewport.left && bounds.right <= viewport.right,
             )
         }
         nodes.drop(1).take(2).forEach { node ->

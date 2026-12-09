@@ -43,6 +43,7 @@ import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -154,9 +155,17 @@ class ProjectDocumentsSheetTest {
             }
         }
 
-        composeRule.onNodeWithText("Add").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) { addInvoked }
-        composeRule.runOnIdle { assertTrue(addInvoked) }
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        try {
+            composeRule.onNodeWithText("Add").performClick()
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.runOnIdle { assertFalse(addInvoked) }
+            composeRule.mainClock.advanceTimeUntil(timeoutMillis = 5_000) { addInvoked }
+            composeRule.runOnIdle { assertTrue(addInvoked) }
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+        }
     }
 
     @Test

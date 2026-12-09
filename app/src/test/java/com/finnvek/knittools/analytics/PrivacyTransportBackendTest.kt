@@ -1,5 +1,6 @@
 package com.finnvek.knittools.analytics
 
+import com.finnvek.knittools.data.datastore.crashTransportAdmission
 import com.google.android.datatransport.Encoding
 import com.google.android.datatransport.runtime.EncodedPayload
 import com.google.android.datatransport.runtime.EventInternal
@@ -10,15 +11,22 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class PrivacyTransportBackendTest {
     private val delegate = mockk<TransportBackend>()
     private var captured: String? = null
     private var granted: String? = null
-    private val backend = PrivacyTransportBackend(delegate, { captured }, { granted })
+    private val backend = PrivacyTransportBackend(delegate, { captured }) { granted }
 
     private fun request(vararg sources: String): BackendRequest {
         val events =
@@ -110,6 +118,41 @@ class PrivacyTransportBackendTest {
         assertEquals(BackendResponse.Status.OK, backend.send(pending).status)
         assertEquals(listOf("PLAY_BILLING_LIBRARY"), sent.captured.events.map { it.transportName })
     }
+
+    @Test fun currentConsentIsRequiredAtAdmissionWithoutBlockingBilling() =
+        runBlocking {
+            every { delegate.decorate(any()) } answers { firstArg() }
+            every { delegate.send(any()) } returns BackendResponse.ok(0L, null)
+            captured = "first"
+            granted = "first"
+            val candidatesPrepared = CompletableDeferred<Unit>()
+            val stamped = request("FIREBASE_CRASHLYTICS_REPORT").events.map(backend::decorate)
+            val diagnostics =
+                BackendRequest
+                    .builder()
+                    .setEvents(
+                        sequence {
+                            yieldAll(stamped)
+                            candidatesPrepared.complete(Unit)
+                        }.asIterable(),
+                    ).build()
+
+            val pending =
+                crashTransportAdmission.withLock {
+                    val awaitingAdmission = async(Dispatchers.IO) { backend.send(diagnostics) }
+                    val billing = async(Dispatchers.IO) { backend.send(request("PLAY_BILLING_LIBRARY")) }
+                    withTimeout(5_000) {
+                        candidatesPrepared.await()
+                        assertEquals(BackendResponse.Status.OK, billing.await().status)
+                    }
+                    assertFalse(awaitingAdmission.isCompleted)
+                    granted = null
+                    awaitingAdmission
+                }
+
+            assertEquals(BackendResponse.Status.FATAL_ERROR, withTimeout(5_000) { pending.await() }.status)
+            verify(exactly = 1) { delegate.send(any()) }
+        }
 
     @Test fun `only diagnostic events decorated during the current grant reach the receiver`() {
         every { delegate.decorate(any()) } answers { firstArg() }

@@ -13,6 +13,17 @@ class InsightsChartModelTest {
     private val monday = DayOfWeek.MONDAY
 
     @Test
+    fun `half percent gains and losses have the same significance`() {
+        val gain = insightsTrend(currentSeconds = 1809, previousSeconds = 1800)
+        val loss = insightsTrend(currentSeconds = 1791, previousSeconds = 1800)
+
+        assertEquals(1, gain?.percentChange)
+        assertEquals(1, loss?.percentChange)
+        assertEquals(InsightsTrendDirection.UP, gain?.direction)
+        assertEquals(InsightsTrendDirection.DOWN, loss?.direction)
+    }
+
+    @Test
     fun `all time accessibility names the period actually used by its buckets`() {
         val today = LocalDate.of(2026, 7, 28)
         val cases =

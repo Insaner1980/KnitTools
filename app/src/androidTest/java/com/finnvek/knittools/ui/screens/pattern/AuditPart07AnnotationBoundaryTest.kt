@@ -517,11 +517,13 @@ private class AnnotationBoundaryDao(
     override suspend fun getPageStats(
         layerId: Long,
         page: Int,
+        limit: Long,
     ): PatternAnnotationExportStats = error("Public read delegates to Room")
 
     override suspend fun getPageRows(
         layerId: Long,
         page: Int,
+        limit: Long,
     ): List<PatternAnnotationEntity> = error("Public read delegates to Room")
 
     override suspend fun getForLayersLimited(

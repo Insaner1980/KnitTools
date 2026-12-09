@@ -23,6 +23,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -118,8 +119,15 @@ class ActiveProjectPolicyRoomTest {
         runBlocking {
             val stagingDir = File(context.filesDir, "pattern_pdfs/0").apply { mkdirs() }
             val firstPdf = File.createTempFile("create-project-first-", ".pdf", stagingDir)
-            val secondPdf = File.createTempFile("create-project-second-", ".pdf", stagingDir)
+            var replayPdf: File? = null
             try {
+                val secondPdf =
+                    File
+                        .createTempFile(
+                            "create-project-second-",
+                            ".pdf",
+                            stagingDir,
+                        ).also { replayPdf = it }
                 writeOnePagePdf(firstPdf)
                 writeOnePagePdf(secondPdf)
                 val firstUri = Uri.fromFile(firstPdf).toString()
@@ -143,7 +151,7 @@ class ActiveProjectPolicyRoomTest {
                 assertEquals(2, repository.getProjectCount())
             } finally {
                 firstPdf.delete()
-                secondPdf.delete()
+                replayPdf?.delete()
             }
         }
 
@@ -187,14 +195,20 @@ class ActiveProjectPolicyRoomTest {
     @Test
     fun createCreateRaceAdmitsOnlyOneActiveProject() =
         runBlocking {
-            race({ create("First") }, { create("Second") })
+            race(
+                { createProject("First", canCreateAdditionalProjects = false) },
+                { createProject("Second", canCreateAdditionalProjects = false) },
+            )
         }
 
     @Test
     fun createReactivateRaceAdmitsOnlyOneActiveProject() =
         runBlocking {
             val completed = seed("Completed", completed = true)
-            race({ create("New") }, { reactivate(completed) })
+            race(
+                { createProject("New", canCreateAdditionalProjects = false) },
+                { reactivateProject(completed, 100L, canCreateAdditionalProjects = false) },
+            )
         }
 
     @Test
@@ -202,7 +216,10 @@ class ActiveProjectPolicyRoomTest {
         runBlocking {
             val first = seed("First", completed = true)
             val second = seed("Second", completed = true)
-            race({ reactivate(first) }, { reactivate(second) })
+            race(
+                { reactivateProject(first, 100L, canCreateAdditionalProjects = false) },
+                { reactivateProject(second, 100L, canCreateAdditionalProjects = false) },
+            )
         }
 
     @Test
@@ -454,19 +471,56 @@ class ActiveProjectPolicyRoomTest {
         }
 
     private suspend fun race(
-        first: suspend () -> Any,
-        second: suspend () -> Any,
+        first: suspend CounterRepository.() -> Any,
+        second: suspend CounterRepository.() -> Any,
     ) = coroutineScope {
-        val ready = CompletableDeferred<Unit>()
-        val results =
-            listOf(first, second).map { operation ->
-                async(Dispatchers.IO) {
-                    ready.await()
-                    operation()
+        val fixture = RoomCounterTestFixture(database, context)
+        val firstEntered = CompletableDeferred<Unit>()
+        val releaseFirst = CompletableDeferred<Unit>()
+        val secondAttempted = CompletableDeferred<Unit>()
+        val secondEntered = CompletableDeferred<Unit>()
+
+        fun runner(
+            onAttempt: () -> Unit = {},
+            onEntry: suspend () -> Unit,
+        ) = object : DatabaseTransactionRunner {
+            override suspend fun <T> run(block: suspend () -> T): T {
+                onAttempt()
+                return fixture.transactionRunner.run {
+                    onEntry()
+                    block()
                 }
             }
-        ready.complete(Unit)
-        val completed = results.awaitAll()
+        }
+        val firstRepository =
+            fixture.counterRepository(
+                transactions =
+                    runner {
+                        firstEntered.complete(Unit)
+                        releaseFirst.await()
+                    },
+            )
+        val secondRepository =
+            fixture.counterRepository(
+                transactions = runner(onAttempt = { secondAttempted.complete(Unit) }) { secondEntered.complete(Unit) },
+            )
+        val firstResult = async(Dispatchers.IO) { firstRepository.first() }
+        val completed =
+            try {
+                withTimeout(10_000) {
+                    firstEntered.await()
+                    val secondResult = async(Dispatchers.IO) { secondRepository.second() }
+                    secondAttempted.await()
+                    assertFalse(
+                        "The contender cannot enter Room while first admission holds the transaction",
+                        secondEntered.isCompleted,
+                    )
+                    releaseFirst.complete(Unit)
+                    listOf(firstResult.await(), secondResult.await())
+                }
+            } finally {
+                releaseFirst.complete(Unit)
+            }
         assertEquals(
             1,
             completed.count {

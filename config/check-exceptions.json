@@ -1659,7 +1659,8 @@
       "selector": "db.openHelper.writableDatabase.execSQL(",
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/repository/PatternAnnotationPageBudgetTest.kt",
       "findingSelectors": [
-        "db.openHelper.writableDatabase.execSQL( \"INSERT INTO pattern_annotations(layerId,page,kind,payloadVersion,payloadJson,\" + \"zIndex,createdAt,updatedAt) \" + \"SELECT layerId,page,kind,payloadVersion,payloadJson,zIndex,createdAt,updatedAt \" + \"FROM pattern_annotations WHERE id=1\", )"
+        "db.openHelper.writableDatabase.execSQL( \"INSERT INTO pattern_annotations(layerId,page,kind,payloadVersion,payloadJson,\" + \"zIndex,createdAt,updatedAt) \" + \"SELECT layerId,page,kind,payloadVersion,payloadJson,zIndex,createdAt,updatedAt \" + \"FROM pattern_annotations WHERE id=1\", )",
+        "database.execSQL( \"INSERT INTO pattern_annotations(id,layerId,page,kind,payloadVersion,payloadJson,\" + \"zIndex,createdAt,updatedAt) VALUES (?, ?, 0, 'FREEHAND', 1, ?, ?, 1, 1)\", arrayOf<Any?>(id, layerId, payload, id), )"
       ]
     },
     {
@@ -1691,10 +1692,10 @@
       "expires": "2027-11-30",
       "tracking": "local-review:android-check-20261128T230552927-b156f7d7",
       "sourcePath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/ExternalActivityResultOwnershipTest.kt",
-      "selector": "regressionTriggers.forEach { database.openHelper.writableDatabase.execSQL(\"DROP TRIGGER IF EXISTS $it\") }",
+      "selector": "cleanup { database.openHelper.writableDatabase.execSQL(\"DROP TRIGGER IF EXISTS $trigger\") }",
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/ExternalActivityResultOwnershipTest.kt",
       "findingSelectors": [
-        "regressionTriggers.forEach { database.openHelper.writableDatabase.execSQL(\"DROP TRIGGER IF EXISTS $it\") }",
+        "cleanup { database.openHelper.writableDatabase.execSQL(\"DROP TRIGGER IF EXISTS $trigger\") }",
         "database.openHelper.writableDatabase.execSQL( \"CREATE TRIGGER $trigger BEFORE UPDATE ON project_documents WHEN OLD.projectId = $ownerA \" + \"BEGIN SELECT RAISE(ABORT, 'Synthetic bookmark failure'); END\", )",
         "runBlocking(Dispatchers.IO) { database.openHelper.writableDatabase.execSQL(\"DROP TRIGGER $trigger\") }",
         "database.openHelper.writableDatabase.execSQL( \"CREATE TRIGGER $trigger BEFORE INSERT ON pattern_annotations WHEN NEW.layerId = $layer \" + \"BEGIN SELECT RAISE(ABORT, 'Synthetic annotation failure'); END\", )"

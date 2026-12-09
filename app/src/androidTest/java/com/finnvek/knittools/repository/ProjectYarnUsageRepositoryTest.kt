@@ -179,16 +179,41 @@ class ProjectYarnUsageRepositoryTest {
                 async(Dispatchers.IO) {
                     firstRepository.update(1, original.id, original.updatedAt, amounts.copy(plannedMeters = 1500.0))
                 }
-            read.await()
             val attempted = CompletableDeferred<Unit>()
-            val second =
-                async(Dispatchers.IO) {
-                    attempted.complete(Unit)
-                    repository.update(1, original.id, original.updatedAt, amounts.copy(usedMeters = 700.0))
+            val entered = CompletableDeferred<Unit>()
+            val contenderRunner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        attempted.complete(Unit)
+                        return database.withTransaction {
+                            entered.complete(Unit)
+                            block()
+                        }
+                    }
                 }
-            attempted.await()
-            assertFalse(second.isCompleted)
-            resume.complete(Unit)
+            val contenderDao =
+                object : ProjectYarnUsageDao by dao {
+                    override suspend fun getById(id: Long): ProjectYarnUsageEntity? {
+                        assertTrue("The contender reads inside its transaction", entered.isCompleted)
+                        return dao.getById(id)
+                    }
+                }
+            val contender = newRepository(runner = contenderRunner, usageDao = contenderDao)
+            val second =
+                try {
+                    read.await()
+                    async(Dispatchers.IO) {
+                        contender.update(1, original.id, original.updatedAt, amounts.copy(usedMeters = 700.0))
+                    }.also {
+                        attempted.await()
+                        assertFalse(
+                            "The contender cannot read while the first transaction is held",
+                            entered.isCompleted,
+                        )
+                    }
+                } finally {
+                    resume.complete(Unit)
+                }
             val updated = (first.await() as YarnUsageResult.Updated).usage
             assertEquals(YarnUsageResult.StaleAction, second.await())
             val expected = original.copy(amounts = amounts.copy(plannedMeters = 1500.0), updatedAt = updated.updatedAt)
@@ -429,13 +454,14 @@ class ProjectYarnUsageRepositoryTest {
             val usage = create()
             val projectBefore = database.counterProjectDao().getProject(1)
             val cardsBefore = database.yarnCardDao().getAllCards().first()
+            val noteBefore = requireNotNull(database.projectYarnNoteDao().getById(4))
             try {
                 noteRepository(failingRunner()).saveToMyYarn(4)
                 fail("Expected rollback")
             } catch (_: IllegalStateException) {
                 assertEquals(cardsBefore, database.yarnCardDao().getAllCards().first())
             }
-            assertNull(database.projectYarnNoteDao().getById(4)?.savedYarnCardId)
+            assertEquals(noteBefore, database.projectYarnNoteDao().getById(4))
             assertEquals(projectBefore, database.counterProjectDao().getProject(1))
             assertEquals(usage, database.projectYarnUsageDao().getById(usage.id)?.toDomain())
         }

@@ -667,8 +667,11 @@ class CounterViewModel
                 _uiState.update { it.copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId) }
                 return project
             }
+            val hasPendingCountWrite = selectionVersion in pendingCounterWrites
+            val confirmedCount =
+                project.count.takeIf { !hasPendingCountWrite || it != lastConfirmedCounterProject?.count }
             val effectiveProject =
-                if (selectionVersion in pendingCounterWrites) {
+                if (hasPendingCountWrite) {
                     project.copy(count = previousState.counter.count, currentStitch = previousState.currentStitch)
                 } else {
                     project
@@ -679,7 +682,7 @@ class CounterViewModel
             _uiState.update { state ->
                 val observed =
                     state
-                        .withObservedProject(effectiveProject)
+                        .withObservedProject(effectiveProject, confirmedCount)
                         .copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
                 if (pendingNotesBase?.selectionVersion == selectionVersion) {
                     observed.copy(notes = state.notes)
@@ -2056,7 +2059,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Increment)
             // CPD-ON
@@ -2127,7 +2130,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Decrement)
         }
@@ -2190,7 +2193,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Reset)
         }

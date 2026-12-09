@@ -181,8 +181,10 @@ class SavedPatternDetailWebScreenTest {
                 composeRule.onNodeWithText(title).assertIsDisplayed()
                 composeRule.runOnIdle { assertEquals(0, attached) }
                 composeRule.onAllNodesWithText(attachLabel)[1].performClick()
+                composeRule.onNodeWithText(title).assertDoesNotExist()
                 recreate(content)
-                composeRule.onAllNodesWithText(attachLabel)[1].performClick()
+                composeRule.onNodeWithText(title).assertDoesNotExist()
+                composeRule.onNodeWithText(attachLabel).performScrollTo().assertIsNotEnabled()
                 composeRule.runOnIdle {
                     assertEquals(listOf(null, 88L), expectedIds)
                     callbacks.last()(SavedPatternMetadataMutationResult.Attached(7L))

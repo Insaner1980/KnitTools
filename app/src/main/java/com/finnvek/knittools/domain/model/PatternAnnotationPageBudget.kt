@@ -5,6 +5,7 @@ class PatternAnnotationPageLimitException : IllegalStateException("Pattern annot
 /** Tallennuksen, varmuuskopion ja osumatestin yhteinen budjetti yhdelle sivulle ja tasolle. */
 class PatternAnnotationPageBudget {
     private var count = 0
+    private var legacyOnly = true
     private var work = 0L
     private var bytes = 0L
 
@@ -13,9 +14,13 @@ class PatternAnnotationPageBudget {
         payloadBytes: Long = 0L,
     ) {
         count++
+        legacyOnly = legacyOnly &&
+            payload is FreehandPayload && payload.points.isEmpty() && payload.legacyPathData != null
         work += workUnits(payload)
         bytes += payloadBytes
-        if (count > MAX_ANNOTATIONS || work > MAX_WORK || bytes > MAX_PAYLOAD_BYTES || payloadBytes < 0L) {
+        // Migrated freehand strokes retain the old count when their byte and work totals remain safe.
+        val tooManyAnnotations = count > MAX_ANNOTATIONS && !legacyOnly
+        if (tooManyAnnotations || work > MAX_WORK || bytes > MAX_PAYLOAD_BYTES || payloadBytes < 0L) {
             throw PatternAnnotationPageLimitException()
         }
     }

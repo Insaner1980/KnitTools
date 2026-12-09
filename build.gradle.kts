@@ -105,12 +105,15 @@ project(":app") {
         properties {
             property(
                 "sonar.java.test.binaries",
-                tasks
-                    .named<JavaCompile>("compileDebugAndroidTestJavaWithJavac")
-                    .get()
-                    .destinationDirectory
-                    .get()
-                    .asFile,
+                listOf("compileDebugAndroidTestJavaWithJavac", "compileDebugUnitTestJavaWithJavac")
+                    .map {
+                        tasks
+                            .named<JavaCompile>(it)
+                            .get()
+                            .destinationDirectory
+                            .get()
+                            .asFile
+                    },
             )
             sonarProjectProperties
                 .getProperty("sonar.coverage.exclusions")

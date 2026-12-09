@@ -141,18 +141,16 @@ class PatternDocumentStorage
             val stagedFiles = mutableListOf<File>()
             val stagedPages = mutableListOf<StagedPatternPage>()
             val stagingContext = coroutineContext
-            var batchBytes = 0L
+            var remainingBytes = PatternImageImportLimits.MAX_TOTAL_BYTES - existingSelection.totalBytes
             var completed = false
             try {
                 uniqueUris.forEach { sourceUri ->
                     stagingContext.ensureActive()
                     val stagedFile = File(sessionDirectory, "page-${UUID.randomUUID()}.img")
                     stagedFiles += stagedFile
-                    val copiedBytes = copySelectedImage(context, sourceUri, stagedFile, stagingContext::ensureActive)
-                    batchBytes += copiedBytes
-                    if (existingSelection.totalBytes + batchBytes > PatternImageImportLimits.MAX_TOTAL_BYTES) {
-                        stageFailure(PatternImageStageFailure.TOTAL_TOO_LARGE)
-                    }
+                    val copiedBytes =
+                        copySelectedImage(context, sourceUri, stagedFile, remainingBytes, stagingContext::ensureActive)
+                    remainingBytes -= copiedBytes
                     val info = validateStagedImage(stagedFile)
                     stagedPages +=
                         StagedPatternPage(
@@ -194,16 +192,19 @@ class PatternDocumentStorage
             context: Context,
             sourceUri: Uri,
             stagedFile: File,
+            remainingBytes: Long,
             onChunk: () -> Unit,
-        ): Long =
-            try {
+        ): Long {
+            if (remainingBytes <= 0L) stageFailure(PatternImageStageFailure.TOTAL_TOO_LARGE)
+            val maxBytes = minOf(remainingBytes, PatternImageImportLimits.MAX_BYTES_PER_IMAGE)
+            return try {
                 if (sourceUri.scheme == ContentResolver.SCHEME_FILE) {
                     val sourcePath = sourceUri.path ?: throw IOException("Image source is unavailable")
                     File(sourcePath).inputStream().use { input ->
                         PatternImageStagingFiles.copyBounded(
                             input,
                             stagedFile,
-                            PatternImageImportLimits.MAX_BYTES_PER_IMAGE,
+                            maxBytes,
                             onChunk,
                         )
                     }
@@ -211,14 +212,20 @@ class PatternDocumentStorage
                     stagedFile.parentFile?.mkdirs()
                     ContentResolverBackupProviderIo(context).readTo(
                         sourceUri,
-                        PatternImageImportLimits.MAX_BYTES_PER_IMAGE,
+                        maxBytes,
                         { PatternImageStagingFiles.openSpaceCheckedOutput(stagedFile) },
                         onChunk,
                     ) { throw PatternImageTooLargeException() }
                     stagedFile.length()
                 }
             } catch (failure: PatternImageTooLargeException) {
-                stageFailure(PatternImageStageFailure.IMAGE_TOO_LARGE, failure)
+                val reason =
+                    if (remainingBytes < PatternImageImportLimits.MAX_BYTES_PER_IMAGE) {
+                        PatternImageStageFailure.TOTAL_TOO_LARGE
+                    } else {
+                        PatternImageStageFailure.IMAGE_TOO_LARGE
+                    }
+                stageFailure(reason, failure)
             } catch (failure: PatternImageInsufficientSpaceException) {
                 stageFailure(PatternImageStageFailure.LOW_STORAGE, failure)
             } catch (failure: IOException) {
@@ -226,6 +233,7 @@ class PatternDocumentStorage
             } catch (failure: SecurityException) {
                 stageFailure(PatternImageStageFailure.UNREADABLE, failure)
             }
+        }
 
         private fun validateStagedImage(stagedFile: File): PatternImageInfo =
             try {

@@ -75,6 +75,7 @@ class AuditPart14ProRuntimeTest {
                 WidgetEntryPoint::class.java,
             ).counterRepository()
     private val notesStore = ViewModelStore()
+    private val photoProjects = mutableSetOf<Long>()
     private val reminders get() =
         ReminderRepository(
             db.rowReminderDao(),
@@ -102,8 +103,18 @@ class AuditPart14ProRuntimeTest {
     @After fun close() {
         rule.runOnUiThread { notesStore.clear() }
         if (ProPolicyTestControl.isActive && app.packageName.endsWith(".activepolicytest")) {
-            runBlocking(Dispatchers.IO) { db.clearAllTables() }
-            ProPolicyTestControl.reset()
+            try {
+                runBlocking(Dispatchers.IO) {
+                    try {
+                        db.clearAllTables()
+                    } finally {
+                        val storage = ProgressPhotoStorage()
+                        photoProjects.forEach { storage.deleteProjectPhotos(app, it) }
+                    }
+                }
+            } finally {
+                ProPolicyTestControl.reset()
+            }
         }
     }
 
@@ -169,6 +180,7 @@ class AuditPart14ProRuntimeTest {
                 if (allowed) 1 else 0,
                 runBlocking(Dispatchers.IO) { db.counterProjectDao().getProject(id)?.count },
             )
+            photoProjects += id
             val source = image()
             try {
                 rule.runOnUiThread { assertEquals(allowed, counter.savePhoto(Uri.fromFile(source), id)) }
@@ -199,6 +211,7 @@ class AuditPart14ProRuntimeTest {
         rule.waitUntil(10_000) { counter.uiState.value.projectId == id && counter.uiState.value.canUseProgressPhotos }
         rule.runOnUiThread { assertTrue(counter.authorizeProgressPhotoCreation(id)) }
         status(ProStatus.TRIAL_EXPIRED)
+        photoProjects += id
         val source = image()
         try {
             rule.runOnUiThread { assertTrue(counter.savePhoto(Uri.fromFile(source), id)) }
@@ -272,6 +285,7 @@ class AuditPart14ProRuntimeTest {
             val id =
                 runBlocking(Dispatchers.IO) {
                     val id = db.counterProjectDao().insert(CounterProjectEntity(name = "Preserved content"))
+                    photoProjects += id
                     assertTrue(repository.saveProjectNotes(id, "", "Saved notes") is ProjectNotesSaveResult.Saved)
                     assertTrue(repository.updateProjectSecondaryCount(id, 3))
                     assertTrue(
@@ -290,6 +304,7 @@ class AuditPart14ProRuntimeTest {
                 app.backupRepository.get().restore(selection)
                 val restored = db.counterProjectDao().getAllProjectsOnce().single { it.name == "Preserved content" }
                 val restoredId = restored.id
+                photoProjects += restoredId
                 assertTrue(restoredId != id)
                 assertTrue(restored.notesCreated && restored.secondaryCounterUsed)
                 assertEquals("Saved notes", restored.notes)

@@ -199,7 +199,9 @@ class OnboardingViewModel
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        _state.update { it.copy(messageRes = R.string.journey_save_failed) }
+                        _state.update { state ->
+                            if (state.draft === draft) state.copy(messageRes = R.string.journey_save_failed) else state
+                        }
                         return@launch
                     }
                 }

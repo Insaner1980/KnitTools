@@ -72,6 +72,26 @@ class InAppUpdateManagerTest {
     }
 
     @Test
+    fun `resume result requested before the flow cannot release its guard`() {
+        val oldResume = pendingTask<AppUpdateInfo>()
+        val launch = successTask(flexibleUpdateInfo())
+        val currentResume = successTask(downloadedInfo())
+        every { appUpdateManager.appUpdateInfo } returnsMany listOf(oldResume.task, launch, currentResume)
+        every { appUpdateManager.startUpdateFlowForResult(any(), resultLauncher, any<AppUpdateOptions>()) } returns true
+        val manager = InAppUpdateManager(appUpdateManager)
+
+        manager.checkDownloadedOnResume()
+        manager.checkForUpdate(resultLauncher)
+        oldResume.succeed(flexibleUpdateInfo())
+        manager.checkForUpdate(resultLauncher)
+
+        verify(exactly = 2) { appUpdateManager.appUpdateInfo }
+        assertEquals(0L, manager.downloadedUpdatePromptId.value)
+        manager.checkDownloadedOnResume()
+        assertEquals(1L, manager.downloadedUpdatePromptId.value)
+    }
+
+    @Test
     fun `checkForUpdate does not start update flow after activity becomes unavailable`() {
         val updateInfoTask = pendingTask<AppUpdateInfo>()
         val updateInfo = flexibleUpdateInfo()
@@ -245,7 +265,7 @@ class InAppUpdateManagerTest {
     }
 
     @Test
-    fun `completeUpdate failure waits for confirmed downloaded status before restoring the prompt`() =
+    fun `completeUpdate failure stays retryable when the status recheck fails`() =
         runTest {
             val install = pendingTask<Void>()
             val info = downloadedInfo()
@@ -263,12 +283,17 @@ class InAppUpdateManagerTest {
                 val recheck = pendingTask<AppUpdateInfo>()
                 every { appUpdateManager.appUpdateInfo } returns recheck.task
                 install.fail(IllegalStateException("install failed"))
-                recheck.fail(IllegalStateException("status unavailable"))
                 expectNoEvents()
+                recheck.fail(IllegalStateException("status unavailable"))
+                assertEquals(2L, awaitItem())
 
                 every { appUpdateManager.appUpdateInfo } returns successTask(downloadedInfo())
                 manager.checkDownloadedOnResume()
-                assertEquals(2L, awaitItem())
+                expectNoEvents()
+                every { appUpdateManager.completeUpdate() } returns pendingTask<Void>().task
+                manager.completeUpdate(2L)
+                assertEquals(0L, awaitItem())
+                verify(exactly = 2) { appUpdateManager.completeUpdate() }
             }
         }
 

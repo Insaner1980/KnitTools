@@ -103,9 +103,10 @@ fun NotesEditorScreen(
             )
         }
     var synchronizedNotes by remember { mutableStateOf(state.notes) }
+    var discardConfirmed by remember { mutableStateOf(false) }
     val publishEditorEdit: () -> Boolean = {
         val notes = editorState.text.toString()
-        val changed = notes != synchronizedNotes && viewModel.uiState.value.canEditNotes
+        val changed = !discardConfirmed && notes != synchronizedNotes && viewModel.uiState.value.canEditNotes
         if (changed) {
             val displayedNotes = synchronizedNotes
             synchronizedNotes = notes
@@ -280,6 +281,7 @@ fun NotesEditorScreen(
             isDestructive = true,
             onConfirm = {
                 showDiscardConfirmation = false
+                discardConfirmed = true
                 viewModel.discardChanges()
                 onBack()
             },

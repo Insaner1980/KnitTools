@@ -1,5 +1,6 @@
 package com.finnvek.knittools
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -203,11 +204,17 @@ class AiRemovalUiSourceTest {
             .joinToString(separator = "\n")
             .lowercase()
 
+    @Test
+    fun cameraWordingExtractionIncludesMultilineResources() {
+        val xml = "<string name=\"camera_caption\">Scan\nwith camera</string>"
+        assertEquals("Scan\nwith camera", stringValue(xml, "camera_caption"))
+    }
+
     private fun stringValue(
         text: String,
         key: String,
     ): String? {
-        val pattern = Regex("""<string\s+name="$key"[^>]*>(.*?)</string>""")
+        val pattern = Regex("""<string\s+name="$key"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
         return pattern.find(text)?.groupValues?.get(1)
     }
 

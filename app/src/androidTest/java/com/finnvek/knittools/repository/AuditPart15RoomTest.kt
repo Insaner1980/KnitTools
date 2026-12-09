@@ -191,49 +191,52 @@ class AuditPart15RoomTest {
         runBlocking {
             status(ProStatus.TRIAL_ACTIVE)
             val id = db.counterProjectDao().insert(CounterProjectEntity(name = "Pending camera"))
-            val model =
-                withContext(Dispatchers.Main) {
-                    PatternImageImportViewModel(
-                        PatternDocumentStorage(Dispatchers.IO),
-                        fixture.counterRepository(),
-                        app,
-                        Dispatchers.IO,
-                        SavedStateHandle(),
-                        pro,
-                        onboardingStateRepository,
-                        applicationScope,
-                    ).also {
-                        models.put("camera", it)
+            try {
+                val model =
+                    withContext(Dispatchers.Main) {
+                        PatternImageImportViewModel(
+                            PatternDocumentStorage(Dispatchers.IO),
+                            fixture.counterRepository(),
+                            app,
+                            Dispatchers.IO,
+                            SavedStateHandle(),
+                            pro,
+                            onboardingStateRepository,
+                            applicationScope,
+                        ).also {
+                            models.put("camera", it)
+                        }
                     }
+                assertTrue(pro.hasFeature(ProFeature.PATTERN_CAMERA_SCAN))
+                withContext(Dispatchers.Main) { model.authorizeCameraCapture(id) }
+                val target = checkNotNull(model.createCameraCaptureTarget(id))
+                Bitmap.createBitmap(48, 64, Bitmap.Config.ARGB_8888).let { bitmap ->
+                    target.first.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                    bitmap.recycle()
                 }
-            assertTrue(pro.hasFeature(ProFeature.PATTERN_CAMERA_SCAN))
-            withContext(Dispatchers.Main) { model.authorizeCameraCapture(id) }
-            val target = checkNotNull(model.createCameraCaptureTarget(id))
-            Bitmap.createBitmap(48, 64, Bitmap.Config.ARGB_8888).let { bitmap ->
-                target.first.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                bitmap.recycle()
+                status(ProStatus.TRIAL_EXPIRED)
+                assertFalse(pro.hasFeature(ProFeature.PATTERN_CAMERA_SCAN))
+                withContext(Dispatchers.Main) { model.acceptCameraCapture(id, target.second, target.first) }
+                withTimeout(10_000) { model.uiState.first { it.phase == PatternImageImportPhase.READY } }
+                withContext(Dispatchers.Main) { model.createPatternPdf() }
+                withTimeout(20_000) { model.uiState.first { it.closeReady } }
+                val documents =
+                    db.openHelper.readableDatabase.query(
+                        "SELECT localPdfUri FROM project_documents WHERE projectId = ?",
+                        arrayOf(id.toString()),
+                    )
+                val uri =
+                    documents.use {
+                        assertTrue(it.moveToFirst())
+                        it.getString(0)
+                    }
+                val descriptor = checkNotNull(app.contentResolver.openFileDescriptor(Uri.parse(uri), "r"))
+                android.graphics.pdf
+                    .PdfRenderer(descriptor)
+                    .use { renderer -> assertEquals(1, renderer.pageCount) }
+            } finally {
+                fixture.counterRepository().deleteProject(id)
             }
-            status(ProStatus.TRIAL_EXPIRED)
-            assertFalse(pro.hasFeature(ProFeature.PATTERN_CAMERA_SCAN))
-            withContext(Dispatchers.Main) { model.acceptCameraCapture(id, target.second, target.first) }
-            withTimeout(10_000) { model.uiState.first { it.phase == PatternImageImportPhase.READY } }
-            withContext(Dispatchers.Main) { model.createPatternPdf() }
-            withTimeout(20_000) { model.uiState.first { it.closeReady } }
-            val documents =
-                db.openHelper.readableDatabase.query(
-                    "SELECT localPdfUri FROM project_documents WHERE projectId = ?",
-                    arrayOf(id.toString()),
-                )
-            val uri =
-                documents.use {
-                    assertTrue(it.moveToFirst())
-                    it.getString(0)
-                }
-            val descriptor = checkNotNull(app.contentResolver.openFileDescriptor(Uri.parse(uri), "r"))
-            android.graphics.pdf
-                .PdfRenderer(descriptor)
-                .use { renderer -> assertEquals(1, renderer.pageCount) }
-            fixture.counterRepository().deleteProject(id)
         }
 
     @Test fun expiryAtTransactionAdmissionRejectsAllCounterTypesAndYarn() =
@@ -281,8 +284,17 @@ class AuditPart15RoomTest {
             for (draft in drafts(id)) assertTrue(counters.addCounter(draft) is ProjectCounterMutationResult.Success)
             val yarn = yarn()
             val cardId = checkNotNull(yarn.saveCard(YarnCard(yarnName = "Saved", quantityInStash = 3)))
+            val counterIds =
+                counters
+                    .getCountersForProject(id)
+                    .first()
+                    .map { it.id }
+                    .toSet()
+            assertEquals(3, counterIds.size)
             status(ProStatus.TRIAL_EXPIRED)
-            for (counter in counters.getCountersForProject(id).first()) {
+            val countersAfterExpiry = counters.getCountersForProject(id).first()
+            assertEquals(counterIds, countersAfterExpiry.map { it.id }.toSet())
+            for (counter in countersAfterExpiry) {
                 assertTrue(counters.renameCounter(id, counter.id, "Edited") is ProjectCounterMutationResult.Success)
                 assertTrue(counters.incrementCounter(counter) is ProjectCounterMutationResult.Success)
                 assertTrue(counters.resetCounter(id, counter.id) is ProjectCounterMutationResult.Success)

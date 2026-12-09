@@ -208,12 +208,12 @@ class CounterRepositoryActiveSessionTest : CounterRepositoryActiveSessionFixture
             )
             assertTrue(completed.isEmpty())
 
-            val savedSession = repository.startSession(7L) as StartSessionResult.Started
+            val savedSession = repository.startSession(8L) as StartSessionResult.Started
             timeSource.advance(seconds = 60L)
 
             assertTrue(
                 repository.completeProjectWithSessionChoice(
-                    7L,
+                    8L,
                     choice = ActiveSessionCompletionChoice.SAVE,
                     expectedSession = savedSession.session,
                 ) is ProjectCompletionResult.CompletedNow,
@@ -221,7 +221,8 @@ class CounterRepositoryActiveSessionTest : CounterRepositoryActiveSessionFixture
             assertEquals(60L, completed.single().durationSeconds)
             coVerify(exactly = 1) { sessionDao.deleteActiveSession(discardedSession.session.sessionToken) }
             coVerify(exactly = 1) { sessionDao.deleteActiveSession(savedSession.session.sessionToken) }
-            coVerify(exactly = 2) { projectDao.archiveProject(7L, 12, any(), any()) }
+            coVerify(exactly = 1) { projectDao.archiveProject(7L, 12, any(), any()) }
+            coVerify(exactly = 1) { projectDao.archiveProject(8L, 3, any(), any()) }
         }
 
     @Test
@@ -773,6 +774,7 @@ class CounterRepositorySessionRowChangeTest : CounterRepositoryActiveSessionFixt
     fun `undoing a decrement from another session does not add worked rows`() =
         runTest {
             val earlier = repository.startSession(7L) as StartSessionResult.Started
+            active = requireNotNull(active).copy(trustedRowsWorked = 5, reviewedRowsWorked = 5)
             val undoSnapshot = CounterSessionUndo.capture(requireNotNull(active)).encode()
             assertEquals(StopSessionResult.Discarded, repository.discardActiveSession(earlier.session.sessionToken))
 

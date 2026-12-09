@@ -105,12 +105,28 @@ class CounterRepositoryMainCounterChangeTest {
                     stitchTrackingEnabled = true,
                     currentStitch = 11,
                 )
+            val writeTransactions = mutableListOf<Int?>()
+            coEvery {
+                projectDao.updateCounterStateWithHistory(any(), any(), any(), any(), any(), any(), any())
+            } answers {
+                writeTransactions += transactionRunner.activeTransaction
+            }
+            coEvery { projectDao.updateCurrentStitch(any(), any(), any()) } answers {
+                writeTransactions += transactionRunner.activeTransaction
+            }
+            coEvery { counterDao.updateCount(any(), any()) } answers {
+                writeTransactions += transactionRunner.activeTransaction
+            }
+            coEvery { counterDao.updateRepeatSectionState(any(), any(), any()) } answers {
+                writeTransactions += transactionRunner.activeTransaction
+            }
             val repository = buildRepository(projectDao, counterDao, transactionRunner)
 
             val changed = repository.applyMainCounterChange(7L, MainCounterChange.Increment)
 
             assertTrue(changed)
             assertEquals(1, transactionRunner.runCount)
+            assertEquals(List(4) { 1 }, writeTransactions)
             coVerify {
                 projectDao.updateCounterStateWithHistory(
                     projectId = 7L,
@@ -311,6 +327,11 @@ class CounterRepositoryMainCounterChangeTest {
 
             project = project.copy(count = 4)
             history = history.copy(newValue = 4)
+            assertFalse(repository.observeCanUndo(7L).first())
+            assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+
+            project = project.copy(count = 0)
+            history = history.copy(action = "increment", previousValue = -1, newValue = 0)
             assertFalse(repository.observeCanUndo(7L).first())
             assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
 
@@ -521,11 +542,23 @@ class CounterRepositoryReadingGuideTest {
                     readingLineYFraction = 0.4f,
                 )
             coEvery { documentRepository.getActiveDocument(7L) } returns document
-            coEvery { documentRepository.updateViewerStateInTransaction(any()) } returns true
-            val repository =
-                buildRepository(projectDao, linkedCounterDao(7L, 0, 0), projectDocumentRepository = documentRepository)
+            val transactions = MainCounterRecordingTransactionRunner()
+            var countTransaction: Int? = null
+            var viewerTransaction: Int? = null
+            coEvery {
+                projectDao.updateCounterStateWithHistory(any(), any(), any(), any(), any(), any(), any())
+            } answers {
+                countTransaction = transactions.activeTransaction
+            }
+            coEvery { documentRepository.updateViewerStateInTransaction(any()) } answers {
+                viewerTransaction = transactions.activeTransaction
+                true
+            }
+            val repository = buildRepository(projectDao, linkedCounterDao(7L, 0, 0), transactions, documentRepository)
 
             assertTrue(repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+            assertEquals(1, countTransaction)
+            assertEquals(countTransaction, viewerTransaction)
 
             coVerify {
                 documentRepository.updateViewerStateInTransaction(
@@ -816,9 +849,16 @@ private object ImmediateRecordingTransactionRunner : DatabaseTransactionRunner {
 
 private class MainCounterRecordingTransactionRunner : DatabaseTransactionRunner {
     var runCount: Int = 0
+        private set
+    var activeTransaction: Int? = null
+        private set
 
     override suspend fun <T> run(block: suspend () -> T): T {
-        runCount += 1
-        return block()
+        activeTransaction = ++runCount
+        try {
+            return block()
+        } finally {
+            activeTransaction = null
+        }
     }
 }

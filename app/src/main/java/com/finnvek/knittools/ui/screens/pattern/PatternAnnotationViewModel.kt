@@ -237,6 +237,8 @@ class PatternAnnotationViewModel
         private val pendingEdits = ArrayDeque<PendingAnnotationEdit>()
         private var savingStroke: PendingAnnotationStroke? = null
         private var savingEraseId: Long? = null
+        private val eraseHits = linkedMapOf<Long, PendingAnnotationErase>()
+        private val erasedAwaitingObservation = mutableMapOf<Long, PatternAnnotation>()
         private val counterContext =
             createCounterContextFlow(routeOwner).stateIn(
                 scope = viewModelScope,
@@ -278,6 +280,17 @@ class PatternAnnotationViewModel
                         if (failedLayers.isEmpty()) annotationReadFailed.value = false
                     }.onStart { emit(PageAnnotations()) }
                 }.onEach { annotations ->
+                    val editableLayerId = annotations.selection?.editableLayerId
+                    if (!annotations.limitExceeded && editableLayerId != null &&
+                        erasedAwaitingObservation.isNotEmpty()
+                    ) {
+                        val visibleIds =
+                            (annotations.master + annotations.project).mapTo(mutableSetOf(), PatternAnnotation::id)
+                        erasedAwaitingObservation.values.removeAll { annotation ->
+                            annotation.layerId == editableLayerId && annotation.page == annotations.page &&
+                                annotation.id !in visibleIds
+                        }
+                    }
                     interaction.update { state ->
                         val edit = state.textEdit
                         if (edit != null && annotations.page == edit.annotation.page && !annotations.limitExceeded &&
@@ -616,7 +629,6 @@ class PatternAnnotationViewModel
             while (true) {
                 when (val edit = pendingEdits.removeFirstOrNull() ?: return) {
                     is PendingAnnotationErase -> {
-                        if (edit.context != currentEditContext()) continue
                         savingEraseId = edit.annotation.id
                         interaction.update { it.copy(isSaving = true) }
                         persistCommand(PatternAnnotationCommand.Delete(edit.annotation), edit.context) { it }
@@ -635,6 +647,7 @@ class PatternAnnotationViewModel
         }
 
         fun cancelStroke() {
+            eraseHits.clear()
             interaction.update { state ->
                 val draft = state.draftStroke
                 if (draft === savingStroke?.draft ||
@@ -651,15 +664,35 @@ class PatternAnnotationViewModel
             point: NormalizedPatternPoint,
             tolerance: Float = PatternAnnotationTokens.ERASER_HIT_TOLERANCE,
         ) {
+            collectEraseHit(point, tolerance)
+            commitEraseGesture()
+        }
+
+        fun collectEraseHit(
+            point: NormalizedPatternPoint,
+            tolerance: Float = PatternAnnotationTokens.ERASER_HIT_TOLERANCE,
+        ) {
             if (!isEditableLayerVisible || uiState.value.loadError == PatternAnnotationLoadError.PAGE_LIMIT) return
             val queuedIds = pendingEdits.filterIsInstance<PendingAnnotationErase>().map { it.annotation.id }.toSet()
-            val annotations = editableAnnotations().filterNot { it.id == savingEraseId || it.id in queuedIds }
+            val annotations =
+                editableAnnotations().filterNot {
+                    it.id == savingEraseId || it.id in queuedIds || it.id in eraseHits ||
+                        it.id in erasedAwaitingObservation
+                }
             val hitId = topmostEditableGeometryAt(annotations, point, tolerance)?.id ?: return
             val hit = annotations.first { it.id == hitId }
+            eraseHits[hitId] = PendingAnnotationErase(hit, currentEditContext())
+        }
+
+        fun commitEraseGesture() {
+            val context = currentEditContext()
+            val hits = eraseHits.values.filter { it.context == context && it.annotation.page == currentPage.value }
+            eraseHits.clear()
+            if (hits.isEmpty()) return
             interaction.update { state ->
                 if (state.failedStrokes.isEmpty()) state.copy(writeError = PatternAnnotationWriteError.NONE) else state
             }
-            pendingEdits.addLast(PendingAnnotationErase(hit, currentEditContext()))
+            pendingEdits.addAll(hits)
             persistNextStroke()
         }
 
@@ -1233,6 +1266,11 @@ class PatternAnnotationViewModel
                 runCatching { command.apply(annotationRepository) }
                     .onSuccess { inverse ->
                         if (command is PatternAnnotationCommand.Insert) analytics.track(UsageEvent.ANNOTATION_CREATED)
+                        if (command is PatternAnnotationCommand.Delete && savingEraseId == command.annotation.id &&
+                            editableAnnotations().any { it.id == command.annotation.id }
+                        ) {
+                            erasedAwaitingObservation[command.annotation.id] = command.annotation
+                        }
                         interaction.update { state ->
                             if (currentEditContext() != commandContext) return@update state.copy(isSaving = false)
                             val updated = onSuccess(state).copy(isSaving = false)
@@ -1295,6 +1333,9 @@ class PatternAnnotationViewModel
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }
                     .onSuccess { inverse ->
+                        if (command is PatternAnnotationCommand.Restore) {
+                            erasedAwaitingObservation.remove(command.annotation.id)
+                        }
                         interaction.update { current ->
                             historyCommandSuccessState(current, inverse, isUndo, commandContext)
                         }
@@ -1356,7 +1397,7 @@ class PatternAnnotationViewModel
             editContext = nextContext
             if (previousContext != null && previousContext != nextContext) {
                 editContextGeneration++
-                pendingEdits.removeAll { it is PendingAnnotationErase }
+                eraseHits.clear()
                 interaction.update { state ->
                     state.copy(
                         draftStroke = null,

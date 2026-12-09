@@ -336,7 +336,7 @@
     <string name="rows_in_pattern">Carreiras da receita</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Largura pretendida</string>
+    <string name="desired_width">Largura pretendida sem os pontos de ourela</string>
     <string name="stitch_gauge">Densidade de pontos</string>
     <string name="pattern_repeat_optional">Repetição do motivo (opcional)</string>
     <string name="edge_stitches_optional">Total de pontos de ourela</string>

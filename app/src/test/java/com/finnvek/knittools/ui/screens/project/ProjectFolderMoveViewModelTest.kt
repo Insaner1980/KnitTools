@@ -73,7 +73,8 @@ class ProjectFolderMoveViewModelTest {
     @Test
     fun `single move uses stable project identity and emits success only after repository result`() =
         runTest {
-            coEvery { repository.moveProjects(setOf(7), 2) } returns ProjectFolderMutationResult.Assigned(7, 2)
+            val result = CompletableDeferred<ProjectFolderMutationResult>()
+            coEvery { repository.moveProjects(setOf(7), 2) } coAnswers { result.await() }
             var moved = false
             backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler),
@@ -82,7 +83,12 @@ class ProjectFolderMoveViewModelTest {
             viewModel.prepareProject(7)
             assertEquals(snapshot.value, viewModel.state.value.snapshot)
             viewModel.moveTo(2)
+            runCurrent()
+            assertFalse(moved)
+            assertTrue(viewModel.state.value.isMutating)
 
+            result.complete(ProjectFolderMutationResult.Assigned(7, 2))
+            runCurrent()
             assertTrue(moved)
             assertFalse(viewModel.state.value.isMutating)
             coVerify(exactly = 1) { repository.moveProjects(setOf(7), 2) }

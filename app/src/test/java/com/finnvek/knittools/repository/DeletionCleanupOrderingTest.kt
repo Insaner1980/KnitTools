@@ -206,6 +206,19 @@ class DeletionCleanupOrderingTest {
         }
 
     @Test
+    fun `individual photo cancellation after commit cleans its physical file`() =
+        runTest {
+            val cancelled = CancellationException("cancelled after commit")
+            val fixture = progressPhotoFixture(databaseFailure = cancelled)
+            coEvery { fixture.dao.getByIds(listOf(PHOTO_ID)) } returnsMany listOf(listOf(photoEntity()), emptyList())
+
+            val thrown = runCatching { fixture.repository.deletePhoto(photo()) }.exceptionOrNull()
+
+            assertEquals(cancelled, thrown)
+            verify(exactly = 1) { fixture.storage.deletePhoto(any(), PROJECT_ID, PHOTO_URI) }
+        }
+
+    @Test
     fun `individual photo cleanup failure leaves database row deleted`() =
         runTest {
             val fixture = progressPhotoFixture(cleanupFailure = IOException("cleanup failed"))

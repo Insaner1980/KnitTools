@@ -115,14 +115,32 @@ class ReferenceResourceLocalizationTest {
         }
     }
 
-    private fun formatArguments(text: String): List<String> =
-        Regex("""%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])""")
+    private fun formatArguments(text: String): List<String> {
+        var ordinaryIndex = 0
+        var previousIndex = 0
+        return Regex("""%(?:(\d+)\$)?([-#+ 0,(<]*)\d*(?:\.\d+)?([a-zA-Z%])""")
             .findAll(text)
-            .filter { it.groupValues[2] != "%" }
-            .mapIndexed { index, match ->
-                "${match.groupValues[1].ifEmpty { (index + 1).toString() }}:${match.groupValues[2]}"
+            .filter { it.groupValues[3] !in setOf("%", "n") }
+            .map { match ->
+                val (explicitIndex, flags, conversion) = match.destructured
+                val index =
+                    when {
+                        '<' in flags -> previousIndex
+                        explicitIndex.isNotEmpty() -> explicitIndex.toInt()
+                        else -> ++ordinaryIndex
+                    }
+                previousIndex = index
+                "$index:$conversion"
             }.sorted()
             .toList()
+    }
+
+    @Test
+    fun relativeFormatsReuseThePreviousArgument() {
+        assertEquals(listOf("1:s"), formatArguments("%1\$s"))
+        assertEquals(listOf("1:d", "1:s"), formatArguments("%1\$s %<d"))
+        assertEquals(listOf("1:d", "2:s", "2:s"), formatArguments("%2\$s %<s %d"))
+    }
 
     @Test
     fun `supported locales define all translatable text resources with matching types`() {

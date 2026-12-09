@@ -31,7 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -45,12 +44,24 @@ class StartupReadinessTest {
     private val app = ApplicationProvider.getApplicationContext<App>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val completions = AtomicInteger()
+    private val appearanceAtCompletion = AtomicReference<Pair<String, Boolean>>()
     private val launchedActivity = AtomicReference<MainActivity?>()
     private val listener =
         ActivityLifecycleCallback { activity, stage ->
             if (activity is MainActivity && stage == Stage.CREATED) {
                 launchedActivity.set(activity)
-                activity.fullyDrawnReporter.addOnReportDrawnListener { completions.incrementAndGet() }
+                activity.fullyDrawnReporter.addOnReportDrawnListener {
+                    val locale =
+                        activity.resources.configuration.locales[0]
+                            .language
+                    val lightStatusBars =
+                        WindowInsetsControllerCompat(
+                            activity.window,
+                            activity.window.decorView,
+                        ).isAppearanceLightStatusBars
+                    appearanceAtCompletion.set(locale to lightStatusBars)
+                    completions.incrementAndGet()
+                }
             }
         }
 
@@ -228,19 +239,7 @@ class StartupReadinessTest {
         withLaunch { activity ->
             awaitReady(activity)
             waitText("Projektit")
-            instrumentation.runOnMainSync {
-                assertEquals(
-                    "fi",
-                    activity.resources.configuration.locales[0]
-                        .language,
-                )
-                assertFalse(
-                    WindowInsetsControllerCompat(
-                        activity.window,
-                        activity.window.decorView,
-                    ).isAppearanceLightStatusBars,
-                )
-            }
+            assertEquals("fi" to false, appearanceAtCompletion.get())
             val screenshot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
             File(checkNotNull(app.getExternalFilesDir(null)), "startup-finnish-dark.png").outputStream().use {
                 screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)

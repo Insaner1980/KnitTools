@@ -4,6 +4,9 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.storage.StorageManager
+import com.finnvek.knittools.ui.screens.pattern.PatternImageImportLimits
+import com.finnvek.knittools.ui.screens.pattern.PatternImageSelection
+import com.finnvek.knittools.ui.screens.pattern.StagedPatternPage
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -27,11 +30,46 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.RandomAccessFile
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatternDocumentStorageTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun `copy enforces the smaller remaining session limit before the per-image limit`() =
+        runTest {
+            val filesDir = temporaryFolder.newFolder()
+            val source = temporaryFolder.newFile("selected.img")
+            val context = mockk<Context>()
+            every { context.filesDir } returns filesDir
+            val uri = mockk<Uri>()
+            every { uri.scheme } returns ContentResolver.SCHEME_FILE
+            every { uri.path } returns source.path
+            val storage = PatternDocumentStorage(Dispatchers.Unconfined)
+            val remaining = 12L
+            val previous =
+                PatternImageSelection(
+                    List(8) { index ->
+                        StagedPatternPage(
+                            id = "prev-$index",
+                            sourceUri = "file:///prev-$index.img",
+                            stagedPath = "prev-$index.img",
+                            byteCount =
+                                PatternImageImportLimits.MAX_BYTES_PER_IMAGE - if (index == 0) remaining else 0L,
+                            width = 1,
+                            height = 1,
+                        )
+                    },
+                )
+            RandomAccessFile(source, "rw").use { it.setLength(PatternImageImportLimits.MAX_BYTES_PER_IMAGE + 1L) }
+            val rejected =
+                runCatching { storage.stageSelectedImages(context, 7L, "session", previous, listOf(uri)) }
+                    .exceptionOrNull() as PatternImageStageException
+            assertEquals(PatternImageStageFailure.TOTAL_TOO_LARGE, rejected.reason)
+            assertFalse(File(filesDir, "pattern_captures/7/session").exists())
+        }
 
     @Test
     fun `invalid own provider paths do not fall through to resolver IO`() =

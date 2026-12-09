@@ -9,11 +9,11 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | Inspected | November 30, 2026, Europe/Helsinki |
 | Checkout | Local working tree on `codex/welcome-privacy-measurement`, based on `67904fbd0b2bfd720b753e3a20f18d8566909909` |
 | App ID and namespace | `com.finnvek.knittools` |
-| App version | `1.0.0`, version code `3` |
+| Current app version | `1.0.0`, version code `4` |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
 | Room | Version 31, 20 tables, 219 columns, exported versions 1–31 |
-| App languages | 12 locales plus System as a selection mode. Each locale has 1,638 translatable strings and 37 plural names |
+| App languages | 12 locales plus System as a selection mode. See the [current resource counts](#localization). |
 | Main application sources | 471 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
 | Test sources | 395 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, one in `sharedTest`, 228 Kotlin and two Java files in `androidTest` |
 | Profile and visible UI automation | Six Kotlin files in `baselineprofile/src` and 20 Maestro YAML flows |

@@ -28,6 +28,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,7 +72,7 @@ class ProjectFoldersViewModelTest {
     private val active =
         listOf(
             CounterProject(id = 1, name = "Alpha", count = 8, updatedAt = 30, createdAt = 400),
-            CounterProject(id = 2, name = "Beta", count = 20, updatedAt = 50, createdAt = 100),
+            CounterProject(id = 2, name = "Beta", count = 20, updatedAt = 50, createdAt = 450),
             CounterProject(id = 3, name = "Gamma", count = 0, updatedAt = 10, createdAt = 500),
             CounterProject(id = 4, name = "Delta", count = 7, updatedAt = 60, createdAt = 200),
         )
@@ -111,7 +112,7 @@ class ProjectFoldersViewModelTest {
         every { repository.getActiveProjects(ProjectSortOrder.NAME) } returns
             flowOf(listOf(active[0], active[1], active[3], active[2]))
         every { repository.getActiveProjects(ProjectSortOrder.CREATED) } returns
-            flowOf(listOf(active[2], active[0], active[3], active[1]))
+            flowOf(listOf(active[2], active[1], active[0], active[3]))
         ProjectSortOrder.entries.forEach { order ->
             every { repository.getCompletedProjects(order) } returns flowOf(completed)
         }
@@ -171,7 +172,8 @@ class ProjectFoldersViewModelTest {
             assertEquals(listOf(1L, 2L), vm.activeProjects.value.map(CounterProject::id))
             assertEquals(1L, vm.continueKnittingProject.value?.projectId)
             vm.setSortOrder(ProjectSortOrder.CREATED)
-            assertEquals(listOf(1L, 2L), vm.activeProjects.value.map(CounterProject::id))
+            assertEquals(listOf(2L, 1L), vm.activeProjects.value.map(CounterProject::id))
+            verify { repository.getActiveProjects(ProjectSortOrder.CREATED) }
             vm.toggleShowCompleted()
             assertEquals(listOf(5L), vm.completedProjects.value.map(CounterProject::id))
         }
@@ -277,11 +279,20 @@ class ProjectFoldersViewModelTest {
         runTest {
             val missing = viewModel(SavedStateHandle(mapOf("project_folder_filter" to "folder:99")))
             assertEquals(ProjectFolderFilter.AllProjects, missing.selectedFolderFilter.value)
+            val pendingOrganization = MutableSharedFlow<ProjectFolderSnapshot>(replay = 1)
+            every { folderRepository.observeOrganization(any()) } returns pendingOrganization
             val empty = viewModel(SavedStateHandle(mapOf("project_folder_filter" to "folder:1")), emitSnapshot = false)
-            organization.emit(ProjectFolderSnapshot(emptyList(), emptyList()))
+            assertTrue(empty.folderState.value.isLoading)
+            assertEquals(ProjectFolderFilter.Folder(1), empty.selectedFolderFilter.value)
+            pendingOrganization.emit(ProjectFolderSnapshot(emptyList(), emptyList()))
             assertEquals(ProjectFolderFilter.AllProjects, empty.selectedFolderFilter.value)
+
+            every { folderRepository.observeOrganization(any()) } returns organization
+            missing.selectFolder(ProjectFolderFilter.Folder(1))
+            assertEquals(ProjectFolderFilter.Folder(1), missing.selectedFolderFilter.value)
             val cold = viewModel()
             assertEquals(ProjectFolderFilter.AllProjects, cold.selectedFolderFilter.value)
+            assertEquals(ProjectFolderFilter.Folder(1), missing.selectedFolderFilter.value)
         }
 
     @Test

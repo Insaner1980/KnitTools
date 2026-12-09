@@ -50,6 +50,7 @@ import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.proActionAccess
+import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.ConfirmationDialog
 import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ProPromptRequest
@@ -256,6 +257,8 @@ fun PatternPickerSheet(
                     projectId = projectId,
                     mode = mode,
                     actions = actions,
+                    sourcesEnabled = !imageImportState.cameraCapturePending,
+                    onCancelCamera = { imageImportViewModel.cancelImport(sessionId) },
                     onSavedPatternSelected = { pattern ->
                         onSavedPatternSelected(pattern)
                         if (!pattern.isWebPatternCompatible) {
@@ -541,6 +544,8 @@ internal fun PatternPickerSheetContent(
     mode: PatternPickerMode,
     actions: PatternPickerActions,
     onSavedPatternSelected: (SavedPattern) -> Unit,
+    sourcesEnabled: Boolean = true,
+    onCancelCamera: () -> Unit = {},
 ) {
     val cameraAccess = proActionAccess(proState, proAccessReady, ProFeature.PATTERN_CAMERA_SCAN)
     val cameraActionReady =
@@ -571,39 +576,46 @@ internal fun PatternPickerSheetContent(
             PatternPickerSavedPatterns(
                 savedPatterns = savedPatterns,
                 onSavedPatternSelected = onSavedPatternSelected,
+                enabled = sourcesEnabled,
             )
             SectionLabel(text = stringResource(R.string.pattern_picker_add_new))
         }
 
         if (shouldShowWebPatternEntry(mode)) {
-            PickerAction(stringResource(R.string.web_pattern_add), actions.openWebPatternEditor)
-            PickerAction(stringResource(R.string.pattern_picker_import_from_ravelry), actions.openRavelryImport)
+            PickerAction(stringResource(R.string.web_pattern_add), actions.openWebPatternEditor, sourcesEnabled)
+            PickerAction(
+                stringResource(R.string.pattern_picker_import_from_ravelry),
+                actions.openRavelryImport,
+                sourcesEnabled,
+            )
         }
         PickerAction(
             stringResource(R.string.pattern_picker_import_pdf),
             actions.openDeviceFiles,
-            enabled = projectId != null,
+            enabled = sourcesEnabled && projectId != null,
         )
         PickerAction(
             stringResource(R.string.pattern_picker_import_cloud_pdf),
             actions.openCloudProviderFiles,
-            enabled = projectId != null,
+            enabled = sourcesEnabled && projectId != null,
         )
         // Pro-toiminnot samalla painiketyylillä kuin muut: täytettyinä maksulliset vaihtoehdot näyttivät
         // päätoiminnolta. PRO-merkki on aina oikeassa reunassa.
         PickerAction(
             label = stringResource(R.string.pattern_picker_choose_images),
             onClick = actions.chooseImages,
-            enabled = projectId != null && cameraActionReady,
+            enabled = sourcesEnabled && projectId != null && cameraActionReady,
             badge = { ProMarker(access = cameraAccess) },
         )
         PickerAction(
             label = stringResource(R.string.pattern_picker_camera_scan),
             onClick = actions.startCameraScan,
-            enabled = projectId != null && cameraActionReady,
+            enabled = sourcesEnabled && projectId != null && cameraActionReady,
             badge = { ProMarker(access = cameraAccess) },
         )
-        if (mode == PatternPickerMode.INITIAL_PROJECT_PATTERN) {
+        if (!sourcesEnabled) {
+            CancelButton(onClick = onCancelCamera)
+        } else if (mode == PatternPickerMode.INITIAL_PROJECT_PATTERN) {
             PickerAction(
                 label = stringResource(R.string.pattern_picker_continue_without_pattern),
                 onClick = actions.continueWithoutPattern,
@@ -627,6 +639,7 @@ private fun PickerAction(
 private fun PatternPickerSavedPatterns(
     savedPatterns: List<SavedPattern>,
     onSavedPatternSelected: (SavedPattern) -> Unit,
+    enabled: Boolean,
 ) {
     LazyColumn(
         modifier = Modifier.heightIn(max = 240.dp),
@@ -640,7 +653,7 @@ private fun PatternPickerSavedPatterns(
                         .background(
                             color = MaterialTheme.knitToolsColors.cardContainer,
                             shape = MaterialTheme.shapes.large,
-                        ).clickable { onSavedPatternSelected(pattern) }
+                        ).clickable(enabled = enabled) { onSavedPatternSelected(pattern) }
                         .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {

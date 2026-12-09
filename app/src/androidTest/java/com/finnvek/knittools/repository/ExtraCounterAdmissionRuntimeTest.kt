@@ -83,7 +83,7 @@ class ExtraCounterAdmissionRuntimeTest {
             withContext(Dispatchers.Main) { models.clear() }
             applicationScope.cancel()
             if (::database.isInitialized) database.close()
-            if (ProPolicyTestControl.isActive) ProPolicyTestControl.setTrialState(TrialState(hasStarted = true))
+            if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
         }
 
     @Test fun completionBeforeAdmissionRejectsExtraCounterCreation() =

@@ -710,13 +710,19 @@ private fun WebPatternEditVersion.fitsSavedState(): Boolean =
     title.length.toLong() + designer.length + url.length <= MAX_SAVED_WEB_PATTERN_CHARS
 
 private fun SavedStateHandle.saveWebPatternEditorState(state: WebPatternEditorUiState) {
-    val fits = state.title.length.toLong() + state.designer.length + state.url.length <= MAX_SAVED_WEB_PATTERN_CHARS
+    val (title, designer, url) =
+        if (state.pendingAttachmentId == null) {
+            Triple(state.title, state.designer, state.url)
+        } else {
+            Triple(state.title.trim(), state.designer.trim(), state.url.trim())
+        }
+    val fits = title.length.toLong() + designer.length + url.length <= MAX_SAVED_WEB_PATTERN_CHARS
     if (state.route?.origin == WebPatternEditorOrigin.Edit && !state.isLoading && state.expectedUpdatedAt != null) {
         this[KEY_INITIALIZED] = fits || state.didPersist
     }
-    this[KEY_TITLE] = state.title.takeIf { fits }
-    this[KEY_DESIGNER] = state.designer.takeIf { fits }
-    this[KEY_URL] = state.url.takeIf { fits }
+    this[KEY_TITLE] = title.takeIf { fits }
+    this[KEY_DESIGNER] = designer.takeIf { fits }
+    this[KEY_URL] = url.takeIf { fits }
     this[KEY_IS_LOADING] = state.isLoading
     this[KEY_IS_SAVING] = state.isSaving
     this[KEY_DID_PERSIST] = state.didPersist

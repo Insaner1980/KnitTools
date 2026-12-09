@@ -119,6 +119,7 @@ class WebPatternRepositoryRoomTest {
                 ),
             )
             repository = createRepository(failingTitlePropagationDao(database.counterProjectDao()))
+            val patternBefore = requireNotNull(database.savedPatternDao().getById(patternId))
 
             val result =
                 repository.updateWebPattern(
@@ -128,7 +129,7 @@ class WebPatternRepositoryRoomTest {
                 )
 
             assertEquals(WebPatternMutationResult.PersistenceFailure, result)
-            assertEquals("Old title", database.savedPatternDao().getById(patternId)?.name)
+            assertEquals(patternBefore, database.savedPatternDao().getById(patternId))
             assertEquals(
                 "Old title",
                 database
@@ -240,6 +241,9 @@ class WebPatternRepositoryRoomTest {
             assertEquals(documentsBefore.map { it.savedPatternId }, documentsAfter.map { it.savedPatternId })
             assertEquals(documentsBefore.map { it.sortOrder }, documentsAfter.map { it.sortOrder })
             assertEquals(documentsBefore.map { it.isPrimary }, documentsAfter.map { it.isPrimary })
+            assertEquals(documentsBefore.map { it.localPdfUri }, documentsAfter.map { it.localPdfUri })
+            assertTrue(File(requireNotNull(Uri.parse(firstUri).path)).isFile)
+            assertTrue(File(requireNotNull(Uri.parse(secondUri).path)).isFile)
         }
 
     @Test

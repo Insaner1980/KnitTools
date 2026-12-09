@@ -8,11 +8,12 @@ internal fun contrastRatio(
     background: Color,
     alpha: Float = 1f,
 ): Double {
+    val effectiveAlpha = foreground.alpha * alpha
     val foregroundLuminance =
         relativeLuminance(
-            foreground.red * alpha + background.red * (1f - alpha),
-            foreground.green * alpha + background.green * (1f - alpha),
-            foreground.blue * alpha + background.blue * (1f - alpha),
+            foreground.red * effectiveAlpha + background.red * (1f - effectiveAlpha),
+            foreground.green * effectiveAlpha + background.green * (1f - effectiveAlpha),
+            foreground.blue * effectiveAlpha + background.blue * (1f - effectiveAlpha),
         )
     val backgroundLuminance = background.relativeLuminance()
     return (maxOf(foregroundLuminance, backgroundLuminance) + 0.05) /

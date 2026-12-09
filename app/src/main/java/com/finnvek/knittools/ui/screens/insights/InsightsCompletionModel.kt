@@ -40,6 +40,7 @@ internal fun buildInsightsCompletions(
         events
             .asSequence()
             .filter { params.projectId == null || it.projectId == params.projectId }
+            .sortedWith(compareByDescending<ProjectCompletion> { it.completedAt }.thenByDescending { it.id })
             .map { event ->
                 val zone =
                     try {
@@ -53,7 +54,6 @@ internal fun buildInsightsCompletions(
                     Instant.ofEpochMilli(event.completedAt).atZone(zone).toLocalDate(),
                 )
             }.filter { (start == null || !it.date.isBefore(start)) && !it.date.isAfter(end) }
-            .sortedWith(compareByDescending<InsightsCompletionEvent> { it.date }.thenByDescending { it.id })
             .toList()
     val axisEnd = maxOf(params.currentDate, dated.maxOfOrNull { it.date } ?: params.currentDate)
     val axis = insightsChartAxis(params.timeRange, axisEnd, dated.minOfOrNull { it.date }, firstDayOfWeek)

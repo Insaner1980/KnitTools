@@ -251,6 +251,21 @@ class ProjectDocumentRepositoryTest {
             coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(removed, tied, fallback)
             coEvery { documentDao.getPrimary(PROJECT_ID) } returns fallback.copy(sortOrder = 0, isPrimary = true)
 
+            var committed = false
+            var rejectCommit = false
+            val transactions =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        val result = block()
+                        check(!rejectCommit) { "Injected commit failure" }
+                        committed = true
+                        return result
+                    }
+                }
+            coEvery { savedPatternRepository.deleteLocalPatternFileIfUnused(URI_A) } answers {
+                assertTrue("Physical cleanup requires a committed transaction", committed)
+            }
+            val repository = createRepository(transactions)
             val result = repository.remove(PROJECT_ID, 10L)
 
             assertTrue(result is ProjectDocumentMutationResult.Removed)
@@ -264,6 +279,11 @@ class ProjectDocumentRepositoryTest {
                 documentDao.getPrimary(PROJECT_ID)
                 savedPatternRepository.deleteLocalPatternFileIfUnused(URI_A)
             }
+
+            committed = false
+            rejectCommit = true
+            assertEquals(ProjectDocumentMutationResult.PersistenceFailure, repository.remove(PROJECT_ID, 10L))
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(URI_A) }
         }
 
     @Test

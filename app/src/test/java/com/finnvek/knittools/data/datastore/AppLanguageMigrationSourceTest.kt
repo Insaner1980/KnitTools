@@ -6,6 +6,24 @@ import org.junit.Test
 
 class AppLanguageMigrationSourceTest {
     @Test
+    fun `explicit Android locale changes wait for durable migration`() {
+        val source = ProjectSourceFiles.read(PREFERENCES_MANAGER)
+        val setter =
+            source
+                .substringAfter("suspend fun setAppLanguage")
+                .substringBefore("suspend fun setHapticFeedback")
+        val migrationGuard =
+            Regex(
+                """if\s*\(\s*prefs\s*\[\s*KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM\s*]\s*!=\s*true\s*&&\s*""" +
+                    """!\s*migrateStoredLanguageToSystemIfNeeded\s*\(\s*prefs\s*\)\s*\)\s*\{\s*""" +
+                    """return@withContext\s+false\s*}""",
+            ).find(setter)
+        val platformWrite = setter.indexOf("applyAppLanguage(language)")
+
+        assertTrue(migrationGuard != null && migrationGuard.range.last < platformWrite)
+    }
+
+    @Test
     fun `system locale sync waits until stored language migration has completed`() {
         val source = ProjectSourceFiles.read(PREFERENCES_MANAGER)
         val syncBody =

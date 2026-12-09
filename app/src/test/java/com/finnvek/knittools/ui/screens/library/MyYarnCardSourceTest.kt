@@ -94,11 +94,10 @@ class MyYarnCardSourceTest {
         listOf("yarnName", "brand", "quantity", "weightCategory", "colorName", "colorNumber", "dyeLot").forEach {
             assertTrue(screen.contains("var $it by rememberSaveable"))
         }
-        assertTrue(effect.contains("if (!state.canCreateYarnCard) return@LaunchedEffect"))
-        assertTrue(effect.contains("actionAwaitingEntitlement = null"))
-        assertTrue(
-            effect.indexOf("actionAwaitingEntitlement = null") < effect.indexOf("when (action)"),
-        )
+        val entitlementCheck = effect.indexOf("if (!state.canCreateYarnCard) return@LaunchedEffect")
+        val clearAction = effect.indexOf("actionAwaitingEntitlement = null")
+        val dispatch = effect.indexOf("when (action)")
+        assertTrue(entitlementCheck >= 0 && entitlementCheck < clearAction && clearAction < dispatch)
         assertTrue(retryBranch.contains("actions.onRetryCreateYarnCard()"))
         assertTrue(screen.contains("val readOnly = saving || awaitingRetry"))
         assertTrue(screen.contains("pendingProAction == PendingYarnProAction.RetryCreation ||"))
@@ -198,8 +197,11 @@ class MyYarnCardSourceTest {
         assertTrue(screen.contains("pendingProAction = PendingYarnProAction.OpenCreation"))
         assertTrue(screen.contains("onSeePro = actions.onUpgradeToPro"))
         assertTrue(screen.contains("onAddYarn = requestAddYarn"))
-        assertTrue(screen.contains("Button("))
-        assertTrue(screen.contains("onClick = onAddYarn"))
+        val emptyState = screen.substringAfter("private fun MyYarnEmptyState(").substringBefore("@Composable")
+        assertTrue(emptyState.contains("action = { AddYarnButton(proState, proAccessReady, onAddYarn) }"))
+        val addButton = screen.substringAfter("private fun AddYarnButton(").substringBefore("@Composable")
+        assertTrue(addButton.contains("LabeledCounterImageButton("))
+        assertTrue(addButton.contains("onClick = onAddYarn"))
         assertFalse(screen.contains("painterResource(R.drawable.camera_icon)"))
     }
 

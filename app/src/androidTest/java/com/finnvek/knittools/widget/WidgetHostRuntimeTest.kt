@@ -200,7 +200,7 @@ class WidgetHostRuntimeTest {
                     }
                 }
             } finally {
-                ProPolicyTestControl.setPurchased(false)
+                ProPolicyTestControl.reset()
             }
         }
 

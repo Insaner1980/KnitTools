@@ -51,6 +51,7 @@ import kotlin.coroutines.suspendCoroutine
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class NotesEditorTestFixture {
     private val testDispatcher = StandardTestDispatcher()
+    private val editors = mutableListOf<NotesEditorViewModel>()
     protected val applicationScope = CoroutineScope(testDispatcher)
     protected lateinit var repository: CounterRepository
     protected lateinit var proManager: ProManager
@@ -69,6 +70,7 @@ abstract class NotesEditorTestFixture {
 
     @After
     fun tearDown() {
+        editors.forEach { it.viewModelScope.cancel() }
         applicationScope.cancel()
         Dispatchers.resetMain()
     }
@@ -96,6 +98,7 @@ abstract class NotesEditorTestFixture {
         draftStorage: NotesDraftStorage = mockk(),
     ): NotesEditorViewModel =
         NotesEditorViewModel(repository, proManager, applicationScope, savedStateHandle, draftStorage)
+            .also(editors::add)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

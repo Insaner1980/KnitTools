@@ -16,11 +16,13 @@ import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -32,6 +34,24 @@ import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrialJourneyStateRepositoryTest {
+    @Test
+    fun `facts expire after upstream collection stops`() =
+        runTest {
+            val fixture = Fixture(backgroundScope, StandardTestDispatcher(testScheduler))
+            fixture.emitRows(projectRows = listOf(CounterProject(id = 7L)))
+            runCurrent()
+            assertEquals(7L, fixture.facts.latestActiveProject?.id)
+            fixture.collector.cancelAndJoin()
+            advanceTimeBy(5_001)
+            runCurrent()
+            assertNull(fixture.repository.state.value)
+
+            fixture.projects.emit(emptyList())
+            backgroundScope.launch { fixture.repository.state.collect {} }
+            runCurrent()
+            assertEquals(0, fixture.facts.activeProjectCount)
+        }
+
     @Test
     fun `facts stay unknown until every source and entitlement state are ready`() =
         runTest {
@@ -61,7 +81,7 @@ class TrialJourneyStateRepositoryTest {
             val fixture = Fixture(backgroundScope, StandardTestDispatcher(testScheduler))
             val end = START + TimeUnit.DAYS.toMillis(TrialManager.TRIAL_DURATION_DAYS.toLong())
             fixture.pro.value = ProState(status = ProStatus.TRIAL_EXPIRED, trialStartTimestamp = START)
-            for ((time, expected) in listOf(START to 1, end to 0)) {
+            for ((time, expected) in listOf(START - 1L to 0, START to 1, end - 1L to 1, end to 0)) {
                 fixture.emitRows(
                     projectRows =
                         listOf(
@@ -213,9 +233,7 @@ class TrialJourneyStateRepositoryTest {
             )
         val facts: TrialJourneyFacts get() = requireNotNull(repository.state.value)
 
-        init {
-            scope.launch { repository.state.collect {} }
-        }
+        val collector = scope.launch { repository.state.collect {} }
 
         suspend fun emitRows(
             projectRows: List<CounterProject> = emptyList(),

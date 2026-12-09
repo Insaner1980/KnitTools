@@ -131,7 +131,7 @@ class CodeReviewPart05SessionRoomTest {
             val recovery = requireNotNull(repository.refreshActiveSession())
             val interval = requireNotNull(recovery.recoveryIntervalToken)
             val start = CompletableDeferred<Unit>()
-            val results =
+            val (editResult, discardResult) =
                 coroutineScope {
                     val edit =
                         async(Dispatchers.IO) {
@@ -144,17 +144,22 @@ class CodeReviewPart05SessionRoomTest {
                             repository.discardRecoveryInterval(active.sessionToken, interval)
                         }
                     start.complete(Unit)
-                    listOf(edit.await(), discard.await())
+                    edit.await() to discard.await()
                 }
 
-            assertEquals(1, results.count { it == RecoveryResolutionResult.StaleAction })
+            val edited = editResult is RecoveryResolutionResult.EditedAndStopped
+            if (edited) {
+                assertEquals(RecoveryResolutionResult.StaleAction, discardResult)
+            } else {
+                assertEquals(RecoveryResolutionResult.StaleAction, editResult)
+                assertTrue(discardResult is RecoveryResolutionResult.DiscardedAndStopped)
+            }
             val saved =
                 database
                     .sessionDao()
                     .getAllSessions(null)
                     .first()
                     .single()
-            val edited = results.any { it is RecoveryResolutionResult.EditedAndStopped }
             assertEquals(if (edited) 75L else 30L, saved.durationSeconds)
             assertEquals(1_000L + saved.durationSeconds * 1_000L, saved.endedAt)
             assertNull(database.sessionDao().getActiveSession())

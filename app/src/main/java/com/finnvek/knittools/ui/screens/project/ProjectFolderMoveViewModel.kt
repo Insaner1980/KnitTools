@@ -53,6 +53,11 @@ class ProjectFolderMoveViewModel
                 }
         }
 
+        fun clearMoveFailure() {
+            failedMove = null
+            _state.update { it.copy(mutationError = null) }
+        }
+
         fun stopObserving() {
             observation?.cancel()
         }

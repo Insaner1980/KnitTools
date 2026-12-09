@@ -185,10 +185,28 @@ class CrashReportingTest {
             verify(exactly = 0) { FirebaseApp.initializeApp(any()) }
 
             choices.value = PrivacyChoices(crash = true, crashGeneration = GRANT)
+            every { editor.commit() } returns true
             reporting.applyConsent(app, GRANT)
             assertTrue(current.exists())
             assertEquals(GRANT, reporting.captureGeneration)
+            verify(exactly = 4) { editor.commit() }
+        }
+
+    @Test
+    fun `a failed commit cannot use its cached generation on the next attempt`() =
+        runTest {
+            var cached: String? = null
+            every { marker.getString("prepared_generation", null) } answers { cached }
+            every { editor.commit() } answers {
+                cached = GRANT
+                false
+            }
+
+            reporting.applyConsent(app, GRANT)
+
+            assertNull(reporting.captureGeneration)
             verify(exactly = 3) { editor.commit() }
+            verify(exactly = 0) { FirebaseApp.initializeApp(any()) }
         }
 
     @Test

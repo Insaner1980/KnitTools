@@ -1,3 +1,5 @@
+$ErrorActionPreference = 'Stop'
+
 $ProjectCheckCommand = "dependabot-check"
 $checkerRoot = if (Test-Path -LiteralPath Env:ANDROID_CHECK_ROOT) { $env:ANDROID_CHECK_ROOT } else { "C:\Dev\Android-check" }
 if ([string]::IsNullOrWhiteSpace($checkerRoot)) {

@@ -184,6 +184,21 @@ class InsightsProjectFabricGeometryTest {
         assertEquals(firstActive, moveProjectFabricSelection(days, selectedDate = secondActive, step = STEP_NEXT))
     }
 
+    @Test
+    fun `active day navigation starts from an inactive selected date`() {
+        val dates = listOf(START, START.plusDays(2), START.plusDays(5), START.plusDays(9))
+        val selected = START.plusDays(4)
+        val days =
+            (
+                dates.map { InsightsProjectFabricDay(it, listOf(1L)) } +
+                    InsightsProjectFabricDay(selected, emptyList())
+            ).sortedBy { it.date }
+
+        assertEquals(dates[2], moveProjectFabricSelection(days, selected, STEP_NEXT))
+        assertEquals(dates[1], moveProjectFabricSelection(days, selected, STEP_PREVIOUS))
+        assertEquals(dates[0], moveProjectFabricSelection(days, dates[3], STEP_NEXT))
+    }
+
     private fun hit(
         x: Float,
         y: Float,

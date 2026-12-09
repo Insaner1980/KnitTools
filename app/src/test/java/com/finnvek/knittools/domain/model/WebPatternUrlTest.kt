@@ -6,6 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebPatternUrlTest {
+    @Test
+    fun `canonical form normalizes escape digits without decoding reserved characters`() {
+        val lower = "https://example.com/Chart%2fPart?Section=%3dA#Ref%3f"
+        val upper = "https://example.com/Chart%2FPart?Section=%3DA#Ref%3F"
+        val value = validUrl(lower)
+        assertEquals(lower, value.originalUrl)
+        assertEquals(upper, value.canonicalUrl)
+        assertEquals(validUrl(upper).canonicalUrl, value.canonicalUrl)
+    }
+
     @Test fun acceptsOneTrailingRootDotAndRetainsHostValidation() {
         val value = validUrl("https://example.com./pattern")
         assertEquals("https://example.com./pattern", value.originalUrl)

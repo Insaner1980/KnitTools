@@ -78,7 +78,7 @@ internal class PatternImageImportViewModel
         @Volatile
         private var activeOperationId: String? = null
         private var restoringDraft = false
-        private var galleryResultDuringRestore: List<Uri>? = null
+        private var discarding = false
 
         init {
             val restored = restoredDraft
@@ -87,37 +87,17 @@ internal class PatternImageImportViewModel
                 launchOperation { operationId ->
                     updateOperation(operationId) { it.copy(phase = PatternImageImportPhase.STAGING) }
                     try {
-                        val pendingOutputUri =
-                            savedStateHandle
-                                .get<ArrayList<String>>(KEY_PENDING_OUTPUT)
-                                ?.takeIf { it.size == 2 }
-                                ?.first()
-                        val outputAvailable =
-                            pendingOutputUri != null && restored.projectId != null &&
-                                withContext(ioDispatcher) {
-                                    storage.hasGeneratedPdf(context, restored.projectId, pendingOutputUri)
-                                }
-                        val outputMissing = restored.attachmentPending && !outputAvailable
-                        if (outputMissing) savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
-                        val restoredSelection =
-                            withContext(ioDispatcher) {
-                                storage.restoreStagedSelection(
-                                    context,
-                                    restored.projectId,
-                                    restored.sessionId,
-                                    restored.selection,
-                                )
-                            }
+                        val files = storage.restorePatternImageFiles(context, ioDispatcher, savedStateHandle, restored)
                         updateOperation(operationId) {
                             it
                                 .copy(
-                                    attachmentPending = outputAvailable,
-                                    error = if (outputMissing) PatternImageImportError.UNREADABLE else it.error,
-                                ).withRestoredSelection(restoredSelection, restored.selection.pages.size)
+                                    attachmentPending = files.outputAvailable,
+                                    error = if (files.outputMissing) PatternImageImportError.UNREADABLE else it.error,
+                                ).withRestoredSelection(files.selection, restored.selection.pages.size)
                         }
                         restoringDraft = false
                         persistState()
-                        galleryResultDuringRestore?.let(::stageGallerySelection)
+                        resumeGallerySelection()
                     } catch (failure: CancellationException) {
                         val projectId = restored.projectId
                         val sessionId = restored.sessionId
@@ -127,9 +107,10 @@ internal class PatternImageImportViewModel
                         throw failure
                     } finally {
                         restoringDraft = false
-                        galleryResultDuringRestore = null
                     }
                 }
+            } else {
+                resumeGallerySelection()
             }
         }
 
@@ -239,13 +220,17 @@ internal class PatternImageImportViewModel
             val state = _uiState.value
             if (requestId == null || requestId != state.pickerRequestId) return
             if (!restoringDraft && (state.isBusy || activeOperationId != null)) return
+            if (sourceUris.isNotEmpty()) {
+                val boundedUris = sourceUris.take(PatternImageImportLimits.MAX_PAGES + 1)
+                savedStateHandle[KEY_GALLERY_HANDOFF] = ArrayList(boundedUris)
+            }
             _uiState.update { it.copy(pickerRequestId = null, pickerLaunched = false) }
             persistState()
-            if (restoringDraft) {
-                galleryResultDuringRestore = sourceUris
-            } else {
-                stageGallerySelection(sourceUris)
-            }
+            if (!restoringDraft) resumeGallerySelection()
+        }
+
+        private fun resumeGallerySelection() {
+            savedStateHandle.get<ArrayList<Uri>>(KEY_GALLERY_HANDOFF)?.let(::stageGallerySelection)
         }
 
         @Suppress("SwallowedException")
@@ -291,6 +276,8 @@ internal class PatternImageImportViewModel
                     finishCancelled(projectId, sessionId, operationId)
                 } catch (failure: PatternImageStageException) {
                     showRecoverableError(failure.reason.toImportError(), operationId)
+                } finally {
+                    if (activeOperationId == operationId) savedStateHandle.remove<ArrayList<Uri>>(KEY_GALLERY_HANDOFF)
                 }
             }
         }
@@ -420,7 +407,7 @@ internal class PatternImageImportViewModel
         }
 
         fun cancelImport(sessionId: String? = _uiState.value.sessionId) {
-            if (!isCurrentSession(sessionId)) return
+            if (!isCurrentSession(sessionId) || discarding) return
             if (_uiState.value.phase == PatternImageImportPhase.SUCCESS ||
                 _uiState.value.phase == PatternImageImportPhase.CANCELLED
             ) {
@@ -435,7 +422,14 @@ internal class PatternImageImportViewModel
             sessionId ?: return
             _uiState.update { it.copy(pickerRequestId = null, pickerLaunched = false, cameraCapturePending = false) }
             persistState()
-            launchOperation { operationId -> discardPendingOutput(projectId, sessionId, operationId) }
+            discarding = true
+            launchOperation { operationId ->
+                try {
+                    discardPendingOutput(projectId, sessionId, operationId)
+                } finally {
+                    discarding = false
+                }
+            }
         }
 
         private suspend fun discardPendingOutput(
@@ -686,6 +680,31 @@ internal class PatternImageImportViewModel
         }
     }
 
+private data class RestoredPatternImageFiles(
+    val selection: PatternImageSelection?,
+    val outputAvailable: Boolean,
+    val outputMissing: Boolean,
+)
+
+private suspend fun PatternDocumentStorage.restorePatternImageFiles(
+    context: Context,
+    ioDispatcher: CoroutineDispatcher,
+    savedStateHandle: SavedStateHandle,
+    draft: PatternImageImportUiState,
+): RestoredPatternImageFiles {
+    val pendingOutputUri = savedStateHandle.get<ArrayList<String>>(KEY_PENDING_OUTPUT)?.takeIf { it.size == 2 }?.first()
+    val outputAvailable =
+        pendingOutputUri != null && draft.projectId != null &&
+            withContext(ioDispatcher) { hasGeneratedPdf(context, draft.projectId, pendingOutputUri) }
+    val outputMissing = draft.attachmentPending && !outputAvailable
+    if (outputMissing) savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
+    val selection =
+        withContext(ioDispatcher) {
+            restoreStagedSelection(context, draft.projectId, draft.sessionId, draft.selection)
+        }
+    return RestoredPatternImageFiles(selection, outputAvailable, outputMissing)
+}
+
 private suspend fun CounterRepository.attachGeneratedPattern(
     context: Context,
     projectId: Long,
@@ -738,6 +757,7 @@ private const val KEY_PAGES = "pattern_image_pages"
 private const val KEY_ORIGIN = "pattern_image_origin"
 private const val KEY_PICKER_REQUEST_ID = "pattern_image_picker_request_id"
 private const val KEY_PICKER_LAUNCHED = "pattern_image_picker_launched"
+private const val KEY_GALLERY_HANDOFF = "pattern_image_gallery_handoff"
 private const val KEY_CAMERA_PENDING = "pattern_image_camera_pending"
 private const val KEY_PENDING_OUTPUT = "pattern_image_pending_output"
 
@@ -761,6 +781,7 @@ private fun SavedStateHandle.clearPatternImageImport() {
     remove<String>(KEY_ORIGIN)
     remove<String>(KEY_PICKER_REQUEST_ID)
     remove<Boolean>(KEY_PICKER_LAUNCHED)
+    remove<ArrayList<Uri>>(KEY_GALLERY_HANDOFF)
     remove<Boolean>(KEY_CAMERA_PENDING)
     remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
 }

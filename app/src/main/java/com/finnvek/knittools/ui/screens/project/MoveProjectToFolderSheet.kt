@@ -42,6 +42,9 @@ fun MoveProjectToFolderSheet(
         isMoving = state.isMutating,
         onMoveToFolder = viewModel::moveTo,
         onRetry = viewModel::retry,
-        onDismiss = onDismiss,
+        onDismiss = {
+            viewModel.clearMoveFailure()
+            onDismiss()
+        },
     )
 }

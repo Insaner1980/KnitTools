@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -116,6 +117,7 @@ internal fun PatternImageImportSurface(
                         index = index,
                         totalPages = state.selection.pages.size,
                         enabled = canEditPages,
+                        invalid = page.id in state.invalidPageIds,
                         onMoveEarlier = { onMoveEarlier(page.id) },
                         onMoveLater = { onMoveLater(page.id) },
                         onRemove = { onRemove(page.id) },
@@ -197,6 +199,7 @@ private fun PatternImagePageRow(
     index: Int,
     totalPages: Int,
     enabled: Boolean,
+    invalid: Boolean,
     onMoveEarlier: () -> Unit,
     onMoveLater: () -> Unit,
     onRemove: () -> Unit,
@@ -225,6 +228,15 @@ private fun PatternImagePageRow(
                 text = stringResource(R.string.pattern_page_indicator, index + 1, totalPages),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
+            )
+        }
+        if (invalid) {
+            val message = stringResource(R.string.pattern_image_error_unsupported)
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { error(message) },
             )
         }
         HorizontalDivider()

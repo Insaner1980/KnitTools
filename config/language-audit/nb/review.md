@@ -70,7 +70,6 @@ Exact membership, texts, source/caller references, dimension decisions and findi
 
 | Batch | Owned / reviewed rows | Progress | Verdict | Open findings | Contextual reading |
 | --- | ---: | --- | --- | --- | --- |
-
 | B01 | 27 / 27 | REVIEW_COMPLETE | PASS | None | Read shared actions and navigation as Bokmaal UI. Preserve KnitTools, short units and native language names; each caller retains the action object. No stylistic casing standardization. |
 | B02 | 105 / 105 | REVIEW_COMPLETE | PASS | None | Project/folder create, edit, selection, completion, reactivation and deletion reviewed. User names remain intact. Folder deletion removes membership, not projects; selected project counts and virtual All Projects/Unfiled distinguished. |
 | B03 | 71 / 71 | REVIEW_COMPLETE | PASS | None | Selected ROWS/ROUNDS/REPEATS/CUSTOM control count, target, remaining and step labels. Checked values 0/1/2/3 with target2, custom Motiver and steps1/5. Widget target stays unit-neutral. Decrement is numeric Reduser, not a fabric decrease. |
@@ -182,7 +181,7 @@ Primary categories: CONTEXT 19, FACT 5, LANGUAGE 5, TERM 43. Severity: S1 1, S2 
 
 - NB-020 — NOT_A_DEFECT / NOT_APPLIED, S4: one_time_purchase remains “Engangskjøp. Ingen abonnement.” Bokmålsordboka permits both plural forms; the proposed plural-only replacement was discarded and entry bytes restored. The ID gap is deliberate and does not count as a correction.
 - Existing rad/pinne/runde/omgang alternatives stay when correct in context. No global terminology or title-case rewrite.
-- Washing labels with30/40/60° remain understandable in washing context; English C-label edits were not mechanically copied. P/F solvent-name errors required separate nb fixes.
+- The 30/40/60 °C washing labels now name the washing operation, which also makes their standalone accessibility announcements clear. P/F solvent-name errors required separate nb fixes.
 - Existing natural package words, intentional English notation, canonical yarn labels and user-authored names remain.
 
 ## Shared handoffs and other-language impact

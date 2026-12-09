@@ -18,6 +18,7 @@ import java.nio.file.StandardOpenOption
 import java.util.Base64
 import java.util.Properties
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 plugins {
     alias(libs.plugins.android.application)
@@ -59,7 +60,13 @@ abstract class AppBuildLock :
                 Logging
                     .getLogger(AppBuildLock::class.java)
                     .lifecycle("Waiting for another KnitTools build in this checkout.")
-                opened.lock()
+                val waitStarted = System.nanoTime()
+                while (opened.tryLock() == null) {
+                    if (System.nanoTime() - waitStarted >= TimeUnit.MINUTES.toNanos(20)) {
+                        throw GradleException("Another KnitTools build still holds the checkout lock after 20 minutes.")
+                    }
+                    Thread.sleep(250L)
+                }
             }
             channel = opened
         } catch (failure: Exception) {
@@ -78,6 +85,7 @@ val appBuildLock =
         parameters.lockFile.set(rootProject.layout.projectDirectory.file(".gradle/knittools-app-build.lock"))
     }
 tasks.configureEach {
+    if (name == "help") return@configureEach
     val lock = appBuildLock
     usesService(lock)
     // Take the lock before Gradle can restore or remove task outputs.

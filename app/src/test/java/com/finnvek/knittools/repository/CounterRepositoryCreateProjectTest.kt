@@ -169,6 +169,7 @@ class CounterRepositoryCreateProjectTest {
             coVerify(
                 exactly = 0,
             ) { dao.updateCounterStateWithHistory(any(), any(), any(), any(), any(), any(), any()) }
+            coVerify(exactly = 0) { dao.insertHistory(any()) }
             verify { counterDao wasNot Called }
             verify { sessionDao wasNot Called }
             assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))

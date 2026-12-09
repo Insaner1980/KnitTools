@@ -33,7 +33,8 @@ A later cloud backup or sync feature needs a Pro gate before implementation:
 
 A future backup/sync model must cover all durable user data before it is marketed:
 
-- Room tables for projects, counters, reminders, yarn, saved patterns, annotations, sessions, and preferences.
+- Room tables for projects, counters, reminders, yarn, saved patterns, annotations and sessions.
+- Eligible DataStore preferences, with billing state and local-only settings excluded. The `app_language` preference mirrors the Android app locale for persistence and migration through `PreferencesManager`.
 - App-owned files under pattern PDFs, pattern captures, progress photos, and yarn photos.
 - Versioned export format and migration rules.
 - Partial-restore behavior for missing files or newer schema versions.

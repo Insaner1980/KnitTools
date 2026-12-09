@@ -129,6 +129,7 @@ class RavelryLinksTest {
     @Test
     fun `shared checkout link is recognised before the browser loads it`() {
         assertTrue(isRavelryPurchasePage("https://www.ravelry.com/stores/shop/products/1/checkout"))
+        assertTrue(isRavelryPurchasePage("https://www.ravelry.com/stores/shop/products/1/checkout?note=Blue|Green"))
         assertFalse(isRavelryPurchasePage("https://www.ravelry.com/patterns/library/the-shift"))
         assertFalse(isRavelryPurchasePage("not a url"))
     }

@@ -85,7 +85,6 @@ class UiConsistencySourceTest {
     fun `sheets use SheetTitle and the shared surface`() {
         // Projektin toimintosheetin otsikkona toimii projektikortti (ProjectOverviewLink).
         val titleExceptions = setOf("counter/ProjectActionsBottomSheet.kt")
-        val sheetCall = Regex("""(?<![\w.])ModalBottomSheet\(""")
         // Kommentit ja merkkijonot pois: kommentoitu "SheetTitle(" ei saa hyväksyä otsikotonta sheetiä.
         val sources = (screenSources() + componentSources()).mapValues { (_, text) -> text.codeOnly() }
         // Otsikko tarkistetaan jokaisen sheetin omasta sisällöstä: yksi otsikko ei saa kelvata
@@ -132,6 +131,16 @@ class UiConsistencySourceTest {
 
         assertFalse(hasSheetTitle(helpers, "{ Untitled() }"))
         assertTrue(hasSheetTitle(helpers, "{ Titled() }"))
+    }
+
+    @Test
+    fun `a nested modal title does not title the outer modal`() {
+        val nested = "ModalBottomSheet(onDismissRequest = {}) { SheetTitle(text = title) }"
+        val helper = "private fun NestedSheet() { $nested }"
+
+        assertFalse(hasSheetTitle("", "{ $nested }"))
+        assertFalse(hasSheetTitle(helper, "{ NestedSheet() }"))
+        assertTrue(hasSheetTitle("", "{ SheetTitle(text = outerTitle); $nested }"))
     }
 
     @Test
@@ -287,6 +296,8 @@ class UiConsistencySourceTest {
                 "fun Row() { val itemAccess = proActionAccess(state, ready, feature); Box { ProMarker(itemAccess) } }",
                 "fun Row() { val itemAccess: ProActionAccess = proActionAccess(state, ready, feature); " +
                     "ProMarker(itemAccess) }",
+                "fun Row() { val access = proActionAccess(state, ready, feature); " +
+                    "Box { val access = ProActionAccess.Locked }; ProMarker(access) }",
                 "fun ProMarker(access: ProActionAccess) { Text(label) }",
             )
         valid.forEach { assertTrue(it, markerResolverViolations(it).isEmpty()) }
@@ -303,6 +314,8 @@ class UiConsistencySourceTest {
                 "fun Row() { val access = proActionAccess(state, ready, feature).let { ProActionAccess.Locked }; " +
                     "ProMarker(access) }",
                 "fun Row() { /* val access = proActionAccess(state, ready, feature) */ ProMarker(access) }",
+                "fun Row() { val access = ProActionAccess.Locked; " +
+                    "Box { val access = proActionAccess(state, ready, feature) }; ProMarker(access) }",
             )
         invalid.forEach { assertEquals(it, 1, markerResolverViolations(it).size) }
     }
@@ -321,10 +334,7 @@ class UiConsistencySourceTest {
                 if (Regex("""\.\s*isPro\b""").containsMatchIn(prefix)) return@filterNot false
                 if (isResolverExpression(arguments)) return@filterNot true
                 val name = Regex("""^(\w+)\s*(?:,|$)""").find(arguments)?.groupValues?.get(1) ?: return@filterNot false
-                val assignment =
-                    Regex("""\b(val|var)\s+${Regex.escape(name)}(?:\s*:\s*ProActionAccess)?\s*=\s*""")
-                        .findAll(prefix)
-                        .lastOrNull() ?: return@filterNot false
+                val assignment = visibleAssignment(prefix, name) ?: return@filterNot false
                 assignment.groupValues[1] == "val" &&
                     isResolverExpression(
                         prefix.substring(assignment.range.last + 1),
@@ -332,6 +342,22 @@ class UiConsistencySourceTest {
                     )
             }.map { call -> callArguments(code, call.range.last).removePrefix("(").trim() }
             .toList()
+    }
+
+    private fun visibleAssignment(
+        prefix: String,
+        name: String,
+    ): MatchResult? {
+        val scopes = mutableListOf<MatchResult?>(null)
+        val declarations = Regex("""[{}]|\b(val|var)\s+${Regex.escape(name)}(?:\s*:\s*ProActionAccess)?\s*=\s*""")
+        declarations.findAll(prefix).forEach { token ->
+            when (token.value) {
+                "{" -> scopes.add(null)
+                "}" -> scopes.removeAt(scopes.lastIndex)
+                else -> scopes[scopes.lastIndex] = token
+            }
+        }
+        return scopes.lastOrNull { it != null }
     }
 
     /** Vain sama funktio kelpaa: toisen rivin resolver-arvo ei saa hyväksyä paikallista oikotietä. */
@@ -405,90 +431,39 @@ class UiConsistencySourceTest {
         fileText: String,
         block: String,
     ): Boolean {
-        if (block.containsTitle()) return true
-        return Regex("""\b([A-Z]\w+)\(""").findAll(block).any { call ->
+        val ownContent = withoutNestedModals(block)
+        if (ownContent.containsTitle()) return true
+        return Regex("""\b([A-Z]\w+)\(""").findAll(ownContent).any { call ->
             val declaration = Regex("""fun ${call.groupValues[1]}\(""").find(fileText) ?: return@any false
             val bodyStart = declaration.range.last + callArguments(fileText, declaration.range.last).length
             val nextDeclaration = Regex("""(?m)^[ \t]*(?:\w+[ \t]+)*fun[ \t]+""").find(fileText, bodyStart)
-            trailingBlock(
-                fileText.substring(bodyStart, nextDeclaration?.range?.first ?: fileText.length),
-                0,
-            ).containsTitle()
+            val body = trailingBlock(fileText.substring(bodyStart, nextDeclaration?.range?.first ?: fileText.length), 0)
+            withoutNestedModals(body).containsTitle()
         }
     }
+
+    private fun withoutNestedModals(block: String): String =
+        buildString {
+            var end = 0
+            sheetCall.findAll(block).forEach { call ->
+                if (call.range.first >= end) {
+                    append(block, end, call.range.first)
+                    val argumentsEnd = call.range.last + callArguments(block, call.range.last).length
+                    end = argumentsEnd + 1
+                    val nextToken = (end until block.length).firstOrNull { !block[it].isWhitespace() }
+                    if (nextToken != null && block[nextToken] == '{') {
+                        end = nextToken + trailingBlock(block, nextToken).length + 1
+                    }
+                }
+            }
+            append(block, end.coerceAtMost(block.length), block.length)
+        }
 
     private fun hasSharedSheetSurface(arguments: String): Boolean =
         Regex("""(?:^|[(,])\s*containerColor\s*=\s*MaterialTheme\.colorScheme\.surface\s*(?:,|$)""")
             .containsMatchIn(arguments)
 
     private fun String.containsTitle(): Boolean = titleCall.containsMatchIn(this)
-
-    /**
-     * Lähdekoodi ilman kommentteja ja merkkijonoja; merkkijonot jäävät tyhjiksi, jotta rakenne säilyy.
-     * Lohkokommentit lasketaan sisäkkäin kuten Kotlinissa: säännöllinen lauseke pysähtyi ensimmäiseen
-     * sulkeutumiseen ja jätti ulomman kommentin loppuosan koodiksi.
-     */
-    @Suppress("CyclomaticComplexMethod", "NestedBlockDepth")
-    private fun String.codeOnly(): String {
-        val code = StringBuilder(length)
-        var index = 0
-        while (index < length) {
-            index =
-                when {
-                    startsWith(RAW_QUOTE, index) -> {
-                        code.append("\"\"")
-                        indexOf(RAW_QUOTE, index + RAW_QUOTE.length).let { end ->
-                            if (end < 0) length else end + RAW_QUOTE.length
-                        }
-                    }
-
-                    this[index] == '"' || this[index] == '\'' -> {
-                        val quote = this[index]
-                        var end = index + 1
-                        while (end < length && this[end] != quote && this[end] != '\n') {
-                            if (this[end] == '\\') end++
-                            end++
-                        }
-                        code.append(quote).append(quote)
-                        minOf(end + 1, length)
-                    }
-
-                    startsWith("//", index) -> {
-                        indexOf('\n', index).let { end -> if (end < 0) length else end }
-                    }
-
-                    startsWith("/*", index) -> {
-                        var depth = 0
-                        var end = index
-                        while (end < length) {
-                            when {
-                                startsWith("/*", end) -> {
-                                    depth++
-                                    end += 2
-                                }
-
-                                startsWith("*/", end) -> {
-                                    depth--
-                                    end += 2
-                                    if (depth == 0) break
-                                }
-
-                                else -> {
-                                    end++
-                                }
-                            }
-                        }
-                        end
-                    }
-
-                    else -> {
-                        code.append(this[index])
-                        index + 1
-                    }
-                }
-        }
-        return code.toString()
-    }
 
     /** Kutsun argumentit avaavasta sulkeesta vastaavaan sulkevaan asti. */
     private fun callArguments(
@@ -528,8 +503,77 @@ class UiConsistencySourceTest {
         /** Varsinainen kutsu, ei esim. `SheetTitleText(` tai `.SheetTitle(`. */
         val titleCall = Regex("""(?<![\w.])(SheetTitle|FormSheet)\(""")
 
+        val sheetCall = Regex("""(?<![\w.])ModalBottomSheet\(""")
         val markerCall = Regex("""(?<![\w.])(?<!fun )ProMarker\(""")
-
-        const val RAW_QUOTE = "\"\"\""
     }
+}
+
+private const val RAW_QUOTE = "\"\"\""
+
+/**
+ * Lähdekoodi ilman kommentteja ja merkkijonoja; merkkijonot jäävät tyhjiksi, jotta rakenne säilyy.
+ * Lohkokommentit lasketaan sisäkkäin kuten Kotlinissa: säännöllinen lauseke pysähtyi ensimmäiseen
+ * sulkeutumiseen ja jätti ulomman kommentin loppuosan koodiksi.
+ */
+@Suppress("CyclomaticComplexMethod", "NestedBlockDepth")
+internal fun String.codeOnly(): String {
+    val code = StringBuilder(length)
+    var index = 0
+    while (index < length) {
+        index =
+            when {
+                startsWith(RAW_QUOTE, index) -> {
+                    code.append("\"\"")
+                    indexOf(RAW_QUOTE, index + RAW_QUOTE.length).let { end ->
+                        if (end < 0) length else end + RAW_QUOTE.length
+                    }
+                }
+
+                this[index] == '"' || this[index] == '\'' -> {
+                    val quote = this[index]
+                    var end = index + 1
+                    while (end < length && this[end] != quote && this[end] != '\n') {
+                        if (this[end] == '\\') end++
+                        end++
+                    }
+                    code.append(quote).append(quote)
+                    minOf(end + 1, length)
+                }
+
+                startsWith("//", index) -> {
+                    indexOf('\n', index).let { end -> if (end < 0) length else end }
+                }
+
+                startsWith("/*", index) -> {
+                    code.append(' ')
+                    var depth = 0
+                    var end = index
+                    while (end < length) {
+                        when {
+                            startsWith("/*", end) -> {
+                                depth++
+                                end += 2
+                            }
+
+                            startsWith("*/", end) -> {
+                                depth--
+                                end += 2
+                                if (depth == 0) break
+                            }
+
+                            else -> {
+                                end++
+                            }
+                        }
+                    }
+                    end
+                }
+
+                else -> {
+                    code.append(this[index])
+                    index + 1
+                }
+            }
+    }
+    return code.toString()
 }

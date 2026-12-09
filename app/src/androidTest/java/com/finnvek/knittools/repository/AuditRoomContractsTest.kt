@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import com.finnvek.knittools.App
 import com.finnvek.knittools.data.local.ActiveSessionEntity
@@ -467,6 +468,12 @@ class AuditRoomContractsTest {
                             dao.getByIds(ids).also {
                                 read.complete(Unit)
                                 resume.await()
+                            }
+
+                        override suspend fun delete(id: Long) =
+                            database.withTransaction {
+                                dao.delete(id)
+                                assertTrue("The photo must still exist before Room commits the deletion", file.isFile)
                             }
                     }
                 val repository =

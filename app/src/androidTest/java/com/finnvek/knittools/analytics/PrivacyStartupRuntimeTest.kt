@@ -42,6 +42,7 @@ class PrivacyStartupRuntimeTest {
     }
 
     @Test fun coldStartKeepsFirebaseUninitializedAndDiscoversFilteredTransport() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("crashBoundaryProbe") != "true")
         requireIsolated()
         assertTrue(FirebaseApp.getApps(context).isEmpty())
         val service =
@@ -146,7 +147,8 @@ class PrivacyStartupRuntimeTest {
                     assertTrue(preferences.setCrashReportsEnabled(true))
                     val next = requireNotNull(preferences.privacyChoices.first()?.crashGeneration)
                     assertFalse(current == next)
-                    withTimeout(5_000) { while (processCrashReporting.captureGeneration != null) delay(50) }
+                    withTimeout(5_000) { while (processCrashReporting.appliedConsentGeneration != next) delay(50) }
+                    assertNull(processCrashReporting.captureGeneration)
                 }
 
                 "resumed" -> {

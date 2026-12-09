@@ -173,8 +173,12 @@ class PatternShareIntentRestoreTest {
                     awaitPdfIntentSettled(current, expectedPending = true)
                 } finally {
                     lifecycle.removeLifecycleCallback(callback)
-                    onActivity(current) { ViewModelProvider(it)[IncomingPdfViewModel::class.java].discard() }
-                    awaitPdfIntentSettled(current, expectedPending = false)
+                    try {
+                        onActivity(current) { ViewModelProvider(it)[IncomingPdfViewModel::class.java].discard() }
+                        awaitPdfIntentSettled(current, expectedPending = false)
+                    } finally {
+                        onActivity(current) { it.finish() }
+                    }
                 }
             }
         }

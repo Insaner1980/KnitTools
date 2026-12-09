@@ -221,6 +221,13 @@ class PatternViewerViewModel
             }
         }
 
+        val documentSheetVisit: Long
+            get() = savedStateHandle[DOCUMENT_SHEET_VISIT_KEY] ?: 0L
+
+        fun startDocumentSheetVisit() {
+            savedStateHandle[DOCUMENT_SHEET_VISIT_KEY] = documentSheetVisit + 1L
+        }
+
         fun retryDocumentSelection() {
             documents.value?.let(::reconcileDocumentSelection)
         }
@@ -228,15 +235,29 @@ class PatternViewerViewModel
         fun selectDocument(
             documentId: Long,
             onComplete: () -> Unit = {},
+        ) = selectDocument(documentId, selectingAutomatically = false, onComplete = onComplete)
+
+        private fun selectDocument(
+            documentId: Long,
+            selectingAutomatically: Boolean,
+            onComplete: () -> Unit,
         ) {
             val document =
                 documents.value?.firstOrNull { it.id == documentId }
-                    ?: return setDocumentError(ProjectDocumentError.STALE_ACTION)
+                    ?: return documentOperationState.setDocumentError(ProjectDocumentError.STALE_ACTION)
             if (documentAvailability.value[documentId] != true) {
-                return setDocumentError(ProjectDocumentError.UNAVAILABLE)
+                return documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE)
             }
             runDocumentMutation(
                 mutation = { documentRepository.select(projectId, document.id) },
+                onUnavailable = {
+                    documentAvailability.update { it + (document.id to false) }
+                    if (selectingAutomatically) {
+                        documents.value?.let(::reconcileDocumentSelection)
+                    } else {
+                        documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE)
+                    }
+                },
                 onSuccess = { _ ->
                     initialDocumentSelectionApplied = true
                     updateSelectedDocument(document.id)
@@ -247,55 +268,21 @@ class PatternViewerViewModel
 
         fun addSavedPattern(
             savedPatternId: Long,
+            shouldPublishResult: () -> Boolean = { true },
             onComplete: (Boolean) -> Unit = {},
         ) {
             var succeeded = false
             runDocumentMutation(
                 mutation = { documentRepository.addSavedPattern(projectId, savedPatternId) },
+                shouldPublishResult = shouldPublishResult,
                 onSuccess = { succeeded = true },
                 onComplete = { onComplete(succeeded) },
             )
         }
 
         fun handleDocumentAddResult(result: ProjectDocumentMutationResult) {
-            when (result) {
-                is ProjectDocumentMutationResult.Added -> {
-                    Unit
-                }
-
-                ProjectDocumentMutationResult.AlreadyAttached,
-                ProjectDocumentMutationResult.DuplicateUri,
-                ProjectDocumentMutationResult.DuplicateDocumentKey,
-                -> {
-                    setDocumentError(ProjectDocumentError.DUPLICATE)
-                }
-
-                ProjectDocumentMutationResult.InvalidLabel -> {
-                    setDocumentError(ProjectDocumentError.INVALID_LABEL)
-                }
-
-                ProjectDocumentMutationResult.PdfUnavailable -> {
-                    setDocumentError(ProjectDocumentError.UNAVAILABLE)
-                }
-
-                ProjectDocumentMutationResult.PersistenceFailure -> {
-                    setDocumentError(ProjectDocumentError.MUTATION_FAILURE)
-                }
-
-                ProjectDocumentMutationResult.MissingProject,
-                ProjectDocumentMutationResult.MissingDocument,
-                ProjectDocumentMutationResult.MissingSavedPattern,
-                ProjectDocumentMutationResult.MetadataOnlyPattern,
-                ProjectDocumentMutationResult.PrimaryChanged,
-                ProjectDocumentMutationResult.Reordered,
-                ProjectDocumentMutationResult.Renamed,
-                ProjectDocumentMutationResult.Selected,
-                is ProjectDocumentMutationResult.Removed,
-                ProjectDocumentMutationResult.ViewerStateUpdated,
-                ProjectDocumentMutationResult.StaleAction,
-                -> {
-                    setDocumentError(ProjectDocumentError.STALE_ACTION)
-                }
+            if (result !is ProjectDocumentMutationResult.Added) {
+                documentOperationState.setDocumentError(result.documentError() ?: ProjectDocumentError.STALE_ACTION)
             }
         }
 
@@ -323,7 +310,7 @@ class PatternViewerViewModel
         }
 
         fun clearDocumentError() {
-            documentOperationState.update { it.copy(error = null) }
+            documentOperationState.setDocumentError(null)
         }
 
         fun selectNearestBookmark(
@@ -495,30 +482,47 @@ class PatternViewerViewModel
                 if (documentAvailability.value[fallback.id] == true) {
                     if (pendingInitialDocumentId == fallback.id) return
                     pendingInitialDocumentId = fallback.id
-                    selectDocument(fallback.id) {
+                    selectDocument(fallback.id, selectingAutomatically = true) {
                         if (pendingInitialDocumentId == fallback.id) pendingInitialDocumentId = null
                     }
                 } else {
                     initialDocumentSelectionApplied = true
                     updateSelectedDocument(fallback.id)
-                    setDocumentError(ProjectDocumentError.UNAVAILABLE)
+                    documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE)
                 }
             }
         }
 
         private fun runDocumentMutation(
             mutation: suspend () -> ProjectDocumentMutationResult,
+            onUnavailable: () -> Unit = { documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE) },
+            shouldPublishResult: () -> Boolean = { true },
             onSuccess: (ProjectDocumentMutationResult) -> Unit = {},
             onComplete: () -> Unit = {},
         ) {
             viewModelScope.launch {
-                documentOperationState.update { it.copy(pendingMutations = it.pendingMutations + 1, error = null) }
+                documentOperationState.update {
+                    it.copy(
+                        pendingMutations = it.pendingMutations + 1,
+                        error = if (shouldPublishResult()) null else it.error,
+                    )
+                }
                 try {
-                    documentMutationMutex.withLock { applyDocumentMutationResult(mutation(), onSuccess) }
+                    documentMutationMutex.withLock {
+                        val result = mutation()
+                        if (!shouldPublishResult()) return@withLock
+                        when (val error = result.documentError()) {
+                            null -> onSuccess(result)
+                            ProjectDocumentError.UNAVAILABLE -> onUnavailable()
+                            else -> documentOperationState.setDocumentError(error)
+                        }
+                    }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (_: Exception) {
-                    setDocumentError(ProjectDocumentError.MUTATION_FAILURE)
+                    if (shouldPublishResult()) {
+                        documentOperationState.setDocumentError(ProjectDocumentError.MUTATION_FAILURE)
+                    }
                 } finally {
                     documentOperationState.update { it.copy(pendingMutations = it.pendingMutations - 1) }
                     onComplete()
@@ -526,60 +530,45 @@ class PatternViewerViewModel
             }
         }
 
-        private fun applyDocumentMutationResult(
-            result: ProjectDocumentMutationResult,
-            onSuccess: (ProjectDocumentMutationResult) -> Unit,
-        ) {
-            when (result) {
-                is ProjectDocumentMutationResult.Added,
-                ProjectDocumentMutationResult.PrimaryChanged,
-                ProjectDocumentMutationResult.Reordered,
-                ProjectDocumentMutationResult.Renamed,
-                ProjectDocumentMutationResult.Selected,
-                is ProjectDocumentMutationResult.Removed,
-                ProjectDocumentMutationResult.ViewerStateUpdated,
-                -> {
-                    onSuccess(result)
-                }
-
-                ProjectDocumentMutationResult.InvalidLabel -> {
-                    setDocumentError(ProjectDocumentError.INVALID_LABEL)
-                }
-
-                ProjectDocumentMutationResult.AlreadyAttached,
-                ProjectDocumentMutationResult.DuplicateUri,
-                ProjectDocumentMutationResult.DuplicateDocumentKey,
-                -> {
-                    setDocumentError(ProjectDocumentError.DUPLICATE)
-                }
-
-                ProjectDocumentMutationResult.PdfUnavailable -> {
-                    setDocumentError(ProjectDocumentError.UNAVAILABLE)
-                }
-
-                ProjectDocumentMutationResult.MissingDocument,
-                ProjectDocumentMutationResult.MissingProject,
-                ProjectDocumentMutationResult.MissingSavedPattern,
-                ProjectDocumentMutationResult.MetadataOnlyPattern,
-                ProjectDocumentMutationResult.StaleAction,
-                -> {
-                    setDocumentError(ProjectDocumentError.STALE_ACTION)
-                }
-
-                ProjectDocumentMutationResult.PersistenceFailure -> {
-                    setDocumentError(ProjectDocumentError.MUTATION_FAILURE)
-                }
-            }
-        }
-
-        private fun setDocumentError(error: ProjectDocumentError) {
-            documentOperationState.update { it.copy(error = error) }
-        }
-
         private companion object {
             const val PROJECT_ID_KEY = "projectId"
             const val SELECTED_DOCUMENT_ID_KEY = "selectedProjectDocumentId"
+            const val DOCUMENT_SHEET_VISIT_KEY = "projectDocumentSheetVisit"
         }
+    }
+
+private fun MutableStateFlow<ProjectDocumentOperationState>.setDocumentError(error: ProjectDocumentError?) {
+    update { it.copy(error = error) }
+}
+
+private fun ProjectDocumentMutationResult.documentError(): ProjectDocumentError? =
+    when (this) {
+        is ProjectDocumentMutationResult.Added,
+        ProjectDocumentMutationResult.PrimaryChanged,
+        ProjectDocumentMutationResult.Reordered,
+        ProjectDocumentMutationResult.Renamed,
+        ProjectDocumentMutationResult.Selected,
+        is ProjectDocumentMutationResult.Removed,
+        ProjectDocumentMutationResult.ViewerStateUpdated,
+        -> null
+
+        ProjectDocumentMutationResult.InvalidLabel -> ProjectDocumentError.INVALID_LABEL
+
+        ProjectDocumentMutationResult.AlreadyAttached,
+        ProjectDocumentMutationResult.DuplicateUri,
+        ProjectDocumentMutationResult.DuplicateDocumentKey,
+        -> ProjectDocumentError.DUPLICATE
+
+        ProjectDocumentMutationResult.PdfUnavailable -> ProjectDocumentError.UNAVAILABLE
+
+        ProjectDocumentMutationResult.MissingDocument,
+        ProjectDocumentMutationResult.MissingProject,
+        ProjectDocumentMutationResult.MissingSavedPattern,
+        ProjectDocumentMutationResult.MetadataOnlyPattern,
+        ProjectDocumentMutationResult.StaleAction,
+        -> ProjectDocumentError.STALE_ACTION
+
+        ProjectDocumentMutationResult.PersistenceFailure -> ProjectDocumentError.MUTATION_FAILURE
     }
 
 internal fun bookmarkIndexAtOrAfter(

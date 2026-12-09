@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -86,6 +92,16 @@ internal fun InsightsChart(
         modifier =
             modifier
                 .fillMaxWidth()
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    val step =
+                        when (event.key) {
+                            Key.DirectionLeft -> STEP_PREVIOUS
+                            Key.DirectionRight -> STEP_NEXT
+                            else -> return@onKeyEvent false
+                        }
+                    moveChartSelection(buckets, selectedIndex, step, onSelectBucket)
+                }.focusable()
                 // Kaavio luetaan yhtenä elementtinä, mutta se ei saa olla umpi:
                 // valinta liikkuu ruudunlukijalla omilla toiminnoillaan.
                 .clearAndSetSemantics {

@@ -92,6 +92,7 @@ internal data class PatternAnnotationInputActions(
     val onCancelStroke: () -> Unit,
     val onEraseStroke: (NormalizedPatternPoint) -> Unit,
     val onSelectAnnotation: (NormalizedPatternPoint) -> Unit,
+    val onCommitErase: () -> Unit = {},
 )
 
 @Composable
@@ -258,15 +259,13 @@ private fun updateAnnotationPointerGesture(
         return state.copy(finished = true)
     }
     if (change.changedToUpIgnoreConsumed() || !change.pressed) {
-        if (
-            state.gestureTool != PatternAnnotationTool.ERASER &&
-            state.gestureTool != PatternAnnotationTool.SELECT
-        ) {
-            if (change.position != change.previousPosition) {
-                change.toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onAppendStrokePoint)
-            }
-            actions.onCommitStroke(simplificationTolerance)
-        }
+        change.commitAnnotationGesture(
+            state.gestureTool,
+            coordinateTransform,
+            pressureEnabled,
+            simplificationTolerance,
+            actions,
+        )
         change.consume()
         return PatternAnnotationPointerGestureState(finished = event.changes.none(PointerInputChange::pressed))
     }
@@ -282,6 +281,31 @@ private fun updateAnnotationPointerGesture(
     }
     change.consume()
     return state
+}
+
+private fun PointerInputChange.commitAnnotationGesture(
+    tool: PatternAnnotationTool?,
+    coordinateTransform: PatternPageCoordinateTransform,
+    pressureEnabled: Boolean,
+    simplificationTolerance: Float,
+    actions: PatternAnnotationInputActions,
+) {
+    val moved = position != previousPosition
+    when (tool) {
+        PatternAnnotationTool.ERASER -> {
+            if (moved && coordinateTransform.contains(position)) {
+                toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onEraseStroke)
+            }
+            actions.onCommitErase()
+        }
+
+        PatternAnnotationTool.SELECT -> {}
+
+        else -> {
+            if (moved) toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onAppendStrokePoint)
+            actions.onCommitStroke(simplificationTolerance)
+        }
+    }
 }
 
 private fun PatternPageCoordinateTransform.contains(position: Offset): Boolean {

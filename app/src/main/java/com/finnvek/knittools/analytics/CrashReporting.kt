@@ -24,7 +24,12 @@ internal class CrashReporting {
     @Volatile
     var captureGeneration: String? = null
         private set
+
+    @Volatile
+    internal var appliedConsentGeneration: String? = null
+        private set
     private var initializedGeneration: String? = null
+    private var preparedGenerationAwaitingCommit: String? = null
     private var client: FirebaseCrashlytics? = null
     private var collectionMayBeEnabled = false
 
@@ -35,7 +40,10 @@ internal class CrashReporting {
                 .privacyChoices
                 .map { it?.crashGeneration }
                 .distinctUntilChanged()
-                .collectLatest { applyConsent(app, it) }
+                .collectLatest { generation ->
+                    applyConsent(app, generation)
+                    appliedConsentGeneration = generation
+                }
         }
 
     /** Called serially by the application IO collector. The SDK owns a process-lifetime handler. */
@@ -90,11 +98,15 @@ internal class CrashReporting {
         generation: String,
     ) {
         val marker = app.getSharedPreferences("crash_reporting_storage", Context.MODE_PRIVATE)
-        if (marker.getString("prepared_generation", null) == generation) return
-        clearPreviousSessions(app.filesDir.toPath())
+        if (preparedGenerationAwaitingCommit != generation) {
+            if (marker.getString("prepared_generation", null) == generation) return
+            clearPreviousSessions(app.filesDir.toPath())
+            preparedGenerationAwaitingCommit = generation
+        }
         if (!marker.edit().putString("prepared_generation", generation).commit()) {
             throw IOException("Could not save crash storage preparation")
         }
+        preparedGenerationAwaitingCommit = null
     }
 
     private suspend fun committedGeneration(app: App): String? =

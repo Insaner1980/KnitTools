@@ -45,13 +45,15 @@ internal fun AdaptiveModalWindow() {
                 .getRootWindowInsets(activity.window.decorView)
                 ?.getInsets(WindowInsetsCompat.Type.navigationBars())
         val pane =
-            foldPane.intersect(
+            unobstructedWindowBounds(
                 IntRect(
                     bars?.left ?: 0,
                     bars?.top ?: 0,
                     available.right - (bars?.right ?: 0),
                     available.bottom - (bars?.bottom ?: 0),
                 ),
+                folds,
+                layoutDirection,
             )
         DisposableEffect(window, pane) {
             val original = WindowManager.LayoutParams().apply { copyFrom(window.attributes) }

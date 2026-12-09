@@ -92,9 +92,11 @@ class BillingManager
         private var inFlightPurchaseQueryGeneration: Long? = null
         private var productQueryGeneration = 0L
         private var productQueryJob: Job? = null
+        private var refreshProductAfterQuery = false
         private var offerExpiryJob: Job? = null
         private var alreadyOwnedRecoveryJob: Job? = null
         private var priceNeedsReview = false
+        private var lastPublishedOffer: SelectedOneTimeOffer? = null
         private val acknowledgementsInFlight = mutableSetOf<String>()
         private val finishedAcknowledgementTokens = mutableSetOf<String>()
         private val pendingAcknowledgementRetries = mutableSetOf<String>()
@@ -186,7 +188,11 @@ class BillingManager
                         purchaseFlowDisconnected = _purchaseFlowInFlight.value
                         // Automaattinen uudelleenyhdistys ei kutsu onBillingSetupFinishediä uudelleen.
                         // Tarjous säilyy, ja uusi haku yhdistää palvelun ja päivittää tai mitätöi sen.
-                        retryProductDetails()
+                        if (productQueryJob?.isActive == true) {
+                            refreshProductAfterQuery = true
+                        } else {
+                            retryProductDetails()
+                        }
                         if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
                     }
                 },
@@ -228,6 +234,7 @@ class BillingManager
             val now = System.currentTimeMillis()
             if (launch.isOutsideWindow(now)) {
                 resetProductDetails()
+                lastPublishedOffer = null
                 priceNeedsReview = true
                 retryProductDetails()
             }
@@ -313,9 +320,24 @@ class BillingManager
             val query =
                 scope.launch(start = CoroutineStart.LAZY) {
                     try {
-                        queryProductDetails(client, generation)
+                        val result = client.queryProProductDetails()
+                        if (billingClient === client && generation == productQueryGeneration) {
+                            if (result == null) {
+                                clearProductQuote(unavailable = BillingUserMessage.PURCHASE_FAILED)
+                            } else {
+                                applyProductDetailsResult(result)
+                            }
+                        }
                     } finally {
-                        if (generation == productQueryGeneration) _productQueryInFlight.value = false
+                        if (generation == productQueryGeneration) {
+                            productQueryJob = null
+                            if (refreshProductAfterQuery) {
+                                refreshProductAfterQuery = false
+                                retryProductDetails()
+                            } else {
+                                _productQueryInFlight.value = false
+                            }
+                        }
                     }
                 }
             productQueryJob = query
@@ -399,6 +421,7 @@ class BillingManager
             _purchasePending.value = false
             resetProductDetails()
             priceNeedsReview = false
+            lastPublishedOffer = null
             scope.coroutineContext.cancelChildren()
             alreadyOwnedRecoveryJob = null
             connectionRetryJob?.cancel()
@@ -544,42 +567,9 @@ class BillingManager
                 }
         }
 
-        @Suppress("TooGenericExceptionCaught")
-        private suspend fun queryProductDetails(
-            client: BillingClient,
-            generation: Long,
-        ) {
-            val product =
-                QueryProductDetailsParams.Product
-                    .newBuilder()
-                    .setProductId(PRODUCT_ID)
-                    .setProductType(BillingClient.ProductType.INAPP)
-                    .build()
-
-            val params =
-                QueryProductDetailsParams
-                    .newBuilder()
-                    .setProductList(listOf(product))
-                    .build()
-
-            val result =
-                try {
-                    client.queryProductDetails(params)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    if (billingClient === client && generation == productQueryGeneration) {
-                        resetProductDetails(unavailable = BillingUserMessage.PURCHASE_FAILED)
-                    }
-                    return
-                }
-            if (billingClient !== client || generation != productQueryGeneration) return
-            applyProductDetailsResult(result)
-        }
-
         internal fun applyProductDetailsResult(result: ProductDetailsResult) {
             if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                resetProductDetails(unavailable = result.billingResult.toUserMessage())
+                clearProductQuote(unavailable = result.billingResult.toUserMessage())
                 return
             }
 
@@ -589,34 +579,28 @@ class BillingManager
                 }
             val selectedOffer = details?.let { selectOneTimePurchaseOffer(it) }
             if (details == null || selectedOffer == null) {
-                resetProductDetails(unavailable = BillingUserMessage.PURCHASE_UNAVAILABLE)
-            } else {
-                val previous = _selectedOffer.value
-                if (previous != null &&
-                    (
-                        previous.formattedPrice != selectedOffer.formattedPrice ||
-                            previous.priceCurrencyCode != selectedOffer.priceCurrencyCode ||
-                            previous.priceAmountMicros != selectedOffer.priceAmountMicros
-                    )
-                ) {
-                    priceNeedsReview = true
-                }
-                _productDetails.value = details
-                _selectedOffer.value = selectedOffer
-                _productStatus.value = BillingProductStatus.Available
-                offerExpiryJob?.cancel()
-                offerExpiryJob =
-                    selectedOffer.launchDetails?.let { launch ->
-                        scope.launch {
-                            delay((launch.endsAtMillis - System.currentTimeMillis()).coerceAtLeast(0L))
-                            // Detach this job before reset cancels the superseded quote's jobs.
-                            offerExpiryJob = null
-                            resetProductDetails()
-                            priceNeedsReview = true
-                            retryProductDetails()
-                        }
-                    }
+                clearProductQuote(unavailable = BillingUserMessage.PURCHASE_UNAVAILABLE)
+                return
             }
+            if (lastPublishedOffer?.requiresReviewAgainst(selectedOffer) == true) {
+                priceNeedsReview = true
+            }
+            _productDetails.value = details
+            lastPublishedOffer = selectedOffer
+            _selectedOffer.value = selectedOffer
+            _productStatus.value = BillingProductStatus.Available
+            offerExpiryJob?.cancel()
+            offerExpiryJob =
+                selectedOffer.launchDetails?.let { launch ->
+                    scope.launch {
+                        delay((launch.endsAtMillis - System.currentTimeMillis()).coerceAtLeast(0L))
+                        // Detach this job before reset cancels the superseded quote's jobs.
+                        offerExpiryJob = null
+                        resetProductDetails()
+                        priceNeedsReview = true
+                        retryProductDetails()
+                    }
+                }
         }
 
         @Suppress("TooGenericExceptionCaught")
@@ -706,7 +690,12 @@ class BillingManager
             productQueryGeneration++
             productQueryJob?.cancel()
             productQueryJob = null
+            refreshProductAfterQuery = false
             _productQueryInFlight.value = false
+            clearProductQuote(unavailable)
+        }
+
+        private fun clearProductQuote(unavailable: BillingUserMessage?) {
             offerExpiryJob?.cancel()
             offerExpiryJob = null
             _productDetails.value = null
@@ -725,6 +714,28 @@ class BillingManager
             private const val RESTORE_CONNECTION_WAIT_TIMEOUT_MS = 2_000L
         }
     }
+
+@Suppress("TooGenericExceptionCaught")
+private suspend fun BillingClient.queryProProductDetails(): ProductDetailsResult? {
+    val product =
+        QueryProductDetailsParams.Product
+            .newBuilder()
+            .setProductId(BillingManager.PRODUCT_ID)
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+    val params =
+        QueryProductDetailsParams
+            .newBuilder()
+            .setProductList(listOf(product))
+            .build()
+    return try {
+        queryProductDetails(params)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+}
 
 private fun billingFlowParams(
     details: ProductDetails,
@@ -816,6 +827,12 @@ data class LaunchOfferDetails(
 
 private fun LaunchOfferDetails?.isOutsideWindow(nowMillis: Long): Boolean =
     this != null && (nowMillis < startsAtMillis || nowMillis >= endsAtMillis)
+
+private fun SelectedOneTimeOffer.requiresReviewAgainst(next: SelectedOneTimeOffer): Boolean =
+    formattedPrice != next.formattedPrice ||
+        priceCurrencyCode != next.priceCurrencyCode ||
+        priceAmountMicros != next.priceAmountMicros ||
+        launchDetails.isOutsideWindow(System.currentTimeMillis())
 
 internal fun selectOneTimePurchaseOffer(
     productDetails: ProductDetails,

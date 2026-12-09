@@ -201,7 +201,10 @@ fun SavedPatternDetailScreen(
                 message = stringResource(R.string.web_pattern_replace_confirm_message, pattern.name),
                 confirmText = stringResource(R.string.web_pattern_attach),
                 isDestructive = true,
-                onConfirm = { startWebAttach(replacementProjectId, expectedExistingId) },
+                onConfirm = {
+                    pendingReplacementId = null
+                    startWebAttach(replacementProjectId, expectedExistingId)
+                },
                 onDismiss = { pendingReplacementId = null },
             )
         }

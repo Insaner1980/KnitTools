@@ -13,7 +13,7 @@ internal class ImagePagePdfWriter(
     private val pageIds = mutableListOf<Int>()
 
     init {
-        output.writeBytes("%PDF-1.4\n")
+        output.writeBytes("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n")
         objectHeader()
         output.writeBytes("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
         offsets.add(0) // The page tree is object 2 and is written after its children.

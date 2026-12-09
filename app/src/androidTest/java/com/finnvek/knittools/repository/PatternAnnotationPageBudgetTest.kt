@@ -144,6 +144,34 @@ class PatternAnnotationPageBudgetTest {
             assertEquals(258L, count())
         }
 
+    @Test fun migratedLegacyStrokesAboveTheCountLimitRemainReadableAndClearable() =
+        runBlocking {
+            val payload = """{"points":[],"argb":0,"strokeWidth":2.0,"legacyPathData":"M 0 0 L 10 10"}"""
+            val database = db.openHelper.writableDatabase
+            database.beginTransaction()
+            try {
+                for (id in 1L..257L) {
+                    database.execSQL(
+                        "INSERT INTO pattern_annotations(id,layerId,page,kind,payloadVersion,payloadJson," +
+                            "zIndex,createdAt,updatedAt) VALUES (?, ?, 0, 'FREEHAND', 1, ?, ?, 1, 1)",
+                        arrayOf<Any?>(id, layerId, payload, id),
+                    )
+                }
+                database.setTransactionSuccessful()
+            } finally {
+                database.endTransaction()
+            }
+
+            val legacy = repository.observePage(layerId, 0).first()
+            assertEquals((1L..257L).toList(), legacy.map { it.id })
+            assertEquals(legacy, repository.getForLayers(listOf(layerId)))
+            rejected { repository.insertAnnotation(shape(258L)) }
+            val undo = PatternAnnotationCommand.ClearPage(layerId, 0).apply(repository)
+            assertEquals(0L, count())
+            undo.apply(repository)
+            assertEquals(legacy, repository.observePage(layerId, 0).first())
+        }
+
     @Test fun undoRedoDetachReattachAndMasterReuseRemainFunctional() =
         runBlocking {
             val annotation = shape(1L)

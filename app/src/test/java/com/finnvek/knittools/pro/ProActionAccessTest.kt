@@ -1,5 +1,6 @@
 package com.finnvek.knittools.pro
 
+import com.finnvek.knittools.BuildConfig
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
@@ -51,8 +52,9 @@ class ProActionAccessTest {
     fun `debug override permits advanced actions without claiming a trial or purchase`() {
         every { ProPolicyTestControl.isActive } returns false
         val state = ProState(ProStatus.TRIAL_EXPIRED)
+        val expected = if (BuildConfig.DEBUG) ProActionAccess.Allowed else ProActionAccess.Locked
         ProFeature.entries.forEach { feature ->
-            assertEquals(ProActionAccess.Allowed, proActionAccess(state, ready = true, feature = feature))
+            assertEquals(expected, proActionAccess(state, ready = true, feature = feature))
             assertEquals(ProActionAccess.Unknown, proActionAccess(state, ready = false, feature = feature))
         }
         assertEquals(ProStatus.TRIAL_EXPIRED, state.status)

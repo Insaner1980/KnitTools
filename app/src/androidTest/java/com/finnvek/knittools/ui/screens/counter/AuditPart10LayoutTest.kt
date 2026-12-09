@@ -367,13 +367,14 @@ class AuditPart10LayoutTest(
 
     private fun assertReadable(layout: TextLayoutResult) {
         // Paragraph width can retain the incoming constraint; check drawn lines with pixel-rounding tolerance.
+        val left = (0 until layout.lineCount).minOf { layout.getLineLeft(it) }
         val right = (0 until layout.lineCount).maxOf { layout.getLineRight(it) }
         val detail =
             "${layout.layoutInput.text}: size=${layout.size}, " +
-                "paragraph=${layout.multiParagraph.width}, right=$right"
+                "paragraph=${layout.multiParagraph.width}, left=$left, right=$right"
         File(base.getExternalFilesDir(null), "audit10-metrics-$language-$dark.txt").appendText("$detail\n")
         assertTrue("Text must have positive width: $detail", layout.size.width > 0)
-        assertTrue("Text must fit within one rounding pixel: $detail", right <= layout.size.width + 1f)
+        assertTrue("Text must fit within one rounding pixel: $detail", left >= -1f && right <= layout.size.width + 1f)
         assertFalse("Text must not overflow vertically: $detail", layout.didOverflowHeight)
         assertEquals(layout.layoutInput.text.length, layout.getLineEnd(layout.lineCount - 1))
         assertTrue((0 until layout.lineCount).none { layout.isLineEllipsized(it) })

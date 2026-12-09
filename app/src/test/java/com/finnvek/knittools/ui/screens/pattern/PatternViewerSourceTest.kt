@@ -218,9 +218,11 @@ class PatternViewerSourceTest {
             )
 
         assertTrue(projectViewer.contains("onReadingLineDragCancel = {"))
-        assertTrue(projectViewer.contains("isReadingLineDragging = false"))
-        assertTrue(projectViewer.contains("selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION"))
-        assertFalse(projectViewer.contains("onReadingLineDragCancel = counterViewModel::updateReadingLineYFraction"))
+        val cancel = projectViewer.blockBetween("onReadingLineDragCancel = {", "onVerticalGuideDragStart =")
+        assertTrue(cancel.contains("isReadingLineDragging = false"))
+        assertTrue(cancel.contains("readingLinePreviewYFraction ="))
+        assertTrue(cancel.contains("selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION"))
+        assertFalse(cancel.contains("counterViewModel."))
         assertTrue(overlayBlock.contains("onDragCancel = { actions.onDragCancel() }"))
     }
 
@@ -270,10 +272,13 @@ class PatternViewerSourceTest {
     @Test
     fun `external document add returns duplicate feedback to the documents sheet`() {
         val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+        val picker = source.blockBetween("if (showDocumentPicker) {", "onImportFromRavelry = onImportFromRavelry")
+        val externalImport = picker.substringAfter("onDocumentSelected =")
 
-        assertTrue(source.contains("patternViewerViewModel.handleDocumentAddResult(result)"))
-        assertTrue(source.contains("if (result !is ProjectDocumentMutationResult.Added)"))
-        assertTrue(source.contains("showDocumentSheet = true"))
+        assertTrue(externalImport.contains("result !is ProjectDocumentMutationResult.Added"))
+        assertTrue(externalImport.contains("patternViewerViewModel.handleDocumentAddResult(result)"))
+        assertTrue(externalImport.contains("showAddError()"))
+        assertTrue(picker.contains("showDocumentSheet = true"))
     }
 
     @Test

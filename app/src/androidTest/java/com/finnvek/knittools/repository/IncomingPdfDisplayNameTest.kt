@@ -16,6 +16,7 @@ import com.finnvek.knittools.ui.navigation.IncomingPdfOutcome
 import com.finnvek.knittools.ui.navigation.IncomingPdfViewModel
 import com.finnvek.knittools.ui.navigation.receiveFromIntent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -87,13 +88,27 @@ class IncomingPdfDisplayNameTest {
                 assertEquals(editedName, saved.name)
                 assertEquals(pdf.localUri, saved.localPdfUri)
             } finally {
-                withContext(Dispatchers.Main) { store.clear() }
-                val savedIds = database.savedPatternDao().getAllOnce().map { it.id }
-                fixture.savedPatternRepository.deleteByIds(savedIds)
-                pendingCopy?.let { fixture.savedPatternRepository.deleteLocalPatternFileIfUnused(it) }
-                database.close()
-                sharedUri?.let { resolver.delete(it, null, null) }
-                source.delete()
+                withContext(NonCancellable) {
+                    try {
+                        withContext(Dispatchers.Main) { store.clear() }
+                        try {
+                            val savedIds = database.savedPatternDao().getAllOnce().map { it.id }
+                            fixture.savedPatternRepository.deleteByIds(savedIds)
+                        } finally {
+                            pendingCopy?.let { fixture.savedPatternRepository.deleteLocalPatternFileIfUnused(it) }
+                        }
+                    } finally {
+                        try {
+                            database.close()
+                        } finally {
+                            try {
+                                sharedUri?.let { resolver.delete(it, null, null) }
+                            } finally {
+                                source.delete()
+                            }
+                        }
+                    }
+                }
             }
         }
 }

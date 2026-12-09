@@ -19,9 +19,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -47,15 +47,16 @@ class IncomingPdfDiscardBoundaryTest(
             val context = ApplicationProvider.getApplicationContext<Context>()
             check(context.packageName.endsWith(".activepolicytest"))
             val database = Room.inMemoryDatabaseBuilder(context, KnitToolsDatabase::class.java).build()
-            val file = File(context.filesDir, "pattern_pdfs/0/discard-$prompt.pdf")
-            val other = File(context.filesDir, "pattern_pdfs/0/discard-$prompt-other.pdf")
-            file.parentFile!!.mkdirs()
+            val stagingDir = File(context.filesDir, "pattern_pdfs/0").apply { mkdirs() }
+            val file = File(stagingDir, "discard-$prompt.pdf")
+            val other = File(stagingDir, "discard-$prompt-other.pdf")
             writeTestPdf(file, 100, 100, color = null)
             val originalBytes = file.readBytes().toList()
             other.writeBytes(file.readBytes())
             val uri = Uri.fromFile(file).toString()
             val store = ViewModelStore()
-            val applicationScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+            val applicationJob = SupervisorJob()
+            val applicationScope = CoroutineScope(applicationJob + StandardTestDispatcher(testScheduler))
             var cleanupReads = 0
             var failCleanup = false
             val reading = CompletableDeferred<Unit>()
@@ -111,7 +112,7 @@ class IncomingPdfDiscardBoundaryTest(
                 }
                 if (prompt == 992) failCleanup = true
                 releaseRead.complete(Unit)
-                applicationScope.coroutineContext[Job]!!
+                applicationJob
                     .children
                     .toList()
                     .forEach { it.join() }
@@ -133,11 +134,19 @@ class IncomingPdfDiscardBoundaryTest(
                 }
                 assertFalse(model.busy.value)
             } finally {
-                withContext(Dispatchers.Main) { store.clear() }
-                applicationScope.cancel()
-                database.close()
-                file.delete()
-                other.delete()
+                withContext(NonCancellable) {
+                    try {
+                        withContext(Dispatchers.Main) { store.clear() }
+                    } finally {
+                        applicationJob.cancelAndJoin()
+                        try {
+                            database.close()
+                        } finally {
+                            file.delete()
+                            other.delete()
+                        }
+                    }
+                }
             }
         }
 

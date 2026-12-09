@@ -54,7 +54,11 @@ class TrialJourneyStateRepository
             ) { pro, ready, rows, marks ->
                 if (ready) rows.facts(pro.trialStartTimestamp, marks) else null
             }.flowOn(ioDispatcher)
-                .stateIn(scope, SharingStarted.WhileSubscribed(5_000L), null)
+                .stateIn(
+                    scope,
+                    SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L, replayExpirationMillis = 0L),
+                    null,
+                )
     }
 
 private data class TrialActivitySnapshot(

@@ -142,6 +142,31 @@ class PatternViewerViewModelTest {
             coVerify { documentRepository.select(7L, 43L) }
         }
 
+    @Test
+    fun `initial selection falls back when the preferred document becomes unavailable`() =
+        runTest {
+            val bookmarkRepository = mockk<PatternBookmarkRepository>()
+            every { bookmarkRepository.observeActiveBookmarks(7L) } returns
+                MutableStateFlow(active(DOCUMENT_A, emptyList()))
+            val documents =
+                listOf(
+                    projectDocument(id = 41L, key = DOCUMENT_A, isPrimary = true, page = 2, y = 0.25f),
+                    projectDocument(id = 42L, key = DOCUMENT_B, isPrimary = false, page = 7, y = 0.8f),
+                )
+            val documentRepository = mockk<ProjectDocumentRepository>()
+            every { documentRepository.observeDocuments(7L) } returns MutableStateFlow(documents)
+            coEvery { documentRepository.isAvailable(any()) } returns true
+            coEvery { documentRepository.select(7L, 41L) } returns ProjectDocumentMutationResult.PdfUnavailable
+            coEvery { documentRepository.select(7L, 42L) } returns ProjectDocumentMutationResult.Selected
+            val savedState = SavedStateHandle(mapOf("projectId" to 7L))
+            val viewModel = PatternViewerViewModel(bookmarkRepository, documentRepository, savedState)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.documentUiState.collect() }
+            advanceUntilIdle()
+
+            assertSelectedDocument(viewModel, id = 42L, page = 7, y = 0.8f)
+            coVerify(exactly = 1) { documentRepository.select(7L, 41L) }
+        }
+
     private fun assertSelectedDocument(
         viewModel: PatternViewerViewModel,
         id: Long,

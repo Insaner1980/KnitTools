@@ -74,6 +74,8 @@ import com.finnvek.knittools.ui.theme.insightsStatValue
 import com.finnvek.knittools.ui.theme.insightsTrend
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
@@ -564,7 +566,12 @@ internal fun relativeDayText(
 ): String {
     val days = ChronoUnit.DAYS.between(sessionDate, today)
     return when {
-        days <= 0 -> {
+        days < 0L -> {
+            val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentInsightsLocale())
+            sessionDate.format(formatter)
+        }
+
+        days == 0L -> {
             stringResource(R.string.relative_time_today)
         }
 

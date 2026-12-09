@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.screens.pattern
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageDetail
@@ -170,6 +171,42 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
             assertEquals(listOf(first, second), vm.uiState.value.selection.pages)
             assertEquals(null, vm.uiState.value.pickerRequestId)
             assertEquals(PatternImageImportPhase.READY, vm.uiState.value.phase)
+        }
+
+    @Test
+    fun `picker result survives a second recreation during restoration`() =
+        runTest {
+            val first = page("first")
+            val second = page("second")
+            val picked = uri("content://second")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
+                        "pattern_image_picker_request_id" to "pending",
+                    ),
+                )
+            coEvery {
+                storage.stageSelectedImages(
+                    context,
+                    7L,
+                    "session-a",
+                    PatternImageSelection(listOf(first)),
+                    listOf(picked),
+                )
+            } returns PatternImageStageBatch(listOf(second), 0)
+            val interrupted = viewModel(handle, settleRestoration = false)
+            interrupted.onGalleryPickerResult("pending", listOf(picked))
+            val snapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
+            interrupted.viewModelScope.cancel()
+
+            val restored = viewModel(snapshot)
+            advanceUntilIdle()
+
+            assertEquals(listOf(first, second), restored.uiState.value.selection.pages)
+            assertEquals(null, restored.uiState.value.pickerRequestId)
         }
 
     @Test
@@ -606,6 +643,35 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
         }
 
     @Test
+    fun `repeated cancel cannot interrupt pending output deletion`() =
+        runTest {
+            val output = "file:///pattern_pdfs/7/pending.pdf"
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pending_output" to arrayListOf(output, "pending.pdf"),
+                    ),
+                )
+            every { storage.hasGeneratedPdf(context, 7L, output) } returns true
+            val release = CompletableDeferred<Unit>()
+            coEvery { repository.deleteUnreferencedPatternPdf(output) } coAnswers { release.await() }
+            val vm = viewModel(handle)
+
+            vm.cancelImport()
+            runCurrent()
+            vm.cancelImport()
+            release.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.CANCELLED, vm.uiState.value.phase)
+            assertTrue(vm.uiState.value.closeReady)
+            assertFalse("pattern_image_pending_output" in handle.keys())
+            coVerify(exactly = 1) { repository.deleteUnreferencedPatternPdf(output) }
+        }
+
+    @Test
     fun `new authorization token replaces old token`() {
         val viewModel = viewModel()
 
@@ -763,7 +829,7 @@ class PatternImageImportTrialTest : PatternImageImportTestFixture() {
             vm.createPatternPdf()
             advanceUntilIdle()
             assertEquals(PatternImageImportPhase.ERROR, vm.uiState.value.phase)
-            verify(exactly = 0) { analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, any()) }
+            verify(exactly = 0) { analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, *anyVararg()) }
             verify(exactly = 1) {
                 analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.SOURCE_CAMERA, UsageDetail.ERROR_WRITE)
             }

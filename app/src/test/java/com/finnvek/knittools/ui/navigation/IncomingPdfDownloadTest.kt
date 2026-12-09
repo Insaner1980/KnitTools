@@ -71,6 +71,34 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
     fun `download IOException preserves pending pdf until deliberate retry and explicit library save`() =
         runTest { assertDownloadFailureThenRetry(IOException("Controlled download failure")) }
 
+    @Test
+    fun `failed browser download does not replace a shared pdf still being copied`() =
+        runTest {
+            val source = mockk<Uri>()
+            val copied = CompletableDeferred<String>()
+            coEvery { storage.readSharedPdfDisplayName(context, source) } returns "Shared.pdf"
+            coEvery { storage.copyPdfToInternal(context, 0L, source, "Shared.pdf") } coAnswers { copied.await() }
+            val download = WebPdfDownload("https://example.invalid/retry.pdf", "test", null, "application/pdf") { null }
+            val downloader = mockk<WebPdfDownloader>()
+            coEvery { downloader.download(download) } returns null
+            mockkStatic(URLUtil::class)
+            every { URLUtil.guessFileName(any(), any(), any()) } returns "Retry.pdf"
+            val model = viewModel(SavedStateHandle(), downloader)
+
+            model.receive(source)
+            runCurrent()
+            assertTrue(model.receiving.value)
+            model.receiveDownload(download)
+            runCurrent()
+            assertTrue(model.receiving.value)
+            copied.complete(stagedUri)
+            advanceUntilIdle()
+
+            assertEquals(IncomingPdf(stagedUri, "Shared", UsageDetail.SOURCE_SHARED), model.pending.value)
+            assertFalse(model.receiving.value)
+            coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
+        }
+
     private suspend fun TestScope.assertDownloadFailureThenRetry(failure: IOException?) {
         val download = WebPdfDownload("https://example.invalid/retry.pdf", "test", null, "application/pdf") { null }
         val downloader = mockk<WebPdfDownloader>()

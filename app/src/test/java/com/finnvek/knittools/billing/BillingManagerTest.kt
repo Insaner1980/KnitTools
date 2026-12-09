@@ -24,6 +24,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,6 +34,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -453,7 +455,7 @@ class BillingManagerTest : BillingManagerTestFixture() {
         }
 
     @Test
-    fun `overlapping price refreshes coalesce and destroy rejects a late response`() =
+    fun `overlapping price refreshes coalesce and destroy cancels the query`() =
         runTest {
             mockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
             val client = mockk<BillingClient>(relaxed = true)
@@ -467,6 +469,27 @@ class BillingManagerTest : BillingManagerTestFixture() {
             manager.destroy()
             response.complete(productResult(launchProduct(1_000, 2_000)))
             runCurrent()
+            assertNull(manager.selectedOffer.value)
+        }
+
+    @Test
+    fun `destroy rejects a product query result even if the request completes`() =
+        runTest {
+            mockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
+            val client = mockk<BillingClient>(relaxed = true)
+            val response = CompletableDeferred<ProductDetailsResult>()
+            var returned = false
+            coEvery { client.queryProductDetails(any()) } coAnswers {
+                withContext(NonCancellable) {
+                    response.await().also { returned = true }
+                }
+            }
+            val manager = createManager(client)
+            manager.retryProductDetails()
+            manager.destroy()
+            response.complete(productResult(launchProduct(1_000, 2_000)))
+            runCurrent()
+            assertTrue(returned)
             assertNull(manager.selectedOffer.value)
         }
 

@@ -21,6 +21,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+
+private const val PHOTO_VIEWPORT_DECODE_SIZE = 1920
 
 internal data class PhotoViewportState(
     val scale: Float = 1f,
@@ -69,6 +73,15 @@ internal fun PhotoViewport(
 ) {
     var state by rememberSaveable(uri, stateSaver = PhotoViewportState.Saver) { mutableStateOf(PhotoViewportState()) }
     var imageSize by remember(uri) { mutableStateOf(Size.Zero) }
+    val context = LocalPlatformContext.current
+    val imageRequest =
+        remember(context, uri) {
+            ImageRequest
+                .Builder(context)
+                .data(uri)
+                .size(PHOTO_VIEWPORT_DECODE_SIZE)
+                .build()
+        }
     BoxWithConstraints(modifier.clipToBounds().testTag("photo-viewport")) {
         val viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         val offset = state.offset(viewport, imageSize)
@@ -77,7 +90,7 @@ internal fun PhotoViewport(
                 state = state.transform(zoom, pan, viewport, imageSize)
             }
         AsyncImage(
-            model = uri,
+            model = imageRequest,
             contentDescription = description,
             onSuccess = { imageSize = it.painter.intrinsicSize },
             contentScale = ContentScale.Fit,

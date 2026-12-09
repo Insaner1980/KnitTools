@@ -81,22 +81,24 @@ rules:
     languages:
       - kotlin
     severity: ERROR
-    message: Ravelry-salaisuus tai Basic Auth -credential on palannut Android BuildConfigiin, vaikka riski on merkitty poistetuksi. Ravelry-secretit kuuluvat vain backendille.
+    message: Androidin BuildConfig ei saa sisältää Ravelry-tunnuksia tai salaisuuksia.
     patterns:
       - pattern-either:
+          - pattern: BuildConfig.RAVELRY_BASIC_AUTH_USER
           - pattern: BuildConfig.RAVELRY_BASIC_AUTH_PASSWORD
+          - pattern: BuildConfig.RAVELRY_OAUTH2_CLIENT_ID
           - pattern: BuildConfig.RAVELRY_OAUTH2_CLIENT_SECRET
 
   - id: knittools-ravelry-gradle-secret-gate
     languages:
       - generic
     severity: ERROR
-    message: Gradle-buildiin on palannut Android Ravelry-secretien upotusportti. Ravelry-secretit kuuluvat vain Firebase Functionseille.
+    message: Android-sovelluksen Gradle-koonti ei saa upottaa Ravelry-tunnuksia tai salaisuuksia.
     paths:
       include:
         - app/build.gradle.kts
     patterns:
-      - pattern-regex: 'KNITTOOLS_(ALLOW_EMBEDDED_RAVELRY_SECRETS|RAVELRY_(BASIC_AUTH_(USER|PASSWORD)|OAUTH2_CLIENT_SECRET))'
+      - pattern-regex: 'KNITTOOLS_(ALLOW_EMBEDDED_RAVELRY_SECRETS|RAVELRY_(BASIC_AUTH_(USER|PASSWORD)|OAUTH2_CLIENT_(ID|SECRET)))'
 
   - id: knittools-forbidden-firebase-ai-ml-gemini-dependency
     languages:

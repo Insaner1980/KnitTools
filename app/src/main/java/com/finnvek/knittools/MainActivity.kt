@@ -86,7 +86,6 @@ import com.finnvek.knittools.ui.components.ProPriceDetails
 import com.finnvek.knittools.ui.layout.LocalAdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.LocalWindowFolds
 import com.finnvek.knittools.ui.layout.rememberWindowFolds
-import com.finnvek.knittools.ui.navigation.CounterLaunchIntentData
 import com.finnvek.knittools.ui.navigation.CounterLaunchRequest
 import com.finnvek.knittools.ui.navigation.IncomingPdfHost
 import com.finnvek.knittools.ui.navigation.IncomingPdfViewModel
@@ -575,13 +574,19 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun restoreCounterLaunchRequest(savedInstanceState: Bundle?) {
         consumedCounterLaunchRequestId = savedInstanceState?.getString(STATE_CONSUMED_COUNTER_LAUNCH_REQUEST_ID)
+        counterLaunchValidation.activityAttempt = savedInstanceState?.getString(STATE_COUNTER_LAUNCH_ACTIVITY_ATTEMPT)
         counterLaunchRequest =
             savedInstanceState?.getString(STATE_PENDING_COUNTER_LAUNCH_REQUEST_ID)?.let { requestId ->
                 CounterLaunchRequest(
                     requestId = requestId,
                     projectId = savedInstanceState.getLong(STATE_PENDING_COUNTER_LAUNCH_PROJECT_ID).takeIf { it > 0L },
                 )
-            } ?: intent.toCounterLaunchRequest(consumedRequestId = consumedCounterLaunchRequestId)
+            } ?: counterLaunchValidation.requestFrom(
+                intent,
+                applicationContext,
+                ioDispatcher,
+                consumedCounterLaunchRequestId,
+            )
     }
 
     private fun applyEdgeToEdgeIfNeeded(isDarkTheme: Boolean) {
@@ -642,6 +647,7 @@ class MainActivity : AppCompatActivity() {
         consumedCounterLaunchRequestId?.let {
             outState.putString(STATE_CONSUMED_COUNTER_LAUNCH_REQUEST_ID, it)
         }
+        outState.putString(STATE_COUNTER_LAUNCH_ACTIVITY_ATTEMPT, counterLaunchValidation.activityAttempt)
         counterLaunchRequest?.let { request ->
             outState.putString(STATE_PENDING_COUNTER_LAUNCH_REQUEST_ID, request.requestId)
             request.projectId?.let { outState.putLong(STATE_PENDING_COUNTER_LAUNCH_PROJECT_ID, it) }
@@ -662,6 +668,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         counterLaunchRequest = null
+        counterLaunchValidation.clear()
         setIntent(intent)
         launchRequestsReady = false
         openProUpgradeRequest = intent.action == ACTION_OPEN_PRO_UPGRADE
@@ -677,7 +684,12 @@ class MainActivity : AppCompatActivity() {
                         counterLaunchValidation.clear()
                         null
                     } else {
-                        intent.toCounterLaunchRequest(consumedRequestId = null)
+                        counterLaunchValidation.requestFrom(
+                            intent,
+                            applicationContext,
+                            ioDispatcher,
+                            consumedRequestId = null,
+                        )
                     }
                 suppressPassiveTrialNotice =
                     openProUpgradeRequest ||
@@ -742,26 +754,6 @@ class MainActivity : AppCompatActivity() {
             }
     }
 
-    private suspend fun Intent?.toCounterLaunchRequest(consumedRequestId: String?): CounterLaunchRequest? {
-        if (this == null) return null
-        val data =
-            CounterLaunchIntentData(
-                shouldOpenCounter = getBooleanExtra(EXTRA_OPEN_COUNTER, false),
-                projectId = getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L },
-                launchId = getStringExtra(EXTRA_COUNTER_LAUNCH_ID),
-            )
-        val context = applicationContext
-        val intentData =
-            counterLaunchValidation
-                .validateAsync(data, ioDispatcher) { candidateLaunchId ->
-                    CounterLaunchTokenStore.consumeLaunchId(context, candidateLaunchId)
-                }.await()
-        return CounterLaunchRequest.fromIntentData(
-            intentData = intentData,
-            consumedRequestId = consumedRequestId,
-        )
-    }
-
     companion object {
         private const val STATE_TRIAL_ENDED_NOTICE_PENDING = "trial_ended_notice_pending"
         private const val STATE_TRIAL_THREE_DAY_NOTICE_PENDING = "trial_three_day_notice_pending"
@@ -770,9 +762,7 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_SUPPRESS_PASSIVE_TRIAL_NOTICE = "suppress_passive_trial_notice"
         private const val STATE_PATTERN_SHARE_INTENT_CONSUMED = "pattern_share_intent_consumed"
         private const val STATE_PDF_INTENT_CONSUMED = "pdf_intent_consumed"
-        private const val EXTRA_OPEN_COUNTER = "com.finnvek.knittools.extra.OPEN_COUNTER"
-        private const val EXTRA_PROJECT_ID = "com.finnvek.knittools.extra.PROJECT_ID"
-        private const val EXTRA_COUNTER_LAUNCH_ID = "com.finnvek.knittools.extra.COUNTER_LAUNCH_ID"
+        private const val STATE_COUNTER_LAUNCH_ACTIVITY_ATTEMPT = "counter_launch_activity_attempt"
         private const val ACTION_OPEN_PRO_UPGRADE = "com.finnvek.knittools.action.OPEN_PRO_UPGRADE"
         private const val ACTION_OPEN_WIDGET_PRO_PROMPT = "com.finnvek.knittools.action.OPEN_WIDGET_PRO_PROMPT"
         private const val MIME_TYPE_TEXT_PLAIN = "text/plain"

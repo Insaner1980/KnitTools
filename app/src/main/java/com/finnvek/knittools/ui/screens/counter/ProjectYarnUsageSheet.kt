@@ -29,8 +29,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
@@ -167,7 +169,7 @@ fun ProjectYarnUsageSheet(
             state.error?.let { error ->
                 Text(
                     stringResource(usageErrorResource(error, state.deleting)),
-                    modifier = Modifier.testTag("yarn_usage_error"),
+                    modifier = Modifier.testTag("yarn_usage_error").semantics { liveRegion = LiveRegionMode.Polite },
                     color = MaterialTheme.colorScheme.error,
                 )
             }

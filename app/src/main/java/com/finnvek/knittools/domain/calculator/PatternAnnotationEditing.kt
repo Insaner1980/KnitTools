@@ -16,8 +16,9 @@ fun topmostAnnotationAt(
     annotations: List<PatternAnnotation>,
     point: NormalizedPatternPoint,
     tolerance: Float,
+    hitGeometry: (PatternAnnotation) -> PatternAnnotation = { it },
 ): PatternAnnotation? {
-    if (annotations.size > PatternAnnotationPageBudget.MAX_ANNOTATIONS) throw PatternAnnotationPageLimitException()
+    if (annotations.size > PatternAnnotationPageBudget.MAX_WORK) throw PatternAnnotationPageLimitException()
     val budget = PatternAnnotationPageBudget()
     var topmost: PatternAnnotation? = null
     // Syöte saa olla järjestämätön. Samoilla zIndex- ja ID-arvoilla ensimmäinen osuma säilyy.
@@ -28,7 +29,7 @@ fun topmostAnnotationAt(
             previous == null ||
                 annotation.zIndex > previous.zIndex ||
                 (annotation.zIndex == previous.zIndex && annotation.id > previous.id)
-        if (above && annotation.hitTest(point, tolerance)) topmost = annotation
+        if (above && hitGeometry(annotation).hitTest(point, tolerance)) topmost = annotation
     }
     return topmost
 }

@@ -422,9 +422,9 @@
     <!-- Camera permission -->
 
     <!-- Care symbol categories -->
-    <string name="care_wash_30">30 °C</string>
-    <string name="care_wash_40">40 °C</string>
-    <string name="care_wash_60">60 °C</string>
+    <string name="care_wash_30">Vask på maks 30 °C</string>
+    <string name="care_wash_40">Vask på maks 40 °C</string>
+    <string name="care_wash_60">Vask på maks 60 °C</string>
     <string name="care_wash_hand">Håndvask</string>
     <string name="care_wash_do_not">Må ikke vaskes</string>
     <string name="care_bleach_any">Alle blekemidler</string>

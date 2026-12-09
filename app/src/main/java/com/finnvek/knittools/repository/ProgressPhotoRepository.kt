@@ -149,7 +149,16 @@ class ProgressPhotoRepository
         suspend fun deletePhoto(photo: ProgressPhoto) {
             val stored = dao.getByIds(listOf(photo.id)).singleOrNull() ?: return
             if (stored.projectId != photo.projectId) return
-            dao.delete(stored.id)
+            try {
+                dao.delete(stored.id)
+            } catch (cancelled: CancellationException) {
+                withContext(ioDispatcher + NonCancellable) {
+                    if (runCatching { dao.getByIds(listOf(stored.id)).isEmpty() }.getOrDefault(false)) {
+                        cleanupDeletedPhotos(listOf(stored))
+                    }
+                }
+                throw cancelled
+            }
             cleanupDeletedPhotos(listOf(stored))
         }
 

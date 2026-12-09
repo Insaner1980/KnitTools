@@ -144,7 +144,7 @@ internal fun PatternBookmarkSheet(
                                 bookmark = bookmark,
                                 totalPages = totalPages,
                                 selected = bookmark.id == state.selectedBookmarkId,
-                                canDelete = !state.isMutating,
+                                canEdit = !state.isMutating,
                                 onJump = { actions.onJump(bookmark.id) },
                                 onRename = {
                                     actions.onClearError()
@@ -238,7 +238,7 @@ private fun PatternBookmarkRow(
     bookmark: PatternBookmark,
     totalPages: Int,
     selected: Boolean,
-    canDelete: Boolean,
+    canEdit: Boolean,
     onJump: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -317,6 +317,7 @@ private fun PatternBookmarkRow(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.pattern_bookmark_rename)) },
                     modifier = Modifier.semantics { contentDescription = renameDescription },
+                    enabled = canEdit,
                     onClick = {
                         menuExpanded = false
                         onRename()
@@ -325,7 +326,7 @@ private fun PatternBookmarkRow(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                     modifier = Modifier.semantics { contentDescription = deleteDescription },
-                    enabled = canDelete,
+                    enabled = canEdit,
                     onClick = {
                         menuExpanded = false
                         onDelete()

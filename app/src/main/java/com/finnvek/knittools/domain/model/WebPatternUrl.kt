@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets
 import java.util.Locale
 
 const val WEB_PATTERN_URL_MAX_LENGTH = 2_048
+private val PERCENT_ENCODED_BYTE = Regex("%[0-9A-Fa-f]{2}")
 
 data class WebPatternUrl(
     val originalUrl: String,
@@ -80,7 +81,7 @@ fun validateWebPatternUrl(input: String): WebPatternUrlValidation {
                 append('#')
                 append(it)
             }
-        }
+        }.replace(PERCENT_ENCODED_BYTE) { it.value.uppercase(Locale.ROOT) }
 
     if (canonicalUrl.length > WEB_PATTERN_URL_MAX_LENGTH) return WebPatternUrlValidation.Invalid
     return WebPatternUrlValidation.Valid(

@@ -20,7 +20,7 @@ import org.junit.Test
 class AppLanguageObservationTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.TIRAMISU)
-    fun startupReconcilesTheMirrorWithThePersistedPlatformLocale() =
+    fun startupKeepsAndroidSelectionAfterAnInterruptedMirrorWrite() =
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val manager = PreferencesManager(context)
@@ -29,12 +29,17 @@ class AppLanguageObservationTest {
             val locales = checkNotNull(context.getSystemService(LocaleManager::class.java))
             val beforeLocales = locales.applicationLocales
             try {
-                manager.setAppLanguage(AppLanguage.FINNISH)
-                for (platformLanguage in listOf(AppLanguage.SWEDISH, AppLanguage.SYSTEM)) {
-                    // Simulate a stop after Android applied the choice and before the mirror was written.
+                for (platformLanguage in listOf(AppLanguage.FINNISH, AppLanguage.SYSTEM, AppLanguage.SWEDISH)) {
+                    manager.setAppLanguage(AppLanguage.ENGLISH)
                     withContext(Dispatchers.Main) {
-                        locales.applicationLocales = LocaleList.forLanguageTags(platformLanguage.languageTag.orEmpty())
+                        // Android persisted the new app choice, but the process stopped before updating the mirror.
+                        locales.applicationLocales = LocaleList.forLanguageTags("fi")
+                        if (platformLanguage != AppLanguage.FINNISH) {
+                            locales.applicationLocales =
+                                LocaleList.forLanguageTags(platformLanguage.languageTag.orEmpty())
+                        }
                     }
+                    assertEquals(AppLanguage.ENGLISH, manager.preferences.first().appLanguage)
                     val restartedManager = PreferencesManager(context)
                     restartedManager.applyStoredAppLanguage()
                     assertEquals(platformLanguage, restartedManager.preferences.first().appLanguage)

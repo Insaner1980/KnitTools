@@ -126,21 +126,35 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
 
     @After
     fun tearDown() {
-        rule.runOnUiThread {
-            rule.activity.setContent { }
-            rule.activity.viewModelStore.clear()
+        val failures = mutableListOf<Throwable>()
+
+        fun cleanup(action: () -> Unit) {
+            runCatching(action).exceptionOrNull()?.let(failures::add)
+        }
+
+        cleanup {
+            rule.runOnUiThread {
+                rule.activity.setContent { }
+                rule.activity.viewModelStore.clear()
+            }
         }
         runBlocking(Dispatchers.IO) {
-            regressionTriggers.forEach { database.openHelper.writableDatabase.execSQL("DROP TRIGGER IF EXISTS $it") }
-            if (ownerA > 0) repository.deleteProject(ownerA)
-            if (ownerB > 0) repository.deleteProject(ownerB)
+            regressionTriggers.forEach { trigger ->
+                cleanup { database.openHelper.writableDatabase.execSQL("DROP TRIGGER IF EXISTS $trigger") }
+            }
         }
-        pendingCaptureFile?.delete()
-        pdf?.delete()
-        regressionFiles.forEach { it.delete() }
-        if (com.finnvek.knittools.pro.ProPolicyTestControl.isActive) {
-            com.finnvek.knittools.pro.ProPolicyTestControl
-                .reset()
+        if (ownerA > 0) cleanup { runBlocking(Dispatchers.IO) { repository.deleteProject(ownerA) } }
+        if (ownerB > 0) cleanup { runBlocking(Dispatchers.IO) { repository.deleteProject(ownerB) } }
+        (listOfNotNull(pendingCaptureFile, pdf) + regressionFiles).forEach { file -> cleanup { file.delete() } }
+        cleanup {
+            if (com.finnvek.knittools.pro.ProPolicyTestControl.isActive) {
+                com.finnvek.knittools.pro.ProPolicyTestControl
+                    .reset()
+            }
+        }
+        failures.firstOrNull()?.let { first ->
+            failures.drop(1).filterNot { it === first }.forEach(first::addSuppressed)
+            throw first
         }
     }
 

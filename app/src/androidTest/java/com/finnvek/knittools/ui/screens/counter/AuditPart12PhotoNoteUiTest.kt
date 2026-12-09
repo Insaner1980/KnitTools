@@ -203,11 +203,14 @@ class AuditPart12PhotoNoteUiTest(
             assertEquals(projectId, stored.projectId)
             assertEquals(42, stored.rowNumber)
         } finally {
-            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
-            db.close()
-            context.deleteDatabase(name)
-            source.delete()
-            File(context.filesDir, "progress_photos/$projectId").deleteRecursively()
+            try {
+                automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+            } finally {
+                db.close()
+                context.deleteDatabase(name)
+                source.delete()
+                File(context.filesDir, "progress_photos/$projectId").deleteRecursively()
+            }
         }
     }
 

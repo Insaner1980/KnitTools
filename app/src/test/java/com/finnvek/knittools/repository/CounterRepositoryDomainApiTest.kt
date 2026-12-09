@@ -395,8 +395,16 @@ class CounterRepositoryDomainApiTest {
         runTest {
             val runner = ProjectCreationTransactionRunner()
             every { proManager.hasCurrentFeature(ProFeature.UNLIMITED_PROJECTS) } returns false
-            coEvery { projectDao.getActiveProjectCount() } returns 0
-            coEvery { projectDao.insert(any()) } returns 11L
+            var quotaTransaction: Int? = null
+            var insertTransaction: Int? = null
+            coEvery { projectDao.getActiveProjectCount() } answers {
+                quotaTransaction = runner.activeTransaction
+                0
+            }
+            coEvery { projectDao.insert(any()) } answers {
+                insertTransaction = runner.activeTransaction
+                11L
+            }
             val transactionRepository = createRepository(transactionRunner = runner)
 
             val result =
@@ -407,6 +415,8 @@ class CounterRepositoryDomainApiTest {
 
             assertEquals(ProjectCreationResult.Created(11L, wasFirstProject = true), result)
             assertEquals(1, runner.runCount)
+            assertEquals(1, quotaTransaction)
+            assertEquals(quotaTransaction, insertTransaction)
             coVerifyOrder {
                 projectDao.hasAnyProject()
                 projectDao.getActiveProjectCount()

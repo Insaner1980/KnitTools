@@ -72,12 +72,13 @@ abstract class PatternAnnotationDao {
         """
         SELECT COUNT(*) AS annotationCount,
             COALESCE(SUM(LENGTH(CAST(payloadJson AS BLOB))), 0) AS payloadBytes
-        FROM (SELECT payloadJson FROM pattern_annotations WHERE layerId = :layerId AND page = :page LIMIT 257)
+        FROM (SELECT payloadJson FROM pattern_annotations WHERE layerId = :layerId AND page = :page LIMIT :limit)
         """,
     )
     protected abstract suspend fun getPageStats(
         layerId: Long,
         page: Int,
+        limit: Long,
     ): PatternAnnotationExportStats
 
     @Query(
@@ -85,12 +86,13 @@ abstract class PatternAnnotationDao {
         SELECT * FROM pattern_annotations
         WHERE layerId = :layerId AND page = :page
         ORDER BY zIndex ASC, id ASC
-        LIMIT 257
+        LIMIT :limit
         """,
     )
     protected abstract suspend fun getPageRows(
         layerId: Long,
         page: Int,
+        limit: Long,
     ): List<PatternAnnotationEntity>
 
     @Transaction
@@ -98,13 +100,14 @@ abstract class PatternAnnotationDao {
         layerId: Long,
         page: Int,
     ): List<PatternAnnotationEntity> {
-        val stats = getPageStats(layerId, page)
-        if (stats.annotationCount > PatternAnnotationPageBudget.MAX_ANNOTATIONS ||
+        val limit = PatternAnnotationPageBudget.MAX_WORK + 1
+        val stats = getPageStats(layerId, page, limit)
+        if (stats.annotationCount > PatternAnnotationPageBudget.MAX_WORK ||
             stats.payloadBytes > PatternAnnotationPageBudget.MAX_PAYLOAD_BYTES
         ) {
             throw PatternAnnotationPageLimitException()
         }
-        return getPageRows(layerId, page).also(::validatePages)
+        return getPageRows(layerId, page, limit).also(::validatePages)
     }
 
     @Query(

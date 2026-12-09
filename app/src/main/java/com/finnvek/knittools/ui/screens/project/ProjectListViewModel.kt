@@ -571,7 +571,13 @@ class ProjectListViewModel
                         choice = choice.takeIf { expectedSession?.projectId == id },
                         expectedSession = expectedSession?.takeIf { it.projectId == id },
                     )
-                if (result is ProjectCompletionResult.CompletedNow) analytics.track(UsageEvent.PROJECT_COMPLETED)
+                if (result is ProjectCompletionResult.CompletedNow) {
+                    analytics.track(UsageEvent.PROJECT_COMPLETED)
+                    if (celebrateCompletion) {
+                        _pendingCompletion.value =
+                            ProjectCompletionCelebration(result.snapshot, projectLatestPhotoUris.value[id])
+                    }
+                }
                 if (generation != selectionGeneration) return false
                 val successful =
                     result == ProjectCompletionResult.Completed || result is ProjectCompletionResult.CompletedNow
@@ -590,10 +596,6 @@ class ProjectListViewModel
             id: Long,
             celebrateCompletion: Boolean,
         ) {
-            if (result is ProjectCompletionResult.CompletedNow && celebrateCompletion) {
-                _pendingCompletion.value =
-                    ProjectCompletionCelebration(result.snapshot, projectLatestPhotoUris.value[id])
-            }
             val session =
                 when (result) {
                     is ProjectCompletionResult.NeedsActiveSessionChoice -> {
@@ -803,24 +805,32 @@ private fun Flow<List<CounterProject>>.observeProjectPatternNames(
     projectDocumentRepository: ProjectDocumentRepository,
     savedPatternRepository: SavedPatternRepository,
 ): Flow<Map<Long, String>> =
-    flatMapLatest { projects ->
-        projectDocumentRepository.observeDocuments(projects.map(CounterProject::id)).map { documents ->
-            resolveProjectPatternNames(projects, documents, savedPatternRepository)
-        }
-    }.retryOnRepositoryReadFailure()
+    map { projects ->
+        projects.associate { it.id to ProjectPatternSource(it.patternName, it.linkedPatternId) }
+    }.distinctUntilChanged()
+        .flatMapLatest { projects ->
+            projectDocumentRepository.observeDocuments(projects.keys.toList()).map { documents ->
+                resolveProjectPatternNames(projects, documents, savedPatternRepository)
+            }
+        }.retryOnRepositoryReadFailure()
+
+private data class ProjectPatternSource(
+    val patternName: String?,
+    val linkedPatternId: Long?,
+)
 
 private suspend fun resolveProjectPatternNames(
-    projects: List<CounterProject>,
+    projects: Map<Long, ProjectPatternSource>,
     documentsByProject: Map<Long, List<ProjectDocument>>,
     savedPatternRepository: SavedPatternRepository,
 ): Map<Long, String> {
     val nameMap = mutableMapOf<Long, String>()
     val linkedPatternIds =
         projects
-            .filter { project ->
-                documentsByProject[project.id].isNullOrEmpty() &&
-                    project.patternName.isNullOrBlank()
-            }.mapNotNull { it.linkedPatternId }
+            .filter { (id, project) ->
+                documentsByProject[id].isNullOrEmpty() && project.patternName.isNullOrBlank()
+            }.values
+            .mapNotNull { it.linkedPatternId }
             .distinct()
     val patternsById =
         if (linkedPatternIds.isEmpty()) {
@@ -828,19 +838,19 @@ private suspend fun resolveProjectPatternNames(
         } else {
             savedPatternRepository.getByIds(linkedPatternIds).associateBy { it.id }
         }
-    projects.forEach { p ->
-        documentsByProject[p.id]
+    projects.forEach { (id, p) ->
+        documentsByProject[id]
             ?.firstOrNull { it.isPrimary }
             ?.let { primary ->
-                nameMap[p.id] = primary.label
+                nameMap[id] = primary.label
                 return@forEach
             }
         p.patternName?.takeIf { it.isNotBlank() }?.let {
-            nameMap[p.id] = it
+            nameMap[id] = it
             return@forEach
         }
         val patternId = p.linkedPatternId ?: return@forEach
-        patternsById[patternId]?.let { nameMap[p.id] = it.name }
+        patternsById[patternId]?.let { nameMap[id] = it.name }
     }
     return nameMap
 }

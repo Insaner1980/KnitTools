@@ -860,7 +860,16 @@ class PatternAnnotationGestureTest {
             viewModel.selectAnnotationAt(NormalizedPatternPoint(0.2f, 0.5f))
             runCurrent()
             assertEquals(61L, viewModel.uiState.value.selectedAnnotationId)
-            viewModel.eraseStrokeAt(NormalizedPatternPoint(0.2f, 0.5f))
+            val firstPoint = NormalizedPatternPoint(0.2f, 0.5f)
+            viewModel.collectEraseHit(firstPoint)
+            runCurrent()
+            coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+            viewModel.cancelStroke()
+            viewModel.commitEraseGesture()
+            runCurrent()
+            coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+            viewModel.collectEraseHit(firstPoint)
+            viewModel.commitEraseGesture()
             try {
                 runCurrent()
                 coVerify(exactly = 1) { annotationRepository.deleteAnnotation(61L) }
@@ -877,6 +886,9 @@ class PatternAnnotationGestureTest {
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
             val expected = if (failFirst) PatternAnnotationWriteError.WRITE_FAILED else PatternAnnotationWriteError.NONE
             assertEquals(expected, viewModel.uiState.value.writeError)
+            viewModel.eraseStrokeAt(NormalizedPatternPoint(0.8f, 0.5f))
+            advanceUntilIdle()
+            coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
         }
 
     private fun eraserRectangle(

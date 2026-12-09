@@ -58,6 +58,7 @@ import coil3.compose.AsyncImage
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
+import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.proActionAccess
@@ -184,7 +185,7 @@ fun PhotoGalleryScreen(
         val ownerProjectId = projectId ?: return
         if (canCreatePhoto && actions.authorizePhotoCreation(ownerProjectId)) {
             startCameraCapture(ownerProjectId)
-        } else {
+        } else if (photoAccess != ProActionAccess.Unknown) {
             pendingProProjectId = ownerProjectId
         }
     }
@@ -267,6 +268,7 @@ fun PhotoGalleryScreen(
                 label = photoLabel,
                 visualSize = ProjectListDimens.CreateButtonVisualSize,
                 onClick = { launchCamera() },
+                enabled = canCreatePhoto || photoAccess != ProActionAccess.Unknown,
                 modifier = Modifier.onSizeChanged { actionHeight = with(density) { it.height.toDp() } },
                 badgeContentDescription = proDescription,
                 badge = proDescription?.let { { ProMarker(photoAccess) } },

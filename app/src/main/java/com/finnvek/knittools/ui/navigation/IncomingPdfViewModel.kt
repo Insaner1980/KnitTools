@@ -108,6 +108,7 @@ class IncomingPdfViewModel
         private val pendingMutex = Mutex()
         private val incomingReceiveActive = AtomicBoolean()
         private var incomingRequestVersion = 0L
+        private var lastAcceptedRequestVersion = 0L
         private val mutablePending = MutableStateFlow(restorePending())
         val pending: StateFlow<IncomingPdf?> = mutablePending.asStateFlow()
 
@@ -173,7 +174,7 @@ class IncomingPdfViewModel
                             ?: context.getString(R.string.pattern_pdf_fallback_name)
                     receiveCopy(uri, fileName, requestVersion)
                 } finally {
-                    if (requestVersion == incomingRequestVersion) finishReceiving()
+                    finishReceiving()
                 }
             }
         }
@@ -189,7 +190,6 @@ class IncomingPdfViewModel
                     fileName.endsWith(".pdf", ignoreCase = true)
             val requestVersion =
                 if (isPdf) {
-                    finishReceiving()
                     ++incomingRequestVersion
                 } else {
                     incomingRequestVersion
@@ -255,12 +255,15 @@ class IncomingPdfViewModel
             val pdf = IncomingPdf(copiedUri, PatternDisplayNames.documentLabel(fileName), source)
             try {
                 pendingMutex.withLock {
-                    if (requestVersion != incomingRequestVersion) {
+                    if (requestVersion < lastAcceptedRequestVersion ||
+                        (source == UsageDetail.SOURCE_RAVELRY && requestVersion != incomingRequestVersion)
+                    ) {
                         deleteUnusedCopy(pdf)
                         return@withLock
                     }
                     deleteUnusedCopy(mutablePending.value)
                     setPending(pdf)
+                    lastAcceptedRequestVersion = requestVersion
                 }
             } catch (cancellation: CancellationException) {
                 deleteUnusedCopy(pdf)

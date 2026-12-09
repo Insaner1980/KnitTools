@@ -7,6 +7,10 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 internal val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
@@ -18,6 +22,7 @@ private val CRASH_NOTICE = intPreferencesKey("crash_notice_version")
 internal val PRIVACY_UPDATE_DISMISSED = booleanPreferencesKey("privacy_update_dismissed")
 private val PRIVACY_REVISION = longPreferencesKey("privacy_revision")
 private const val CURRENT_NOTICE = 2
+internal val crashTransportAdmission = Mutex()
 
 /** Null means the installation has no recorded decision for that purpose. */
 data class PrivacyChoices(
@@ -80,7 +85,7 @@ internal suspend fun DataStore<Preferences>.writeUsageAnalyticsConsent(enabled: 
     editPreferencesSafely { it.saveChoices(it.readPrivacyChoices(), usage = enabled) }
 
 internal suspend fun DataStore<Preferences>.writeCrashConsent(enabled: Boolean): Boolean =
-    editPreferencesSafely { it.saveChoices(it.readPrivacyChoices(), crash = enabled) }
+    editCrashChoices { it.saveChoices(it.readPrivacyChoices(), crash = enabled) }
 
 internal suspend fun DataStore<Preferences>.writeWelcomeChoices(
     expected: PrivacyChoices,
@@ -89,7 +94,7 @@ internal suspend fun DataStore<Preferences>.writeWelcomeChoices(
 ): Boolean {
     var accepted = false
     val saved =
-        editPreferencesSafely { prefs ->
+        editCrashChoices { prefs ->
             val current = prefs.readPrivacyChoices()
             if (current == expected || (current.usage == usage && current.crash == crash)) {
                 prefs.saveChoices(current, usage, crash)
@@ -100,7 +105,14 @@ internal suspend fun DataStore<Preferences>.writeWelcomeChoices(
 }
 
 internal suspend fun DataStore<Preferences>.declineUndecidedWelcomeChoices(): Boolean =
-    editPreferencesSafely { prefs ->
+    editCrashChoices { prefs ->
         val current = prefs.readPrivacyChoices()
         prefs.saveChoices(current, false.takeIf { current.usage == null }, false.takeIf { current.crash == null })
+    }
+
+private suspend fun DataStore<Preferences>.editCrashChoices(transform: (MutablePreferences) -> Unit): Boolean =
+    crashTransportAdmission.withLock {
+        withContext(NonCancellable) {
+            editPreferencesSafely { transform(it) }
+        }
     }

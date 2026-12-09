@@ -46,17 +46,17 @@ data class PatternCardState(
 @Composable
 fun PatternCard(
     state: PatternCardState,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     actionContent: (@Composable () -> Unit)? = null,
     containerColor: Color = MaterialTheme.knitToolsColors.cardContainer,
 ) {
     val interactionModifier =
-        if (onLongClick == null) {
-            Modifier.clickable(onClick = onClick)
-        } else {
-            Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+        when {
+            onClick == null -> Modifier
+            onLongClick == null -> Modifier.clickable(onClick = onClick)
+            else -> Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
         }
     Surface(
         modifier = modifier.fillMaxWidth().then(interactionModifier),

@@ -3,6 +3,7 @@ package com.finnvek.knittools.analytics
 import androidx.annotation.Keep
 import com.finnvek.knittools.App
 import com.finnvek.knittools.BuildConfig
+import com.finnvek.knittools.data.datastore.crashTransportAdmission
 import com.google.android.datatransport.cct.CctBackendFactory
 import com.google.android.datatransport.runtime.EventInternal
 import com.google.android.datatransport.runtime.backends.BackendFactory
@@ -12,6 +13,7 @@ import com.google.android.datatransport.runtime.backends.CreationContext
 import com.google.android.datatransport.runtime.backends.TransportBackend
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
 @Keep
@@ -22,12 +24,10 @@ class PrivacyTransportBackendFactory : BackendFactory {
             if (BuildConfig.CRASH_REPORTING_ENABLED) {
                 val app = context.applicationContext.applicationContext as App
                 val choices =
-                    runBlocking {
-                        app.preferencesManager
-                            .get()
-                            .privacyChoices
-                            .first()
-                    }
+                    app.preferencesManager
+                        .get()
+                        .privacyChoices
+                        .first()
                 if (choices == null) throw IOException("Crash consent is temporarily unreadable")
                 choices.crashGeneration
             } else {
@@ -39,7 +39,7 @@ class PrivacyTransportBackendFactory : BackendFactory {
 internal class PrivacyTransportBackend(
     private val delegate: TransportBackend,
     private val captureGeneration: () -> String?,
-    private val committedGeneration: () -> String?,
+    private val committedGeneration: suspend () -> String?,
 ) : TransportBackend by delegate {
     override fun decorate(event: EventInternal): EventInternal {
         val decorated = delegate.decorate(event)
@@ -71,26 +71,40 @@ internal class PrivacyTransportBackend(
                     }
                 }
             }
-        val granted =
-            try {
-                if (candidates.any { it.first != null }) committedGeneration() else null
-            } catch (_: IOException) {
-                if (candidates.none { it.first == null }) return BackendResponse.transientError()
-                // DataTransport acknowledges the whole batch. In a mixed batch, keep billing moving and drop diagnostics.
-                null
+        val admitted =
+            if (candidates.none { it.first != null }) {
+                request.admit(candidates, granted = null)
+            } else {
+                try {
+                    runBlocking {
+                        crashTransportAdmission.withLock {
+                            request.admit(candidates, committedGeneration())
+                        }
+                    }
+                } catch (_: IOException) {
+                    if (candidates.none { it.first == null }) return BackendResponse.transientError()
+                    // DataTransport acknowledges the whole batch. Keep billing moving and drop diagnostics.
+                    request.admit(candidates, granted = null)
+                }
             }
+        return admitted?.let(delegate::send) ?: BackendResponse.fatalError()
+    }
+
+    // Admission is ordered with the consent write; an admitted send may finish without holding the gate.
+    private fun BackendRequest.admit(
+        candidates: List<Pair<String?, EventInternal>>,
+        granted: String?,
+    ): BackendRequest? {
         val allowed =
             candidates.mapNotNull { (generation, event) ->
                 event.takeIf { generation == null || generation == granted }
             }
-        if (allowed.isEmpty()) return BackendResponse.fatalError()
-        return delegate.send(
-            BackendRequest
-                .builder()
-                .setEvents(allowed)
-                .setExtras(request.extras)
-                .build(),
-        )
+        if (allowed.isEmpty()) return null
+        return BackendRequest
+            .builder()
+            .setEvents(allowed)
+            .setExtras(extras)
+            .build()
     }
 
     private companion object {

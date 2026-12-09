@@ -3872,7 +3872,7 @@ internal fun com.finnvek.knittools.ui.screens.library.SelectionIndicator(isSelec
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.library.WebPatternCard(pattern: com.finnvek.knittools.domain.model.SavedPattern, backgroundColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>, selection: kotlin.Boolean?): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.library.WebPatternCard(pattern: com.finnvek.knittools.domain.model.SavedPattern, backgroundColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>?, onLongClick: kotlin.Function0<kotlin.Unit>, showSelection: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -3880,7 +3880,7 @@ private fun com.finnvek.knittools.ui.screens.library.WebPatternCard(pattern: com
     - backgroundColor: STABLE (marked @Stable or @Immutable)
     - onClick: STABLE (function type)
     - onLongClick: STABLE (function type)
-    - selection: STABLE (class with no mutable properties)
+    - showSelection: STABLE (primitive type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.library.WebPatternEditReviewSheet(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, review: com.finnvek.knittools.ui.screens.library.WebPatternEditReview, onChoose: kotlin.Function2<com.finnvek.knittools.ui.screens.library.WebPatternEditorField, com.finnvek.knittools.ui.screens.library.WebPatternValueChoice, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -4632,14 +4632,14 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternBookmarkNavigation(s
     - actions: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternBookmarkRow(bookmark: com.finnvek.knittools.domain.model.PatternBookmark, totalPages: kotlin.Int, selected: kotlin.Boolean, canDelete: kotlin.Boolean, onJump: kotlin.Function0<kotlin.Unit>, onRename: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternBookmarkRow(bookmark: com.finnvek.knittools.domain.model.PatternBookmark, totalPages: kotlin.Int, selected: kotlin.Boolean, canEdit: kotlin.Boolean, onJump: kotlin.Function0<kotlin.Unit>, onRename: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - bookmark: STABLE (class with no mutable properties)
     - totalPages: STABLE (primitive type)
     - selected: STABLE (primitive type)
-    - canDelete: STABLE (primitive type)
+    - canEdit: STABLE (primitive type)
     - onJump: STABLE (function type)
     - onRename: STABLE (function type)
     - onDelete: STABLE (function type)
@@ -4704,7 +4704,7 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportSurface(
     - onPreviewFailed: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, index: kotlin.Int, totalPages: kotlin.Int, enabled: kotlin.Boolean, onMoveEarlier: kotlin.Function0<kotlin.Unit>, onMoveLater: kotlin.Function0<kotlin.Unit>, onRemove: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, index: kotlin.Int, totalPages: kotlin.Int, enabled: kotlin.Boolean, invalid: kotlin.Boolean, onMoveEarlier: kotlin.Function0<kotlin.Unit>, onMoveLater: kotlin.Function0<kotlin.Unit>, onRemove: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4712,6 +4712,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: c
     - index: STABLE (primitive type)
     - totalPages: STABLE (primitive type)
     - enabled: STABLE (primitive type)
+    - invalid: STABLE (primitive type)
     - onMoveEarlier: STABLE (function type)
     - onMoveLater: STABLE (function type)
     - onRemove: STABLE (function type)
@@ -4735,12 +4736,13 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternPageJumpDialog(curre
     - onConfirm: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSavedPatterns(savedPatterns: kotlin.collections.List<com.finnvek.knittools.domain.model.SavedPattern>, onSavedPatternSelected: kotlin.Function1<com.finnvek.knittools.domain.model.SavedPattern, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSavedPatterns(savedPatterns: kotlin.collections.List<com.finnvek.knittools.domain.model.SavedPattern>, onSavedPatternSelected: kotlin.Function1<com.finnvek.knittools.domain.model.SavedPattern, kotlin.Unit>, enabled: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - savedPatterns: RUNTIME (requires runtime check)
     - onSavedPatternSelected: STABLE (function type)
+    - enabled: STABLE (primitive type)
 
 @Composable
 public fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheet(projectId: kotlin.Long?, savedPatterns: kotlin.collections.List<com.finnvek.knittools.domain.model.SavedPattern>, canUseCameraScan: kotlin.Boolean, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, mode: com.finnvek.knittools.ui.screens.pattern.PatternPickerMode, isRestoringProject: kotlin.Boolean, excludedSavedPatternIds: kotlin.collections.Set<kotlin.Long>, onSavedPatternSelected: kotlin.Function1<com.finnvek.knittools.domain.model.SavedPattern, kotlin.Unit>, onDocumentSelected: kotlin.Function3<kotlin.String, kotlin.String, kotlin.Long, kotlin.Unit>, onImportFromRavelry: kotlin.Function0<kotlin.Unit>, onAddWebPattern: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, initialCameraRequestId: kotlin.String?): kotlin.Unit
@@ -4764,7 +4766,7 @@ public fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheet(projectId
     - initialCameraRequestId: STABLE (class with no mutable properties)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(savedPatterns: kotlin.collections.List<com.finnvek.knittools.domain.model.SavedPattern>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, projectId: kotlin.Long?, mode: com.finnvek.knittools.ui.screens.pattern.PatternPickerMode, actions: com.finnvek.knittools.ui.screens.pattern.PatternPickerActions, onSavedPatternSelected: kotlin.Function1<com.finnvek.knittools.domain.model.SavedPattern, kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(savedPatterns: kotlin.collections.List<com.finnvek.knittools.domain.model.SavedPattern>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, projectId: kotlin.Long?, mode: com.finnvek.knittools.ui.screens.pattern.PatternPickerMode, actions: com.finnvek.knittools.ui.screens.pattern.PatternPickerActions, onSavedPatternSelected: kotlin.Function1<com.finnvek.knittools.domain.model.SavedPattern, kotlin.Unit>, sourcesEnabled: kotlin.Boolean, onCancelCamera: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4775,6 +4777,8 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(
     - mode: STABLE (class with no mutable properties)
     - actions: STABLE (class with no mutable properties)
     - onSavedPatternSelected: STABLE (function type)
+    - sourcesEnabled: STABLE (primitive type)
+    - onCancelCamera: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineMenuItem(readingLineEnabled: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -5244,7 +5248,7 @@ private fun com.finnvek.knittools.ui.screens.project.FolderEmptyNotice(): kotlin
   params:
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.project.FolderError(message: kotlin.String, onRetry: kotlin.Function0<kotlin.Unit>, enabled: kotlin.Boolean): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.project.FolderError(message: kotlin.String, onRetry: kotlin.Function0<kotlin.Unit>?, enabled: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5410,7 +5414,7 @@ public fun com.finnvek.knittools.ui.screens.project.ProjectFolderSelector(select
     - focusRequester: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.project.ProjectFoldersSheet(folders: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectFolder>, selectedFilter: com.finnvek.knittools.domain.model.ProjectFolderFilter, isLoading: kotlin.Boolean, errorMessage: kotlin.String?, isMutating: kotlin.Boolean, onSelectFilter: kotlin.Function1<com.finnvek.knittools.domain.model.ProjectFolderFilter, kotlin.Unit>, onCreateFolder: kotlin.Function0<kotlin.Unit>, onRenameFolder: kotlin.Function1<kotlin.Long, kotlin.Unit>, onMoveEarlier: kotlin.Function1<kotlin.Long, kotlin.Unit>, onMoveLater: kotlin.Function1<kotlin.Long, kotlin.Unit>, onDeleteFolder: kotlin.Function1<kotlin.Long, kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, focusFolderId: kotlin.Long?, focusCreateFolder: kotlin.Boolean): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.project.ProjectFoldersSheet(folders: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectFolder>, selectedFilter: com.finnvek.knittools.domain.model.ProjectFolderFilter, isLoading: kotlin.Boolean, errorMessage: kotlin.String?, isMutating: kotlin.Boolean, onSelectFilter: kotlin.Function1<com.finnvek.knittools.domain.model.ProjectFolderFilter, kotlin.Unit>, onCreateFolder: kotlin.Function0<kotlin.Unit>, onRenameFolder: kotlin.Function1<kotlin.Long, kotlin.Unit>, onMoveEarlier: kotlin.Function1<kotlin.Long, kotlin.Unit>, onMoveLater: kotlin.Function1<kotlin.Long, kotlin.Unit>, onDeleteFolder: kotlin.Function1<kotlin.Long, kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>?, onDismiss: kotlin.Function0<kotlin.Unit>, focusFolderId: kotlin.Long?, focusCreateFolder: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5754,7 +5758,7 @@ private fun com.finnvek.knittools.ui.screens.ravelry.PatternBadgeRow(difficulty:
     - sourceLabel: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.ravelry.PatternCard(state: com.finnvek.knittools.ui.screens.ravelry.PatternCardState, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, onLongClick: kotlin.Function0<kotlin.Unit>?, actionContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, containerColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.ravelry.PatternCard(state: com.finnvek.knittools.ui.screens.ravelry.PatternCardState, onClick: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier, onLongClick: kotlin.Function0<kotlin.Unit>?, actionContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, containerColor: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
   params:

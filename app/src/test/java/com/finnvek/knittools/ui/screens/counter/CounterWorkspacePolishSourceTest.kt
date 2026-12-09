@@ -10,10 +10,11 @@ class CounterWorkspacePolishSourceTest {
     fun `extra counters stack the name above the centered control row with visible overflow actions`() {
         val source = ProjectSourceFiles.read(MULTI_COUNTER_COMPONENTS)
 
-        val nameBlock = source.substringAfter("text = counter.name,").substringBefore("CounterOverflowMenu(")
+        val nameBlock = source.substringBefore("CounterOverflowMenu(").substringAfterLast("Text(")
+        assertTrue(nameBlock.contains("text = counter.name,"))
+        assertTrue(nameBlock.contains("MaterialTheme.typography.counterExtraName"))
         assertFalse(nameBlock.contains("maxLines"))
         assertFalse(nameBlock.contains("TextOverflow.Ellipsis"))
-        assertTrue(source.contains("MaterialTheme.typography.counterExtraName"))
         assertTrue(source.contains("textAlign = TextAlign.Center"))
         assertTrue(source.contains("Icons.Filled.MoreVert"))
         assertTrue(source.contains("contentDescription = stringResource(R.string.counter_actions, counterName)"))

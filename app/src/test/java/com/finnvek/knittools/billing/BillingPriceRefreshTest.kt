@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -52,6 +53,41 @@ class BillingPriceRefreshTest {
 
     @Test
     fun `changed refresh blocks stale checkout and requires another tap after price review`() = verifyRefresh(true)
+
+    @Test
+    fun `new quote after a failed refresh still requires review`() =
+        runTest {
+            val client = mockk<BillingClient>(relaxed = true)
+            val activity = mockk<Activity>(relaxed = true)
+            val ok = BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.OK).build()
+            val failure =
+                BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.NETWORK_ERROR).build()
+            every { client.launchBillingFlow(activity, any()) } returns ok
+            coEvery { client.queryProductDetails(any()) } returnsMany
+                listOf(
+                    ProductDetailsResult(failure, emptyList()),
+                    ProductDetailsResult(ok, listOf(product(14_990_000))),
+                )
+            val manager = BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate))
+            BillingManager::class.java.getDeclaredField("billingClient").apply {
+                isAccessible = true
+                set(manager, client)
+            }
+            try {
+                manager.applyProductDetailsResult(ProductDetailsResult(ok, listOf(product(9_990_000))))
+                manager.retryProductDetails()
+                runCurrent()
+                assertNull(manager.selectedOffer.value)
+                manager.retryProductDetails()
+                runCurrent()
+                assertEquals(14_990_000L, manager.selectedOffer.value?.priceAmountMicros)
+                assertPurchaseBlocked(manager, client, activity, BillingUserMessage.PRICE_CHANGED_REVIEW)
+                manager.launchPurchaseFlow(activity, manager.selectedOffer.value)
+                verify(exactly = 1) { client.launchBillingFlow(activity, any()) }
+            } finally {
+                manager.destroy()
+            }
+        }
 
     @Test
     fun `price change while no price view was visible needs no extra review after resume`() =

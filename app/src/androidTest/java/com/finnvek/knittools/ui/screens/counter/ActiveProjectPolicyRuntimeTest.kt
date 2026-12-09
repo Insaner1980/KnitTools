@@ -838,8 +838,10 @@ class ActiveProjectPolicyRuntimeTest {
 
     private fun screenshot(name: String) {
         val folder = File(app.getExternalFilesDir(null), "active-policy").apply { mkdirs() }
-        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().let { bitmap ->
+        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+        try {
             File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
             bitmap.recycle()
         }
     }

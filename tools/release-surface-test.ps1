@@ -77,6 +77,7 @@ function New-Fixture {
         "app/src/main/res/xml/file_paths.xml",
         "app/src/main/res/xml/locales_config.xml",
         "app/src/main/java/com/finnvek/knittools/MainActivity.kt",
+        "app/src/main/java/com/finnvek/knittools/CounterLaunchValidation.kt",
         "app/src/main/java/com/finnvek/knittools/data/local/PatternAnnotationMigration17.kt",
         "app/src/main/java/com/finnvek/knittools/data/local/ProjectDocumentMigration22.kt",
         "app/src/main/java/com/finnvek/knittools/data/local/ProjectFolderMigration23.kt",
@@ -151,7 +152,12 @@ function Run-ReleaseSurface {
 
     $pwsh = (Get-Process -Id $PID).Path
     $PSNativeCommandUseErrorActionPreference = $false
-    $output = & $pwsh -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -RepoRoot $Fixture 2>&1
+    $builtArgs = @()
+    $builtPath = 'app/build/intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml'
+    if (Test-Path -LiteralPath (Join-Path $Fixture $builtPath) -PathType Leaf) {
+        $builtArgs = @('-BuiltManifestRelativePath', $builtPath)
+    }
+    $output = & $pwsh -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -RepoRoot $Fixture @builtArgs 2>&1
 
     [pscustomobject]@{
         ExitCode = $LASTEXITCODE
@@ -307,6 +313,14 @@ try {
 </manifest>
 '@
         }
+        Test-Mutation -Name 'file-provider-overlay-drops-children' -ExpectedStatus 'FAIL' -ExpectedCheck 'file-provider-roots' -PassMessage 'FileProvider must explicitly retain its paths when lower children are dropped' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application><provider android:name="androidx.core.content.FileProvider" tools:node="mergeOnlyAttributes" /></application>
+</manifest>
+'@
+        }
         Test-Mutation -Name 'release-retired-callback' -ExpectedStatus 'FAIL' -ExpectedCheck 'widget-oauth-boundary' -PassMessage 'retired OAuth callback detected in the release overlay' -Mutate {
             param($fixture)
             Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
@@ -330,11 +344,29 @@ try {
             $manifest = '<manifest xmlns:tools="http://schemas.android.com/tools"><application><activity tools:node="removeAll" /></application></manifest>'
             Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') $manifest
         }
-        Test-Mutation -Name 'room-commented-annotation-options' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'line-commented Room options do not count as real metadata' -Mutate {
+        Test-Mutation -Name 'room-commented-version' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'line-commented version does not count as Room metadata' -Mutate {
             param($fixture)
             $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
             $text = Get-Content -LiteralPath $path -Raw
-            Set-FileText $path ($text.Replace('    version = KNITTOOLS_DATABASE_VERSION,', "    // version = KNITTOOLS_DATABASE_VERSION,`n    version = 32,").Replace('    exportSchema = true,', '    // exportSchema = true,'))
+            Set-FileText $path ($text.Replace('    version = KNITTOOLS_DATABASE_VERSION,', '    // version = KNITTOOLS_DATABASE_VERSION,'))
+        }
+        Test-Mutation -Name 'room-commented-export-schema' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'line-commented exportSchema does not count as Room metadata' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('    exportSchema = true,', '    // exportSchema = true,'))
+        }
+        Test-Mutation -Name 'room-version-with-separator' -ExpectedStatus 'PASS' -ExpectedCheck 'room-schema' -PassMessage 'Room version normalizes numeric separators' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('version = KNITTOOLS_DATABASE_VERSION,', 'version = 3_1,'))
+        }
+        Test-Mutation -Name 'room-version-expression' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'Room version validation does not accept a prefix of an unsupported expression' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
+            $text = Get-Content -LiteralPath $path -Raw
+            Set-FileText $path ($text.Replace('version = KNITTOOLS_DATABASE_VERSION,', 'version = 31 + 1,'))
         }
 
         Test-Mutation -Name 'commented-manual-migration-entry' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'commented list entry cannot supply a migration edge' -Mutate {
@@ -543,6 +575,9 @@ try {
         $builtResult = Run-ReleaseSurface -Fixture $builtFixture
         Add-SelfTestResult -Condition ($builtResult.ExitCode -eq 1 -and
             $builtResult.Output.Contains("[FAIL] exported-components:") -and $builtResult.Output.Contains($builtRelativePath)) -Message "packaged manifest catches an exported service without its permission guard"
+        $sourceResult = & (Get-Process -Id $PID).Path -NoProfile -File $ScriptPath -RepoRoot $builtFixture 2>&1
+        Add-SelfTestResult -Condition ($LASTEXITCODE -eq 0 -and
+            ($sourceResult -join "`n").Contains('built release manifest unavailable')) -Message 'source-only checks ignore unselected packaged manifests'
 
         Test-Mutation -Name "local-only-ignore" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -ExpectedDetail "[FAIL] debug-credentials:" -PassMessage "Git's local excludes cannot replace tracked ignore rules" -Mutate {
             param($fixture)
@@ -644,6 +679,15 @@ try {
             Set-FileText (Join-Path $fixture "debug.credentials.properties") "ravelry.client.secret=synthetic-\`n    continued-value"
         }
 
+        Test-Mutation -Name 'transport-discovery-overlay-removal' -ExpectedStatus 'FAIL' -ExpectedCheck 'firebase-boundary' -ExpectedDetail 'release overlay must route legacy CCT jobs' -PassMessage 'release overlay cannot discard the consent-aware transport registration' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'app/src/release/AndroidManifest.xml') @'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application><service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" /></application>
+</manifest>
+'@
+        }
+
         Test-Mutation -Name "cct-metadata-on-unrelated-service" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -ExpectedDetail "route legacy CCT jobs through the privacy filter" -PassMessage "only the transport discovery service can register the privacy backend" -Mutate {
             param($fixture)
             $relative = "app/build/intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml"
@@ -657,6 +701,13 @@ try {
             $discovery = $app.SelectNodes("service") | Where-Object { $_.GetAttribute("name", $android) -eq "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" }
             $discovery.SetAttribute("name", $android, "com.finnvek.knittools.SyntheticUnrelatedService")
             $manifest.Save($target)
+        }
+
+        Test-Mutation -Name 'escaped-debug-property' -ExpectedStatus 'FAIL' -ExpectedCheck 'known-ravelry-secrets' -ExpectedDetail 'found in 2 checked file(s)' -ForbiddenOutput @('synthetic-escaped-value', 'synthetic-\u0065scaped-value') -PassMessage 'both configured property representations are checked without disclosing values' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'debug.credentials.properties') 'ravelry_client_secret=synthetic-\u0065scaped-value'
+            Set-FileText (Join-Path $fixture 'gradle.properties') 'sample=synthetic-escaped-value'
+            Set-FileText (Join-Path $fixture 'app/src/main/res/values/synthetic_property.xml') '<resources><string name="synthetic_property">synthetic-\u0065scaped-value</string></resources>'
         }
 
         Test-Mutation -Name "root-gradle-secret" -ExpectedStatus "FAIL" -ExpectedCheck "known-ravelry-secrets" -ExpectedDetail "found in 1 checked file(s)" -ForbiddenOutput "synthetic-case-secret" -PassMessage "root Gradle properties are checked without disclosing configured values" -Mutate {
@@ -876,7 +927,7 @@ try {
             -PassMessage "widget token-store anchor mutation detected" `
             -Mutate {
                 param($fixture)
-                $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/MainActivity.kt"
+                $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/CounterLaunchValidation.kt"
                 $text = Get-Content -Raw -LiteralPath $path
                 $mutated = $text.Replace("CounterLaunchTokenStore.consumeLaunchId(", "missingLaunchTokenCheck(")
                 if ($mutated -ceq $text) {

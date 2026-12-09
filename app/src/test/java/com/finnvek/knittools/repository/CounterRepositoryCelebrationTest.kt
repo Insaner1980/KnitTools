@@ -134,7 +134,19 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
         runTest {
             val started = repository.startSession(7L) as StartSessionResult.Started
             timeSource.advance(60L)
-            failCommit = true
+            var attemptedProject: CounterProjectEntity? = null
+            var attemptedEvent: ProjectCompletionEntity? = null
+            var attemptedSession: SessionEntity? = null
+            var attemptedActiveWasCleared = false
+            beforeCommit = {
+                if (completionEvents.isNotEmpty()) {
+                    attemptedProject = project
+                    attemptedEvent = completionEvents.single()
+                    attemptedSession = completed.singleOrNull()
+                    attemptedActiveWasCleared = active == null
+                    failCommit = true
+                }
+            }
             val result =
                 repository.completeProjectWithSessionChoice(
                     7L,
@@ -142,6 +154,10 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
                     expectedSession = started.session,
                 )
             assertEquals(ProjectCompletionResult.PersistenceFailure, result)
+            assertTrue(requireNotNull(attemptedProject).isCompleted)
+            assertEquals(7L, attemptedEvent?.projectId)
+            assertEquals(7L, attemptedSession?.projectId)
+            assertTrue(attemptedActiveWasCleared)
             assertFalse(project.isCompleted)
             assertNull(project.completedAt)
             assertTrue(completionEvents.isEmpty())

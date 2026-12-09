@@ -185,7 +185,24 @@ class WebPatternLocalizationArchitectureContractTest {
             .filterValues { it.tagName == "string" }
             .mapValues { (_, resource) -> resource.textContent }
 
-    private fun placeholders(value: String): List<String> = placeholderRegex.findAll(value).map { it.value }.toList()
+    @Test
+    fun reorderedIndexedArgsKeepTheirOriginalTypes() {
+        assertEquals(placeholders("%1\$s %2\$d"), placeholders("%2\$d %1\$s"))
+        assertFalse(placeholders("%s %d") == placeholders("%d %s"))
+    }
+
+    private fun placeholders(value: String): List<String> {
+        var ordinaryIndex = 0
+        return placeholderRegex
+            .findAll(value)
+            .filter { it.groupValues[2] !in setOf("%", "n") }
+            .map { match ->
+                val (explicitIndex, conversion) = match.destructured
+                val index = explicitIndex.toIntOrNull() ?: ++ordinaryIndex
+                "$index:$conversion"
+            }.sorted()
+            .toList()
+    }
 
     private fun constructorFields(
         source: String,
@@ -400,7 +417,7 @@ class WebPatternLocalizationArchitectureContractTest {
                 "lastSyncedAt",
             )
 
-        private val placeholderRegex = Regex("""%(?:\d+\$)?[a-zA-Z]""")
+        private val placeholderRegex = Regex("""%(?:(\d+)\$)?([a-zA-Z%])""")
         private val forbiddenSeparators = setOf("\u00B7", "\u2013", "\u2014")
         private val componentElements = listOf("activity", "activity-alias", "service", "receiver", "provider")
         private val forbiddenImplementationTokens =

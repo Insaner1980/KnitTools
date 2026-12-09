@@ -120,15 +120,21 @@ class ExternalCameraCaptureTest {
 
     @After
     fun cleanup() {
-        if (instrumentation.uiAutomation.rootInActiveWindow
-                ?.packageName
-                ?.toString() == CAMERA_PACKAGE
-        ) {
-            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        }
         try {
-            scenario?.close()
-            if (owner > 0) runBlocking(Dispatchers.IO) { repository.deleteProject(owner) }
+            try {
+                if (instrumentation.uiAutomation.rootInActiveWindow
+                        ?.packageName
+                        ?.toString() == CAMERA_PACKAGE
+                ) {
+                    instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                }
+            } finally {
+                try {
+                    scenario?.close()
+                } finally {
+                    if (owner > 0) runBlocking(Dispatchers.IO) { repository.deleteProject(owner) }
+                }
+            }
         } finally {
             try {
                 originalLanguage?.let { language ->

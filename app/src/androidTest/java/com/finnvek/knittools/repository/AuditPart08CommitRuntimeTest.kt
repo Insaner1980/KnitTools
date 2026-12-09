@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -160,7 +161,11 @@ class AuditPart08CommitRuntimeTest(
                     assertTrue(mutation.isCancelled)
                 }
                 assertEquals(projectBefore, db.counterProjectDao().getProject(owner))
-                assertTrue(originalBytes.contentEquals(original.readBytes()))
+                if (operation == "photo-delete" && phase == "after") {
+                    assertFalse("The photo file is removed after the delete commits", original.exists())
+                } else {
+                    assertTrue(originalBytes.contentEquals(original.readBytes()))
+                }
                 if (phase != "after") {
                     assertEquals(beforeUsage, usages.getById(usageId))
                     assertEquals(listOf(beforePhoto), photos.getAllPhotosOnce())

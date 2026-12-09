@@ -78,9 +78,19 @@ internal val PAYMENT_DOCUMENT_GUARD =
 
 /** Shared links and committed documents may bypass the navigation filter. */
 internal fun isRavelryPurchasePage(url: String): Boolean {
-    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+    val encoded =
+        URI_UNESCAPED_BROWSER_CHARACTERS.replace(url.trim()) { match ->
+            "%" +
+                match.value[0]
+                    .code
+                    .toString(16)
+                    .uppercase(Locale.ROOT)
+        }
+    val uri = runCatching { URI(encoded) }.getOrNull() ?: return false
     return uri.scheme.equals(RAVELRY_SCHEME, ignoreCase = true) && isRavelryPurchaseUrl(uri.host, uri.path)
 }
+
+private val URI_UNESCAPED_BROWSER_CHARACTERS = Regex("[|^{}`]")
 
 private const val RAVELRY_DOMAIN = "ravelry.com"
 

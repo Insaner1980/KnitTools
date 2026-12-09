@@ -108,6 +108,28 @@ class WebPatternRepositoryRoomTest {
         }
 
     @Test
+    fun legacyEquivalentLinksCanKeepTheirOwnUrlsWhenRenamed() =
+        runTest {
+            val dao = database.savedPatternDao()
+            val lowerUrl = "https://example.com/a%2fb"
+            val upperUrl = "https://example.com/a%2Fb"
+            val lower = dao.insert(webEntity("Lower", 1L).copy(originalUrl = lowerUrl, canonicalUrl = lowerUrl))
+            val upper = dao.insert(webEntity("Upper", 1L).copy(originalUrl = upperUrl, canonicalUrl = upperUrl))
+            for ((id, url) in listOf(lower to lowerUrl, upper to upperUrl)) {
+                val title = "New $id"
+                val updated = repository.updateWebPattern(id, 1L, WebPatternInput(title, "", url))
+                assertEquals(WebPatternMutationResult.Updated(id), updated)
+                val saved = requireNotNull(dao.getById(id))
+                assertEquals(title, saved.name)
+                assertEquals(url, saved.originalUrl)
+            }
+            val other = dao.insert(webEntity("Other", 1L))
+            val duplicate = repository.updateWebPattern(other, 1L, WebPatternInput("Other", "", upperUrl))
+            assertTrue(duplicate is WebPatternMutationResult.Duplicate)
+            assertEquals(3, dao.getAllOnce().size)
+        }
+
+    @Test
     fun linkedTitleUpdateRollsBackWhenProjectPropagationFails() =
         runTest {
             val patternId = database.savedPatternDao().insert(webEntity(name = "Old title", updatedAt = 50L))
@@ -119,6 +141,7 @@ class WebPatternRepositoryRoomTest {
                 ),
             )
             repository = createRepository(failingTitlePropagationDao(database.counterProjectDao()))
+            val patternBefore = requireNotNull(database.savedPatternDao().getById(patternId))
 
             val result =
                 repository.updateWebPattern(
@@ -128,7 +151,7 @@ class WebPatternRepositoryRoomTest {
                 )
 
             assertEquals(WebPatternMutationResult.PersistenceFailure, result)
-            assertEquals("Old title", database.savedPatternDao().getById(patternId)?.name)
+            assertEquals(patternBefore, database.savedPatternDao().getById(patternId))
             assertEquals(
                 "Old title",
                 database
@@ -240,6 +263,9 @@ class WebPatternRepositoryRoomTest {
             assertEquals(documentsBefore.map { it.savedPatternId }, documentsAfter.map { it.savedPatternId })
             assertEquals(documentsBefore.map { it.sortOrder }, documentsAfter.map { it.sortOrder })
             assertEquals(documentsBefore.map { it.isPrimary }, documentsAfter.map { it.isPrimary })
+            assertEquals(documentsBefore.map { it.localPdfUri }, documentsAfter.map { it.localPdfUri })
+            assertTrue(File(requireNotNull(Uri.parse(firstUri).path)).isFile)
+            assertTrue(File(requireNotNull(Uri.parse(secondUri).path)).isFile)
         }
 
     @Test

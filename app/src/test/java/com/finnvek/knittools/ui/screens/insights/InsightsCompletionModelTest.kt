@@ -70,6 +70,18 @@ class InsightsCompletionModelTest {
         assertEquals(LocalDate.of(2026, 9, 7), result.events.single().date)
     }
 
+    @Test
+    fun `recent completions are ordered by instant across stored calendar zones`() {
+        val instant = Instant.parse("2026-09-10T23:30:00Z")
+        val earlier = ProjectCompletion(3L, 1L, instant.toEpochMilli(), "Europe/Helsinki")
+        val later = ProjectCompletion(1L, 1L, instant.plusSeconds(60).toEpochMilli(), "America/New_York")
+        val events = aggregate(listOf(later, earlier, later.copy(id = 2L)), TimeRange.ALL_TIME).events
+
+        assertEquals(listOf(2L, 1L, 3L), events.map { it.id })
+        assertEquals(LocalDate.of(2026, 9, 10), events.first().date)
+        assertEquals(LocalDate.of(2026, 9, 11), events.last().date)
+    }
+
     private fun event(
         id: Long,
         date: String,

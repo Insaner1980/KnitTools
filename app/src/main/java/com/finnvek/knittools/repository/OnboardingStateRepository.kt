@@ -75,13 +75,17 @@ class OnboardingStateRepository internal constructor(
         @ApplicationContext context: Context,
     ) : this(context.onboardingDataStore)
 
-    val draft: Flow<OnboardingDraft?> =
+    private val savedJourneyPreferences =
         dataStore.data
             .retryWhen { failure, attempt ->
-                if (failure !is IOException || attempt >= DRAFT_READ_RETRIES) return@retryWhen false
+                if (failure !is IOException || attempt >= JOURNEY_READ_RETRIES) return@retryWhen false
                 delay(100L shl attempt.toInt())
                 true
-            }.onEach(::removeLegacyPreferences)
+            }
+
+    val draft: Flow<OnboardingDraft?> =
+        savedJourneyPreferences
+            .onEach(::removeLegacyPreferences)
             .map { prefs ->
                 prefs[KEY_JOURNEY_DRAFT]?.let {
                     try {
@@ -133,7 +137,7 @@ class OnboardingStateRepository internal constructor(
         }
     }
 
-    suspend fun isWelcomeDismissed(): Boolean = dataStore.data.first()[KEY_WELCOME_DISMISSED] == true
+    suspend fun isWelcomeDismissed(): Boolean = savedJourneyPreferences.first()[KEY_WELCOME_DISMISSED] == true
 
     suspend fun dismissWelcome() {
         dataStore.editPreferencesSafely { it[KEY_WELCOME_DISMISSED] = true }
@@ -193,7 +197,7 @@ class OnboardingStateRepository internal constructor(
     }
 
     private companion object {
-        const val DRAFT_READ_RETRIES = 2L
+        const val JOURNEY_READ_RETRIES = 2L
         val draftJson = Json { ignoreUnknownKeys = true }
         val KEY_JOURNEY_DRAFT = stringPreferencesKey("journey_draft_v1")
         val KEY_INITIALIZED_VERSION = intPreferencesKey("initialized_version")

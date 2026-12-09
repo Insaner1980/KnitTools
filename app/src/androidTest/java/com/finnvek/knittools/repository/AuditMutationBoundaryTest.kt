@@ -404,11 +404,20 @@ class AuditMutationBoundaryTest(
             "CREATE TEMP TRIGGER audit_failure BEFORE $target BEGIN SELECT RAISE(ABORT, 'audit-$prompt'); END",
         )
         try {
+            gate.storageFailure = null
             val sqlFailure = runCatching { mutate() }
+
+            fun hasAuditCause(failure: Throwable?): Boolean =
+                generateSequence(failure) { it.cause }.any { it.message?.contains("audit-$prompt") == true }
+
+            val throwsAuditFailure = hasAuditCause(sqlFailure.exceptionOrNull())
             assertTrue(
-                "Owning SQLite write must reject: $sqlFailure",
-                sqlFailure.exceptionOrNull()?.message?.contains("audit-$prompt") == true ||
-                    sqlFailure.getOrNull().toString().contains("PersistenceFailure"),
+                "Owning SQLite write must reject with audit-$prompt: $sqlFailure, ${gate.storageFailure}",
+                throwsAuditFailure || hasAuditCause(gate.storageFailure),
+            )
+            assertTrue(
+                "Repository must report the owning write failure: $sqlFailure",
+                throwsAuditFailure || sqlFailure.getOrNull() in persistenceFailures,
             )
             assertEquals("Owning DAO failure leaves no partial related rows", before, database.auditSnapshot())
         } finally {
@@ -823,14 +832,18 @@ class AuditMutationBoundaryTest(
         private val room: DatabaseTransactionRunner,
     ) : BoundaryPause<Phase>(),
         DatabaseTransactionRunner {
+        var storageFailure: Exception? = null
+
         override suspend fun <T> run(block: suspend () -> T): T {
             val selected = phase.getAndSet(null)
             if (selected == Phase.BEFORE_WRITE) pause()
             val result =
-                room.run {
-                    val value = block()
-                    beforeCommit(selected)
-                    value
+                captureStorageFailure {
+                    room.run {
+                        val value = block()
+                        beforeCommit(selected)
+                        value
+                    }
                 }
             if (selected == Phase.AFTER_COMMIT) pause()
             return result
@@ -840,10 +853,18 @@ class AuditMutationBoundaryTest(
             val selected = phase.getAndSet(null)
             if (selected == Phase.BEFORE_WRITE) pause()
             beforeCommit(selected)
-            val result = block()
+            val result = captureStorageFailure(block)
             if (selected == Phase.AFTER_COMMIT) pause()
             return result
         }
+
+        private suspend fun <T> captureStorageFailure(block: suspend () -> T): T =
+            try {
+                block()
+            } catch (failure: Exception) {
+                storageFailure = failure
+                throw failure
+            }
 
         private suspend fun beforeCommit(selected: Phase?) {
             if (selected == Phase.FAIL) {
@@ -855,6 +876,18 @@ class AuditMutationBoundaryTest(
     }
 
     companion object {
+        private val persistenceFailures: Set<Any?> =
+            setOf(
+                ReminderMutationResult.PersistenceFailure,
+                ProjectNotesSaveResult.PersistenceFailure,
+                StartSessionResult.PersistenceFailure,
+                StopSessionResult.PersistenceFailure,
+                RecoveryResolutionResult.PersistenceFailure,
+                WebPatternMutationResult.PersistenceFailure,
+                SavedPatternMetadataMutationResult.PersistenceFailure,
+                ProjectDocumentMutationResult.PersistenceFailure,
+            )
+
         @JvmStatic
         @Parameterized.Parameters(name = "prompt_{0}")
         fun prompts(): List<Array<Int>> = ((908..918) + (931..990) + (995..1007)).map { arrayOf(it) }

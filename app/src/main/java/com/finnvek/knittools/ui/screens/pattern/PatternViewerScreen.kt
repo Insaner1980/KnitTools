@@ -89,7 +89,6 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -286,7 +285,6 @@ fun PatternViewerScreen(
     var showBookmarkSheet by rememberSaveable(selectedDocument?.id) { mutableStateOf(false) }
     var showDocumentSheet by rememberSaveable { mutableStateOf(false) }
     var showDocumentPicker by rememberSaveable { mutableStateOf(false) }
-    var documentSheetVisit by remember { mutableIntStateOf(0) }
     var topBarBlocking by remember { mutableStateOf(false) }
     var viewportFocusRequest by remember(selectedDocument?.id) { mutableStateOf<PatternViewportFocusRequest?>(null) }
     var accessibilityAnnouncement by remember(selectedDocument?.id) { mutableStateOf<String?>(null) }
@@ -443,7 +441,7 @@ fun PatternViewerScreen(
                             counterViewModel.centerVerticalReadingGuide(selectedDocument?.id)
                         },
                         onOpenDocuments = {
-                            documentSheetVisit++
+                            patternViewerViewModel.startDocumentSheetVisit()
                             showDocumentSheet = true
                         },
                         onOpenProjectNotes = onOpenProjectNotes.takeIf { selectedDocument != null },
@@ -820,10 +818,10 @@ fun PatternViewerScreen(
     }
 
     if (showDocumentPicker) {
-        val pickerVisit = documentSheetVisit
+        val pickerVisit = patternViewerViewModel.documentSheetVisit
 
         fun showAddError() {
-            if (documentSheetVisit == pickerVisit) {
+            if (patternViewerViewModel.documentSheetVisit == pickerVisit) {
                 showDocumentPicker = false
                 showDocumentSheet = true
             }
@@ -839,14 +837,20 @@ fun PatternViewerScreen(
             mode = PatternPickerMode.ADD_READABLE_PROJECT_DOCUMENT,
             excludedSavedPatternIds = documentState.documents.mapNotNullTo(mutableSetOf()) { it.savedPatternId },
             onSavedPatternSelected = { pattern ->
-                patternViewerViewModel.addSavedPattern(pattern.id) { succeeded ->
-                    if (!succeeded) showAddError()
-                }
+                patternViewerViewModel.addSavedPattern(
+                    pattern.id,
+                    shouldPublishResult = { patternViewerViewModel.documentSheetVisit == pickerVisit },
+                    onComplete = { succeeded -> if (!succeeded) showAddError() },
+                )
             },
             onDocumentSelected = { uri, name, owner ->
                 counterViewModel.attachPattern(uri, name, expectedProjectId = owner) { result ->
-                    patternViewerViewModel.handleDocumentAddResult(result)
-                    if (result !is ProjectDocumentMutationResult.Added) showAddError()
+                    if (patternViewerViewModel.documentSheetVisit == pickerVisit &&
+                        result !is ProjectDocumentMutationResult.Added
+                    ) {
+                        patternViewerViewModel.handleDocumentAddResult(result)
+                        showAddError()
+                    }
                 }
             },
             onImportFromRavelry = onImportFromRavelry,
@@ -2364,12 +2368,7 @@ private fun PatternViewerContent(
     BoxWithConstraints(modifier = modifier) {
         val toolsMaxHeight =
             if (state.annotationState.activeTool == PatternAnnotationTool.HIGHLIGHTER) {
-                val windowHeight =
-                    with(LocalDensity.current) {
-                        LocalWindowInfo.current.containerSize.height
-                            .toDp()
-                    }
-                windowHeight * PatternViewerDimens.HIGHLIGHTER_PALETTE_WINDOW_FRACTION
+                maxHeight * PatternViewerDimens.HIGHLIGHTER_PALETTE_WINDOW_FRACTION
             } else {
                 maxHeight / 2
             }
@@ -2615,8 +2614,9 @@ private fun PatternAnnotationViewModel.patternInputActions() =
         onAppendStrokePoint = ::appendStrokePoint,
         onCommitStroke = ::commitStroke,
         onCancelStroke = ::cancelStroke,
-        onEraseStroke = ::eraseStrokeAt,
+        onEraseStroke = ::collectEraseHit,
         onSelectAnnotation = ::selectAnnotationAt,
+        onCommitErase = ::commitEraseGesture,
     )
 
 internal fun PatternAnnotationViewModel.patternToolbarActions() =

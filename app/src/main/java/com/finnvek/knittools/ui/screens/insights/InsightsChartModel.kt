@@ -168,14 +168,15 @@ internal fun insightsTrend(
     // Pieni vertailupohja tuottaa lukuja kuten "500 % enemmän kuin viime viikolla"
     // kolmesta minuutista kahdeksaantoista. Se on kohinaa, ei tietoa, ja näyttää bugilta.
     if (previousSeconds < TREND_MINIMUM_BASE_SECONDS) return null
-    val change = ((currentSeconds - previousSeconds) * 100.0 / previousSeconds).roundToInt()
+    val change = (currentSeconds - previousSeconds) * 100.0 / previousSeconds
+    val magnitude = abs(change).roundToInt()
     val direction =
         when {
+            magnitude == 0 -> InsightsTrendDirection.FLAT
             change > 0 -> InsightsTrendDirection.UP
-            change < 0 -> InsightsTrendDirection.DOWN
-            else -> InsightsTrendDirection.FLAT
+            else -> InsightsTrendDirection.DOWN
         }
-    return InsightsTrend(percentChange = abs(change), direction = direction)
+    return InsightsTrend(percentChange = magnitude, direction = direction)
 }
 
 /**

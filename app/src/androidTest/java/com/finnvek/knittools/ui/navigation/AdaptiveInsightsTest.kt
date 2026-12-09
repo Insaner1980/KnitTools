@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
@@ -143,9 +144,11 @@ class AdaptiveInsightsTest : AdaptiveRouteTestFixture() {
                 waitLoaded()
                 if (readout != null) {
                     assertEquals(readout, heading())
+                    val viewport = list().getUnclippedBoundsInRoot()
+                    val chart = plot().getUnclippedBoundsInRoot()
                     assertTrue(
-                        "Chart must fit current content",
-                        plot().fetchSemanticsNode().boundsInRoot.width <= width * rule.density.density,
+                        "Chart $chart must fit content $viewport",
+                        chart.left >= viewport.left && chart.right <= viewport.right,
                     )
                 } else {
                     assertRangeTotal(expectedDays * 250)

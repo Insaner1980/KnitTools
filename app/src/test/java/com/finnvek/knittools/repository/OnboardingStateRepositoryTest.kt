@@ -157,6 +157,24 @@ class OnboardingStateRepositoryTest {
         }
 
     @Test
+    fun `a transient dismissal read failure preserves the stored choice`() =
+        runTest {
+            var reads = 0
+            val failure = IOException("unavailable")
+            val dataStore =
+                object : DataStore<Preferences> by failingStore(failure) {
+                    override val data =
+                        flow {
+                            if (reads++ == 0) throw failure
+                            emit(preferencesOf(booleanPreferencesKey("welcome_dismissed") to true))
+                        }
+                }
+
+            assertTrue(OnboardingStateRepository(dataStore).isWelcomeDismissed())
+            assertEquals(2, reads)
+        }
+
+    @Test
     fun `persistent draft read failure reaches the caller and retry restores the saved draft`() =
         runTest {
             val failure = IOException("unavailable")

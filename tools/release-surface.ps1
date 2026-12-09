@@ -1,5 +1,6 @@
 param(
-    [string]$RepoRoot = (Join-Path $PSScriptRoot "..")
+    [string]$RepoRoot = (Join-Path $PSScriptRoot ".."),
+    [string]$BuiltManifestRelativePath
 )
 
 Set-StrictMode -Version Latest
@@ -40,6 +41,11 @@ Odotetut sopimusarvot, varmistettu nykyisista lahdetiedostoista:
 #>
 
 $RepoRoot = (Resolve-Path -LiteralPath $RepoRoot).Path
+if ($BuiltManifestRelativePath -and
+    ([IO.Path]::IsPathRooted($BuiltManifestRelativePath) -or
+        -not (Test-Path -LiteralPath (Join-Path $RepoRoot $BuiltManifestRelativePath) -PathType Leaf))) {
+    throw 'BuiltManifestRelativePath must identify the manifest from the release build under review.'
+}
 $AndroidNamespace = "http://schemas.android.com/apk/res/android"
 $Results = New-Object System.Collections.Generic.List[object]
 
@@ -440,10 +446,7 @@ function Test-ManifestFlags {
 }
 
 function Get-BuiltReleaseManifestPath {
-    @(
-        "app/build/intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml",
-        "app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
-    ) | Where-Object { Test-Path -LiteralPath (Join-RepoPath $_) -PathType Leaf } | Select-Object -First 1
+    if ($BuiltManifestRelativePath) { $BuiltManifestRelativePath }
 }
 
 function Test-ExportedSurface {
@@ -617,7 +620,8 @@ function Test-FileProviderRoots {
                         @(($_.GetAttribute('remove', $toolsNamespace) -split ',') -match '\bresource\s*$').Count -gt 0))
             }
             $metadataReplacement = $null -ne $releaseMetadata -and $releaseMetadata.GetAttribute('node', $toolsNamespace) -eq 'replace'
-            if ($metadataRemoval -or (($isMerged -or $providerReplacement -or $metadataReplacement -or $releaseResource) -and
+            $providerDropsChildren = $releaseProvider.GetAttribute('node', $toolsNamespace) -eq 'mergeOnlyAttributes'
+            if ($metadataRemoval -or (($isMerged -or $providerReplacement -or $providerDropsChildren -or $metadataReplacement -or $releaseResource) -and
                 $releaseResource -ne '@xml/file_paths')) {
                 $problems += "FileProvider metadata in $candidate must preserve '@xml/file_paths'"
                 $firstPath = $candidate
@@ -789,6 +793,31 @@ function Test-FirebaseBoundary {
         if (Test-Path -LiteralPath (Join-RepoPath $overlayPath)) {
             $overlayApp = (Read-XmlFile $overlayPath).DocumentElement.SelectSingleNode("application")
             if ($null -ne $overlayApp) {
+                $tools = "http://schemas.android.com/tools"
+                $discoveryName = "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+                $backendName = "backend:com.finnvek.knittools.analytics.PrivacyTransportBackendFactory"
+                $services = @($overlayApp.SelectNodes("service"))
+                $removesDiscovery = @($services | Where-Object { $_.GetAttribute("node", $tools) -eq "removeAll" }).Count -gt 0
+                foreach ($service in $services | Where-Object { (Get-AndroidAttribute $_ "name") -ceq $discoveryName }) {
+                    $backend = $service.SelectNodes("meta-data") |
+                        Where-Object { (Get-AndroidAttribute $_ "name") -ceq $backendName } | Select-Object -First 1
+                    $replacesMetadata = $service.GetAttribute("node", $tools) -in @("replace", "mergeOnlyAttributes") -or
+                        @($service.SelectNodes("meta-data") | Where-Object { $_.GetAttribute("node", $tools) -eq "removeAll" }).Count -gt 0
+                    $value = Get-AndroidAttribute $backend "value"
+                    if ($service.GetAttribute("node", $tools) -eq "remove" -or
+                        ($replacesMetadata -and $value -cne "cct") -or
+                        ($null -ne $backend -and
+                            (($value -and $value -cne "cct") -or
+                                $backend.GetAttribute("node", $tools) -in @("remove", "removeAll") -or
+                                ($backend.GetAttribute("node", $tools) -eq "replace" -and $value -cne "cct") -or
+                                $backend.GetAttribute("remove", $tools) -match '(?:^|,)\s*\w+:value\s*(?:,|$)'))) {
+                        $removesDiscovery = $true
+                    }
+                }
+                if ($removesDiscovery) {
+                    $problems += "release overlay must route legacy CCT jobs through the privacy filter"
+                    $firstPath = $overlayPath
+                }
                 foreach ($entry in $overlayApp.SelectNodes("meta-data")) {
                     $nodeDirective = $entry.GetAttribute("node", "http://schemas.android.com/tools")
                     if ($nodeDirective -ne "removeAll" -and (Get-AndroidAttribute $entry "name") -cne "firebase_crashlytics_collection_enabled") { continue }
@@ -1049,6 +1078,23 @@ function Test-ForbiddenDependencies {
     }
 }
 
+function ConvertFrom-JavaPropertyEscapes {
+    param([string]$Value)
+    [regex]::Replace($Value, '\\(?:u([0-9a-fA-F]{4})|(.))', {
+        param($escape)
+        if ($escape.Groups[1].Success) {
+            return [string][char][Convert]::ToInt32($escape.Groups[1].Value, 16)
+        }
+        switch -CaseSensitive ($escape.Groups[2].Value) {
+            't' { "`t" }
+            'n' { "`n" }
+            'r' { "`r" }
+            'f' { [string][char]12 }
+            default { $escape.Groups[2].Value }
+        }
+    })
+}
+
 function Get-KnownRavelrySecretValues {
     $secretNames = @(
         "KNITTOOLS_RAVELRY_BASIC_AUTH_USER",
@@ -1080,10 +1126,12 @@ function Get-KnownRavelrySecretValues {
                 continue
             }
 
-            $key = $Matches[1].Trim()
-            $value = $Matches[2].Trim()
-            if ($key -match '(?i)ravelry' -and $key -match '(?i)(secret|password|client|auth|token)' -and -not [string]::IsNullOrWhiteSpace($value)) {
-                $values.Add($value) | Out-Null
+            $key = ConvertFrom-JavaPropertyEscapes $Matches[1].Trim()
+            $rawValue = $Matches[2]
+            if ($key -match '(?i)ravelry' -and $key -match '(?i)(secret|password|client|auth|token)') {
+                foreach ($value in @($rawValue.Trim(), (ConvertFrom-JavaPropertyEscapes $rawValue))) {
+                    if (-not [string]::IsNullOrWhiteSpace($value)) { $values.Add($value) | Out-Null }
+                }
             }
         }
     }
@@ -1388,26 +1436,26 @@ function Test-RoomSchema {
         $databaseText = (Get-CodeLines $databasePath | ForEach-Object { $_.Text }) -join "`n"
         $versionMatch = [regex]::Match(
             $database.Options,
-            '\bversion\s*=\s*([A-Za-z_][A-Za-z0-9_]*|\d+)'
+            '\bversion\s*=\s*([A-Za-z_][A-Za-z0-9_]*|\d(?:_*\d)*)\s*(?:,|$)'
         )
         if (-not $versionMatch.Success) {
             Add-Fail -Check $check -Message "database version could not be parsed" -RelativePath $databasePath -Line (Get-LineNumber -RelativePath $databasePath -Pattern "@Database")
             return
         }
         $versionExpression = $versionMatch.Groups[1].Value
-        if ($versionExpression -match '^\d+$') {
-            $version = [int]$versionExpression
+        if ($versionExpression -match '^\d(?:_*\d)*$') {
+            $version = [int]$versionExpression.Replace('_', '')
         } else {
             $escapedVersionName = [regex]::Escape($versionExpression)
             $constantMatch = [regex]::Match(
                 $databaseText,
-                "(?m)^\s*const\s+val\s+$escapedVersionName\s*=\s*(\d+)\s*$"
+                "(?m)^\s*const\s+val\s+$escapedVersionName\s*=\s*(\d(?:_*\d)*)\s*$"
             )
             if (-not $constantMatch.Success) {
                 Add-Fail -Check $check -Message "database version constant could not be resolved" -RelativePath $databasePath -Line (Get-LineNumber -RelativePath $databasePath -Pattern $versionExpression)
                 return
             }
-            $version = [int]$constantMatch.Groups[1].Value
+            $version = [int]$constantMatch.Groups[1].Value.Replace('_', '')
         }
 
         $problems = @()
@@ -1501,11 +1549,13 @@ function Test-RoomSchema {
 function Test-WidgetOAuthBoundary {
     $check = "widget-oauth-boundary"
     $mainPath = "app/src/main/java/com/finnvek/knittools/MainActivity.kt"
+    $validationPath = "app/src/main/java/com/finnvek/knittools/CounterLaunchValidation.kt"
     $requestPath = "app/src/main/java/com/finnvek/knittools/ui/navigation/CounterLaunchRequest.kt"
     $manifestPath = "app/src/main/AndroidManifest.xml"
 
     try {
         $mainText = ((Get-CodeLines $mainPath).Text -join "`n")
+        $validationText = ((Get-CodeLines $validationPath).Text -join "`n")
         $requestText = ((Get-CodeLines $requestPath).Text -join "`n")
         $manifestText = Read-TextFile $manifestPath
         $warnings = @()
@@ -1513,7 +1563,8 @@ function Test-WidgetOAuthBoundary {
         $firstLine = $null
 
         $anchors = @(
-            [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "CounterLaunchTokenStore.consumeLaunchId"; Message = "token store consumption symbol not found" },
+            [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "counterLaunchValidation.requestFrom"; Message = "activity does not route widget intents through the validator" },
+            [pscustomobject]@{ Path = $validationPath; Text = $validationText; Pattern = "CounterLaunchTokenStore.consumeLaunchId"; Message = "token store consumption symbol not found" },
             [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "CounterLaunchTokenStore.issueLaunchId"; Message = "token issue symbol not found" },
             [pscustomobject]@{ Path = $requestPath; Text = $requestText; Pattern = "if (!intentData.isTrustedCounterLaunch) return null"; Message = "trusted launch guard not found" }
         )

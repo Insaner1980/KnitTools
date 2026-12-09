@@ -33,11 +33,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class LegacyPatternCleanupRoomTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val filesDir = File(context.filesDir, "pattern_pdfs/dp-f01")
+    private val fixtureName = "dp-f01-${UUID.randomUUID()}"
+    private val databaseName = "$fixtureName.db"
+    private val filesDir = File(context.filesDir, "pattern_pdfs/$fixtureName")
     private lateinit var database: KnitToolsDatabase
     private lateinit var documents: ProjectDocumentRepository
     private lateinit var patterns: SavedPatternRepository
@@ -57,12 +60,12 @@ class LegacyPatternCleanupRoomTest {
 
     @Before
     fun setUp() {
-        assertFalse(context.getDatabasePath(TEST_DATABASE).exists())
+        assertFalse(context.getDatabasePath(databaseName).exists())
         assertFalse(filesDir.exists())
         assertTrue(filesDir.mkdirs())
         pdf = createPdf("migrated.pdf")
         originalBytes = pdf.readBytes()
-        migrationHelper.createDatabase(TEST_DATABASE, 21).use { legacy ->
+        migrationHelper.createDatabase(databaseName, 21).use { legacy ->
             legacy.execSQL(
                 """
                 INSERT INTO saved_patterns (
@@ -91,7 +94,7 @@ class LegacyPatternCleanupRoomTest {
         }
         database =
             Room
-                .databaseBuilder(context, KnitToolsDatabase::class.java, TEST_DATABASE)
+                .databaseBuilder(context, KnitToolsDatabase::class.java, databaseName)
                 .addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)
                 .addCallback(PatternAnnotationSchemaConstraints.callback)
                 .addCallback(ActiveSessionSchemaConstraints.callback)
@@ -132,9 +135,9 @@ class LegacyPatternCleanupRoomTest {
     @After
     fun tearDown() {
         if (::database.isInitialized) database.close()
-        context.deleteDatabase(TEST_DATABASE)
+        context.deleteDatabase(databaseName)
         filesDir.deleteRecursively()
-        assertFalse(context.getDatabasePath(TEST_DATABASE).exists())
+        assertFalse(context.getDatabasePath(databaseName).exists())
         assertFalse(filesDir.exists())
     }
 
@@ -242,7 +245,7 @@ class LegacyPatternCleanupRoomTest {
         runTest {
             loadMigratedDocument()
             val legacyUri =
-                "content://${AppFileStorage.fileProviderAuthority(context)}/pattern_pdfs/dp-f01/${pdf.name}"
+                "content://${AppFileStorage.fileProviderAuthority(context)}/pattern_pdfs/$fixtureName/${pdf.name}"
             val ownerId =
                 database.counterProjectDao().insert(CounterProjectEntity(name = "Legacy alias", patternUri = legacyUri))
             patterns.deleteById(PATTERN_ID)
@@ -328,7 +331,6 @@ class LegacyPatternCleanupRoomTest {
     private fun uri(file: File): String = Uri.fromFile(file).toString()
 
     private companion object {
-        private const val TEST_DATABASE = "dp-f01-room.db"
         private const val PROJECT_ID = 1L
         private const val PATTERN_ID = 20L
     }

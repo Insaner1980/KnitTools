@@ -3,7 +3,6 @@ package com.finnvek.knittools.ui.screens.library
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -310,14 +309,20 @@ private fun SavedPatternItem(
 ) {
     val backgroundColor = cardContainerColor(selected = isSelected)
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    val rowModifier =
+        if (isSelectMode) {
+            Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).semantics { selected = isSelected }
+        } else {
+            Modifier
+        }
+    Box(modifier = rowModifier.fillMaxWidth()) {
         if (pattern.isWebPatternCompatible) {
             WebPatternCard(
                 pattern = pattern,
                 backgroundColor = backgroundColor,
-                onClick = onClick,
+                onClick = onClick.takeUnless { isSelectMode },
                 onLongClick = onLongClick,
-                selection = isSelected.takeIf { isSelectMode },
+                showSelection = isSelectMode,
             )
         } else {
             PatternCard(
@@ -330,24 +335,15 @@ private fun SavedPatternItem(
                         availability = pattern.availability,
                         sourceLabel = savedPatternSourceLabel(pattern.source),
                     ),
-                onClick = onClick,
+                onClick = onClick.takeUnless { isSelectMode },
                 onLongClick = onLongClick,
-                modifier =
-                    Modifier
-                        .padding(start = if (isSelectMode) 48.dp else 0.dp)
-                        .background(backgroundColor, MaterialTheme.shapes.large)
-                        .then(
-                            if (isSelectMode) {
-                                Modifier.semantics { selected = isSelected }
-                            } else {
-                                Modifier
-                            },
-                        ),
+                modifier = Modifier.padding(start = if (isSelectMode) 48.dp else 0.dp),
+                containerColor = backgroundColor,
             )
         }
         if (isSelectMode) {
             Box(
-                modifier = Modifier.align(Alignment.CenterStart).size(48.dp).clickable(onClick = onClick),
+                modifier = Modifier.align(Alignment.CenterStart).size(48.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 SelectionIndicator(isSelected = isSelected)
@@ -361,23 +357,16 @@ private fun SavedPatternItem(
 private fun WebPatternCard(
     pattern: SavedPattern,
     backgroundColor: Color,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     onLongClick: () -> Unit,
-    selection: Boolean?,
+    showSelection: Boolean,
 ) {
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(start = if (selection != null) 48.dp else 0.dp)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .then(
-                    if (selection != null) {
-                        Modifier.semantics { selected = selection }
-                    } else {
-                        Modifier
-                    },
-                ),
+                .padding(start = if (showSelection) 48.dp else 0.dp)
+                .then(onClick?.let { Modifier.combinedClickable(onClick = it, onLongClick = onLongClick) } ?: Modifier),
         shape = MaterialTheme.shapes.large,
         color = backgroundColor,
     ) {

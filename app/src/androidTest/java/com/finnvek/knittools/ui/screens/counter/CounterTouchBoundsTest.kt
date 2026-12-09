@@ -188,7 +188,8 @@ class CounterTouchBoundsTest(
         compose.waitForIdle()
         Thread.sleep(250)
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
-        File(context.getExternalFilesDir(null), "step-$widthDp-$fontScale-$dark.png").outputStream().use {
+        val output = context.getExternalFilesDir(null) ?: context.cacheDir
+        File(output, "step-$widthDp-$fontScale-$dark.png").outputStream().use {
             image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
     }

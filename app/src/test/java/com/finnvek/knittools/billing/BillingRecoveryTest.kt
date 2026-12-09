@@ -144,6 +144,33 @@ abstract class BillingRecoveryFixture {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+class BillingProductQueryRecoveryTest : BillingRecoveryFixture() {
+    @Test
+    fun `disconnect during a price query retries after the failed query finishes`() =
+        runTest(dispatcher) {
+            val first = CompletableDeferred<ProductDetailsResult>()
+            val unavailable =
+                ProductDetailsResult(result(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED), emptyList())
+            val notSold = ProductDetailsResult(result(BillingClient.BillingResponseCode.OK), emptyList())
+            val replies = listOf(first, CompletableDeferred(notSold)).iterator()
+            coEvery { client.queryProductDetails(any()) } coAnswers { replies.next().await() }
+
+            billing.retryProductDetails()
+            connection.onBillingServiceDisconnected()
+            coVerify(exactly = 1) { client.queryProductDetails(any()) }
+
+            first.complete(unavailable)
+            runCurrent()
+
+            coVerify(exactly = 2) { client.queryProductDetails(any()) }
+            assertEquals(
+                BillingProductStatus.Unavailable(BillingUserMessage.PURCHASE_UNAVAILABLE),
+                billing.productStatus.value,
+            )
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class BillingRecoveryTest : BillingRecoveryFixture() {
     @Test
     fun `return after external redemption refreshes an older unfinished query`() =

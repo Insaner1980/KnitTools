@@ -74,7 +74,7 @@ class CounterHistoryRoomTest {
 
     @After fun teardown() {
         scope.cancel()
-        database.close()
+        if (::database.isInitialized) database.close()
         ApplicationProvider.getApplicationContext<android.content.Context>().deleteDatabase(databaseName)
     }
 
@@ -236,9 +236,13 @@ class CounterHistoryRoomTest {
                     ),
                 )
             }
-            repository.applyMainCounterChange(id, MainCounterChange.Increment)
+            val seeded = repository.observeCounterHistory(id).first()
+            assertEquals(3, seeded.size)
+            assertTrue(repository.applyMainCounterChange(id, MainCounterChange.Increment))
             repository.applyMainCounterChange(other, MainCounterChange.Increment)
             val before = repository.observeCounterHistory(id).first()
+            assertEquals(seeded.size + 1, before.size)
+            assertTrue(before.containsAll(seeded))
             repository.archiveProject(id, 100)
             assertEquals(before, repository.observeCounterHistory(id).first())
             database.close()

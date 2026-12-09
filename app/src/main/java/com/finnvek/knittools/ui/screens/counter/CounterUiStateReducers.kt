@@ -68,10 +68,18 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
         totalSessionMinutes = 0,
     )
 
-internal fun CounterUiState.withObservedProject(project: CounterProject): CounterUiState {
+internal fun CounterUiState.withObservedProject(
+    project: CounterProject,
+    confirmedCount: Int? = project.count,
+    countWritePending: Boolean = false,
+): CounterUiState {
     val observedCounter = CounterState(count = project.count, stepSize = project.stepSize)
     val projectReminders = reminders.filter { it.projectId == project.id }
-    val dismissal = dismissedReminderTrigger?.takeIf { it.row == project.count }
+    val dismissal =
+        dismissedReminderTrigger?.takeIf {
+            confirmedCount == null || it.row == confirmedCount ||
+                (countWritePending && it.pendingActionAtDismissal != null)
+        }
     return copy(
         projectName = project.name,
         isCompleted = project.isCompleted,
@@ -101,8 +109,9 @@ internal fun CounterUiState.withObservedProject(project: CounterProject): Counte
 internal fun CounterUiState.withCounterChange(
     updatedCounter: CounterState,
     resetStitch: Boolean,
+    confirmedCount: Int? = updatedCounter.count,
 ): CounterUiState {
-    val dismissal = dismissedReminderTrigger?.takeIf { it.row == updatedCounter.count }
+    val dismissal = dismissedReminderTrigger?.takeIf { confirmedCount == null || it.row == confirmedCount }
     return copy(
         counter = updatedCounter,
         currentStitch = if (resetStitch) 0 else currentStitch,
@@ -113,20 +122,30 @@ internal fun CounterUiState.withCounterChange(
 
 internal fun CounterUiState.withReminderList(reminders: List<RowReminder>): CounterUiState {
     val projectReminders = selectedProjectReminders(reminders)
-    val dismissal = dismissedReminderTrigger?.takeIf { it.row == counter.count }
     return copy(
         reminders = reminders,
-        dismissedReminderTrigger = dismissal,
-        activeAlert = activeReminder(projectReminders, counter.count, dismissal),
+        activeAlert = activeReminder(projectReminders, counter.count, dismissedReminderTrigger),
     )
 }
 
-internal fun CounterUiState.withDismissedReminder(reminderId: Long): CounterUiState {
+internal fun CounterUiState.withDismissedReminder(
+    reminderId: Long,
+    pendingAction: Long? = null,
+): CounterUiState {
     val dismissedIds = dismissedReminderTrigger?.takeIf { it.row == counter.count }?.reminderIds.orEmpty()
-    val dismissal = DismissedReminderTrigger(reminderIds = dismissedIds + reminderId, row = counter.count)
+    val dismissal = DismissedReminderTrigger(dismissedIds + reminderId, counter.count, pendingAction)
     return copy(
         activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, dismissal),
         dismissedReminderTrigger = dismissal,
+    )
+}
+
+internal fun CounterUiState.withCommittedCounterAction(actionVersion: Long): CounterUiState {
+    val pendingAtDismissal = dismissedReminderTrigger?.pendingActionAtDismissal ?: return this
+    if (actionVersion <= pendingAtDismissal) return this
+    return copy(
+        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, null),
+        dismissedReminderTrigger = null,
     )
 }
 

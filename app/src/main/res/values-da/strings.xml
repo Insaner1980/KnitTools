@@ -705,7 +705,7 @@
     <string name="tip_flat_vs_circular_title">Fladstrik vs. rundstrik</string>
     <string name="tip_flat_vs_circular_desc">Ved fladstrik arbejder du frem og tilbage på lige eller rundpinde og vender ved slutningen af hver pind.\n\nVed rundstrik arbejder du i en sammenhængende omgang. Udtagninger og indtagninger fordeles jævnt rundt på omgangen.\n\nResultaterne bruger engelske forkortelser: K = ret, M1 = tag 1 maske ud i lænken mellem maskerne, K2tog = 2 ret sammen. Tallet efter K angiver antal retmasker; × angiver antal gentagelser.</string>
     <string name="tip_imperial_units_title">Imperiale enheder</string>
-    <string name="tip_imperial_units_desc">Når dette er slået til, bruger alle beregnere tommer i stedet for centimeter og yard i stedet for meter. Strikkefastheden måles da pr. 4 tommer i stedet for pr. 10 cm.</string>
+    <string name="tip_imperial_units_desc">Bruger som standard tommer i stedet for centimeter og yards i stedet for meter i beregnerne. Strikkefastheden vises pr. 4 tommer i stedet for pr. 10 cm. Du kan vælge andre enheder i Mål og strikkefasthed.</string>
     <string name="open_notes_editor">Åbn noteeditor</string>
     <string name="restore_purchases_checking">Kontrollerer køb…</string>
     <string name="retry">Prøv igen</string>

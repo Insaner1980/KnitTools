@@ -254,6 +254,7 @@ data class SessionStopSummary(
 data class DismissedReminderTrigger(
     val reminderIds: Set<Long>,
     val row: Int,
+    val pendingActionAtDismissal: Long? = null,
 )
 
 sealed interface CounterViewerEvent {
@@ -667,8 +668,11 @@ class CounterViewModel
                 _uiState.update { it.copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId) }
                 return project
             }
+            val hasPendingCountWrite = selectionVersion in pendingCounterWrites
+            val confirmedCount =
+                project.count.takeIf { !hasPendingCountWrite || it != lastConfirmedCounterProject?.count }
             val effectiveProject =
-                if (selectionVersion in pendingCounterWrites) {
+                if (hasPendingCountWrite) {
                     project.copy(count = previousState.counter.count, currentStitch = previousState.currentStitch)
                 } else {
                     project
@@ -679,7 +683,7 @@ class CounterViewModel
             _uiState.update { state ->
                 val observed =
                     state
-                        .withObservedProject(effectiveProject)
+                        .withObservedProject(effectiveProject, confirmedCount, hasPendingCountWrite)
                         .copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
                 if (pendingNotesBase?.selectionVersion == selectionVersion) {
                     observed.copy(notes = state.notes)
@@ -2056,7 +2060,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Increment)
             // CPD-ON
@@ -2127,7 +2131,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Decrement)
         }
@@ -2143,6 +2147,7 @@ class CounterViewModel
                 val changed =
                     counterWriteMutex.withLock { repository.applyMainCounterChange(projectId, MainCounterChange.Undo) }
                 if (!changed) return@launchProjectContentMutation true
+                updateSelectedProjectState(projectId, selectionVersion) { it.withCommittedCounterAction(actionVersion) }
                 inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
                 val updatedProject = loadProjectAfterCountChange(projectId) ?: return@launchProjectContentMutation true
@@ -2190,7 +2195,7 @@ class CounterViewModel
                 )
             }
             val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch) }
+            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
             syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
             persistCount(MainCounterChange.Reset)
         }
@@ -2489,8 +2494,9 @@ class CounterViewModel
                     if (result !is ReminderMutationResult.Success) return@launchProjectContentMutation false
                 }
                 // Toistuva — piilotetaan vain UI-alertista seuraavaan riviin asti
+                val pendingAction = counterActionVersion.takeIf { projectSelectionVersion in pendingCounterWrites }
                 _uiState.update {
-                    if (it.projectId == projectId) it.withDismissedReminder(reminderId) else it
+                    if (it.projectId == projectId) it.withDismissedReminder(reminderId, pendingAction) else it
                 }
                 true
             }
@@ -3374,7 +3380,12 @@ class CounterViewModel
                             pendingCounterWrites[selectionVersion] = remaining
                         }
                     }
-                if (changed) inAppReviewManager.recordAction()
+                if (changed) {
+                    updateSelectedProjectState(projectId, selectionVersion) {
+                        it.withCommittedCounterAction(actionVersion)
+                    }
+                    inAppReviewManager.recordAction()
+                }
                 val readVersion = counterStateVersion
                 val persisted = loadProjectAfterCountChange(projectId)
                 if (selectionVersion != projectSelectionVersion ||

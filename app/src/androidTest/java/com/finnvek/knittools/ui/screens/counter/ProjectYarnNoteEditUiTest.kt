@@ -64,6 +64,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -88,7 +89,7 @@ class ProjectYarnNoteEditUiTest(
     @Before
     fun setUp() =
         runBlocking {
-            check(base.packageName == "com.finnvek.knittools.activepolicytest")
+            assumeTrue(base.packageName == "com.finnvek.knittools.activepolicytest")
             val args = InstrumentationRegistry.getArguments()
             args.getString("yarnWidth")?.let { assertEquals(it.toInt(), base.resources.configuration.screenWidthDp) }
             args.getString("yarnFontScale")?.let { assertEquals(it.toFloat(), base.resources.configuration.fontScale) }

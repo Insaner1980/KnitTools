@@ -13,12 +13,19 @@ class PatternPickerSourceTest {
         val openDocuments = source.blockBetween("onOpenDocuments = {", "onOpenProjectNotes =")
         val picker = source.blockBetween("if (showDocumentPicker) {", "onImportFromRavelry = onImportFromRavelry")
 
-        assertTrue(openDocuments.contains("documentSheetVisit++"))
-        assertTrue(picker.contains("val pickerVisit = documentSheetVisit"))
-        assertTrue(picker.contains("if (documentSheetVisit == pickerVisit)"))
+        assertTrue(openDocuments.contains("patternViewerViewModel.startDocumentSheetVisit()"))
+        assertTrue(picker.contains("val pickerVisit = patternViewerViewModel.documentSheetVisit"))
+        val reopen = picker.blockBetween("fun showAddError()", "PatternPickerSheet(")
+        assertTrue(reopen.contains("if (patternViewerViewModel.documentSheetVisit == pickerVisit)"))
         assertEquals(1, picker.lineSequence().count { it.trim() == "showDocumentSheet = true" })
-        assertTrue(picker.contains("if (!succeeded) showAddError()"))
-        assertTrue(picker.contains("if (result !is ProjectDocumentMutationResult.Added) showAddError()"))
+        assertTrue(
+            picker.contains("shouldPublishResult = { patternViewerViewModel.documentSheetVisit == pickerVisit }"),
+        )
+        val deviceImport = picker.substringAfter("onDocumentSelected =")
+        assertTrue(
+            deviceImport.indexOf("patternViewerViewModel.documentSheetVisit == pickerVisit") in
+                0 until deviceImport.indexOf("patternViewerViewModel.handleDocumentAddResult(result)"),
+        )
     }
 
     @Test

@@ -13,7 +13,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -66,6 +68,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
+import java.util.UUID
 
 /** Real routes, SQLite, windows, IME and accessibility in the disposable offline package only. */
 class AuditPart08RuntimeMatrixTest {
@@ -134,7 +137,7 @@ class AuditPart08RuntimeMatrixTest {
         output =
             File(
                 app.getExternalFilesDir(null),
-                "audit18/${arguments.getString("auditCase", "initial")}/${testName.methodName}",
+                "audit18/${arguments.getString("auditCase", "initial")}/${testName.methodName}/${UUID.randomUUID()}",
             )
         check(output.mkdirs() || output.isDirectory)
         ProPolicyTestControl.setPurchased(true)
@@ -1095,17 +1098,18 @@ class AuditPart08RuntimeMatrixTest {
     fun p1178_libraryAllDestinationsReachable() {
         library()
         listOf(
-            "saved_patterns_title",
-            "my_yarn_title",
-            "all_photos_title",
-            "tool_needle_sizes",
-            "size_charts_title",
-            "abbreviations_title",
-            "chart_symbols_title",
-        ).forEach { name ->
+            "saved_patterns_title" to patternName,
+            "my_yarn_title" to "Audit brand $yarnName",
+            "all_photos_title" to "Audit photograph",
+            "tool_needle_sizes" to s("search_size"),
+            "size_charts_title" to s("category_baby"),
+            "abbreviations_title" to s("search_abbreviation"),
+            "chart_symbols_title" to s("chart_symbols_disclaimer"),
+        ).forEach { (name, destination) ->
             seek(s(name))
             capture(name)
             tap(name)
+            seeText(destination)
             capture("opened-$name")
             back()
         }
@@ -2046,13 +2050,25 @@ class AuditPart08RuntimeMatrixTest {
         y: Float,
         duration: Long,
     ) {
-        val coordinates = "${x.toInt()} ${y.toInt()}"
-        val gesture = if (duration <= 100) "tap $coordinates" else "swipe $coordinates $coordinates $duration"
-        val command = "input touchscreen -d 0 $gesture"
-        File(output, "touches.txt").appendText("$command\n")
-        android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use {
-            assertEquals("Android input command must succeed", "", it.bufferedReader().readText().trim())
+        val coordinates = "${x.toInt()}, ${y.toInt()}"
+        File(output, "touches.txt").appendText("$coordinates ($duration ms)\n")
+        val downTime = SystemClock.uptimeMillis()
+
+        fun inject(action: Int) {
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+            try {
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(
+                    "Android input action $action at $coordinates must succeed",
+                    automation.injectInputEvent(event, true),
+                )
+            } finally {
+                event.recycle()
+            }
         }
+        inject(MotionEvent.ACTION_DOWN)
+        if (duration > 100) SystemClock.sleep(duration)
+        inject(MotionEvent.ACTION_UP)
     }
 
     private fun edit(value: String) {

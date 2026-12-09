@@ -22,6 +22,21 @@ class CounterLaunchTokenStoreTest {
     }
 
     @Test
+    fun `persisted launch claim only resumes the same activity attempt`() {
+        val preferences = LaunchTokenPreferences()
+        val launchId = CounterLaunchTokenStore.issueLaunchId(preferences.context, NOW_MILLIS)
+        assertTrue(
+            CounterLaunchTokenStore.consumeLaunchId(preferences.context, launchId, "saved-attempt:47", NOW_MILLIS),
+        )
+
+        val restored = LaunchTokenPreferences(storedValue = preferences.storedValues.getValue("launch_ids"))
+        assertFalse(CounterLaunchTokenStore.consumeLaunchId(restored.context, launchId, "new-attempt:47", NOW_MILLIS))
+        assertFalse(CounterLaunchTokenStore.consumeLaunchId(restored.context, launchId, "saved-attempt:31", NOW_MILLIS))
+        assertFalse(CounterLaunchTokenStore.consumeLaunchId(restored.context, launchId, NOW_MILLIS))
+        assertTrue(CounterLaunchTokenStore.consumeLaunchId(restored.context, launchId, "saved-attempt:47", NOW_MILLIS))
+    }
+
+    @Test
     fun `unused launch id expires`() {
         val preferences = LaunchTokenPreferences()
         val launchId = CounterLaunchTokenStore.issueLaunchId(preferences.context, NOW_MILLIS)

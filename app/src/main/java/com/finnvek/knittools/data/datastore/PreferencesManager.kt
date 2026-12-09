@@ -16,6 +16,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.ProjectSortOrder
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,6 +35,12 @@ private val Context.dataStore by preferencesDataStore(
     name = "knittools_preferences",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
+
+internal suspend fun setPlatformAppLanguage(
+    finishMigration: suspend () -> Boolean,
+    applyLocale: () -> Boolean,
+    syncMirror: suspend () -> Boolean,
+): Boolean = finishMigration() && applyLocale() && syncMirror()
 
 enum class ThemeMode(
     val value: Int,
@@ -125,15 +133,22 @@ class PreferencesManager
 
         suspend fun setAppLanguage(language: AppLanguage): Boolean =
             languageMutex.withLock {
-                val platformOwnsLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                val saved =
-                    context.dataStore.editPreferencesSafely {
-                        it[KEY_APP_LANGUAGE] = language.value
-                        if (platformOwnsLanguage) {
-                            it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
-                        }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    // The platform locale change can recreate the activity before the mirror commit.
+                    return@withLock withContext(NonCancellable) {
+                        val prefs = context.dataStore.readPreferencesOrNull() ?: return@withContext false
+                        // Finish the one-time transfer before an explicit reset can empty the platform locales.
+                        setPlatformAppLanguage(
+                            finishMigration = {
+                                prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true ||
+                                    migrateStoredLanguageToSystemIfNeeded(prefs)
+                            },
+                            applyLocale = { applyAppLanguage(language) },
+                            syncMirror = ::syncAppLanguageMirror,
+                        )
                     }
-                // After migration Android owns the selection, including changes made in system settings.
+                }
+                val saved = context.dataStore.editPreferencesSafely { it[KEY_APP_LANGUAGE] = language.value }
                 if (saved) applyAppLanguage(language)
                 saved
             }
@@ -182,12 +197,13 @@ class PreferencesManager
                         val prefs = context.dataStore.readPreferencesOrNull() ?: return@withLock false
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                             applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
-                        } else if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
+                            return@withLock true
+                        }
+                        if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
                             syncAppLanguageMirror()
                         } else {
-                            return@withLock migrateStoredLanguageToSystemIfNeeded(prefs)
+                            migrateStoredLanguageToSystemIfNeeded(prefs)
                         }
-                        true
                     }
                 _storedAppLanguageApplied.value = true
                 if (applied) return
@@ -202,42 +218,38 @@ class PreferencesManager
             languageMutex.withLock { syncAppLanguageMirror() }
         }
 
-        private suspend fun syncAppLanguageMirror() {
-            val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
+        private suspend fun syncAppLanguageMirror(): Boolean =
             context.dataStore.editPreferencesSafely { prefs ->
-                if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true) {
+                if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true && !systemLanguageHandoffStarted) {
                     return@editPreferencesSafely
                 }
+                val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
                 if (AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]) != currentLanguage) {
                     prefs[KEY_APP_LANGUAGE] = currentLanguage.value
                 }
+                prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
             }
-        }
 
-        private fun applyAppLanguage(language: AppLanguage) {
+        private fun applyAppLanguage(language: AppLanguage): Boolean {
             val languageTags = language.languageTag.orEmpty()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.getSystemService(LocaleManager::class.java)?.applicationLocales =
-                    LocaleList.forLanguageTags(languageTags)
+                val localeManager = context.getSystemService(LocaleManager::class.java) ?: return false
+                localeManager.applicationLocales = LocaleList.forLanguageTags(languageTags)
             } else {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageTags))
             }
+            return true
         }
 
         private suspend fun migrateStoredLanguageToSystemIfNeeded(prefs: Preferences): Boolean {
             if (!systemLanguageHandoffStarted) {
                 val storedLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE])
                 if (storedLanguage != AppLanguage.SYSTEM && currentAppLanguageTags().isEmpty()) {
-                    applyAppLanguage(storedLanguage)
+                    if (!applyAppLanguage(storedLanguage)) return false
                 }
                 systemLanguageHandoffStarted = true
             }
-
-            val currentLanguage = AppLanguage.fromLanguageTag(currentAppLanguageTags())
-            return context.dataStore.editPreferencesSafely {
-                it[KEY_APP_LANGUAGE] = currentLanguage.value
-                it[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] = true
-            }
+            return syncAppLanguageMirror()
         }
 
         private fun currentAppLanguageTags(): String =

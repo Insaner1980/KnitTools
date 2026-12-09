@@ -637,13 +637,18 @@ internal class FakePatternAnnotationDao(
     override suspend fun getPageRows(
         layerId: Long,
         page: Int,
-    ): List<PatternAnnotationEntity> = patternAnnotations.filter { it.layerId == layerId && it.page == page }.take(257)
+        limit: Long,
+    ): List<PatternAnnotationEntity> =
+        patternAnnotations
+            .filter { it.layerId == layerId && it.page == page }
+            .take(limit.toInt())
 
     override suspend fun getPageStats(
         layerId: Long,
         page: Int,
+        limit: Long,
     ): PatternAnnotationExportStats {
-        val rows = getPageRows(layerId, page)
+        val rows = getPageRows(layerId, page, limit)
         return PatternAnnotationExportStats(
             rows.size.toLong(),
             rows.sumOf {

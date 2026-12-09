@@ -148,13 +148,18 @@ internal fun PatternDocumentViewport(
         // Keep the page-relative top anchor; pixel offsets from another viewport are not portable.
         LaunchedEffect(pageHeightPx, viewportHeightPx, scrollState.maxValue) {
             if (pageHeightPx <= 0 || viewportHeightPx <= 0) return@LaunchedEffect
-            scrollState.scrollTo((scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue))
-            var wasScrolling = false
-            snapshotFlow { scrollState.value to scrollState.isScrollInProgress }.collect { (value, scrolling) ->
-                // Layout clamping during a resize must not overwrite the saved reading position.
-                if (scrolling || wasScrolling) scrollFraction = value.toFloat() / pageHeightPx
-                wasScrolling = scrolling
+            if (!scrollState.isScrollInProgress) {
+                scrollState.scrollTo((scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue))
             }
+        }
+        LaunchedEffect(scrollState) {
+            var wasScrolling = false
+            snapshotFlow { Triple(scrollState.value, scrollState.isScrollInProgress, pageHeightPx) }
+                .collect { (value, scrolling, pageHeight) ->
+                    // Layout clamping during an idle resize must not overwrite the saved reading position.
+                    if (pageHeight > 0 && (scrolling || wasScrolling)) scrollFraction = value.toFloat() / pageHeight
+                    wasScrolling = scrolling
+                }
         }
         val eligibleFocusRequest =
             eligiblePatternViewportFocusRequest(

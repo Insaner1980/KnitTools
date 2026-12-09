@@ -42,17 +42,30 @@ object CounterLaunchTokenStore {
         context: Context,
         launchId: String?,
         nowMillis: Long,
+    ): Boolean = consumeLaunchId(context, launchId, null, nowMillis)
+
+    @Synchronized
+    internal fun consumeLaunchId(
+        context: Context,
+        launchId: String?,
+        activityAttempt: String?,
+        nowMillis: Long = System.currentTimeMillis(),
     ): Boolean {
         if (launchId.isNullOrBlank()) return false
         val prefs =
             context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val launchTokens = prefs.readLaunchTokens()
-        if (launchTokens.none { it.launchId == launchId && it.isUsableAt(nowMillis) }) return false
-        val remainingTokens =
-            launchTokens.filter { token ->
-                token.launchId != launchId && token.isUsableAt(nowMillis)
+        val token = launchTokens.firstOrNull { it.launchId == launchId && it.isUsableAt(nowMillis) } ?: return false
+        if (token.activityAttempt != null) return token.activityAttempt == activityAttempt
+        val replacement =
+            launchTokens.mapNotNull { existing ->
+                when {
+                    existing == token -> activityAttempt?.let { token.copy(activityAttempt = it) }
+                    existing.isUsableAt(nowMillis) -> existing
+                    else -> null
+                }
             }
-        return prefs.replaceLaunchTokens(launchTokens, remainingTokens)
+        return prefs.replaceLaunchTokens(launchTokens, replacement)
     }
 
     private fun SharedPreferences.replaceLaunchTokens(
@@ -82,21 +95,22 @@ object CounterLaunchTokenStore {
     private data class LaunchToken(
         val launchId: String,
         val issuedAtMillis: Long,
+        val activityAttempt: String? = null,
     ) {
         fun isUsableAt(nowMillis: Long): Boolean =
             issuedAtMillis >= 0L &&
                 issuedAtMillis <= nowMillis &&
                 nowMillis - issuedAtMillis < TOKEN_TTL_MILLIS
 
-        fun serialize(): String = "$issuedAtMillis$TOKEN_SEPARATOR$launchId"
+        fun serialize(): String =
+            listOfNotNull(issuedAtMillis.toString(), launchId, activityAttempt).joinToString(TOKEN_SEPARATOR.toString())
 
         companion object {
             fun parse(value: String): LaunchToken? {
-                val separatorIndex = value.indexOf(TOKEN_SEPARATOR)
-                if (separatorIndex <= 0 || separatorIndex == value.lastIndex) return null
-                val issuedAtMillis = value.substring(0, separatorIndex).toLongOrNull() ?: return null
-                val launchId = value.substring(separatorIndex + 1).takeIf { it.isNotBlank() } ?: return null
-                return LaunchToken(launchId = launchId, issuedAtMillis = issuedAtMillis)
+                val fields = value.split(TOKEN_SEPARATOR, limit = 3)
+                val issuedAtMillis = fields.first().toLongOrNull() ?: return null
+                val launchId = fields.getOrNull(1)?.takeIf(String::isNotBlank) ?: return null
+                return LaunchToken(launchId, issuedAtMillis, fields.getOrNull(2))
             }
         }
     }

@@ -11,7 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -52,10 +55,12 @@ internal fun YarnUsageRow(
     val focus = remember { FocusRequester() }
     val bring = remember { BringIntoViewRequester() }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(requestFocus, windowFocused) {
-        if (requestFocus && windowFocused) {
+    var focusHandled by remember(item.key, requestFocus) { mutableStateOf(false) }
+    LaunchedEffect(item.key, requestFocus, windowFocused) {
+        if (requestFocus && windowFocused && !focusHandled) {
             bring.bringIntoView()
             focus.requestFocus()
+            focusHandled = true
         }
     }
     Column(modifier = Modifier.fillMaxWidth().testTag("yarn_usage_row_${item.key}")) {

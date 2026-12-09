@@ -183,7 +183,7 @@ class AuditPart07YarnBoundaryTest(
         runBlocking {
             if (::database.isInitialized) database.close()
             if (::photo.isInitialized) photo.delete()
-            if (::pro.isInitialized) setTrial(true)
+            if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
         }
 
     @Test

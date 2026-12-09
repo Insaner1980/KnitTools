@@ -67,6 +67,7 @@ jobs:
             app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes/
             app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/
             app/build/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes/
+            app/build/intermediates/javac/debugUnitTest/compileDebugUnitTestJavaWithJavac/classes/
             app/build/sonar-libraries/
             app/build/reports/jacoco/jacocoDebugUnitTestReport/jacocoDebugUnitTestReport.xml
 
@@ -145,7 +146,7 @@ jobs:
             -Dsonar.sources=.github,build.gradle.kts,gradle/verification-metadata.xml,settings.gradle.kts,app/build.gradle.kts,app/src/main/java,app/src/main/res,app/src/main/AndroidManifest.xml,app/src/debug/java,app/src/debug/res,app/src/debug/AndroidManifest.xml,app/src/debugShared/kotlin
             -Dsonar.tests=app/src/test/java,app/src/testDebug/java,app/src/androidTest/java,app/src/androidTest/AndroidManifest.xml,app/src/sharedTest/kotlin
             -Dsonar.java.binaries=${{ github.workspace }}/analysis-inputs/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes,${{ github.workspace }}/analysis-inputs/intermediates/javac/debug/compileDebugJavaWithJavac/classes
-            -Dsonar.java.test.binaries=${{ github.workspace }}/analysis-inputs/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes
+            -Dsonar.java.test.binaries=${{ github.workspace }}/analysis-inputs/intermediates/javac/debugAndroidTest/compileDebugAndroidTestJavaWithJavac/classes,${{ github.workspace }}/analysis-inputs/intermediates/javac/debugUnitTest/compileDebugUnitTestJavaWithJavac/classes
             -Dsonar.java.source=17
             -Dsonar.java.libraries=${{ steps.classpath.outputs.jars }}
             -Dsonar.java.test.libraries=${{ steps.classpath.outputs.jars }}

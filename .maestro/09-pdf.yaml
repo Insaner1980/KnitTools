@@ -50,7 +50,9 @@ name: PDF import bookmarks annotations and export
 - assertVisible: "Row 1"
 - tapOn: "Mark up"
 - tapOn: "Annotation color: Red"
-- assertVisible: '^Done$'
+- assertVisible:
+    text: '^Maestro-pattern$'
+    below: 'Annotation color: Red'
 - swipe:
     start: "20%, 65%"
     end: "70%, 70%"

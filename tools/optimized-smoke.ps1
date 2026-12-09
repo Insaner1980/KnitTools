@@ -157,7 +157,7 @@ try {
     foreach ($stagedFile in @($stagedApp, $stagedDriver, $stagedMapping)) {
         if (Test-Path -LiteralPath $stagedFile -PathType Leaf) { Remove-Item -LiteralPath $stagedFile }
     }
-    Remove-Item -LiteralPath $staging
+    [IO.Directory]::Delete($staging)
 }
 Invoke-Adb @('shell', 'pm', 'clear', 'com.finnvek.knittools.baselineprofile') | Out-Null
 Invoke-Adb @('shell', 'settings', 'put', 'global', 'window_animation_scale', '0') | Out-Null

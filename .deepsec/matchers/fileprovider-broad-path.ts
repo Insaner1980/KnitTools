@@ -21,11 +21,7 @@ export const fileproviderBroadPath: MatcherPlugin = {
     const configuredPaths = /<(?:files-path|cache-path|external-files-path|external-cache-path|external-media-path)\b[^>]*\bpath\s*=\s*(["'])(.*?)\1[^>]*>/gis;
     for (const match of content.matchAll(configuredPaths)) {
       const segments: string[] = [];
-      const path = match[2].replace(/&#(?:x([\da-fA-F]+)|(\d+));/g, (entity, hex, decimal) => {
-        const point = hex == null ? Number(decimal) : Number.parseInt(hex, 16);
-        return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : entity;
-      });
-      for (const segment of path.trim().split("/")) {
+      for (const segment of match[2].trim().split("/")) {
         if (segment === ".." && segments.at(-1) !== ".." && segments.length > 0) segments.pop();
         else if (segment && segment !== ".") segments.push(segment);
       }

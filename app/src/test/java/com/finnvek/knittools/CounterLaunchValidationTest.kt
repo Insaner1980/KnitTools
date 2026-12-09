@@ -1,6 +1,13 @@
 package com.finnvek.knittools
 
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import com.finnvek.knittools.data.storage.CounterLaunchTokenStore
 import com.finnvek.knittools.ui.navigation.CounterLaunchIntentData
+import com.finnvek.knittools.ui.navigation.CounterLaunchRequest
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +38,53 @@ class CounterLaunchValidationTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `missing counter intent data clears the saved activity attempt`() =
+        runTest {
+            val validation = CounterLaunchValidation()
+            val context = mockk<Context>()
+            val invalidIntents =
+                listOf(null, counterIntent("launch", opensCounter = false), counterIntent(null), counterIntent(" "))
+
+            for (intent in invalidIntents) {
+                validation.activityAttempt = "prior-attempt"
+                assertNull(validation.requestFrom(intent, context, dispatcher, null))
+                assertNull(validation.activityAttempt)
+            }
+        }
+
+    @Test
+    fun `handled launch ID returns without reading token storage`() =
+        runTest {
+            val validation = CounterLaunchValidation()
+            assertNull(validation.requestFrom(counterIntent("handled"), mockk<Context>(), dispatcher, "handled"))
+        }
+
+    @Test
+    fun `issued intent can resume its saved activity attempt and project`() =
+        runTest {
+            val context = counterTokenContext()
+            val launchId = requireNotNull(CounterLaunchTokenStore.issueLaunchId(context))
+            val intent = counterIntent(launchId, projectId = 24L)
+            val validation = CounterLaunchValidation()
+            val expected = CounterLaunchRequest(requestId = launchId, projectId = 24L)
+
+            assertEquals(expected, validation.requestFrom(intent, context, dispatcher, null))
+            val savedAttempt = requireNotNull(validation.activityAttempt)
+            val resumed = CounterLaunchValidation().apply { activityAttempt = savedAttempt }
+            assertEquals(expected, resumed.requestFrom(intent, context, dispatcher, null))
+
+            val differentProject = CounterLaunchValidation().apply { activityAttempt = savedAttempt }
+            val mismatchedIntent = counterIntent(launchId, projectId = 25L)
+            assertNull(differentProject.requestFrom(mismatchedIntent, context, dispatcher, null))
+
+            val noProjectId = requireNotNull(CounterLaunchTokenStore.issueLaunchId(context))
+            assertEquals(
+                CounterLaunchRequest(requestId = noProjectId),
+                validation.requestFrom(counterIntent(noProjectId, projectId = -1L), context, dispatcher, null),
+            )
+        }
 
     @Test
     fun `a recreated activity can claim the validated request without consuming the token twice`() =
@@ -93,4 +148,32 @@ class CounterLaunchValidationTest {
             assertFalse(validation.validateAsync(second, dispatcher, consume).await().isTrustedCounterLaunch)
             assertEquals(listOf("first", "second"), tokens)
         }
+
+    private fun counterIntent(
+        launchId: String?,
+        projectId: Long = 0L,
+        opensCounter: Boolean = true,
+    ): Intent =
+        mockk<Intent>().also { intent ->
+            every { intent.getStringExtra(EXTRA_COUNTER_LAUNCH_ID) } returns launchId
+            every { intent.getBooleanExtra(EXTRA_OPEN_COUNTER, false) } returns opensCounter
+            every { intent.getLongExtra(EXTRA_PROJECT_ID, 0L) } returns projectId
+        }
+
+    private fun counterTokenContext(): Context {
+        val context = mockk<Context>()
+        val preferences = mockk<SharedPreferences>()
+        val editor = mockk<SharedPreferences.Editor>()
+        var storedTokens: String? = null
+        every { context.applicationContext } returns context
+        every { context.getSharedPreferences("counter_launch_tokens", Context.MODE_PRIVATE) } returns preferences
+        every { preferences.getString("launch_ids", null) } answers { storedTokens }
+        every { preferences.edit() } returns editor
+        every { editor.putString("launch_ids", any()) } answers {
+            storedTokens = secondArg()
+            editor
+        }
+        every { editor.commit() } returns true
+        return context
+    }
 }

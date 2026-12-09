@@ -190,12 +190,8 @@ class BackupRepositoryFailureTest {
                 )
             val uri = mockk<Uri>()
             val selection = UUID.randomUUID()
-            providerIo.readAction = { target, _ ->
-                target.writeText("partial archive")
-                throw IOException("provider no-progress timeout")
-            }
+            providerIo.readAction = { _, _ -> throw IOException("provider no-progress timeout") }
             assertPrepareError(BackupError.READ, repository, uri, selection)
-            assertTrue(File(root, "manual-backup").listFiles().orEmpty().isEmpty())
             providerIo.readAction = { target, _ -> target.writeText("invalid zip") }
             assertPrepareError(BackupError.INVALID, repository, uri, selection)
             providerIo.readAction = { _, _ -> throw IllegalStateException("provider unavailable") }

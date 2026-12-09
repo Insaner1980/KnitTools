@@ -61,8 +61,30 @@ function Invoke-Adb([string[]]$Arguments) {
 $output = Join-Path (Split-Path $PSScriptRoot -Parent) ('reports/optimized-smoke-selftest-' + [Guid]::NewGuid().ToString('N'))
 $apk = Join-Path $output 'fixture.apk'
 $mapping = Join-Path $output 'fixture-mapping.txt'
+$staging = Join-Path $output '.artifacts-fixture'
+$stagedApp = Join-Path $staging 'app.apk'
+$stagedDriver = Join-Path $staging 'driver.apk'
+$stagedMapping = Join-Path $staging 'mapping.txt'
 try {
     New-Item -ItemType Directory -Path $output -ErrorAction Stop | Out-Null
+    New-Item -ItemType Directory -Path $staging | Out-Null
+    foreach ($stagedFile in @($stagedApp, $stagedDriver, $stagedMapping)) {
+        'fixture' | Set-Content -LiteralPath $stagedFile
+    }
+    if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+        $stagingItem = Get-Item -LiteralPath $staging -Force
+        $stagingItem.Attributes = $stagingItem.Attributes -bor [IO.FileAttributes]::Hidden
+    }
+    $stagingCleanup = @($ast.EndBlock.Statements | Where-Object {
+        $_ -is [Management.Automation.Language.TryStatementAst] -and $null -ne $_.Finally -and
+            $_.Finally.Extent.Text.Contains('$stagedApp')
+    })
+    if ($stagingCleanup.Count -ne 1) { throw 'Missing staging cleanup' }
+    $finally = $stagingCleanup[0].Finally.Extent.Text
+    . ([scriptblock]::Create($finally.Substring(1, $finally.Length - 2)))
+    if ([IO.Directory]::Exists($staging)) { throw 'Hidden staging directory was not removed' }
+    Write-Output 'PASS: hidden artifact staging is removed before instrumentation'
+
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::Open($apk, [IO.Compression.ZipArchiveMode]::Create)
     try {
@@ -117,8 +139,9 @@ try {
     Write-Output 'PASS: failed pull and size reset cannot skip subsequent restoration'
 } finally {
     $log = Join-Path $output 'logcat.txt'
-    foreach ($file in @($log, $apk, $mapping)) {
+    foreach ($file in @($log, $apk, $mapping, $stagedApp, $stagedDriver, $stagedMapping)) {
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
     }
+    if ([IO.Directory]::Exists($staging)) { [IO.Directory]::Delete($staging) }
     Remove-Item -LiteralPath $output -Force
 }

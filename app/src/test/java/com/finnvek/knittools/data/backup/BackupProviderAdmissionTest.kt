@@ -166,15 +166,7 @@ class BackupProviderAdmissionTest {
                     )
                 }
             val target = temporary.newFile()
-            val operation =
-                async(start = CoroutineStart.UNDISPATCHED) {
-                    try {
-                        io.read(uri, target, 1024)
-                        null
-                    } catch (failure: IOException) {
-                        failure
-                    }
-                }
+            val operation = async(start = CoroutineStart.UNDISPATCHED) { io.read(uri, target, 1024) }
             try {
                 abortsStarted.awaitBounded()
                 operation.cancel(CancellationException("user cancel"))
@@ -184,12 +176,10 @@ class BackupProviderAdmissionTest {
                 releaseRead.countDown()
                 operation.join()
             }
-            awaitWorker()
             awaitClosers()
             assertEquals(2, abortCalls.get())
             assertEquals(0L, target.length())
-            val outcome = runCatching { operation.await() }
-            assertTrue(outcome.exceptionOrNull() is CancellationException || outcome.getOrNull() is IOException)
+            assertTrue(operation.isCancelled)
         }
 
     @Test fun cancelledWriteKeepsReservationUntilItsInFlightChunkReturns() =

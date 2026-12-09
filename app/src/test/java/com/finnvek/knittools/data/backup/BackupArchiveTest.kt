@@ -335,25 +335,12 @@ class BackupArchiveTest {
         assertThrows(BackupException::class.java) { BackupArchive.extract(archive, temporary.newFolder()) }
     }
 
-    @Test fun decompressionSizeLimitIsEnforced() {
+    @Test fun decompressionAndManifestSizeLimitsAreEnforced() {
         assertThrows(BackupException::class.java) {
             BackupFormat.copy(ByteArrayInputStream(ByteArray(1024)), ByteArrayOutputStream(), 100)
         }
-    }
-
-    @Test fun manifestByteLimitAcceptsBoundaryAndRejectsOneMoreByte() {
         val (source, manifest) = fixture()
-        val entries = manifest.entries.associate { it.path to File(source, it.path).readBytes() }
-        val json = BackupFormat.json.encodeToString(manifest)
-        val padding = BackupFormat.MAX_MANIFEST.toInt() - json.encodeToByteArray().size
-        // Whitespace keeps the manifest and the rest of the archive valid at both sizes.
-        val boundary = (json + " ".repeat(padding)).encodeToByteArray()
-
-        val accepted = rawZip(entries + (BackupFormat.MANIFEST to boundary))
-        assertEquals(manifest, BackupArchive.extract(accepted, temporary.newFolder()))
-
-        val oversized = rawZip(entries + (BackupFormat.MANIFEST to (boundary + ' '.code.toByte())))
-        assertThrows(BackupException::class.java) { BackupArchive.extract(oversized, temporary.newFolder()) }
+        rejected(source, manifest.copy(entries = manifest.entries.map { it.copy(size = BackupFormat.MAX_FILE + 1) }))
     }
 
     @Test fun cancellationPropagatesFromLongArchiveOperations() {

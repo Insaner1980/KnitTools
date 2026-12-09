@@ -45,8 +45,12 @@ exit "$DELEGATE_TEST_EXIT"
                         Remove-Item -LiteralPath $env:DELEGATE_TEST_OUTPUT
                     }
                     $arguments = @($case.Args | ForEach-Object { $_.Replace('\', '/') })
-                    & $Bash $launch.Replace('\', '/') (Join-Path $repo "scripts/$name-global.sh").Replace('\', '/') @arguments
-                    if ($LASTEXITCODE -ne $exitCode) { throw "$name / $($case.Name): exit $LASTEXITCODE, expected $exitCode" }
+                    $actualExit = & {
+                        $PSNativeCommandUseErrorActionPreference = $false
+                        & $Bash $launch.Replace('\', '/') (Join-Path $repo "scripts/$name-global.sh").Replace('\', '/') @arguments | Out-Host
+                        $LASTEXITCODE
+                    }
+                    if ($actualExit -ne $exitCode) { throw "$name / $($case.Name): exit $actualExit, expected $exitCode" }
                     if (-not (Test-Path -LiteralPath $env:DELEGATE_TEST_OUTPUT -PathType Leaf)) {
                         throw "$name / $($case.Name): delegate result was not created"
                     }

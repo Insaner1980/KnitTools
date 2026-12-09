@@ -70,15 +70,24 @@ try {
     )
 
     $pwsh = (Get-Process -Id $PID -ErrorAction Stop).Path
+    $checkerRoot = if ($originalCheckerRoot -and (Test-Path -LiteralPath (Join-Path $originalCheckerRoot 'tools/CheckRuntime.psm1'))) {
+        $originalCheckerRoot
+    } else {
+        'C:\Dev\Android-check'
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $checkerRoot 'tools/CheckRuntime.psm1') -PathType Leaf)) {
+        throw 'The Android-check CheckRuntime module is needed for the timeout fixture.'
+    }
     [Environment]::SetEnvironmentVariable("SONAR_TOKEN", "fixture-token", "Process")
     [Environment]::SetEnvironmentVariable("PATH", (Join-Path $env:SystemRoot "System32"), "Process")
+    [Environment]::SetEnvironmentVariable("ANDROID_CHECK_ROOT", $checkerRoot, "Process")
 
     $startedAt = [DateTimeOffset]::Now
     $timeoutResult =
         Invoke-SonarFixture `
             -PowerShellPath $pwsh `
             -FixtureRoot $tempRoot `
-            -Arguments @("-AllowExternalUpload", "-GradleTimeoutSeconds", "2")
+            -Arguments @("-AllowExternalUpload", "-GradleTimeoutSeconds", "5")
     $elapsedSeconds = ([DateTimeOffset]::Now - $startedAt).TotalSeconds
 
     if ($timeoutResult.ExitCode -ne 2) {
@@ -93,7 +102,7 @@ try {
         throw "Sonar report was not created."
     }
     $report = Get-Content -LiteralPath $reportPath -Raw
-    foreach ($expected in @("fake-gradle-stdout", "fake-gradle-stderr", "ERROR: SONAR_ANALYSIS_TIMEOUT (2 s)")) {
+    foreach ($expected in @("fake-gradle-stdout", "fake-gradle-stderr", "ERROR: SONAR_ANALYSIS_TIMEOUT (5 s)")) {
         if (-not $report.Contains($expected)) {
             throw "Sonar report is missing '$expected'."
         }
@@ -164,13 +173,17 @@ try {
     Write-Output "sonar-timeout-test: PASS"
 }
 finally {
-    $child = Get-FixtureChild
-    if ($null -ne $child) {
-        Stop-Process -Id $child.ProcessId -Force -ErrorAction SilentlyContinue
-    }
-    [Environment]::SetEnvironmentVariable("SONAR_TOKEN", $originalSonarToken, "Process")
-    [Environment]::SetEnvironmentVariable("PATH", $originalPath, "Process")
-    if (Test-Path -LiteralPath $tempRoot) {
-        Remove-Item -LiteralPath $tempRoot -Recurse -Force
+    try {
+        $child = Get-FixtureChild
+        if ($null -ne $child) {
+            Stop-Process -Id $child.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    } finally {
+        [Environment]::SetEnvironmentVariable("SONAR_TOKEN", $originalSonarToken, "Process")
+        [Environment]::SetEnvironmentVariable("PATH", $originalPath, "Process")
+        [Environment]::SetEnvironmentVariable("ANDROID_CHECK_ROOT", $originalCheckerRoot, "Process")
+        if (Test-Path -LiteralPath $tempRoot) {
+            Remove-Item -LiteralPath $tempRoot -Recurse -Force
+        }
     }
 }

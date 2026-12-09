@@ -44,22 +44,36 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
 
       // Only unconditional, unqualified operations on this Intent's apply receiver can prove a grant.
       const receiverCode = withoutNestedBlocks(shareBlock);
-      const flagChanges = /(?<![\w.])(?:(addFlags|setFlags|removeFlags)\s*\(([^()]*)\)|flags\s*=(?!=)\s*([^;\r\n]+))/g;
+      const flagChanges = /(?<![\w.])(?:(addFlags|setFlags|removeFlags)\s*\(|flags\s*=(?!=)\s*([^;\r\n]+))/g;
+      const readFlag = "FLAG_GRANT_READ_URI_PERMISSION";
+      const namedFlag = /^(?:Intent\.)?FLAG_[A-Z_]+$/;
       let hasReadGrant = false;
-      for (const [, operation, argument, assignment] of receiverCode.matchAll(flagChanges)) {
-        const readGrant = /\bFLAG_GRANT_READ_URI_PERMISSION\b/.test(argument ?? assignment ?? "");
+      for (const change of receiverCode.matchAll(flagChanges)) {
+        const [prefix, operation, assignment] = change;
+        const argument = operation && /^([^()]*)\)/.exec(receiverCode.slice(change.index + prefix.length))?.[1];
+        const flags = (argument ?? assignment ?? "").trim().split(/\s+or\s+/);
+        const knownFlags = flags.every((flag) => namedFlag.test(flag));
+        const readGrant = knownFlags && flags.some((flag) => flag === readFlag || flag === `Intent.${readFlag}`);
         if (operation === "addFlags") hasReadGrant ||= readGrant;
-        else if (operation === "removeFlags") hasReadGrant &&= !readGrant;
+        else if (operation === "removeFlags") hasReadGrant &&= knownFlags && !readGrant;
         else hasReadGrant = readGrant;
       }
-      const streamUri = /(?<![\w.])putExtra\s*\(\s*Intent\.EXTRA_STREAM\s*,\s*([\w.]+)\s*\)/.exec(receiverCode)?.[1];
+      const lastStreamWrite = [...receiverCode.matchAll(
+        /(?<![\w.])(?:(?:putExtra|removeExtra)\s*\(\s*Intent\.EXTRA_STREAM\b|(?:putExtras|replaceExtras)\s*\()/g,
+      )].at(-1);
+      const streamUri = lastStreamWrite && /^putExtra\s*\(\s*Intent\.EXTRA_STREAM\s*,\s*([\w.]+)\s*\)/
+        .exec(receiverCode.slice(lastStreamWrite.index))?.[1];
       const assignments = [...receiverCode.matchAll(/(?<![\w.])clipData\s*=(?!=)/g)];
       const lastAssignment = assignments.at(-1);
       const clipUri = lastAssignment && /^\bclipData\s*=\s*ClipData\.(?:newRawUri\s*\([^,]*,|newUri\s*\([^,]*,[^,]*,)\s*([\w.]+)\s*\)/
         .exec(receiverCode.slice(lastAssignment.index))?.[1];
       // Only a direct same-URI assignment is enough to dismiss this review candidate.
-      const hasClipData = streamUri != null && clipUri === streamUri;
-      const uncertainWrites = [...shareBlock.matchAll(/\b(?:removeFlags\s*\(|setFlags\s*\(|flags\s*=|clipData\s*=)/g)]
+      const hasClipData = streamUri != null && clipUri === streamUri &&
+        ![...receiverCode.matchAll(/\b([\w.]+)\s*(?:=(?!=)|\+=|-=|\+\+|--)/g)].some((write) =>
+          write[1] === streamUri && lastStreamWrite != null && lastAssignment != null &&
+          write.index > Math.min(lastStreamWrite.index, lastAssignment.index) &&
+          write.index < Math.max(lastStreamWrite.index, lastAssignment.index));
+      const uncertainWrites = [...shareBlock.matchAll(/\b(?:removeFlags\s*\(|setFlags\s*\(|flags\s*=|clipData\s*=|(?:putExtra|removeExtra)\s*\(\s*Intent\.EXTRA_STREAM\b|(?:putExtras|replaceExtras)\s*\()/g)]
         .some((write) => receiverCode.slice(write.index, write.index + write[0].length) !== write[0]);
       const hasControlFlow = /\b(?:if|else|when|for|while|do|return|throw)\b|&&|\|\||\?:/.test(receiverCode);
       if (apply && hasReadGrant && hasClipData && !uncertainWrites && !hasControlFlow) return [];

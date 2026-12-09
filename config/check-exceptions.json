@@ -474,7 +474,7 @@
         "sql.execSQL( \"INSERT INTO pattern_annotations(layerId,page,kind,payloadVersion,payloadJson,\" + \"zIndex,createdAt,updatedAt) SELECT layerId,page,kind,payloadVersion,?,zIndex,\" + \"createdAt,updatedAt FROM pattern_annotations LIMIT 1\", arrayOf(payload), )",
         "db.openHelper.writableDatabase.execSQL(\"UPDATE counter_projects SET name = 'Second backup'\")",
         "db.openHelper.writableDatabase.execSQL( \"UPDATE yarn_cards SET photoUri = 'content://stalled.provider/photo'\", )",
-        "db.openHelper.writableDatabase.execSQL( \"CREATE TRIGGER fail_backup BEFORE INSERT ON counter_projects \" + \"BEGIN SELECT RAISE(ABORT, 'test failure'); END\", )",
+        "db.openHelper.writableDatabase.execSQL( \"CREATE TRIGGER fail_backup BEFORE INSERT ON counter_projects \" + \"BEGIN SELECT RAISE(ABORT, 'audit backup restore insert rejected'); END\", )",
         "db.openHelper.writableDatabase.execSQL( \"UPDATE yarn_cards SET photoUri = ?\", arrayOf(newUri), )",
         "db.openHelper.writableDatabase.execSQL( \"UPDATE pattern_annotations SET kind = 'CHART_TRACKER', payloadJson = ?\", arrayOf(payload), )",
         "db.openHelper.writableDatabase.execSQL(\"UPDATE project_yarn_notes SET savedYarnCardId = 999\")",
@@ -497,7 +497,7 @@
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/analytics/PrivacyStartupRuntimeTest.kt",
       "findingSelectors": [
         "db .rawQuery( \"SELECT _id FROM transport_contexts WHERE extras = ?\", arrayOf(extras), ).use { assertTrue(it.moveToFirst()) }",
-        "db .rawQuery( \"SELECT COUNT(*) FROM events WHERE context_id IN (SELECT _id FROM transport_contexts WHERE extras = ?) AND ($predicate)\", arrayOf(destinationExtras), ).use {"
+        ") = db .rawQuery( \"SELECT COUNT(*) FROM events WHERE context_id IN (SELECT _id FROM transport_contexts WHERE extras = ?) AND ($predicate)\", arrayOf(destinationExtras), ).use {"
       ]
     },
     {
@@ -1382,7 +1382,7 @@
         "db.execSQL(\"UPDATE sessions SET endedAt = ?\", arrayOf(Long.MAX_VALUE))",
         "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, isCompleted, completedAt) VALUES (43, 'Valid', 8, 2, 1, 'kept', 1000, 2000, 1, 2000), (44, 'Zero', 9, 3, 1, 'kept', 1000, 2000, 1, 0), (45, 'Before creation', 10, 4, 1, 'kept', 1000, 2000, 1, 999), (46, 'Future', 11, 5, 1, 'kept', 1000, 2000, 1, 9223372036854775807) \"\"\".trimIndent(), )",
         "db.execSQL( \"INSERT INTO `$table` (${columns.joinToString( \",\", ) { \"`${it.first}`\" }}) VALUES (${columns.joinToString(\",\") { \"?\" }})\", values.toTypedArray(), )",
-        "db.execSQL(\"PRAGMA foreign_keys = ON\")",
+        "if (enableForeignKeys) db.execSQL(\"PRAGMA foreign_keys = ON\")",
         "db.execSQL(\"UPDATE counter_history SET projectId = 999999 WHERE id = 41\")",
         "db.execSQL(\"UPDATE `$table` SET `$column` = NULL WHERE rowid = (SELECT MIN(rowid) FROM `$table`)\")"
       ]

@@ -278,6 +278,18 @@ private suspend fun later(uri: Uri) {
 }`;
     assert.deepEqual(androidUriShareWithoutClipData.match(content, productionPath), []);
   });
+  test(`${action} keeps a review candidate when a nested block changes the shared URI`, () => {
+    const content = `fun share(original: Uri, replacement: Uri): Intent {
+  var selected = original
+  return Intent(Intent.${action}).apply {
+    putExtra(Intent.EXTRA_STREAM, selected)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    run { selected = replacement }
+    clipData = ClipData.newRawUri("PDF", selected)
+  }
+}`;
+    assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);
+  });
 }
 
 test("ACTION_SENDTO and longer identifiers are not stream share actions", () => {

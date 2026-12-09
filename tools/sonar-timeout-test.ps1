@@ -70,12 +70,13 @@ try {
     )
 
     $pwsh = (Get-Process -Id $PID -ErrorAction Stop).Path
-    $checkerRoot = if ($originalCheckerRoot -and (Test-Path -LiteralPath (Join-Path $originalCheckerRoot 'tools/CheckRuntime.psm1'))) {
+    $checkerRoot = if ($null -ne $originalCheckerRoot) {
         $originalCheckerRoot
     } else {
         'C:\Dev\Android-check'
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $checkerRoot 'tools/CheckRuntime.psm1') -PathType Leaf)) {
+    if ([string]::IsNullOrWhiteSpace($checkerRoot) -or
+        -not (Test-Path -LiteralPath (Join-Path $checkerRoot 'tools/CheckRuntime.psm1') -PathType Leaf)) {
         throw 'The Android-check CheckRuntime module is needed for the timeout fixture.'
     }
     [Environment]::SetEnvironmentVariable("SONAR_TOKEN", "fixture-token", "Process")

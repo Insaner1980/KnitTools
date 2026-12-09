@@ -69,7 +69,7 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
         .exec(receiverCode.slice(lastAssignment.index))?.[1];
       // Only a direct same-URI assignment is enough to dismiss this review candidate.
       const hasClipData = streamUri != null && clipUri === streamUri &&
-        ![...receiverCode.matchAll(/\b([\w.]+)\s*(?:=(?!=)|\+=|-=|\+\+|--)/g)].some((write) =>
+        ![...shareBlock.matchAll(/\b([\w.]+)\s*(?:=(?!=)|\+=|-=|\+\+|--)/g)].some((write) =>
           write[1] === streamUri && lastStreamWrite != null && lastAssignment != null &&
           write.index > Math.min(lastStreamWrite.index, lastAssignment.index) &&
           write.index < Math.max(lastStreamWrite.index, lastAssignment.index));

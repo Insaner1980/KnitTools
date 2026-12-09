@@ -42,21 +42,8 @@ class BackupProviderDeadlineTest {
 
     @Test fun providerResultAfterDeadlineIsRejectedEvenWhenWatchdogHasNotRun() {
         var now = 0L
-        val scheduler = mockk<ScheduledExecutorService>()
-        every { scheduler.schedule(any<Runnable>(), any<Long>(), TimeUnit.NANOSECONDS) } returns
-            mockk<ScheduledFuture<*>>(relaxed = true)
         val closer = mockk<ExecutorService>(relaxed = true)
-        val deadline =
-            ProviderDeadline(
-                cancelOpen = {},
-                timeoutMillis = 30,
-                scheduler = scheduler,
-                descriptorCloser = closer,
-                onFinished = {},
-                closeDescriptor = {},
-                nanoTime = { now },
-                onStopped = {},
-            )
+        val deadline = deadlineWithQuietWatchdog(closer) { now }
 
         assertThrows(IOException::class.java) {
             deadline.call {
@@ -105,21 +92,8 @@ class BackupProviderDeadlineTest {
 
     @Test fun zeroProgressExpiresEvenWhenWatchdogHasNotRun() {
         var now = 0L
-        val scheduler = mockk<ScheduledExecutorService>()
-        every { scheduler.schedule(any<Runnable>(), any<Long>(), TimeUnit.NANOSECONDS) } returns
-            mockk<ScheduledFuture<*>>(relaxed = true)
         val closer = mockk<ExecutorService>(relaxed = true)
-        val deadline =
-            ProviderDeadline(
-                cancelOpen = {},
-                timeoutMillis = 30,
-                scheduler = scheduler,
-                descriptorCloser = closer,
-                onFinished = {},
-                closeDescriptor = {},
-                nanoTime = { now },
-                onStopped = {},
-            )
+        val deadline = deadlineWithQuietWatchdog(closer) { now }
         deadline.call { Unit }
 
         assertEquals(0, deadline.call { 0 })
@@ -131,5 +105,24 @@ class BackupProviderDeadlineTest {
         }
         verify(exactly = 2) { closer.execute(any()) }
         deadline.finish()
+    }
+
+    private fun deadlineWithQuietWatchdog(
+        closer: ExecutorService,
+        nanoTime: () -> Long,
+    ): ProviderDeadline {
+        val scheduler = mockk<ScheduledExecutorService>()
+        every { scheduler.schedule(any<Runnable>(), any<Long>(), TimeUnit.NANOSECONDS) } returns
+            mockk<ScheduledFuture<*>>(relaxed = true)
+        return ProviderDeadline(
+            cancelOpen = {},
+            timeoutMillis = 30,
+            scheduler = scheduler,
+            descriptorCloser = closer,
+            onFinished = {},
+            closeDescriptor = {},
+            nanoTime = nanoTime,
+            onStopped = {},
+        )
     }
 }

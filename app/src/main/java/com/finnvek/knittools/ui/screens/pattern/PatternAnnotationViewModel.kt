@@ -729,7 +729,7 @@ class PatternAnnotationViewModel
             annotations: List<PatternAnnotation>,
             point: NormalizedPatternPoint,
             tolerance: Float,
-        ): PatternAnnotation? = topmostAnnotationAt(annotations.map(::editableGeometry), point, tolerance)
+        ): PatternAnnotation? = topmostAnnotationAt(annotations, point, tolerance, ::editableGeometry)
 
         fun addChartTrackerFromSelected(
             draft: PatternChartTrackerDraft,

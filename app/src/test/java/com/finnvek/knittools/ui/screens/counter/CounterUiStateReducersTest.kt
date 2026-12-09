@@ -313,6 +313,24 @@ class CounterUiStateReducersTest {
     }
 
     @Test
+    fun `earlier queued writes cannot clear a newer repeating reminder dismissal`() {
+        val reminder = RowReminder(id = 7L, projectId = 2L, targetRow = 10, repeatInterval = 2, message = "Cable")
+        val target = CounterProject(id = 2L, name = "Sukat", count = 10)
+        val dismissed =
+            CounterUiState(projectId = 2L, counter = CounterState(count = 10), reminders = listOf(reminder))
+                .withDismissedReminder(7L, pendingAction = 2L)
+
+        val earlierCommit =
+            dismissed
+                .withCommittedCounterAction(1L)
+                .withObservedProject(target, confirmedCount = 9, countWritePending = true)
+        assertNull(earlierCommit.activeAlert)
+        val confirmed = earlierCommit.withCommittedCounterAction(2L).withObservedProject(target)
+        assertNull(confirmed.activeAlert)
+        assertEquals(reminder, confirmed.withCommittedCounterAction(3L).activeAlert)
+    }
+
+    @Test
     fun `dismissed repeating reminder can trigger again on a later matching row`() {
         val reminder = RowReminder(id = 7L, projectId = 2L, targetRow = 8, repeatInterval = 8, message = "Cable")
         val dismissed =

@@ -36,6 +36,12 @@ private val Context.dataStore by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
+internal suspend fun setPlatformAppLanguage(
+    finishMigration: suspend () -> Boolean,
+    applyLocale: () -> Boolean,
+    syncMirror: suspend () -> Boolean,
+): Boolean = finishMigration() && applyLocale() && syncMirror()
+
 enum class ThemeMode(
     val value: Int,
 ) {
@@ -132,14 +138,14 @@ class PreferencesManager
                     return@withLock withContext(NonCancellable) {
                         val prefs = context.dataStore.readPreferencesOrNull() ?: return@withContext false
                         // Finish the one-time transfer before an explicit reset can empty the platform locales.
-                        if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true &&
-                            !migrateStoredLanguageToSystemIfNeeded(prefs)
-                        ) {
-                            return@withContext false
-                        }
-                        if (!applyAppLanguage(language)) return@withContext false
-                        syncAppLanguageMirror()
-                        true
+                        setPlatformAppLanguage(
+                            finishMigration = {
+                                prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true ||
+                                    migrateStoredLanguageToSystemIfNeeded(prefs)
+                            },
+                            applyLocale = { applyAppLanguage(language) },
+                            syncMirror = ::syncAppLanguageMirror,
+                        )
                     }
                 }
                 val saved = context.dataStore.editPreferencesSafely { it[KEY_APP_LANGUAGE] = language.value }

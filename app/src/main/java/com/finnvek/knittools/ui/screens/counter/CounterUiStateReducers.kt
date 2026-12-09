@@ -71,10 +71,15 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
 internal fun CounterUiState.withObservedProject(
     project: CounterProject,
     confirmedCount: Int? = project.count,
+    countWritePending: Boolean = false,
 ): CounterUiState {
     val observedCounter = CounterState(count = project.count, stepSize = project.stepSize)
     val projectReminders = reminders.filter { it.projectId == project.id }
-    val dismissal = dismissedReminderTrigger?.takeIf { confirmedCount == null || it.row == confirmedCount }
+    val dismissal =
+        dismissedReminderTrigger?.takeIf {
+            confirmedCount == null || it.row == confirmedCount ||
+                (countWritePending && it.pendingActionAtDismissal != null)
+        }
     return copy(
         projectName = project.name,
         isCompleted = project.isCompleted,
@@ -123,12 +128,24 @@ internal fun CounterUiState.withReminderList(reminders: List<RowReminder>): Coun
     )
 }
 
-internal fun CounterUiState.withDismissedReminder(reminderId: Long): CounterUiState {
+internal fun CounterUiState.withDismissedReminder(
+    reminderId: Long,
+    pendingAction: Long? = null,
+): CounterUiState {
     val dismissedIds = dismissedReminderTrigger?.takeIf { it.row == counter.count }?.reminderIds.orEmpty()
-    val dismissal = DismissedReminderTrigger(reminderIds = dismissedIds + reminderId, row = counter.count)
+    val dismissal = DismissedReminderTrigger(dismissedIds + reminderId, counter.count, pendingAction)
     return copy(
         activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, dismissal),
         dismissedReminderTrigger = dismissal,
+    )
+}
+
+internal fun CounterUiState.withCommittedCounterAction(actionVersion: Long): CounterUiState {
+    val pendingAtDismissal = dismissedReminderTrigger?.pendingActionAtDismissal ?: return this
+    if (actionVersion <= pendingAtDismissal) return this
+    return copy(
+        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, null),
+        dismissedReminderTrigger = null,
     )
 }
 

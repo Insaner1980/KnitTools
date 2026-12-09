@@ -1,13 +1,17 @@
 package com.finnvek.knittools.domain.calculator
 
+import com.finnvek.knittools.domain.model.FreehandPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternBounds
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
+import com.finnvek.knittools.domain.model.PatternAnnotationPageBudget
+import com.finnvek.knittools.domain.model.PatternAnnotationPageLimitException
 import com.finnvek.knittools.domain.model.ShapePayload
 import com.finnvek.knittools.domain.model.TextBoxPayload
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PatternAnnotationEditingTest {
@@ -31,6 +35,23 @@ class PatternAnnotationEditingTest {
                 tolerance = 0.01f,
             ),
         )
+    }
+
+    @Test
+    fun `converted legacy strokes remain selectable above the current per-page count limit`() {
+        val point = NormalizedPatternPoint(0.3f, 0.5f)
+        val legacy = FreehandPayload(emptyList(), 0, 2f, legacyPathData = "M0,0 L1,1")
+        val strokes =
+            List(PatternAnnotationPageBudget.MAX_ANNOTATIONS + 1) { index ->
+                shape(id = index + 1L, zIndex = index.toLong())
+                    .copy(kind = PatternAnnotationKind.FREEHAND, payload = legacy)
+            }
+        val geometry = legacy.copy(points = listOf(point, NormalizedPatternPoint(0.6f, 0.5f)), legacyPathData = null)
+
+        assertEquals(strokes.last(), topmostAnnotationAt(strokes, point, 0.02f) { it.copy(payload = geometry) })
+        assertThrows(PatternAnnotationPageLimitException::class.java) {
+            topmostAnnotationAt(strokes.map { it.copy(payload = geometry) }, point, 0.02f)
+        }
     }
 
     @Test

@@ -108,6 +108,28 @@ class WebPatternRepositoryRoomTest {
         }
 
     @Test
+    fun legacyEquivalentLinksCanKeepTheirOwnUrlsWhenRenamed() =
+        runTest {
+            val dao = database.savedPatternDao()
+            val lowerUrl = "https://example.com/a%2fb"
+            val upperUrl = "https://example.com/a%2Fb"
+            val lower = dao.insert(webEntity("Lower", 1L).copy(originalUrl = lowerUrl, canonicalUrl = lowerUrl))
+            val upper = dao.insert(webEntity("Upper", 1L).copy(originalUrl = upperUrl, canonicalUrl = upperUrl))
+            for ((id, url) in listOf(lower to lowerUrl, upper to upperUrl)) {
+                val title = "New $id"
+                val updated = repository.updateWebPattern(id, 1L, WebPatternInput(title, "", url))
+                assertEquals(WebPatternMutationResult.Updated(id), updated)
+                val saved = requireNotNull(dao.getById(id))
+                assertEquals(title, saved.name)
+                assertEquals(url, saved.originalUrl)
+            }
+            val other = dao.insert(webEntity("Other", 1L))
+            val duplicate = repository.updateWebPattern(other, 1L, WebPatternInput("Other", "", upperUrl))
+            assertTrue(duplicate is WebPatternMutationResult.Duplicate)
+            assertEquals(3, dao.getAllOnce().size)
+        }
+
+    @Test
     fun linkedTitleUpdateRollsBackWhenProjectPropagationFails() =
         runTest {
             val patternId = database.savedPatternDao().insert(webEntity(name = "Old title", updatedAt = 50L))

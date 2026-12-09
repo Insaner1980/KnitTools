@@ -254,6 +254,7 @@ data class SessionStopSummary(
 data class DismissedReminderTrigger(
     val reminderIds: Set<Long>,
     val row: Int,
+    val pendingActionAtDismissal: Long? = null,
 )
 
 sealed interface CounterViewerEvent {
@@ -682,7 +683,7 @@ class CounterViewModel
             _uiState.update { state ->
                 val observed =
                     state
-                        .withObservedProject(effectiveProject, confirmedCount)
+                        .withObservedProject(effectiveProject, confirmedCount, hasPendingCountWrite)
                         .copy(linkedPattern = linkedPattern, patternLoadedProjectId = projectId)
                 if (pendingNotesBase?.selectionVersion == selectionVersion) {
                     observed.copy(notes = state.notes)
@@ -2146,6 +2147,7 @@ class CounterViewModel
                 val changed =
                     counterWriteMutex.withLock { repository.applyMainCounterChange(projectId, MainCounterChange.Undo) }
                 if (!changed) return@launchProjectContentMutation true
+                updateSelectedProjectState(projectId, selectionVersion) { it.withCommittedCounterAction(actionVersion) }
                 inAppReviewManager.recordAction()
                 val readVersion = counterStateVersion
                 val updatedProject = loadProjectAfterCountChange(projectId) ?: return@launchProjectContentMutation true
@@ -2492,8 +2494,9 @@ class CounterViewModel
                     if (result !is ReminderMutationResult.Success) return@launchProjectContentMutation false
                 }
                 // Toistuva — piilotetaan vain UI-alertista seuraavaan riviin asti
+                val pendingAction = counterActionVersion.takeIf { projectSelectionVersion in pendingCounterWrites }
                 _uiState.update {
-                    if (it.projectId == projectId) it.withDismissedReminder(reminderId) else it
+                    if (it.projectId == projectId) it.withDismissedReminder(reminderId, pendingAction) else it
                 }
                 true
             }
@@ -3377,7 +3380,12 @@ class CounterViewModel
                             pendingCounterWrites[selectionVersion] = remaining
                         }
                     }
-                if (changed) inAppReviewManager.recordAction()
+                if (changed) {
+                    updateSelectedProjectState(projectId, selectionVersion) {
+                        it.withCommittedCounterAction(actionVersion)
+                    }
+                    inAppReviewManager.recordAction()
+                }
                 val readVersion = counterStateVersion
                 val persisted = loadProjectAfterCountChange(projectId)
                 if (selectionVersion != projectSelectionVersion ||

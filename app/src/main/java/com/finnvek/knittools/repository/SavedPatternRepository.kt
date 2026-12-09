@@ -147,11 +147,11 @@ class SavedPatternRepository
                         val existingUrl =
                             current.toDomain().webPatternUrlOrNull
                                 ?: return@run WebPatternMutationResult.NotEditableAsWebPattern
-                        if (validated.url.isRavelryPattern && validated.url.originalUrl != existingUrl.originalUrl) {
-                            return@run WebPatternMutationResult.RavelryOwnedUrl
-                        }
-                        findWebPatternDuplicate(validated.url, excludingPatternId = patternId)?.let { duplicate ->
-                            return@run WebPatternMutationResult.Duplicate(duplicate.id)
+                        if (validated.url.originalUrl != existingUrl.originalUrl) {
+                            if (validated.url.isRavelryPattern) return@run WebPatternMutationResult.RavelryOwnedUrl
+                            findWebPatternDuplicate(validated.url, excludingPatternId = patternId)?.let { duplicate ->
+                                return@run WebPatternMutationResult.Duplicate(duplicate.id)
+                            }
                         }
 
                         val now = System.currentTimeMillis()

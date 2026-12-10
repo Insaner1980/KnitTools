@@ -35,8 +35,10 @@ class ProManager
         val initialStateReady: StateFlow<Boolean> = _initialStateReady.asStateFlow()
         private val _initialControlsReady = MutableStateFlow(false)
         val initialControlsReady: StateFlow<Boolean> = _initialControlsReady.asStateFlow()
+
         @Volatile
         private var currentDemoActive = false
+
         private var initialized = false
 
         @Suppress("TooGenericExceptionCaught")

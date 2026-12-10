@@ -546,21 +546,19 @@ class AuditPart15RoomTest {
     private fun counters(
         transactions: DatabaseTransactionRunner = fixture.transactionRunner,
         manager: ProManager = pro,
-    ) =
-        ProjectCounterRepository(db.projectCounterDao(), db.counterProjectDao(), manager, transactions)
+    ) = ProjectCounterRepository(db.projectCounterDao(), db.counterProjectDao(), manager, transactions)
 
     private fun yarn(
         transactions: DatabaseTransactionRunner = fixture.transactionRunner,
         manager: ProManager = pro,
-    ) =
-        YarnCardRepository(
-            db.yarnCardDao(),
-            db.counterProjectDao(),
-            app,
-            transactions,
-            Dispatchers.IO,
-            proManager = manager,
-        )
+    ) = YarnCardRepository(
+        db.yarnCardDao(),
+        db.counterProjectDao(),
+        app,
+        transactions,
+        Dispatchers.IO,
+        proManager = manager,
+    )
 
     private suspend fun status(
         state: ProStatus,

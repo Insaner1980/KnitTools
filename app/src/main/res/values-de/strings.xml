@@ -1254,4 +1254,8 @@
     <string name="project_yarn_edit_missing">Diese Garnnotiz gehört nicht mehr zu diesem Projekt. Schließe den Editor.</string>
     <string name="project_yarn_edit_invalid">Gib einen Garnnamen ein.</string>
     <string name="project_yarn_edit_failed">Die Änderungen konnten nicht gespeichert werden. Dein Entwurf bleibt erhalten. Versuche es erneut.</string>
+    <string name="pro_demo_code">Democode eingeben</string>
+    <string name="pro_demo_active">Pro-Demo aktiv</string>
+    <string name="pro_demo_exit">Pro-Demo beenden</string>
+    <string name="pro_demo_failed">Demo konnte nicht aktiviert werden. Prüfe den Code und versuche es erneut.</string>
 </resources>

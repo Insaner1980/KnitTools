@@ -117,7 +117,7 @@ private fun FullProjectsStartState(
             badgeContentDescription = createProjectDescription,
             badge = createProjectDescription?.let { { ProMarker(createProjectAccess) } },
         )
-        if (proAccessReady && proState.status != ProStatus.PRO_PURCHASED) {
+        if (proAccessReady && !proState.hasPermanentAccess) {
             Text(
                 stringResource(
                     if (proState.status == ProStatus.TRIAL_NOT_STARTED) {

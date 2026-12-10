@@ -1287,4 +1287,8 @@
     <string name="project_yarn_edit_missing">Questa nota sul filato non appartiene più al progetto. Chiudi la modifica.</string>
     <string name="project_yarn_edit_invalid">Inserisci un nome per il filato.</string>
     <string name="project_yarn_edit_failed">Impossibile salvare le modifiche. La bozza è ancora qui. Riprova.</string>
+    <string name="pro_demo_code">Inserisci il codice demo</string>
+    <string name="pro_demo_active">Demo Pro attiva</string>
+    <string name="pro_demo_exit">Esci dalla demo Pro</string>
+    <string name="pro_demo_failed">Impossibile attivare la demo. Verifica il codice e riprova.</string>
 </resources>

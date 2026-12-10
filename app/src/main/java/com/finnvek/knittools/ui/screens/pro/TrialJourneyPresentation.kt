@@ -87,7 +87,9 @@ internal fun rememberTrialJourneyVisible(
     var visible by rememberSaveable(actionVersion) { mutableStateOf(false) }
     val consume by rememberUpdatedState(onConsume)
     val activeWithFacts = presentation.status == ProStatus.TRIAL_ACTIVE && presentation.facts != null
-    val finished = presentation.status == ProStatus.TRIAL_EXPIRED || presentation.status == ProStatus.PRO_PURCHASED
+    val finished =
+        presentation.status == ProStatus.TRIAL_EXPIRED ||
+            presentation.status == ProStatus.PRO_PURCHASED
     LaunchedEffect(presentation.pending, presentation.ready, finished) {
         if (!presentation.pending) visible = false
         if (presentation.pending && presentation.ready && finished) {

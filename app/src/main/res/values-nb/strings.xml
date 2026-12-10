@@ -1254,4 +1254,8 @@
     <string name="project_yarn_edit_missing">Garnnotatet tilhører ikke lenger dette prosjektet. Lukk redigeringen.</string>
     <string name="project_yarn_edit_invalid">Skriv inn et garnnavn.</string>
     <string name="project_yarn_edit_failed">Kunne ikke lagre endringene. Utkastet ditt er fortsatt her. Prøv igjen.</string>
+    <string name="pro_demo_code">Skriv inn demokode</string>
+    <string name="pro_demo_active">Pro-demo aktiv</string>
+    <string name="pro_demo_exit">Avslutt Pro-demo</string>
+    <string name="pro_demo_failed">Kunne ikke aktivere demoen. Sjekk koden og prøv igjen.</string>
 </resources>

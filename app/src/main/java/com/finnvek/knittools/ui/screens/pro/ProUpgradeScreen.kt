@@ -151,6 +151,7 @@ fun ProUpgradeScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ProFreeForeverSection()
             if (proStateReady) ProRestoreButton(isRestoring = isRestoring, onRestore = viewModel::restorePurchases)
+            ProDemoControl(proState.status, viewModel::activateDemo, viewModel::deactivateDemo)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
@@ -198,6 +199,10 @@ private fun ProStatusPill(proState: ProState) {
                 stringResource(R.string.pro_status_trial_ended)
             }
 
+            ProStatus.DEMO -> {
+                stringResource(R.string.pro_demo_active)
+            }
+
             ProStatus.PRO_PURCHASED -> {
                 stringResource(R.string.pro_page_purchased)
             }
@@ -239,7 +244,7 @@ private fun ProPurchaseSection(
                 return@Column
             }
         } else {
-            if (proState.status == ProStatus.PRO_PURCHASED) return@Column
+            if (proState.hasPermanentAccess) return@Column
             // Voimassa oleva hinta näytetään ommeltuna hintalappuna ostopainikkeineen.
             if (availableOffer != null) {
                 LaunchPriceTag(

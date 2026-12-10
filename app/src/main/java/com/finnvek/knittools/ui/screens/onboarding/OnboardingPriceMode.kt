@@ -15,7 +15,7 @@ fun onboardingPriceMode(
 ): OnboardingPriceMode =
     when {
         !ready -> OnboardingPriceMode.Loading
-        status == ProStatus.PRO_PURCHASED -> OnboardingPriceMode.Skip
+        status == ProStatus.PRO_PURCHASED || status == ProStatus.DEMO -> OnboardingPriceMode.Skip
         status == ProStatus.TRIAL_ACTIVE -> OnboardingPriceMode.Continue
         status == ProStatus.TRIAL_NOT_STARTED && !trialUnavailable -> OnboardingPriceMode.Trial
         productStatus == BillingProductStatus.Available && offer != null -> OnboardingPriceMode.Purchase

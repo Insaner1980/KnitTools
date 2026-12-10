@@ -1514,4 +1514,8 @@
     <string name="project_yarn_edit_failed">Could not save your changes. Your draft is still here. Try again.</string>
     <string name="size_row_tween">Tween</string>
     <string name="pattern_annotation_command_failed">An annotation change was not saved. Dismiss this message, then try the action again with the markup tools.</string>
+    <string name="pro_demo_code">Enter demo code</string>
+    <string name="pro_demo_active">Pro demo active</string>
+    <string name="pro_demo_exit">Exit Pro demo</string>
+    <string name="pro_demo_failed">Could not activate the demo. Check the code and try again.</string>
 </resources>

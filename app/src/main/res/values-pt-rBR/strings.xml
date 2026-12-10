@@ -1287,4 +1287,8 @@
     <string name="project_yarn_edit_missing">Esta nota de fio já não pertence a este projeto. Feche o editor.</string>
     <string name="project_yarn_edit_invalid">Digite um nome para o fio.</string>
     <string name="project_yarn_edit_failed">Não foi possível salvar as alterações. O rascunho continua aqui. Tente novamente.</string>
+    <string name="pro_demo_code">Inserir código de demonstração</string>
+    <string name="pro_demo_active">Demonstração Pro ativa</string>
+    <string name="pro_demo_exit">Sair da demonstração Pro</string>
+    <string name="pro_demo_failed">Não foi possível ativar a demonstração. Confira o código e tente novamente.</string>
 </resources>

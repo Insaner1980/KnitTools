@@ -167,7 +167,7 @@ fun SettingsScreen(
                     proState.takeIf { proStateReady || it.status == ProStatus.TRIAL_ACTIVE }?.settingsStatusText(),
                 onClick = onUpgradeToPro,
             )
-            if (proState.status != ProStatus.PRO_PURCHASED) {
+            if (!proState.hasPermanentAccess) {
                 SettingsDivider()
                 SettingsActionRow(
                     label =
@@ -290,6 +290,10 @@ private fun ProState.settingsStatusText(): String =
 
         ProStatus.TRIAL_EXPIRED -> {
             stringResource(R.string.pro_status_trial_ended)
+        }
+
+        ProStatus.DEMO -> {
+            stringResource(R.string.pro_demo_active)
         }
 
         ProStatus.PRO_PURCHASED -> {

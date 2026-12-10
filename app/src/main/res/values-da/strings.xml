@@ -1254,4 +1254,8 @@
     <string name="project_yarn_edit_missing">Garnnoten hører ikke længere til dette projekt. Luk editoren.</string>
     <string name="project_yarn_edit_invalid">Indtast et garnnavn.</string>
     <string name="project_yarn_edit_failed">Ændringerne kunne ikke gemmes. Din kladde er stadig her. Prøv igen.</string>
+    <string name="pro_demo_code">Indtast demokode</string>
+    <string name="pro_demo_active">Pro-demo aktiv</string>
+    <string name="pro_demo_exit">Afslut Pro-demo</string>
+    <string name="pro_demo_failed">Demoen kunne ikke aktiveres. Tjek koden, og prøv igen.</string>
 </resources>

@@ -63,6 +63,9 @@ class ProManagerTest {
             assertFalse(purchased.value)
             purchased.value = true
             assertEquals(ProStatus.PRO_PURCHASED, manager.proState.value.status)
+            val startedAt = currentTime
+            assertTrue(manager.hasFeatureAfterInitialLoad(ProFeature.WIDGET))
+            assertEquals(startedAt, currentTime)
             every { ProPolicyTestControl.currentPurchased(true) } returns false
             assertTrue(manager.hasCurrentFeature(ProFeature.UNLIMITED_YARN))
             purchased.value = false

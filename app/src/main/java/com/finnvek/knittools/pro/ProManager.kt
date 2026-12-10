@@ -142,7 +142,7 @@ class ProManager
         suspend fun featureAccessAfterInitialLoad(feature: ProFeature): ProActionAccess {
             withTimeoutOrNull(INITIAL_STATE_WAIT_TIMEOUT_MS) {
                 initialStateReady.first { it }
-                if (proState.value.status != ProStatus.DEMO &&
+                if (!currentDemoActive &&
                     !ProPolicyTestControl.currentPurchaseStateReady(billingManager.purchaseStateReady.value)
                 ) {
                     ProPolicyTestControl.purchaseStateReady(billingManager.purchaseStateReady).first { it }

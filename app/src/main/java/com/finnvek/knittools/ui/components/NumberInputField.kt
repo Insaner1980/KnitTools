@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.MeasurementNumberError
@@ -222,6 +223,7 @@ fun LabeledTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -235,6 +237,7 @@ fun LabeledTextField(
             onValueChange = onValueChange,
             readOnly = readOnly,
             trailingIcon = trailingIcon,
+            visualTransformation = visualTransformation,
             modifier =
                 inputModifier
                     .fillMaxWidth()

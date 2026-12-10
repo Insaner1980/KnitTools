@@ -174,6 +174,15 @@ class TrialJourneyPresentationTest {
         compose.onNodeWithText("Visible").assertExists()
         compose.runOnIdle {
             assertEquals(0, consumed)
+            presentation.value = presentation.value.copy(status = ProStatus.DEMO)
+        }
+        advance(100)
+        compose.onNodeWithText("Hidden").assertExists()
+        compose.runOnIdle { presentation.value = presentation.value.copy(status = ProStatus.TRIAL_ACTIVE) }
+        advance(100)
+        compose.onNodeWithText("Visible").assertExists()
+        compose.runOnIdle {
+            assertEquals(0, consumed)
             presentation.value = presentation.value.copy(status = ProStatus.TRIAL_EXPIRED)
         }
         advance(100)

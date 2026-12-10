@@ -23,23 +23,24 @@ class ProActionAccessTest {
 
     @Test
     fun `every action context resolves each status readiness and existing content combination`() {
-        val lockedStatuses =
-            listOf(ProActionAccess.Locked, ProActionAccess.Trial, ProActionAccess.Locked, ProActionAccess.Allowed)
-        val allowedStatuses = List(ProStatus.entries.size) { ProActionAccess.Allowed }
-        val flags =
-            listOf(
-                Triple(true, false, lockedStatuses),
-                Triple(true, true, allowedStatuses),
-                Triple(false, false, allowedStatuses),
-                Triple(false, true, allowedStatuses),
-            )
         contexts.forEach { (context, feature) ->
-            flags.forEach { (needsEntitlement, alreadyUnlocked, expected) ->
-                ProStatus.entries.forEachIndexed { index, status ->
+            val flags = listOf(true to false, true to true, false to false, false to true)
+            for ((needsEntitlement, alreadyUnlocked) in flags) {
+                ProStatus.entries.forEach { status ->
+                    val expected =
+                        if (!needsEntitlement || alreadyUnlocked) {
+                            ProActionAccess.Allowed
+                        } else {
+                            when (status) {
+                                ProStatus.TRIAL_NOT_STARTED, ProStatus.TRIAL_EXPIRED -> ProActionAccess.Locked
+                                ProStatus.TRIAL_ACTIVE -> ProActionAccess.Trial
+                                ProStatus.PRO_PURCHASED, ProStatus.DEMO -> ProActionAccess.Allowed
+                            }
+                        }
                     listOf(false, true).forEach { ready ->
                         assertEquals(
                             "$context $status ready=$ready needs=$needsEntitlement unlocked=$alreadyUnlocked",
-                            if (ready) expected[index] else ProActionAccess.Unknown,
+                            if (ready) expected else ProActionAccess.Unknown,
                             proActionAccess(ProState(status), ready, feature, needsEntitlement, alreadyUnlocked),
                         )
                     }

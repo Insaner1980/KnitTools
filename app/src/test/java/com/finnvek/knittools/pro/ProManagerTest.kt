@@ -61,6 +61,11 @@ class ProManagerTest {
             assertEquals(ProStatus.DEMO, manager.proState.value.status)
             assertTrue(ProFeature.entries.all { manager.hasFeatureAfterInitialLoad(it) })
             assertFalse(purchased.value)
+            purchased.value = true
+            assertEquals(ProStatus.PRO_PURCHASED, manager.proState.value.status)
+            every { ProPolicyTestControl.currentPurchased(true) } returns false
+            assertTrue(manager.hasCurrentFeature(ProFeature.UNLIMITED_YARN))
+            purchased.value = false
             demoEnabled.value = false
             assertEquals(ProStatus.TRIAL_EXPIRED, manager.proState.value.status)
             assertFalse(manager.hasFeature(ProFeature.WIDGET))

@@ -35,6 +35,7 @@ import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,12 +55,24 @@ class TrialJourneyUiTest {
         org.junit.Assume.assumeTrue(ProPolicyTestControl.isActive)
         ProPolicyTestControl.reset()
         setTestProStatus(ProStatus.TRIAL_NOT_STARTED)
+        resetDemo()
     }
 
     @After
     fun tearDown() {
         store.clear()
-        if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
+        if (ProPolicyTestControl.isActive) {
+            try {
+                resetDemo()
+            } finally {
+                ProPolicyTestControl.reset()
+            }
+        }
+    }
+
+    private fun resetDemo() {
+        assertTrue(runBlocking { manager.deactivateDemo() })
+        compose.waitUntil(5_000) { manager.proState.value.status != ProStatus.DEMO }
     }
 
     @Test

@@ -89,7 +89,7 @@ internal fun rememberTrialJourneyVisible(
     val activeWithFacts = presentation.status == ProStatus.TRIAL_ACTIVE && presentation.facts != null
     val finished =
         presentation.status == ProStatus.TRIAL_EXPIRED ||
-            presentation.status in setOf(ProStatus.PRO_PURCHASED, ProStatus.DEMO)
+            presentation.status == ProStatus.PRO_PURCHASED
     LaunchedEffect(presentation.pending, presentation.ready, finished) {
         if (!presentation.pending) visible = false
         if (presentation.pending && presentation.ready && finished) {

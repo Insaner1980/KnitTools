@@ -72,6 +72,7 @@ import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.pro.TrialState
+import com.finnvek.knittools.repository.MemoryOnboardingPreferences
 import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.repository.ProjectFolderMutationResult
@@ -844,7 +845,11 @@ class ProjectFoldersScreenTest {
                 .RoomCounterTestFixture(database, context)
         val billing = BillingManager(context, CoroutineScope(Dispatchers.Main.immediate))
         proManager =
-            ProManager(TrialManager(context, Dispatchers.IO), billing, ProDemoAccess(context)).apply { initialize() }
+            ProManager(
+                TrialManager(context, Dispatchers.IO),
+                billing,
+                ProDemoAccess(MemoryOnboardingPreferences(), "unused"),
+            ).apply { initialize() }
         return ProjectListViewModel(
             repository = fixture.counterRepository(),
             proManager = proManager,

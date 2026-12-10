@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -34,6 +35,8 @@ class ProManager
         val initialStateReady: StateFlow<Boolean> = _initialStateReady.asStateFlow()
         private val _initialControlsReady = MutableStateFlow(false)
         val initialControlsReady: StateFlow<Boolean> = _initialControlsReady.asStateFlow()
+        @Volatile
+        private var currentDemoActive = false
         private var initialized = false
 
         @Suppress("TooGenericExceptionCaught")
@@ -52,7 +55,7 @@ class ProManager
                         ProPolicyTestControl.purchased(billingManager.isProPurchased),
                         ProPolicyTestControl.purchaseStateReady(billingManager.purchaseStateReady),
                         billingManager.purchaseQueryFailed,
-                        demoAccess.active,
+                        demoAccess.active.onEach { currentDemoActive = it },
                     ) { trial, isPurchased, purchaseStateReady, purchaseQueryFailed, demoActive ->
                         val state = resolveProState(trial, isPurchased, demoActive)
                         val entitlementAvailable = trial.isAvailable || isPurchased
@@ -123,7 +126,7 @@ class ProManager
             resolveProState(
                 ProPolicyTestControl.currentTrialState(trialManager.trialState.value),
                 ProPolicyTestControl.currentPurchased(billingManager.isProPurchased.value),
-                _proState.value.status == ProStatus.DEMO,
+                currentDemoActive,
             )
 
         suspend fun startTrial(): TrialStartResult = ProPolicyTestControl.startTrial { trialManager.startTrial() }

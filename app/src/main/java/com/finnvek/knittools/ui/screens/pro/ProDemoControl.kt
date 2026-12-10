@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.screens.pro
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,9 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.finnvek.knittools.R
 import com.finnvek.knittools.pro.ProStatus
+import com.finnvek.knittools.ui.components.CancelButton
+import com.finnvek.knittools.ui.components.LabeledTextField
+import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -35,31 +38,32 @@ internal fun ProDemoControl(
     if (active && failed) Text(stringResource(R.string.generic_error_unknown))
     if (open) {
         var code by remember { mutableStateOf("") }
-        AlertDialog(
+        ScrollableFormDialog(
             onDismissRequest = { open = false },
-            title = { Text(action) },
+            title = { Text(stringResource(R.string.knittools_pro)) },
             text = {
-                OutlinedTextField(
+                LabeledTextField(
+                    label = action,
                     value = code,
                     onValueChange = {
                         code = it
                         failed = false
                     },
-                    singleLine = true,
-                    isError = failed,
-                    supportingText = { if (failed) Text(stringResource(R.string.pro_demo_failed)) },
+                    errorMessage = if (failed) stringResource(R.string.pro_demo_failed) else null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = PasswordVisualTransformation(),
                 )
             },
             confirmButton = {
                 TextButton(enabled = code.isNotBlank(), onClick = {
                     scope.launch {
-                        if (activate(code)) open = false else failed = true
+                        failed = !activate(code)
+                        if (!failed) open = false
                     }
                 }) { Text(stringResource(R.string.confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) }
+                CancelButton(onClick = { open = false })
             },
         )
     }

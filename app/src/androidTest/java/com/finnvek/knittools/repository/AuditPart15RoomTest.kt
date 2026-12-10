@@ -20,10 +20,13 @@ import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.YarnCard
+import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProFeature
+import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
+import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.setTestProStatus
 import com.finnvek.knittools.ui.screens.insights.InsightsViewModel
 import com.finnvek.knittools.ui.screens.pattern.PatternImageImportPhase
@@ -49,6 +52,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Part 15 device boundaries: real Room, real repositories, synthetic entitlement inputs. */
@@ -102,16 +106,22 @@ class AuditPart15RoomTest {
             assertEquals("Blanket (2)", db.counterProjectDao().getProject(second.projectId)?.name)
         }
 
-    @Test fun allSevenGatesUseRealPolicyAndCounterYarnWritesAcrossFourStates() =
+    @Test fun allSevenGatesUseRealPolicyAndCounterYarnWritesAcrossAllStates() =
         runBlocking {
             val id = db.counterProjectDao().insert(CounterProjectEntity(name = "Gate matrix"))
-            val counters = counters()
-            val yarn = yarn()
+            val code = "A".repeat(32)
+            val verifier = MessageDigest.getInstance("SHA-256").digest(code.toByteArray()).toHexString()
+            val demo = ProDemoAccess(MemoryOnboardingPreferences(), verifier)
+            val manager = ProManager(TrialManager(app, Dispatchers.IO), app.billingManager.get(), demo)
+            manager.initialize()
+            val counters = counters(manager = manager)
+            val yarn = yarn(manager = manager)
             for (state in ProStatus.entries) {
-                status(state)
-                val allowed = state == ProStatus.TRIAL_ACTIVE || state == ProStatus.PRO_PURCHASED
+                if (state == ProStatus.DEMO) assertTrue(demo.activate(code)) else assertTrue(demo.deactivate())
+                status(state, manager)
+                val allowed = state in setOf(ProStatus.TRIAL_ACTIVE, ProStatus.PRO_PURCHASED, ProStatus.DEMO)
                 for (feature in features) {
-                    assertEquals("$state $feature", allowed, pro.hasFeature(feature))
+                    assertEquals("$state $feature", allowed, manager.hasFeature(feature))
                     assertTrue(ProState(state).hasFeature(feature, debugUnlockAllFeatures = true))
                     assertEquals(allowed, ProState(state).isPro)
                 }
@@ -122,8 +132,8 @@ class AuditPart15RoomTest {
                 }
                 assertEquals(allowed, yarn.saveCard(YarnCard(yarnName = "Gate $state")) != null)
             }
-            assertEquals(6, counters.getCountersForProject(id).first().size)
-            assertEquals(2, yarn.getAllCards().first().size)
+            assertEquals(9, counters.getCountersForProject(id).first().size)
+            assertEquals(3, yarn.getAllCards().first().size)
         }
 
     @Test fun rapidSecondaryCounterTapsKeepRoomWriteOrder() =
@@ -533,24 +543,33 @@ class AuditPart15RoomTest {
             assertEquals(7, db.counterProjectDao().getProject(id)?.stepSize)
         }
 
-    private fun counters(transactions: DatabaseTransactionRunner = fixture.transactionRunner) =
-        ProjectCounterRepository(db.projectCounterDao(), db.counterProjectDao(), pro, transactions)
+    private fun counters(
+        transactions: DatabaseTransactionRunner = fixture.transactionRunner,
+        manager: ProManager = pro,
+    ) =
+        ProjectCounterRepository(db.projectCounterDao(), db.counterProjectDao(), manager, transactions)
 
-    private fun yarn(transactions: DatabaseTransactionRunner = fixture.transactionRunner) =
+    private fun yarn(
+        transactions: DatabaseTransactionRunner = fixture.transactionRunner,
+        manager: ProManager = pro,
+    ) =
         YarnCardRepository(
             db.yarnCardDao(),
             db.counterProjectDao(),
             app,
             transactions,
             Dispatchers.IO,
-            proManager = pro,
+            proManager = manager,
         )
 
-    private suspend fun status(state: ProStatus) {
+    private suspend fun status(
+        state: ProStatus,
+        manager: ProManager = pro,
+    ) {
         setTestProStatus(state)
         withTimeout(10_000) {
-            pro.initialStateReady.first { it }
-            pro.proState.first { it.status == state }
+            manager.initialStateReady.first { it }
+            manager.proState.first { it.status == state }
         }
     }
 

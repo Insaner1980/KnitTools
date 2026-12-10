@@ -1287,4 +1287,8 @@
     <string name="project_yarn_edit_missing">Cette note de fil ne fait plus partie de ce projet. Fermez cet écran.</string>
     <string name="project_yarn_edit_invalid">Saisissez un nom de fil.</string>
     <string name="project_yarn_edit_failed">Impossible d’enregistrer les modifications. Votre brouillon est conservé. Réessayez.</string>
+    <string name="pro_demo_code">Saisir le code de démo</string>
+    <string name="pro_demo_active">Démo Pro active</string>
+    <string name="pro_demo_exit">Quitter la démo Pro</string>
+    <string name="pro_demo_failed">Impossible d’activer la démo. Vérifiez le code et réessayez.</string>
 </resources>

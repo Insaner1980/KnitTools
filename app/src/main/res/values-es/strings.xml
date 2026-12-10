@@ -1287,4 +1287,8 @@
     <string name="project_yarn_edit_missing">Esta nota de hilo ya no pertenece a este proyecto. Cierra el editor.</string>
     <string name="project_yarn_edit_invalid">Introduce un nombre de hilo.</string>
     <string name="project_yarn_edit_failed">No se pudieron guardar los cambios. Tu borrador sigue aquí. Inténtalo de nuevo.</string>
+    <string name="pro_demo_code">Introducir código de demostración</string>
+    <string name="pro_demo_active">Demostración Pro activa</string>
+    <string name="pro_demo_exit">Salir de la demostración Pro</string>
+    <string name="pro_demo_failed">No se pudo activar la demostración. Comprueba el código e inténtalo de nuevo.</string>
 </resources>

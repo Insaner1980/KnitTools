@@ -1254,4 +1254,8 @@
     <string name="project_yarn_edit_missing">Deze garennotitie hoort niet meer bij dit project. Sluit de editor.</string>
     <string name="project_yarn_edit_invalid">Voer een garennaam in.</string>
     <string name="project_yarn_edit_failed">De wijzigingen konden niet worden opgeslagen. Je concept blijft bewaard. Probeer het opnieuw.</string>
+    <string name="pro_demo_code">Democode invoeren</string>
+    <string name="pro_demo_active">Pro-demo actief</string>
+    <string name="pro_demo_exit">Pro-demo afsluiten</string>
+    <string name="pro_demo_failed">De demo kon niet worden geactiveerd. Controleer de code en probeer het opnieuw.</string>
 </resources>

@@ -6,17 +6,20 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
 import com.finnvek.knittools.R
+import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
@@ -31,6 +34,7 @@ import com.finnvek.knittools.ui.components.ProPromptSheet
 import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,11 +63,34 @@ class TrialJourneyUiTest {
     }
 
     @Test
+    fun demoCodeUnlocksRealFeaturesAndExitsWithoutRecordingAPurchase() {
+        val codeFile = File(app.noBackupFilesDir, "test-demo-code")
+        org.junit.Assume.assumeTrue("Run with a private demo credential fixture", codeFile.isFile)
+        val code = codeFile.readText().trim()
+        val viewModel = ProUpgradeViewModel(manager, app.billingManager.get(), TrialJourneyCoordinator())
+        store.put("upgrade", viewModel)
+        compose.setContent {
+            KnitToolsTheme {
+                ProUpgradeScreen(onBack = {}, onPurchase = { _, _ -> }, viewModelProvider = { viewModel })
+            }
+        }
+        compose.onNodeWithText(app.getString(R.string.pro_demo_code)).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(code)
+        compose.onNodeWithText(app.getString(R.string.confirm)).performClick()
+        compose.waitUntil(5_000) { manager.proState.value.status == ProStatus.DEMO }
+        assertTrue(ProFeature.entries.all(manager::hasFeature))
+        assertTrue(kotlinx.coroutines.runBlocking { ProDemoAccess(app).active.first() })
+        compose.onNodeWithText(app.getString(R.string.pro_demo_exit)).performScrollTo().performClick()
+        compose.waitUntil(5_000) { manager.proState.value.status == ProStatus.TRIAL_NOT_STARTED }
+        assertTrue(!manager.hasFeature(ProFeature.WIDGET))
+    }
+
+    @Test
     fun promptQueuesStartedJourneyBeforeResumingItsPendingActionOnce() {
         val coordinator = TrialJourneyCoordinator()
         val trialManager = TrialManager(app, Dispatchers.IO)
         val billingManager = app.billingManager.get()
-        val delayedManager = ProManager(trialManager, billingManager)
+        val delayedManager = ProManager(trialManager, billingManager, ProDemoAccess(app))
         val viewModel = ProPromptViewModel(delayedManager, trialManager, coordinator, billingManager)
         store.put("prompt", viewModel)
         val visible = mutableStateOf(true)

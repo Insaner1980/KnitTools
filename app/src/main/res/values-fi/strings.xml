@@ -1539,4 +1539,8 @@
     <string name="project_yarn_edit_invalid">Kirjoita langan nimi.</string>
     <string name="project_yarn_edit_failed">Muutoksia ei voitu tallentaa. Luonnoksesi on yhä tässä. Yritä uudelleen.</string>
     <string name="size_row_tween">Varhaisnuori</string>
+    <string name="pro_demo_code">Syötä demokoodi</string>
+    <string name="pro_demo_active">Pro-demo käytössä</string>
+    <string name="pro_demo_exit">Lopeta Pro-demo</string>
+    <string name="pro_demo_failed">Demon avaaminen epäonnistui. Tarkista koodi ja yritä uudelleen.</string>
 </resources>

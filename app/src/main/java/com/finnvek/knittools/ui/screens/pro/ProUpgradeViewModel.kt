@@ -57,6 +57,10 @@ class ProUpgradeViewModel
             }
         }
 
+        suspend fun activateDemo(code: String): Boolean = proManager.activateDemo(code)
+
+        suspend fun deactivateDemo(): Boolean = proManager.deactivateDemo()
+
         fun retryPurchaseState() = billingManager.refreshPurchasesOnResume()
 
         fun restorePurchases() {

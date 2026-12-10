@@ -17,7 +17,6 @@ import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.OnboardingStep
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
-import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.repository.CounterRepository
@@ -393,7 +392,7 @@ class OnboardingViewModel
 
         fun finishWithPro(draftId: String) =
             operate(step = OnboardingStep.Price, draftId = draftId) {
-                if (proReady.value && proState.value.status == ProStatus.PRO_PURCHASED) {
+                if (proReady.value && proState.value.hasPermanentAccess) {
                     finishDraft(it, confirmedPurchase = true)
                 }
             }

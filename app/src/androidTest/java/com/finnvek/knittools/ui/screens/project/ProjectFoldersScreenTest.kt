@@ -65,6 +65,7 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.ProjectCompletionSnapshot
 import com.finnvek.knittools.domain.model.ProjectFolderFilter
 import com.finnvek.knittools.domain.model.ProjectSortOrder
+import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
@@ -842,7 +843,8 @@ class ProjectFoldersScreenTest {
             com.finnvek.knittools.repository
                 .RoomCounterTestFixture(database, context)
         val billing = BillingManager(context, CoroutineScope(Dispatchers.Main.immediate))
-        proManager = ProManager(TrialManager(context, Dispatchers.IO), billing).apply { initialize() }
+        proManager =
+            ProManager(TrialManager(context, Dispatchers.IO), billing, ProDemoAccess(context)).apply { initialize() }
         return ProjectListViewModel(
             repository = fixture.counterRepository(),
             proManager = proManager,

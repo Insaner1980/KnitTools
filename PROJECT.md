@@ -9,7 +9,7 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | Inspected | November 30, 2026, Europe/Helsinki |
 | Checkout | Local working tree on `codex/welcome-privacy-measurement`, based on `67904fbd0b2bfd720b753e3a20f18d8566909909` |
 | App ID and namespace | `com.finnvek.knittools` |
-| Current app version | `1.0.0`, version code `4` |
+| Current app version | `1.0.0`, version code `5` |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
 | Room | Version 31, 20 tables, 219 columns, exported versions 1–31 |
@@ -936,6 +936,9 @@ Existing data is retained when trial/purchase access ends. Notes/secondary acces
 The Pro page is an editorial, cardless screen in this order: fixed-height craft illustration, heading and real personal facts when available, status pill, stitched `LaunchPriceTag` with the purchase action inside, outlined trial action, Pro Adds, trial journey, compact expandable Free Forever, and Restore purchases last. The illustration shrinks or disappears in short windows. A valid launch quote can show its original price, computed saving and deadline; those values come from Play rather than a hard-coded currency/discount. The expired-trial body appears only for expired status. Contextual prompts lead with the feature benefit and explain that the user-started 14-day trial requires no payment method and never becomes a charge. Purchased users do not receive an onboarding upsell; presentation uses loaded `ProStatus`, not debug feature unlock.
 
 `ProPriceDetails` supplies the same quote to Pro, contextual prompts and the trial-ended notice. The isolated onboarding preview may supply a simulated offer and local purchase dialog; it is not evidence of a real product, Play price or successful purchase. Missing product/price data does not disable an otherwise eligible local trial or free use. The planned launch campaign is one calendar month after actual public release in Europe/Helsinki; the public release date remains unset in repository instructions. The personal 14-day trial is independent and does not reserve a launch price.
+
+Settings → KnitTools Pro → Enter demo code grants reusable demonstration access on this installation, including after a restart. Exit Pro demo returns to the actual trial or Play purchase status. The credential is distributed privately in Play Console. The demo uses the normal Pro feature gates and never records a purchase or starts a trial.
+
 
 The Pro page and Settings display a known `TRIAL_ACTIVE` state while Play purchase readiness is unresolved. `ProPurchaseSection` renders the trial status pill before its loading or purchase-query-error branch, and Settings uses the same readiness-or-active-trial condition for its status text. Purchase readiness continues to govern paid offer and purchase presentation. The November 14 Maestro flow covers both surfaces and restart with Play purchase information unavailable. [ProUpgradeScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pro/ProUpgradeScreen.kt), [SettingsScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/settings/SettingsScreen.kt), and [Maestro testing](#maestro-visible-ui-flows)
 
@@ -2216,7 +2219,7 @@ The repository contains replacement public-facing text and a Play Data safety ch
 
 System is a selection mode in addition to the 12 translated locale options. Settings displays Brazilian Portuguese as `Português (Brasil)`. `AppLanguage.BRAZILIAN_PORTUGUESE` stores and applies `pt-BR`; existing Portuguese retains `pt`, its resources and saved preferences. `fromLanguageTag` matches the first tag case-insensitively before base-language fallback: `pt-BR`/`PT-br` select Brazilian Portuguese, while `pt-PT` and `pt-AO` fall back to `pt`. No separate Latin-American Spanish locale is configured. Android fallback handles unsupported device languages. Runtime language uses per-app platform/AppCompat APIs; DataStore is only the mirror/migration state. `supportsRtl` does not mean an Arabic/Hebrew translation or RTL device proof exists.
 
-The current locale inventory contains **1,673 translatable resource names per locale** with **1,632 strings and 41 plurals** across 12 locale directories including the base English resources. Name and type sets match across all 12 locales. The base English inventory comes from `strings.xml`, `strings_onboarding.xml` and `pattern_reading_assistance.xml`. Other locales can split the same names across additional files such as `reference_strings.xml`. Entries marked nontranslatable are excluded.
+The current locale inventory contains **1,677 translatable resource names per locale** with **1,636 strings and 41 plurals** across 12 locale directories including the base English resources. Name and type sets match across all 12 locales. The base English inventory comes from `strings.xml`, `strings_onboarding.xml` and `pattern_reading_assistance.xml`. Other locales can split the same names across additional files such as `reference_strings.xml`. Entries marked nontranslatable are excluded.
 
 `strings_onboarding.xml` currently has **311 named string/plural resources per locale**, included in the totals above. Name/type parity and placeholder/plural source contracts are distinct from editorial quality, Android ICU selection and rendered fit. An old audit count or hash is not current evidence after resources change.
 

@@ -85,7 +85,6 @@ import com.finnvek.knittools.domain.model.OnboardingDraft
 import com.finnvek.knittools.domain.model.OnboardingStep
 import com.finnvek.knittools.domain.model.canGoBack
 import com.finnvek.knittools.pro.ProPolicyTestControl
-import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.illustrationHeightFor
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
@@ -163,7 +162,7 @@ fun OnboardingRoute(
     }
     SideEffect { onStartupReady(draft != null || state.messageRes != null) }
     val finishOnboarding: () -> Unit = {
-        if (draft?.step == OnboardingStep.Price && price.pro.status == ProStatus.PRO_PURCHASED) {
+        if (draft?.step == OnboardingStep.Price && price.pro.hasPermanentAccess) {
             viewModel.finishWithPro(draft.id)
         } else {
             viewModel.finish()

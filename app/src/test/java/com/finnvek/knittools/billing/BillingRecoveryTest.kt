@@ -100,7 +100,7 @@ abstract class BillingRecoveryFixture {
         billing = newBillingManager()
         trial = mockk<TrialManager>(relaxed = true)
         every { trial.trialState } returns trialStates
-        pro = ProManager(trial, billing)
+        pro = ProManager(trial, billing, mockk { every { active } returns kotlinx.coroutines.flow.flowOf(false) })
         billing.initialize()
         pro.initialize()
         viewModel = ProUpgradeViewModel(pro, billing, TrialJourneyCoordinator())
@@ -210,7 +210,15 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
 
             billing.destroy()
             billing = newBillingManager()
-            val restartedPro = ProManager(trial, billing)
+            val restartedPro =
+                ProManager(
+                    trial,
+                    billing,
+                    mockk {
+                        every { active } returns
+                            kotlinx.coroutines.flow.flowOf(false)
+                    },
+                )
             coEvery { client.queryPurchasesAsync(any()) } returns
                 purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE)
             billing.initialize()

@@ -1271,4 +1271,8 @@
     <string name="project_yarn_edit_missing">Garnanteckningen tillhör inte längre detta projekt. Stäng redigeraren.</string>
     <string name="project_yarn_edit_invalid">Ange ett garnnamn.</string>
     <string name="project_yarn_edit_failed">Det gick inte att spara ändringarna. Ditt utkast finns kvar. Försök igen.</string>
+    <string name="pro_demo_code">Ange demokod</string>
+    <string name="pro_demo_active">Pro-demo aktiv</string>
+    <string name="pro_demo_exit">Avsluta Pro-demot</string>
+    <string name="pro_demo_failed">Demot kunde inte aktiveras. Kontrollera koden och försök igen.</string>
 </resources>

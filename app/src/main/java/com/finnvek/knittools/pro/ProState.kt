@@ -8,6 +8,7 @@ enum class ProStatus {
     TRIAL_ACTIVE,
     TRIAL_EXPIRED,
     PRO_PURCHASED,
+    DEMO,
 }
 
 enum class ProFeature {
@@ -32,8 +33,11 @@ data class ProState(
     val trialDaysRemaining: Int = 0,
     val trialStartTimestamp: Long = 0L,
 ) {
+    val hasPermanentAccess: Boolean
+        get() = status == ProStatus.PRO_PURCHASED || status == ProStatus.DEMO
+
     val isPro: Boolean
-        get() = status == ProStatus.PRO_PURCHASED || status == ProStatus.TRIAL_ACTIVE
+        get() = hasPermanentAccess || status == ProStatus.TRIAL_ACTIVE
 
     // Nykyinen tuotemalli on yksi Pro-taso: feature-parametri nimeää käyttöpaikan,
     // mutta ei vielä eriytä oikeuksia ominaisuuskohtaisesti.

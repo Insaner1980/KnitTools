@@ -72,6 +72,6 @@ class WidgetReadinessRuntimeTest {
         val app = ApplicationProvider.getApplicationContext<App>()
         // Do not initialize a BillingClient: its real response would race the synthetic delay.
         val billing = BillingManager(app, CoroutineScope(Dispatchers.Main.immediate))
-        return ProManager(TrialManager(app, Dispatchers.IO), billing).also { it.initialize() }
+        return ProManager(TrialManager(app, Dispatchers.IO), billing, ProDemoAccess(app)).also { it.initialize() }
     }
 }

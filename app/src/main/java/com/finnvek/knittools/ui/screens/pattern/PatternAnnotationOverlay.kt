@@ -299,7 +299,9 @@ private fun PointerInputChange.commitAnnotationGesture(
             actions.onCommitErase()
         }
 
-        PatternAnnotationTool.SELECT -> {}
+        PatternAnnotationTool.SELECT -> {
+            return
+        }
 
         else -> {
             if (moved) toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onAppendStrokePoint)

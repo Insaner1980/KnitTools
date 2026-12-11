@@ -186,10 +186,7 @@ class OnboardingViewModel
             val before = current.draft ?: return
             val draft = transform(before)
             if (draft == before) return
-            val firstDemoChange =
-                before.step == OnboardingStep.Counter && before.demoIncrements == 0 &&
-                    before.demoHistory.isEmpty() && before.demoCount == 0 && draft.demoCount != before.demoCount
-            val demoConsent = privacyChoices.value?.takeIf { firstDemoChange && it.usage == true }
+            val demoConsent = demoUseConsent(before, draft)
             _state.update { it.copy(draft = draft, messageRes = null) }
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 writes.withLock {
@@ -206,6 +203,16 @@ class OnboardingViewModel
                 }
                 demoConsent?.let(::trackDemoUse)
             }
+        }
+
+        private fun demoUseConsent(
+            before: OnboardingDraft,
+            after: OnboardingDraft,
+        ): PrivacyChoices? {
+            val firstDemoChange =
+                before.step == OnboardingStep.Counter && before.demoIncrements == 0 &&
+                    before.demoHistory.isEmpty() && before.demoCount == 0 && after.demoCount != before.demoCount
+            return privacyChoices.value?.takeIf { firstDemoChange && it.usage == true }
         }
 
         private fun trackDemoUse(consent: PrivacyChoices) {

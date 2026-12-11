@@ -581,12 +581,13 @@ class MainActivity : AppCompatActivity() {
                     requestId = requestId,
                     projectId = savedInstanceState.getLong(STATE_PENDING_COUNTER_LAUNCH_PROJECT_ID).takeIf { it > 0L },
                 )
-            } ?: counterLaunchValidation.requestFrom(
-                intent,
-                applicationContext,
-                ioDispatcher,
-                consumedCounterLaunchRequestId,
-            )
+            } ?: counterLaunchValidation
+                .requestFrom(
+                    intent,
+                    applicationContext,
+                    ioDispatcher,
+                    consumedCounterLaunchRequestId,
+                ).await()
     }
 
     private fun applyEdgeToEdgeIfNeeded(isDarkTheme: Boolean) {
@@ -689,12 +690,13 @@ class MainActivity : AppCompatActivity() {
                         counterLaunchValidation.clear()
                         null
                     } else {
-                        counterLaunchValidation.requestFrom(
-                            intent,
-                            applicationContext,
-                            ioDispatcher,
-                            consumedRequestId = null,
-                        )
+                        counterLaunchValidation
+                            .requestFrom(
+                                intent,
+                                applicationContext,
+                                ioDispatcher,
+                                consumedRequestId = null,
+                            ).await()
                     }
                 suppressPassiveTrialNotice =
                     openProUpgradeRequest ||

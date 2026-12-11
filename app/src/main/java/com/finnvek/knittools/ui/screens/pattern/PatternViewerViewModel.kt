@@ -511,11 +511,7 @@ class PatternViewerViewModel
                     documentMutationMutex.withLock {
                         val result = mutation()
                         if (!shouldPublishResult()) return@withLock
-                        when (val error = result.documentError()) {
-                            null -> onSuccess(result)
-                            ProjectDocumentError.UNAVAILABLE -> onUnavailable()
-                            else -> documentOperationState.setDocumentError(error)
-                        }
+                        documentOperationState.publishMutationResult(result, onSuccess, onUnavailable)
                     }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
@@ -536,6 +532,18 @@ class PatternViewerViewModel
             const val DOCUMENT_SHEET_VISIT_KEY = "projectDocumentSheetVisit"
         }
     }
+
+private fun MutableStateFlow<ProjectDocumentOperationState>.publishMutationResult(
+    result: ProjectDocumentMutationResult,
+    onSuccess: (ProjectDocumentMutationResult) -> Unit,
+    onUnavailable: () -> Unit,
+) {
+    when (val error = result.documentError()) {
+        null -> onSuccess(result)
+        ProjectDocumentError.UNAVAILABLE -> onUnavailable()
+        else -> setDocumentError(error)
+    }
+}
 
 private fun MutableStateFlow<ProjectDocumentOperationState>.setDocumentError(error: ProjectDocumentError?) {
     update { it.copy(error = error) }

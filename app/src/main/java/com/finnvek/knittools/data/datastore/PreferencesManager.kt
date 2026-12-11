@@ -244,8 +244,11 @@ class PreferencesManager
         private suspend fun migrateStoredLanguageToSystemIfNeeded(prefs: Preferences): Boolean {
             if (!systemLanguageHandoffStarted) {
                 val storedLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE])
-                if (storedLanguage != AppLanguage.SYSTEM && currentAppLanguageTags().isEmpty()) {
-                    if (!applyAppLanguage(storedLanguage)) return false
+                if (storedLanguage != AppLanguage.SYSTEM &&
+                    currentAppLanguageTags().isEmpty() &&
+                    !applyAppLanguage(storedLanguage)
+                ) {
+                    return false
                 }
                 systemLanguageHandoffStarted = true
             }

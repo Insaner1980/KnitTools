@@ -49,7 +49,9 @@ class CounterLaunchValidationTest {
 
             for (intent in invalidIntents) {
                 validation.activityAttempt = "prior-attempt"
-                assertNull(validation.requestFrom(intent, context, dispatcher, null))
+                val request = validation.requestFrom(intent, context, dispatcher, null)
+                assertTrue(request.isCompleted)
+                assertNull(request.await())
                 assertNull(validation.activityAttempt)
             }
         }
@@ -58,7 +60,10 @@ class CounterLaunchValidationTest {
     fun `handled launch ID returns without reading token storage`() =
         runTest {
             val validation = CounterLaunchValidation()
-            assertNull(validation.requestFrom(counterIntent("handled"), mockk<Context>(), dispatcher, "handled"))
+            val intent = counterIntent("handled")
+            val request = validation.requestFrom(intent, mockk<Context>(), dispatcher, "handled")
+            assertTrue(request.isCompleted)
+            assertNull(request.await())
         }
 
     @Test
@@ -70,19 +75,19 @@ class CounterLaunchValidationTest {
             val validation = CounterLaunchValidation()
             val expected = CounterLaunchRequest(requestId = launchId, projectId = 24L)
 
-            assertEquals(expected, validation.requestFrom(intent, context, dispatcher, null))
+            assertEquals(expected, validation.requestFrom(intent, context, dispatcher, null).await())
             val savedAttempt = requireNotNull(validation.activityAttempt)
             val resumed = CounterLaunchValidation().apply { activityAttempt = savedAttempt }
-            assertEquals(expected, resumed.requestFrom(intent, context, dispatcher, null))
+            assertEquals(expected, resumed.requestFrom(intent, context, dispatcher, null).await())
 
             val differentProject = CounterLaunchValidation().apply { activityAttempt = savedAttempt }
             val mismatchedIntent = counterIntent(launchId, projectId = 25L)
-            assertNull(differentProject.requestFrom(mismatchedIntent, context, dispatcher, null))
+            assertNull(differentProject.requestFrom(mismatchedIntent, context, dispatcher, null).await())
 
             val noProjectId = requireNotNull(CounterLaunchTokenStore.issueLaunchId(context))
             assertEquals(
                 CounterLaunchRequest(requestId = noProjectId),
-                validation.requestFrom(counterIntent(noProjectId, projectId = -1L), context, dispatcher, null),
+                validation.requestFrom(counterIntent(noProjectId, projectId = -1L), context, dispatcher, null).await(),
             )
         }
 

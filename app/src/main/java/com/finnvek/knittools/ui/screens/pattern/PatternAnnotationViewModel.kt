@@ -1265,12 +1265,7 @@ class PatternAnnotationViewModel
             viewModelScope.launch {
                 runCatching { command.apply(annotationRepository) }
                     .onSuccess { inverse ->
-                        if (command is PatternAnnotationCommand.Insert) analytics.track(UsageEvent.ANNOTATION_CREATED)
-                        if (command is PatternAnnotationCommand.Delete && savingEraseId == command.annotation.id &&
-                            editableAnnotations().any { it.id == command.annotation.id }
-                        ) {
-                            erasedAwaitingObservation[command.annotation.id] = command.annotation
-                        }
+                        recordAppliedAnnotationCommand(command)
                         interaction.update { state ->
                             if (currentEditContext() != commandContext) return@update state.copy(isSaving = false)
                             val updated = onSuccess(state).copy(isSaving = false)
@@ -1288,6 +1283,15 @@ class PatternAnnotationViewModel
                 savingStroke = null
                 savingEraseId = null
                 persistNextStroke()
+            }
+        }
+
+        private fun recordAppliedAnnotationCommand(command: PatternAnnotationCommand) {
+            if (command is PatternAnnotationCommand.Insert) analytics.track(UsageEvent.ANNOTATION_CREATED)
+            if (command is PatternAnnotationCommand.Delete && savingEraseId == command.annotation.id &&
+                editableAnnotations().any { it.id == command.annotation.id }
+            ) {
+                erasedAwaitingObservation[command.annotation.id] = command.annotation
             }
         }
 

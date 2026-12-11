@@ -14,6 +14,7 @@ import com.finnvek.knittools.domain.model.ActiveWorkSession
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.MainCounterLabelType
+import com.finnvek.knittools.domain.model.ProjectCompletionSnapshot
 import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.ProjectFolderFilter
 import com.finnvek.knittools.domain.model.ProjectFolderMoveDirection
@@ -571,11 +572,10 @@ class ProjectListViewModel
                         choice = choice.takeIf { expectedSession?.projectId == id },
                         expectedSession = expectedSession?.takeIf { it.projectId == id },
                     )
-                if (result is ProjectCompletionResult.CompletedNow) {
-                    analytics.track(UsageEvent.PROJECT_COMPLETED)
+                result.onNewCompletion(analytics) { snapshot ->
                     if (celebrateCompletion) {
-                        _pendingCompletion.value =
-                            ProjectCompletionCelebration(result.snapshot, projectLatestPhotoUris.value[id])
+                        val photoUri = projectLatestPhotoUris.value[id]
+                        _pendingCompletion.value = ProjectCompletionCelebration(snapshot, photoUri)
                     }
                 }
                 if (generation != selectionGeneration) return false
@@ -781,6 +781,15 @@ class ProjectListViewModel
             }
         }
     }
+
+private fun ProjectCompletionResult.onNewCompletion(
+    analytics: UsageAnalytics,
+    onCompleted: (ProjectCompletionSnapshot) -> Unit,
+) {
+    if (this !is ProjectCompletionResult.CompletedNow) return
+    analytics.track(UsageEvent.PROJECT_COMPLETED)
+    onCompleted(snapshot)
+}
 
 private const val SECONDS_PER_MINUTE = 60L
 

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.BadParcelableException
 import androidx.core.content.IntentCompat
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 private const val MIME_TYPE_PDF = "application/pdf"
 
@@ -12,35 +14,36 @@ private const val MIME_TYPE_PDF = "application/pdf"
  * Ladattu PDF-ohje avattiin tai jaettiin KnitToolsiin (esim. Ravelryn lataus). Palauttaa true,
  * kun intent oli PDF; intent tyhjennetään, jottei sama PDF tule uudelleen näkymän uudelleenluonnissa.
  */
-fun IncomingPdfViewModel.receiveFromIntent(
+suspend fun IncomingPdfViewModel.receiveFromIntent(
     intent: Intent?,
     contentResolver: ContentResolver,
+    ioDispatcher: CoroutineDispatcher,
     isNewIntent: Boolean = false,
 ): Boolean {
-    if (intent == null) return false
-    val uri = intent.pdfUri(contentResolver) ?: return false
+    val uri = intent?.sharedPdfCandidateUri() ?: return false
     if (isNewIntent) pdfIntentConsumed = false
+    if (intent.action == Intent.ACTION_VIEW && intent.type == null) {
+        val resolvedType =
+            withContext(ioDispatcher) {
+                runCatching { contentResolver.getType(uri) }.getOrNull()
+            }
+        if (resolvedType != MIME_TYPE_PDF) return false
+    }
     consumePdfIntent(uri, intent)
     return true
 }
 
-internal fun IncomingPdfViewModel.restoreInterruptedReceive(
-    intent: Intent?,
-    contentResolver: ContentResolver,
-): Boolean {
+internal fun IncomingPdfViewModel.restoreInterruptedReceive(intent: Intent?): Boolean {
     val uri = interruptedSourceUri?.takeIf(Uri::isSharedContentUri) ?: return false
     pdfIntentConsumed = receiving.value
-    consumePdfIntent(uri, intent?.takeIf { it.pdfUri(contentResolver) == uri })
+    consumePdfIntent(uri, intent?.takeIf { it.sharedPdfCandidateUri() == uri })
     return true
 }
 
-private fun Intent.pdfUri(contentResolver: ContentResolver): Uri? =
+private fun Intent.sharedPdfCandidateUri(): Uri? =
     when (action) {
         Intent.ACTION_VIEW -> {
-            data?.takeIf { source ->
-                source.isSharedContentUri() &&
-                    (type ?: runCatching { contentResolver.getType(source) }.getOrNull()) == MIME_TYPE_PDF
-            }
+            data?.takeIf { it.isSharedContentUri() && (type == null || type == MIME_TYPE_PDF) }
         }
 
         Intent.ACTION_SEND -> {

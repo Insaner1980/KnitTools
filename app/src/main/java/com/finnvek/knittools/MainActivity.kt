@@ -546,12 +546,12 @@ class MainActivity : AppCompatActivity() {
         restoreCounterLaunchRequest(savedInstanceState)
         openProUpgradeRequest = intent?.action == ACTION_OPEN_PRO_UPGRADE
         openWidgetProPromptRequest = intent?.action == ACTION_OPEN_WIDGET_PRO_PROMPT
-        val restoredPdf = incomingPdfViewModel.restoreInterruptedReceive(intent, contentResolver)
+        val restoredPdf = incomingPdfViewModel.restoreInterruptedReceive(intent)
         val isTextShare = handlePatternShareIntentIfNeeded(intent)
         val isShareImport =
             restoredPdf ||
                 isTextShare ||
-                incomingPdfViewModel.receiveFromIntent(intent, contentResolver)
+                incomingPdfViewModel.receiveFromIntent(intent, contentResolver, ioDispatcher)
         if (isShareImport) {
             counterLaunchRequest = null
             counterLaunchValidation.clear()
@@ -673,12 +673,17 @@ class MainActivity : AppCompatActivity() {
         launchRequestsReady = false
         openProUpgradeRequest = intent.action == ACTION_OPEN_PRO_UPGRADE
         openWidgetProPromptRequest = intent.action == ACTION_OPEN_WIDGET_PRO_PROMPT
-        val isShareImport =
-            handlePatternShareIntentIfNeeded(intent) ||
-                incomingPdfViewModel.receiveFromIntent(intent, contentResolver, isNewIntent = true)
         launchRequestJob?.cancel()
         launchRequestJob =
             lifecycleScope.launch {
+                val isShareImport =
+                    handlePatternShareIntentIfNeeded(intent) ||
+                        incomingPdfViewModel.receiveFromIntent(
+                            intent,
+                            contentResolver,
+                            ioDispatcher,
+                            isNewIntent = true,
+                        )
                 counterLaunchRequest =
                     if (isShareImport) {
                         counterLaunchValidation.clear()

@@ -75,7 +75,7 @@ class IncomingPdfDisplayNameTest {
                         ).also { store.put("incoming", it) }
                     }
                 withContext(Dispatchers.Main) {
-                    assertTrue(model.receiveFromIntent(intent, resolver))
+                    assertTrue(model.receiveFromIntent(intent, resolver, Dispatchers.IO))
                 }
                 val pdf = withTimeout(10_000) { model.pending.filterNotNull().first() }
                 pendingCopy = pdf.localUri

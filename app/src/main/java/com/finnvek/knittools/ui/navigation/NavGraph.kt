@@ -286,6 +286,7 @@ fun KnitToolsNavHost(
 
     LaunchedEffect(effectiveCounterLaunch?.requestId) {
         if (effectiveCounterLaunch == null) return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first()
         navController.navigateToTopLevel(TopLevelDestination.Projects)
         navController.navigateSingleTopTo(Screen.Counter.route)
     }

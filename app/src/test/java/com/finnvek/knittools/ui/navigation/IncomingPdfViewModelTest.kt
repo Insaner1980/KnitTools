@@ -29,8 +29,10 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -78,7 +80,7 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
             mockkStatic(IntentCompat::class)
             try {
                 every { IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) } returns source
-                assertTrue(model.receiveFromIntent(intent, resolver))
+                assertTrue(model.receiveFromIntent(intent, resolver, dispatcher))
                 runCurrent()
                 assertEquals(suggestedName, model.pending.value?.suggestedName)
 
@@ -158,22 +160,29 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
                     IntentCompat.getParcelableExtra(missingSendStream, Intent.EXTRA_STREAM, Uri::class.java)
                 } returns null
                 every { IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java) } returns source
-                assertFalse(model.receiveFromIntent(null, resolver))
-                assertFalse(model.receiveFromIntent(missingViewData, resolver))
+                assertFalse(model.receiveFromIntent(null, resolver, dispatcher))
+                assertFalse(model.receiveFromIntent(missingViewData, resolver, dispatcher))
                 every { resolver.getType(source) } returns "text/plain"
-                assertFalse(model.receiveFromIntent(unresolvedView, resolver))
-                assertFalse(model.receiveFromIntent(missingSendStream, resolver))
-                assertFalse(model.receiveFromIntent(wrongSendMime, resolver))
+                val mimeDispatcher = StandardTestDispatcher(testScheduler)
+                val untypedRequest =
+                    async(start = CoroutineStart.UNDISPATCHED) {
+                        model.receiveFromIntent(unresolvedView, resolver, mimeDispatcher)
+                    }
+                verify(exactly = 0) { resolver.getType(source) }
+                assertFalse(untypedRequest.await())
+                assertFalse(model.receiveFromIntent(missingSendStream, resolver, dispatcher))
+                assertFalse(model.receiveFromIntent(wrongSendMime, resolver, dispatcher))
                 runCurrent()
                 assertNull(model.pending.value)
                 coVerify(exactly = 0) { storage.copyPdfToInternal(any(), any(), any(), any()) }
 
-                assertTrue(model.receiveFromIntent(pdfIntent(Intent.ACTION_VIEW, "application/pdf", source), resolver))
+                val typedView = pdfIntent(Intent.ACTION_VIEW, "application/pdf", source)
+                assertTrue(model.receiveFromIntent(typedView, resolver, dispatcher))
                 runCurrent()
                 every { resolver.getType(source) } returns "application/pdf"
-                assertTrue(model.receiveFromIntent(unresolvedView, resolver, isNewIntent = true))
+                assertTrue(model.receiveFromIntent(unresolvedView, resolver, dispatcher, isNewIntent = true))
                 runCurrent()
-                assertTrue(model.receiveFromIntent(send, resolver, isNewIntent = true))
+                assertTrue(model.receiveFromIntent(send, resolver, dispatcher, isNewIntent = true))
                 runCurrent()
 
                 coVerify(exactly = 3) { storage.copyPdfToInternal(context, 0L, source, "Chart.pdf") }
@@ -202,7 +211,7 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
             receiving.receive(uri)
             runCurrent()
 
-            assertTrue(receiving.restoreInterruptedReceive(intent = null, context.contentResolver))
+            assertTrue(receiving.restoreInterruptedReceive(intent = null))
             runCurrent()
             coVerify(exactly = 1) { storage.copyPdfToInternal(context, 0L, uri, "Interrupted.pdf") }
             val restoredState = SavedStateHandle(state.keys().associateWith { key -> state.get<Any?>(key) })
@@ -212,12 +221,12 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
             coEvery { storage.copyPdfToInternal(context, 0L, uri, "Interrupted.pdf") } returns NEW_PDF_URI
             val restored = viewModel(restoredState)
             restored.pdfIntentConsumed = true
-            assertTrue(restored.restoreInterruptedReceive(intent = null, context.contentResolver))
+            assertTrue(restored.restoreInterruptedReceive(intent = null))
             advanceUntilIdle()
 
             assertEquals(NEW_PDF_URI, restored.pending.value?.localUri)
             assertFalse(restored.receiving.value)
-            assertFalse(restored.restoreInterruptedReceive(intent = null, context.contentResolver))
+            assertFalse(restored.restoreInterruptedReceive(intent = null))
             coVerify(exactly = 2) { storage.copyPdfToInternal(context, 0L, uri, "Interrupted.pdf") }
         }
 

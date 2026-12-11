@@ -22,27 +22,29 @@ internal class CounterLaunchValidation : ViewModel() {
     private var pending: Pair<CounterLaunchIntentData, Deferred<CounterLaunchIntentData>>? = null
     var activityAttempt: String? = null
 
-    suspend fun requestFrom(
+    fun requestFrom(
         intent: Intent?,
         applicationContext: Context,
         dispatcher: CoroutineDispatcher,
         consumedRequestId: String?,
-    ): CounterLaunchRequest? {
+    ): Deferred<CounterLaunchRequest?> {
         val launchId = intent?.getStringExtra(EXTRA_COUNTER_LAUNCH_ID)
         if (intent?.getBooleanExtra(EXTRA_OPEN_COUNTER, false) != true || launchId.isNullOrBlank()) {
             clear()
-            return null
+            return CompletableDeferred(value = null)
         }
-        if (launchId == consumedRequestId) return null
+        if (launchId == consumedRequestId) return CompletableDeferred(value = null)
         val projectId = intent.getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L }
         val attempt = activityAttempt ?: UUID.randomUUID().toString().also { activityAttempt = it }
         val receipt = "$attempt:$projectId"
         val data = CounterLaunchIntentData(shouldOpenCounter = true, projectId = projectId, launchId = launchId)
-        val validated =
+        val validation =
             validateAsync(data, dispatcher) { candidateLaunchId ->
                 CounterLaunchTokenStore.consumeLaunchId(applicationContext, candidateLaunchId, receipt)
-            }.await()
-        return CounterLaunchRequest.fromIntentData(validated, consumedRequestId)
+            }
+        return viewModelScope.async {
+            CounterLaunchRequest.fromIntentData(validation.await(), consumedRequestId)
+        }
     }
 
     fun validateAsync(

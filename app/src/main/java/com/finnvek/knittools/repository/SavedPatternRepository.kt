@@ -147,12 +147,7 @@ class SavedPatternRepository
                         val existingUrl =
                             current.toDomain().webPatternUrlOrNull
                                 ?: return@run WebPatternMutationResult.NotEditableAsWebPattern
-                        if (validated.url.originalUrl != existingUrl.originalUrl) {
-                            if (validated.url.isRavelryPattern) return@run WebPatternMutationResult.RavelryOwnedUrl
-                            findWebPatternDuplicate(validated.url, excludingPatternId = patternId)?.let { duplicate ->
-                                return@run WebPatternMutationResult.Duplicate(duplicate.id)
-                            }
-                        }
+                        webPatternUrlChangeError(existingUrl, validated.url, patternId)?.let { return@run it }
 
                         val now = System.currentTimeMillis()
                         val updatedAt = if (now > current.updatedAt) now else Math.addExact(current.updatedAt, 1L)
@@ -386,6 +381,18 @@ class SavedPatternRepository
                 SavedPatternDeleteTransactionResult.NotWebPattern -> {
                     SavedPatternDeleteResult.NotWebPattern
                 }
+            }
+        }
+
+        private suspend fun webPatternUrlChangeError(
+            current: WebPatternUrl,
+            replacement: WebPatternUrl,
+            patternId: Long,
+        ): WebPatternMutationResult? {
+            if (replacement.originalUrl == current.originalUrl) return null
+            if (replacement.isRavelryPattern) return WebPatternMutationResult.RavelryOwnedUrl
+            return findWebPatternDuplicate(replacement, excludingPatternId = patternId)?.let {
+                WebPatternMutationResult.Duplicate(it.id)
             }
         }
 

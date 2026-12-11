@@ -183,20 +183,24 @@ class BillingManager
                     }
 
                     override fun onBillingServiceDisconnected() {
-                        if (billingClient !== client) return
-                        disconnectGeneration++
-                        purchaseFlowDisconnected = _purchaseFlowInFlight.value
-                        // Automaattinen uudelleenyhdistys ei kutsu onBillingSetupFinishediä uudelleen.
-                        // Tarjous säilyy, ja uusi haku yhdistää palvelun ja päivittää tai mitätöi sen.
-                        if (productQueryJob?.isActive == true) {
-                            refreshProductAfterQuery = true
-                        } else {
-                            retryProductDetails()
-                        }
-                        if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
+                        handleBillingDisconnection(client)
                     }
                 },
             )
+        }
+
+        private fun handleBillingDisconnection(client: BillingClient) {
+            if (billingClient !== client) return
+            disconnectGeneration++
+            purchaseFlowDisconnected = _purchaseFlowInFlight.value
+            // Automaattinen uudelleenyhdistys ei kutsu onBillingSetupFinishediä uudelleen.
+            // Tarjous säilyy, ja uusi haku yhdistää palvelun ja päivittää tai mitätöi sen.
+            if (productQueryJob?.isActive == true) {
+                refreshProductAfterQuery = true
+            } else {
+                retryProductDetails()
+            }
+            if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
         }
 
         private fun scheduleConnectionRetry(): Boolean {
@@ -329,20 +333,23 @@ class BillingManager
                             }
                         }
                     } finally {
-                        if (generation == productQueryGeneration) {
-                            productQueryJob = null
-                            if (refreshProductAfterQuery) {
-                                refreshProductAfterQuery = false
-                                retryProductDetails()
-                            } else {
-                                _productQueryInFlight.value = false
-                            }
-                        }
+                        finishProductQuery(generation)
                     }
                 }
             productQueryJob = query
             _productQueryInFlight.value = true
             if (!query.start()) _productQueryInFlight.value = false
+        }
+
+        private fun finishProductQuery(generation: Long) {
+            if (generation != productQueryGeneration) return
+            productQueryJob = null
+            if (refreshProductAfterQuery) {
+                refreshProductAfterQuery = false
+                retryProductDetails()
+            } else {
+                _productQueryInFlight.value = false
+            }
         }
 
         suspend fun restorePurchasesWithResult(): RestorePurchasesResult {

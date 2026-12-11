@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -30,7 +33,6 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.MeasurementNumberError
@@ -223,7 +225,6 @@ fun LabeledTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -237,7 +238,6 @@ fun LabeledTextField(
             onValueChange = onValueChange,
             readOnly = readOnly,
             trailingIcon = trailingIcon,
-            visualTransformation = visualTransformation,
             modifier =
                 inputModifier
                     .fillMaxWidth()
@@ -265,6 +265,39 @@ fun LabeledTextField(
             interactionSource = interactionSource,
         )
         InputFieldSupportingText(errorMessage, supportingText)
+    }
+}
+
+@Composable
+internal fun LabeledSecureTextField(
+    state: TextFieldState,
+    label: String,
+    errorMessage: String?,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    Column {
+        LabelWithInfo(label = label, info = null)
+        Spacer(modifier = Modifier.height(8.dp))
+        SecureTextField(
+            state = state,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .inputFieldBorder(isFocused, errorMessage != null)
+                    .semantics {
+                        contentDescription = label
+                        errorMessage?.let { error(it) }
+                    },
+            textStyle = MaterialTheme.typography.titleSmall,
+            textObfuscationMode = TextObfuscationMode.Hidden,
+            isError = errorMessage != null,
+            shape = InputFieldShape,
+            colors = cardTextFieldColors(),
+            interactionSource = interactionSource,
+        )
+        InputFieldSupportingText(errorMessage, supportingText = null)
     }
 }
 

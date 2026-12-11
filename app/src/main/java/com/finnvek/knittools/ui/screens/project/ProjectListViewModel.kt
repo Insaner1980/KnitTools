@@ -572,11 +572,7 @@ class ProjectListViewModel
                         expectedSession = expectedSession?.takeIf { it.projectId == id },
                     )
                 if (result is ProjectCompletionResult.CompletedNow) {
-                    analytics.track(UsageEvent.PROJECT_COMPLETED)
-                    if (celebrateCompletion) {
-                        _pendingCompletion.value =
-                            ProjectCompletionCelebration(result.snapshot, projectLatestPhotoUris.value[id])
-                    }
+                    recordProjectCompletion(id, result, celebrateCompletion)
                 }
                 if (generation != selectionGeneration) return false
                 val successful =
@@ -588,6 +584,18 @@ class ProjectListViewModel
                 _pendingCompletionSessionAction.update { it?.copy(projectIds = it.projectIds - id) }
             }
             return true
+        }
+
+        private fun recordProjectCompletion(
+            projectId: Long,
+            result: ProjectCompletionResult.CompletedNow,
+            celebrate: Boolean,
+        ) {
+            analytics.track(UsageEvent.PROJECT_COMPLETED)
+            if (celebrate) {
+                _pendingCompletion.value =
+                    ProjectCompletionCelebration(result.snapshot, projectLatestPhotoUris.value[projectId])
+            }
         }
 
         private fun handleProjectCompletionResult(

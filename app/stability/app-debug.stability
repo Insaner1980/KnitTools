@@ -447,7 +447,16 @@ public fun com.finnvek.knittools.ui.components.LabeledCounterImageButton(imageRe
     - badgeContentDescription: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, label: kotlin.String, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String?, inputModifier: androidx.compose.ui.Modifier, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions, errorMessage: kotlin.String?, supportingText: kotlin.String?, enabled: kotlin.Boolean, onFocusLost: kotlin.Function0<kotlin.Unit>?, singleLine: kotlin.Boolean, maxLines: kotlin.Int, readOnly: kotlin.Boolean, trailingIcon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, visualTransformation: androidx.compose.ui.text.input.VisualTransformation): kotlin.Unit
+internal fun com.finnvek.knittools.ui.components.LabeledSecureTextField(state: androidx.compose.foundation.text.input.TextFieldState, label: kotlin.String, errorMessage: kotlin.String?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (String is immutable)
+    - errorMessage: STABLE (class with no mutable properties)
+
+@Composable
+public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, label: kotlin.String, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String?, inputModifier: androidx.compose.ui.Modifier, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions, errorMessage: kotlin.String?, supportingText: kotlin.String?, enabled: kotlin.Boolean, onFocusLost: kotlin.Function0<kotlin.Unit>?, singleLine: kotlin.Boolean, maxLines: kotlin.Int, readOnly: kotlin.Boolean, trailingIcon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -467,7 +476,6 @@ public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.St
     - maxLines: STABLE (primitive type)
     - readOnly: STABLE (primitive type)
     - trailingIcon: STABLE (composable function type)
-    - visualTransformation: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.finnvek.knittools.ui.components.LaunchPriceTag(offer: com.finnvek.knittools.billing.SelectedOneTimeOffer, modifier: androidx.compose.ui.Modifier, onBuy: kotlin.Function0<kotlin.Unit>?, buyEnabled: kotlin.Boolean, buyInFlight: kotlin.Boolean, buyTestTag: kotlin.String?): kotlin.Unit
@@ -5056,13 +5064,13 @@ internal fun com.finnvek.knittools.ui.screens.pro.ProAddsSection(modifier: andro
     - order: RUNTIME (requires runtime check)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pro.ProDemoControl(status: com.finnvek.knittools.pro.ProStatus, activate: kotlin.coroutines.SuspendFunction1<kotlin.String, kotlin.Boolean>, deactivate: kotlin.coroutines.SuspendFunction0<kotlin.Boolean>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pro.ProDemoControl(status: com.finnvek.knittools.pro.ProStatus, activate: kotlin.Function1<kotlin.String, kotlinx.coroutines.Deferred<kotlin.Boolean>>, deactivate: kotlin.Function0<kotlinx.coroutines.Deferred<kotlin.Boolean>>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - status: STABLE (class with no mutable properties)
-    - activate: UNKNOWN (interface or non-final class; concrete implementation unknown)
-    - deactivate: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - activate: STABLE (function type)
+    - deactivate: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pro.ProFreeFeatureList(): kotlin.Unit

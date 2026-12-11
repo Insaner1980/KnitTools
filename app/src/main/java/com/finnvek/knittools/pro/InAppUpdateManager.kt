@@ -82,39 +82,43 @@ class InAppUpdateManager
                 .addOnSuccessListener { info ->
                     if (resumeCheck !== request) return@addOnSuccessListener
                     resumeCheck = null
-                    updateFlowInProgress = false
-                    val availability = info.updateAvailability()
-                    if (availability == UpdateAvailability.UNKNOWN && installRetryPending) {
-                        notifyUpdateDownloaded()
-                        return@addOnSuccessListener
-                    }
-                    if (availability != UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                        installRetryPending = false
-                        completingPromptId = 0L
-                        _downloadedUpdatePromptId.value = 0L
-                        return@addOnSuccessListener
-                    }
-                    val status = info.installStatus()
-                    if (status == InstallStatus.DOWNLOADED ||
-                        (status == InstallStatus.UNKNOWN && installRetryPending)
-                    ) {
-                        notifyUpdateDownloaded()
-                    } else {
-                        installRetryPending = false
-                        if (status == InstallStatus.CANCELED ||
-                            status == InstallStatus.FAILED ||
-                            status == InstallStatus.INSTALLED
-                        ) {
-                            completingPromptId = 0L
-                        }
-                        _downloadedUpdatePromptId.value = 0L
-                    }
+                    applyResumedUpdateInfo(info)
                 }.addOnFailureListener {
                     if (resumeCheck === request) {
                         resumeCheck = null
                         if (installRetryPending) notifyUpdateDownloaded()
                     }
                 }
+        }
+
+        private fun applyResumedUpdateInfo(info: AppUpdateInfo) {
+            updateFlowInProgress = false
+            val availability = info.updateAvailability()
+            if (availability == UpdateAvailability.UNKNOWN && installRetryPending) {
+                notifyUpdateDownloaded()
+                return
+            }
+            if (availability != UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                installRetryPending = false
+                completingPromptId = 0L
+                _downloadedUpdatePromptId.value = 0L
+                return
+            }
+            val status = info.installStatus()
+            if (status == InstallStatus.DOWNLOADED ||
+                (status == InstallStatus.UNKNOWN && installRetryPending)
+            ) {
+                notifyUpdateDownloaded()
+            } else {
+                installRetryPending = false
+                if (status == InstallStatus.CANCELED ||
+                    status == InstallStatus.FAILED ||
+                    status == InstallStatus.INSTALLED
+                ) {
+                    completingPromptId = 0L
+                }
+                _downloadedUpdatePromptId.value = 0L
+            }
         }
 
         fun onUpdateFlowResult(

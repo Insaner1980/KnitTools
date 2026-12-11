@@ -21,6 +21,7 @@ suspend fun IncomingPdfViewModel.receiveFromIntent(
     isNewIntent: Boolean = false,
 ): Boolean {
     val uri = intent?.sharedPdfCandidateUri() ?: return false
+    if (isNewIntent) pdfIntentConsumed = false
     if (intent.action == Intent.ACTION_VIEW && intent.type == null) {
         val resolvedType =
             withContext(ioDispatcher) {
@@ -28,7 +29,6 @@ suspend fun IncomingPdfViewModel.receiveFromIntent(
             }
         if (resolvedType != MIME_TYPE_PDF) return false
     }
-    if (isNewIntent) pdfIntentConsumed = false
     consumePdfIntent(uri, intent)
     return true
 }

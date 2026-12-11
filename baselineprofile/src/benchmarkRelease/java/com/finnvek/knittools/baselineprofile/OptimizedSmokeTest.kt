@@ -2,6 +2,7 @@ package com.finnvek.knittools.baselineprofile
 
 import android.app.DownloadManager
 import android.content.Intent
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
@@ -340,7 +341,11 @@ class OptimizedSmokeTest {
             device.pressHome()
             text("Widget project")
             text("3")
-            shell("am stop-app ${SmokeDevice.PACKAGE}")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                shell("am stop-app ${SmokeDevice.PACKAGE}")
+            } else {
+                killInBackground()
+            }
             assertTrue("The counter must start from a stopped process", shell("pidof ${SmokeDevice.PACKAGE}").isBlank())
             tap("Widget project")
             text("Widget project")

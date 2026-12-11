@@ -180,7 +180,12 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
                 assertTrue(model.receiveFromIntent(typedView, resolver, dispatcher))
                 runCurrent()
                 every { resolver.getType(source) } returns "application/pdf"
-                assertTrue(model.receiveFromIntent(unresolvedView, resolver, dispatcher, isNewIntent = true))
+                val newViewRequest =
+                    async(start = CoroutineStart.UNDISPATCHED) {
+                        model.receiveFromIntent(unresolvedView, resolver, mimeDispatcher, isNewIntent = true)
+                    }
+                assertFalse("The new VIEW intent is unconsumed while MIME lookup is pending", model.pdfIntentConsumed)
+                assertTrue(newViewRequest.await())
                 runCurrent()
                 assertTrue(model.receiveFromIntent(send, resolver, dispatcher, isNewIntent = true))
                 runCurrent()

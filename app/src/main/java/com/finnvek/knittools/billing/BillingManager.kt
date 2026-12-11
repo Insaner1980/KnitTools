@@ -159,48 +159,46 @@ class BillingManager
         private fun startBillingConnection() {
             val client = billingClient ?: return
             connectionAttempt++
-            client.startConnection(
-                object : BillingClientStateListener {
-                    override fun onBillingSetupFinished(result: BillingResult) {
-                        if (billingClient !== client) return
-                        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-                            if (scheduleConnectionRetry()) return
-                            connectionAttempt = 0
-                            _purchaseQueryFailed.value = !_purchaseStateReady.value
-                            resetProductDetails(unavailable = result.toUserMessage())
-                            return
-                        }
-                        connectionAttempt = 0
-                        connectionRetryJob?.cancel()
-                        connectionRetryJob = null
-                        scope.launch {
-                            if (inFlightPurchaseQueryGeneration == null) {
-                                queryPurchases()
-                            }
-                            retryProductDetails()
-                        }
-                        initialConnectionReady.value = true
-                    }
-
-                    override fun onBillingServiceDisconnected() {
-                        handleBillingDisconnection(client)
-                    }
-                },
-            )
+            client.startConnection(ConnectionListener(client))
         }
 
-        private fun handleBillingDisconnection(client: BillingClient) {
-            if (billingClient !== client) return
-            disconnectGeneration++
-            purchaseFlowDisconnected = _purchaseFlowInFlight.value
-            // Automaattinen uudelleenyhdistys ei kutsu onBillingSetupFinishediä uudelleen.
-            // Tarjous säilyy, ja uusi haku yhdistää palvelun ja päivittää tai mitätöi sen.
-            if (productQueryJob?.isActive == true) {
-                refreshProductAfterQuery = true
-            } else {
-                retryProductDetails()
+        private inner class ConnectionListener(
+            private val client: BillingClient,
+        ) : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                if (billingClient !== client) return
+                if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                    if (scheduleConnectionRetry()) return
+                    connectionAttempt = 0
+                    _purchaseQueryFailed.value = !_purchaseStateReady.value
+                    resetProductDetails(unavailable = result.toUserMessage())
+                    return
+                }
+                connectionAttempt = 0
+                connectionRetryJob?.cancel()
+                connectionRetryJob = null
+                scope.launch {
+                    if (inFlightPurchaseQueryGeneration == null) {
+                        queryPurchases()
+                    }
+                    retryProductDetails()
+                }
+                initialConnectionReady.value = true
             }
-            if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
+
+            override fun onBillingServiceDisconnected() {
+                if (billingClient !== client) return
+                disconnectGeneration++
+                purchaseFlowDisconnected = _purchaseFlowInFlight.value
+                // Automatic reconnection does not rerun onBillingSetupFinished.
+                // Keep the offer until the next query refreshes or invalidates it.
+                if (productQueryJob?.isActive == true) {
+                    refreshProductAfterQuery = true
+                } else {
+                    retryProductDetails()
+                }
+                if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
+            }
         }
 
         private fun scheduleConnectionRetry(): Boolean {
@@ -325,31 +323,30 @@ class BillingManager
                 scope.launch(start = CoroutineStart.LAZY) {
                     try {
                         val result = client.queryProProductDetails()
-                        if (billingClient === client && generation == productQueryGeneration) {
-                            if (result == null) {
-                                clearProductQuote(unavailable = BillingUserMessage.PURCHASE_FAILED)
-                            } else {
-                                applyProductDetailsResult(result)
-                            }
+                        when {
+                            billingClient !== client || generation != productQueryGeneration -> Unit
+                            result == null -> clearProductQuote(unavailable = BillingUserMessage.PURCHASE_FAILED)
+                            else -> applyProductDetailsResult(result)
                         }
                     } finally {
-                        finishProductQuery(generation)
+                        val isCurrentQuery = generation == productQueryGeneration
+                        when {
+                            isCurrentQuery && refreshProductAfterQuery -> {
+                                productQueryJob = null
+                                refreshProductAfterQuery = false
+                                retryProductDetails()
+                            }
+
+                            isCurrentQuery -> {
+                                productQueryJob = null
+                                _productQueryInFlight.value = false
+                            }
+                        }
                     }
                 }
             productQueryJob = query
             _productQueryInFlight.value = true
             if (!query.start()) _productQueryInFlight.value = false
-        }
-
-        private fun finishProductQuery(generation: Long) {
-            if (generation != productQueryGeneration) return
-            productQueryJob = null
-            if (refreshProductAfterQuery) {
-                refreshProductAfterQuery = false
-                retryProductDetails()
-            } else {
-                _productQueryInFlight.value = false
-            }
         }
 
         suspend fun restorePurchasesWithResult(): RestorePurchasesResult {

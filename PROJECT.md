@@ -2279,12 +2279,12 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 | Tool/library | Current declared version | Role |
 | --- | --- | --- |
 | Android Gradle Plugin | 9.5.3 | App/test plugin, built-in Kotlin toolchain |
-| Kotlin Compose/serialization plugin | 2.4.21 | Compose compiler and serialization |
+| Kotlin Compose/serialization plugin | 2.5.0 | Compose compiler and serialization |
 | KSP | 2.3.14 | Room/Hilt code generation |
 | Compose BOM | 2026.11.01 | UI, Foundation, Animation, Material 3, tooling/tests |
 | Navigation Compose | 2.10.2 | Current route graphs |
 | Lifecycle | 2.11.1 | ViewModel/lifecycle-aware collection/process lifecycle |
-| Hilt / AndroidX Hilt | 2.60.1 / 1.4.0 | Injection / Compose ViewModel integration |
+| Hilt / AndroidX Hilt | 2.61 / 1.4.0 | Injection / Compose ViewModel integration |
 | Room | 2.8.5 | Persistence/compiler/testing |
 | Coroutines | 1.11.0 | Core/Android/Play integration and tests |
 | DataStore | 1.3.0 | Preferences/trial/widget state |
@@ -2302,14 +2302,14 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 | Firebase BOM | 35.2.0 | Current Android Crashlytics dependency |
 | Google DataTransport CCT backend | 5.0.0 | Direct transport dependency used to filter queued crash and quality-session records |
 | Google Services / Crashlytics plugin | 4.6.0 / 3.0.8 | Variant configuration/mapping integration |
-| PostHog | 4.0.3 | Release opt-in usage analytics with consent delivery/queue boundary |
-| Sentry Android core | 8.65.1 | Debug-only diagnostics |
+| PostHog | 4.2.4 | Release opt-in usage analytics with consent delivery/queue boundary |
+| Sentry Android core | 8.67.0 | Debug-only diagnostics |
 | Baseline Profile / Benchmark | 1.5.0 | Stable producer/benchmark tooling |
 | Profile Installer | 1.4.1 | Profile installation support |
 | Wire runtime | 7.2.2 | Explicit security-compatible resolution override |
 | ktlint | Gradle plugin 14.2.0, engine 1.8.0 | Kotlin formatting and style checks |
 | Detekt | 2.0.0-alpha.5 | Temporary AGP 9 compatibility exception |
-| Compose rules | Detekt 0.6.3, ktlint 0.6.8 | The integrations use separate versions. The Detekt rules share its alpha.5 core |
+| Compose rules | Detekt 0.6.3, ktlint 0.6.10 | The integrations use separate versions. The Detekt rules share its alpha.5 core |
 | Android security lint | 1.0.4 | Additional lint checks |
 | Compose stability analyzer | 0.15.0 | Debug stability baseline/report |
 | JaCoCo | 0.8.16 | Debug JVM coverage report |

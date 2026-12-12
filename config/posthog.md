@@ -2,7 +2,7 @@
 
 ## Configuration
 
-- SDK: `com.posthog:posthog-android` 4.1.0, pinned in the version catalog.
+- SDK: `com.posthog:posthog-android` 4.2.4, pinned in the version catalog.
 - Ingestion: `https://eu.i.posthog.com`; project 274433.
 - Local config: ignored root `posthog.properties`, containing `projectToken=<project token>`.
 - CI alternative: `KNITTOOLS_POSTHOG_PROJECT_TOKEN`. The environment value takes precedence.

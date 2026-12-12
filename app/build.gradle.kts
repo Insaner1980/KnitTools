@@ -1083,6 +1083,9 @@ tasks.register<JacocoReport>("jacocoDebugUnitTestReport") {
 
 dependencies {
     constraints {
+        ksp(libs.kotlin.metadata.jvm) {
+            because("Hilt 2.61 needs a metadata reader compatible with the Kotlin compiler")
+        }
         implementation(libs.kotlinx.serialization.core) {
             because("Room 2.8.x migration helpers require kotlinx.serialization 1.8.1")
         }

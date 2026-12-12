@@ -1,5 +1,6 @@
 package com.finnvek.knittools.analytics
 
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -254,6 +255,21 @@ class CrashReportingTest {
         }
         assertNull(reporting.captureGeneration)
         verify(exactly = 0) { FirebaseApp.initializeApp(any()) }
+    }
+
+    @Test
+    fun `camera exit accepts only the current grant and reports only phase and reason`() {
+        val reason = ApplicationExitInfo.REASON_LOW_MEMORY
+        assertNull(cameraExitFor(null, GRANT, reason))
+        assertNull(cameraExitFor("unrelated".toByteArray(), GRANT, reason))
+        for (phase in CameraPhase.entries) {
+            val marker = phase.marker(GRANT)
+            assertNull(cameraExitFor(marker, "new grant", reason))
+            assertEquals(
+                "Camera phase=${phase.name}, Android exit reason=$reason",
+                cameraExitFor(marker, GRANT, reason)?.message,
+            )
+        }
     }
 
     private companion object {

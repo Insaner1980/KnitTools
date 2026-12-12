@@ -2,6 +2,7 @@ package com.finnvek.knittools.domain.calculator
 
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
+import com.finnvek.knittools.domain.model.PatternAnnotationLimits
 import com.finnvek.knittools.domain.model.ShapePayload
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +22,19 @@ class PatternAnnotationGeometryBoundaryTest {
             assertFalse(isPointNearStroke(NormalizedPatternPoint(0f, 0f), stroke, 0.1f))
             assertEquals(stroke, simplifyFreehandPoints(stroke, 0.1f))
         }
+    }
+
+    @Test fun maximumLengthStrokePreservesRepeatedTurnsAndPressure() {
+        val points =
+            List(PatternAnnotationLimits.MAX_FREEHAND_POINTS) { index ->
+                NormalizedPatternPoint(
+                    x = if (index % 3 == 0) 0.25f else 0.75f,
+                    y = if (index % 3 == 1) 0.75f else 0.25f,
+                    pressure = index.toFloat() / PatternAnnotationLimits.MAX_FREEHAND_POINTS,
+                )
+            }
+
+        assertEquals(points, simplifyFreehandPoints(points, tolerance = 0.001f))
     }
 
     @Test fun pointLimitsPreserveEndpointsEvenWithInvalidTolerance() {

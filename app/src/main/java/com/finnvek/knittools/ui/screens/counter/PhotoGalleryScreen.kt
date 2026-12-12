@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.finnvek.knittools.R
+import com.finnvek.knittools.analytics.CameraPhase
+import com.finnvek.knittools.analytics.markCameraPhase
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.pro.ProActionAccess
@@ -136,6 +138,7 @@ fun PhotoGalleryScreen(
 
     val cameraLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            markCameraPhase(context, null)
             handlePhotoCaptureResult(
                 success = success,
                 pendingPhotoUri = pendingPhotoUriString?.toUri(),
@@ -170,6 +173,7 @@ fun PhotoGalleryScreen(
             pendingPhotoProjectId = ownerProjectId
             try {
                 cameraLauncher.launch(captureTarget.uri)
+                markCameraPhase(context, CameraPhase.PROJECT_CAMERA)
             } catch (_: ActivityNotFoundException) {
                 abandonCapture()
             } catch (_: IllegalStateException) {

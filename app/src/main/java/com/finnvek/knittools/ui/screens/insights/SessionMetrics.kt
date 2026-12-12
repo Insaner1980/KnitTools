@@ -44,8 +44,8 @@ internal object SessionMetrics {
 
         sessions.forEach { session ->
             val contribution = session.contributionFrom(rangeStartMillis, zone) ?: return@forEach
-            totalSeconds = addSessionSeconds(totalSeconds, contribution.seconds)
-            totalRows += contribution.rows
+            totalSeconds = addSessionSeconds(totalSeconds, contribution.totalSeconds)
+            totalRows += contribution.totalRows
             sessionCount++
         }
 
@@ -86,7 +86,7 @@ internal object SessionMetrics {
                     bucket.totalRows += contribution.totalRows
                 }
         }
-        return buckets.filterValues { it.totalSeconds > 0L || it.totalRows != 0L }.mapValues { (_, bucket) ->
+        return buckets.filterValues { it.hasActivity }.mapValues { (_, bucket) ->
             val rowsPerHour =
                 if (bucket.totalSeconds <= 0L || bucket.totalRows <= 0) {
                     0f
@@ -122,10 +122,10 @@ internal object SessionMetrics {
         return secondsByDate
     }
 
-    private fun KnitSession.contributionFrom(
+    fun KnitSession.contributionFrom(
         rangeStartMillis: Long?,
         zone: ZoneId,
-    ): SessionContribution? {
+    ): SessionMetricSummary? {
         val activeSeconds = activeDurationSeconds()
         if (activeSeconds <= 0L) return null
 
@@ -141,13 +141,14 @@ internal object SessionMetrics {
         val seconds = activeSeconds - scaledSeconds(activeSeconds, excludedFraction)
         if (seconds <= 0L) return null
         val rows = workedRows()
-        return SessionContribution(
-            seconds = seconds,
-            rows = rows - scaledRows(rows, excludedFraction),
+        return SessionMetricSummary(
+            totalSeconds = seconds,
+            totalRows = (rows - scaledRows(rows, excludedFraction)).toLong(),
+            sessionCount = 1,
         )
     }
 
-    private fun KnitSession.dailySecondContributions(
+    fun KnitSession.dailySecondContributions(
         earliestDate: LocalDate,
         zone: ZoneId,
     ): Map<LocalDate, Long> {
@@ -196,12 +197,12 @@ internal object SessionMetrics {
         return contributions
     }
 
-    private fun KnitSession.paceBucketContributions(
+    fun KnitSession.paceBucketContributions(
         rangeStartMillis: Long?,
         interval: PaceGroupingInterval,
         zone: ZoneId,
         firstDayOfWeek: DayOfWeek,
-    ): Map<LocalDate, PaceBucketContribution> {
+    ): Map<LocalDate, MutablePaceBucket> {
         val activeSeconds = activeDurationSeconds()
         val rows = workedRows()
         if (activeSeconds <= 0L) return emptyMap()
@@ -224,7 +225,7 @@ internal object SessionMetrics {
         val initialFraction = sessionMillisBetween(started, cursor) / sessionMillis
         var allocatedSeconds = scaledSeconds(activeSeconds, initialFraction)
         var allocatedRows = scaledRows(rows, initialFraction)
-        val contributions = mutableMapOf<LocalDate, PaceBucketContribution>()
+        val contributions = mutableMapOf<LocalDate, MutablePaceBucket>()
 
         while (cursor < ended) {
             val bucketStart =
@@ -249,7 +250,7 @@ internal object SessionMetrics {
             allocatedSeconds = cumulativeSeconds
             allocatedRows = cumulativeRows
             if (seconds > 0.0) {
-                val contribution = contributions.getOrPut(bucketStart) { PaceBucketContribution() }
+                val contribution = contributions.getOrPut(bucketStart) { MutablePaceBucket() }
                 contribution.seconds += seconds
                 contribution.rows += bucketRows
                 contribution.totalSeconds += segmentSeconds
@@ -278,24 +279,14 @@ internal object SessionMetrics {
 
 private const val MAX_SESSION_ANALYSIS_DAYS = 366L
 
-private data class SessionContribution(
-    val seconds: Long,
-    val rows: Int,
-)
-
-private data class PaceBucketContribution(
-    var seconds: Double = 0.0,
-    var rows: Double = 0.0,
-    var totalSeconds: Long = 0L,
-    var totalRows: Int = 0,
-)
-
-private data class MutablePaceBucket(
+internal class MutablePaceBucket(
     var seconds: Double = 0.0,
     var rows: Double = 0.0,
     var totalSeconds: Long = 0L,
     var totalRows: Long = 0L,
-)
+) {
+    val hasActivity: Boolean get() = totalSeconds > 0L || totalRows != 0L
+}
 
 private fun KnitSession.activeDurationSeconds(): Long =
     when {

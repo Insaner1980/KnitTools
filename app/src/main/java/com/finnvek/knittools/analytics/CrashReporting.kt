@@ -90,6 +90,14 @@ internal class CrashReporting {
         val sdk = client ?: initializeClient(app)
         collectionMayBeEnabled = true
         sdk.setCrashlyticsCollectionEnabled(true)
+        try {
+            val exit = previousCameraExit(app, generation) ?: return
+            if (committedGeneration(app) == generation) sdk.recordException(exit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            // Optional exit history must not affect regular crash collection.
+        }
     }
 
     @SuppressLint("UseKtx") // Initialization requires the result of the synchronous preferences commit.

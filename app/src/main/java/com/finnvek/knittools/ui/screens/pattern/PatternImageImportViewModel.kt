@@ -6,9 +6,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.R
+import com.finnvek.knittools.analytics.CameraPhase
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.analytics.markCameraPhase
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PatternImageFailureReason
 import com.finnvek.knittools.data.storage.PatternImageInsufficientSpaceException
@@ -311,6 +313,7 @@ internal class PatternImageImportViewModel
                     )
                 }
                 try {
+                    markCameraPhase(context, CameraPhase.PATTERN_INSPECTION)
                     val info = withContext(ioDispatcher) { storage.inspectCameraCapture(imageFile) }
                     val page =
                         StagedPatternPage(
@@ -336,6 +339,8 @@ internal class PatternImageImportViewModel
                 } catch (failure: PatternImageStageException) {
                     withContext(ioDispatcher) { storage.deleteStagedPage(cameraPage(imageUri, imageFile)) }
                     showRecoverableError(failure.reason.toImportError(), operationId)
+                } finally {
+                    markCameraPhase(context, null)
                 }
             }
         }

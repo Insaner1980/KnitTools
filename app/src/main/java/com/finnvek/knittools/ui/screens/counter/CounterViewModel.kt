@@ -13,10 +13,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.R
+import com.finnvek.knittools.analytics.CameraPhase
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.analytics.counterDetail
+import com.finnvek.knittools.analytics.markCameraPhase
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
@@ -2529,6 +2531,7 @@ class CounterViewModel
             val projectId = expectedProjectId ?: return false
             if (!canFinishProgressPhotoCreation(projectId) || !hasExternalResultOwner(projectId)) return false
             launchPhotoOperation {
+                markCameraPhase(context, CameraPhase.PROJECT_SAVE)
                 var handedToRepository = false
                 try {
                     val state = restoredExternalResultState(projectId) ?: return@launchPhotoOperation
@@ -2542,6 +2545,7 @@ class CounterViewModel
                         cancelProgressPhotoCreation()
                     }
                 } finally {
+                    markCameraPhase(context, null)
                     if (!handedToRepository) {
                         withContext(NonCancellable + ioDispatcher) {
                             photoRepository.deletePendingPhotoFile(

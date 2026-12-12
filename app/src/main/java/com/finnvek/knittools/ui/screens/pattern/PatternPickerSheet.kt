@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.finnvek.knittools.R
+import com.finnvek.knittools.analytics.CameraPhase
+import com.finnvek.knittools.analytics.markCameraPhase
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
 import com.finnvek.knittools.pro.ProActionAccess
@@ -386,6 +388,7 @@ private fun rememberPatternPickerActions(
     val cameraLauncher =
         key(captureSessionId) {
             rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+                markCameraPhase(context, null)
                 if (captureSessionId != null &&
                     captureSessionId == pendingCaptureSessionId &&
                     pendingCaptureImageUriString != null
@@ -453,6 +456,7 @@ private fun rememberPatternPickerActions(
                 }
                 try {
                     cameraLauncher.launch(uri)
+                    markCameraPhase(context, CameraPhase.PATTERN_CAMERA)
                 } catch (_: ActivityNotFoundException) {
                     abandonCapture()
                 } catch (_: IllegalStateException) {

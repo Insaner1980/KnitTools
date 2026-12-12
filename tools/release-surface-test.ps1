@@ -285,9 +285,16 @@ try {
     } else {
         $baseline = Run-ReleaseSurface -Fixture (New-Fixture -Name "baseline")
         Add-SelfTestResult `
-            -Condition ($baseline.ExitCode -eq 0 -and -not $baseline.Output.Contains("[FAIL]")) `
+            -Condition ($baseline.ExitCode -eq 0 -and -not $baseline.Output.Contains("[FAIL]") -and $baseline.Output.Contains("[PASS] widget-oauth-boundary:")) `
             -Message "baseline fixture passes" `
             -Details "exit=$($baseline.ExitCode); output=$($baseline.Output)"
+
+        Test-Mutation -Name 'widget-validator' -ExpectedStatus 'WARN' -ExpectedCheck 'widget-oauth-boundary' -ExpectedDetail 'activity does not route widget intents through the validator' -PassMessage 'missing widget validation is detected' -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/MainActivity.kt'
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace('.requestFrom(', '.requestWithoutValidation('))
+        }
 
         Test-SecretScanReadFailure
         Test-ShortSecretRedaction

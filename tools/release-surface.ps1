@@ -1554,7 +1554,7 @@ function Test-WidgetOAuthBoundary {
     $manifestPath = "app/src/main/AndroidManifest.xml"
 
     try {
-        $mainText = ((Get-CodeLines $mainPath).Text -join "`n")
+        $mainText = ((Get-CodeLines $mainPath).Text -join "`n") -replace '\s*\.\s*', '.'
         $validationText = ((Get-CodeLines $validationPath).Text -join "`n")
         $requestText = ((Get-CodeLines $requestPath).Text -join "`n")
         $manifestText = Read-TextFile $manifestPath
@@ -1563,7 +1563,7 @@ function Test-WidgetOAuthBoundary {
         $firstLine = $null
 
         $anchors = @(
-            [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "counterLaunchValidation.requestFrom"; Message = "activity does not route widget intents through the validator" },
+            [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "counterLaunchValidation.requestFrom("; Message = "activity does not route widget intents through the validator" },
             [pscustomobject]@{ Path = $validationPath; Text = $validationText; Pattern = "CounterLaunchTokenStore.consumeLaunchId"; Message = "token store consumption symbol not found" },
             [pscustomobject]@{ Path = $mainPath; Text = $mainText; Pattern = "CounterLaunchTokenStore.issueLaunchId"; Message = "token issue symbol not found" },
             [pscustomobject]@{ Path = $requestPath; Text = $requestText; Pattern = "if (!intentData.isTrustedCounterLaunch) return null"; Message = "trusted launch guard not found" }

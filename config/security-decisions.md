@@ -31,6 +31,8 @@ An upgrade can leave local session files, finalized reports or work already hand
 
 Release R8 mapping upload remains a build operation for deobfuscation. Debug and benchmark mapping uploads stay disabled. The existing Firebase BoM and Google Services configuration remain for the build. Debug-only Sentry retains its separate configuration. No Google Analytics, custom logs, project content or user identifiers have been added to diagnostics.
 
+The 2026-12-12 camera diagnostic uses the same crash grant on Android 11 and later. An opaque, consent-specific process marker covers waiting for the camera and handling the returned project or pattern photo. At startup a matching previous process exit can generate a non-fatal Crashlytics report with only the camera phase and Android reason code as added data. This can include a system termination followed by successful recovery. The marker, consent token, photos, file paths and project details are never added to the report.
+
 ## PostHog usage analytics
 
 Decision date: 2026-09-14

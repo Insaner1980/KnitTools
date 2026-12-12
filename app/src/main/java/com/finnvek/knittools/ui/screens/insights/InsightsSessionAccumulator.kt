@@ -5,6 +5,9 @@ import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.KnitSession
 import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.repository.SessionInsightsFacts
+import com.finnvek.knittools.ui.screens.insights.SessionMetrics.contributionFrom
+import com.finnvek.knittools.ui.screens.insights.SessionMetrics.dailySecondContributions
+import com.finnvek.knittools.ui.screens.insights.SessionMetrics.paceBucketContributions
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -70,10 +73,9 @@ internal class InsightsSessionAccumulator(
 
     fun add(session: KnitSession) {
         recordLastSessionDate(session)
-        val one = listOf(session)
-        val contribution = SessionMetrics.summarize(one, params.startMillis, params.zone)
-        summary += contribution
-        if (contribution.sessionCount > 0) {
+        val contribution = session.contributionFrom(params.startMillis, params.zone)
+        if (contribution != null) {
+            summary += contribution
             if (session.projectId !in projectUnits) {
                 projectUnits[session.projectId] = session.counterUnit
             } else if (projectUnits[session.projectId] != session.counterUnit) {
@@ -81,7 +83,7 @@ internal class InsightsSessionAccumulator(
             }
             projects[session.projectId] = (projects[session.projectId] ?: SessionMetricSummary(0, 0, 0)) + contribution
         }
-        val daily = SessionMetrics.dailyActivitySeconds(one, LocalDate.MIN, params.zone)
+        val daily = session.dailySecondContributions(LocalDate.MIN, params.zone)
         daily.forEach { (date, seconds) ->
             if (!date.isAfter(params.currentDate)) streakDates.add(date)
             // Count dates in the displayed calendar range, even when a past instant has a later stored-zone date.
@@ -156,9 +158,9 @@ internal class SessionPaceAccumulator(
     val values = mutableMapOf<Long, MutableMap<LocalDate, PaceBucketMetric>>()
 
     fun add(session: KnitSession) {
-        val contributions = SessionMetrics.paceBuckets(listOf(session), start, interval, zone, firstDay)
-        if (contributions.isEmpty()) return
+        val contributions = session.paceBucketContributions(start, interval, zone, firstDay)
         contributions.forEach { (date, metric) ->
+            if (!metric.hasActivity) return@forEach
             if (lastBucket != null && date.isAfter(lastBucket)) return@forEach
             val project = values.getOrPut(session.projectId) { mutableMapOf() }
             val old = project[date]

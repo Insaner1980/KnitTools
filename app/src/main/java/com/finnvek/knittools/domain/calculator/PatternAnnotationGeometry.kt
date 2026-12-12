@@ -75,23 +75,33 @@ fun isPointNearShape(
 private fun simplifyRange(
     points: List<NormalizedPatternPoint>,
     tolerance: Float,
-): List<NormalizedPatternPoint> {
-    val first = points.first()
-    val last = points.last()
-    var farthestDistance = 0f
-    var farthestIndex = 0
-    for (index in 1 until points.lastIndex) {
-        val distance = pointSegmentDistance(points[index], first, last)
-        if (distance > farthestDistance) {
-            farthestDistance = distance
-            farthestIndex = index
+): List<NormalizedPatternPoint> =
+    buildList {
+        add(points.first())
+        val pendingEnds = ArrayDeque<Int>()
+        pendingEnds.addLast(points.lastIndex)
+        var start = 0
+        while (pendingEnds.isNotEmpty()) {
+            val end = pendingEnds.last()
+            val first = points[start]
+            val last = points[end]
+            var farthestDistance = tolerance
+            var split = -1
+            for (index in start + 1 until end) {
+                val distance = pointSegmentDistance(points[index], first, last)
+                if (distance > farthestDistance) {
+                    farthestDistance = distance
+                    split = index
+                }
+            }
+            if (split >= 0) {
+                pendingEnds.addLast(split)
+            } else {
+                add(last)
+                start = pendingEnds.removeLast()
+            }
         }
     }
-    if (farthestDistance <= tolerance) return listOf(first, last)
-    val left = simplifyRange(points.subList(0, farthestIndex + 1), tolerance)
-    val right = simplifyRange(points.subList(farthestIndex, points.size), tolerance)
-    return left.dropLast(1) + right
-}
 
 private fun isPointNearRectangle(
     point: NormalizedPatternPoint,

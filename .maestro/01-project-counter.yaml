@@ -43,4 +43,4 @@ name: Project creation and counter persistence
       text: "Session History"
     direction: DOWN
 - tapOn: "Session History"
-- assertVisible: "Counter 0 → 2"
+- assertVisible: "Row 0 → 2"

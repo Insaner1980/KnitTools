@@ -47,6 +47,34 @@ class SessionMetricsRestoreBoundaryTest {
     }
 
     @Test
+    fun `streamed days keep signed rows even when seconds round to zero and skip empty days`() {
+        val date = LocalDate.of(2026, 10, 1)
+        val restored =
+            session.copy(
+                startedAt = date.atTime(18, 0).toInstant(zone).toEpochMilli(),
+                endedAt =
+                    date
+                        .plusDays(2)
+                        .atTime(0, 1)
+                        .toInstant(zone)
+                        .toEpochMilli(),
+                durationSeconds = 1L,
+                rowsWorked = -10,
+                zoneId = zone.id,
+            )
+        val accumulator = SessionPaceAccumulator(null, PaceGroupingInterval.DAY, zone, DayOfWeek.MONDAY)
+        accumulator.add(restored)
+
+        assertEquals(
+            mapOf(
+                date to PaceBucketMetric(0L, -2L, 0f),
+                date.plusDays(1) to PaceBucketMetric(1L, -8L, 0f),
+            ),
+            accumulator.values.getValue(1L),
+        )
+    }
+
+    @Test
     fun `duration derived end cannot wrap before the start`() {
         val summary = SessionMetrics.summarize(listOf(session.copy(endedAt = 0L)), null, zone)
         assertEquals(Long.MAX_VALUE, summary.totalSeconds)

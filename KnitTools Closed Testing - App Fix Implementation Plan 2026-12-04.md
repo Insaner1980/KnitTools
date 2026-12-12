@@ -1,17 +1,17 @@
 # KnitTools closed testing: app fix implementation plan
 
-Prepared on 4 December 2026 for implementation in `C:\Dev\KnitTools`. Start with step 1 and work through the six steps in order. The initial review checked the source code, existing test cases and selected original Pixel 9 images. Implementation and runtime verification are still pending.
+This is the historical plan from 4 December 2026. The review describes the app at that time. Check the current source and tests before carrying out any of the original steps.
 
-The [original screenshot review](<KnitTools Screenshot Review 2026-12-04 - Closed Testing Fix List.md>) supplies the numbered findings. The [Pixel gallery](screenshots/pixel-9-julkaisukuvat-2026-12-02/index.html) supplies the visual evidence. Use the decisions below where they differ from the review. Read the current project instructions and recheck each affected path before editing. The owner wants the app fixes first. Store screenshot retakes, capture-device demo data and marketing assets belong to a later task.
+The [original screenshot review](<KnitTools Screenshot Review 2026-12-04 - Closed Testing Fix List.md>) supplies the numbered findings. The original 2 December Pixel gallery is unavailable in this checkout. For follow-up comparisons, open `C:\Dev\KnitTools\screenshots\pixel-9-julkaisukuvat-2026-12-04-kierros-3\index.html` on the capture computer or request that folder from the project owner. These later images show the third review round and cannot establish the original appearance.
 
 ## 1. Show signed changes in session recovery and clarify historical counts
 
 Review items 1.1 and 1.3. See images `15-session-history`, `54-insights-details`, `95-stop-session` and `96-recover-session`.
 
-`SessionRecoveryDialog` in `CounterScreen.kt` renders the pending change only when `pendingRowsWorked > 0`. The repository supports negative changes. One existing test starts with five confirmed increments, applies a decrement and accepts the interval, producing a total of four. The user currently cannot see that decrement when deciding whether to include the interval.
+The original review found that pending decrements were hidden. By build 7, `SessionRecoveryDialog` in `CounterScreen.kt` already displays signed changes for `pendingRowsWorked != 0` and hides zero. The dialog explains what is saved and labels the action “Skip interval and stop”.
 
-- Show a signed change for every nonzero pending value. Omit the line for zero. Use wording such as “Counter change since confirmation” and make the discard action clear. Discard saves the previously confirmed time and progress, excludes the interval from the session and ends the session. The project counter keeps its current value.
-- Clarify the stop summary, session history and Insights project totals with unit-neutral wording. For example, “Counter change +16” describes a difference and “Counter reading 79 → 86” describes two readings. Session records contain counts but no record of the unit in use at the time. A project can switch between rows, rounds, repeats and a custom label after a session.
+- Verify that skipping saves the previously confirmed time and progress, excludes the pending interval and ends the session without changing the project counter.
+- Check the stop summary, session history and Insights against the saved session data. Use the counter unit recorded at session start, including any saved custom label. If the session has no saved unit, display bare numbers such as “79” or “79 → 86”. Never infer the historical unit from the current project label.
 - Verify the recovery UI with +1, −1 and 0. Check the existing discard and accept behavior against `CounterRepositoryActiveSessionTest`, and the display behavior against `WorkSessionComposeTest`. Use `InsightsCounterUnitsTest` to cover a project renamed from one unit to another after recording a session.
 
 ## 2. Use the saved photo caption and show the project name

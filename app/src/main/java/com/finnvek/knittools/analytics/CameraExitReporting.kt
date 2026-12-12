@@ -13,7 +13,6 @@ internal enum class CameraPhase {
     PATTERN_INSPECTION,
 }
 
-// Only Android sees the opaque marker. A new consent period cannot match an old exit.
 internal fun CameraPhase.marker(generation: String): ByteArray =
     MessageDigest.getInstance("SHA-256").digest("$generation:$name".toByteArray())
 
@@ -34,10 +33,11 @@ internal fun markCameraPhase(
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     val generation = processCrashReporting.captureGeneration ?: return
     try {
-        context.getSystemService(ActivityManager::class.java)
+        context
+            .getSystemService(ActivityManager::class.java)
             ?.setProcessStateSummary(phase?.marker(generation))
     } catch (_: RuntimeException) {
-        // Android can throttle process summaries. Never interrupt capture or saving.
+        Unit
     }
 }
 

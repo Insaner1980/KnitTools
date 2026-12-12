@@ -96,7 +96,7 @@ internal class CrashReporting {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: RuntimeException) {
-            // Optional exit history must not affect regular crash collection.
+            Unit
         }
     }
 

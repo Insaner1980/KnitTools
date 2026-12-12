@@ -24,12 +24,11 @@ Round 2 worked. Every app fix is visible and correct, the status bar key icon is
 For each item, fix **both**:
 
 1. **The capture device data**, which was edited by hand during round 2 and no longer matches a fresh seed. For example, "Sunrise Baby Blanket" was renamed "Patchwork Blanket" and has real photos. Keep those hand edits. Do **not** wipe and reseed the device. A safe method:
-   - stop the debug app;
-   - pull its Room database with `adb exec-out run-as <debug package> cat databases/<db file>`, including the `-wal` and `-shm` files or after a checkpoint;
-   - edit it on the PC with `sqlite3`;
-   - push it back the same way and start the app.
+   - Use only the dedicated debug installation. Stop all writers, run `PRAGMA wal_checkpoint(TRUNCATE)` through its debug database connection and require a successful checkpoint with no busy readers. Close all connections and stop the app. Keep it stopped throughout the transfer. If any journal, WAL or SHM file remains, stop and resolve it through SQLite before continuing.
+   - In a Bash shell with binary redirection, set `pkg` to the debug package and `db` to the database filename. In an empty local folder, run `adb exec-out run-as "$pkg" cat "databases/$db" > original.db`. Compare SHA-256 hashes with the device file. Preserve this backup and edit a copy named `edited.db` with SQLite.
+   - Commit the edits, checkpoint again, require `PRAGMA integrity_check` to return `ok` and close SQLite. Confirm there are no sidecar files locally or on the device and the device database still matches the backup.
+   - Check that the staging filename is unused. Run `adb shell -T run-as "$pkg" tee "databases/$db.new" < edited.db > /dev/null` and verify the staged SHA-256 against the edited copy. Only if every check passed, run `adb shell run-as "$pkg" mv "databases/$db.new" "databases/$db"` and restart the debug app. Verify the edits and the preserved hand-made data.
 
-   Take a backup copy of the pulled database before editing.
 2. **`app/src/debugShared/kotlin/com/finnvek/knittools/data/local/DebugDemoDataSeeder.kt`**, so that a fresh demo seed does not reproduce the problem. The seeder does not need to reproduce the hand-made Patchwork Blanket state. It only needs to avoid the same defects.
 
 ### 1.1 Every demo session must store its counter unit

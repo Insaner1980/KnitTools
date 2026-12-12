@@ -1,7 +1,7 @@
 # KnitTools: Remove the "Paste instruction" feature
 
 Date: 2026-12-09
-Status: decided, not started
+Archived plan for revision `d4c80a93`. The removal was implemented in `9b8f415a` and merged in PR #309. The steps below describe the original work. The parser and paste button are already gone from the app source. Generated profile entries are covered in the maintenance notes below.
 
 ## Decision
 

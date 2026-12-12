@@ -70,7 +70,7 @@ A knitter reads "Counter +28" as meaningless. It should read like "+28 rows", "R
 
 **What to do.**
 
-1. Make every call site above aware of the project's `MainCounterLabelType` and custom label. Each place has access to the project, or can get it through its ViewModel or UI state. Pass the label type down; do not re-query the database from a composable.
+1. For live project counts, pass the project’s `MainCounterLabelType` and custom label from the ViewModel or UI state. For session history, use the session snapshot. Use the counter unit recorded at session start, including any saved custom label. If the session has no saved unit, display bare numbers such as “79” or “79 → 86”. Never infer the historical unit from the current project label.
 2. Format through the existing `MainCounterDisplayText.kt` helpers. Add plural-aware resources per label type where needed, for example "+%d rows", "+%d rounds", "+%d repeats", "Row %1$d → %2$d", "Round %1$d → %2$d". For `CUSTOM`, use the custom label with a neutral pattern such as "%1$s %2$d → %3$d". Look at how `mainCounterCountText` already handles the four types and follow the same pattern. Do not invent a parallel system.
 3. If a photo has `rowNumber == 0`, do not show "Row 0" as its caption. Show the photo date instead, or nothing. When `photo.note` exists it already wins at some call sites; make all photo call sites consistent (note first, then the label-aware row text, then nothing).
 4. Remove the old generic strings from all 12 locales if nothing uses them any more.

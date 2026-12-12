@@ -35,7 +35,7 @@ The document has two parts:
 **What to do.** Implement round 1 item 1.1 as written there; the call sites, the existing helpers (`MainCounterLabelType`, `MainCounterCountSlot`, the functions in `ui/components/MainCounterDisplayText.kt`) and the requirements are all listed in round 1. Concretely:
 
 - Insights and the stop-session dialog: "+28 rows", "+16 rounds", "+3 repeats", or "+5 <custom label>". Use plurals.
-- Session history: "Rows 79 → 86" or "Rounds 79 → 86" (or the custom label), single value "Row 79".
+- Session history. Use the counter unit recorded at session start, including any saved custom label. If the session has no saved unit, display bare numbers such as “79” or “79 → 86”. Never infer the historical unit from the current project label.
 - Recovery dialog: "Rows counted while away: 16" (label-aware), with the colon. Keep the explanatory paragraph that was added in round 1 ("Skipping this interval saves only the confirmed time…"); it reads well.
 - All 12 locales with correct plural forms. Delete the generic strings once nothing uses them.
 

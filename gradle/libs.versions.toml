@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 ksp = "2.3.14"
 hilt = "2.61"
 hiltAndroidx = "1.4.0"
@@ -113,7 +113,6 @@ guava = { module = "com.google.guava:guava", version.ref = "guava" }
 # Serialization (required by Room 2.8.x)
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
-kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-stdlib-jdk7 = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk7", version.ref = "kotlin" }
 
 # Testing

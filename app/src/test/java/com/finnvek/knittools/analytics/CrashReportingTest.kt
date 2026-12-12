@@ -1,5 +1,6 @@
 package com.finnvek.knittools.analytics
 
+import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.SharedPreferences
@@ -11,7 +12,9 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
@@ -70,6 +73,7 @@ class CrashReportingTest {
 
     @After
     fun tearDown() {
+        unmockkStatic(::supportsCameraExitHistory)
         unmockkStatic(FirebaseApp::class, FirebaseCrashlytics::class, Log::class)
     }
 
@@ -270,6 +274,106 @@ class CrashReportingTest {
                 cameraExitFor(marker, GRANT, reason)?.message,
             )
         }
+    }
+
+    private fun cameraHistory(): ActivityManager {
+        mockkStatic(::supportsCameraExitHistory)
+        every { supportsCameraExitHistory() } returns true
+        val manager = mockk<ActivityManager>(relaxUnitFun = true)
+        every { app.getSystemService(ActivityManager::class.java) } returns manager
+        every { app.packageName } returns "com.finnvek.knittools"
+        return manager
+    }
+
+    private fun cameraExit(manager: ActivityManager) {
+        val exit = mockk<ApplicationExitInfo>()
+        val summary = CameraPhase.PROJECT_SAVE.marker(GRANT)
+        every { exit.processStateSummary } returns summary
+        every { exit.timestamp } returns 123L
+        every { exit.reason } returns ApplicationExitInfo.REASON_LOW_MEMORY
+        every { manager.getHistoricalProcessExitReasons("com.finnvek.knittools", 0, 1) } returns listOf(exit)
+        every { marker.getLong("camera_exit_time", 0L) } returns 0L
+        every { editor.putLong("camera_exit_time", 123L) } returns editor
+        every { editor.apply() } returns Unit
+    }
+
+    @Test
+    fun `camera marker follows consent and clears on return even after throttling`() {
+        val manager = cameraHistory()
+        mockkObject(processCrashReporting)
+        try {
+            every { processCrashReporting.captureGeneration } returns null
+            markCameraPhase(app, CameraPhase.PROJECT_CAMERA)
+            verify(exactly = 0) { manager.setProcessStateSummary(any()) }
+
+            every { processCrashReporting.captureGeneration } returns GRANT
+            val phase = CameraPhase.PATTERN_CAMERA
+            val expected = phase.marker(GRANT)
+            every { manager.setProcessStateSummary(expected) } throws IllegalStateException("throttled")
+            markCameraPhase(app, phase)
+            markCameraPhase(app, null)
+            verify(exactly = 1) { manager.setProcessStateSummary(expected) }
+            verify(exactly = 1) { manager.setProcessStateSummary(null) }
+        } finally {
+            unmockkObject(processCrashReporting)
+        }
+    }
+
+    @Test
+    fun `a matching camera exit is recorded once across startups`() =
+        runTest {
+            cameraExit(cameraHistory())
+            var lastExit = 0L
+            every { marker.getLong("camera_exit_time", 0L) } answers { lastExit }
+            every { editor.putLong("camera_exit_time", any()) } answers {
+                lastExit = secondArg()
+                editor
+            }
+            reporting.applyConsent(app, GRANT)
+            CrashReporting().applyConsent(app, GRANT)
+            val reason = ApplicationExitInfo.REASON_LOW_MEMORY
+            verify(exactly = 1) {
+                client.recordException(
+                    match {
+                        it is CameraProcessExit &&
+                            it.message == "Camera phase=PROJECT_SAVE, Android exit reason=$reason"
+                    },
+                )
+            }
+            verify(exactly = 1) { editor.apply() }
+        }
+
+    @Test
+    fun `withdrawal while reading camera history prevents reporting`() =
+        runTest {
+            cameraExit(cameraHistory())
+            every { editor.apply() } answers { choices.value = PrivacyChoices(crash = false) }
+            reporting.applyConsent(app, GRANT)
+            verify { editor.apply() }
+            verify(exactly = 0) { client.recordException(any()) }
+        }
+
+    @Test
+    fun `unavailable exit history does not disable crash reporting`() =
+        runTest {
+            val manager = cameraHistory()
+            every { manager.getHistoricalProcessExitReasons(any(), 0, 1) } throws SecurityException()
+            reporting.applyConsent(app, GRANT)
+            assertEquals(GRANT, reporting.captureGeneration)
+            verify(exactly = 1) { client.setCrashlyticsCollectionEnabled(true) }
+            verify(exactly = 0) { client.recordException(any()) }
+        }
+
+    @Test
+    fun `cancellation during the final consent check propagates`() {
+        cameraExit(cameraHistory())
+        every { preferences.privacyChoices } returnsMany
+            listOf(choices, choices, flow { throw CancellationException("cancelled") })
+        assertThrows(CancellationException::class.java) {
+            runTest { reporting.applyConsent(app, GRANT) }
+        }
+        assertNull(reporting.captureGeneration)
+        verify(exactly = 0) { client.recordException(any()) }
     }
 
     private companion object {

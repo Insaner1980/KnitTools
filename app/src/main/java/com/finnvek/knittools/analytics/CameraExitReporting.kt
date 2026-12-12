@@ -3,6 +3,7 @@ package com.finnvek.knittools.analytics
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.core.content.edit
 import java.security.MessageDigest
 
@@ -26,11 +27,14 @@ internal fun cameraExitFor(
     return CameraProcessExit(phase, reason)
 }
 
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.R)
+internal fun supportsCameraExitHistory(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
 internal fun markCameraPhase(
     context: Context,
     phase: CameraPhase?,
 ) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    if (!supportsCameraExitHistory()) return
     val generation = processCrashReporting.captureGeneration ?: return
     try {
         context
@@ -50,7 +54,7 @@ internal fun previousCameraExit(
     context: Context,
     generation: String,
 ): CameraProcessExit? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    if (!supportsCameraExitHistory()) return null
     val manager = context.getSystemService(ActivityManager::class.java) ?: return null
     val exit = manager.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull() ?: return null
     val report = cameraExitFor(exit.processStateSummary, generation, exit.reason) ?: return null

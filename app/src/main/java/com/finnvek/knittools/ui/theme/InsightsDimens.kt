@@ -42,12 +42,12 @@ object InsightsDimens {
     val FilterChipDotSpacing = 8.dp
 
     // Kicker
-    val KickerFontSize = 13.sp
+    val KickerFontSize = 16.sp
 
     // Hero
     val HeroTopPadding = 6.dp
     val HeroBottomPadding = 6.dp
-    val HeroLeadFontSize = 15.sp
+    val HeroLeadFontSize = 16.sp
     val HeroPrimaryNumberFontSize = 76.sp
     val HeroPrimaryNumberMinFontSize = 52.sp
     val HeroPrimaryUnitFontSize = 26.sp
@@ -69,7 +69,7 @@ object InsightsDimens {
     val StatColumnGap = 28.dp
 
     // Trendirivi
-    val TrendFontSize = 13.sp
+    val TrendFontSize = 16.sp
     val TrendBottomPadding = 4.dp
 
     @Suppress("MayBeConstant")
@@ -143,7 +143,7 @@ object InsightsDimens {
     val ProjectFabricDetailTopPadding = 8.dp
 
     // Kaavion akseli
-    val ChartAxisLabelFontSize = 13.sp
+    val ChartAxisLabelFontSize = 14.sp
 
     // Projektilista
     val ProjectRowMinHeight = 48.dp
@@ -151,7 +151,7 @@ object InsightsDimens {
     val ProjectRowGap = 14.dp
     val ProjectDotSize = 14.dp
     val ProjectNameFontSize = 19.sp
-    val ProjectSubFontSize = 13.sp
+    val ProjectSubFontSize = 16.sp
     val ProjectSubTopMargin = 2.dp
     val ProjectDurationFontSize = 19.sp
 

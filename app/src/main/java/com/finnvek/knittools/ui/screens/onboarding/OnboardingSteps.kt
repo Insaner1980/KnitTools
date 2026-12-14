@@ -172,7 +172,7 @@ internal fun JourneyWelcome(
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(R.string.journey_privacy_optional),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
         PrivacyPolicyLink()
@@ -220,7 +220,7 @@ internal fun JourneyCraft(
     // Rauhoittava apurivi: valinta ei ole lopullinen.
     Text(
         stringResource(R.string.journey_craft_help),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().staggeredEntrance(rememberStaggeredEntrance(OnboardingCraft.entries.size)),
     )
@@ -478,7 +478,7 @@ private fun JourneyDemoPattern(
             Text(
                 stringResource(repeatRes),
                 color = MaterialTheme.knitToolsColors.paperText.copy(alpha = UPCOMING_ROW_ALPHA),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
         ReadingLineOverlay(

@@ -59,6 +59,7 @@ import com.finnvek.knittools.ui.screens.counter.yarnUsageAmount
 import com.finnvek.knittools.ui.theme.FontScaleThresholds
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
+import com.finnvek.knittools.ui.theme.yarnItemName
 import java.util.Date
 
 @Composable
@@ -138,11 +139,11 @@ private fun ProjectOverviewYarnRow(
                 String::isNotBlank,
             )?.let { YarnThumbnail(photoUri = it, size = ProjectOverviewDimens.YarnSwatchSize) }
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleMedium)
+            Text(name, style = MaterialTheme.typography.yarnItemName)
             description?.takeIf(String::isNotBlank)?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -179,7 +180,7 @@ private fun ProjectOverviewYarnAmounts(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(label),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             val formatted = value?.let { yarnUsageAmount(it, unit, amounts) }
@@ -281,10 +282,10 @@ internal fun ProjectOverviewNotes(
     if (state.notes.isBlank()) {
         OverviewEmptyText(R.string.project_overview_notes_empty)
     } else {
-        // bodyMedium: muistiinpano on leipätekstiä eikä saa olla rivien otsikoita suurempaa.
+        // Keep the preview at body-text size. Tapping the row opens the full note.
         Text(
             state.notes.trim(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             maxLines = 4,
             overflow = TextOverflow.Ellipsis,
             // Lyhyt muistiinpano ei venytä osiota rivin korkuiseksi: kosketusalue on 48 dp, teksti keskellä.
@@ -385,7 +386,7 @@ internal fun ProjectOverviewSessions(
             if (state.totalSessionMinutes > 0) {
                 Text(
                     stringResource(R.string.project_overview_total_time),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(

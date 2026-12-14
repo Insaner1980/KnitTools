@@ -42,7 +42,7 @@ internal fun PrivacyChoiceRow(
         }
         Text(
             description,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

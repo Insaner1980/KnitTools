@@ -110,7 +110,7 @@ fun LaunchPriceTag(
             } else {
                 stringResource(R.string.one_time_purchase)
             },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = colors.proMarkerContent,
         )
         onBuy?.let { buy ->

@@ -33,10 +33,9 @@ class MyYarnCardSourceTest {
     }
 
     @Test
-    fun `my yarn list stays clear of the add button and has no decorative color dot`() {
+    fun `my yarn cards reserve thumbnail space only for photos and have no decorative color dot`() {
         val screen = ProjectSourceFiles.read(MY_YARN_SCREEN)
 
-        assertTrue(screen.contains("contentPadding = PaddingValues(bottom = ProjectListDimens.ListBottomPadding)"))
         assertTrue(screen.contains("card.photoUri.takeIf(String::isNotBlank)"))
         assertFalse(screen.contains("colorScheme.tertiary"))
     }
@@ -151,7 +150,7 @@ class MyYarnCardSourceTest {
     }
 
     @Test
-    fun `yarn color row uses short number and lot forms so it fits one line`() {
+    fun `yarn color row uses short localized number and lot formats`() {
         val screen = ProjectSourceFiles.read(MY_YARN_SCREEN)
 
         assertTrue(screen.contains("yarnColorSummary(card, LocalResources.current, includeDyeLot = true)"))

@@ -105,7 +105,7 @@ fun LabeledCounterImageButton(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.knitToolsColors.primaryReadable,
                 modifier =
                     Modifier.padding(

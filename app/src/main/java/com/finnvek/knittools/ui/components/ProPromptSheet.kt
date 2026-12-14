@@ -201,7 +201,7 @@ internal fun ProPromptContent(
         )
         Text(
             text = request.retention(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         ProPriceDetails(offer, productStatus, status == ProStatus.TRIAL_NOT_STARTED, onRetry)
@@ -214,7 +214,7 @@ internal fun ProPromptContent(
                         R.string.onboarding_pro_purchase_terms
                     },
                 ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (status == ProStatus.TRIAL_NOT_STARTED) {
@@ -223,7 +223,7 @@ internal fun ProPromptContent(
         if (startFailed) {
             Text(
                 text = stringResource(R.string.pro_trial_start_failed),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.error,
             )
         }

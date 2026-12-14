@@ -434,7 +434,7 @@ private fun PhotoGridItem(
             progressPhotoCaption(photo)?.let { caption ->
                 Text(
                     text = caption,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -443,7 +443,7 @@ private fun PhotoGridItem(
             }
             Text(
                 text = dateFormat.format(Date(photo.createdAt)),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(horizontal = 6.dp),
             )

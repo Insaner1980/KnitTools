@@ -74,14 +74,15 @@ fun HubListItem(
                 )
                 Text(
                     text = description,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (trailingText != null) {
                 Text(
                     text = trailingText,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
+                    softWrap = false,
                     color = MaterialTheme.knitToolsColors.onSurfaceMuted,
                     modifier = Modifier.padding(end = 4.dp),
                 )

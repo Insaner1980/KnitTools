@@ -151,7 +151,7 @@ private fun WebPatternReviewValue(
     label: String? = null,
 ) {
     val display = value.ifEmpty { stringResource(R.string.web_pattern_empty_value) }
-    Text(text = if (label == null) display else "$label\n$display", style = MaterialTheme.typography.bodyMedium)
+    Text(text = if (label == null) display else "$label\n$display", style = MaterialTheme.typography.bodyLarge)
     if (field == WebPatternEditorField.Url) {
         val url = validateWebPatternUrl(value) as? WebPatternUrlValidation.Valid
         if (url?.value?.isSecure == false) WebPatternHttpWarning()
@@ -333,20 +333,20 @@ private fun WebPatternEditorFields(
     )
     state.sourceHost?.let { host ->
         LabelWithInfo(label = stringResource(R.string.web_pattern_website_label), info = null)
-        Text(text = host, style = MaterialTheme.typography.bodyMedium)
+        Text(text = host, style = MaterialTheme.typography.bodyLarge)
     }
     if (state.showsHttpWarning) {
         WebPatternHttpWarning()
     }
     Text(
         text = stringResource(R.string.web_pattern_offline_note),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     state.error?.let { error ->
         Text(
             text = editorError(error),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.error,
         )
     }
@@ -356,7 +356,7 @@ private fun WebPatternEditorFields(
 private fun WebPatternHttpWarning() {
     Text(
         text = stringResource(R.string.web_pattern_http_warning),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.error,
     )
 }

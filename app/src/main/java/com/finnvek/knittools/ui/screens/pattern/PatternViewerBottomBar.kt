@@ -102,7 +102,7 @@ internal fun PatternViewerBottomBar(
                     ),
         ) {
             val textMeasurer = rememberTextMeasurer()
-            val style = MaterialTheme.typography.bodyMedium
+            val style = MaterialTheme.typography.bodyLarge
             val countLabel = mainCounterCountText(state.countSlot)
             val pageLabel =
                 if (state.totalPages > 0) {
@@ -151,7 +151,7 @@ private fun BottomBarCountControls(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
@@ -203,7 +203,7 @@ private fun BottomBarPageControls(
             val pageDescription = stringResource(R.string.pattern_page_indicator, page, total)
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier =

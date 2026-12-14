@@ -495,7 +495,7 @@ private fun InsightsProjectFabricDayDetails(
         }
     Text(
         text = names.joinToString().ifEmpty { stringResource(R.string.insights_no_tracked_activity) },
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             Modifier

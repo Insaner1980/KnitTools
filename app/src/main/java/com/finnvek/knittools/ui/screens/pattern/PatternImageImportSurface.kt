@@ -90,7 +90,7 @@ internal fun PatternImageImportSurface(
                                     state.selection.pages.size,
                                     state.selection.pages.size,
                                 ),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
 
@@ -102,7 +102,7 @@ internal fun PatternImageImportSurface(
                                         state.duplicatesIgnored,
                                         state.duplicatesIgnored,
                                     ),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
@@ -138,7 +138,7 @@ internal fun PatternImageImportSurface(
                     Text(
                         text = stringResource(error.messageResource()),
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     )
                 }

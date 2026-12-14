@@ -15,7 +15,7 @@ internal fun WebPatternMetadata(
     designerName?.takeIf(String::isNotBlank)?.let { designer ->
         Text(
             text = designer,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -23,7 +23,7 @@ internal fun WebPatternMetadata(
     host?.takeIf(String::isNotBlank)?.let {
         Text(
             text = it,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

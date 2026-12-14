@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.longClick
@@ -50,12 +51,15 @@ import com.finnvek.knittools.data.local.PatternAnnotationLayerEntity
 import com.finnvek.knittools.data.local.PatternBookmarkEntity
 import com.finnvek.knittools.data.local.ProgressPhotoEntity
 import com.finnvek.knittools.data.local.ProjectDocumentEntity
+import com.finnvek.knittools.data.local.SavedPatternEntity
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.model.FreehandPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
+import com.finnvek.knittools.domain.model.SavedPatternSource
 import com.finnvek.knittools.pro.ProPolicyTestControl
+import com.finnvek.knittools.ui.captureClosedTestingEvidence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -510,6 +514,127 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             incomingSource.delete()
             windowInfo.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
         }
+    }
+
+    @Test
+    fun primaryPdfShortcutRestoresReadingPositionAndFollowsPrimaryChange() {
+        val before = runBlocking { db.counterProjectDao().getProject(1L)?.count }
+        openSecondaryPdf()
+        assertReadingPage(2)
+        back()
+        text(app.getString(R.string.project_continue_content_description, "Media cardigan")).performClick()
+
+        val shortcut = rule.onNodeWithContentDescription(label(R.string.project_documents_open_action))
+        rule.waitUntil(10_000) {
+            rule
+                .onAllNodes(
+                    hasContentDescription(label(R.string.project_documents_open_action)),
+                ).fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        captureClosedTestingEvidence("02-counter-pdf-light")
+        val tap = requireNotNull(shortcut.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        rule.runOnIdle {
+            tap()
+            tap()
+        }
+        waitText("Media PDF 1")
+        assertReadingPage(1)
+        back()
+        shortcut.assertIsDisplayed()
+        text("Media cardigan").performClick()
+        scrollTo(label(R.string.project_documents_manage)).performClick()
+        scrollTo(app.getString(R.string.project_documents_actions, "Media PDF 2")).performClick()
+        scrollTo(label(R.string.project_documents_make_primary)).performClick()
+        rule.waitUntil(10_000) { documents().any { it.id == 2L && it.isPrimary } }
+        back()
+        val continueLabel = app.getString(R.string.project_continue_content_description, "Media cardigan")
+        rule.waitUntil(10_000) { text(continueLabel).isDisplayed() }
+        text(continueLabel).performClick()
+
+        rule.waitUntil(10_000) { shortcut.isDisplayed() }
+        shortcut.performClick()
+        waitText("Media PDF 2")
+        assertReadingPage(2)
+        back()
+
+        runBlocking(Dispatchers.IO) { app.preferencesManager.get().setThemeMode(ThemeMode.DARK) }
+        resize(800, 400)
+        rule.waitUntil(10_000) { shortcut.isDisplayed() }
+        rule.onNodeWithContentDescription(label(R.string.project_actions_title)).assertIsDisplayed()
+        captureClosedTestingEvidence("02-counter-pdf-dark-landscape")
+        text("Media cardigan").assertIsDisplayed().performClick()
+        text(app.getString(R.string.project_continue_content_description, "Media cardigan")).assertIsDisplayed()
+        assertEquals(before, runBlocking { db.counterProjectDao().getProject(1L)?.count })
+    }
+
+    @Test
+    fun emptyProjectAndWebPatternKeepTheirTileActionsWithoutAShortcut() {
+        openCounter("Media shawl")
+        val shortcut = rule.onNodeWithContentDescription(label(R.string.project_documents_open_action))
+        shortcut.assertDoesNotExist()
+        scrollTo(label(R.string.project_content_add_pattern)).performClick()
+        scrollTo(label(R.string.pattern_picker_import_pdf)).assertIsDisplayed()
+        back()
+
+        val webTitle = "Media web instructions"
+        runBlocking(Dispatchers.IO) {
+            val savedId =
+                db.savedPatternDao().insert(
+                    SavedPatternEntity(
+                        source = SavedPatternSource.WebLink.persistedValue,
+                        name = webTitle,
+                        designerName = null,
+                        originalUrl = "https://example.test/instructions",
+                    ),
+                )
+            val project = requireNotNull(db.counterProjectDao().getProject(2L))
+            db.counterProjectDao().update(project.copy(linkedPatternId = savedId, patternName = webTitle))
+        }
+        waitText(label(R.string.saved_pattern_detail_open_pattern))
+        shortcut.assertDoesNotExist()
+        scrollTo(label(R.string.saved_pattern_detail_open_pattern)).performClick()
+        waitText(webTitle)
+        text(webTitle).assertIsDisplayed()
+        text(R.string.web_pattern_open_website).assertIsDisplayed()
+    }
+
+    @Test
+    fun unreadablePrimaryKeepsTheTileRecoveryWithoutFallingBackToTheSecondary() {
+        val primary = documents().single { it.isPrimary }
+        val testPdf = File(requireNotNull(Uri.parse(primary.localPdfUri).path))
+        assertEquals(File(fixtures, "document-1.pdf").canonicalFile, testPdf.canonicalFile)
+        assertTrue(testPdf.delete())
+        val savedNote = "Check the cuff before the next row."
+        runBlocking(Dispatchers.IO) {
+            val project = requireNotNull(db.counterProjectDao().getProject(1L))
+            db.counterProjectDao().update(project.copy(notes = savedNote, notesCreated = true))
+        }
+
+        openCounter("Media cardigan")
+        rule.onNodeWithContentDescription(label(R.string.project_documents_open_action)).assertDoesNotExist()
+        scrollTo(label(R.string.saved_pattern_detail_open_pattern)).performClick()
+        text(R.string.project_documents_title).assertIsDisplayed()
+        scrollTo(label(R.string.project_documents_unavailable)).assertIsDisplayed()
+        scrollTo("Media PDF 2").assertIsDisplayed()
+        back()
+        scrollTo(label(R.string.project_content_notes)).performClick()
+        waitText(savedNote)
+        text(savedNote).assertIsDisplayed()
+    }
+
+    private fun openCounter(projectName: String) {
+        text(projectName).performClick()
+        text(app.getString(R.string.project_continue_content_description, projectName)).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("main-counter-step")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun assertReadingPage(page: Int) {
+        val pageDescription = app.getString(R.string.pattern_page_indicator, page, 3)
+        rule.waitUntil(10_000) {
+            rule.onAllNodes(hasContentDescription(pageDescription)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithContentDescription(pageDescription).assertIsDisplayed()
     }
 
     private fun openSecondaryPdf() {

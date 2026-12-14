@@ -726,7 +726,7 @@ private fun LinkedCounterSetting(
             )
             Text(
                 text = stringResource(R.string.linked_counter_description),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color =
                     if (enabled) {
                         MaterialTheme.colorScheme.onSurfaceVariant

@@ -68,7 +68,7 @@ fun GuideScreen(
 private fun GuideRootContent(onTopicSelected: (GuideTopic) -> Unit) {
     Text(
         stringResource(R.string.guide_intro),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = ProjectOverviewDimens.SectionTopGap),
     )
@@ -105,7 +105,7 @@ private fun GuideTopicContent(
     }
     Text(
         stringResource(topic.subtitle),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = ProjectOverviewDimens.SectionTopGap),
     )
@@ -142,7 +142,7 @@ private fun GuideItemSection(
         }
         Text(
             stringResource(item.body),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         item.action?.let { action ->

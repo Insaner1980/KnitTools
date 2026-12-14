@@ -118,7 +118,7 @@ fun RemindersSheet(
             if (reminders.isEmpty()) {
                 Text(
                     text = stringResource(R.string.no_reminders),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.knitToolsColors.emptyStateText,
                 )
             } else {
@@ -161,14 +161,14 @@ fun ReminderAlertCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = reminder.message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (reminder.repeatInterval != null) {
                 Text(
                     text = reminderDetailText(reminder, currentRow, label),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -176,7 +176,7 @@ fun ReminderAlertCard(
         TextButton(onClick = { onDismiss(reminder.id) }) {
             Text(
                 text = stringResource(R.string.dismiss),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
             )
         }
     }
@@ -263,7 +263,7 @@ private fun ReminderListItem(
                 Text(text = reminder.message, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = detail,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color =
                         if (isUpcoming) {
                             MaterialTheme.knitToolsColors.primaryReadable

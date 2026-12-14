@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.CounterValueFormatter
 import com.finnvek.knittools.domain.model.CounterProject
@@ -28,6 +26,7 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import com.finnvek.knittools.ui.theme.projectHeroCount
+import com.finnvek.knittools.ui.theme.sectionHeading
 
 /**
  * Jatka-kortti: sama komponentti listan Continue-herossa ja projektinäkymässä, jotta laskuriin
@@ -73,26 +72,17 @@ fun ContinueProjectCard(
             ),
     ) {
         Column(Modifier.padding(ProjectListDimens.HeroPadding)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.HeroContentGap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            ProjectTextPair {
                 Text(
                     text = stringResource(continueKickerRes(project)).localizedUppercase(),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.sectionHeading,
                     color = MaterialTheme.knitToolsColors.primaryReadable,
-                    maxLines = if (sessionStatus == null) Int.MAX_VALUE else 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 sessionStatus?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -106,7 +96,7 @@ fun ContinueProjectCard(
                         Spacer(modifier = Modifier.height(ProjectListDimens.ItemLineGap))
                         Text(
                             text = it,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -151,18 +141,26 @@ private fun ContinueCountAndStatus(
     status: String?,
     alignStatusToEnd: Boolean,
 ) {
+    ProjectTextPair(alignSecondaryToEnd = alignStatusToEnd) {
+        Text(count, style = MaterialTheme.typography.projectHeroCount, color = MaterialTheme.colorScheme.primary)
+        if (status != null) {
+            Text(
+                status,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun ProjectTextPair(
+    alignSecondaryToEnd: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     Layout(
         modifier = Modifier.fillMaxWidth(),
-        content = {
-            Text(count, style = MaterialTheme.typography.projectHeroCount, color = MaterialTheme.colorScheme.primary)
-            if (status != null) {
-                Text(
-                    status,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
+        content = content,
     ) { children, constraints ->
         val available = constraints.copy(minWidth = 0, minHeight = 0)
         val countText = children.first().measure(available)
@@ -179,7 +177,7 @@ private fun ContinueCountAndStatus(
             val baseline = maxOf(countText[FirstBaseline], statusText[FirstBaseline])
             val countY = baseline - countText[FirstBaseline]
             val statusY = baseline - statusText[FirstBaseline]
-            val statusX = if (alignStatusToEnd) width - statusText.width else countText.width + gap
+            val statusX = if (alignSecondaryToEnd) width - statusText.width else countText.width + gap
             layout(width, maxOf(countY + countText.height, statusY + statusText.height)) {
                 countText.placeRelative(0, countY)
                 statusText.placeRelative(statusX, statusY)

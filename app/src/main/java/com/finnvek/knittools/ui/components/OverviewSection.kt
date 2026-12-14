@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,13 +55,19 @@ internal fun OverviewSectionHeader(
 ) {
     Column(Modifier.padding(top = ProjectOverviewDimens.SectionTopGap)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().heightIn(min = ProjectOverviewDimens.RowMinHeight),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel(text = stringResource(title), modifier = Modifier.weight(1f))
-            action?.let { OverviewTextAction(stringResource(it), onAction) }
-            trailingContent()
+            SectionLabel(
+                text = stringResource(title),
+                modifier = Modifier.padding(vertical = ProjectOverviewDimens.ContentGap),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                action?.let { OverviewTextAction(stringResource(it), onAction) }
+                trailingContent()
+            }
         }
     }
 }
@@ -95,7 +102,7 @@ internal fun OverviewTextAction(
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.knitToolsColors.primaryReadable,
         )
         trailingIcon?.let { Icon(it, null, tint = MaterialTheme.knitToolsColors.primaryReadable) }
@@ -109,7 +116,7 @@ internal fun OverviewTextAction(
 internal fun OverviewEmptyText(resource: Int) {
     Text(
         stringResource(resource),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.knitToolsColors.emptyStateText,
     )
 }
@@ -152,7 +159,7 @@ internal fun OverviewLinkRow(
             subtitle?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

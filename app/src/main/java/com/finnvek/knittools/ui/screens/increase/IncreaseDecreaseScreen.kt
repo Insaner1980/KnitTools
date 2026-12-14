@@ -153,7 +153,7 @@ private fun IncreaseDecreaseResultSection(result: IncreaseDecreaseResult) {
             Text(
                 text = it.localizedMessage(),
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
 

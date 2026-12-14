@@ -19,13 +19,14 @@ fun SearchTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(label, style = MaterialTheme.typography.bodyLarge) },
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(vertical = ComponentDimens.StandardSpacing),
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
+        textStyle = MaterialTheme.typography.bodyLarge,
         colors = highContainerTextFieldColors(),
     )
 }

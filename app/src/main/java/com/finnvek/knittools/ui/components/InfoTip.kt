@@ -74,7 +74,7 @@ fun LabelWithInfo(
         Text(
             text = label,
             modifier = if (info == null) Modifier else Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         info?.let {
@@ -122,7 +122,7 @@ private fun InfoTipDialog(
             Text(
                 text = info.description,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },

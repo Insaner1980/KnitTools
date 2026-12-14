@@ -3,14 +3,17 @@ package com.finnvek.knittools.ui.navigation
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Surface
@@ -34,12 +37,15 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.finnvek.knittools.ui.components.localizedUppercase
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.navigationLabel
 
 private val NavBarHorizontalPadding = 6.dp
 
 // NavigationBarItem varaa labelille käytännössä koko sarakkeen leveyden;
 // pieni turvamargiinia jää ripplea ja reunuksia varten.
 private val LabelHorizontalSafetyPadding = 8.dp
+private val MinNavigationItemWidth = 48.dp
+internal val MinNavigationLabelSize = 11.sp
 
 // Matalan palkin kuvake (24 dp), kuvakkeen ja tekstin väli sekä indikaattorin vaakapehmuste molemmin puolin.
 private val ShortBarIconAndPadding = 60.dp
@@ -62,40 +68,40 @@ fun KnitToolsBottomBar(
 
     val destinations = TopLevelDestination.entries
     val labels = destinations.map { stringResource(it.labelRes).localizedUppercase() }
-    val labelStyle =
-        MaterialTheme.typography.labelSmall.copy(
-            letterSpacing = 0.sp,
-        )
+    val labelStyle = MaterialTheme.typography.navigationLabel
+    val barInsets = if (short) ShortNavigationBarDefaults.windowInsets else NavigationBarDefaults.windowInsets
 
     Surface(
         color = MaterialTheme.knitToolsColors.navBarContainer,
         modifier = Modifier.fillMaxWidth().testTag("navigation-bottom-bar"),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // Matalassa palkissa kuvake on tekstin vieressä, joten sama leveys jakautuu myös kuvakkeelle.
-            val itemChrome = if (short) ShortBarIconAndPadding else 0.dp
-            val availablePerTab =
-                (
-                    (maxWidth - NavBarHorizontalPadding * 2) / destinations.size -
-                        LabelHorizontalSafetyPadding - itemChrome
-                ).coerceAtLeast(0.dp)
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().windowInsetsPadding(barInsets)) {
+            val contentWidth = maxWidth - NavBarHorizontalPadding * 2
+            val equalLabelWidth = contentWidth / destinations.size - LabelHorizontalSafetyPadding
+            val inlineIconSize =
+                if (short) {
+                    rememberSharedLabelFontSize(labels, labelStyle, equalLabelWidth - ShortBarIconAndPadding)
+                } else {
+                    null
+                }
+            val equalLabelSize = inlineIconSize ?: rememberSharedLabelFontSize(labels, labelStyle, equalLabelWidth)
+            val itemWidths =
+                if (!short && equalLabelSize == null) {
+                    rememberNavigationItemWidths(labels, labelStyle, contentWidth)
+                } else {
+                    emptyList()
+                }
             val item =
                 NavigationBarItemContent(
                     labelStyle = labelStyle,
-                    labelFontSize =
-                        rememberSharedLabelFontSize(
-                            labels = labels,
-                            style = labelStyle,
-                            maxWidth = availablePerTab,
-                            maxFontSize = labelStyle.fontSize,
-                        ),
+                    labelFontSize = equalLabelSize ?: MinNavigationLabelSize,
                     currentRoute = currentRoute,
                     onNavigate = navController::navigateToTopLevel,
                 )
             if (short) {
-                KnitToolsShortNavigationBar(destinations, item)
+                KnitToolsShortNavigationBar(destinations, item, inlineIcons = inlineIconSize != null)
             } else {
-                KnitToolsTallNavigationBar(destinations, item)
+                KnitToolsTallNavigationBar(destinations, item, itemWidths)
             }
         }
     }
@@ -139,14 +145,16 @@ private class NavigationBarItemContent(
 private fun KnitToolsTallNavigationBar(
     destinations: List<TopLevelDestination>,
     item: NavigationBarItemContent,
+    itemWidths: List<Dp>,
 ) {
     NavigationBar(
         modifier = Modifier.padding(horizontal = NavBarHorizontalPadding),
         containerColor = MaterialTheme.knitToolsColors.navBarContainer,
     ) {
-        destinations.forEach { destination ->
+        destinations.forEachIndexed { index, destination ->
             val selected = item.isSelected(destination)
             NavigationBarItem(
+                modifier = itemWidths.getOrNull(index)?.let { Modifier.weight(it.value) } ?: Modifier,
                 selected = selected,
                 onClick = { if (!selected) item.onNavigate(destination) },
                 icon = { item.ItemIcon(destination) },
@@ -168,6 +176,7 @@ private fun KnitToolsTallNavigationBar(
 private fun KnitToolsShortNavigationBar(
     destinations: List<TopLevelDestination>,
     item: NavigationBarItemContent,
+    inlineIcons: Boolean,
 ) {
     ShortNavigationBar(
         modifier = Modifier.padding(horizontal = NavBarHorizontalPadding),
@@ -180,10 +189,11 @@ private fun KnitToolsShortNavigationBar(
                 onClick = { if (!selected) item.onNavigate(destination) },
                 icon = { item.ItemIcon(destination) },
                 label = { item.ItemLabel(destination, selected) },
-                iconPosition = NavigationItemIconPosition.Start,
+                iconPosition = if (inlineIcons) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
                 colors =
                     ShortNavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColorTopIconPosition = MaterialTheme.knitToolsColors.primaryReadable,
                         selectedTextColorStartIconPosition = MaterialTheme.knitToolsColors.primaryReadable,
                         selectedIndicatorColor = MaterialTheme.knitToolsColors.navBarContainer,
                         unselectedIconColor = MaterialTheme.knitToolsColors.inactiveContent,
@@ -199,14 +209,13 @@ internal fun rememberSharedLabelFontSize(
     labels: List<String>,
     style: TextStyle,
     maxWidth: Dp,
-    maxFontSize: TextUnit,
-): TextUnit {
+): TextUnit? {
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val maxWidthPx = with(density) { maxWidth.toPx() }
-    return remember(labels, maxWidthPx, style, maxFontSize, textMeasurer) {
+    return remember(labels, maxWidthPx, style, textMeasurer) {
         sharedBottomNavigationLabelFontSize(
-            maxFontSize = maxFontSize,
+            maxFontSize = style.fontSize,
             step = 0.5.sp,
             allLabelsFit = { candidate ->
                 val testStyle = style.copy(fontSize = candidate, fontWeight = FontWeight.SemiBold)
@@ -219,16 +228,38 @@ internal fun rememberSharedLabelFontSize(
     }
 }
 
+@Composable
+private fun rememberNavigationItemWidths(
+    labels: List<String>,
+    style: TextStyle,
+    contentWidth: Dp,
+): List<Dp> {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val minStyle = style.copy(fontSize = MinNavigationLabelSize, fontWeight = FontWeight.SemiBold)
+    return remember(labels, minStyle, contentWidth, density, measurer) {
+        val minimumWidths =
+            labels.map { label ->
+                val measured = measurer.measure(label, minStyle, maxLines = 1)
+                val labelWidth = with(density) { measured.size.width.toDp() }
+                maxOf(MinNavigationItemWidth, labelWidth + LabelHorizontalSafetyPadding)
+            }
+        val usedWidth = minimumWidths.fold(0.dp) { total, width -> total + width }
+        val extraPerItem = ((contentWidth - usedWidth) / labels.size).coerceAtLeast(0.dp)
+        minimumWidths.map { it + extraPerItem }
+    }
+}
+
 internal fun sharedBottomNavigationLabelFontSize(
     maxFontSize: TextUnit,
     step: TextUnit,
     allLabelsFit: (TextUnit) -> Boolean,
-): TextUnit {
+): TextUnit? {
     var candidate = maxFontSize.value
-    while (candidate > step.value) {
+    while (candidate >= MinNavigationLabelSize.value) {
         val candidateFontSize = candidate.sp
         if (allLabelsFit(candidateFontSize)) return candidateFontSize
         candidate -= step.value
     }
-    return step
+    return null
 }

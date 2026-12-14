@@ -407,14 +407,14 @@ private fun WebPatternSourceSection(url: WebPatternUrl) {
         SelectionContainer {
             Text(
                 text = url.originalUrl,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (!url.isSecure) {
             Text(
                 text = stringResource(R.string.web_pattern_http_warning),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.error,
             )
         }
@@ -464,7 +464,7 @@ private fun SavedPatternAvailabilityChip(text: String) {
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
         )

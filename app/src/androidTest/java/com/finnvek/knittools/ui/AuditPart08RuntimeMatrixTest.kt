@@ -4,7 +4,10 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
@@ -19,6 +22,7 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -497,6 +501,71 @@ class AuditPart08RuntimeMatrixTest {
     }
 
     @Test
+    fun typographyReferenceScreens() {
+        runBlocking(Dispatchers.IO) {
+            db.projectYarnNoteDao().upsert(
+                ProjectYarnNoteEntity(
+                    projectId = projectId,
+                    name = "Contrast yarn",
+                    description = "Natural cream for cuffs",
+                ),
+            )
+            val session = checkNotNull(db.sessionDao().getLatestSession(projectId))
+            val zone = ZoneId.of("Europe/Helsinki")
+            val today = LocalDate.now(zone)
+            for (offset in 0L..2L) {
+                val day = today.minusDays(offset)
+                val millis =
+                    day
+                        .atTime(10, 0)
+                        .atZone(zone)
+                        .toInstant()
+                        .toEpochMilli()
+                db.sessionDao().insert(session.copy(id = 0, startedAt = millis, endedAt = millis + 3_661_000))
+            }
+        }
+        launch()
+        seeText(projectName)
+        captureRound2("01-projects")
+        tap("new_project")
+        see("project_name_label")
+        captureRound2("06-new-project")
+        tap("cancel")
+        see("all_projects")
+        tapText(projectName)
+        see("project_actions_title")
+        captureRound2("09-project-overview")
+        tapText(app.getString(R.string.project_continue_content_description, projectName))
+        see("counter_add_row")
+        captureRound2("17-counter")
+        tap("project_content_yarn")
+        seeText("Contrast yarn")
+        captureRound2("11-yarn-usage")
+        back()
+        tap("tab_tools")
+        see("tool_yarn_estimator")
+        captureRound2("20-tools")
+        tap("tool_gauge_converter")
+        see("measurement_task")
+        captureRound2("21-measurements-gauge")
+        tap("tab_library")
+        see("my_yarn_title")
+        captureRound2("30-library")
+        tap("my_yarn_title")
+        seeText("Audit brand $yarnName")
+        captureRound2("36-my-yarn")
+        tapText("Audit brand $yarnName")
+        seeText(yarnName)
+        captureRound2("39-yarn-card")
+        tap("tab_insights")
+        see("insights_all_time")
+        captureRound2("50-insights")
+        tap("tab_settings")
+        see("settings_language")
+        captureRound2("60-settings")
+    }
+
+    @Test
     fun p1142_projectListFoldersCreationAndEmptyState() {
         launch()
         tap("all_projects")
@@ -670,6 +739,25 @@ class AuditPart08RuntimeMatrixTest {
         seek(patternName)
         tapText(patternName)
         exerciseReader(project = true)
+    }
+
+    @Test
+    fun counterPdfShortcutReopensTheSavedPageAndReturnsToCounter() {
+        counter()
+        see("project_documents_open_action")
+        captureRound2("counter-pdf-shortcut")
+        tap("project_documents_open_action")
+        seeText(app.getString(R.string.pattern_page_indicator, 1, 3))
+        tap("pattern_next_page")
+        val savedPage = app.getString(R.string.pattern_page_indicator, 2, 3)
+        seeText(savedPage)
+        await { runBlocking { db.projectDocumentDao().getPrimary(projectId)?.currentPage == 1 } }
+        back()
+        see("counter_add_row")
+        tap("project_documents_open_action")
+        seeText(savedPage)
+        back()
+        see("counter_add_row")
     }
 
     @Test
@@ -1116,6 +1204,86 @@ class AuditPart08RuntimeMatrixTest {
     }
 
     @Test
+    fun librarySelectAllKeepsTheToolbarReadableAndSelectsVisibleItems() {
+        val addedPhoto = "Audit additional photograph"
+        runBlocking(Dispatchers.IO) {
+            db.progressPhotoDao().insert(
+                ProgressPhotoEntity(
+                    projectId = projectId,
+                    photoUri = Uri.fromFile(photo).toString(),
+                    rowNumber = 43,
+                    note = addedPhoto,
+                ),
+            )
+            db.yarnCardDao().upsert(YarnCardEntity(yarnName = "Audit cotton"))
+            db.savedPatternDao().insert(
+                SavedPatternEntity(
+                    source = "WEB_LINK",
+                    name = "Audit cotton pattern",
+                    designerName = null,
+                    originalUrl = "https://example.invalid/cotton",
+                    canonicalUrl = "https://example.invalid/cotton",
+                ),
+            )
+        }
+
+        library()
+        val screens =
+            listOf(
+                "all_photos_title" to "Audit photograph",
+                "my_yarn_title" to "Audit brand $yarnName",
+                "saved_patterns_title" to patternName,
+            )
+        for ((title, item) in screens) {
+            tap(title)
+            if (title == "all_photos_title") {
+                tap("all_projects")
+                tapText(projectName)
+                seeText(addedPhoto)
+                assertFalse(nodes().any { it.isVisibleToUser && matches(it, "Audit second photograph") })
+            }
+            longPress(item)
+            assertSelectAllContrast()
+            tap("select_all")
+            seeText(app.getString(R.string.n_selected, 2))
+            tap("cancel")
+            see(title)
+            assertFalse(nodes().any { it.isVisibleToUser && matches(it, s("select_all")) })
+            back()
+        }
+    }
+
+    private fun assertSelectAllContrast() {
+        fun bounds(label: String): Rect {
+            seeText(label)
+            val node = nodes().first { it.isVisibleToUser && matches(it, label) }
+            return Rect().also(node::getBoundsInScreen)
+        }
+
+        val count = bounds(app.getString(R.string.n_selected, 1))
+        val action = bounds(s("select_all"))
+        assertTrue("Select all overlaps the selection count", count.right <= action.left)
+        val screenshot = checkNotNull(automation.takeScreenshot())
+        try {
+            val background = screenshot.getPixel((count.right + action.left) / 2, action.centerY())
+            val pixels = IntArray(action.width() * action.height())
+            screenshot.getPixels(pixels, 0, action.width(), action.left, action.top, action.width(), action.height())
+            val foreground =
+                pixels
+                    .asSequence()
+                    .filter { it != background }
+                    .groupingBy { it }
+                    .eachCount()
+                    .maxBy { it.value }
+                    .key
+            val contrast = ColorUtils.calculateContrast(foreground, background)
+            assertTrue("Select all contrast was $contrast:1", contrast >= 4.5)
+        } finally {
+            screenshot.recycle()
+        }
+    }
+
+    @Test
     fun p1174_projectGaugeCopiesResultWithoutChangingProject() {
         counter()
         tap("project_actions_title")
@@ -1330,6 +1498,175 @@ class AuditPart08RuntimeMatrixTest {
             },
         )
         capture("stale-picker-not-retargeted")
+    }
+
+    @Test
+    fun p1196_yarnPhotoViewIsReadOnlyAndChangeKeepsOtherFields() {
+        val folder = File(app.filesDir, "yarn_photos/$cardId").apply { mkdirs() }
+        val original = File.createTempFile("yarn-preview-", ".jpg", folder)
+        try {
+            val bitmap = Bitmap.createBitmap(480, 320, Bitmap.Config.ARGB_8888)
+            try {
+                bitmap.eraseColor(Color.rgb(242, 229, 199))
+                Canvas(bitmap).drawText("Merino / 068421", 90f, 175f, Paint().apply { textSize = 36f })
+                original.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+            } finally {
+                bitmap.recycle()
+            }
+            val before =
+                runBlocking {
+                    requireNotNull(db.yarnCardDao().getCard(cardId))
+                        .copy(photoUri = Uri.fromFile(original).toString(), colorNumber = "044", dyeLot = "068421")
+                        .also { db.yarnCardDao().upsert(it) }
+                }
+            yarnDetail()
+            see("change_yarn_photo")
+            captureClosedTestingEvidence("03-yarn-card")
+            tap("open_yarn_photo")
+            see("close_yarn_photo")
+            captureClosedTestingEvidence("03-yarn-route-fit")
+            pinchYarnPreview()
+            captureClosedTestingEvidence("03-yarn-route-zoom")
+            back()
+            see("change_yarn_photo")
+            captureClosedTestingEvidence("03-yarn-route-after-back")
+            tap("open_yarn_photo")
+            see("close_yarn_photo")
+            captureClosedTestingEvidence("03-yarn-route-reopened")
+            assertEquals(0, requireNotNull(pickerMonitor).hits)
+
+            val activity = requireNotNull(scenario)
+            var previousOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            activity.onActivity {
+                previousOrientation = it.requestedOrientation
+                it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            try {
+                await {
+                    var landscape = false
+                    activity.onActivity {
+                        landscape =
+                            it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    }
+                    landscape
+                }
+                see("close_yarn_photo")
+                assertFalse(nodes().any { it.isVisibleToUser && matches(it, s("yarn_photo_unavailable")) })
+                captureClosedTestingEvidence("03-yarn-photo-landscape")
+            } finally {
+                activity.onActivity { it.requestedOrientation = previousOrientation }
+            }
+            see("close_yarn_photo")
+            tap("close_yarn_photo")
+            see("change_yarn_photo")
+            captureClosedTestingEvidence("03-yarn-route-after-close")
+            assertEquals(before, runBlocking { db.yarnCardDao().getCard(cardId) })
+
+            tap("change_yarn_photo")
+            val canceled = pickerRequestCode()
+            activity.onActivity {
+                assertTrue(
+                    it.activityResultRegistry.dispatchResult(canceled, Activity.RESULT_CANCELED, null),
+                )
+            }
+            see("open_yarn_photo")
+            assertEquals(before, runBlocking { db.yarnCardDao().getCard(cardId) })
+
+            tap("change_yarn_photo")
+            assertEquals(2, requireNotNull(pickerMonitor).hits)
+            val chosen = pickerRequestCode()
+            activity.onActivity {
+                assertTrue(
+                    it.activityResultRegistry.dispatchResult(
+                        chosen,
+                        Activity.RESULT_OK,
+                        Intent().setData(Uri.fromFile(photo)),
+                    ),
+                )
+            }
+            await { runBlocking { db.yarnCardDao().getCard(cardId)?.photoUri != before.photoUri } }
+            val after = runBlocking { requireNotNull(db.yarnCardDao().getCard(cardId)) }
+            assertEquals(before.copy(photoUri = after.photoUri), after)
+            back()
+            tapText("Audit brand $yarnName")
+            tap("open_yarn_photo")
+            see("close_yarn_photo")
+            await {
+                val screen = automation.takeScreenshot() ?: return@await false
+                try {
+                    val pixel = screen.getPixel(screen.width / 2, screen.height / 2)
+                    kotlin.math.abs(Color.red(pixel) - 140) < 5 &&
+                        kotlin.math.abs(Color.green(pixel) - 80) < 5 &&
+                        kotlin.math.abs(Color.blue(pixel) - 110) < 5
+                } finally {
+                    screen.recycle()
+                }
+            }
+            tap("close_yarn_photo")
+            assertFalse(original.exists())
+        } finally {
+            original.delete()
+        }
+    }
+
+    private fun pinchYarnPreview() {
+        val description = s("project_content_yarn")
+        val image = nodes().first { it.isVisibleToUser && matches(it, description) }
+        val bounds = Rect().also(image::getBoundsInScreen)
+        val properties =
+            Array(2) { index ->
+                MotionEvent.PointerProperties().apply {
+                    id = index
+                    toolType = MotionEvent.TOOL_TYPE_FINGER
+                }
+            }
+        val coordinates =
+            Array(2) {
+                MotionEvent.PointerCoords().apply {
+                    y = bounds.exactCenterY()
+                    pressure = 1f
+                }
+            }
+        val downTime = SystemClock.uptimeMillis()
+
+        fun inject(
+            action: Int,
+            pointerCount: Int,
+            distance: Float,
+        ) {
+            coordinates[0].x = bounds.exactCenterX() - distance
+            coordinates[1].x = bounds.exactCenterX() + distance
+            val event =
+                MotionEvent.obtain(
+                    downTime,
+                    SystemClock.uptimeMillis(),
+                    action,
+                    pointerCount,
+                    properties,
+                    coordinates,
+                    0,
+                    0,
+                    1f,
+                    1f,
+                    0,
+                    0,
+                    InputDevice.SOURCE_TOUCHSCREEN,
+                    0,
+                )
+            try {
+                assertTrue(automation.injectInputEvent(event, true))
+            } finally {
+                event.recycle()
+            }
+        }
+
+        val secondPointer = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+        val step = bounds.width() * 0.04f
+        inject(MotionEvent.ACTION_DOWN, 1, step)
+        inject(MotionEvent.ACTION_POINTER_DOWN or secondPointer, 2, step)
+        for (index in 2..5) inject(MotionEvent.ACTION_MOVE, 2, index * step)
+        inject(MotionEvent.ACTION_POINTER_UP or secondPointer, 2, 5 * step)
+        inject(MotionEvent.ACTION_UP, 1, 5 * step)
     }
 
     private fun pickerRequestCode(): Int {

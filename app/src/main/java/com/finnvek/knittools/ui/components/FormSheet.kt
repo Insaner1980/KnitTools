@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -110,7 +110,7 @@ fun FormSheet(
                 description?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -173,10 +173,11 @@ internal fun FormSheetActions(
     confirmModifier: Modifier = Modifier,
     cancelModifier: Modifier = Modifier,
 ) {
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing),
     ) {
         CancelButton(onClick = onCancel, enabled = cancelEnabled, modifier = cancelModifier)
         Button(
@@ -187,7 +188,7 @@ internal fun FormSheetActions(
             if (confirm.busy) {
                 CircularProgressIndicator(modifier = Modifier.size(ComponentDimens.InfoIconSize))
             } else {
-                Text(confirm.text)
+                Text(confirm.text, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

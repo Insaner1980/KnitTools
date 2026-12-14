@@ -671,7 +671,7 @@ private fun PatternPickerSavedPatterns(
                 pattern.designerName?.takeIf(String::isNotBlank)?.let { designer ->
                     Text(
                         text = designer,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

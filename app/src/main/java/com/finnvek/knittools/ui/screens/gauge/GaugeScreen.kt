@@ -168,14 +168,14 @@ private fun ProjectContext(state: GaugeUiState) {
     state.projectName?.let { name ->
         Text(
             text = stringResource(R.string.measurement_project_context, name),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.fillMaxWidth().testTag("measurement_project"),
         )
     }
     if (state.projectUnavailable) {
         Text(
             text = stringResource(R.string.measurement_project_unavailable),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().testTag("measurement_project_unavailable"),
         )

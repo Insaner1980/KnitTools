@@ -62,7 +62,7 @@ fun TrialJourneyContent(
         // Edistyminen tekstinä: kudottu silmukkarivi luki koristeena eikä kertonut mitään lisää.
         Text(
             stringResource(R.string.trial_journey_progress, steps.count { it.done }, steps.size),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -41,7 +41,7 @@ class CounterWorkspaceSourceTest {
     }
 
     @Test
-    fun `top bar only keeps navigation and more while daily project actions move into content cards`() {
+    fun `top bar adds only the readable primary PDF shortcut alongside navigation and more`() {
         val counterScreen = ProjectSourceFiles.read(COUNTER_SCREEN)
         val contentCardsFile = ProjectSourceFiles.file(COUNTER_PROJECT_CONTENT_CARDS)
 
@@ -55,6 +55,15 @@ class CounterWorkspaceSourceTest {
         assertFalse(counterScreen.contains("showPatternIcon ="))
         assertFalse(counterScreen.contains("Icons.Filled.CameraAlt"))
         assertFalse(counterScreen.contains("Icons.Filled.Description"))
+        val topBar =
+            counterScreen
+                .substringAfter(
+                    "internal fun CounterTopBar(",
+                ).substringBefore("private fun CounterTopBarTitle(")
+        assertTrue(topBar.contains("state.counterPdfShortcutTarget()"))
+        assertTrue(topBar.contains("if (pdfTarget != null)"))
+        assertTrue(topBar.contains("R.string.project_documents_open_action"))
+        assertTrue(topBar.indexOf("Icons.Outlined.PictureAsPdf") in 0 until topBar.indexOf("Icons.Default.MoreVert"))
         assertFalse(workspace.contains("CounterQuickActions("))
         assertFalse(workspace.contains("ProjectInfoSection("))
         assertTrue(workspace.contains("ProjectContentCards("))

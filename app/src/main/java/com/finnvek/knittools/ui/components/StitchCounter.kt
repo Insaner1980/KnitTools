@@ -45,7 +45,7 @@ fun StitchCounter(
         val labelContent: @Composable () -> Unit = {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

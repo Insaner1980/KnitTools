@@ -30,7 +30,7 @@ internal fun ProjectProgressBarWithPercent(fraction: Float) {
     ) {
         Text(
             text = formatPercentForDisplay(fraction.toDouble(), rememberCurrentLocale()),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             softWrap = false,
         )

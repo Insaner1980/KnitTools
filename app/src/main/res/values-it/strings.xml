@@ -238,6 +238,10 @@
     <string name="edit_yarn_details">Modifica dettagli</string>
     <string name="add_yarn_photo">Aggiungi foto del filato</string>
     <string name="change_yarn_photo">Cambia foto del filato</string>
+    <!-- Tallennetun lankakuvan koko näytön katselu. -->
+    <string name="open_yarn_photo">Apri foto del filato</string>
+    <string name="close_yarn_photo">Chiudi foto del filato</string>
+    <string name="yarn_photo_unavailable">Impossibile aprire la foto del filato.</string>
     <string name="yarn_card_retry_save">Tocca di nuovo Salva per salvare questo filato.</string>
     <string name="manual_yarn_optional_details">Inizia con un nome. Marca, spessore, colore e bagno sono facoltativi.</string>
     <string name="project_yarn_quantity_format">Quantità: %d</string>

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.sectionHeading
 
 /**
  * Sovelluksen ainoa osio-otsikko: pienet versaalit `sectionLabel`-värillä (Libraryn tyyli).
@@ -39,7 +40,7 @@ private fun SectionLabelText(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.sectionHeading,
         color = MaterialTheme.knitToolsColors.sectionLabel,
         modifier = modifier.semantics { heading() },
     )

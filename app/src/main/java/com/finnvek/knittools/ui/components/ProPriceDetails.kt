@@ -31,7 +31,7 @@ internal fun ProPriceDetails(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing)) {
-        Text(stringResource(R.string.one_time_purchase), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.one_time_purchase), style = MaterialTheme.typography.bodyLarge)
         when {
             productStatus == BillingProductStatus.Available && offer != null -> {
                 val launch = offer.launchDetails

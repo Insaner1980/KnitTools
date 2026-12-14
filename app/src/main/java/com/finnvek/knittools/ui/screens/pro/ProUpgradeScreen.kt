@@ -262,11 +262,11 @@ private fun ProPurchaseSection(
             }
             // Sisällön säilymisestä kerrotaan vain päättyneelle kokeilulle.
             if (proState.status == ProStatus.TRIAL_EXPIRED) {
-                Text(stringResource(R.string.pro_trial_ended_body), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.pro_trial_ended_body), style = MaterialTheme.typography.bodyLarge)
             }
         }
         if ((proStateReady || controlsReady) && proState.status == ProStatus.TRIAL_NOT_STARTED) {
-            Text(stringResource(R.string.onboarding_pro_trial_terms), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.onboarding_pro_trial_terms), style = MaterialTheme.typography.bodyLarge)
             val label = stringResource(R.string.pro_start_14_day_trial)
             if (availableOffer == null) {
                 Button(onClick = onStartTrial, modifier = Modifier.fillMaxWidth(), enabled = !isStartingTrial) {

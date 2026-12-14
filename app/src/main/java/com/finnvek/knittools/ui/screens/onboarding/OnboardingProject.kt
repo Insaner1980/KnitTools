@@ -114,7 +114,7 @@ internal fun JourneyProject(
             )
             Text(
                 stringResource(R.string.project_target_help),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

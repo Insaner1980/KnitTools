@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -79,6 +80,7 @@ import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterDraft
 import com.finnvek.knittools.domain.model.ProjectCounterType
+import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.ProjectYarnNote
 import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.SavedPattern
@@ -1336,6 +1338,12 @@ fun ProjectContentHost(
                 CounterTopBar(
                     state = state,
                     actions = topBarActions,
+                    onOpenPrimaryPdf = { displayed ->
+                        val current = viewModel.uiState.value.counterPdfShortcutTarget()
+                        if (current != null && displayed.matchesCounterPdfTarget(current)) {
+                            onPatternViewer(current.projectId, current.id)
+                        }
+                    },
                 )
             },
         ) { scaffoldPadding ->
@@ -1503,7 +1511,7 @@ internal fun SessionRecoveryDialog(
                     if (durationSeconds == null) {
                         Text(
                             text = stringResource(R.string.work_session_invalid_duration),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -1982,6 +1990,7 @@ private fun CounterScreenSheets(
             savedYarnCards = state.savedYarnCards,
             onSelect = { actions.onYarnSelect(it.id) },
             onDismiss = actions.onYarnPickerDismiss,
+            includeDyeLot = true,
         )
     }
     if (state.showYarnManagementSheet && state.projectId != null) {
@@ -2045,10 +2054,12 @@ data class CounterTopBarActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CounterTopBar(
+internal fun CounterTopBar(
     state: CounterUiState,
     actions: CounterTopBarActions,
+    onOpenPrimaryPdf: (ProjectDocument) -> Unit,
 ) {
+    val pdfTarget = state.counterPdfShortcutTarget()
     TopAppBar(
         expandedHeight =
             if (LocalAdaptiveContentSize.current.isCompactHeight) {
@@ -2072,6 +2083,15 @@ private fun CounterTopBar(
             }
         },
         actions = {
+            if (pdfTarget != null) {
+                IconButton(onClick = { onOpenPrimaryPdf(pdfTarget) }) {
+                    Icon(
+                        imageVector = Icons.Outlined.PictureAsPdf,
+                        contentDescription = stringResource(R.string.project_documents_open_action),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
             IconButton(onClick = actions.onShowProjectActions) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
@@ -2096,6 +2116,7 @@ private fun CounterTopBarTitle(
     state: CounterUiState,
     onOpenOverview: () -> Unit,
 ) {
+    val titleLines = if (LocalAdaptiveContentSize.current.isCompactHeight) 1 else 2
     Text(
         text = state.projectName.ifEmpty { stringResource(R.string.default_project_name) },
         style =
@@ -2104,7 +2125,7 @@ private fun CounterTopBarTitle(
                 letterSpacing = 0.sp,
             ),
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
+        maxLines = titleLines,
         overflow = TextOverflow.Ellipsis,
         modifier =
             Modifier

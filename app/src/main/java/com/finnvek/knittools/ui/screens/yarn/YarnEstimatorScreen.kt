@@ -283,7 +283,7 @@ private fun YarnResultCard(result: YarnEstimate) {
                     R.string.total_weight,
                     formatDecimalForDisplay(result.totalWeight, locale, 0, 0),
                 ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         exactSkeinsText(result.exactSkeins, locale)?.let { exactNeed ->
@@ -294,7 +294,7 @@ private fun YarnResultCard(result: YarnEstimate) {
                         R.string.estimated_skeins,
                         exactNeed,
                     ),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

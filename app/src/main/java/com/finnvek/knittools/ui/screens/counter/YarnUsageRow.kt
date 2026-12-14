@@ -3,8 +3,12 @@ package com.finnvek.knittools.ui.screens.counter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ProjectYarnUsageItem
@@ -38,10 +43,12 @@ import com.finnvek.knittools.ui.theme.knitToolsColors
 internal fun YarnUsageRow(
     item: ProjectYarnUsageItem,
     onUsage: (YarnUsageOpenRequest) -> Unit,
+    modifier: Modifier = Modifier,
     requestFocus: Boolean = false,
     // Langan kortin sisällä toiminto on nimen alla vasemmassa reunassa: korttien väliin
     // irrallisena se ei kertonut, kumpaa lankaa se koskee.
     inCard: Boolean = false,
+    detailsIndent: Dp = 0.dp,
 ) {
     val actionAlignment = if (inCard) Alignment.Start else Alignment.End
     val actionPadding = if (inCard) ComponentDimens.FlushTextButtonPadding else ButtonDefaults.TextButtonContentPadding
@@ -63,7 +70,7 @@ internal fun YarnUsageRow(
             focusHandled = true
         }
     }
-    Column(modifier = Modifier.fillMaxWidth().testTag("yarn_usage_row_${item.key}")) {
+    Column(modifier = modifier.fillMaxWidth().testTag("yarn_usage_row_${item.key}")) {
         if (item.status != YarnUsageSourceStatus.AVAILABLE) {
             Text(name, style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -74,19 +81,21 @@ internal fun YarnUsageRow(
                         R.string.yarn_usage_unavailable
                     },
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
         item.usage?.amounts?.let { amounts ->
-            amounts.usedMeters?.let { used ->
-                yarnUsageAmount(used, YarnUsageUnit.METERS, amounts)?.let { value ->
-                    Text(
-                        stringResource(R.string.yarn_usage_used_format, value),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+            Column(Modifier.padding(start = detailsIndent)) {
+                amounts.usedMeters?.let { used ->
+                    yarnUsageAmount(used, YarnUsageUnit.METERS, amounts)?.let { value ->
+                        Text(
+                            stringResource(R.string.yarn_usage_used_format, value),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
+                Text(yarnUsageRemaining(amounts, YarnUsageUnit.METERS), style = MaterialTheme.typography.bodyLarge)
             }
-            Text(yarnUsageRemaining(amounts, YarnUsageUnit.METERS), style = MaterialTheme.typography.bodySmall)
         }
         val action = if (item.usage == null) R.string.yarn_usage_track else R.string.yarn_usage_edit
         val description =
@@ -98,22 +107,30 @@ internal fun YarnUsageRow(
                 },
                 name,
             )
-        // Langan kortin sisällä (inCard) toiminto on nimen alla vasemmassa reunassa, muuten oikeassa
-        // reunassa kuten osioiden tekstitoiminnot. Keskitettynä se irtosi rivistä, jota se koskee.
-        TextButton(
-            onClick = { onUsage(YarnUsageOpenRequest(item, name)) },
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.knitToolsColors.primaryReadable),
-            contentPadding = actionPadding,
-            modifier =
-                Modifier
-                    .align(actionAlignment)
-                    .heightIn(min = 48.dp)
-                    .bringIntoViewRequester(bring)
-                    .focusRequester(focus)
-                    .focusProperties { canFocus = true }
-                    .semantics { contentDescription = description },
-        ) {
-            Text(stringResource(action))
+        val actionModifier =
+            Modifier
+                .align(actionAlignment)
+                .bringIntoViewRequester(bring)
+                .focusRequester(focus)
+                .focusProperties { canFocus = true }
+                .semantics { contentDescription = description }
+        val openUsage = { onUsage(YarnUsageOpenRequest(item, name)) }
+        if (inCard) {
+            YarnCardAction(
+                label = stringResource(action),
+                icon = if (item.usage == null) Icons.Outlined.Straighten else Icons.Outlined.Edit,
+                onClick = openUsage,
+                modifier = actionModifier,
+            )
+        } else {
+            TextButton(
+                onClick = openUsage,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.knitToolsColors.primaryReadable),
+                contentPadding = actionPadding,
+                modifier = actionModifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(action))
+            }
         }
         if (item.status != YarnUsageSourceStatus.AVAILABLE && item.usage != null) {
             val deleteLabel = stringResource(R.string.yarn_usage_delete_named, name)

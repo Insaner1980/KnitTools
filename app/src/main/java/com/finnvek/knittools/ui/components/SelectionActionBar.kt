@@ -67,7 +67,7 @@ fun SelectionActionBar(
                                     },
                             ),
                     ) {
-                        Text(text = action.label, textAlign = TextAlign.Center)
+                        Text(action.label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                     }
                 }
             }

@@ -129,8 +129,8 @@ internal fun BackupContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(if (recovery) R.string.backup_recovery else R.string.backup_description))
-            if (!recovery) Text(stringResource(R.string.backup_privacy), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.backup_exclusions), style = MaterialTheme.typography.bodySmall)
+            if (!recovery) Text(stringResource(R.string.backup_privacy), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.backup_exclusions), style = MaterialTheme.typography.bodyLarge)
             val enabled =
                 !state.busy &&
                     state.phase != BackupPhase.SELECTING &&

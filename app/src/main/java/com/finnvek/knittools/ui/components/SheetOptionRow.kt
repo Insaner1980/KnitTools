@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
@@ -30,6 +31,7 @@ fun SheetOptionRow(
     modifier: Modifier = Modifier,
     body: String? = null,
     enabled: Boolean = true,
+    titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     badge: (@Composable () -> Unit)? = null,
 ) {
     Surface(
@@ -57,13 +59,13 @@ fun SheetOptionRow(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = titleStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 body?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

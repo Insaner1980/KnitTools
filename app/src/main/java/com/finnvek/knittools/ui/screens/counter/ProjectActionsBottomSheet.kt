@@ -146,7 +146,7 @@ private fun ProjectOverviewLink(
                 Text(state.projectName, style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(R.string.project_actions_overview_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
@@ -303,7 +303,7 @@ private fun ActionRow(
         if (trailingCount != null) {
             Text(
                 text = formatIntegerForDisplay(trailingCount.toLong(), locale),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = mutedColor,
                 modifier = Modifier.padding(end = 8.dp),
             )

@@ -105,7 +105,7 @@ private fun FullProjectsStartState(
         )
         Text(
             text = stringResource(R.string.welcome_trust),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.knitToolsColors.emptyStateText,
         )
         LabeledCounterImageButton(

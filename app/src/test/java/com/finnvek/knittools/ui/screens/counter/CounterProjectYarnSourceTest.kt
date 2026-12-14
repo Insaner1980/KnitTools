@@ -79,7 +79,7 @@ class CounterProjectYarnSourceTest {
         assertFalse(row.contains("enabled = note.savedYarnCardId == null"))
         assertTrue(row.indexOf("R.string.save_to_my_yarn_explanation") in 1 until row.indexOf("BadgePill("))
         assertFalse(row.contains("R.string.saved_to_my_yarn_explanation"))
-        assertTrue(explanation.contains("MaterialTheme.typography.bodySmall"))
+        assertTrue(explanation.contains("style = MaterialTheme.typography.bodyLarge"))
         assertTrue(explanation.contains("MaterialTheme.colorScheme.onSurfaceVariant"))
         assertFalse(explanation.contains("maxLines"))
         assertFalse(explanation.contains("TextOverflow.Ellipsis"))

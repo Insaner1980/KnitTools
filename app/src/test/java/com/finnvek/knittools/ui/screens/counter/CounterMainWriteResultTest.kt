@@ -1,5 +1,8 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import android.content.Context
+import android.content.res.Resources
+import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
@@ -216,6 +219,41 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
             advanceUntilIdle()
 
             assertEquals(listOf(LinkedYarnSummary(31L, "Renamed", "Blue")), viewModel.uiState.value.linkedYarns)
+        }
+
+    @Test
+    fun `linked yarn follows lot only edits and preserves leading zeroes`() =
+        runTest {
+            val project = observedProject.value.copy(yarnCardIds = "31")
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            val yarn = YarnCard(id = 31L, yarnName = "Willow DK", colorName = "Forest", colorNumber = "044")
+            val cases =
+                listOf(
+                    yarn.copy(dyeLot = " 068421 ") to "Forest #044, Lot 068421",
+                    yarn.copy(dyeLot = "068537") to "Forest #044, Lot 068537",
+                    yarn.copy(dyeLot = " ") to "Forest #044",
+                    yarn.copy(colorName = "", colorNumber = "", dyeLot = "D24-07") to "Lot D24-07",
+                    yarn.copy(colorName = "", colorNumber = "") to null,
+                )
+            val cards = MutableStateFlow(listOf(cases.first().first))
+            val yarnRepository = mockk<YarnCardRepository>()
+            coEvery { yarnRepository.getCards(listOf(31L)) } answers { cards.value }
+            val resources = mockk<Resources>()
+            every { resources.getString(R.string.yarn_color_number_short, "044") } returns "#044"
+            every { resources.getString(R.string.yarn_dye_lot_short, "068421") } returns "Lot 068421"
+            every { resources.getString(R.string.yarn_dye_lot_short, "068537") } returns "Lot 068537"
+            every { resources.getString(R.string.yarn_dye_lot_short, "D24-07") } returns "Lot D24-07"
+            val context = mockk<Context>(relaxed = true)
+            every { context.resources } returns resources
+            val viewModel =
+                viewModel(contextOverride = context, yarnRepositoryOverride = yarnRepository, savedYarnCardRows = cards)
+
+            for ((card, line) in cases) {
+                cards.value = listOf(card)
+                advanceUntilIdle()
+                assertEquals(listOf(LinkedYarnSummary(31L, "Willow DK", line)), viewModel.uiState.value.linkedYarns)
+            }
         }
 
     @Test

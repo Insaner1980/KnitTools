@@ -169,10 +169,11 @@ fun NumberInputField(
                                 example
                             },
                             color = MaterialTheme.knitToolsColors.fieldPlaceholderText,
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                 },
-            textStyle = MaterialTheme.typography.titleSmall,
+            textStyle = MaterialTheme.typography.bodyLarge,
             keyboardOptions =
                 KeyboardOptions(
                     keyboardType = numericKeyboardType(options.isDecimal, options.allowNegative),
@@ -189,7 +190,7 @@ fun NumberInputField(
                     {
                         Text(
                             text = it,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -252,9 +253,15 @@ fun LabeledTextField(
                     },
             placeholder =
                 placeholder?.let { example ->
-                    { Text(example, color = MaterialTheme.knitToolsColors.fieldPlaceholderText) }
+                    {
+                        Text(
+                            example,
+                            color = MaterialTheme.knitToolsColors.fieldPlaceholderText,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 },
-            textStyle = MaterialTheme.typography.titleSmall,
+            textStyle = MaterialTheme.typography.bodyLarge,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             isError = errorMessage != null,
@@ -325,7 +332,7 @@ private fun InputFieldSupportingText(
     val message = errorMessage ?: supportingText ?: return
     Text(
         text = message,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color =
             if (errorMessage !=
                 null

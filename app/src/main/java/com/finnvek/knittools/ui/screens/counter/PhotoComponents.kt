@@ -144,7 +144,7 @@ fun PhotoViewer(
                 }
                 Text(
                     text = dateFormat.format(Date(photo.createdAt)),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.knitToolsColors.onPhotoScrim.copy(alpha = 0.7f),
                 )
             }

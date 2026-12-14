@@ -2,7 +2,7 @@ package com.finnvek.knittools.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +24,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.ui.theme.ProMarkerDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.proMarkerLabel
 
 @Composable
 fun ProMarker(
@@ -36,7 +37,7 @@ fun ProMarker(
     Box(
         modifier =
             modifier
-                .height(ProMarkerDimens.Height)
+                .heightIn(min = ProMarkerDimens.Height)
                 .background(background, RoundedCornerShape(ProMarkerDimens.CornerRadius))
                 .drawWithCache {
                     val inset = ProMarkerDimens.StitchInset.toPx()
@@ -64,7 +65,7 @@ fun ProMarker(
     ) {
         Text(
             stringResource(if (access == ProActionAccess.Locked) R.string.pro_badge else R.string.pro_marker_trial),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.proMarkerLabel,
             color = colors.proMarkerContent,
         )
     }

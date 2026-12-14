@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
@@ -22,6 +23,7 @@ import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.repository.ProjectYarnUsageRepository
 import com.finnvek.knittools.repository.YarnCardRepository
+import com.finnvek.knittools.ui.captureClosedTestingEvidence
 import com.finnvek.knittools.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +51,7 @@ class ProjectYarnUsageRuntimeTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private var projectId = 0L
     private var cardId = 0L
+    private var otherLotId = 0L
     private var noteId = 0L
     private val projectName = "Yarn usage runtime " + UUID.randomUUID().toString().take(8)
     private val noteName = "Runtime mohair"
@@ -116,6 +119,7 @@ class ProjectYarnUsageRuntimeTest {
             runBlocking(Dispatchers.IO) {
                 if (projectId != 0L) counter.deleteProject(projectId)
                 if (cardId != 0L) yarn.deleteCard(cardId)
+                if (otherLotId != 0L) yarn.deleteCard(otherLotId)
                 imperialBefore?.let { PreferencesManager(app).setUseImperial(it) }
             }
         }
@@ -197,17 +201,34 @@ class ProjectYarnUsageRuntimeTest {
     @Test
     fun linkedCardEntryUsesTheSamePersistenceAndKeepsGlobalQuantity() {
         runBlocking {
-            cardId =
-                requireNotNull(
-                    yarn.saveCard(
-                        YarnCard(yarnName = "Runtime stash", linkedProjectId = projectId, quantityInStash = 11),
-                    ),
+            val card =
+                YarnCard(
+                    yarnName = "Runtime stash",
+                    colorName = "Moss",
+                    quantityInStash = 11,
+                    dyeLot = "068537",
                 )
+            cardId = requireNotNull(yarn.saveCard(card))
+            otherLotId = requireNotNull(yarn.saveCard(card.copy(dyeLot = "068538")))
         }
+        val selectedYarnLabel = "Moss, ${text(R.string.yarn_dye_lot_short, "068537")}"
+        val otherYarnLabel = "Moss, ${text(R.string.yarn_dye_lot_short, "068538")}"
+        clickText(text(R.string.choose_from_my_yarn))
+        waitUntil(otherYarnLabel) { findNode { it.text?.toString() == otherYarnLabel } != null }
+        clickText(selectedYarnLabel)
+        waitUntil("chosen yarn linked") { runBlocking { yarn.getCard(cardId)?.linkedProjectId == projectId } }
+        assertNull(runBlocking { yarn.getCard(otherLotId)?.linkedProjectId })
+
+        openYarn()
+        waitUntil(selectedYarnLabel) { findNode { it.text?.toString() == selectedYarnLabel } != null }
         clickDescription(text(R.string.yarn_usage_track_named, "Runtime stash"))
         edit(YarnUsageField.USED, "0")
         save()
-        assertEquals(0.0, currentUsage().amounts.usedMeters)
+        val editAction = text(R.string.yarn_usage_edit_named, "Runtime stash")
+        waitUntil(editAction) { findNode { it.contentDescription?.toString() == editAction } != null }
+        val usage = currentUsage()
+        assertEquals(cardId, usage.source.yarnCardId)
+        assertEquals(0.0, usage.amounts.usedMeters)
         assertEquals(11, runBlocking { database.yarnCardDao().getCard(cardId)?.quantityInStash })
         assertNotNull(runBlocking { database.projectYarnNoteDao().getById(noteId) })
         assertTrue(
@@ -221,6 +242,40 @@ class ProjectYarnUsageRuntimeTest {
         )
     }
 
+    @Test
+    fun matchingProjectYarnsStayDistinctThroughTheRealPickerAndOverview() {
+        val first = YarnCard(yarnName = "Willow DK", colorName = "Forest", colorNumber = "044", dyeLot = "068421")
+        val second = first.copy(dyeLot = "068537")
+        val firstId = runBlocking { requireNotNull(yarn.saveCard(first)) }
+        try {
+            cardId = runBlocking { requireNotNull(yarn.saveCard(second)) }
+            val color = "Forest ${text(R.string.yarn_color_number_short, "044")}"
+            val firstLine = "$color, ${text(R.string.yarn_dye_lot_short, first.dyeLot)}"
+            val secondLine = "$color, ${text(R.string.yarn_dye_lot_short, second.dyeLot)}"
+            clickText(text(R.string.choose_from_my_yarn))
+            waitUntil("both dye lots") {
+                findNode { it.text?.contains(firstLine) == true } != null &&
+                    findNode { it.text?.contains(secondLine) == true } != null
+            }
+            captureClosedTestingEvidence("01-yarn-picker")
+            click(secondLine) { it.text?.contains(secondLine) == true }
+            waitUntil("second card linked") { runBlocking { yarn.getCard(cardId)?.linkedProjectId == projectId } }
+            assertNull(runBlocking { yarn.getCard(firstId)?.linkedProjectId })
+            openYarn()
+            waitUntil("lot in the project yarn sheet") { findNode { it.text?.contains(secondLine) == true } != null }
+            captureClosedTestingEvidence("01-yarn-sheet")
+            pressBack()
+            clickText(projectName)
+            scrollToNode("lot in the project overview") { it.text?.contains(secondLine) == true }
+            captureClosedTestingEvidence("01-yarn-overview")
+            assertTrue(
+                runBlocking { requireNotNull(usage.observeForProject(projectId).first()).none { it.usage != null } },
+            )
+        } finally {
+            runBlocking { yarn.deleteCard(firstId) }
+        }
+    }
+
     private fun openYarn() {
         clickText(text(R.string.project_content_yarn))
         waitForManagement()
@@ -228,8 +283,7 @@ class ProjectYarnUsageRuntimeTest {
 
     private fun waitForManagement() {
         waitUntil("Yarn management") {
-            findNode { it.text?.toString()?.equals(text(R.string.linked_yarn_title), ignoreCase = true) == true } !=
-                null
+            findNode { it.isHeading && it.text?.toString() == text(R.string.project_content_yarn) } != null
         }
     }
 

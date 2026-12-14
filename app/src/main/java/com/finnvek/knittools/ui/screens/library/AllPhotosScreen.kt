@@ -56,6 +56,7 @@ import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.screens.counter.PhotoViewer
 import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
+import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.util.Date
 
 // Data-luokat AllPhotosScreen-parametrien ryhmittelyyn (S107)
@@ -344,18 +345,18 @@ private fun PhotoGridItem(
                 Column(modifier = Modifier.padding(8.dp)) {
                     Text(
                         text = projectName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.knitToolsColors.primaryReadable,
                     )
                     progressPhotoCaption(photo)?.let { caption ->
                         Text(
                             text = caption,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                     Text(
                         text = dateFormat.format(Date(photo.createdAt)),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

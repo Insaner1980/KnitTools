@@ -62,13 +62,13 @@ fun SessionItem(
                         } else {
                             start
                         },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.knitToolsColors.onSurfaceMuted,
                 )
             }
             Text(
                 text = formatDuration(durationMinutes),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             onDelete?.let {

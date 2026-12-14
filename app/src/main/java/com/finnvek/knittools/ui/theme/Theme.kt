@@ -78,6 +78,7 @@ data class KnitToolsExtendedColors(
     val activityRamp: List<Color>,
     val yarnPalette: List<Color>,
     val titleAccentColors: TitleAccentColors = TitleAccentColors(),
+    val yarnActionContainer: Color = Color.Transparent,
 ) {
     internal fun titleAccent(role: TitleAccent): Color =
         when (role) {
@@ -284,6 +285,7 @@ internal val LightExtendedColors =
         paperInk = PaperInk,
         paperText = PaperText,
         primaryReadable = LightPrimaryReadable,
+        yarnActionContainer = LightBackground,
         proMarkerContainer = LightProMarkerContainer,
         proMarkerContent = LightProMarkerContent,
         proMarkerStitch = LightProMarkerStitch,

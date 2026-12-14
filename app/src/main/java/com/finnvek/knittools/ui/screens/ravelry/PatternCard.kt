@@ -118,7 +118,7 @@ private fun PatternDetails(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = designer,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

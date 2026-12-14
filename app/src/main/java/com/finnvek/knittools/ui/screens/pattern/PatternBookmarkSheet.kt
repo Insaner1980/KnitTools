@@ -285,7 +285,7 @@ private fun PatternBookmarkRow(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = bookmark.name,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -295,7 +295,7 @@ private fun PatternBookmarkRow(
                             bookmark.pageIndex + 1,
                             totalPages.coerceAtLeast(bookmark.pageIndex + 1),
                         ),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

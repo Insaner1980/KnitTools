@@ -759,7 +759,7 @@ class CounterViewModel
             val cardsById = cards.associateBy { it.id }
             return ids.mapNotNull { id ->
                 cardsById[id]?.let { card ->
-                    val colorLine = yarnColorSummary(card, context.resources)
+                    val colorLine = yarnColorSummary(card, context.resources, includeDyeLot = true)
                     LinkedYarnSummary(id, card.displayName(::fallbackYarnCardName), colorLine)
                 }
             }

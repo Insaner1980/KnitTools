@@ -98,8 +98,8 @@ fun SizeChartScreen(
                             }
                     }
                 }
-            val headerStyle = MaterialTheme.typography.labelMedium
-            val bodyStyle = MaterialTheme.typography.bodyMedium
+            val headerStyle = MaterialTheme.typography.labelLarge
+            val bodyStyle = MaterialTheme.typography.bodyLarge
             val measurer = rememberTextMeasurer()
             val columnWidths =
                 remember(headerCells, bodyCells, headerStyle, bodyStyle, measurer, density, viewportWidth) {
@@ -176,7 +176,7 @@ fun SizeChartScreen(
                     item(key = "sleeve-note") {
                         Text(
                             text = stringResource(R.string.size_chart_sleeve_note),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -196,7 +196,7 @@ private fun SizeChartRow(
 ) {
     val background =
         if (header) Modifier.background(MaterialTheme.knitToolsColors.tableHeaderContainer) else Modifier
-    val style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
+    val style = if (header) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge
     Row(
         modifier = Modifier.fillMaxWidth().then(background).padding(vertical = SizeChartDimens.RowSpacing),
     ) {

@@ -72,13 +72,13 @@ fun StatusMessage(
             title?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = accentColor,
                 )
             }
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = if (title == null) Modifier else Modifier.padding(top = ComponentDimens.CompactSpacing),
             )
@@ -87,7 +87,7 @@ fun StatusMessage(
                     onClick = onAction,
                     modifier = Modifier.padding(top = ComponentDimens.CompactSpacing),
                 ) {
-                    Text(actionLabel)
+                    Text(actionLabel, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }

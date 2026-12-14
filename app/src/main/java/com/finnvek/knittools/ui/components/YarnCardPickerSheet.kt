@@ -20,6 +20,7 @@ import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.yarnItemName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,6 +29,7 @@ internal fun YarnCardPickerSheet(
     onSelect: (YarnCard) -> Unit,
     onDismiss: () -> Unit,
     onAddYarn: (() -> Unit)? = null,
+    includeDyeLot: Boolean = false,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -48,7 +50,7 @@ internal fun YarnCardPickerSheet(
                 item {
                     Text(
                         text = stringResource(R.string.no_saved_yarns),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.knitToolsColors.emptyStateText,
                     )
                 }
@@ -65,7 +67,8 @@ internal fun YarnCardPickerSheet(
                     val fallback = stringResource(R.string.yarn_card_number_fallback, card.id)
                     SheetOptionRow(
                         title = card.displayName { fallback },
-                        body = yarnColorSummary(card, LocalResources.current),
+                        body = yarnColorSummary(card, LocalResources.current, includeDyeLot = includeDyeLot),
+                        titleStyle = MaterialTheme.typography.yarnItemName,
                         onClick = { onSelect(card) },
                     )
                 }

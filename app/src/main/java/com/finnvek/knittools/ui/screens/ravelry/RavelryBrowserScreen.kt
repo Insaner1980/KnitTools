@@ -85,7 +85,7 @@ fun RavelryBrowserScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             Text(
                 text = stringResource(R.string.ravelry_browser_hint),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier.align(Alignment.CenterHorizontally).contentWidth(ContentWidthPolicy.Form).padding(

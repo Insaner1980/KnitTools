@@ -196,7 +196,7 @@ private fun ToolboxTile(
     ) {
         // Ei valintamerkkiä: laatta ei ole valintaruutu, joten korostus on pelkkä reunus ja pohja.
         ToolboxGlyph(tool, index, Modifier.clearAndSetSemantics {})
-        Text(toolLabel(tool, craftType), style = MaterialTheme.typography.titleSmall)
+        Text(toolLabel(tool, craftType), style = MaterialTheme.typography.titleMedium)
         ToolboxBody(toolBody(tool, craftType))
     }
 }
@@ -216,7 +216,7 @@ private fun ToolboxMoreTile(
             .padding(ComponentDimens.ContentSpacing),
         verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing),
     ) {
-        Text(stringResource(R.string.journey_toolbox_and_more), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.journey_toolbox_and_more), style = MaterialTheme.typography.titleMedium)
         ToolboxBody(stringResource(R.string.journey_toolbox_more))
     }
 }
@@ -225,7 +225,7 @@ private fun ToolboxMoreTile(
 private fun ToolboxBody(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

@@ -246,7 +246,7 @@ fun SettingsScreen(
                     )
                     Text(
                         text = stringResource(R.string.crash_reports_setting_note),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -387,12 +387,12 @@ private fun SettingsSelectionRow(
         Column {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = supportingText,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
             )
         }
@@ -401,7 +401,7 @@ private fun SettingsSelectionRow(
         } else {
             Text(
                 text = valueText,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -413,7 +413,7 @@ private fun SettingsInfoText(text: String) {
     Text(
         text = text,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.knitToolsColors.onSurfaceMuted,
     )
 }
@@ -517,7 +517,7 @@ private fun LanguagePickerBottomSheet(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.settings_language_change_hint),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
             )
             Spacer(modifier = Modifier.height(20.dp))

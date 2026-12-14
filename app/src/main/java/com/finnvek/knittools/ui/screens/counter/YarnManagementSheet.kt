@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +29,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +79,7 @@ import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import com.finnvek.knittools.ui.theme.yarnColorForId
+import com.finnvek.knittools.ui.theme.yarnItemName
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,9 +142,12 @@ fun YarnManagementSheet(
                             .focusable()
                             .testTag("yarn_management_heading"),
                 )
-                SectionLabel(text = stringResource(R.string.linked_yarn_title))
+                val empty = linkedYarns.isEmpty() && projectYarnNotes.isEmpty() && usageItems.isEmpty()
+                if (linkedYarns.isNotEmpty() || empty) {
+                    SectionLabel(text = stringResource(R.string.linked_yarn_title))
+                }
 
-                if (linkedYarns.isEmpty() && projectYarnNotes.isEmpty() && usageItems.isEmpty()) {
+                if (empty) {
                     Text(
                         text = stringResource(R.string.no_linked_yarn),
                         style = MaterialTheme.typography.bodyMedium,
@@ -163,7 +167,13 @@ fun YarnManagementSheet(
                         onUnlinkYarn = actions.onUnlinkYarn,
                     ) {
                         usageItem?.let { item ->
-                            YarnUsageRow(item, onUsage, sheetState.isVisible && focusKey == item.key, inCard = true)
+                            YarnUsageRow(
+                                item,
+                                onUsage,
+                                requestFocus = sheetState.isVisible && focusKey == item.key,
+                                inCard = true,
+                                detailsIndent = LinkedYarnDotSize + LinkedYarnDotGap,
+                            )
                         }
                     }
                 }
@@ -184,7 +194,7 @@ fun YarnManagementSheet(
                 )
 
                 usageItems.filter { it.status != YarnUsageSourceStatus.AVAILABLE }.forEach { item ->
-                    YarnUsageRow(item, onUsage, sheetState.isVisible && focusKey == item.key)
+                    YarnUsageRow(item, onUsage, requestFocus = sheetState.isVisible && focusKey == item.key)
                 }
 
                 SheetOptionRow(
@@ -265,7 +275,7 @@ private fun LinkedYarnRow(
 ) {
     val (id, name, colorLine) = yarn
     Column(
-        modifier = Modifier.yarnEntryModifier(),
+        modifier = Modifier.testTag("linked-yarn-card-$id").yarnEntryModifier(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -279,11 +289,11 @@ private fun LinkedYarnRow(
             )
             Spacer(modifier = Modifier.width(LinkedYarnDotGap))
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(name, style = MaterialTheme.typography.yarnItemName, color = MaterialTheme.colorScheme.onSurface)
                 colorLine?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -296,8 +306,7 @@ private fun LinkedYarnRow(
                 )
             }
         }
-        // Linjassa nimen kanssa, pisteen ohi.
-        Column(modifier = Modifier.padding(start = LinkedYarnDotSize + LinkedYarnDotGap), content = usage)
+        usage()
     }
 }
 
@@ -331,7 +340,7 @@ private fun ProjectYarnNotesSection(
             onSaveProjectYarnNoteToMyYarn = onSaveProjectYarnNoteToMyYarn,
         ) {
             usageItems.firstOrNull { it.source.projectYarnNoteId == note.id }?.let { item ->
-                YarnUsageRow(item, onUsage, focusKey == item.key, inCard = true)
+                YarnUsageRow(item, onUsage, requestFocus = focusKey == item.key, inCard = true)
             }
         }
     }
@@ -348,13 +357,13 @@ private fun ProjectYarnNoteRow(
     usage: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
-        modifier = Modifier.yarnEntryModifier(),
+        modifier = Modifier.testTag("project-yarn-note-card-${note.id}").yarnEntryModifier(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = note.name,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.yarnItemName,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
@@ -372,20 +381,20 @@ private fun ProjectYarnNoteRow(
         }
         Text(
             text = stringResource(R.string.project_yarn_quantity_format, note.quantity),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (note.description.isNotBlank()) {
             Text(
                 note.description,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (note.notes.isNotBlank()) {
             Text(
                 note.notes,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -393,17 +402,17 @@ private fun ProjectYarnNoteRow(
         }
         if (note.savedYarnCardId == null) {
             val yarnAccess = proActionAccess(proState, proAccessReady, ProFeature.UNLIMITED_YARN)
-            TextButton(
+            YarnCardAction(
+                label = stringResource(R.string.save_to_my_yarn),
+                icon = Icons.Outlined.BookmarkAdd,
                 onClick = { onSaveProjectYarnNoteToMyYarn(note.id) },
                 enabled = yarnAccess != ProActionAccess.Unknown || proState.hasFeature(ProFeature.UNLIMITED_YARN),
             ) {
-                Text(modifier = Modifier.weight(1f), text = stringResource(R.string.save_to_my_yarn))
-                Spacer(modifier = Modifier.width(6.dp))
                 ProMarker(access = yarnAccess)
             }
             Text(
                 text = stringResource(R.string.save_to_my_yarn_explanation),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
@@ -507,7 +516,7 @@ internal fun ProjectYarnForm(
             Text(
                 text = stringResource(it),
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }

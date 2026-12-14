@@ -27,6 +27,6 @@ fun CancelButton(
         enabled = enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
     ) {
-        Text(text ?: stringResource(R.string.cancel))
+        Text(text ?: stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
     }
 }

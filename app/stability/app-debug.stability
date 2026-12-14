@@ -813,6 +813,14 @@ private fun com.finnvek.knittools.ui.components.ProjectTargetField(value: kotlin
     - previousFocus: STABLE (marked @Stable or @Immutable)
 
 @Composable
+internal fun com.finnvek.knittools.ui.components.ProjectTextPair(alignSecondaryToEnd: kotlin.Boolean, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - alignSecondaryToEnd: STABLE (primitive type)
+    - content: STABLE (composable function type)
+
+@Composable
 public fun com.finnvek.knittools.ui.components.ProjectThumbnail(projectId: kotlin.Long, craftType: com.finnvek.knittools.domain.model.CraftType, photoUri: kotlin.String?, size: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -943,11 +951,12 @@ public fun com.finnvek.knittools.ui.components.SegmentedToggle(options: kotlin.c
     - optionTrailingContent: STABLE (composable function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.components.SegmentedToggleGrid(options: kotlin.collections.List<kotlin.String>, selectedIndex: kotlin.Int, pendingIndex: kotlin.Int?, onSelect: kotlin.Function1<kotlin.Int, kotlin.Unit>, itemShape: androidx.compose.ui.graphics.Shape, itemTestTagPrefix: kotlin.String?, enabled: kotlin.Boolean, optionTrailingContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.components.SegmentedToggleGrid(options: kotlin.collections.List<kotlin.String>, columns: kotlin.Int, selectedIndex: kotlin.Int, pendingIndex: kotlin.Int?, onSelect: kotlin.Function1<kotlin.Int, kotlin.Unit>, itemShape: androidx.compose.ui.graphics.Shape, itemTestTagPrefix: kotlin.String?, enabled: kotlin.Boolean, optionTrailingContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<kotlin.Int, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - options: RUNTIME (requires runtime check)
+    - columns: STABLE (primitive type)
     - selectedIndex: STABLE (primitive type)
     - pendingIndex: STABLE (class with no mutable properties)
     - onSelect: STABLE (function type)
@@ -957,12 +966,13 @@ private fun com.finnvek.knittools.ui.components.SegmentedToggleGrid(options: kot
     - optionTrailingContent: STABLE (composable function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.components.SegmentedToggleGridRow(options: kotlin.collections.List<kotlin.String>, rowStart: kotlin.Int, selectedIndex: kotlin.Int, pendingIndex: kotlin.Int?, onSelect: kotlin.Function1<kotlin.Int, kotlin.Unit>, itemShape: androidx.compose.ui.graphics.Shape, itemTestTagPrefix: kotlin.String?, enabled: kotlin.Boolean, optionTrailingContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.components.SegmentedToggleGridRow(options: kotlin.collections.List<kotlin.String>, rowStart: kotlin.Int, rowEnd: kotlin.Int, selectedIndex: kotlin.Int, pendingIndex: kotlin.Int?, onSelect: kotlin.Function1<kotlin.Int, kotlin.Unit>, itemShape: androidx.compose.ui.graphics.Shape, itemTestTagPrefix: kotlin.String?, enabled: kotlin.Boolean, optionTrailingContent: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<kotlin.Int, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - options: RUNTIME (requires runtime check)
     - rowStart: STABLE (primitive type)
+    - rowEnd: STABLE (primitive type)
     - selectedIndex: STABLE (primitive type)
     - pendingIndex: STABLE (class with no mutable properties)
     - onSelect: STABLE (function type)
@@ -1040,7 +1050,7 @@ internal fun com.finnvek.knittools.ui.components.SheetContentColumn(modifier: an
     - content: STABLE (composable function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.components.SheetOptionRow(title: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, body: kotlin.String?, enabled: kotlin.Boolean, badge: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
+public fun com.finnvek.knittools.ui.components.SheetOptionRow(title: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, body: kotlin.String?, enabled: kotlin.Boolean, titleStyle: androidx.compose.ui.text.TextStyle, badge: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1049,6 +1059,7 @@ public fun com.finnvek.knittools.ui.components.SheetOptionRow(title: kotlin.Stri
     - modifier: STABLE (marked @Stable or @Immutable)
     - body: STABLE (class with no mutable properties)
     - enabled: STABLE (primitive type)
+    - titleStyle: STABLE (marked @Stable or @Immutable)
     - badge: STABLE (composable function type)
 
 @Composable
@@ -1161,7 +1172,7 @@ private fun com.finnvek.knittools.ui.components.WelcomeExampleVisuals(count: kot
     - count: STABLE (primitive type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.components.YarnCardPickerSheet(savedYarnCards: kotlin.collections.List<com.finnvek.knittools.domain.model.YarnCard>, onSelect: kotlin.Function1<com.finnvek.knittools.domain.model.YarnCard, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, onAddYarn: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
+internal fun com.finnvek.knittools.ui.components.YarnCardPickerSheet(savedYarnCards: kotlin.collections.List<com.finnvek.knittools.domain.model.YarnCard>, onSelect: kotlin.Function1<com.finnvek.knittools.domain.model.YarnCard, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, onAddYarn: kotlin.Function0<kotlin.Unit>?, includeDyeLot: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1169,6 +1180,7 @@ internal fun com.finnvek.knittools.ui.components.YarnCardPickerSheet(savedYarnCa
     - onSelect: STABLE (function type)
     - onDismiss: STABLE (function type)
     - onAddYarn: STABLE (function type)
+    - includeDyeLot: STABLE (primitive type)
 
 @Composable
 public fun com.finnvek.knittools.ui.components.YarnThumbnail(photoUri: kotlin.String, size: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -1642,20 +1654,22 @@ internal fun com.finnvek.knittools.ui.navigation.KnitToolsNavigationScaffold(nav
     - content: STABLE (composable function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.navigation.KnitToolsShortNavigationBar(destinations: kotlin.collections.List<com.finnvek.knittools.ui.navigation.TopLevelDestination>, item: com.finnvek.knittools.ui.navigation.NavigationBarItemContent): kotlin.Unit
+private fun com.finnvek.knittools.ui.navigation.KnitToolsShortNavigationBar(destinations: kotlin.collections.List<com.finnvek.knittools.ui.navigation.TopLevelDestination>, item: com.finnvek.knittools.ui.navigation.NavigationBarItemContent, inlineIcons: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - destinations: RUNTIME (requires runtime check)
     - item: STABLE (class with no mutable properties)
+    - inlineIcons: STABLE (primitive type)
 
 @Composable
-private fun com.finnvek.knittools.ui.navigation.KnitToolsTallNavigationBar(destinations: kotlin.collections.List<com.finnvek.knittools.ui.navigation.TopLevelDestination>, item: com.finnvek.knittools.ui.navigation.NavigationBarItemContent): kotlin.Unit
+private fun com.finnvek.knittools.ui.navigation.KnitToolsTallNavigationBar(destinations: kotlin.collections.List<com.finnvek.knittools.ui.navigation.TopLevelDestination>, item: com.finnvek.knittools.ui.navigation.NavigationBarItemContent, itemWidths: kotlin.collections.List<androidx.compose.ui.unit.Dp>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - destinations: RUNTIME (requires runtime check)
     - item: STABLE (class with no mutable properties)
+    - itemWidths: RUNTIME (requires runtime check)
 
 @Composable
 public fun com.finnvek.knittools.ui.navigation.NavigationBarItemContent.ItemIcon(destination: com.finnvek.knittools.ui.navigation.TopLevelDestination): kotlin.Unit
@@ -1716,6 +1730,15 @@ private fun com.finnvek.knittools.ui.navigation.rememberLibraryYarnCardDetailRea
     - isDeleteInProgress: STABLE (primitive type)
 
 @Composable
+private fun com.finnvek.knittools.ui.navigation.rememberNavigationItemWidths(labels: kotlin.collections.List<kotlin.String>, style: androidx.compose.ui.text.TextStyle, contentWidth: androidx.compose.ui.unit.Dp): kotlin.collections.List<androidx.compose.ui.unit.Dp>
+  skippable: false
+  restartable: false
+  params:
+    - labels: RUNTIME (requires runtime check)
+    - style: STABLE (marked @Stable or @Immutable)
+    - contentWidth: STABLE (marked @Stable or @Immutable)
+
+@Composable
 internal fun com.finnvek.knittools.ui.navigation.rememberProjectSetupVisitGeneration(navController: androidx.navigation.NavHostController): androidx.compose.runtime.State<kotlin.Long>
   skippable: false
   restartable: false
@@ -1733,14 +1756,13 @@ internal fun com.finnvek.knittools.ui.navigation.rememberRouteProjectReady(proje
     - backStackEntryId: STABLE (String is immutable)
 
 @Composable
-internal fun com.finnvek.knittools.ui.navigation.rememberSharedLabelFontSize(labels: kotlin.collections.List<kotlin.String>, style: androidx.compose.ui.text.TextStyle, maxWidth: androidx.compose.ui.unit.Dp, maxFontSize: androidx.compose.ui.unit.TextUnit): androidx.compose.ui.unit.TextUnit
+internal fun com.finnvek.knittools.ui.navigation.rememberSharedLabelFontSize(labels: kotlin.collections.List<kotlin.String>, style: androidx.compose.ui.text.TextStyle, maxWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.TextUnit?
   skippable: false
   restartable: false
   params:
     - labels: RUNTIME (requires runtime check)
     - style: STABLE (marked @Stable or @Immutable)
     - maxWidth: STABLE (marked @Stable or @Immutable)
-    - maxFontSize: STABLE (marked @Stable or @Immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.abbreviations.AbbreviationItem(abbreviation: com.finnvek.knittools.domain.model.KnittingAbbreviation, isExpanded: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -2082,12 +2104,13 @@ private fun com.finnvek.knittools.ui.screens.counter.CounterToolActions(state: c
     - callbacks: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.CounterTopBar(state: com.finnvek.knittools.ui.screens.counter.CounterUiState, actions: com.finnvek.knittools.ui.screens.counter.CounterTopBarActions): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.counter.CounterTopBar(state: com.finnvek.knittools.ui.screens.counter.CounterUiState, actions: com.finnvek.knittools.ui.screens.counter.CounterTopBarActions, onOpenPrimaryPdf: kotlin.Function1<com.finnvek.knittools.domain.model.ProjectDocument, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
     - actions: STABLE (class with no mutable properties)
+    - onOpenPrimaryPdf: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.CounterTopBarTitle(state: com.finnvek.knittools.ui.screens.counter.CounterUiState, onOpenOverview: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -2253,13 +2276,14 @@ public fun com.finnvek.knittools.ui.screens.counter.PhotoViewer(photo: com.finnv
     - onDelete: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewport(uri: kotlin.String, description: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewport(uri: kotlin.String, description: kotlin.String, modifier: androidx.compose.ui.Modifier, onLoadError: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - uri: STABLE (String is immutable)
     - description: STABLE (String is immutable)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - onLoadError: STABLE (function type)
 
 @Composable
 public fun com.finnvek.knittools.ui.screens.counter.ProjectActionsBottomSheet(state: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetState, callbacks: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetCallbacks): kotlin.Unit
@@ -2702,6 +2726,18 @@ private fun com.finnvek.knittools.ui.screens.counter.WorkspaceSectionTitle(title
     - proAccessReady: STABLE (primitive type)
 
 @Composable
+internal fun com.finnvek.knittools.ui.screens.counter.YarnCardAction(label: kotlin.String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, enabled: kotlin.Boolean, trailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (String is immutable)
+    - icon: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - enabled: STABLE (primitive type)
+    - trailing: STABLE (composable function type)
+
+@Composable
 public fun com.finnvek.knittools.ui.screens.counter.YarnManagementSheet(linkedYarns: kotlin.collections.List<com.finnvek.knittools.ui.screens.counter.LinkedYarnSummary>, projectYarnNotes: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectYarnNote>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.counter.YarnManagementSheetActions, snackbarHostState: androidx.compose.material3.SnackbarHostState?, usageItems: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectYarnUsageItem>, onUsage: kotlin.Function1<com.finnvek.knittools.ui.screens.counter.YarnUsageOpenRequest, kotlin.Unit>, focusKey: kotlin.String?, sheetState: androidx.compose.material3.SheetState): kotlin.Unit
   skippable: true
   restartable: true
@@ -2718,14 +2754,16 @@ public fun com.finnvek.knittools.ui.screens.counter.YarnManagementSheet(linkedYa
     - sheetState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.counter.YarnUsageRow(item: com.finnvek.knittools.domain.model.ProjectYarnUsageItem, onUsage: kotlin.Function1<com.finnvek.knittools.ui.screens.counter.YarnUsageOpenRequest, kotlin.Unit>, requestFocus: kotlin.Boolean, inCard: kotlin.Boolean): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.counter.YarnUsageRow(item: com.finnvek.knittools.domain.model.ProjectYarnUsageItem, onUsage: kotlin.Function1<com.finnvek.knittools.ui.screens.counter.YarnUsageOpenRequest, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, requestFocus: kotlin.Boolean, inCard: kotlin.Boolean, detailsIndent: androidx.compose.ui.unit.Dp): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - item: STABLE (class with no mutable properties)
     - onUsage: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
     - requestFocus: STABLE (primitive type)
     - inCard: STABLE (primitive type)
+    - detailsIndent: STABLE (marked @Stable or @Immutable)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.actionLabel(): kotlin.String
@@ -3972,6 +4010,15 @@ private fun com.finnvek.knittools.ui.screens.library.YarnCardContent(card: com.f
     - card: STABLE (class with no mutable properties)
     - linkedProjectName: STABLE (class with no mutable properties)
     - showOpenAffordance: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.YarnCardDetailsLayout(badge: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, details: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - badge: STABLE (composable function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - details: STABLE (composable function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.YarnCardMetaLine(card: com.finnvek.knittools.domain.model.YarnCard): kotlin.Unit
@@ -6004,12 +6051,13 @@ private fun com.finnvek.knittools.ui.screens.yarn.YarnResultCard(result: com.fin
     - result: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.yarncard.LabeledDetailRow(label: kotlin.String, value: kotlin.String): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.yarncard.LabeledDetailRow(label: kotlin.String, value: kotlin.String, allowStack: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - label: STABLE (String is immutable)
     - value: STABLE (String is immutable)
+    - allowStack: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.yarncard.LinkedProjectSheet(projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, linkedProjectId: kotlin.Long?, onSelectProject: kotlin.Function1<kotlin.Long, kotlin.Unit>, onRemoveLink: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -6080,12 +6128,21 @@ private fun com.finnvek.knittools.ui.screens.yarncard.YarnLinkedProjectSection(l
     - onChangeProjectClick: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.yarncard.YarnPhoto(photoUri: kotlin.String, onPickPhoto: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.yarncard.YarnPhoto(cardId: kotlin.Long?, photoUri: kotlin.String, onPickPhoto: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - cardId: STABLE (class with no mutable properties)
+    - photoUri: STABLE (String is immutable)
+    - onPickPhoto: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.yarncard.YarnPhotoDialog(photoUri: kotlin.String, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - photoUri: STABLE (String is immutable)
-    - onPickPhoto: STABLE (function type)
+    - onDismiss: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.yarncard.YarnQuantitySection(quantity: kotlin.Int, onQuantityChange: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit

@@ -107,7 +107,7 @@ fun ProjectYarnUsageSheet(
                         .testTag("yarn_usage_heading"),
             )
             Text(draft.name, style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.yarn_usage_scope), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.yarn_usage_scope), style = MaterialTheme.typography.bodyLarge)
             // Valinta on segmenttivalitsin kuten muissa lomakkeissa, ei pudotusvalikko.
             LabelWithInfo(label = stringResource(R.string.yarn_usage_unit), info = null)
             val units = YarnUsageUnit.entries
@@ -122,14 +122,14 @@ fun ProjectYarnUsageSheet(
             if (!draft.canSwitch) {
                 Text(
                     stringResource(R.string.yarn_usage_fix_before_switch),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
             if (draft.conversionEnabled) {
                 if (!draft.conversionValid) {
                     Text(
                         stringResource(R.string.yarn_usage_conversion_required),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 UsageField(

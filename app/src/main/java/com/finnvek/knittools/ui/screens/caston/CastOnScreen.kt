@@ -198,7 +198,7 @@ private fun CastOnResultSection(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.actual_width, actualWidth, unit),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         result.adjustedDown?.let { down ->
@@ -229,7 +229,7 @@ private fun AdjustedWidthText(
                 formatDecimalForDisplay(adjustedWidth, locale, 1, 1),
                 unit,
             ),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

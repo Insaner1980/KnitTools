@@ -327,6 +327,7 @@ private fun ProjectMoreOptionsButton(
                     R.string.project_create_more_options
                 },
             ),
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }
@@ -387,7 +388,7 @@ private fun ProjectDetailsPreview(project: CounterProject) {
 private fun ProjectDetailsHelper(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )

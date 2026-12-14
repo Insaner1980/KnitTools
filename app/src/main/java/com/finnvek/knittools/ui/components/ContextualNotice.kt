@@ -35,7 +35,7 @@ internal fun ContextualNotice(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             text = stringResource(message),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(top = ProjectOverviewDimens.ContentGap),
         )
@@ -79,7 +79,7 @@ private fun NoticeAction(
                 ),
         contentAlignment = if (textAlign == TextAlign.End) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
-        Text(label, color = color, style = MaterialTheme.typography.labelLarge, textAlign = textAlign)
+        Text(label, color = color, style = MaterialTheme.typography.titleMedium, textAlign = textAlign)
     }
 }
 

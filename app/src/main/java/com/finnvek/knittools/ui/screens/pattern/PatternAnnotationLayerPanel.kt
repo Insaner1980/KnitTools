@@ -84,7 +84,7 @@ private fun PatternAnnotationLayerRow(
             if (readOnly) {
                 Text(
                     text = stringResource(R.string.pattern_annotations_read_only),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

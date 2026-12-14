@@ -38,7 +38,7 @@ class PatternViewerBottomBarTest {
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 KnitToolsTheme {
-                    val style = MaterialTheme.typography.bodyMedium
+                    val style = MaterialTheme.typography.bodyLarge
                     val measurer = rememberTextMeasurer()
                     val countText = mainCounterCountText(sampleCount)
                     val pageText = stringResource(R.string.pattern_page_indicator_compact, 999, 999)

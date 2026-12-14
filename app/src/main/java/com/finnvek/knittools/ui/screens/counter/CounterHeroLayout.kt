@@ -423,13 +423,13 @@ private fun stackedCounterHeroHeight(
                 val label =
                     measurer.measure(
                         stitchLabel,
-                        typography.labelMedium,
+                        typography.bodyLarge,
                         constraints = Constraints(maxWidth = innerWidth),
                     )
                 val gap = CounterDimens.StitchTrackerContentSpacing.roundToPx()
                 val buttonsWidth = CounterDimens.ExtraCounterStepperTouchSize.roundToPx() * 2
-                val rowPrefix = if (largeFont) 0 else label.size.width + gap
-                val valueWidth = (innerWidth - rowPrefix - buttonsWidth - gap * 2).coerceAtLeast(0)
+                val controlChrome = buttonsWidth + gap * 2
+                val valueWidth = (innerWidth - controlChrome).coerceAtLeast(0)
                 val value =
                     measurer.measure(
                         stitchValue,
@@ -437,7 +437,7 @@ private fun stackedCounterHeroHeight(
                         constraints = Constraints(maxWidth = valueWidth),
                     )
                 val controls = maxOf(value.size.height.toDp(), CounterDimens.ExtraCounterStepperTouchSize)
-                if (largeFont) {
+                if (largeFont || label.size.width + gap + controlChrome + value.size.width > innerWidth) {
                     label.size.height.toDp() + CounterDimens.StitchTrackerContentSpacing + controls
                 } else {
                     maxOf(label.size.height.toDp(), controls)

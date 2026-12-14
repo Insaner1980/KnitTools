@@ -107,7 +107,7 @@ internal fun MainCounterStepSheet(
             Text(
                 text = stringResource(R.string.counter_step_save_failed),
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
     }

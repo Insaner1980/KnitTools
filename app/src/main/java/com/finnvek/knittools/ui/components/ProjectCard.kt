@@ -101,20 +101,20 @@ fun ProjectCard(
                     projectListItemSecondaryLine(project.sectionName, patternName, project.name)?.let {
                         Text(
                             it,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (project.isCompleted) {
                         CounterValueFormatter.forMainCounter(project).targetLine?.let { target ->
-                            Text(mainCounterTargetText(target), style = MaterialTheme.typography.labelLarge)
+                            Text(mainCounterTargetText(target), style = MaterialTheme.typography.titleMedium)
                             mainCounterTargetFraction(target)?.let { ProjectProgressBarWithPercent(it) }
                         }
                         Text(
                             projectTimestampText(project.completedAt ?: project.updatedAt, true),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
@@ -123,7 +123,7 @@ fun ProjectCard(
                     statusText?.let {
                         Text(
                             it,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -143,29 +143,24 @@ private fun ProjectCardProgress(
     val fraction = mainCounterTargetFraction(display.targetLine)
     val status = mainCounterTargetStatus(display.targetLine)?.let { projectListTargetStatusText(it) }
     if (compact) {
-        Text(count, style = MaterialTheme.typography.labelLarge)
+        Text(count, style = MaterialTheme.typography.titleMedium)
         status?.let {
             Text(
                 it,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.ItemLineGap)) {
-            Text(
-                count,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f).alignByBaseline(),
-            )
+        ProjectTextPair {
+            Text(count, style = MaterialTheme.typography.titleMedium)
             status?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.alignByBaseline(),
                 )
             }
         }

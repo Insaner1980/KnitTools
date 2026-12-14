@@ -63,7 +63,7 @@ fun ConfirmationDialog(
                 modifier = if (scrollableMessage) Modifier.verticalScroll(rememberScrollState()) else Modifier,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(message)
+                Text(message, style = MaterialTheme.typography.bodyLarge)
                 errorMessage?.let { error ->
                     Text(
                         text = error,
@@ -88,7 +88,7 @@ fun ConfirmationDialog(
                             },
                     ),
             ) {
-                Text(confirmText)
+                Text(confirmText, style = MaterialTheme.typography.titleMedium)
             }
         },
         dismissButton = {

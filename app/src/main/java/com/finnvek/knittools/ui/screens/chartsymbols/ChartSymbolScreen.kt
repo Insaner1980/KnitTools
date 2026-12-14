@@ -101,11 +101,11 @@ private fun ChartSymbolRow(symbol: ChartSymbol) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(symbol.nameResId),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
             )
             Text(
                 text = stringResource(symbol.descriptionResId),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

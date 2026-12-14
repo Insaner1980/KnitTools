@@ -73,6 +73,7 @@ import com.finnvek.knittools.ui.theme.insightsProjectSub
 import com.finnvek.knittools.ui.theme.insightsStatValue
 import com.finnvek.knittools.ui.theme.insightsTrend
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.sectionHeading
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -345,7 +346,7 @@ private fun InsightsStat(
             // Sama all-caps-rooli kuin Libraryn osiomerkeillä: labelMedium oli visuaalisesti
             // melkein yhtä painava kuin itse luku.
             text = label.localizedUppercase(),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.sectionHeading,
             color = MaterialTheme.knitToolsColors.onSurfaceMuted,
             modifier = Modifier.padding(top = InsightsDimens.StatLabelTopMargin),
         )
@@ -377,7 +378,7 @@ internal fun InsightsSectionHeader(
         if (meta != null) {
             Text(
                 text = meta,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
                 // Kaavion lukema asuu tällä rivillä, joten uusi arvo on luettava ilman
                 // uutta fokusointia kun valinta siirtyy vedolla tai ruudunlukijan toiminnolla.
@@ -419,21 +420,29 @@ internal fun InsightsProjectRow(
         )
         Spacer(modifier = Modifier.width(InsightsDimens.ProjectRowGap))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text =
-                    project.projectName
-                        ?: stringResource(R.string.new_project_name_format, project.projectId),
-                style = MaterialTheme.typography.insightsProjectName,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text =
+                        project.projectName
+                            ?: stringResource(R.string.new_project_name_format, project.projectId),
+                    modifier = Modifier.padding(end = InsightsDimens.ProjectRowGap),
+                    style = MaterialTheme.typography.insightsProjectName,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = durationText(DurationDisplayFormatter.fromMinutes(project.totalMinutes)),
+                    style = MaterialTheme.typography.insightsProjectDuration,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             Text(
                 text = LocalResources.current.mainCounterDeltaText(project.counterUnit, project.totalRows),
                 style = MaterialTheme.typography.insightsProjectSub,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = InsightsDimens.ProjectSubTopMargin),
             )
             Text(
@@ -444,19 +453,7 @@ internal fun InsightsProjectRow(
                     ),
                 style = MaterialTheme.typography.insightsProjectSub,
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = InsightsDimens.ProjectSubTopMargin),
-            )
-        }
-        Spacer(modifier = Modifier.width(InsightsDimens.ProjectRowGap))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = durationText(DurationDisplayFormatter.fromMinutes(project.totalMinutes)),
-                style = MaterialTheme.typography.insightsProjectDuration,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                softWrap = false,
             )
         }
     }
@@ -478,7 +475,7 @@ internal fun InsightsLastWorkedNote(
                 R.string.insights_last_worked_format,
                 relativeDayText(project.lastSessionDate, today),
             ),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.knitToolsColors.onSurfaceMuted,
         modifier =
             Modifier

@@ -125,22 +125,21 @@ class YarnCardDetailSourceTest {
     }
 
     @Test
-    fun `yarn detail empty copy is localized with practical manual wording`() {
-        ProjectSourceFiles.localizedStringFiles().forEach { file ->
-            val text = ProjectSourceFiles.read(file)
-
-            assertTrue(
-                "$file is missing yarn_details_empty_body",
-                text.contains("""name="yarn_details_empty_body""""),
+    fun `yarn details and photo actions are localized in every app language`() {
+        val keys =
+            listOf(
+                "yarn_details_empty_body",
+                "add_yarn_photo",
+                "change_yarn_photo",
+                "open_yarn_photo",
+                "close_yarn_photo",
+                "yarn_photo_unavailable",
             )
-            assertTrue(
-                "$file is missing add_yarn_photo",
-                text.contains("""name="add_yarn_photo""""),
-            )
-            assertTrue(
-                "$file is missing change_yarn_photo",
-                text.contains("""name="change_yarn_photo""""),
-            )
+        ProjectSourceFiles.configuredResourceDirectories().forEach { directory ->
+            val strings = ProjectSourceFiles.textResources(directory)
+            keys.forEach { key ->
+                assertTrue("$directory is missing $key", !strings[key]?.textContent.isNullOrBlank())
+            }
         }
 
         val baseStrings = ProjectSourceFiles.read(STRINGS)

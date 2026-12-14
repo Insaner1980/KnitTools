@@ -60,7 +60,7 @@ internal fun ScrollableFormDialog(
                     title()
                 }
                 Spacer(Modifier.height(16.dp))
-                ProvideTextStyle(MaterialTheme.typography.bodyMedium) { text() }
+                ProvideTextStyle(MaterialTheme.typography.bodyLarge) { text() }
                 Spacer(Modifier.height(12.dp))
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),

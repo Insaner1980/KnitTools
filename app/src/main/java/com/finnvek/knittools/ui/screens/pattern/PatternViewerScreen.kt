@@ -1259,7 +1259,7 @@ private fun ProjectDocumentRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleSmall)
+            Text(label, style = MaterialTheme.typography.titleMedium)
             if (status.isNotEmpty() || openNow != null) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(PatternViewerDimens.DocumentStatusGap),
@@ -1268,17 +1268,15 @@ private fun ProjectDocumentRow(
                     if (status.isNotEmpty()) {
                         Text(
                             text = status,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (openNow != null) BadgePill(text = openNow, uppercase = false)
                 }
             }
             if (unavailable != null) {
-                Text(unavailable, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(unavailable, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
             }
         }
         Box {
@@ -1483,7 +1481,7 @@ private fun RowCalibrationPanel(
         ) {
             Text(
                 text = stringResource(R.string.pattern_calibrate_rows),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text =
@@ -1494,7 +1492,7 @@ private fun RowCalibrationPanel(
                             R.string.pattern_calibration_step_first
                         },
                     ),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = PatternViewerDimens.CalibrationInstructionGap),
             )

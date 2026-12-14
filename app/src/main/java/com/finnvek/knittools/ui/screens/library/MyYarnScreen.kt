@@ -44,12 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.YarnCard
@@ -81,10 +83,13 @@ import com.finnvek.knittools.ui.screens.yarncard.ManualYarnCardInput
 import com.finnvek.knittools.ui.screens.yarncard.parseManualYarnQuantity
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.yarnItemName
 
 private const val YARN_CARD_SUMMARY_SEPARATOR = ", "
 private val yarnCardContentPadding = 14.dp
 private val yarnCardLineSpacing = 6.dp
+private val yarnCardItemSpacing = 12.dp
+private val yarnCardMinInlineDetailsWidth = 144.dp
 
 // Data-luokat MyYarnScreen-parametrien ryhmittelyyn (S107)
 data class MyYarnState(
@@ -496,12 +501,18 @@ private fun MyYarnList(
     actions: MyYarnActions,
     padding: PaddingValues,
 ) {
+    val bottomPadding =
+        if (state.isSelectMode) {
+            ProjectListDimens.ListBottomPadding
+        } else {
+            ProjectListDimens.ListBottomPaddingWithCreateButton
+        }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         // Alareunan tila pitää viimeisen kortin lisäyspainikkeen yläpuolella.
-        contentPadding = PaddingValues(bottom = ProjectListDimens.ListBottomPadding),
+        contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         item { Spacer(modifier = Modifier.height(4.dp)) }
         items(state.cards, key = { it.id }) { card ->
@@ -592,7 +603,7 @@ private fun YarnCardContent(
 
     Row(
         modifier = Modifier.padding(yarnCardContentPadding),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(yarnCardItemSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Kuva vain kun sellainen on: neutraali laatta ei kertoisi langasta mitään (kuten projektinäkymässä).
@@ -603,29 +614,31 @@ private fun YarnCardContent(
                 modifier = Modifier.align(Alignment.Top),
             )
         }
-        Column(
+        YarnCardDetailsLayout(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(yarnCardLineSpacing),
+            badge = {
+                // The linked project already conveys that this yarn is in use.
+                if (card.status != YarnCardStatus.IN_USE || projectLine == null) {
+                    YarnStatusPill(status = card.status)
+                }
+            },
         ) {
-            Text(
-                text = displayName,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            YarnCardMetaLine(card = card)
-            YarnManualColorRow(card = card)
-            projectLine?.let {
+            Column(verticalArrangement = Arrangement.spacedBy(yarnCardLineSpacing)) {
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.knitToolsColors.onSurfaceMuted,
+                    text = displayName,
+                    style = MaterialTheme.typography.yarnItemName,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                YarnCardMetaLine(card = card)
+                YarnManualColorRow(card = card)
+                projectLine?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.knitToolsColors.onSurfaceMuted,
+                    )
+                }
             }
-        }
-        // "For Linen Market Bag" kertoo jo käytön: lähes jokaisessa kortissa toistuva IN USE peitti poikkeavat
-        // tilat. Pilleri näkyy varastossa olevalle, valmiille ja projektiin linkittämättömälle käytössä olevalle.
-        if (card.status != YarnCardStatus.IN_USE || projectLine == null) {
-            YarnStatusPill(status = card.status, modifier = Modifier.align(Alignment.Top))
         }
         if (showOpenAffordance) {
             Icon(
@@ -634,6 +647,34 @@ private fun YarnCardContent(
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.knitToolsColors.onSurfaceMuted,
             )
+        }
+    }
+}
+
+@Composable
+private fun YarnCardDetailsLayout(
+    badge: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    details: @Composable () -> Unit,
+) {
+    Layout(
+        content = {
+            details()
+            badge()
+        },
+        modifier = modifier,
+    ) { children, constraints ->
+        val available = constraints.copy(minWidth = 0, minHeight = 0)
+        val status = children.getOrNull(1)?.measure(available)
+        val textWidthWithBadge = available.maxWidth - (status?.width ?: 0) - yarnCardItemSpacing.roundToPx()
+        val inline = status != null && textWidthWithBadge >= yarnCardMinInlineDetailsWidth.roundToPx()
+        val textWidth = if (inline) textWidthWithBadge else available.maxWidth
+        val text = children.first().measure(available.copy(maxWidth = textWidth))
+        val statusTop = if (inline) 0 else text.height + yarnCardLineSpacing.roundToPx()
+        val height = maxOf(text.height, status?.let { statusTop + it.height } ?: 0)
+        layout(available.maxWidth, constraints.constrainHeight(height)) {
+            text.placeRelative(0, 0)
+            status?.placeRelative(if (inline) available.maxWidth - status.width else 0, statusTop)
         }
     }
 }
@@ -649,7 +690,7 @@ private fun YarnCardMetaLine(card: YarnCard) {
 
     Text(
         text = summary,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.knitToolsColors.onSurfaceMuted,
     )
 }
@@ -662,7 +703,7 @@ private fun YarnManualColorRow(card: YarnCard) {
     // Ei väripistettä: sen sävy ei ollut langan väri, joten se johti harhaan.
     Text(
         text = colorSummary,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.knitToolsColors.onSurfaceMuted,
     )
 }

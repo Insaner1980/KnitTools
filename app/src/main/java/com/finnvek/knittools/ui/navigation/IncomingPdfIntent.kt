@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.BadParcelableException
 import androidx.core.content.IntentCompat
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -25,7 +26,9 @@ suspend fun IncomingPdfViewModel.receiveFromIntent(
     if (intent.action == Intent.ACTION_VIEW && intent.type == null) {
         val resolvedType =
             withContext(ioDispatcher) {
-                runCatching { contentResolver.getType(uri) }.getOrNull()
+                ContentResolverBackupProviderIo.readOptionalMetadata(cancelQuery = {}) {
+                    contentResolver.getType(uri)
+                }
             }
         if (resolvedType != MIME_TYPE_PDF) return false
     }

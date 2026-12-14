@@ -100,7 +100,7 @@ internal fun CounterHistoryContent(
                         item(key = "date:${day.key}", contentType = "date") {
                             Text(
                                 day.date,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -120,7 +120,7 @@ private fun CounterHistoryEmpty() {
         Text(stringResource(R.string.counter_history_empty_title), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(R.string.counter_history_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -150,9 +150,9 @@ private fun CounterHistoryEvent(row: CounterHistoryRow) {
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(CounterDimens.WorkspaceSectionActionIconSpacing),
     ) {
-        Text(row.time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(row.time, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (row.event.action != CounterHistoryAction.CHANGED) {
-            Text(action, style = MaterialTheme.typography.labelLarge)
+            Text(action, style = MaterialTheme.typography.titleMedium)
         }
         Text(
             stringResource(R.string.counter_history_transition, row.previousValue, row.newValue),

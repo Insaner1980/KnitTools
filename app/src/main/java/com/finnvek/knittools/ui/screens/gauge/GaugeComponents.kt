@@ -196,7 +196,7 @@ private fun GaugeResultValue(
         if (sectionId != "conversion") {
             Text(
                 line.label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -205,7 +205,7 @@ private fun GaugeResultValue(
             style =
                 when {
                     emphasized -> MaterialTheme.typography.displayMedium
-                    sectionId == "conversion" -> MaterialTheme.typography.bodyMedium
+                    sectionId == "conversion" -> MaterialTheme.typography.bodyLarge
                     line.id == "nearest_count" -> MaterialTheme.typography.headlineSmall
                     else -> MaterialTheme.typography.bodyLarge
                 },
@@ -219,7 +219,7 @@ private fun GaugeResultValue(
                             if (line.basis != null && !emphasized) line.fullValue else line.spokenValue
                     },
         )
-        if (emphasized) line.basis?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        if (emphasized) line.basis?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 

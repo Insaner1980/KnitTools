@@ -35,7 +35,7 @@ internal fun ProFreeForeverSection(modifier: Modifier = Modifier) {
     ) {
         SectionLabel(stringResource(R.string.onboarding_pro_free_title))
         if (!expanded) {
-            Text(stringResource(R.string.onboarding_pro_free_summary), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.onboarding_pro_free_summary), style = MaterialTheme.typography.bodyLarge)
         } else {
             ProFreeFeatureList()
         }
@@ -65,7 +65,7 @@ private fun ProFreeFeatureList() {
             R.string.onboarding_pro_free_tools,
             R.string.onboarding_pro_free_backup,
         ).forEach { resource ->
-            Text(stringResource(resource), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(resource), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -90,7 +90,7 @@ internal fun ProAddsSection(
                 )
                 Text(
                     text = stringResource(body),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

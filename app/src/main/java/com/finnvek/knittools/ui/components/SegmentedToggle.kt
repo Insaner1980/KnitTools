@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,7 +33,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.ui.theme.ComponentDimens
@@ -59,10 +63,7 @@ fun SegmentedToggle(
     enabled: Boolean = true,
     optionTrailingContent: @Composable (Int) -> Unit = {},
 ) {
-    val isGrid = options.size > 3
     val expandedLabels = LocalDensity.current.fontScale >= FontScaleThresholds.LARGE
-    val containerShape: Shape = if (isGrid || expandedLabels) GridContainerShape else PillContainerShape
-    val itemShape: Shape = if (isGrid || expandedLabels) GridItemShape else PillItemShape
     val inDialog = surface == SegmentedToggleSurface.Dialog
     val trackColor =
         if (inDialog) MaterialTheme.knitToolsColors.segmentedTrackOnDialog else MaterialTheme.colorScheme.surfaceVariant
@@ -73,47 +74,97 @@ fun SegmentedToggle(
             MaterialTheme.colorScheme.onSurfaceVariant
         }
 
-    Box(
-        modifier =
-            modifier
-                // Täysleveä: keskitetty 70 %:n valitsin ei linjautunut kenttien reunoihin.
-                .fillMaxWidth()
-                .clip(containerShape)
-                .background(trackColor)
-                .selectableGroup()
-                .padding(ComponentDimens.SegmentedContainerPadding),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides unselectedTextColor) {
-            if (isGrid) {
-                SegmentedToggleGrid(
-                    options = options,
-                    selectedIndex = selectedIndex,
-                    pendingIndex = pendingIndex,
-                    onSelect = onSelect,
-                    itemShape = itemShape,
-                    itemTestTagPrefix = itemTestTagPrefix,
-                    enabled = enabled,
-                    optionTrailingContent = optionTrailingContent,
-                )
-            } else {
-                SegmentedTogglePill(
-                    options = options,
-                    selectedIndex = selectedIndex,
-                    pendingIndex = pendingIndex,
-                    onSelect = onSelect,
-                    itemShape = itemShape,
-                    itemTestTagPrefix = itemTestTagPrefix,
-                    enabled = enabled,
-                    optionTrailingContent = optionTrailingContent,
-                )
+    val measurer = rememberTextMeasurer()
+    val regularStyle = MaterialTheme.typography.bodyLarge
+    val selectedStyle = MaterialTheme.typography.titleMedium
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val trackPadding = with(LocalDensity.current) { ComponentDimens.SegmentedContainerPadding.roundToPx() }
+        val textInset = with(LocalDensity.current) { ComponentDimens.SegmentedItemTextInset.roundToPx() }
+        val gridGap = with(LocalDensity.current) { ComponentDimens.CompactSpacing.roundToPx() }
+        val trackWidth = constraints.maxWidth - 2 * trackPadding
+        val columns =
+            remember(measurer, options, trackWidth, textInset, gridGap, regularStyle, selectedStyle) {
+                measurer.segmentColumns(options, trackWidth, textInset, gridGap, listOf(regularStyle, selectedStyle))
+            }
+        val isGrid = options.size > 3 || columns < options.size
+        val containerShape = if (isGrid || expandedLabels) GridContainerShape else PillContainerShape
+        val itemShape = if (isGrid || expandedLabels) GridItemShape else PillItemShape
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(containerShape)
+                    .background(trackColor)
+                    .selectableGroup()
+                    .padding(ComponentDimens.SegmentedContainerPadding),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides unselectedTextColor) {
+                if (isGrid) {
+                    SegmentedToggleGrid(
+                        options = options,
+                        columns = columns,
+                        selectedIndex = selectedIndex,
+                        pendingIndex = pendingIndex,
+                        onSelect = onSelect,
+                        itemShape = itemShape,
+                        itemTestTagPrefix = itemTestTagPrefix,
+                        enabled = enabled,
+                        optionTrailingContent = optionTrailingContent,
+                    )
+                } else {
+                    SegmentedTogglePill(
+                        options = options,
+                        selectedIndex = selectedIndex,
+                        pendingIndex = pendingIndex,
+                        onSelect = onSelect,
+                        itemShape = itemShape,
+                        itemTestTagPrefix = itemTestTagPrefix,
+                        enabled = enabled,
+                        optionTrailingContent = optionTrailingContent,
+                    )
+                }
             }
         }
     }
 }
 
+private fun TextMeasurer.segmentColumns(
+    options: List<String>,
+    trackWidth: Int,
+    textInset: Int,
+    gridGap: Int,
+    styles: List<TextStyle>,
+): Int {
+    if (options.size <= 1) return 1
+    val intrinsicWidths =
+        options.map { option ->
+            styles.maxOf { measure(option, it).multiParagraph.minIntrinsicWidth }
+        }
+    val pillLabelWidth = trackWidth / options.size - 2 * textInset
+    // Keep the pill for short labels. Taller labels get the grid's flatter corners and more room.
+    if (options.size <= 3 && intrinsicWidths.all { it <= pillLabelWidth }) {
+        val fitsPill =
+            options.all { option ->
+                styles.all { style ->
+                    !measure(
+                        option,
+                        style,
+                        maxLines = 2,
+                        constraints = Constraints(maxWidth = pillLabelWidth),
+                    ).multiParagraph.didExceedMaxLines
+                }
+            }
+        if (fitsPill) return options.size
+    }
+    val gridLabelWidth = (trackWidth - gridGap) / 2 - 2 * textInset
+    val pairedWidths = intrinsicWidths.take(intrinsicWidths.size / 2 * 2)
+    return if (options.size > 2 && pairedWidths.all { it <= gridLabelWidth }) 2 else 1
+}
+
 @Composable
 private fun SegmentedToggleGrid(
     options: List<String>,
+    columns: Int,
     selectedIndex: Int,
     pendingIndex: Int?,
     onSelect: (Int) -> Unit,
@@ -123,10 +174,11 @@ private fun SegmentedToggleGrid(
     optionTrailingContent: @Composable (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing)) {
-        for (rowStart in options.indices step 2) {
+        for (rowStart in options.indices step columns) {
             SegmentedToggleGridRow(
                 options = options,
                 rowStart = rowStart,
+                rowEnd = minOf(rowStart + columns, options.size),
                 selectedIndex = selectedIndex,
                 pendingIndex = pendingIndex,
                 onSelect = onSelect,
@@ -143,6 +195,7 @@ private fun SegmentedToggleGrid(
 private fun SegmentedToggleGridRow(
     options: List<String>,
     rowStart: Int,
+    rowEnd: Int,
     selectedIndex: Int,
     pendingIndex: Int?,
     onSelect: (Int) -> Unit,
@@ -156,7 +209,7 @@ private fun SegmentedToggleGridRow(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing),
     ) {
-        for (index in rowStart until minOf(rowStart + 2, options.size)) {
+        for (index in rowStart until rowEnd) {
             // CPD-OFF: Jaettu valintaelementti saa samat argumentit ruudukossa ja pillissä; rivien asettelu eroaa.
             SegmentedToggleItem(
                 label = options[index],
@@ -185,7 +238,7 @@ private fun SegmentedTogglePill(
     enabled: Boolean,
     optionTrailingContent: @Composable (Int) -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth()) {
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         options.forEachIndexed { index, label ->
             SegmentedToggleItem(
                 label = label,
@@ -193,7 +246,7 @@ private fun SegmentedTogglePill(
                 isPending = index == pendingIndex,
                 onClick = { onSelect(index) },
                 shape = itemShape,
-                modifier = Modifier.weight(1f).itemTestTag(itemTestTagPrefix, index),
+                modifier = Modifier.weight(1f).fillMaxHeight().itemTestTag(itemTestTagPrefix, index),
                 enabled = enabled,
                 trailingContent = { optionTrailingContent(index) },
             )
@@ -268,9 +321,9 @@ private fun SegmentedToggleLabel(
 ) {
     val labelStyle =
         if (isSelected) {
-            MaterialTheme.typography.labelMedium
+            MaterialTheme.typography.titleMedium
         } else {
-            MaterialTheme.typography.bodySmall
+            MaterialTheme.typography.bodyLarge
         }
     val textColor =
         if (isSelected) {
@@ -290,12 +343,6 @@ private fun SegmentedToggleLabel(
                 textAlign = TextAlign.Center,
                 color = textColor,
             ),
-        autoSize =
-            TextAutoSize.StepBased(
-                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                maxFontSize = labelStyle.fontSize,
-            ),
-        maxLines = 3,
     )
 }
 

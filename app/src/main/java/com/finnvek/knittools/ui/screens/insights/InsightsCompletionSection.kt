@@ -111,7 +111,7 @@ private fun CompletionEventRow(
         )
         Text(
             completionDate(event.date),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -173,7 +173,7 @@ private fun CompletionTimelineBucket(
             } else {
                 stringResource(R.string.insights_completions_period, start, completionDate(bucket.end, skeleton = "Md"))
             }
-        Text(periodLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(periodLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

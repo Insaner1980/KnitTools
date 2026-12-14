@@ -19,9 +19,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.finnvek.knittools.ui.components.localizedUppercase
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.navigationLabel
 
-// Railin 80 dp:n leveydestä jää tekstille tämä, kun kohteen sisäreunukset vähennetään.
-private val NavigationRailLabelMaxWidth = 64.dp
+private val NavigationRailLabelMaxWidth = 76.dp
 
 @Composable
 internal fun KnitToolsNavigationRail(navControllerProvider: @Composable () -> NavController) {
@@ -29,16 +29,13 @@ internal fun KnitToolsNavigationRail(navControllerProvider: @Composable () -> Na
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.parent?.route ?: entry?.destination?.route
     val colors = MaterialTheme.knitToolsColors
-    // Pisin käännetty nimi (EINSTELLUNGEN) levitti railin 92 dp:hen ja täytti sen reunasta reunaan; yhteinen
-    // koko pitää railin 80 dp:ssä kaikilla kielillä kuten alapalkissa.
-    val labelStyle = MaterialTheme.typography.labelSmall
+    val labelStyle = MaterialTheme.typography.navigationLabel
     val labelFontSize =
         rememberSharedLabelFontSize(
             labels = TopLevelDestination.entries.map { stringResource(it.labelRes).localizedUppercase() },
             style = labelStyle,
             maxWidth = NavigationRailLabelMaxWidth,
-            maxFontSize = labelStyle.fontSize,
-        )
+        ) ?: MinNavigationLabelSize
     NavigationRail(
         modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).testTag("navigation-rail"),
         containerColor = colors.navBarContainer,

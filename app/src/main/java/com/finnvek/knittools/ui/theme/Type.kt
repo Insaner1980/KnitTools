@@ -212,6 +212,21 @@ val Typography.insightsHeroSecondaryUnit: TextStyle
 val Typography.projectCardName: TextStyle
     get() = titleLarge.copy(fontSize = 18.sp)
 
+val Typography.yarnItemName: TextStyle
+    get() = titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium)
+
+val Typography.sectionHeading: TextStyle
+    get() = labelMedium.copy(fontSize = 14.sp, letterSpacing = 1.sp)
+
+val Typography.referenceTerm: TextStyle
+    get() = titleMedium.copy(fontSize = 18.sp)
+
+val Typography.navigationLabel: TextStyle
+    get() = labelSmall.copy(fontSize = 13.sp, letterSpacing = 0.sp)
+
+val Typography.proMarkerLabel: TextStyle
+    get() = labelSmall.copy(fontSize = 12.sp)
+
 // Jatka-kortin iso laskurilukema (hero ja projektinäkymä) on lihavoitu ja vähintään 22 sp, joten se lasketaan
 // suureksi tekstiksi ja voi käyttää samaa primary-oranssia kuin palkki ja painike (3:1 riittää).
 val Typography.projectHeroCount: TextStyle

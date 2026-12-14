@@ -70,6 +70,7 @@ internal fun PhotoViewport(
     uri: String,
     description: String,
     modifier: Modifier = Modifier,
+    onLoadError: () -> Unit = {},
 ) {
     var state by rememberSaveable(uri, stateSaver = PhotoViewportState.Saver) { mutableStateOf(PhotoViewportState()) }
     var imageSize by remember(uri) { mutableStateOf(Size.Zero) }
@@ -93,6 +94,7 @@ internal fun PhotoViewport(
             model = imageRequest,
             contentDescription = description,
             onSuccess = { imageSize = it.painter.intrinsicSize },
+            onError = { onLoadError() },
             contentScale = ContentScale.Fit,
             modifier =
                 Modifier

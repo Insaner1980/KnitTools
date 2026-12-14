@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.MainCounterLabelSlot
@@ -34,6 +37,7 @@ import com.finnvek.knittools.ui.screens.pattern.PatternPickerMode
 import com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.util.Date
@@ -133,6 +137,81 @@ class ClosedTestingPresentationTest {
         assertEquals(lot, yarnColorSummary(card.copy(colorName = "", colorNumber = ""), resources, true))
         assertEquals("Forest Moss $number, $lot", yarnColorSummary(card, resources, true))
         assertEquals(null, yarnColorSummary(YarnCard(colorName = " "), resources, true))
+        assertEquals(
+            "Forest nro 044, Erä 068421",
+            yarnColorSummary(
+                card.copy(colorName = "Forest", colorNumber = "044", dyeLot = "068421"),
+                context.localizedTestContext("fi").resources,
+                includeDyeLot = true,
+            ),
+        )
+    }
+
+    @Test
+    fun projectPickerDistinguishesLotsAndReturnsTheTappedCard() {
+        val first =
+            YarnCard(id = 31L, yarnName = "Willow DK", colorName = "Forest", colorNumber = "044", dyeLot = "068421")
+        val second = first.copy(id = 32L, dyeLot = "068537")
+        val selectedIds = mutableListOf<Long>()
+        val number = context.getString(R.string.yarn_color_number_short, "044")
+        val firstLot = context.getString(R.string.yarn_dye_lot_short, "068421")
+        val secondLot = context.getString(R.string.yarn_dye_lot_short, "068537")
+        compose.setContent {
+            KnitToolsTheme {
+                YarnCardPickerSheet(
+                    savedYarnCards = listOf(first, second),
+                    onSelect = { selectedIds += it.id },
+                    onDismiss = {},
+                    includeDyeLot = true,
+                )
+            }
+        }
+
+        compose.onNodeWithText("Forest $number, $firstLot").assertIsDisplayed()
+        compose.onNodeWithText("Forest $number, $secondLot").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(listOf(32L), selectedIds) }
+    }
+
+    @Test
+    fun projectPickerWrapsALongLotAndKeepsTheRowSelectable() {
+        val longLot = "D24X08".repeat(12)
+        val card =
+            YarnCard(id = 31L, yarnName = "Willow DK", colorName = "Forest", colorNumber = "044", dyeLot = longLot)
+        var selectedId: Long? = null
+        val summary = requireNotNull(yarnColorSummary(card, context.resources, includeDyeLot = true))
+        compose.setContent {
+            KnitToolsTheme {
+                YarnCardPickerSheet(
+                    savedYarnCards = listOf(card),
+                    onSelect = { selectedId = it.id },
+                    onDismiss = {},
+                    includeDyeLot = true,
+                )
+            }
+        }
+
+        val layout = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithText(summary, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+        assertTrue(layout.single().lineCount > 1)
+        compose.onNodeWithText(summary).performClick()
+        compose.runOnIdle { assertEquals(31L, selectedId) }
+    }
+
+    @Test
+    fun yarnPickerOmitsLotByDefault() {
+        val card =
+            YarnCard(id = 31L, yarnName = "Willow DK", colorName = "Forest", colorNumber = "044", dyeLot = "068421")
+        val number = context.getString(R.string.yarn_color_number_short, "044")
+        compose.setContent {
+            KnitToolsTheme {
+                YarnCardPickerSheet(savedYarnCards = listOf(card), onSelect = {}, onDismiss = {})
+            }
+        }
+
+        compose.onNodeWithText("Forest $number").assertIsDisplayed()
+        compose.onNodeWithText("068421", substring = true).assertDoesNotExist()
     }
 
     @Test

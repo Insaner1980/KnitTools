@@ -30,6 +30,7 @@ import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.referenceTerm
 
 @Composable
 fun AbbreviationsScreen(
@@ -66,7 +67,7 @@ fun AbbreviationsScreen(
                 item {
                     Text(
                         text = stringResource(R.string.no_results_found),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 24.dp),
                     )
@@ -103,17 +104,17 @@ private fun AbbreviationItem(
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Text(
                 text = abbreviation.abbreviation,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.referenceTerm,
                 color = MaterialTheme.knitToolsColors.primaryReadable,
             )
             Text(
                 text = stringResource(abbreviation.meaningResId),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
             )
             AnimatedVisibility(visible = isExpanded) {
                 Text(
                     text = stringResource(abbreviation.descriptionResId),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
                 )

@@ -129,6 +129,41 @@ class ProjectOverviewScreenTest {
     }
 
     @Test
+    fun sessionDurationStaysAtTheEndOfTheRowWhenTheHeadingWraps() {
+        val localized = context.localizedTestContext("fr")
+        val project = CounterProject(name = "Forest Cardigan")
+        val duration = "12:34:56"
+        val cardWidth = 240.dp
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalResources provides localized.resources,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(LocalDensity.current.density, 1f),
+                LocalLayoutDirection provides LayoutDirection.Ltr,
+            ) {
+                KnitToolsTheme {
+                    ContinueProjectCard(project, duration, {}, null, {}, modifier = Modifier.width(cardWidth))
+                }
+            }
+        }
+        val locale = localized.resources.configuration.locales[0]
+        val heading = localized.getString(R.string.continue_knitting).uppercase(locale)
+        val label = rule.onNodeWithText(heading, useUnmergedTree = true).assertIsDisplayed()
+        val layouts = mutableListOf<TextLayoutResult>()
+        label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue(layouts.single().lineCount > 1)
+        assertFalse(layouts.single().hasVisualOverflow)
+        val title = label.fetchSemanticsNode().boundsInRoot
+        val session = rule.onNodeWithText(duration, useUnmergedTree = true).assertIsDisplayed()
+        val time = session.fetchSemanticsNode().boundsInRoot
+        val rowWidth = with(rule.density) { cardWidth.roundToPx() - 2 * ProjectListDimens.HeroPadding.roundToPx() }
+        assertTrue(time.left > title.right)
+        assertEquals(title.center.y, time.center.y, 1f)
+        assertEquals(title.left + rowWidth, time.right, 1f)
+    }
+
+    @Test
     fun remainingCountFitsOneLineOrMovesBelowTheCount() {
         val language = mutableStateOf("pt")
         val scale = mutableStateOf(1f)

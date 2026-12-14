@@ -73,6 +73,19 @@ class IncomingPdfSourceTest {
         )
     }
 
+    @Test
+    fun `incoming PDF type lookup uses the bounded provider call`() {
+        val source =
+            ProjectSourceFiles.read(
+                "app/src/main/java/com/finnvek/knittools/ui/navigation/IncomingPdfIntent.kt",
+            )
+        val boundedLookup =
+            Regex(
+                """readOptionalMetadata\(cancelQuery = \{\}\)\s*\{\s*contentResolver\.getType\(uri\)\s*}""",
+            )
+        assertTrue(boundedLookup.containsMatchIn(source))
+    }
+
     private companion object {
         const val VIEW_MODEL = "app/src/main/java/com/finnvek/knittools/ui/navigation/IncomingPdfViewModel.kt"
         const val COUNTER_REPOSITORY = "app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt"

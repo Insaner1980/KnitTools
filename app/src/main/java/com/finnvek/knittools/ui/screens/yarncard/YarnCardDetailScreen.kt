@@ -1,27 +1,32 @@
 package com.finnvek.knittools.ui.screens.yarncard
 
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
@@ -30,7 +35,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,10 +45,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.CounterProject
@@ -55,6 +71,7 @@ import com.finnvek.knittools.ui.components.OverviewEmptyText
 import com.finnvek.knittools.ui.components.OverviewHeroPhoto
 import com.finnvek.knittools.ui.components.OverviewLinkRow
 import com.finnvek.knittools.ui.components.OverviewSectionHeader
+import com.finnvek.knittools.ui.components.OverviewTextAction
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.components.SheetOptionRow
 import com.finnvek.knittools.ui.components.SheetTitle
@@ -64,7 +81,9 @@ import com.finnvek.knittools.ui.components.care.CareSymbolIcon
 import com.finnvek.knittools.ui.components.care.hasCareSymbol
 import com.finnvek.knittools.ui.components.rememberScrollTitleState
 import com.finnvek.knittools.ui.components.skeinCountText
+import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
+import com.finnvek.knittools.ui.screens.counter.PhotoViewport
 import com.finnvek.knittools.ui.screens.library.ManualYarnCardSheet
 import com.finnvek.knittools.ui.screens.library.yarnStatusOptions
 import com.finnvek.knittools.ui.screens.library.yarnStatusUi
@@ -249,7 +268,7 @@ private fun YarnCardDetailContent(
 ) {
     Column(modifier = modifier) {
         Column(modifier = headerModifier) {
-            YarnPhoto(photoUri = form.photoUri, onPickPhoto = actions.onPickPhoto)
+            YarnPhoto(cardId = form.editingCardId, photoUri = form.photoUri, onPickPhoto = actions.onPickPhoto)
             YarnIdentity(form = form)
         }
         YarnStatusToggle(status = form.status, onStatusChange = actions.onStatusChange)
@@ -265,11 +284,12 @@ private fun YarnCardDetailContent(
 }
 
 @Composable
-private fun YarnPhoto(
+internal fun YarnPhoto(
+    cardId: Long?,
     photoUri: String,
     onPickPhoto: () -> Unit,
 ) {
-    if (photoUri.isBlank()) {
+    if (photoUri.isBlank() || cardId == null) {
         // Langan oikeaa väriä ei tiedetä ilman kuvaa, joten tilkku on neutraalia kerrattua lankaa.
         FabricPhotoPlaceholder(
             kind = FabricKind.YARN,
@@ -277,12 +297,87 @@ private fun YarnPhoto(
             label = stringResource(R.string.add_yarn_photo),
             onClick = onPickPhoto,
         )
-    } else {
-        OverviewHeroPhoto(
-            model = photoUri,
-            onClickLabel = stringResource(R.string.change_yarn_photo),
-            onClick = onPickPhoto,
-        )
+        return
+    }
+
+    key(cardId, photoUri) {
+        var showPreview by rememberSaveable { mutableStateOf(false) }
+        Column(horizontalAlignment = Alignment.End) {
+            OverviewHeroPhoto(
+                model = photoUri,
+                onClickLabel = stringResource(R.string.open_yarn_photo),
+                onClick = { showPreview = true },
+            )
+            OverviewTextAction(
+                label = stringResource(R.string.change_yarn_photo),
+                onClick = onPickPhoto,
+            )
+        }
+        if (showPreview) {
+            YarnPhotoDialog(photoUri, onDismiss = { showPreview = false })
+        }
+    }
+}
+
+@Composable
+@Suppress("DEPRECATION")
+private fun YarnPhotoDialog(
+    photoUri: String,
+    onDismiss: () -> Unit,
+) {
+    var failed by remember { mutableStateOf(false) }
+    val scrim = MaterialTheme.colorScheme.scrim
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        AdaptiveModalWindow()
+        val view = LocalView.current
+        SideEffect {
+            (view.parent as? DialogWindowProvider)?.window?.let { window ->
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    // Samsung uses the window's navigation bar color when choosing icon contrast.
+                    window.navigationBarColor = scrim.toArgb()
+                }
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
+            }
+        }
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(scrim)
+                    .safeDrawingPadding(),
+        ) {
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.close_yarn_photo),
+                    tint = MaterialTheme.knitToolsColors.onPhotoScrim,
+                )
+            }
+            if (failed) {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.yarn_photo_unavailable),
+                        modifier = Modifier.padding(horizontal = ProjectOverviewDimens.TopContentGap),
+                        color = MaterialTheme.knitToolsColors.onPhotoScrim,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                PhotoViewport(
+                    uri = photoUri,
+                    description = stringResource(R.string.project_content_yarn),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    onLoadError = { failed = true },
+                )
+            }
+        }
     }
 }
 
@@ -292,7 +387,7 @@ private fun YarnIdentity(form: YarnCardFormState) {
         if (form.brand.isNotBlank()) {
             Text(
                 text = form.brand,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -382,9 +477,10 @@ private fun YarnDetailsSection(
     form: YarnCardFormState,
     onEditManualDetails: () -> Unit,
 ) {
+    val fiberContentLabel = stringResource(R.string.fiber_content)
     val detailRows =
         listOf(
-            stringResource(R.string.fiber_content) to form.fiberContent,
+            fiberContentLabel to form.fiberContent,
             stringResource(R.string.weight_category) to form.weightCategory,
             // Nimikkeessä ei toisteta yksikköä: arvo kertoo sen jo ("50 g").
             stringResource(R.string.weight_per_skein) to formatYarnMeasurement(form.weightGrams, "g"),
@@ -407,7 +503,9 @@ private fun YarnDetailsSection(
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(ProjectOverviewDimens.DetailRowGap)) {
-        detailRows.forEach { (label, value) -> LabeledDetailRow(label = label, value = value) }
+        detailRows.forEach { (label, value) ->
+            LabeledDetailRow(label = label, value = value, allowStack = label == fiberContentLabel)
+        }
     }
 }
 
@@ -442,25 +540,31 @@ private fun YarnCardFormState.toManualYarnCardInput(): ManualYarnCardInput =
 private fun LabeledDetailRow(
     label: String,
     value: String,
+    allowStack: Boolean,
 ) {
-    Row(
+    Layout(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.knitToolsColors.onSurfaceMuted,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(ProjectOverviewDimens.DetailLabelGap))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1.2f),
-        )
+        content = {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.knitToolsColors.onSurfaceMuted,
+            )
+            Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        },
+    ) { (key, detail), constraints ->
+        val width = constraints.maxWidth
+        val gap = ProjectOverviewDimens.DetailLabelGap.roundToPx().coerceAtMost(width)
+        val keyWidth = ((width - gap) / 2.2f).toInt()
+        val detailWidth = width - gap - keyWidth
+        val stacked = allowStack && detail.maxIntrinsicWidth(Constraints.Infinity) > detailWidth
+        val keyText = key.measure(Constraints(maxWidth = if (stacked) width else keyWidth))
+        val valueText = detail.measure(Constraints(maxWidth = if (stacked) width else detailWidth))
+        val valueY = if (stacked) keyText.height else 0
+        layout(width, maxOf(keyText.height, valueY + valueText.height)) {
+            keyText.placeRelative(0, 0)
+            valueText.placeRelative(if (stacked) 0 else keyWidth + gap, valueY)
+        }
     }
 }
 
@@ -485,7 +589,7 @@ private fun YarnCareSection(careSymbols: Long) {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     CareSymbolIcon(symbol = symbol, tint = MaterialTheme.colorScheme.onSurface)
-                    Text(text = stringResource(symbol.labelRes), style = MaterialTheme.typography.bodySmall)
+                    Text(text = stringResource(symbol.labelRes), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

@@ -233,6 +233,10 @@
     <string name="edit_yarn_details">Rediger detaljer</string>
     <string name="add_yarn_photo">Legg til garnbilde</string>
     <string name="change_yarn_photo">Bytt garnbilde</string>
+    <!-- Tallennetun lankakuvan koko näytön katselu. -->
+    <string name="open_yarn_photo">Åpne garnbildet</string>
+    <string name="close_yarn_photo">Lukk garnbildet</string>
+    <string name="yarn_photo_unavailable">Kunne ikke åpne garnbildet.</string>
     <string name="yarn_card_retry_save">Trykk på Lagre igjen for å lagre dette garnet.</string>
     <string name="manual_yarn_optional_details">Start med et navn. Merke, tykkelse, farge og innfargingsparti er valgfritt.</string>
     <string name="project_yarn_quantity_format">Antall: %d</string>

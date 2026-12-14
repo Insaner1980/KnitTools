@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,9 +73,14 @@ fun ContinueProjectCard(
             ),
     ) {
         Column(Modifier.padding(ProjectListDimens.HeroPadding)) {
-            ProjectTextPair {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.HeroContentGap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(continueKickerRes(project)).localizedUppercase(),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.sectionHeading,
                     color = MaterialTheme.knitToolsColors.primaryReadable,
                 )

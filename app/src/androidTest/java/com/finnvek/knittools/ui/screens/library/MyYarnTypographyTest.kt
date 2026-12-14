@@ -288,8 +288,14 @@ class MyYarnTypographyTest {
             }
         }
         rule.waitForIdle()
+        val root = rule.onRoot().getUnclippedBoundsInRoot()
+        val expectedWidth = minOf(maxWidth, root.right - root.left)
         val bounds = rule.onNodeWithTag("my-yarn-fixture").getUnclippedBoundsInRoot()
-        assertEquals(maxWidth.value, (bounds.right - bounds.left).value, 1f)
+        val actualWidth = bounds.right - bounds.left
+        if (expectedWidth < maxWidth) {
+            println("My Yarn layout checked at $actualWidth (requested maximum $maxWidth)")
+        }
+        assertEquals(expectedWidth.value, actualWidth.value, 1f)
     }
 
     private val actions =

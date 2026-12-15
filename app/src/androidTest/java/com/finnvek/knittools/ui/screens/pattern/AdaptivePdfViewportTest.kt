@@ -326,6 +326,7 @@ class AdaptivePdfViewportTest {
     @Test
     fun calibrationRevealsPausedLineAfterActiveScrollEnds() {
         var enteringNumber by mutableStateOf(false)
+        var lineFraction by mutableStateOf(0.6f)
         val page = ImageBitmap(300, 600)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         rule.setContent {
@@ -336,7 +337,7 @@ class AdaptivePdfViewportTest {
                     modifier = Modifier.size(300.dp, if (enteringNumber) 140.dp else 240.dp).testTag("reader"),
                     readingLine =
                         PatternReadingLine(
-                            yFraction = 0.6f,
+                            yFraction = lineFraction,
                             followingCurrentRow = false,
                             followingPaused = true,
                             actions = ReadingLineOverlayActions({}, {}, {}, {}),
@@ -353,13 +354,15 @@ class AdaptivePdfViewportTest {
         }
         rule.runOnIdle { enteringNumber = true }
         handle.assertDoesNotExist()
+        rule.runOnIdle { lineFraction = 0.85f }
+        handle.assertDoesNotExist()
         reader.performTouchInput {
             advanceEventTime(250)
             up()
         }
         handle.assertIsDisplayed()
         assertEquals(
-            context.getString(R.string.pattern_reading_line_paused_state, 60),
+            context.getString(R.string.pattern_reading_line_paused_state, 85),
             handle.fetchSemanticsNode().config[SemanticsProperties.StateDescription],
         )
     }

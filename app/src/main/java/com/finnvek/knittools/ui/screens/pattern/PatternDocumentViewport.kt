@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -152,21 +153,23 @@ internal fun PatternDocumentViewport(
         val layout = PatternViewportLayout(viewportState, viewportState.toPageCoordinateTransform(pageSize))
         val viewportSize = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         val lineMarginPx = with(LocalDensity.current) { PatternViewerDimens.ReadingLineHandleSize.roundToPx() / 2 }
+        val currentLineFraction by rememberUpdatedState(readingLine?.yFraction)
+        val currentTransform by rememberUpdatedState(layout.coordinateTransform)
         // Keep the page-relative top anchor; the temporary entry viewport may need to reveal the line.
         LaunchedEffect(pageHeightPx, viewportHeightPx, scrollState.maxValue, revealReadingLineOnResize) {
             if (pageHeightPx <= 0 || viewportHeightPx <= 0) return@LaunchedEffect
             val top =
                 if (scrollState.isScrollInProgress) {
-                    if (!revealReadingLineOnResize || readingLine == null) return@LaunchedEffect
+                    if (!revealReadingLineOnResize) return@LaunchedEffect
                     snapshotFlow { scrollState.isScrollInProgress }.first { !it }
                     scrollState.value
                 } else {
                     (scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue)
                 }
+            val lineFraction = currentLineFraction
             val target =
-                if (revealReadingLineOnResize && readingLine != null) {
-                    val point =
-                        layout.coordinateTransform.pageToScreen(NormalizedPatternPoint(0f, readingLine.yFraction))
+                if (revealReadingLineOnResize && lineFraction != null) {
+                    val point = currentTransform.pageToScreen(NormalizedPatternPoint(0f, lineFraction))
                     point?.let {
                         calibrationRevealScrollOffset(top, it.y, viewportHeightPx, lineMarginPx)
                             .coerceIn(0, scrollState.maxValue)

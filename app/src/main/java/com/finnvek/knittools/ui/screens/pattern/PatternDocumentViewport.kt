@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.finnvek.knittools.domain.calculator.PatternPageCoordinateTransform
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.ui.theme.PatternViewerDimens
+import kotlinx.coroutines.flow.first
 
 internal const val PATTERN_VIEWPORT_MIN_SCALE = 1f
 internal const val PATTERN_VIEWPORT_MAX_SCALE = 5f
@@ -153,8 +154,15 @@ internal fun PatternDocumentViewport(
         val lineMarginPx = with(LocalDensity.current) { PatternViewerDimens.ReadingLineHandleSize.roundToPx() / 2 }
         // Keep the page-relative top anchor; the temporary entry viewport may need to reveal the line.
         LaunchedEffect(pageHeightPx, viewportHeightPx, scrollState.maxValue, revealReadingLineOnResize) {
-            if (pageHeightPx <= 0 || viewportHeightPx <= 0 || scrollState.isScrollInProgress) return@LaunchedEffect
-            val top = (scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue)
+            if (pageHeightPx <= 0 || viewportHeightPx <= 0) return@LaunchedEffect
+            val top =
+                if (scrollState.isScrollInProgress) {
+                    if (!revealReadingLineOnResize || readingLine == null) return@LaunchedEffect
+                    snapshotFlow { scrollState.isScrollInProgress }.first { !it }
+                    scrollState.value
+                } else {
+                    (scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue)
+                }
             val target =
                 if (revealReadingLineOnResize && readingLine != null) {
                     val point =

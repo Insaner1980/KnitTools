@@ -51,6 +51,8 @@
     <string name="pattern_guide_disabled_state">Disabled</string>
     <string name="pattern_reading_line_following_state">%1$d%% from the top. Following main counter.</string>
     <string name="pattern_reading_line_manual_state">%1$d%% from the top. Following off.</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">%1$d%% from the top. Following paused.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
     <string name="pattern_follow_explanation">When you change the main counter, the reading line moves on the pattern.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->

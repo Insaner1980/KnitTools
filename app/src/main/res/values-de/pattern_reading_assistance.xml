@@ -49,6 +49,8 @@
     <string name="pattern_guide_disabled_state">Deaktiviert</string>
     <string name="pattern_reading_line_following_state">%1$d%% vom oberen Rand. Folgt dem Hauptzähler.</string>
     <string name="pattern_reading_line_manual_state">%1$d%% vom oberen Rand. Zählerverfolgung aus.</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">%1$d%% vom oberen Rand. Zählerverfolgung pausiert.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
     <string name="pattern_follow_explanation">Wenn du den Hauptzähler änderst, bewegt sich die Leselinie in der Anleitung.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->

@@ -1041,6 +1041,34 @@ class CounterRepositoryDomainApiTest {
             coVerify(exactly = 1) { projectDocumentRepository.updateViewerStateInTransaction(saved) }
         }
 
+    @Test
+    fun `saving calibration while following persists and returns the mapped page and position`() =
+        runTest {
+            coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L, name = "Project", count = 20)
+            val document = projectDocument("file:///chart.pdf", "Chart").copy(readingLineEnabled = true)
+            val mapping = """[{"row":20,"page":4,"yPosition":0.8}]"""
+            val expected = document.copy(rowMapping = mapping, currentPage = 4, readingLineYFraction = 0.8f)
+            coEvery { projectDocumentRepository.getActiveDocument(7L) } returns document
+            coEvery { projectDocumentRepository.updateViewerStateInTransaction(expected) } returns true
+
+            assertEquals(expected, repository.saveReadingLineCalibration(7L, mapping, document.id, null))
+            coVerify(exactly = 1) { projectDocumentRepository.updateViewerStateInTransaction(expected) }
+        }
+
+    @Test
+    fun `missing project or document cannot save calibration or announce a pause`() =
+        runTest {
+            coEvery { projectDao.getProject(7L) } returns null
+            assertNull(repository.saveReadingLineCalibration(7L, "[]", 42L, null))
+
+            coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L, name = "Project")
+            coEvery { projectDocumentRepository.getActiveDocument(7L) } returns null
+            assertNull(repository.saveReadingLineCalibration(7L, "[]", 42L, null))
+            assertFalse(repository.updateCurrentPatternPage(7L, 2))
+            assertFalse(repository.commitManualReadingLinePosition(7L, 0.7f))
+            coVerify(exactly = 0) { projectDocumentRepository.updateViewerStateInTransaction(any()) }
+        }
+
     private fun projectDocument(
         localPdfUri: String,
         label: String,

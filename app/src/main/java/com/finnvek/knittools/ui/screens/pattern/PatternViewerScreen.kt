@@ -485,9 +485,10 @@ fun PatternViewerScreen(
             focusManager.clearFocus()
         }
     }
-    val calibrationY = selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION
     val samePosition =
-        activeCalibration?.firstMarker?.let { calibrationPositionsMatch(it, currentPage, calibrationY) } == true
+        activeCalibration?.firstMarker?.let {
+            calibrationPositionsMatch(it, currentPage, readingLinePreviewYFraction)
+        } == true
     if (activeCalibration?.invalidRowInput != null && !activeCalibration.showInvalidRowError) {
         SideEffect {
             if (rowCalibrationState === activeCalibration) {
@@ -498,16 +499,17 @@ fun PatternViewerScreen(
     val calibrationActions =
         activeCalibration?.let { calibrationState ->
             RowCalibrationActions(
-                onSaveFirst = {
+                onSaveFirst = saveFirst@{
+                    if (isReadingLineDragging) return@saveFirst
                     val firstRow = calibrationState.parsedRow
                     rowCalibrationState =
                         if (firstRow == null) {
                             calibrationState.copy(invalidRowInput = calibrationState.rowInput)
                         } else {
                             dismissCalibrationInput()
+                            val firstY = sanitizeReadingLineYFraction(readingLinePreviewYFraction)
                             calibrationState.copy(
-                                firstMarker =
-                                    RowMarker(firstRow, currentPage, sanitizeReadingLineYFraction(calibrationY)),
+                                firstMarker = RowMarker(firstRow, currentPage, firstY),
                                 numberField = TextFieldState(counterState.counter.count.toString()),
                                 invalidRowInput = null,
                                 enteringNumber = false,
@@ -516,12 +518,13 @@ fun PatternViewerScreen(
                 },
                 onSaveLast = saveCalibration@{
                     val documentId = calibrationState.documentId ?: return@saveCalibration
-                    if (rowCalibrationState != calibrationState || documentSelection.documentId != documentId ||
+                    if (isReadingLineDragging || rowCalibrationState != calibrationState ||
+                        documentSelection.documentId != documentId ||
                         patternViewerViewModel.currentDocumentSelection != documentSelection
                     ) {
                         return@saveCalibration
                     }
-                    val markers = calibrationState.toCalibrationMarkers(currentPage, calibrationY)
+                    val markers = calibrationState.toCalibrationMarkers(currentPage, readingLinePreviewYFraction)
                     if (markers == null) {
                         val positionError =
                             samePosition && calibrationState.parsedRow != calibrationState.firstMarker?.row
@@ -821,6 +824,7 @@ fun PatternViewerScreen(
                         readingLineEnabled = selectedDocument?.readingLineEnabled == true,
                         readingLineYFraction = readingLinePreviewYFraction,
                         readingLineFollowCurrentRow = selectedDocument?.readingLineFollowCurrentRow,
+                        followingPaused = followingPaused,
                         verticalReadingGuideEnabled = selectedDocument?.verticalReadingGuideEnabled == true,
                         verticalReadingGuideXFraction = verticalGuidePreviewXFraction,
                         currentPage = currentPage,
@@ -2776,6 +2780,7 @@ private fun PatternViewerContent(
                                     PatternReadingLine(
                                         yFraction = state.readingLineYFraction,
                                         followingCurrentRow = state.readingLineFollowCurrentRow,
+                                        followingPaused = state.followingPaused,
                                         countSlot = state.countSlot,
                                         actions =
                                             ReadingLineOverlayActions(
@@ -2865,6 +2870,7 @@ private data class PatternViewerContentState(
     val readingLineEnabled: Boolean,
     val readingLineYFraction: Float,
     val readingLineFollowCurrentRow: Boolean?,
+    val followingPaused: Boolean = false,
     val verticalReadingGuideEnabled: Boolean,
     val verticalReadingGuideXFraction: Float,
     val currentPage: Int,

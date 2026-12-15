@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -213,7 +214,7 @@ class AdaptivePdfViewportTest {
                 PatternDocumentViewport(
                     renderedBitmapProvider = { page },
                     contentDescription = "Synthetic chart",
-                    modifier = Modifier.fillMaxWidth().height(360.dp).testTag("reader"),
+                    modifier = Modifier.size(360.dp).testTag("reader"),
                     readingLine =
                         PatternReadingLine(
                             yFraction = preview,
@@ -323,6 +324,47 @@ class AdaptivePdfViewportTest {
     }
 
     @Test
+    fun calibrationRevealsPausedLineAfterActiveScrollEnds() {
+        var enteringNumber by mutableStateOf(false)
+        val page = ImageBitmap(300, 600)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.setContent {
+            KnitToolsTheme {
+                PatternDocumentViewport(
+                    renderedBitmapProvider = { page },
+                    contentDescription = "Synthetic chart",
+                    modifier = Modifier.size(300.dp, if (enteringNumber) 140.dp else 240.dp).testTag("reader"),
+                    readingLine =
+                        PatternReadingLine(
+                            yFraction = 0.6f,
+                            followingCurrentRow = false,
+                            followingPaused = true,
+                            actions = ReadingLineOverlayActions({}, {}, {}, {}),
+                        ),
+                    revealReadingLineOnResize = enteringNumber,
+                )
+            }
+        }
+        val reader = rule.onNodeWithTag("reader")
+        val handle = rule.onNodeWithContentDescription(context.getString(R.string.pattern_horizontal_reading_line))
+        reader.performTouchInput {
+            down(center)
+            moveTo(center - Offset(0f, height * 0.25f))
+        }
+        rule.runOnIdle { enteringNumber = true }
+        handle.assertDoesNotExist()
+        reader.performTouchInput {
+            advanceEventTime(250)
+            up()
+        }
+        handle.assertIsDisplayed()
+        assertEquals(
+            context.getString(R.string.pattern_reading_line_paused_state, 60),
+            handle.fetchSemanticsNode().config[SemanticsProperties.StateDescription],
+        )
+    }
+
+    @Test
     fun counterLabelKeepsItsSizeAndFollowsTheVisibleLine() {
         var fraction by mutableStateOf(0.5f)
         var layout: PatternViewportLayout? = null
@@ -336,7 +378,7 @@ class AdaptivePdfViewportTest {
                 PatternDocumentViewport(
                     renderedBitmapProvider = { page },
                     contentDescription = "Synthetic chart",
-                    modifier = Modifier.fillMaxWidth().height(360.dp).testTag("reader"),
+                    modifier = Modifier.size(360.dp).testTag("reader"),
                     readingLine =
                         PatternReadingLine(
                             yFraction = fraction,
@@ -367,6 +409,10 @@ class AdaptivePdfViewportTest {
             return bounds.center.y
         }
 
+        assertEquals(
+            context.getString(R.string.pattern_reading_line_manual_state, 50),
+            handle.fetchSemanticsNode().config[SemanticsProperties.StateDescription],
+        )
         val normal = labelBounds()
         val viewport = reader.fetchSemanticsNode().boundsInRoot
         assertTrue(normal.bottom < handleCenterY())

@@ -49,6 +49,8 @@
     <string name="pattern_guide_disabled_state">Deaktivert</string>
     <string name="pattern_reading_line_following_state">%1$d%% fra toppen. Følger hovedtelleren.</string>
     <string name="pattern_reading_line_manual_state">%1$d%% fra toppen. Tellerfølging av.</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">%1$d%% fra toppen. Tellerfølging satt på pause.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
     <string name="pattern_follow_explanation">Når du endrer hovedtelleren, flytter leselinjen seg i oppskriften.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->

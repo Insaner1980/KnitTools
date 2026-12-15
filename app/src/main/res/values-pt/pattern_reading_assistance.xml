@@ -49,6 +49,8 @@
     <string name="pattern_guide_disabled_state">Desativada</string>
     <string name="pattern_reading_line_following_state">%1$d%% a partir do topo. A seguir o contador principal.</string>
     <string name="pattern_reading_line_manual_state">%1$d%% a partir do topo. Seguimento desativado.</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">%1$d%% a partir do topo. Seguimento em pausa.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
     <string name="pattern_follow_explanation">Quando alteras o contador principal, a linha de leitura move-se nas instruções.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->

@@ -59,6 +59,7 @@ internal data class PatternReadingLine(
     val followingCurrentRow: Boolean?,
     val actions: ReadingLineOverlayActions,
     val countSlot: MainCounterCountSlot? = null,
+    val followingPaused: Boolean = false,
 )
 
 @Composable
@@ -211,10 +212,11 @@ private fun PatternReadingLineHandle(
     val description = stringResource(R.string.pattern_horizontal_reading_line)
     val stateText =
         stringResource(
-            when (readingLine.followingCurrentRow) {
-                true -> R.string.pattern_reading_line_following_state
-                false -> R.string.pattern_reading_line_manual_state
-                null -> R.string.pattern_reading_line_position_state
+            when {
+                readingLine.followingCurrentRow == null -> R.string.pattern_reading_line_position_state
+                readingLine.followingCurrentRow -> R.string.pattern_reading_line_following_state
+                readingLine.followingPaused -> R.string.pattern_reading_line_paused_state
+                else -> R.string.pattern_reading_line_manual_state
             },
             (fraction * 100).toInt(),
         )
@@ -290,28 +292,24 @@ private suspend fun AwaitPointerEventScope.dragReadingLine(
     var dragging = false
     var committed = false
     try {
-        var change = awaitReadingLinePointer(down.id)
-        while (change != null && change.pressed) {
+        var change = awaitReadingLinePointer(down.id) ?: return
+        while (change.pressed) {
             change.consume()
             val deltaY = change.position.y - down.position.y
-            if (dragging || abs(deltaY) > viewConfiguration.touchSlop) {
-                val next = fractionAt(change.position.y)
-                if (next != fraction) {
-                    if (!dragging) line.actions.onDragStart()
-                    dragging = true
-                    fraction = next
-                    line.actions.onYFractionChange(next)
-                }
+            val next = fractionAt(change.position.y)
+            if (next != fraction && (dragging || abs(deltaY) > viewConfiguration.touchSlop)) {
+                if (!dragging) line.actions.onDragStart()
+                dragging = true
+                fraction = next
+                line.actions.onYFractionChange(next)
             }
-            change = awaitReadingLinePointer(down.id)
+            change = awaitReadingLinePointer(down.id) ?: return
         }
-        if (change != null) {
-            change.consume()
-            val releasedFraction = fractionAt(change.position.y)
-            if (dragging && releasedFraction != initialFraction) {
-                line.actions.onYFractionCommit(releasedFraction)
-                committed = true
-            }
+        change.consume()
+        val releasedFraction = fractionAt(change.position.y)
+        if (dragging && releasedFraction != initialFraction) {
+            line.actions.onYFractionCommit(releasedFraction)
+            committed = true
         }
     } finally {
         if (dragging && !committed) line.actions.onDragCancel()

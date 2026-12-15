@@ -1,9 +1,11 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import android.content.ActivityNotFoundException
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,7 +14,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,17 +21,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,16 +44,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,7 +88,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -86,20 +98,24 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -112,6 +128,7 @@ import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.di.AppDispatchers
 import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
 import com.finnvek.knittools.domain.calculator.RowMarker
+import com.finnvek.knittools.domain.calculator.calibrationPositionsMatch
 import com.finnvek.knittools.domain.calculator.createCalibrationRowMarkers
 import com.finnvek.knittools.domain.calculator.parseMapping
 import com.finnvek.knittools.domain.model.DEFAULT_READING_GUIDE_FRACTION
@@ -173,7 +190,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val READING_LINE_BAND_HEIGHT_FRACTION = 0.045f
 private const val READING_LINE_BAND_ALPHA = 0.14f
 private const val VERTICAL_GUIDE_BAND_WIDTH_FRACTION = 0.035f
 private const val VERTICAL_GUIDE_BAND_ALPHA = 0.10f
@@ -215,6 +231,37 @@ fun PatternViewerScreen(
     val resources = LocalResources.current
     val context = LocalContext.current
     val selectedDocument = documentState.selectedDocument
+    val documentSelection = patternViewerViewModel.currentDocumentSelection
+    val documentSelectionVersion = documentSelection.version
+    val projectSelectionVersion = counterViewModel.currentProjectSelectionVersion
+    var followingPaused by remember(selectedDocument?.id, documentSelectionVersion) { mutableStateOf(false) }
+    var readerFeedback by
+        remember(selectedDocument?.id, documentSelectionVersion, projectSelectionVersion, isCurrentEntry) {
+            mutableStateOf<ReaderFeedback?>(null)
+        }
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(readerFeedback, documentSelectionVersion, projectSelectionVersion, isCurrentEntry) {
+        val feedback = readerFeedback ?: return@LaunchedEffect
+        val documentId = documentSelection.documentId?.takeIf { it == selectedDocument?.id } ?: return@LaunchedEffect
+        val result =
+            snackbarHostState.showSnackbar(
+                message = feedback.message,
+                actionLabel = feedback.actionLabel,
+                duration = if (feedback.actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+        if (result == SnackbarResult.ActionPerformed &&
+            isCurrentEntry &&
+            projectSelectionVersion == counterViewModel.currentProjectSelectionVersion &&
+            patternViewerViewModel.currentDocumentSelection == documentSelection
+        ) {
+            counterViewModel.setReadingLineFollowCurrentRow(
+                true,
+                documentId,
+                documentSelectionVersion = documentSelectionVersion,
+            )
+        }
+        readerFeedback = null
+    }
     val contentErrorMessage = stringResource(R.string.generic_error_unknown)
     val contentErrorTimeout =
         LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
@@ -271,7 +318,7 @@ fun PatternViewerScreen(
             onPageClamped = { page -> counterViewModel.updatePatternPage(page, selectedDocument?.id) },
         )
     var rowCalibrationState by
-        rememberSaveable(selectedDocument?.id, selectedDocument?.rowMapping, stateSaver = RowCalibrationState.Saver) {
+        rememberSaveable(stateSaver = RowCalibrationState.Saver) {
             mutableStateOf<RowCalibrationState?>(null)
         }
     var readingLinePreviewYFraction by remember(selectedDocument?.id) {
@@ -322,16 +369,54 @@ fun PatternViewerScreen(
             )
     }
     CollectWithLifecycleEffect({ counterViewModel.viewerEvents }) { event ->
+        val feedbackSelection =
+            PatternDocumentSelection(event.documentId, event.documentSelectionVersion ?: documentSelectionVersion)
+        if (!isCurrentEntry ||
+            event.documentId != selectedDocument?.id ||
+            patternViewerViewModel.currentDocumentSelection != feedbackSelection
+        ) {
+            return@CollectWithLifecycleEffect
+        }
         when (event) {
+            is CounterViewerEvent.ReadingLineFollowingPaused -> {
+                followingPaused = true
+                if (rowCalibrationState == null) {
+                    readerFeedback =
+                        ReaderFeedback(
+                            resources.getString(event.messageRes),
+                            actionLabel = resources.getString(R.string.pattern_follow_resume),
+                        )
+                }
+            }
+
+            is CounterViewerEvent.ReadingLineCalibrationSaved -> {
+                val messageRes =
+                    when {
+                        event.following && event.lineVisible -> R.string.pattern_calibration_saved_following
+                        event.following -> R.string.pattern_calibration_saved_hidden
+                        followingPaused -> R.string.pattern_calibration_saved_paused
+                        else -> R.string.pattern_calibration_saved_inactive
+                    }
+                val actionRes =
+                    when {
+                        event.following -> null
+                        followingPaused -> R.string.pattern_follow_resume
+                        else -> R.string.pattern_follow_current_row_on
+                    }
+                readerFeedback = ReaderFeedback(resources.getString(messageRes), actionRes?.let(resources::getString))
+            }
+
             is CounterViewerEvent.ReadingLineFollowingResumed -> {
-                if (event.documentId != selectedDocument?.id) return@CollectWithLifecycleEffect
-                accessibilityAnnouncement =
-                    resources.getString(
-                        if (event.calibrated) {
-                            R.string.pattern_follow_resumed
-                        } else {
-                            R.string.pattern_follow_resumed_uncalibrated
-                        },
+                followingPaused = false
+                readerFeedback =
+                    ReaderFeedback(
+                        resources.getString(
+                            if (event.calibrated) {
+                                R.string.pattern_follow_resumed
+                            } else {
+                                R.string.pattern_follow_resumed_uncalibrated
+                            },
+                        ),
                     )
             }
         }
@@ -339,6 +424,7 @@ fun PatternViewerScreen(
     CollectWithLifecycleEffect({ patternViewerViewModel.events }) { event ->
         when (event) {
             is PatternViewerEvent.BookmarkJumped -> {
+                if (!isCurrentEntry) return@CollectWithLifecycleEffect
                 showBookmarkSheet = false
                 viewportFocusRequest =
                     PatternViewportFocusRequest(
@@ -348,7 +434,7 @@ fun PatternViewerScreen(
                     )
                 val pageNumber = event.bookmark.pageIndex + 1
                 val pageCount = renderState.renderer?.pageCount
-                accessibilityAnnouncement =
+                val announcement =
                     if (pageCount == null) {
                         resources.getString(
                             R.string.pattern_bookmark_accessibility_description,
@@ -357,23 +443,132 @@ fun PatternViewerScreen(
                         )
                     } else {
                         resources.getString(
-                            R.string.pattern_bookmark_jump_announcement,
+                            if (event.pausedFollowing) {
+                                R.string.pattern_bookmark_jump_paused
+                            } else {
+                                R.string.pattern_bookmark_jump_announcement
+                            },
                             event.bookmark.name,
                             pageNumber,
                             pageCount,
                         )
                     }
+                if (event.pausedFollowing) {
+                    followingPaused = true
+                    readerFeedback =
+                        ReaderFeedback(announcement, actionLabel = resources.getString(R.string.pattern_follow_resume))
+                } else {
+                    accessibilityAnnouncement = announcement
+                }
             }
+        }
+    }
+
+    val activeCalibration =
+        rowCalibrationState?.takeIf {
+            selectedDocument != null && selectedDocument.id == it.documentId &&
+                selectedDocument.rowMapping == it.expectedMapping
+        }
+    LaunchedEffect(documentState.isLoading, selectedDocument?.id, selectedDocument?.rowMapping) {
+        if (!documentState.isLoading && activeCalibration == null) rowCalibrationState = null
+    }
+    val landscapeCalibration =
+        activeCalibration != null && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val landscapeEntry = landscapeCalibration && activeCalibration.enteringNumber
+    val imeOpen = landscapeEntry && WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    var requestCalibrationFocus by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val dismissCalibrationInput: () -> Unit = {
+        if (landscapeEntry) {
+            keyboard?.hide()
+            focusManager.clearFocus()
+        }
+    }
+    val samePosition =
+        activeCalibration?.firstMarker?.let {
+            calibrationPositionsMatch(it, currentPage, readingLinePreviewYFraction)
+        } == true
+    if (activeCalibration?.invalidRowInput != null && !activeCalibration.showInvalidRowError) {
+        SideEffect {
+            if (rowCalibrationState === activeCalibration) {
+                rowCalibrationState = activeCalibration.copy(invalidRowInput = null)
+            }
+        }
+    }
+    val calibrationActions =
+        activeCalibration?.let { calibrationState ->
+            RowCalibrationActions(
+                onSaveFirst = saveFirst@{
+                    if (isReadingLineDragging) return@saveFirst
+                    val firstRow = calibrationState.parsedRow
+                    rowCalibrationState =
+                        if (firstRow == null) {
+                            calibrationState.copy(invalidRowInput = calibrationState.rowInput)
+                        } else {
+                            dismissCalibrationInput()
+                            val firstY = sanitizeReadingLineYFraction(readingLinePreviewYFraction)
+                            calibrationState.copy(
+                                firstMarker = RowMarker(firstRow, currentPage, firstY),
+                                numberField = TextFieldState(counterState.counter.count.toString()),
+                                invalidRowInput = null,
+                                enteringNumber = false,
+                            )
+                        }
+                },
+                onSaveLast = saveCalibration@{
+                    val documentId = calibrationState.documentId ?: return@saveCalibration
+                    if (isReadingLineDragging || rowCalibrationState != calibrationState ||
+                        documentSelection.documentId != documentId ||
+                        patternViewerViewModel.currentDocumentSelection != documentSelection
+                    ) {
+                        return@saveCalibration
+                    }
+                    val markers = calibrationState.toCalibrationMarkers(currentPage, readingLinePreviewYFraction)
+                    if (markers == null) {
+                        val positionError =
+                            samePosition && calibrationState.parsedRow != calibrationState.firstMarker?.row
+                        if (positionError) dismissCalibrationInput()
+                        rowCalibrationState =
+                            calibrationState.copy(
+                                invalidRowInput = calibrationState.rowInput.takeUnless { positionError },
+                                showPositionError = positionError || calibrationState.showPositionError,
+                                enteringNumber = calibrationState.enteringNumber && !positionError,
+                            )
+                    } else {
+                        dismissCalibrationInput()
+                        counterViewModel.mergePatternRowMarkers(
+                            markersToMerge = markers,
+                            documentId = documentId,
+                            documentRowMapping = calibrationState.expectedMapping,
+                            documentSelectionVersion = documentSelectionVersion,
+                        )
+                        rowCalibrationState = null
+                    }
+                },
+                onCancel = {
+                    dismissCalibrationInput()
+                    rowCalibrationState = null
+                },
+            )
+        }
+    BackHandler(enabled = isCurrentEntry && landscapeCalibration && !imeOpen && !showBookmarkSheet) {
+        if (landscapeEntry) {
+            dismissCalibrationInput()
+            rowCalibrationState = activeCalibration.copy(enteringNumber = false)
+        } else {
+            calibrationActions?.onCancel?.invoke()
         }
     }
 
     val readerNoticeBlocked =
         listOf(
             topBarBlocking,
+            readerFeedback != null,
             showBookmarkSheet,
             showDocumentSheet,
             showDocumentPicker,
-            selectedDocument != null && rowCalibrationState?.documentId == selectedDocument.id,
+            activeCalibration != null,
             annotationMode.active,
             annotationMode.showLayers,
             annotationState.isExporting,
@@ -397,8 +592,35 @@ fun PatternViewerScreen(
             counterState.mainCounterCustomLabel,
         )
     Scaffold(
+        modifier = if (landscapeEntry) Modifier.imePadding() else Modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    actionOnNewLine = true,
+                    containerColor = MaterialTheme.knitToolsColors.cardContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    actionColor = MaterialTheme.knitToolsColors.primaryReadable,
+                )
+            }
+        },
+        topBar = topBar@{
+            if (landscapeCalibration && calibrationActions != null) {
+                LandscapeRowCalibrationBar(
+                    state = activeCalibration,
+                    countSlot = counterSlot,
+                    samePosition = samePosition,
+                    actions = calibrationActions,
+                    requestInputFocus = requestCalibrationFocus,
+                    onInputFocusRequested = { requestCalibrationFocus = false },
+                    onEnterNumber = {
+                        requestCalibrationFocus = true
+                        rowCalibrationState = activeCalibration.copy(enteringNumber = true)
+                    },
+                )
+                return@topBar
+            }
             PatternViewerTopBar(
                 onBlockingChanged = { topBarBlocking = it },
                 state =
@@ -414,6 +636,7 @@ fun PatternViewerScreen(
                         readingLineFollowCurrentRow = selectedDocument?.readingLineFollowCurrentRow == true,
                         verticalReadingGuideEnabled = selectedDocument?.verticalReadingGuideEnabled == true,
                         canManageBookmarks = true,
+                        followingPaused = followingPaused,
                         hasCurrentRowMarker = hasCurrentRowMarker,
                         hasPageRowMarkers = hasPageRowMarkers,
                     ).withAnnotations(
@@ -424,15 +647,23 @@ fun PatternViewerScreen(
                 actions =
                     TopBarActions(
                         onBack = onBack,
-                        onJumpToPage = { page -> counterViewModel.updatePatternPage(page, selectedDocument?.id) },
+                        onJumpToPage = { page ->
+                            counterViewModel.updatePatternPage(page, selectedDocument?.id, documentSelectionVersion)
+                        },
                         onReadingLineToggle = { enabled ->
+                            readerFeedback = null
                             counterViewModel.setReadingLineEnabled(enabled, selectedDocument?.id)
                         },
                         onReadingLineFollowToggle = { enabled ->
-                            selectedDocument?.let { counterViewModel.setReadingLineFollowCurrentRow(enabled, it.id) }
-                        },
-                        onReturnToCurrentRow = {
-                            selectedDocument?.let { counterViewModel.returnReadingLineToCurrentRow(it.id) }
+                            readerFeedback = null
+                            if (!enabled) followingPaused = false
+                            selectedDocument?.let {
+                                counterViewModel.setReadingLineFollowCurrentRow(
+                                    enabled,
+                                    it.id,
+                                    documentSelectionVersion = documentSelectionVersion,
+                                )
+                            }
                         },
                         onVerticalReadingGuideToggle = { enabled ->
                             counterViewModel.setVerticalReadingGuideEnabled(enabled, selectedDocument?.id)
@@ -471,10 +702,11 @@ fun PatternViewerScreen(
                             )
                         },
                         onStartRowCalibration = {
+                            readerFeedback = null
                             counterViewModel.setReadingLineEnabled(true, selectedDocument?.id)
                             rowCalibrationState =
                                 RowCalibrationState(
-                                    rowInput = counterState.counter.count.toString(),
+                                    numberField = TextFieldState(counterState.counter.count.toString()),
                                     documentId = selectedDocument?.id,
                                     expectedMapping = selectedDocument?.rowMapping,
                                 )
@@ -482,12 +714,14 @@ fun PatternViewerScreen(
                     ).withAnnotations(annotationMode, annotationViewModel, exportContext),
             )
         },
-        bottomBar = {
+        bottomBar = bottomBar@{
+            if (imeOpen) return@bottomBar
             Column {
                 ProjectReadingLineNotice(
                     document = noticeDocument,
                     blocked = readerNoticeBlocked,
                     counterViewModel = counterViewModel,
+                    documentSelectionVersion = documentSelectionVersion,
                 )
                 PatternViewerBottomBar(
                     state =
@@ -520,10 +754,18 @@ fun PatternViewerScreen(
                                 }
                             },
                             onPreviousPage = {
-                                counterViewModel.updatePatternPage(currentPage - 1, selectedDocument?.id)
+                                counterViewModel.updatePatternPage(
+                                    currentPage - 1,
+                                    selectedDocument?.id,
+                                    documentSelectionVersion,
+                                )
                             },
                             onNextPage = {
-                                counterViewModel.updatePatternPage(currentPage + 1, selectedDocument?.id)
+                                counterViewModel.updatePatternPage(
+                                    currentPage + 1,
+                                    selectedDocument?.id,
+                                    documentSelectionVersion,
+                                )
                             },
                             // Kirjanmerkit omana painikkeenaan: 11 rivin valikossa niitä ei löytänyt.
                             onOpenBookmarks = {
@@ -557,62 +799,18 @@ fun PatternViewerScreen(
                             },
                 )
             }
-            val activeCalibration =
-                rowCalibrationState?.takeIf { it.documentId != null && it.documentId == selectedDocument?.id }
-            activeCalibration?.let { calibrationState ->
+            if (activeCalibration != null && calibrationActions != null && !landscapeCalibration) {
                 RowCalibrationPanel(
-                    state = calibrationState,
+                    state = activeCalibration,
                     countSlot = counterSlot,
-                    onRowInputChange = { input ->
-                        rowCalibrationState =
-                            calibrationState.copy(
-                                rowInput = input,
-                                showInvalidRowError = false,
-                            )
+                    showPositionError = activeCalibration.showPositionError && samePosition,
+                    onRowInputChange = { value ->
+                        activeCalibration.numberField.setTextAndPlaceCursorAtEnd(value)
+                        rowCalibrationState = activeCalibration.copy(invalidRowInput = null)
                     },
-                    onSaveFirst = {
-                        val firstRow = calibrationState.parsedRow
-                        rowCalibrationState =
-                            if (firstRow == null) {
-                                calibrationState.copy(showInvalidRowError = true)
-                            } else {
-                                calibrationState.copy(
-                                    firstMarker =
-                                        RowMarker(
-                                            row = firstRow,
-                                            page = currentPage,
-                                            yPosition =
-                                                sanitizeReadingLineYFraction(
-                                                    selectedDocument?.readingLineYFraction
-                                                        ?: DEFAULT_READING_LINE_Y_FRACTION,
-                                                ),
-                                        ),
-                                    rowInput = counterState.counter.count.toString(),
-                                    showInvalidRowError = false,
-                                )
-                            }
-                    },
-                    onSaveLast = {
-                        val markers =
-                            calibrationState.toCalibrationMarkers(
-                                currentPage = currentPage,
-                                currentYFraction =
-                                    selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION,
-                            )
-                        if (markers == null) {
-                            rowCalibrationState = calibrationState.copy(showInvalidRowError = true)
-                        } else {
-                            counterViewModel.mergePatternRowMarkers(
-                                markersToMerge = markers,
-                                documentId = selectedDocument?.id,
-                                documentRowMapping = calibrationState.expectedMapping,
-                            )
-                            rowCalibrationState = null
-                        }
-                    },
-                    onCancel = {
-                        rowCalibrationState = null
-                    },
+                    onSaveFirst = calibrationActions.onSaveFirst,
+                    onSaveLast = calibrationActions.onSaveLast,
+                    onCancel = calibrationActions.onCancel,
                 )
             }
             PatternViewerContent(
@@ -626,10 +824,12 @@ fun PatternViewerScreen(
                         readingLineEnabled = selectedDocument?.readingLineEnabled == true,
                         readingLineYFraction = readingLinePreviewYFraction,
                         readingLineFollowCurrentRow = selectedDocument?.readingLineFollowCurrentRow,
+                        followingPaused = followingPaused,
                         verticalReadingGuideEnabled = selectedDocument?.verticalReadingGuideEnabled == true,
                         verticalReadingGuideXFraction = verticalGuidePreviewXFraction,
                         currentPage = currentPage,
                         viewportFocusRequest = viewportFocusRequest,
+                        revealReadingLineOnResize = landscapeEntry,
                         annotationState = annotationState,
                         exportContext = exportContext,
                         annotationMode = annotationMode.active,
@@ -659,6 +859,7 @@ fun PatternViewerScreen(
                             counterViewModel.commitManualReadingLinePosition(
                                 sanitizedYFraction,
                                 selectedDocument?.id,
+                                documentSelectionVersion,
                             )
                         },
                         onReadingLineDragCancel = {
@@ -1357,13 +1558,17 @@ private fun ProjectDocumentError.messageRes(): Int =
         ProjectDocumentError.MUTATION_FAILURE -> R.string.project_documents_error_generic
     }
 
-private data class RowCalibrationState(
+internal data class RowCalibrationState(
     val documentId: Long?,
     val firstMarker: RowMarker? = null,
-    val rowInput: String,
-    val showInvalidRowError: Boolean = false,
+    val numberField: TextFieldState,
+    val invalidRowInput: String? = null,
     val expectedMapping: String? = null,
+    val showPositionError: Boolean = false,
+    val enteringNumber: Boolean = false,
 ) {
+    val rowInput: String get() = numberField.text.toString()
+    val showInvalidRowError: Boolean get() = rowInput == invalidRowInput
     val parsedRow: Int? get() = rowInput.toIntOrNull()?.takeIf { it >= 0 }
 
     companion object {
@@ -1381,6 +1586,10 @@ private data class RowCalibrationState(
                             state.firstMarker?.yPosition ?: 0f,
                             state.expectedMapping.orEmpty(),
                             state.documentId ?: -1L,
+                            state.showPositionError,
+                            state.enteringNumber,
+                            state.numberField.selection.start,
+                            state.numberField.selection.end,
                         )
                     }
                 },
@@ -1388,10 +1597,21 @@ private data class RowCalibrationState(
                     if (values.isEmpty()) {
                         null
                     } else {
+                        val rowInput = values[0] as String
                         RowCalibrationState(
                             documentId = values.getOrNull(6) as? Long,
-                            rowInput = values[0] as String,
-                            showInvalidRowError = values[1] as Boolean,
+                            numberField =
+                                TextFieldState(
+                                    initialText = rowInput,
+                                    initialSelection =
+                                        TextRange(
+                                            values.getOrNull(9) as? Int ?: rowInput.length,
+                                            values.getOrNull(10) as? Int ?: rowInput.length,
+                                        ),
+                                ),
+                            invalidRowInput = rowInput.takeIf { values[1] == true },
+                            showPositionError = values.getOrNull(7) == true,
+                            enteringNumber = values.getOrNull(8) == true,
                             expectedMapping = (values.getOrNull(5) as? String)?.ifEmpty { null },
                             firstMarker =
                                 (values[2] as Int).takeIf { it >= 0 }?.let {
@@ -1408,11 +1628,26 @@ private data class RowCalibrationState(
     }
 }
 
-private val RowCalibrationState.isSecondStep: Boolean
+internal val RowCalibrationState.isSecondStep: Boolean
     get() = firstMarker != null
 
+private fun RowCalibrationState.instructionRes(labelType: MainCounterLabelType): Int =
+    if (isSecondStep) {
+        when (labelType) {
+            MainCounterLabelType.ROWS -> R.string.pattern_calibration_step_last
+            MainCounterLabelType.ROUNDS -> R.string.pattern_calibration_step_last_round
+            else -> R.string.pattern_calibration_step_last_position
+        }
+    } else {
+        when (labelType) {
+            MainCounterLabelType.ROWS -> R.string.pattern_calibration_step_first
+            MainCounterLabelType.ROUNDS -> R.string.pattern_calibration_step_first_round
+            else -> R.string.pattern_calibration_step_first_position
+        }
+    }
+
 @Composable
-private fun RowCalibrationState.rowLabel(slot: MainCounterCountSlot): String =
+internal fun RowCalibrationState.rowLabel(slot: MainCounterCountSlot): String =
     if (isSecondStep) {
         mainCounterLabelText(
             labelType = slot.labelType,
@@ -1433,38 +1668,47 @@ private fun RowCalibrationState.rowLabel(slot: MainCounterCountSlot): String =
         )
     }
 
-private fun RowCalibrationState.saveAction(
-    onSaveFirst: () -> Unit,
-    onSaveLast: () -> Unit,
-): () -> Unit = if (isSecondStep) onSaveLast else onSaveFirst
-
 private fun RowCalibrationState.toCalibrationMarkers(
     currentPage: Int,
     currentYFraction: Float,
 ): List<RowMarker>? {
     val firstMarker = firstMarker ?: return null
     val lastRow = parsedRow ?: return null
-    val markers =
-        createCalibrationRowMarkers(
-            firstRow = firstMarker.row,
-            firstPage = firstMarker.page,
-            firstYPosition = firstMarker.yPosition,
-            lastRow = lastRow,
-            lastPage = currentPage,
-            lastYPosition = currentYFraction,
-        )
-    if (markers == null) return null
-    return markers
+    return createCalibrationRowMarkers(
+        firstRow = firstMarker.row,
+        firstPage = firstMarker.page,
+        firstYPosition = firstMarker.yPosition,
+        lastRow = lastRow,
+        lastPage = currentPage,
+        lastYPosition = currentYFraction,
+    )
 }
 
+private val MainCounterLabelType.calibrationTitleRes: Int
+    get() =
+        when (this) {
+            MainCounterLabelType.ROWS -> R.string.pattern_calibrate_rows
+            MainCounterLabelType.ROUNDS -> R.string.pattern_align_rounds
+            MainCounterLabelType.REPEATS, MainCounterLabelType.CUSTOM -> R.string.pattern_align_counts
+        }
+
+internal val MainCounterLabelType.calibrationPositionErrorRes: Int
+    get() =
+        when (this) {
+            MainCounterLabelType.ROWS -> R.string.pattern_calibration_same_row_position
+            MainCounterLabelType.ROUNDS -> R.string.pattern_calibration_same_round_position
+            MainCounterLabelType.REPEATS, MainCounterLabelType.CUSTOM -> R.string.pattern_calibration_same_position
+        }
+
 @Composable
-private fun RowCalibrationPanel(
+internal fun RowCalibrationPanel(
     state: RowCalibrationState,
     countSlot: MainCounterCountSlot,
     onRowInputChange: (String) -> Unit,
     onSaveFirst: () -> Unit,
     onSaveLast: () -> Unit,
     onCancel: () -> Unit,
+    showPositionError: Boolean = false,
 ) {
     Surface(
         color = MaterialTheme.knitToolsColors.cardContainer,
@@ -1480,18 +1724,11 @@ private fun RowCalibrationPanel(
                     ),
         ) {
             Text(
-                text = stringResource(R.string.pattern_calibrate_rows),
+                text = stringResource(countSlot.labelType.calibrationTitleRes),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text =
-                    stringResource(
-                        if (state.isSecondStep) {
-                            R.string.pattern_calibration_step_last
-                        } else {
-                            R.string.pattern_calibration_step_first
-                        },
-                    ),
+                text = stringResource(state.instructionRes(countSlot.labelType)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = PatternViewerDimens.CalibrationInstructionGap),
@@ -1502,12 +1739,10 @@ private fun RowCalibrationPanel(
                 label = state.rowLabel(countSlot),
                 options = NumberInputOptions(isLast = true, preserveRawInput = true),
                 errorMessage =
-                    if (state.showInvalidRowError) {
-                        stringResource(
-                            R.string.pattern_calibration_invalid_row,
-                        )
-                    } else {
-                        null
+                    when {
+                        state.showInvalidRowError -> stringResource(R.string.pattern_calibration_invalid_row)
+                        showPositionError -> stringResource(countSlot.labelType.calibrationPositionErrorRes)
+                        else -> null
                     },
                 modifier = Modifier.fillMaxWidth().padding(top = PatternViewerDimens.CalibrationFieldGap),
             )
@@ -1518,11 +1753,16 @@ private fun RowCalibrationPanel(
             ) {
                 CancelButton(onClick = onCancel)
                 TextButton(
-                    onClick = state.saveAction(onSaveFirst, onSaveLast),
+                    onClick = if (state.isSecondStep) onSaveLast else onSaveFirst,
                     enabled = state.parsedRow != null,
+                    colors =
+                        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.knitToolsColors.primaryReadable),
                 ) {
                     Text(
-                        text = stringResource(R.string.save),
+                        text =
+                            stringResource(
+                                if (state.isSecondStep) R.string.save else R.string.pattern_calibration_next,
+                            ),
                     )
                 }
             }
@@ -1600,7 +1840,6 @@ fun LibraryPatternViewerScreen(
                             }
                         },
                         onReadingLineFollowToggle = {},
-                        onReturnToCurrentRow = {},
                         onVerticalReadingGuideToggle = { enabled ->
                             if (verticalReadingGuideEnabled != enabled) {
                                 verticalReadingGuideEnabled = enabled
@@ -1766,6 +2005,11 @@ internal fun rememberPatternRenderState(
 }
 
 // Tilan ja toimintojen ryhmittely PatternViewerTopBarille (S107)
+private data class ReaderFeedback(
+    val message: String,
+    val actionLabel: String? = null,
+)
+
 internal data class TopBarState(
     val patternName: String?,
     val totalPages: Int,
@@ -1774,6 +2018,7 @@ internal data class TopBarState(
     val canManageDocuments: Boolean,
     val readingLineEnabled: Boolean,
     val readingLineFollowCurrentRow: Boolean,
+    val followingPaused: Boolean = false,
     val verticalReadingGuideEnabled: Boolean,
     val canManageBookmarks: Boolean,
     val hasCurrentRowMarker: Boolean,
@@ -1793,7 +2038,6 @@ internal data class TopBarActions(
     val onJumpToPage: (Int) -> Unit,
     val onReadingLineToggle: (Boolean) -> Unit,
     val onReadingLineFollowToggle: (Boolean) -> Unit,
-    val onReturnToCurrentRow: () -> Unit,
     val onVerticalReadingGuideToggle: (Boolean) -> Unit,
     val onCenterVerticalReadingGuide: () -> Unit,
     val onOpenDocuments: () -> Unit,
@@ -1886,14 +2130,34 @@ internal fun PatternViewerTopBar(
         actions = {
             if (!state.annotationMode && state.totalPages > 0) {
                 Box {
+                    val status = state.followingStatusRes?.let { stringResource(it) }
+                    val followingVisibleLine =
+                        state.currentRow != null && state.readingLineEnabled && state.readingLineFollowCurrentRow
                     IconButton(
                         onClick = { showReadingLineMenu = true },
+                        modifier = Modifier.semantics { status?.let { stateDescription = it } },
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_reading_line),
-                            contentDescription = stringResource(R.string.pattern_horizontal_reading_line),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Box(
+                            Modifier.size(PatternViewerDimens.ReadingToolbarIconSize),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_reading_line),
+                                contentDescription = stringResource(R.string.pattern_horizontal_reading_line),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (followingVisibleLine) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.knitToolsColors.primaryReadable,
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .size(PatternViewerDimens.ReadingToolbarCheckSize),
+                                )
+                            }
+                        }
                     }
                     PatternReadingOptionsMenu(
                         expanded = showReadingLineMenu,
@@ -2047,6 +2311,16 @@ private fun PatternViewerOverflowMenu(
     }
 }
 
+private val TopBarState.followingStatusRes: Int?
+    get() =
+        when {
+            currentRow == null -> null
+            readingLineFollowCurrentRow && !readingLineEnabled -> R.string.pattern_following_line_hidden
+            readingLineFollowCurrentRow -> R.string.pattern_row_following_active
+            followingPaused && readingLineEnabled -> R.string.pattern_row_following_paused
+            else -> R.string.pattern_row_following_inactive
+        }
+
 @Composable
 private fun PatternReadingOptionsMenu(
     expanded: Boolean,
@@ -2056,29 +2330,54 @@ private fun PatternReadingOptionsMenu(
 ) {
     val enabledState = stringResource(R.string.pattern_guide_enabled_state)
     val disabledState = stringResource(R.string.pattern_guide_disabled_state)
-    val followingState = stringResource(R.string.pattern_row_following_active)
-    val pausedState = stringResource(R.string.pattern_row_following_paused)
+    val followingStatus = state.followingStatusRes?.let { stringResource(it) }
     AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = close) {
-        PatternReadingLineMenuItem(
-            readingLineEnabled = state.readingLineEnabled,
-            onClick = {
-                close()
-                actions.onReadingLineToggle(!state.readingLineEnabled)
-            },
-        )
-        if (state.currentRow != null) {
+        Column(
+            modifier =
+                Modifier
+                    .widthIn(
+                        min = PatternViewerDimens.ReadingMenuMinWidth,
+                        max = PatternViewerDimens.ReadingMenuMaxWidth,
+                    ).padding(
+                        horizontal = PatternViewerDimens.BottomBarHorizontalPadding,
+                        vertical = PatternViewerDimens.ReadingMenuGap,
+                    ),
+            verticalArrangement = Arrangement.spacedBy(PatternViewerDimens.ReadingMenuGap),
+        ) {
+            Text(
+                text = stringResource(R.string.pattern_horizontal_reading_line),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (followingStatus != null) {
+                Text(
+                    text = followingStatus,
+                    style = MaterialTheme.typography.titleMedium,
+                    color =
+                        if (state.readingLineEnabled && state.readingLineFollowCurrentRow) {
+                            MaterialTheme.knitToolsColors.primaryReadable
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                )
+                Text(
+                    text = stringResource(R.string.pattern_follow_explanation),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        HorizontalDivider()
+        if (followingStatus != null) {
             DropdownMenuItem(
-                modifier =
-                    Modifier.semantics {
-                        stateDescription = if (state.readingLineFollowCurrentRow) followingState else pausedState
-                    },
+                modifier = Modifier.semantics { stateDescription = followingStatus },
                 text = {
                     Text(
                         stringResource(
-                            if (state.readingLineFollowCurrentRow) {
-                                R.string.pattern_follow_current_row_off
-                            } else {
-                                R.string.pattern_follow_current_row_on
+                            when {
+                                state.readingLineFollowCurrentRow -> R.string.pattern_follow_current_row_off
+                                state.followingPaused && state.readingLineEnabled -> R.string.pattern_follow_resume
+                                else -> R.string.pattern_follow_current_row_on
                             },
                         ),
                     )
@@ -2088,16 +2387,31 @@ private fun PatternReadingOptionsMenu(
                     actions.onReadingLineFollowToggle(!state.readingLineFollowCurrentRow)
                 },
             )
-            if (!state.readingLineFollowCurrentRow) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.pattern_return_to_current_row)) },
-                    onClick = {
-                        close()
-                        actions.onReturnToCurrentRow()
-                    },
-                )
-            }
+            DropdownMenuItem(
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(PatternViewerDimens.DocumentInfoLineSpacing)) {
+                        Text(stringResource(state.countLabelType.calibrationTitleRes))
+                        Text(
+                            text = stringResource(R.string.pattern_calibrate_explanation),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                },
+                onClick = {
+                    close()
+                    actions.onStartRowCalibration()
+                },
+            )
+            HorizontalDivider()
         }
+        PatternReadingLineMenuItem(
+            readingLineEnabled = state.readingLineEnabled,
+            onClick = {
+                close()
+                actions.onReadingLineToggle(!state.readingLineEnabled)
+            },
+        )
         DropdownMenuItem(
             modifier =
                 Modifier.semantics {
@@ -2128,6 +2442,7 @@ private fun PatternReadingOptionsMenu(
                 },
             )
         }
+        if (state.currentRow != null) HorizontalDivider()
         PatternRowMarkerMenuItems(state = state, actions = actions, closeOverflowMenu = close)
     }
 }
@@ -2192,13 +2507,6 @@ private fun PatternRowMarkerMenuItems(
             },
         )
     }
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.pattern_calibrate_rows)) },
-        onClick = {
-            closeOverflowMenu()
-            actions.onStartRowCalibration()
-        },
-    )
 }
 
 @Composable
@@ -2462,10 +2770,29 @@ private fun PatternViewerContent(
                                     .focusable(),
                             currentPage = state.currentPage,
                             focusRequest = state.viewportFocusRequest,
+                            revealReadingLineOnResize = state.revealReadingLineOnResize,
                             onFocusRequestConsumed = { requestId ->
                                 viewportFocusRequester.requestFocus()
                                 actions.onViewportFocusRequestConsumed(requestId)
                             },
+                            readingLine =
+                                if (state.readingLineEnabled) {
+                                    PatternReadingLine(
+                                        yFraction = state.readingLineYFraction,
+                                        followingCurrentRow = state.readingLineFollowCurrentRow,
+                                        followingPaused = state.followingPaused,
+                                        countSlot = state.countSlot,
+                                        actions =
+                                            ReadingLineOverlayActions(
+                                                onDragStart = actions.onReadingLineDragStart,
+                                                onYFractionChange = actions.onReadingLineYFractionChange,
+                                                onYFractionCommit = actions.onReadingLineYFractionCommit,
+                                                onDragCancel = actions.onReadingLineDragCancel,
+                                            ),
+                                    )
+                                } else {
+                                    null
+                                },
                             overlay = { viewport ->
                                 PatternAnnotationOverlay(
                                     masterAnnotations = state.annotationState.masterAnnotations,
@@ -2484,18 +2811,7 @@ private fun PatternViewerContent(
                                 if (state.readingLineEnabled) {
                                     ReadingLineOverlay(
                                         yFraction = state.readingLineYFraction,
-                                        currentRow = state.countSlot?.count,
-                                        countLabelType = state.countSlot?.labelType ?: MainCounterLabelType.ROWS,
-                                        countCustomLabel = state.countSlot?.customLabel,
-                                        followingCurrentRow = state.readingLineFollowCurrentRow,
-                                        scale = viewport.state.scale,
-                                        actions =
-                                            ReadingLineOverlayActions(
-                                                onDragStart = actions.onReadingLineDragStart,
-                                                onYFractionChange = actions.onReadingLineYFractionChange,
-                                                onYFractionCommit = actions.onReadingLineYFractionCommit,
-                                                onDragCancel = actions.onReadingLineDragCancel,
-                                            ),
+                                        pageScale = viewport.state.scale,
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                 }
@@ -2554,10 +2870,12 @@ private data class PatternViewerContentState(
     val readingLineEnabled: Boolean,
     val readingLineYFraction: Float,
     val readingLineFollowCurrentRow: Boolean?,
+    val followingPaused: Boolean = false,
     val verticalReadingGuideEnabled: Boolean,
     val verticalReadingGuideXFraction: Float,
     val currentPage: Int,
     val viewportFocusRequest: PatternViewportFocusRequest?,
+    val revealReadingLineOnResize: Boolean = false,
     val annotationState: PatternAnnotationUiState,
     val exportContext: PatternPdfExportContext?,
     val annotationMode: Boolean = false,
@@ -2642,49 +2960,20 @@ internal fun PatternAnnotationViewModel.patternToolbarActions() =
         onSaveTextEdit = ::saveTextEdit,
     )
 
-internal data class ReadingLineOverlayActions(
-    val onDragStart: () -> Unit,
-    val onYFractionChange: (Float) -> Unit,
-    val onYFractionCommit: (Float) -> Unit,
-    val onDragCancel: () -> Unit,
-)
-
 @Composable
 internal fun ReadingLineOverlay(
     yFraction: Float,
-    currentRow: Int?,
-    followingCurrentRow: Boolean?,
-    scale: Float,
-    actions: ReadingLineOverlayActions,
     modifier: Modifier = Modifier,
-    countLabelType: MainCounterLabelType = MainCounterLabelType.ROWS,
-    countCustomLabel: String? = null,
+    showStaticHandle: Boolean = false,
+    pageScale: Float = 1f,
 ) {
     val sanitizedYFraction = sanitizeReadingLineYFraction(yFraction)
-    val currentYFraction by rememberUpdatedState(sanitizedYFraction)
     val lineColor = MaterialTheme.colorScheme.primary
     val bandColor = MaterialTheme.colorScheme.primary.copy(alpha = READING_LINE_BAND_ALPHA)
-    val description = stringResource(R.string.pattern_horizontal_reading_line)
-    val stateText =
-        stringResource(
-            when (followingCurrentRow) {
-                true -> R.string.pattern_reading_line_following_state
-                false -> R.string.pattern_reading_line_manual_state
-                null -> R.string.pattern_reading_line_position_state
-            },
-            (sanitizedYFraction * 100).toInt(),
-        )
-    val moveUp = stringResource(R.string.pattern_reading_line_move_up)
-    val moveDown = stringResource(R.string.pattern_reading_line_move_down)
     BoxWithConstraints(modifier = modifier) {
-        val density = LocalDensity.current
-        val containerHeightPx = with(density) { maxHeight.toPx() }
-        val handleSize = PatternViewerDimens.ReadingLineHandleSize
         val bandHeight =
-            (maxHeight * READING_LINE_BAND_HEIGHT_FRACTION)
+            (maxHeight * PatternViewerDimens.READING_LINE_BAND_HEIGHT_FRACTION)
                 .coerceAtLeast(PatternViewerDimens.ReadingLineMinimumBandHeight)
-        val maxHandleOffset = (maxHeight - handleSize).coerceAtLeast(0.dp)
-        val handleOffset = (maxHeight * sanitizedYFraction - (handleSize / 2f)).coerceIn(0.dp, maxHandleOffset)
         Canvas(modifier = Modifier.fillMaxSize()) {
             val centerY = size.height * sanitizedYFraction
             val bandHeightPx = bandHeight.toPx()
@@ -2697,78 +2986,17 @@ internal fun ReadingLineOverlay(
                 color = lineColor,
                 start = Offset(0f, centerY),
                 end = Offset(size.width, centerY),
-                strokeWidth = 2.dp.toPx(),
+                strokeWidth = PatternViewerDimens.ReadingLineThickness.toPx() / pageScale,
             )
-        }
-        Canvas(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(y = handleOffset)
-                    .size(handleSize)
-                    .minimumInteractiveComponentSize()
-                    .semantics {
-                        contentDescription = description
-                        stateDescription = stateText
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(moveUp) {
-                                    val next =
-                                        horizontalReadingLineAccessibilityStep(
-                                            sanitizedYFraction,
-                                            forward = false,
-                                        )
-                                    if (next != sanitizedYFraction) {
-                                        actions.onYFractionChange(next)
-                                        actions.onYFractionCommit(next)
-                                    }
-                                    true
-                                },
-                                CustomAccessibilityAction(moveDown) {
-                                    val next =
-                                        horizontalReadingLineAccessibilityStep(
-                                            sanitizedYFraction,
-                                            forward = true,
-                                        )
-                                    if (next != sanitizedYFraction) {
-                                        actions.onYFractionChange(next)
-                                        actions.onYFractionCommit(next)
-                                    }
-                                    true
-                                },
-                            )
-                    }.pointerInput(scale, containerHeightPx) {
-                        var lastYFraction = sanitizedYFraction
-                        detectVerticalDragGestures(
-                            onDragStart = {
-                                actions.onDragStart()
-                                lastYFraction = currentYFraction
-                            },
-                            onDragEnd = { actions.onYFractionCommit(lastYFraction) },
-                            onDragCancel = { actions.onDragCancel() },
-                            onVerticalDrag = { change, dragAmount ->
-                                change.consume()
-                                if (containerHeightPx <= 0f) return@detectVerticalDragGestures
-                                lastYFraction =
-                                    (lastYFraction + (dragAmount / containerHeightPx)).coerceIn(
-                                        READING_LINE_MIN_Y_FRACTION,
-                                        READING_LINE_MAX_Y_FRACTION,
-                                    )
-                                actions.onYFractionChange(lastYFraction)
-                            },
-                        )
-                    },
-        ) {
-            drawCircle(color = lineColor, radius = PatternViewerDimens.ReadingLineHandleRadius.toPx(), center = center)
-        }
-        currentRow?.let { currentRow ->
-            ReadingLineRowLabel(
-                countSlot = MainCounterCountSlot(currentRow, countLabelType, countCustomLabel),
-                bandCenter = maxHeight * sanitizedYFraction,
-                bandHeight = bandHeight,
-                containerHeight = maxHeight,
-                modifier = Modifier.align(Alignment.TopEnd),
-            )
+            if (showStaticHandle) {
+                val halfHandle = PatternViewerDimens.ReadingLineHandleSize.toPx() / 2f
+                val handleY = centerY.coerceIn(halfHandle, maxOf(halfHandle, size.height - halfHandle))
+                drawCircle(
+                    color = lineColor,
+                    radius = PatternViewerDimens.ReadingLineHandleRadius.toPx(),
+                    center = Offset(size.width - halfHandle, handleY),
+                )
+            }
         }
     }
 }
@@ -2879,49 +3107,17 @@ internal fun VerticalReadingGuideOverlay(
 }
 
 @Composable
-private fun ReadingLineRowLabel(
-    countSlot: MainCounterCountSlot,
-    bandCenter: Dp,
-    bandHeight: Dp,
-    containerHeight: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val gap = PatternViewerDimens.ReadingLineLabelGap
-    val density = LocalDensity.current
-    var measuredLabelHeight by remember { mutableIntStateOf(0) }
-    val labelHeight = with(density) { measuredLabelHeight.toDp() }
-    val above = bandCenter - bandHeight / 2f - gap - labelHeight
-    val below = bandCenter + bandHeight / 2f + gap
-    val labelOffset =
-        when {
-            above >= 0.dp -> above
-            below + labelHeight <= containerHeight -> below
-            else -> null
-        }
-
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.small,
-        tonalElevation = 2.dp,
+internal fun ReadingLineRowLabel(countSlot: MainCounterCountSlot) {
+    Text(
+        text = mainCounterCountText(countSlot),
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
         modifier =
-            modifier
-                .padding(
-                    end =
-                        PatternViewerDimens.ReadingLineHandleSize / 2f +
-                            PatternViewerDimens.ReadingLineHandleRadius + gap,
-                ).offset(y = labelOffset ?: 0.dp)
-                .alpha(if (measuredLabelHeight > 0 && labelOffset != null) 1f else 0f)
-                .onSizeChanged { measuredLabelHeight = it.height },
-    ) {
-        Text(
-            text = mainCounterCountText(countSlot),
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
-    }
+            Modifier
+                .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
 }
 
 /** Vientinimen pohja: vain .pdf-pääte poistetaan, joten "Huivi v1.2" ei lyhene muotoon "Huivi v1". */

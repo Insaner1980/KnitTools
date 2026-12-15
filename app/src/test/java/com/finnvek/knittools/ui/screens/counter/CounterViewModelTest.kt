@@ -10,6 +10,7 @@ import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterDraft
+import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
 import com.finnvek.knittools.pro.ProManager
@@ -43,6 +44,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelTest : CounterViewModelFixture() {
@@ -203,6 +205,56 @@ class CounterViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `alignment feedback waits for the saved result and preserves other markers`() =
+        runTest {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val oldMarker = RowMarker(30, 2, 0.3f)
+            val markers = listOf(RowMarker(10, 0, 0.8f), RowMarker(20, 0, 0.4f))
+            val baseMapping = serializeMapping(listOf(oldMarker))
+            val mapping = slot<String>()
+            val committed = CompletableDeferred<ProjectDocument>()
+            coEvery { repository.saveReadingLineCalibration(7L, capture(mapping), 42L, baseMapping) } coAnswers {
+                committed.await()
+            }
+            val feedback = async { viewModel.viewerEvents.first() }
+
+            viewModel.mergePatternRowMarkers(markers, 42L, baseMapping, documentSelectionVersion = 2L)
+            runCurrent()
+            assertFalse(feedback.isCompleted)
+            assertEquals((markers + oldMarker).toSet(), parseMapping(mapping.captured).toSet())
+
+            committed.complete(
+                mockk<ProjectDocument> {
+                    every { readingLineEnabled } returns true
+                    every { readingLineFollowCurrentRow } returns false
+                },
+            )
+            assertEquals(CounterViewerEvent.ReadingLineCalibrationSaved(42L, 2L, false, true), feedback.await())
+        }
+
+    @Test
+    fun `failed or stale alignment reports an error without success feedback`() =
+        runTest {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val markers = listOf(RowMarker(10, 0, 0.8f), RowMarker(20, 0, 0.4f))
+            val feedback = async { viewModel.viewerEvents.first() }
+            val failure = IOException("Write failed")
+            coEvery { repository.saveReadingLineCalibration(7L, any(), 42L, null) } throws failure
+            coEvery { repository.saveReadingLineCalibration(7L, any(), 43L, null) } returns null
+
+            listOf(42L, 43L).forEach { documentId ->
+                val error = async { viewModel.projectContentErrors.first() }
+                viewModel.mergePatternRowMarkers(markers, documentId, null, documentSelectionVersion = 2L)
+                advanceUntilIdle()
+                assertTrue(error.isCompleted)
+                assertFalse(feedback.isCompleted)
+            }
+            feedback.cancel()
+        }
+
+    @Test
     fun `reading guide write failures use the content error channel`() =
         runTest {
             val viewModel = viewModel()
@@ -211,7 +263,7 @@ class CounterViewModelTest : CounterViewModelFixture() {
             coEvery { repository.commitManualReadingLinePosition(7L, any(), 42L) } throws failure
             coEvery { repository.updateCurrentPatternPage(7L, any(), 42L) } throws failure
             coEvery { repository.updateReadingLineVisibility(7L, any(), 42L) } throws failure
-            coEvery { repository.setReadingLineFollowCurrentRow(7L, any(), 42L) } throws failure
+            coEvery { repository.setReadingLineFollowCurrentRow(7L, any(), 42L, showReadingLine = true) } throws failure
             coEvery { repository.updateVerticalReadingGuide(7L, any(), any(), 42L) } throws failure
             val actions: List<() -> Unit> =
                 listOf(
@@ -232,32 +284,63 @@ class CounterViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `only a committed pause prompts the reader to resume`() =
+        runTest {
+            coEvery { repository.commitManualReadingLinePosition(7L, 0.6f, 42L) } returns true
+            coEvery { repository.commitManualReadingLinePosition(7L, 0.7f, 42L) } returns false
+            coEvery { repository.updateCurrentPatternPage(7L, 1, 42L) } returns true
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            val movement = async { viewModel.viewerEvents.first() }
+            viewModel.commitManualReadingLinePosition(0.6f, 42L, documentSelectionVersion = 2L)
+            assertEquals(
+                CounterViewerEvent.ReadingLineFollowingPaused(42L, 2L, R.string.pattern_follow_paused_move),
+                movement.await(),
+            )
+
+            val page = async { viewModel.viewerEvents.first() }
+            viewModel.commitManualReadingLinePosition(0.7f, 42L, documentSelectionVersion = 2L)
+            viewModel.updatePatternPage(1, 42L)
+            advanceUntilIdle()
+            assertFalse(page.isCompleted)
+
+            viewModel.updatePatternPage(1, 42L, documentSelectionVersion = 2L)
+            assertEquals(
+                CounterViewerEvent.ReadingLineFollowingPaused(42L, 2L, R.string.pattern_follow_paused_page),
+                page.await(),
+            )
+        }
+
+    @Test
     fun `late reading line feedback is discarded after changing projects`() =
         runTest {
             val result = CompletableDeferred<ReadingLineLocationResolution>()
-            coEvery { repository.setReadingLineFollowCurrentRow(7L, true, 42L) } coAnswers { result.await() }
+            coEvery { repository.setReadingLineFollowCurrentRow(7L, true, 42L, showReadingLine = true) } coAnswers {
+                result.await()
+            }
             val other = CounterProject(id = 8L, name = "Other")
             every { repository.observeProject(8L) } returns flowOf(other)
             val viewModel = viewModel()
             advanceUntilIdle()
 
             val feedback = async { viewModel.viewerEvents.first() }
-            viewModel.returnReadingLineToCurrentRow(42L)
+            viewModel.setReadingLineFollowCurrentRow(true, 42L)
             runCurrent()
             viewModel.selectProject(other)
             advanceUntilIdle()
             result.complete(ReadingLineLocationResolution(0, 0.4f, ReadingLineResolutionKind.EXACT_MARKER, false))
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { repository.setReadingLineFollowCurrentRow(7L, true, 42L) }
+            coVerify(exactly = 1) { repository.setReadingLineFollowCurrentRow(7L, true, 42L, showReadingLine = true) }
             assertEquals(8L, viewModel.uiState.value.projectId)
             assertFalse(feedback.isCompleted)
             feedback.cancel()
 
-            coEvery { repository.setReadingLineFollowCurrentRow(8L, true, 43L) } returns
+            coEvery { repository.setReadingLineFollowCurrentRow(8L, true, 43L, showReadingLine = true) } returns
                 ReadingLineLocationResolution(0, 0.4f, ReadingLineResolutionKind.UNCHANGED, false)
             val currentFeedback = async { viewModel.viewerEvents.first() }
-            viewModel.returnReadingLineToCurrentRow(43L)
+            viewModel.setReadingLineFollowCurrentRow(true, 43L)
             advanceUntilIdle()
 
             assertTrue(currentFeedback.isCompleted)

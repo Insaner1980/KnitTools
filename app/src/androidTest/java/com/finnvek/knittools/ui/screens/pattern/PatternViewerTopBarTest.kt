@@ -1,15 +1,29 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import android.content.ClipData
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
@@ -18,18 +32,29 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
+import com.finnvek.knittools.domain.calculator.RowMarker
+import com.finnvek.knittools.domain.model.MainCounterLabelType
+import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Locale
 
 class PatternViewerTopBarTest {
     @get:Rule
@@ -115,9 +140,10 @@ class PatternViewerTopBarTest {
     @Test
     fun projectNotesActionDismissesTheMenuAndCanBeOpenedAgain() {
         var opened = 0
-        val label =
-            InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.pattern_open_project_notes)
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             MaterialTheme {
                 PatternViewerTopBar(
                     state = topBarState("Chart"),
@@ -126,8 +152,10 @@ class PatternViewerTopBarTest {
             }
         }
 
+        assertRenderedLocale(resources)
+        val label = resources.getString(R.string.pattern_open_project_notes)
         repeat(2) {
-            composeRule.onNodeWithContentDescription("More options").performClick()
+            composeRule.onNodeWithContentDescription(resources.getString(R.string.more_options)).performClick()
             composeRule
                 .onNodeWithText(label)
                 .performScrollTo()
@@ -140,9 +168,10 @@ class PatternViewerTopBarTest {
 
     @Test
     fun libraryMenuDoesNotOfferProjectNotes() {
-        val label =
-            InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.pattern_open_project_notes)
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             MaterialTheme {
                 PatternViewerTopBar(
                     state =
@@ -155,8 +184,17 @@ class PatternViewerTopBarTest {
                 )
             }
         }
-        composeRule.onNodeWithContentDescription("More options").performClick()
+        assertRenderedLocale(resources)
+        val label = resources.getString(R.string.pattern_open_project_notes)
+        composeRule.onNodeWithContentDescription(resources.getString(R.string.more_options)).performClick()
         composeRule.onNodeWithText(label).assertDoesNotExist()
+        Espresso.pressBack()
+        composeRule
+            .onNodeWithContentDescription(resources.getString(R.string.pattern_horizontal_reading_line))
+            .performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_show_reading_line)).assertIsDisplayed()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_follow_explanation)).assertDoesNotExist()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_calibrate_explanation)).assertDoesNotExist()
     }
 
     @Test
@@ -187,7 +225,14 @@ class PatternViewerTopBarTest {
 
         composeRule.runOnIdle { assertEquals(false, blocked) }
         composeRule.onNodeWithContentDescription(readingLineLabel).assertIsDisplayed().performClick()
-        composeRule.onNodeWithText(followLabel).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.pattern_follow_explanation)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.pattern_row_following_inactive)).assertIsDisplayed()
+        composeRule.onNodeWithText(followLabel).assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.StateDescription,
+                context.getString(R.string.pattern_row_following_inactive),
+            ),
+        )
         composeRule.runOnIdle {
             assertEquals(0, settingsChanges)
             assertEquals(false, followEnabled)
@@ -199,6 +244,320 @@ class PatternViewerTopBarTest {
             assertEquals(1, settingsChanges)
             assertEquals(true, followEnabled)
             assertEquals(false, blocked)
+        }
+    }
+
+    @Test
+    fun toolbarReportsVisibleFollowingAndMenuOffersResumeOnlyAfterKnownPause() {
+        val state = mutableStateOf(topBarState("Chart").copy(readingLineEnabled = true))
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val tool = composeRule.onNodeWithContentDescription(context.getString(R.string.pattern_horizontal_reading_line))
+        composeRule.setContent {
+            MaterialTheme {
+                PatternViewerTopBar(state = state.value, actions = topBarActions {})
+            }
+        }
+
+        tool.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.StateDescription,
+                context.getString(R.string.pattern_row_following_active),
+            ),
+        )
+        composeRule.runOnIdle {
+            state.value = state.value.copy(readingLineFollowCurrentRow = false, followingPaused = true)
+        }
+        tool.performClick()
+        composeRule.onNodeWithText(context.getString(R.string.pattern_follow_resume)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.pattern_follow_current_row_on)).assertDoesNotExist()
+    }
+
+    @Test
+    fun readingMenuWrapsLocalizedCopyAndUsesTheCounterUnit() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resources = mutableStateOf(context.resources)
+        val state =
+            mutableStateOf(topBarState("Chart").copy(readingLineEnabled = true, readingLineFollowCurrentRow = false))
+        composeRule.setContent {
+            CompositionLocalProvider(LocalResources provides resources.value) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    PatternViewerTopBar(state = state.value, actions = topBarActions {})
+                }
+            }
+        }
+
+        languages.forEach { language ->
+            val locale = Locale.forLanguageTag(language)
+            val config = Configuration(context.resources.configuration).apply { setLocale(locale) }
+            val localized = context.createConfigurationContext(config).resources
+            composeRule.runOnIdle { resources.value = localized }
+            composeRule
+                .onNodeWithContentDescription(localized.getString(R.string.pattern_horizontal_reading_line))
+                .performClick()
+            listOf(
+                R.string.pattern_horizontal_reading_line,
+                R.string.pattern_row_following_inactive,
+                R.string.pattern_follow_explanation,
+                R.string.pattern_follow_current_row_on,
+                R.string.pattern_calibrate_rows,
+                R.string.pattern_calibrate_explanation,
+            ).forEach { assertTextFits(localized.getString(it), language) }
+            composeRule.runOnIdle { state.value = state.value.copy(countLabelType = MainCounterLabelType.ROUNDS) }
+            assertTextFits(localized.getString(R.string.pattern_align_rounds), language)
+            composeRule.runOnIdle { state.value = state.value.copy(countLabelType = MainCounterLabelType.REPEATS) }
+            assertTextFits(localized.getString(R.string.pattern_align_counts), language)
+            composeRule.runOnIdle {
+                state.value = state.value.copy(countLabelType = MainCounterLabelType.CUSTOM, countCustomLabel = "Cable")
+            }
+            assertTextFits(localized.getString(R.string.pattern_align_counts), language)
+            composeRule.runOnIdle { state.value = state.value.copy(countLabelType = MainCounterLabelType.ROWS) }
+            Espresso.pressBack()
+        }
+    }
+
+    @Test
+    fun calibrationPanelFitsBothStepsForAllLocalizedCounterLabels() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resources = mutableStateOf(context.resources)
+        val state = mutableStateOf(RowCalibrationState(documentId = 1, numberField = TextFieldState("10")))
+        val slot = mutableStateOf(MainCounterCountSlot(2, MainCounterLabelType.ROWS))
+        val showPositionError = mutableStateOf(false)
+        val customLabel = "Cable and lace section counter"
+        val countSlot = mutableStateOf(MainCounterCountSlot(2, MainCounterLabelType.CUSTOM, customLabel))
+        val samePosition = mutableStateOf(true)
+        val captureLabels = InstrumentationRegistry.getArguments().getString("calibrationLabelEvidence") == "true"
+        composeRule.setContent {
+            CompositionLocalProvider(LocalResources provides resources.value) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    RowCalibrationPanel(state.value, slot.value, {}, {}, {}, {}, showPositionError.value)
+                }
+            }
+        }
+
+        val labels =
+            mapOf(
+                MainCounterLabelType.ROWS to
+                    (R.string.pattern_calibration_first_row to R.string.pattern_calibration_last_row),
+                MainCounterLabelType.ROUNDS to
+                    (R.string.pattern_calibration_first_round to R.string.pattern_calibration_last_round),
+                MainCounterLabelType.REPEATS to
+                    (R.string.pattern_calibration_first_repeat to R.string.pattern_calibration_last_repeat),
+                MainCounterLabelType.CUSTOM to
+                    (R.string.pattern_calibration_first_custom to R.string.pattern_calibration_last_custom),
+            )
+        val instructions =
+            mapOf(
+                MainCounterLabelType.ROWS to
+                    (R.string.pattern_calibration_step_first to R.string.pattern_calibration_step_last),
+                MainCounterLabelType.ROUNDS to
+                    (R.string.pattern_calibration_step_first_round to R.string.pattern_calibration_step_last_round),
+            )
+        val genericSteps =
+            R.string.pattern_calibration_step_first_position to R.string.pattern_calibration_step_last_position
+        languages.forEach { language ->
+            val locale = Locale.forLanguageTag(language)
+            val config = Configuration(context.resources.configuration).apply { setLocale(locale) }
+            val localized = context.createConfigurationContext(config).resources
+            labels.forEach { (type, pair) ->
+                val steps = instructions[type] ?: genericSteps
+                val labelName = customLabel.takeIf { type == MainCounterLabelType.CUSTOM }
+                composeRule.runOnIdle {
+                    resources.value = localized
+                    slot.value = MainCounterCountSlot(2, type, labelName)
+                    state.value = state.value.copy(firstMarker = null)
+                    showPositionError.value = false
+                }
+                assertTextFits(localized.getString(steps.first), language)
+                assertTextFits(localized.getString(pair.first, customLabel), language)
+                composeRule.onNodeWithText(localized.getString(R.string.pattern_calibration_next)).assertIsDisplayed()
+                composeRule.runOnIdle { state.value = state.value.copy(firstMarker = RowMarker(10, 0, 0.5f)) }
+                assertTextFits(localized.getString(steps.second), language)
+                assertTextFits(localized.getString(pair.second, customLabel), language)
+                composeRule.onNodeWithText(localized.getString(R.string.save)).assertIsDisplayed()
+                val captureType = type == MainCounterLabelType.REPEATS || type == MainCounterLabelType.CUSTOM
+                if (captureLabels && language == "fi" && captureType) {
+                    captureScreenshot("calibration-${type.persistedValue.lowercase(Locale.ROOT)}")
+                }
+                composeRule.runOnIdle { showPositionError.value = true }
+                val error =
+                    when (type) {
+                        MainCounterLabelType.ROWS -> R.string.pattern_calibration_same_row_position
+                        MainCounterLabelType.ROUNDS -> R.string.pattern_calibration_same_round_position
+                        else -> R.string.pattern_calibration_same_position
+                    }
+                assertTextFits(localized.getString(error), language)
+            }
+        }
+    }
+
+    @Test
+    fun landscapeCalibrationFitsInstructionsAndLongCustomLabelsInEveryLanguage() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val resources = mutableStateOf(context.resources)
+        val state = mutableStateOf(RowCalibrationState(documentId = 1, numberField = TextFieldState("20")))
+        val customLabel = "Cable and lace section counter"
+        val countSlot = mutableStateOf(MainCounterCountSlot(2, MainCounterLabelType.CUSTOM, customLabel))
+        val samePosition = mutableStateOf(true)
+        val captureLabels = InstrumentationRegistry.getArguments().getString("calibrationLabelEvidence") == "true"
+        val actions = RowCalibrationActions({}, {}, {})
+        composeRule.setContent {
+            CompositionLocalProvider(LocalResources provides resources.value) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    LandscapeRowCalibrationBar(
+                        state = state.value,
+                        countSlot = countSlot.value,
+                        samePosition = samePosition.value,
+                        actions = actions,
+                        requestInputFocus = false,
+                        onInputFocusRequested = {},
+                        onEnterNumber = {},
+                    )
+                }
+            }
+        }
+        languages.forEach { language ->
+            val locale = Locale.forLanguageTag(language)
+            val config = Configuration(context.resources.configuration).apply { setLocale(locale) }
+            val localized = context.createConfigurationContext(config).resources
+            val enterNumber = localized.getString(R.string.pattern_calibration_enter_number)
+            val editNumber = localized.getString(R.string.pattern_calibration_edit_number)
+            val next = localized.getString(R.string.pattern_calibration_next)
+            val save = localized.getString(R.string.save)
+            composeRule.runOnIdle {
+                resources.value = localized
+                countSlot.value = MainCounterCountSlot(2, MainCounterLabelType.CUSTOM, customLabel)
+                state.value = state.value.copy(firstMarker = null, enteringNumber = false, showPositionError = false)
+                samePosition.value = true
+            }
+            assertTextFits(localized.getString(R.string.pattern_calibration_position_point), language)
+            assertTextFits(localized.getString(R.string.pattern_calibration_counter_unchanged), language)
+            assertTextFits(enterNumber, language)
+            assertCalibrationActionTouchBounds(enterNumber)
+            composeRule.runOnIdle { state.value = state.value.copy(enteringNumber = true) }
+            assertTextFits(localized.getString(R.string.pattern_calibration_first_custom, customLabel), language)
+            assertTextFits(next, language)
+            assertCalibrationActionTouchBounds(next)
+            composeRule.runOnIdle {
+                state.value = state.value.copy(firstMarker = RowMarker(10, 0, 0.5f), enteringNumber = false)
+            }
+            assertTextFits(localized.getString(R.string.pattern_calibration_position_other_point), language)
+            assertCalibrationActionTouchBounds(enterNumber)
+            composeRule.runOnIdle { state.value = state.value.copy(enteringNumber = true) }
+            assertTextFits(localized.getString(R.string.pattern_calibration_last_custom, customLabel), language)
+            assertTextFits(save, language)
+            assertCalibrationActionTouchBounds(save)
+            if (captureLabels && language == "fi") captureScreenshot("landscape-calibration-custom")
+            composeRule.runOnIdle {
+                state.value = state.value.copy(enteringNumber = false, showPositionError = true)
+            }
+            assertTextFits(localized.getString(R.string.pattern_calibration_same_position), language)
+            assertTextFits(
+                localized.getString(R.string.pattern_calibration_retained_custom, customLabel, "20"),
+                language,
+            )
+            assertTextFits(editNumber, language)
+            assertCalibrationActionTouchBounds(editNumber)
+            composeRule.onNodeWithText(save).assertIsNotEnabled()
+            composeRule.runOnIdle { samePosition.value = false }
+            composeRule.onNodeWithText(save).assertIsEnabled()
+            mapOf(
+                MainCounterLabelType.ROWS to R.string.pattern_calibration_retained_row,
+                MainCounterLabelType.ROUNDS to R.string.pattern_calibration_retained_round,
+                MainCounterLabelType.REPEATS to R.string.pattern_calibration_retained_repeat,
+            ).forEach { (type, resource) ->
+                composeRule.runOnIdle { countSlot.value = MainCounterCountSlot(2, type) }
+                assertTextFits(localized.getString(resource, "20"), language)
+            }
+        }
+    }
+
+    @Test
+    fun landscapeCalibrationValidatesPastedNumbersWithoutChangingTheDraft() {
+        val state = RowCalibrationState(documentId = 1, numberField = TextFieldState("72"), enteringNumber = true)
+        val countSlot = MainCounterCountSlot(72, MainCounterLabelType.ROWS)
+        lateinit var resources: Resources
+        var clip: ClipEntry? = null
+        val clipboard =
+            object : Clipboard {
+                override suspend fun getClipEntry(): ClipEntry? = clip
+
+                override suspend fun setClipEntry(clipEntry: ClipEntry?) {
+                    clip = clipEntry
+                }
+            }
+        composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
+            CompositionLocalProvider(LocalClipboard provides clipboard) {
+                KnitToolsTheme(isDarkTheme = false) {
+                    LandscapeRowCalibrationBar(
+                        state,
+                        countSlot,
+                        false,
+                        RowCalibrationActions({}, {}, {}),
+                        false,
+                        {},
+                        {},
+                    )
+                }
+            }
+        }
+        val field = composeRule.onNode(hasSetTextAction()).performClick()
+        val next = composeRule.onNodeWithText(resources.getString(R.string.pattern_calibration_next))
+        field.performTextReplacement("")
+        next.assertIsNotEnabled()
+
+        fun paste(text: String) {
+            field.performTextInputSelection(TextRange(0, state.rowInput.length))
+            composeRule.runOnIdle { clip = ClipEntry(ClipData.newPlainText("Calibration fixture", text)) }
+            field.performSemanticsAction(SemanticsActions.PasteText)
+            composeRule.runOnIdle { assertEquals(text, state.rowInput) }
+        }
+
+        paste("2147483648")
+        next.assertIsNotEnabled()
+        paste("20a")
+        next.assertIsNotEnabled()
+        paste("2147483647")
+        next.assertIsEnabled()
+        paste("0")
+        next.assertIsEnabled()
+    }
+
+    private fun assertCalibrationActionTouchBounds(label: String) {
+        val bounds =
+            composeRule
+                .onNodeWithText(label)
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .touchBoundsInRoot
+        val minPixels = with(composeRule.density) { 48.dp.roundToPx() }
+        assertTrue("$label touch bounds: $bounds", bounds.width >= minPixels && bounds.height >= minPixels)
+    }
+
+    private fun assertTextFits(
+        text: String,
+        language: String,
+    ) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule
+            .onNodeWithText(text, useUnmergedTree = true)
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue("No text layout for $language: $text", layouts.isNotEmpty())
+        layouts.forEach { layout ->
+            val details = "$language: $text, size=${layout.size}"
+            assertFalse("Text clipped vertically in $details", layout.didOverflowHeight)
+            assertEquals(details, text.length, layout.getLineEnd(layout.lineCount - 1))
+            for (line in 0 until layout.lineCount) {
+                assertFalse("Text ellipsized in $details", layout.isLineEllipsized(line))
+                assertTrue("Text extends past the left edge in $details", layout.getLineLeft(line) >= -1f)
+                assertTrue(
+                    "Text extends past the right edge in $details",
+                    layout.getLineRight(line) <= layout.size.width + 1f,
+                )
+            }
         }
     }
 
@@ -267,7 +626,6 @@ class PatternViewerTopBarTest {
             onJumpToPage = {},
             onReadingLineToggle = {},
             onReadingLineFollowToggle = {},
-            onReturnToCurrentRow = {},
             onVerticalReadingGuideToggle = {},
             onCenterVerticalReadingGuide = {},
             onOpenDocuments = onOpenDocuments,
@@ -299,6 +657,7 @@ class PatternViewerTopBarTest {
     }
 
     private companion object {
+        private val languages = listOf("en", "fi", "da", "de", "es", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv")
         private const val SCREENSHOT_DIRECTORY = "project-document-screenshots"
         private val PNG_SIGNATURE = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
     }

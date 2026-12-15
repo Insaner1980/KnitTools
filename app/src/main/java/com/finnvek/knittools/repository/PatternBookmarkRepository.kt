@@ -27,6 +27,7 @@ data class ActivePatternBookmarks(
 sealed interface PatternBookmarkMutationResult {
     data class Success(
         val bookmark: PatternBookmark,
+        val pausedFollowing: Boolean = false,
     ) : PatternBookmarkMutationResult
 
     data object EmptyName : PatternBookmarkMutationResult
@@ -152,7 +153,10 @@ class PatternBookmarkRepository
                             ),
                         )
                     if (!updated) return@run PatternBookmarkMutationResult.StaleDocument
-                    PatternBookmarkMutationResult.Success(bookmark.toDomain())
+                    PatternBookmarkMutationResult.Success(
+                        bookmark = bookmark.toDomain(),
+                        pausedFollowing = document.readingLineEnabled && document.readingLineFollowCurrentRow,
+                    )
                 }
             }
 

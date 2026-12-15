@@ -374,6 +374,11 @@ class AuditPart07DocumentBoundaryTest(
                     assertEquals(1, documents.getDocuments(projectId).count { it.isPrimary })
                 }
 
+                1015 -> {
+                    assertEquals("Repeated placement cannot pause following twice", false, next)
+                    assertMutationState()
+                }
+
                 1019, 1023 -> {
                     assertEquals("Old mapping generation cannot overwrite first delivery", false, next)
                     assertMutationState()
@@ -412,8 +417,7 @@ class AuditPart07DocumentBoundaryTest(
         when (operation) {
             1007 -> assertEquals(ProjectDocumentMutationResult.PrimaryChanged, result)
             1011 -> assertTrue(result is ProjectDocumentMutationResult.Removed)
-            1015 -> assertEquals(Unit, result)
-            1019, 1023 -> assertEquals(true, result)
+            1015, 1019, 1023 -> assertEquals(true, result)
             1027, 1031 -> assertTrue(result is PatternBookmarkMutationResult.Success)
         }
     }

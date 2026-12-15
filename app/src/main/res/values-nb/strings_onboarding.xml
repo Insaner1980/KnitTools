@@ -135,7 +135,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_reading_line_title">Leselinjen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Slå på Følg hovedtelleren, så flytter linjen seg mens du teller. Kalibrer tellerposisjonene én gang hvis radene ikke stemmer.</string>
+    <string name="guide_pattern_reading_line_body">Åpne prosjektets PDF og trykk på leselinjeknappen. Vis linjen og velg Følg hovedtelleren, så flytter linjen seg mens du teller. Hvis den ikke treffer, kan du justere den etter to kjente steder i diagrammet. Velg Fortsett å følge telleren etter at du har flyttet linjen manuelt.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_bookmarks_title">Bokmerker</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -630,7 +630,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Prosjektene dine finnes bare på denne telefonen.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">Leselinjen kan følge telleren.</string>
+    <string name="reading_line_notice">Leselinjen kan følge hovedtelleren.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Hopp over</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

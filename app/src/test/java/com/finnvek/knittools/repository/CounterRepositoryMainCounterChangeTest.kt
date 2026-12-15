@@ -634,7 +634,7 @@ class CounterRepositoryReadingGuideTest {
                     name = "Manual",
                 )
             val documentRepository = mockk<ProjectDocumentRepository>(relaxed = true)
-            var document = projectDocument(currentPage = 1, readingLineYFraction = 0.4f)
+            var document = projectDocument(currentPage = 1, readingLineYFraction = 0.4f).copy(readingLineEnabled = true)
             coEvery { documentRepository.getActiveDocument(7L) } answers { document }
             coEvery { documentRepository.updateViewerStateInTransaction(any()) } answers {
                 document = firstArg()
@@ -643,10 +643,12 @@ class CounterRepositoryReadingGuideTest {
             val repository =
                 buildRepository(projectDao, linkedCounterDao(7L, 0, 0), projectDocumentRepository = documentRepository)
 
-            repository.updateCurrentPatternPage(7L, 2)
+            assertTrue(repository.updateCurrentPatternPage(7L, 2))
+            assertFalse(repository.updateCurrentPatternPage(7L, 3))
             assertNull(document.rowMapping)
-            document = projectDocument(currentPage = 1, readingLineYFraction = 0.4f)
-            repository.commitManualReadingLinePosition(7L, 0.8f)
+            document = projectDocument(currentPage = 1, readingLineYFraction = 0.4f).copy(readingLineEnabled = true)
+            assertTrue(repository.commitManualReadingLinePosition(7L, 0.8f))
+            assertFalse(repository.commitManualReadingLinePosition(7L, 0.85f))
             assertNull(document.rowMapping)
 
             coVerify {

@@ -949,7 +949,7 @@ class AuditPart08RuntimeMatrixTest {
         tap("pattern_calibrate_rows")
         see("pattern_calibration_first_row")
         captureRound2Pattern("03-26-calibrate-counter-position")
-        tap("save")
+        tap("pattern_calibration_next")
         see("pattern_calibration_last_row")
         captureRound2Pattern("03-27-calibrate-second-position")
         tap("cancel")

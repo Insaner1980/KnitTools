@@ -48,6 +48,7 @@ internal fun ProjectReadingLineNotice(
     document: ProjectDocument?,
     blocked: Boolean,
     counterViewModel: CounterViewModel,
+    documentSelectionVersion: Long,
 ) {
     val onboarding by counterViewModel.onboardingState.collectAsStateWithLifecycle(initialValue = null)
     ReadingLineNotice(
@@ -58,7 +59,12 @@ internal fun ProjectReadingLineNotice(
         onDismiss = counterViewModel::dismissReadingLineNotice,
         onEnable = {
             document?.let {
-                counterViewModel.setReadingLineFollowCurrentRow(true, it.id, fromNotice = true)
+                counterViewModel.setReadingLineFollowCurrentRow(
+                    true,
+                    it.id,
+                    fromNotice = true,
+                    documentSelectionVersion = documentSelectionVersion,
+                )
             }
         },
     )

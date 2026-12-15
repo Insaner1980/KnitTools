@@ -135,7 +135,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_reading_line_title">De leeslijn</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Zet Volg hoofdteller aan en de lijn beweegt mee terwijl je telt. Kalibreer de tellerposities één keer als je toeren niet aansluiten.</string>
+    <string name="guide_pattern_reading_line_body">Open de project-pdf en tik op de knop voor de leeslijn. Toon de lijn en kies Volg hoofdteller. De leeslijn verschuift als je telt. Staat de lijn verkeerd, lijn hem dan uit op twee bekende plekken in het telpatroon. Kies Teller weer volgen nadat je de lijn met de hand hebt verplaatst.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_bookmarks_title">Bladwijzers</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -630,7 +630,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Je projecten staan alleen op deze telefoon.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">De leeslijn kan de teller volgen.</string>
+    <string name="reading_line_notice">De leeslijn kan de hoofdteller volgen.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Overslaan</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

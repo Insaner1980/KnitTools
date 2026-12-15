@@ -1017,19 +1017,19 @@ class CounterRepository
             id: Long,
             page: Int,
             documentId: Long? = null,
-        ) {
+        ): Boolean =
             transactionRunner.run {
-                val document = viewerDocument(id, documentId) ?: return@run
+                val document = viewerDocument(id, documentId) ?: return@run false
+                val targetPage = page.coerceAtLeast(0)
                 check(
                     projectDocumentRepository.updateViewerStateInTransaction(
-                        document.copy(
-                            currentPage = page.coerceAtLeast(0),
-                            readingLineFollowCurrentRow = false,
-                        ),
+                        document.copy(currentPage = targetPage, readingLineFollowCurrentRow = false),
                     ),
                 )
+                document.readingLineEnabled &&
+                    document.readingLineFollowCurrentRow &&
+                    document.currentPage != targetPage
             }
-        }
 
         suspend fun updatePatternRowMapping(
             id: Long,
@@ -1058,17 +1058,49 @@ class CounterRepository
             documentId: Long,
             expectedMapping: String?,
         ): Boolean =
+            persistPatternRowMappingIfUnchanged(
+                id,
+                mapping,
+                documentId,
+                expectedMapping,
+                requireActiveDocument = false,
+            ) != null
+
+        internal suspend fun saveReadingLineCalibration(
+            id: Long,
+            mapping: String?,
+            documentId: Long,
+            expectedMapping: String?,
+        ): ProjectDocument? =
+            persistPatternRowMappingIfUnchanged(id, mapping, documentId, expectedMapping, requireActiveDocument = true)
+
+        private suspend fun persistPatternRowMappingIfUnchanged(
+            id: Long,
+            mapping: String?,
+            documentId: Long,
+            expectedMapping: String?,
+            requireActiveDocument: Boolean,
+        ): ProjectDocument? =
             transactionRunner.run {
-                val project = dao.getProject(id)?.toDomain() ?: return@run false
-                val document = viewerDocument(id, documentId) ?: return@run false
-                if (document.rowMapping != expectedMapping) return@run false
+                val project = dao.getProject(id)?.toDomain() ?: return@run null
+                val document =
+                    if (requireActiveDocument) {
+                        viewerDocument(id, null)?.takeIf { it.id == documentId }
+                    } else {
+                        viewerDocument(id, documentId)
+                    } ?: return@run null
+                if (document.rowMapping != expectedMapping) return@run null
                 val updatedDocument = document.copy(rowMapping = mapping)
                 if (updatedDocument.readingLineFollowCurrentRow) {
-                    applyReadingLineFollow(updatedDocument, project.count, project.count)
+                    val location = checkNotNull(applyReadingLineFollow(updatedDocument, project.count, project.count))
+                    updatedDocument.copy(
+                        currentPage = location.targetPage,
+                        readingLineYFraction = location.targetYFraction,
+                    )
                 } else {
                     check(projectDocumentRepository.updateViewerStateInTransaction(updatedDocument))
+                    updatedDocument
                 }
-                true
             }
 
         suspend fun updateReadingLine(
@@ -1107,9 +1139,9 @@ class CounterRepository
             id: Long,
             yFraction: Float,
             documentId: Long? = null,
-        ) {
+        ): Boolean =
             transactionRunner.run {
-                val document = viewerDocument(id, documentId) ?: return@run
+                val document = viewerDocument(id, documentId) ?: return@run false
                 check(
                     projectDocumentRepository.updateViewerStateInTransaction(
                         document.copy(
@@ -1118,8 +1150,8 @@ class CounterRepository
                         ),
                     ),
                 )
+                document.readingLineEnabled && document.readingLineFollowCurrentRow
             }
-        }
 
         suspend fun setReadingLineFollowCurrentRow(
             id: Long,

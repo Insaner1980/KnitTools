@@ -1,12 +1,14 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -38,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.storage.writeOnePagePdf
 import com.finnvek.knittools.domain.model.PatternBookmark
@@ -100,7 +104,10 @@ class PatternReadingAssistanceComposeTest {
     @Test
     fun bookmarkSheetShowsEmptyStateAndValidatesAddDialog() {
         var addedName: String? = null
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             MaterialTheme {
                 PatternBookmarkSheet(
                     state = PatternBookmarkUiState(documentKey = DOCUMENT_KEY, isLoading = false),
@@ -110,21 +117,29 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
-        composeRule.onNodeWithText("No bookmarks yet.").assertIsDisplayed()
+        assertRenderedLocale(resources)
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_bookmark_empty)).assertIsDisplayed()
         composeRule
-            .onNodeWithText("Add bookmark")
+            .onNodeWithText(resources.getString(R.string.pattern_bookmark_add_here))
             .assertIsEnabled()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithContentDescription("Bookmark name").performTextInput("Body")
-        composeRule.onNodeWithText("Save").assertIsEnabled().performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.save)).assertIsNotEnabled()
+        composeRule
+            .onNodeWithContentDescription(
+                resources.getString(R.string.pattern_bookmark_name),
+            ).performTextInput("Body")
+        composeRule.onNodeWithText(resources.getString(R.string.save)).assertIsEnabled().performClick()
 
         composeRule.runOnIdle { assertEquals("Body", addedName) }
     }
 
     @Test
     fun bookmarkSheetCannotSaveBeforePdfPageCountIsKnown() {
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             MaterialTheme {
                 PatternBookmarkSheet(
                     state = PatternBookmarkUiState(documentKey = DOCUMENT_KEY, isLoading = false),
@@ -134,7 +149,8 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
-        composeRule.onNodeWithText("Add bookmark").assertIsNotEnabled()
+        assertRenderedLocale(resources)
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_bookmark_add_here)).assertIsNotEnabled()
     }
 
     @Test
@@ -142,7 +158,10 @@ class PatternReadingAssistanceComposeTest {
         val bookmarks = listOf(bookmark(1, "Body", page = 0), bookmark(2, "Sleeve", page = 2))
         var jumpedId: Long? = null
         var nextCalls = 0
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             MaterialTheme {
                 PatternBookmarkSheet(
                     state =
@@ -163,26 +182,53 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
-        composeRule.waitUntil(timeoutMillis = 5_000) { composeRule.onNodeWithText("Bookmarks").isDisplayed() }
+        assertRenderedLocale(resources)
+
+        fun bodyActionDescription(actionRes: Int): String =
+            resources.getString(
+                R.string.pattern_bookmark_action_accessibility_description,
+                resources.getString(actionRes),
+                "Body",
+            )
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onNodeWithText(resources.getString(R.string.pattern_bookmarks)).isDisplayed()
+        }
         composeRule
-            .onNodeWithText("This bookmark no longer belongs to this pattern.")
+            .onNodeWithText(resources.getString(R.string.pattern_bookmark_stale_document))
             .performScrollTo()
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Previous bookmark").performScrollTo().assertIsNotEnabled()
         composeRule
-            .onNodeWithText("Next bookmark")
+            .onNodeWithText(
+                resources.getString(R.string.pattern_bookmark_previous),
+            ).performScrollTo()
+            .assertIsNotEnabled()
+        composeRule
+            .onNodeWithText(resources.getString(R.string.pattern_bookmark_next))
             .performScrollTo()
             .assertIsEnabled()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithContentDescription("Jump to bookmark Sleeve, page 3").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("More options: Body").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Rename bookmark: Body").performClick()
-        composeRule.onNodeWithText("Rename bookmark").assertIsDisplayed()
-        composeRule.onNodeWithText("Cancel").performClick()
-        composeRule.onNodeWithContentDescription("More options: Body").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Delete: Body").performClick()
-        composeRule.onNodeWithText("Delete bookmark?").assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(
+                resources.getString(R.string.pattern_bookmark_accessibility_description, "Sleeve", 3),
+            ).performScrollTo()
+            .performClick()
+        composeRule
+            .onNodeWithContentDescription(
+                bodyActionDescription(R.string.more_options),
+            ).performScrollTo()
+            .performClick()
+        composeRule.onNodeWithContentDescription(bodyActionDescription(R.string.pattern_bookmark_rename)).performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_bookmark_rename_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(resources.getString(R.string.cancel)).performClick()
+        composeRule
+            .onNodeWithContentDescription(
+                bodyActionDescription(R.string.more_options),
+            ).performScrollTo()
+            .performClick()
+        composeRule.onNodeWithContentDescription(bodyActionDescription(R.string.delete)).performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_bookmark_delete_title)).assertIsDisplayed()
 
         composeRule.runOnIdle {
             assertEquals(2L, jumpedId)
@@ -236,34 +282,37 @@ class PatternReadingAssistanceComposeTest {
         var vertical = 0.5f
         composeRule.setContent {
             MaterialTheme {
-                Box(Modifier.width(320.dp).height(640.dp)) {
-                    ReadingLineOverlay(
-                        yFraction = horizontal,
-                        currentRow = 12,
-                        followingCurrentRow = false,
-                        scale = 1f,
-                        actions =
-                            ReadingLineOverlayActions(
-                                onDragStart = {},
-                                onYFractionChange = { horizontal = it },
-                                onYFractionCommit = { horizontal = it },
-                                onDragCancel = {},
-                            ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    VerticalReadingGuideOverlay(
-                        xFraction = vertical,
-                        scale = 1f,
-                        actions =
-                            VerticalGuideOverlayActions(
-                                onDragStart = {},
-                                onXFractionChange = { vertical = it },
-                                onXFractionCommit = { vertical = it },
-                                onDragCancel = {},
-                            ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                PatternDocumentViewport(
+                    renderedBitmapProvider = { ImageBitmap(320, 640) },
+                    contentDescription = "Pattern page",
+                    modifier = Modifier.width(320.dp).height(640.dp),
+                    readingLine =
+                        PatternReadingLine(
+                            yFraction = horizontal,
+                            followingCurrentRow = false,
+                            actions =
+                                ReadingLineOverlayActions(
+                                    onDragStart = {},
+                                    onYFractionChange = { horizontal = it },
+                                    onYFractionCommit = { horizontal = it },
+                                    onDragCancel = {},
+                                ),
+                        ),
+                    overlay = { viewport ->
+                        VerticalReadingGuideOverlay(
+                            xFraction = vertical,
+                            scale = viewport.state.scale,
+                            actions =
+                                VerticalGuideOverlayActions(
+                                    onDragStart = {},
+                                    onXFractionChange = { vertical = it },
+                                    onXFractionCommit = { vertical = it },
+                                    onDragCancel = {},
+                                ),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    },
+                )
             }
         }
 
@@ -317,62 +366,79 @@ class PatternReadingAssistanceComposeTest {
         var verticalCommit: Float? = null
         var composedHorizontalPreview = 0.5f
         var composedVerticalPreview = 0.5f
+        lateinit var horizontalDescription: String
+        lateinit var verticalDescription: String
+        lateinit var renderedLanguage: String
         composeRule.setContent {
             var horizontal by remember { mutableFloatStateOf(0.5f) }
             var vertical by remember { mutableFloatStateOf(0.5f) }
+            val renderedHorizontal = horizontal
+            val renderedVertical = vertical
+            val resources = LocalResources.current
             androidx.compose.runtime.SideEffect {
-                composedHorizontalPreview = horizontal
-                composedVerticalPreview = vertical
+                composedHorizontalPreview = renderedHorizontal
+                composedVerticalPreview = renderedVertical
+                horizontalDescription = resources.getString(R.string.pattern_horizontal_reading_line)
+                verticalDescription = resources.getString(R.string.pattern_vertical_guide_description)
+                renderedLanguage = resources.configuration.locales[0].language
             }
             MaterialTheme {
-                Box(Modifier.width(320.dp).height(640.dp)) {
-                    ReadingLineOverlay(
-                        yFraction = horizontal,
-                        currentRow = null,
-                        followingCurrentRow = false,
-                        scale = 1f,
-                        actions =
-                            ReadingLineOverlayActions(
-                                onDragStart = {},
-                                onYFractionChange = { horizontal = it },
-                                onYFractionCommit = {
-                                    horizontal = it
-                                    horizontalCommit = it
-                                },
-                                onDragCancel = {},
-                            ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    VerticalReadingGuideOverlay(
-                        xFraction = vertical,
-                        scale = 1f,
-                        actions =
-                            VerticalGuideOverlayActions(
-                                onDragStart = {},
-                                onXFractionChange = { vertical = it },
-                                onXFractionCommit = {
-                                    vertical = it
-                                    verticalCommit = it
-                                },
-                                onDragCancel = {},
-                            ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                PatternDocumentViewport(
+                    renderedBitmapProvider = { ImageBitmap(320, 640) },
+                    contentDescription = "Pattern page",
+                    modifier = Modifier.width(320.dp).height(640.dp),
+                    readingLine =
+                        PatternReadingLine(
+                            yFraction = renderedHorizontal,
+                            followingCurrentRow = false,
+                            actions =
+                                ReadingLineOverlayActions(
+                                    onDragStart = {},
+                                    onYFractionChange = { horizontal = it },
+                                    onYFractionCommit = {
+                                        horizontal = it
+                                        horizontalCommit = it
+                                    },
+                                    onDragCancel = {},
+                                ),
+                        ),
+                    overlay = { viewport ->
+                        VerticalReadingGuideOverlay(
+                            xFraction = renderedVertical,
+                            scale = viewport.state.scale,
+                            actions =
+                                VerticalGuideOverlayActions(
+                                    onDragStart = {},
+                                    onXFractionChange = { vertical = it },
+                                    onXFractionCommit = {
+                                        vertical = it
+                                        verticalCommit = it
+                                    },
+                                    onDragCancel = {},
+                                ),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    },
+                )
             }
         }
 
-        val horizontalGuide = composeRule.onNodeWithContentDescription("Horizontal reading line")
+        composeRule.runOnIdle {
+            InstrumentationRegistry.getArguments().getString("guideDragLanguage")?.let {
+                assertEquals(it, renderedLanguage)
+            }
+        }
+        val horizontalGuide = composeRule.onNodeWithContentDescription(horizontalDescription)
         horizontalGuide.performTouchInput {
             down(center)
-            moveTo(center + Offset(0f, 120f))
+            for (dy in 20..120 step 20) moveTo(center + Offset(0f, dy.toFloat()))
         }
         composeRule.waitUntil(5_000) { composedHorizontalPreview > 0.5f }
         horizontalGuide.performTouchInput { up() }
-        val verticalGuide = composeRule.onNodeWithContentDescription("Vertical guide")
+        val verticalGuide = composeRule.onNodeWithContentDescription(verticalDescription)
         verticalGuide.performTouchInput {
             down(center)
-            moveTo(center + Offset(120f, 0f))
+            for (dx in 20..120 step 20) moveTo(center + Offset(dx.toFloat(), 0f))
         }
         composeRule.waitUntil(5_000) { composedVerticalPreview > 0.5f }
         verticalGuide.performTouchInput { up() }
@@ -440,5 +506,11 @@ class PatternReadingAssistanceComposeTest {
 
     private companion object {
         const val DOCUMENT_KEY = "saved:91:v1"
+    }
+}
+
+internal fun assertRenderedLocale(resources: Resources) {
+    InstrumentationRegistry.getArguments().getString("expectedLocale")?.let { language ->
+        assertEquals(language, resources.configuration.locales[0].language)
     }
 }

@@ -135,7 +135,7 @@
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
     <string name="guide_pattern_reading_line_title">La línea de lectura</string>
     <!-- PDF-lukijan ohje; seuraa päälaskuria -asetuksen nimen on vastattava nykyistä käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Activa Seguir el contador principal y la línea se moverá mientras cuentas. Calibra las posiciones del contador una vez si las vueltas no coinciden.</string>
+    <string name="guide_pattern_reading_line_body">Abre el PDF del proyecto y toca el botón de la línea de lectura. Muestra la línea y elige Seguir el contador principal para que se mueva al contar. Si la línea no coincide con el gráfico, alinéala en dos puntos conocidos. Si mueves la línea a mano, elige Reanudar seguimiento.</string>
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
     <string name="guide_pattern_bookmarks_title">Marcadores</string>
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
@@ -635,7 +635,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Tus proyectos solo están en este teléfono.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">La línea de lectura puede seguir el contador.</string>
+    <string name="reading_line_notice">La línea de lectura puede seguir el contador principal.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Omitir</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

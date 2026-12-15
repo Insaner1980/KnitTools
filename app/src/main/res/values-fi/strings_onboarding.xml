@@ -10,8 +10,8 @@
     <string name="welcome_demo_after_second">Näin se toimii. KnitTools muistaa kohdan puolestasi.</string>
     <!-- Esimerkin viimeisen laskurimuutoksen kumoava tekstipainike. -->
     <string name="welcome_demo_undo">Kumoa</string>
-    <!-- Esimerkin saavutettavuuskuvaus. %1$d on kerros; lukulinja liikkuu esimerkin mukana. -->
-    <string name="welcome_demo_a11y">Esimerkkilaskuri on kerroksella %1$d. Esimerkkiohjeen lukulinja liikkuu laskurin mukana.</string>
+    <!-- Esimerkin saavutettavuuskuvaus. %1$d on kerros; lukuviiva liikkuu esimerkin mukana. -->
+    <string name="welcome_demo_a11y">Esimerkkilaskuri on kerroksella %1$d. Esimerkkiohjeen lukuviiva liikkuu laskurin mukana.</string>
     <!-- Esimerkin pluspainikkeen saavutettavuuskuvaus. -->
     <string name="welcome_plus_a11y">Lisää esimerkkiin yksi kerros</string>
     <!-- Aloitustilan pääotsikko; tarkoittaa työn jatkamista aiemmasta kohdasta. Englanniksi Title Case. -->
@@ -119,7 +119,7 @@
     <!-- Oppaan aiheen näyttöotsikko: ohjeen seuraaminen. Vain englanniksi Title Case. -->
     <string name="guide_topic_pattern_title">Seuraa ohjetta</string>
     <!-- Oppaan aiheen lyhyt kuvaus: ohjeen seuraaminen. -->
-    <string name="guide_topic_pattern_subtitle">PDF:t, verkko-ohjeet ja lukulinja</string>
+    <string name="guide_topic_pattern_subtitle">PDF:t, verkko-ohjeet ja lukuviiva</string>
     <!-- Oppaan kohdan otsikko: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
     <string name="guide_pattern_attach_title">Liitä ohje</string>
     <!-- Oppaan kohdan selitys: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
@@ -132,10 +132,10 @@
     <string name="guide_pattern_markup_title">Lue ja tee merkintöjä</string>
     <!-- Oppaan kohdan selitys: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
     <string name="guide_pattern_markup_body">Lukutilassa sivu täyttää näytön. Merkintätilassa käytössäsi ovat kynät, korostuskynät, teksti ja ruutupiirrostyökalut.</string>
-    <!-- Oppaan kohdan otsikko: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_title">Lukulinja</string>
-    <!-- Oppaan kohdan selitys: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_body">Ota Seuraa päälaskuria käyttöön, niin lukulinja liikkuu laskurin mukana. Kalibroi laskurin sijainnit kerran, jos kerrokset eivät osu kohdalleen.</string>
+    <!-- Oppaan kohdan otsikko: lukuviiva ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
+    <string name="guide_pattern_reading_line_title">Lukuviiva</string>
+    <!-- Oppaan kohdan selitys: lukuviiva ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
+    <string name="guide_pattern_reading_line_body">Avaa projektin PDF ja napauta Lukuviiva-painiketta. Näytä lukuviiva ja valitse Seuraa päälaskuria. Viiva liikkuu, kun muutat laskuria. Jos viiva osuu väärään kohtaan, kohdista se kahteen tuntemaasi kohtaan kaaviossa. Kun siirrät viivaa käsin, voit jatkaa valitsemalla Jatka seurantaa.</string>
     <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
     <string name="guide_pattern_bookmarks_title">Kirjanmerkit</string>
     <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
@@ -312,8 +312,8 @@
     <string name="onboarding_pro_free_project">Yksi työn alla oleva projekti</string>
     <!-- Maksuton päälaskuri ja säädettävä askelkoko. -->
     <string name="onboarding_pro_free_counter">Laskuri säädettävällä askelkoolla</string>
-    <!-- PDF:n lukeminen, lukulinja ja merkinnät ovat maksuttomia. -->
-    <string name="onboarding_pro_free_pdf">PDF-lukija, lukulinja ja merkinnät</string>
+    <!-- PDF:n lukeminen, lukuviiva ja merkinnät ovat maksuttomia. -->
+    <string name="onboarding_pro_free_pdf">PDF-lukija, lukuviiva ja merkinnät</string>
     <!-- Maksuttomat verkko-ohjeet ja omien Ravelry-PDF:ien lataaminen. -->
     <string name="onboarding_pro_free_web">Verkko-ohjeet ja Ravelry-lataukset</string>
     <!-- Projektikohtaiset lankatiedot ja määrät ovat maksuttomia. -->
@@ -461,7 +461,7 @@
     <string name="journey_need_counting">Missä kerroksessa olen</string>
     <!-- Aloituspolku: virkkaajan valinta, sovellus muistaa missä kierroksessa käyttäjä on menossa. -->
     <string name="journey_need_counting_crochet">Missä kierroksessa olen</string>
-    <!-- Aloituspolku: valinta, sovellus muistaa kohdan ohjeessa (lukulinja). -->
+    <!-- Aloituspolku: valinta, sovellus muistaa kohdan ohjeessa (lukuviiva). -->
     <string name="journey_need_pattern">Kohtani ohjeessa</string>
     <!-- Aloituspolku: valinta, sovellus muistaa mihin työ jäi edellisellä kerralla. -->
     <string name="journey_need_returning">Mihin jäin viime kerralla</string>
@@ -503,7 +503,7 @@
     <string name="journey_tool_counter">Kerroslaskuri</string>
     <!-- Työkalupakin laatta: virkkaajan kierroslaskuri. -->
     <string name="journey_tool_counter_crochet">Kierroslaskuri</string>
-    <!-- Työkalupakin laatta: PDF-ohjeet lukulinjalla. -->
+    <!-- Työkalupakin laatta: PDF-ohjeet lukuviivalla. -->
     <string name="journey_tool_pattern">PDF-ohjeet</string>
     <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
     <string name="journey_toolbox_and_more">Ja paljon muuta</string>
@@ -511,8 +511,8 @@
     <string name="journey_tool_counter_body">Jokainen kerros laskettuna, kumoa ja askelkoko mukana.</string>
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
     <string name="journey_tool_counter_body_crochet">Jokainen kierros laskettuna, kumoa ja askelkoko mukana.</string>
-    <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
-    <string name="journey_tool_pattern_body">Lukulinja seuraa kohtaasi ohjeessa.</string>
+    <!-- PDF-ohjeiden laatan hyötyrivi: lukuviiva seuraa kohtaa ohjeessa. -->
+    <string name="journey_tool_pattern_body">Lukuviiva voi seurata päälaskuria.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
     <string name="journey_tool_yarn_body">Lankavarastosi ja jokaisen projektin langankäyttö.</string>
     <!-- Laskinten laatan hyötyrivi: neljä laskinta. -->
@@ -629,11 +629,11 @@
     <string name="journey_pro_active">Pro on käytössä.</string>
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Projektisi ovat vain tässä puhelimessa.</string>
-    <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">Lukulinja voi siirtyä laskurin mukana.</string>
+    <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukuviivasta. -->
+    <string name="reading_line_notice">Lukuviiva voi seurata päälaskuria.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Ohita</string>
-    <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->
+    <!-- Ottaa käyttöön laskuria seuraavan lukuviivan. -->
     <string name="reading_line_notice_enable">Ota käyttöön</string>
     <!-- Avaa valmistumisvahvistuksen tavoitteen täyttäneelle projektille. -->
     <string name="counter_mark_complete">Merkitse valmiiksi</string>

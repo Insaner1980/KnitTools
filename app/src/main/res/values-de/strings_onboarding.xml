@@ -135,7 +135,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_reading_line_title">Die Leselinie</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Aktiviere Hauptzähler folgen, damit sich die Linie beim Zählen mitbewegt. Kalibriere die Zählerpositionen einmal, falls deine Reihen nicht übereinstimmen.</string>
+    <string name="guide_pattern_reading_line_body">Öffne das Projekt-PDF und tippe auf die Taste für die Leselinie. Blende die Linie ein und wähle Hauptzähler folgen. Die Linie bewegt sich beim Zählen. Wenn sie an der falschen Stelle liegt, richte sie an zwei bekannten Stellen im Diagramm aus. Nach dem Verschieben von Hand kannst du Verfolgung fortsetzen wählen.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_bookmarks_title">Lesezeichen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -630,7 +630,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Deine Projekte sind nur auf diesem Smartphone gespeichert.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">Die Leselinie kann dem Zähler folgen.</string>
+    <string name="reading_line_notice">Die Leselinie kann dem Hauptzähler folgen.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Überspringen</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

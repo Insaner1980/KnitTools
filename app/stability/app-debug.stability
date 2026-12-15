@@ -1268,7 +1268,7 @@ internal fun com.finnvek.knittools.ui.components.highContainerTextFieldColors():
   params:
 
 @Composable
-private fun com.finnvek.knittools.ui.components.inputFieldBorder(isFocused: kotlin.Boolean, isError: kotlin.Boolean): androidx.compose.ui.Modifier
+internal fun com.finnvek.knittools.ui.components.inputFieldBorder(isFocused: kotlin.Boolean, isError: kotlin.Boolean): androidx.compose.ui.Modifier
   skippable: false
   restartable: false
   params:
@@ -4562,6 +4562,50 @@ private fun com.finnvek.knittools.ui.screens.pattern.BottomBarPageControls(state
     - actions: STABLE (class with no mutable properties)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.CalibrationEditIcon(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.CalibrationNumberField(input: androidx.compose.foundation.text.input.TextFieldState, label: kotlin.String, errorMessage: kotlin.String?, requestInputFocus: kotlin.Boolean, onInputFocusRequested: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - input: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (String is immutable)
+    - errorMessage: STABLE (class with no mutable properties)
+    - requestInputFocus: STABLE (primitive type)
+    - onInputFocusRequested: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.CalibrationOutlinedButton(labelRes: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, enabled: kotlin.Boolean, showEditIcon: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - labelRes: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - enabled: STABLE (primitive type)
+    - showEditIcon: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.CalibrationPositionInstruction(state: com.finnvek.knittools.ui.screens.pattern.RowCalibrationState, countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, errorRes: kotlin.Int?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: STABLE (class with no mutable properties)
+    - countSlot: STABLE (class with no mutable properties)
+    - errorRes: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.CalibrationToolbarError(errorRes: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - errorRes: STABLE (primitive type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.pattern.ChartChoiceRow(choices: kotlin.collections.List<T of com.finnvek.knittools.ui.screens.pattern.ChartChoiceRow>, selected: T of com.finnvek.knittools.ui.screens.pattern.ChartChoiceRow, label: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<T of com.finnvek.knittools.ui.screens.pattern.ChartChoiceRow, kotlin.String>, onSelected: kotlin.Function1<T of com.finnvek.knittools.ui.screens.pattern.ChartChoiceRow, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -4578,6 +4622,19 @@ private fun com.finnvek.knittools.ui.screens.pattern.HighlighterAxisControls(sel
   params:
     - selected: STABLE (class with no mutable properties)
     - onSelected: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.LandscapeRowCalibrationBar(state: com.finnvek.knittools.ui.screens.pattern.RowCalibrationState, countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, samePosition: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.pattern.RowCalibrationActions, requestInputFocus: kotlin.Boolean, onInputFocusRequested: kotlin.Function0<kotlin.Unit>, onEnterNumber: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: STABLE (class with no mutable properties)
+    - countSlot: STABLE (class with no mutable properties)
+    - samePosition: STABLE (primitive type)
+    - actions: STABLE (class with no mutable properties)
+    - requestInputFocus: STABLE (primitive type)
+    - onInputFocusRequested: STABLE (function type)
+    - onEnterNumber: STABLE (function type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.pattern.LibraryPatternViewerBottomBar(currentPage: kotlin.Int, totalPages: kotlin.Int, onPreviousPage: kotlin.Function0<kotlin.Unit>, onNextPage: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -4732,7 +4789,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternChartTrackerDialog(c
     - writeFailed: STABLE (primitive type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.PatternDocumentViewport(renderedBitmapProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.compose.ui.graphics.ImageBitmap>, contentDescription: kotlin.String?, modifier: androidx.compose.ui.Modifier, currentPage: kotlin.Int, focusRequest: com.finnvek.knittools.ui.screens.pattern.PatternViewportFocusRequest?, onFocusRequestConsumed: kotlin.Function1<kotlin.Long, kotlin.Unit>, overlay: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction2<androidx.compose.foundation.layout.BoxScope, com.finnvek.knittools.ui.screens.pattern.PatternViewportLayout, kotlin.Unit>, interactionOverlay: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction2<androidx.compose.foundation.layout.BoxScope, com.finnvek.knittools.ui.screens.pattern.PatternViewportLayout, kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternDocumentViewport(renderedBitmapProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.compose.ui.graphics.ImageBitmap>, contentDescription: kotlin.String?, modifier: androidx.compose.ui.Modifier, currentPage: kotlin.Int, focusRequest: com.finnvek.knittools.ui.screens.pattern.PatternViewportFocusRequest?, onFocusRequestConsumed: kotlin.Function1<kotlin.Long, kotlin.Unit>, readingLine: com.finnvek.knittools.ui.screens.pattern.PatternReadingLine?, revealReadingLineOnResize: kotlin.Boolean, overlay: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction2<androidx.compose.foundation.layout.BoxScope, com.finnvek.knittools.ui.screens.pattern.PatternViewportLayout, kotlin.Unit>, interactionOverlay: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction2<androidx.compose.foundation.layout.BoxScope, com.finnvek.knittools.ui.screens.pattern.PatternViewportLayout, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4742,6 +4799,8 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternDocumentViewport(re
     - currentPage: STABLE (primitive type)
     - focusRequest: STABLE (class with no mutable properties)
     - onFocusRequestConsumed: STABLE (function type)
+    - readingLine: STABLE (class with no mutable properties)
+    - revealReadingLineOnResize: STABLE (primitive type)
     - overlay: STABLE (composable function type)
     - interactionOverlay: STABLE (composable function type)
 
@@ -4837,12 +4896,32 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(
     - onCancelCamera: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineHandle(readingLine: com.finnvek.knittools.ui.screens.pattern.PatternReadingLine, position: com.finnvek.knittools.ui.screens.pattern.ReadingLineHandlePosition): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - readingLine: STABLE (class with no mutable properties)
+    - position: STABLE (class with no mutable properties)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineMenuItem(readingLineEnabled: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - readingLineEnabled: STABLE (primitive type)
     - onClick: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineViewport(readingLine: com.finnvek.knittools.ui.screens.pattern.PatternReadingLine?, pageTransform: com.finnvek.knittools.domain.calculator.PatternPageCoordinateTransform, viewportSize: androidx.compose.ui.geometry.Size, scrollState: androidx.compose.foundation.ScrollState, currentPage: kotlin.Int, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - readingLine: STABLE (class with no mutable properties)
+    - pageTransform: STABLE (class with no mutable properties)
+    - viewportSize: STABLE (marked @Stable or @Immutable)
+    - scrollState: STABLE (marked @Stable or @Immutable)
+    - currentPage: STABLE (primitive type)
+    - content: STABLE (composable function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingOptionsMenu(expanded: kotlin.Boolean, close: kotlin.Function0<kotlin.Unit>, state: com.finnvek.knittools.ui.screens.pattern.TopBarState, actions: com.finnvek.knittools.ui.screens.pattern.TopBarActions): kotlin.Unit
@@ -5005,41 +5084,34 @@ internal fun com.finnvek.knittools.ui.screens.pattern.ProjectDocumentsSheet(stat
     - onClearError: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.ProjectReadingLineNotice(document: com.finnvek.knittools.domain.model.ProjectDocument?, blocked: kotlin.Boolean, counterViewModel: com.finnvek.knittools.ui.screens.counter.CounterViewModel): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.ProjectReadingLineNotice(document: com.finnvek.knittools.domain.model.ProjectDocument?, blocked: kotlin.Boolean, counterViewModel: com.finnvek.knittools.ui.screens.counter.CounterViewModel, documentSelectionVersion: kotlin.Long): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - document: STABLE (class with no mutable properties)
     - blocked: STABLE (primitive type)
     - counterViewModel: UNSTABLE (has mutable properties or unstable members)
+    - documentSelectionVersion: STABLE (primitive type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.ReadingLineOverlay(yFraction: kotlin.Float, currentRow: kotlin.Int?, followingCurrentRow: kotlin.Boolean?, scale: kotlin.Float, actions: com.finnvek.knittools.ui.screens.pattern.ReadingLineOverlayActions, modifier: androidx.compose.ui.Modifier, countLabelType: com.finnvek.knittools.domain.model.MainCounterLabelType, countCustomLabel: kotlin.String?): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.ReadingLineOverlay(yFraction: kotlin.Float, modifier: androidx.compose.ui.Modifier, showStaticHandle: kotlin.Boolean, pageScale: kotlin.Float): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - yFraction: STABLE (primitive type)
-    - currentRow: STABLE (class with no mutable properties)
-    - followingCurrentRow: STABLE (class with no mutable properties)
-    - scale: STABLE (primitive type)
-    - actions: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - countLabelType: STABLE (class with no mutable properties)
-    - countCustomLabel: STABLE (class with no mutable properties)
+    - showStaticHandle: STABLE (primitive type)
+    - pageScale: STABLE (primitive type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.ReadingLineRowLabel(countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, bandCenter: androidx.compose.ui.unit.Dp, bandHeight: androidx.compose.ui.unit.Dp, containerHeight: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.ReadingLineRowLabel(countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - countSlot: STABLE (class with no mutable properties)
-    - bandCenter: STABLE (marked @Stable or @Immutable)
-    - bandHeight: STABLE (marked @Stable or @Immutable)
-    - containerHeight: STABLE (marked @Stable or @Immutable)
-    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.RowCalibrationPanel(state: com.finnvek.knittools.ui.screens.pattern.RowCalibrationState, countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, onRowInputChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onSaveFirst: kotlin.Function0<kotlin.Unit>, onSaveLast: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.RowCalibrationPanel(state: com.finnvek.knittools.ui.screens.pattern.RowCalibrationState, countSlot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, onRowInputChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onSaveFirst: kotlin.Function0<kotlin.Unit>, onSaveLast: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, showPositionError: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5049,6 +5121,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.RowCalibrationPanel(state: 
     - onSaveFirst: STABLE (function type)
     - onSaveLast: STABLE (function type)
     - onCancel: STABLE (function type)
+    - showPositionError: STABLE (primitive type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.pattern.VerticalReadingGuideOverlay(xFraction: kotlin.Float, scale: kotlin.Float, actions: com.finnvek.knittools.ui.screens.pattern.VerticalGuideOverlayActions, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -5096,7 +5169,15 @@ internal fun com.finnvek.knittools.ui.screens.pattern.rememberPatternRenderState
     - onPageClamped: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.rowLabel(slot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot): kotlin.String
+private fun com.finnvek.knittools.ui.screens.pattern.retainedCalibrationNumber(slot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot, value: kotlin.String): kotlin.String
+  skippable: false
+  restartable: false
+  params:
+    - slot: STABLE (class with no mutable properties)
+    - value: STABLE (String is immutable)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.rowLabel(slot: com.finnvek.knittools.domain.calculator.MainCounterCountSlot): kotlin.String
   skippable: false
   restartable: false
   params:

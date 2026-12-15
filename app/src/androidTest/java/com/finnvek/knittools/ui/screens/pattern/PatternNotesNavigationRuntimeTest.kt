@@ -1,6 +1,8 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Rect
@@ -25,6 +27,9 @@ import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.PatternBookmarkEntity
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
+import com.finnvek.knittools.domain.calculator.RowMarker
+import com.finnvek.knittools.domain.calculator.parseMapping
+import com.finnvek.knittools.domain.calculator.serializeMapping
 import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.PatternAnnotationLayerRepository
@@ -223,6 +228,303 @@ class PatternNotesNavigationRuntimeTest {
         assertEquals(SECOND_NOTES, editable().text.toString())
         assertEquals(EDITED_NOTES, persistedNotes(projectIds.first()))
     }
+
+    @Test
+    fun calibrationRejectsTheSamePositionAndKeepsTheDraftUntilItIsCorrected() {
+        val oldMapping = serializeMapping(listOf(RowMarker(1, 2, 0.9f), RowMarker(2, 2, 0.8f)))
+        runBlocking(Dispatchers.IO) {
+            val document = checkNotNull(documents.getDocument(secondary.id))
+            assertTrue(documents.updateViewerStateInTransaction(document.copy(rowMapping = oldMapping)))
+        }
+        launchAndOpenSecondary()
+        val before = calibrationDocument()
+        val save = text(R.string.save)
+        val success = text(R.string.pattern_calibration_saved_inactive)
+
+        startCalibration("10")
+        setNotes("10")
+        clickText(save)
+        waitForText(text(R.string.pattern_calibration_invalid_row))
+        setNotes("20")
+        clickText(save)
+        val positionError = text(R.string.pattern_calibration_same_row_position)
+        waitForText(positionError)
+        assertNull(find { hasText(it, success) })
+        assertEquals(before, calibrationDocument().copy(updatedAt = before.updatedAt))
+
+        checkNotNull(scenario).recreate()
+        waitForText(positionError)
+        assertEquals("20", editable().text.toString())
+        waitForText(text(R.string.pattern_calibration_last_row))
+        val moveUp = text(R.string.pattern_reading_line_move_up)
+        val handle = waitFor { node -> node.actionList.any { it.label?.toString() == moveUp } }
+        assertTrue(handle.performAction(handle.actionList.first { it.label?.toString() == moveUp }.id))
+        waitUntil("position error cleared after moving") { find { hasText(it, positionError) } == null }
+        assertEquals(oldMapping, calibrationDocument().rowMapping)
+        assertEquals("20", editable().text.toString())
+
+        clickText(save)
+        waitForText(success)
+        val saved = calibrationDocument()
+        assertEquals(
+            listOf(
+                RowMarker(10, before.currentPage, before.readingLineYFraction),
+                RowMarker(20, saved.currentPage, saved.readingLineYFraction),
+            ),
+            parseMapping(saved.rowMapping).filter { it.row == 10 || it.row == 20 },
+        )
+        assertTrue(saved.readingLineYFraction < before.readingLineYFraction)
+        assertTrue(!saved.readingLineFollowCurrentRow)
+
+        startCalibration("30")
+        setNotes("40")
+        clickText(save)
+        waitForText(positionError)
+        clickText(text(R.string.cancel))
+        assertNull(find { it.isEditable })
+        assertEquals(saved.rowMapping, calibrationDocument().rowMapping)
+        val count = runBlocking(Dispatchers.IO) { database.counterProjectDao().getProject(projectIds.first())?.count }
+        assertEquals(72, count)
+    }
+
+    @Test
+    fun calibrationAcceptsTheSameNormalizedPositionOnTwoPages() {
+        launchAndOpenSecondary()
+        val before = calibrationDocument()
+        startCalibration("10")
+        clickDescription(text(R.string.pattern_next_page))
+        waitForPage(4)
+        assertEquals(before.readingLineYFraction, calibrationDocument().readingLineYFraction)
+        setNotes("20")
+        clickText(text(R.string.save))
+        waitForText(text(R.string.pattern_calibration_saved_inactive))
+        assertEquals(
+            listOf(
+                RowMarker(10, before.currentPage, before.readingLineYFraction),
+                RowMarker(20, before.currentPage + 1, before.readingLineYFraction),
+            ),
+            parseMapping(calibrationDocument().rowMapping),
+        )
+    }
+
+    @Test
+    fun landscapeCalibrationKeepsBothPointsAcrossKeyboardBackAndRotation() {
+        launchAndOpenSecondary()
+        rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+        waitForPage(3)
+        val before = calibrationDocument()
+        openCalibration()
+        val enterNumber = text(R.string.pattern_calibration_enter_number)
+        waitForText(text(R.string.pattern_calibration_landscape_first))
+        assertNull(find { it.isEditable })
+        val pageButton = text(R.string.pattern_next_page)
+        waitFor { it.contentDescription?.toString() == pageButton }
+
+        clickText(enterNumber)
+        waitUntil("numeric keyboard shown") { keyboardShown() }
+        waitUntil("page controls hidden by the numeric keyboard") {
+            find { it.contentDescription?.toString() == pageButton } == null
+        }
+        setNotes("10")
+        shell("input keyevent KEYCODE_BACK")
+        waitUntil("numeric keyboard dismissed") { !keyboardShown() }
+        assertEquals("10", editable().text.toString())
+        assertEquals(before.readingLineYFraction, calibrationDocument().readingLineYFraction)
+        clickText(text(R.string.pattern_calibration_next))
+        waitForText(text(R.string.pattern_calibration_landscape_second))
+        waitFor { it.contentDescription?.toString() == pageButton }
+
+        clickText(enterNumber)
+        waitUntil("second numeric keyboard shown") { keyboardShown() }
+        setNotes("10")
+        clickText(text(R.string.save))
+        waitForText(text(R.string.pattern_calibration_invalid_row))
+        setNotes("20")
+        clickText(text(R.string.save))
+        val positionError = text(R.string.pattern_calibration_same_row_position)
+        val retained = text(R.string.pattern_calibration_retained_row, "20")
+        waitForText(positionError)
+        waitForText(retained)
+        waitForText(text(R.string.pattern_calibration_edit_number))
+        assertNull(find { it.isEditable })
+        assertEquals(before.rowMapping, calibrationDocument().rowMapping)
+
+        rotate(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
+        waitForText(positionError)
+        assertEquals("20", editable().text.toString())
+        rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+        waitForText(positionError)
+        clickDescription(pageButton)
+        waitForPage(4)
+        waitForText(retained)
+        waitUntil("position error clears after page change") { find { hasText(it, positionError) } == null }
+        clickText(text(R.string.save))
+        waitForText(text(R.string.pattern_calibration_saved_inactive))
+        assertNull(find { hasText(it, retained) })
+        assertEquals(
+            listOf(
+                RowMarker(10, before.currentPage, before.readingLineYFraction),
+                RowMarker(20, before.currentPage + 1, before.readingLineYFraction),
+            ),
+            parseMapping(calibrationDocument().rowMapping),
+        )
+    }
+
+    @Test
+    fun landscapeCalibrationEditsTheRetainedNumberWithoutLosingTheFirstPoint() {
+        launchAndOpenSecondary()
+        rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+        waitForPage(3)
+        val before = calibrationDocument()
+        val enter = text(R.string.pattern_calibration_enter_number)
+        val edit = text(R.string.pattern_calibration_edit_number)
+        val save = text(R.string.save)
+
+        openCalibration()
+        clickText(enter)
+        setNotes("10")
+        clickText(text(R.string.pattern_calibration_next))
+        clickText(enter)
+        setNotes("20")
+        clickText(save)
+        waitForText(text(R.string.pattern_calibration_retained_row, "20"))
+        assertEquals(before.rowMapping, calibrationDocument().rowMapping)
+        val evidence = InstrumentationRegistry.getArguments().getString("readerTheme") != null
+        if (evidence) recordReaderLayout("position-error")
+
+        clickDescription(text(R.string.pattern_next_page))
+        waitForPage(4)
+        if (evidence) recordReaderLayout("position-corrected")
+        clickText(edit)
+        waitUntil("numeric keyboard shown for editing") { keyboardShown() }
+        assertEquals("20", editable().text.toString())
+        if (evidence) recordReaderLayout("retained-number")
+        setNotes("24")
+        clickText(save)
+        waitForText(text(R.string.pattern_calibration_saved_inactive))
+        assertEquals(
+            listOf(
+                RowMarker(10, before.currentPage, before.readingLineYFraction),
+                RowMarker(24, before.currentPage + 1, before.readingLineYFraction),
+            ),
+            parseMapping(calibrationDocument().rowMapping),
+        )
+        val count = runBlocking(Dispatchers.IO) { database.counterProjectDao().getProject(projectIds.first())?.count }
+        assertEquals(72, count)
+
+        openCalibration()
+        waitForText(enter)
+        assertNull(find { hasText(it, edit) })
+        assertNull(find { hasText(it, text(R.string.pattern_calibration_retained_row, "24")) })
+        clickText(text(R.string.cancel))
+    }
+
+    @Test
+    fun landscapeCalibrationEditsLongNumbersAndSavesTheLatestText() {
+        launchAndOpenSecondary()
+        rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+        openCalibration()
+        val enter = text(R.string.pattern_calibration_enter_number)
+        val next = text(R.string.pattern_calibration_next)
+        val evidence = InstrumentationRegistry.getArguments().getString("readerTheme") != null
+        if (evidence) recordReaderLayout("numeric-position")
+        clickText(enter)
+        waitUntil("numeric keyboard shown") { keyboardShown() }
+        if (evidence) {
+            automation.waitForIdle(500, 5_000)
+            recordReaderLayout("numeric-focus")
+        }
+
+        fun select(
+            start: Int,
+            end: Int,
+        ) {
+            val selection =
+                Bundle().apply {
+                    putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, start)
+                    putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, end)
+                }
+            assertTrue(editable().performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection))
+        }
+
+        fun assertInput(value: String) {
+            waitUntil("number $value") { editable().text?.toString().orEmpty() == value }
+        }
+
+        shell("input keyevent KEYCODE_DEL")
+        assertInput("")
+        shell("input text 0")
+        assertInput("0")
+        select(0, 1)
+        shell("input text 123")
+        assertInput("123")
+        select(1, 1)
+        shell("input text 9")
+        assertInput("1923")
+        shell("input keyevent KEYCODE_DEL")
+        assertInput("123")
+        select(1, 3)
+        shell("input text 7")
+        assertInput("17")
+        setNotes("2147483648")
+        setNotes("20a")
+        select(0, 3)
+        shell("input text 2147483647")
+        assertInput("2147483647")
+        select(2, 4)
+        rotate(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
+        assertInput("2147483647")
+        rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+        assertInput("2147483647")
+        val fieldBounds = Rect().also(editable()::getBoundsInScreen)
+        shell("input tap ${fieldBounds.centerX()} ${fieldBounds.centerY()}")
+        waitUntil("numeric keyboard reopened") { keyboardShown() }
+        if (evidence) recordReaderLayout("numeric-maximum")
+        clickText(next)
+        clickDescription(text(R.string.pattern_next_page))
+        waitForPage(4)
+        clickText(enter)
+        waitUntil("second numeric keyboard shown") { keyboardShown() }
+        shell("input text 0")
+        clickText(text(R.string.save))
+        waitForText(text(R.string.pattern_calibration_saved_inactive))
+        assertEquals(listOf(Int.MAX_VALUE, 0), parseMapping(calibrationDocument().rowMapping).map { it.row })
+        val count = runBlocking(Dispatchers.IO) { database.counterProjectDao().getProject(projectIds.first())?.count }
+        assertEquals(72, count)
+    }
+
+    private fun rotate(
+        requested: Int,
+        expected: Int,
+    ) {
+        checkNotNull(scenario).onActivity { it.requestedOrientation = requested }
+        waitUntil("orientation $expected") {
+            var orientation = Configuration.ORIENTATION_UNDEFINED
+            checkNotNull(scenario).onActivity { orientation = it.resources.configuration.orientation }
+            orientation == expected
+        }
+    }
+
+    private fun keyboardShown(): Boolean = shell("dumpsys input_method").contains("mInputShown=true")
+
+    private fun startCalibration(firstNumber: String) {
+        openCalibration()
+        setNotes(firstNumber)
+        clickText(text(R.string.pattern_calibration_next))
+    }
+
+    private fun openCalibration() {
+        val readingLineLabel = text(R.string.pattern_horizontal_reading_line)
+        val handleAction = text(R.string.pattern_reading_line_move_up)
+        click { node ->
+            node.contentDescription?.toString() == readingLineLabel &&
+                node.actionList.none { it.label?.toString() == handleAction }
+        }
+        clickText(text(R.string.pattern_calibrate_rows))
+    }
+
+    private fun calibrationDocument(): ProjectDocument =
+        runBlocking(Dispatchers.IO) { checkNotNull(documents.getDocument(secondary.id)) }
 
     @Test
     fun libraryReaderOfTheSharedPdfDoesNotOfferProjectNotes() {

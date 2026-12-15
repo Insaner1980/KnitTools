@@ -93,12 +93,11 @@ fun createCalibrationRowMarkers(
     if (firstRow < 0 || lastRow < 0 || firstPage < 0 || lastPage < 0) return null
     if (!firstYPosition.isFinite() || !lastYPosition.isFinite()) return null
 
+    val first = RowMarker(firstRow, firstPage, firstYPosition)
+    if (calibrationPositionsMatch(first, lastPage, lastYPosition)) return null
+
     return listOf(
-        RowMarker(
-            row = firstRow,
-            page = firstPage,
-            yPosition = sanitizeReadingLineYFraction(firstYPosition),
-        ),
+        first.copy(yPosition = sanitizeReadingLineYFraction(firstYPosition)),
         RowMarker(
             row = lastRow,
             page = lastPage,
@@ -106,6 +105,14 @@ fun createCalibrationRowMarkers(
         ),
     ).sortedWith(rowMarkerOrder)
 }
+
+internal fun calibrationPositionsMatch(
+    first: RowMarker,
+    lastPage: Int,
+    lastYPosition: Float,
+): Boolean =
+    first.page == lastPage && first.yPosition.isFinite() && lastYPosition.isFinite() &&
+        sanitizeReadingLineYFraction(first.yPosition) == sanitizeReadingLineYFraction(lastYPosition)
 
 fun resolveReadingLineLocation(
     markers: List<RowMarker>,

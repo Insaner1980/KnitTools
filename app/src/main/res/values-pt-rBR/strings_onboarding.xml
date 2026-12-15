@@ -135,7 +135,7 @@
     <!-- PDF-lukulinjan opaskohdan otsikko. -->
     <string name="guide_pattern_reading_line_title">A linha de leitura</string>
     <!-- Follow main counter viittaa nykyiseen asetukseen; kalibrointi kohdistaa laskurin kerrokset. -->
-    <string name="guide_pattern_reading_line_body">Ative Seguir o contador principal e a linha acompanha a contagem. Calibre as posições do contador uma vez se as carreiras não coincidirem.</string>
+    <string name="guide_pattern_reading_line_body">Abra o PDF do projeto e toque no botão da linha de leitura. Mostre a linha e escolha Seguir o contador principal. A linha se move quando você altera a contagem. Se ela não coincidir com o gráfico, alinhe-a em dois pontos conhecidos. Depois de mover a linha manualmente, escolha Retomar acompanhamento.</string>
     <!-- PDF-kirjanmerkkien opaskohdan otsikko. -->
     <string name="guide_pattern_bookmarks_title">Marcadores</string>
     <!-- Kirjanmerkit tallentavat usein käytetyt kohdat. -->
@@ -635,7 +635,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Seus projetos estão apenas neste celular.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">A linha de leitura pode acompanhar o contador.</string>
+    <string name="reading_line_notice">A linha de leitura pode seguir o contador principal.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Pular</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

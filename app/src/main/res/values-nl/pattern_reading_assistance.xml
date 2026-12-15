@@ -30,22 +30,93 @@
     <string name="pattern_vertical_guide_description">Verticale hulplijn</string>
     <string name="pattern_follow_current_row_on">Volg hoofdteller</string>
     <string name="pattern_follow_current_row_off">Teller niet meer volgen</string>
-    <string name="pattern_return_to_current_row">Terug naar huidige stand</string>
-    <string name="pattern_follow_resumed">Volgen hervat bij de huidige stand.</string>
-    <string name="pattern_follow_resumed_uncalibrated">Tellerpositie is niet gekalibreerd. Volgen hervat vanaf de huidige positie.</string>
+    <string name="pattern_follow_resumed">De teller wordt weer gevolgd.</string>
+    <string name="pattern_follow_resumed_uncalibrated">De teller wordt weer gevolgd vanaf de huidige positie.</string>
     <string name="pattern_set_row_marker_here">Markeer %1$s hier</string>
     <string name="pattern_follow_page_announcement">Stand %1$d verplaatste de leeslijn naar pagina %2$d van %3$d.</string>
-    <string name="pattern_bookmark_jump_announcement">%1$s, pagina %2$d van %3$d. Teller volgen gepauzeerd.</string>
+    <string name="pattern_bookmark_jump_announcement">%1$s, pagina %2$d van %3$d.</string>
+    <!-- Kirjanmerkki avattu ja seuranta keskeytyi. %1$s on nimi, %2$d sivu ja %3$d sivumäärä. -->
+    <string name="pattern_bookmark_jump_paused">%1$s, pagina %2$d van %3$d. Teller volgen gepauzeerd.</string>
     <string name="pattern_reading_line_move_up">Leeslijn omhoog verplaatsen</string>
     <string name="pattern_reading_line_move_down">Leeslijn omlaag verplaatsen</string>
     <string name="pattern_vertical_guide_move_left">Verticale hulplijn naar links verplaatsen</string>
     <string name="pattern_vertical_guide_move_right">Verticale hulplijn naar rechts verplaatsen</string>
     <string name="pattern_reading_line_position_state">%1$d%% vanaf boven</string>
     <string name="pattern_vertical_guide_position_state">%1$d%% vanaf links</string>
-    <string name="pattern_row_following_paused">Teller volgen gepauzeerd.</string>
+    <string name="pattern_row_following_inactive">Teller volgen uit</string>
     <string name="pattern_row_following_active">Hoofdteller wordt gevolgd.</string>
     <string name="pattern_guide_enabled_state">Ingeschakeld</string>
     <string name="pattern_guide_disabled_state">Uitgeschakeld</string>
     <string name="pattern_reading_line_following_state">%1$d%% vanaf de bovenkant. Hoofdteller wordt gevolgd.</string>
-    <string name="pattern_reading_line_manual_state">%1$d%% vanaf de bovenkant. Teller volgen gepauzeerd.</string>
+    <string name="pattern_reading_line_manual_state">%1$d%% vanaf de bovenkant. Teller volgen uit.</string>
+    <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
+    <string name="pattern_follow_explanation">Als je de hoofdteller wijzigt, verschuift de leeslijn in het patroon.</string>
+    <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
+    <string name="pattern_calibrate_explanation">Gebruik twee bekende posities om de lijn op het telpatroon af te stemmen.</string>
+    <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
+    <string name="pattern_following_line_hidden">Teller volgen aan, leeslijn verborgen</string>
+    <!-- Seuranta keskeytyi PDF:n lukutoiminnon vuoksi. -->
+    <string name="pattern_row_following_paused">Teller volgen gepauzeerd</string>
+    <!-- Jatkaa lukutoiminnon vuoksi keskeytynyttä lukuviivan seurantaa. -->
+    <string name="pattern_follow_resume">Teller weer volgen</string>
+    <!-- Palaute, kun käsin siirretty lukuviiva keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_move">Het volgen is gepauzeerd omdat je de leeslijn hebt verplaatst.</string>
+    <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_page">Het volgen is gepauzeerd omdat je van pagina bent gewisseld.</string>
+    <!-- Kohdistuksen otsikko kierroslaskurille. -->
+    <string name="pattern_align_rounds">Lijn twee toeren uit</string>
+    <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
+    <string name="pattern_align_counts">Lijn twee tellerstanden uit</string>
+    <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
+    <string name="pattern_calibration_next">Volgende</string>
+    <!-- Kohdistus tallentui ja näkyvä lukuviiva seuraa päälaskuria. -->
+    <string name="pattern_calibration_saved_following">Uitlijning opgeslagen. De teller wordt gevolgd.</string>
+    <!-- Kohdistus tallentui, mutta lukuviiva on piilossa. -->
+    <string name="pattern_calibration_saved_hidden">Uitlijning opgeslagen. De leeslijn is verborgen.</string>
+    <!-- Kohdistus tallentui ja aiemmin käytössä ollut seuranta on keskeytynyt. -->
+    <string name="pattern_calibration_saved_paused">Uitlijning opgeslagen. Het volgen is gepauzeerd.</string>
+    <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
+    <string name="pattern_calibration_saved_inactive">Uitlijning opgeslagen. Volgen staat uit.</string>
+    <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
+    <string name="pattern_calibration_step_first">Stap 1. Zet de leeslijn op een toer waarvan je het nummer kent en voer dat in. De hoofdteller blijft gelijk.</string>
+    <string name="pattern_calibration_step_last">Stap 2. Zet de leeslijn op een andere bekende toer en voer het nummer in.</string>
+    <string name="pattern_calibration_step_first_round">Stap 1. Zet de leeslijn op een haakronde waarvan je het nummer kent en voer dat in. De hoofdteller blijft gelijk.</string>
+    <string name="pattern_calibration_step_last_round">Stap 2. Zet de leeslijn op een andere bekende haakronde en voer het nummer in.</string>
+    <string name="pattern_calibration_step_first_position">Stap 1. Zet de leeslijn op een bekende plek in het schema en voer het nummer in. De hoofdteller blijft gelijk.</string>
+    <string name="pattern_calibration_step_last_position">Stap 2. Zet de leeslijn op een andere bekende plek en voer het nummer in.</string>
+    <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
+    <string name="pattern_calibration_same_row_position">Zet de leeslijn op een andere toer voordat je opslaat.</string>
+    <string name="pattern_calibration_same_round_position">Zet de leeslijn op een andere ronde voordat je opslaat.</string>
+    <string name="pattern_calibration_same_position">Zet de leeslijn op een andere plek voordat je opslaat.</string>
+
+    <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_first">Stap 1</string>
+    <!-- Vaakakohdistuksen toisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_second">Stap 2</string>
+    <!-- Avaa kohdistuksessa numerokentän ja näppäimistön. -->
+    <string name="pattern_calibration_enter_number">Nummer invoeren</string>
+    <!-- Avaa säilyneen toisen kohdistusluvun muokattavaksi. -->
+    <string name="pattern_calibration_edit_number">Nummer wijzigen</string>
+    <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_row">Tweede toer, nummer %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_round">Tweede ronde, nummer %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_repeat">Tweede herhaling, nummer %1$s</string>
+    <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_custom">Tweede waarde (%1$s) %2$s</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_row">Zet de leeslijn op een bekende rij.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_other_row">Zet de leeslijn op een andere bekende rij.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
+    <string name="pattern_calibration_position_round">Zet de leeslijn op een bekende toer.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
+    <string name="pattern_calibration_position_other_round">Zet de leeslijn op een andere bekende toer.</string>
+    <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_point">Zet de leeslijn op een bekende plek.</string>
+    <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_other_point">Zet de leeslijn op een andere bekende plek.</string>
+    <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
+    <string name="pattern_calibration_counter_unchanged">De hoofdteller verandert niet.</string>
 </resources>

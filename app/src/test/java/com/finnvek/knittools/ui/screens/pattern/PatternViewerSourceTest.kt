@@ -85,22 +85,23 @@ class PatternViewerSourceTest {
         val graphicsLayerIndex = viewport.indexOf(".graphicsLayer(")
         assertTrue(graphicsLayerIndex >= 0)
         assertTrue(graphicsLayerIndex < viewport.indexOf("overlay(layout)"))
-        assertTrue(source.contains("READING_LINE_MIN_Y_FRACTION"))
-        assertTrue(source.contains("READING_LINE_MAX_Y_FRACTION"))
+        val handle = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
+        assertTrue(viewport.indexOf("PatternReadingLineViewport(") in 0 until graphicsLayerIndex)
+        assertTrue(handle.indexOf("PatternReadingLineHandle(readingLine, position)") > handle.indexOf("content()"))
     }
 
     @Test
     fun `reading line drag has separate live update and drag end commit callbacks`() {
         val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
+        val handle = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
 
         assertTrue(source.contains("val onReadingLineYFractionCommit: (Float) -> Unit"))
         assertTrue(source.contains("onYFractionChange = actions.onReadingLineYFractionChange"))
         assertTrue(source.contains("onYFractionCommit = actions.onReadingLineYFractionCommit"))
-        assertTrue(source.contains("onDragEnd = { actions.onYFractionCommit(lastYFraction) }"))
-        assertTrue(source.contains("onDragCancel = {"))
-        assertTrue(source.contains("onVerticalDrag = { change, dragAmount ->"))
-        assertTrue(source.contains("dragAmount / containerHeightPx"))
-        assertFalse(source.contains("dragAmount / scale"))
+        assertTrue(handle.contains("line.actions.onYFractionCommit(releasedFraction)"))
+        assertTrue(handle.contains("line.actions.onYFractionChange(next)"))
+        assertTrue(handle.contains("initialLineY + (pointerY - down.position.y)"))
+        assertTrue(handle.contains("transform.screenToPage("))
     }
 
     @Test
@@ -117,10 +118,11 @@ class PatternViewerSourceTest {
                 "private fun PatternViewerMessage(",
             )
 
-        assertTrue(documentBlock.contains("currentRow = state.countSlot?.count"))
-        assertTrue(overlayBlock.contains("currentRow: Int?"))
-        assertTrue(overlayBlock.contains("currentRow?.let { currentRow ->"))
-        assertTrue(overlayBlock.contains("ReadingLineRowLabel("))
+        val viewport = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
+        assertTrue(documentBlock.contains("countSlot = state.countSlot"))
+        assertTrue(viewport.contains("val countSlot: MainCounterCountSlot? = null"))
+        assertTrue(viewport.contains("readingLine.countSlot?.let { countSlot ->"))
+        assertTrue(viewport.contains("ReadingLineRowLabel(countSlot)"))
         assertTrue(overlayBlock.contains("mainCounterCountText(countSlot)"))
         assertFalse(overlayBlock.contains("R.string.current_row_short"))
         assertTrue(overlayBlock.contains("MaterialTheme.colorScheme.primaryContainer"))
@@ -211,37 +213,25 @@ class PatternViewerSourceTest {
                 "fun PatternViewerScreen(",
                 "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibraryPatternViewerScreen",
             )
-        val overlayBlock =
-            source.blockBetween(
-                "internal fun ReadingLineOverlay(",
-                "private fun PatternViewerMessage(",
-            )
-
         assertTrue(projectViewer.contains("onReadingLineDragCancel = {"))
         val cancel = projectViewer.blockBetween("onReadingLineDragCancel = {", "onVerticalGuideDragStart =")
         assertTrue(cancel.contains("isReadingLineDragging = false"))
         assertTrue(cancel.contains("readingLinePreviewYFraction ="))
         assertTrue(cancel.contains("selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION"))
         assertFalse(cancel.contains("counterViewModel."))
-        assertTrue(overlayBlock.contains("onDragCancel = { actions.onDragCancel() }"))
+        val handle = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
+        assertTrue(handle.contains("if (dragging && !committed) line.actions.onDragCancel()"))
     }
 
     @Test
     fun `reading line overlay exposes drag start and cancel callbacks`() {
-        val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
-        val overlayBlock =
-            source.blockBetween(
-                "internal fun ReadingLineOverlay(",
-                "private fun PatternViewerMessage(",
-            )
+        val handle = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
 
-        assertTrue(overlayBlock.contains("actions: ReadingLineOverlayActions"))
-        assertTrue(source.contains("internal data class ReadingLineOverlayActions("))
-        assertTrue(source.contains("val onDragStart: () -> Unit"))
-        assertTrue(source.contains("val onDragCancel: () -> Unit"))
-        assertTrue(overlayBlock.contains("onDragStart = {"))
-        assertTrue(overlayBlock.contains("actions.onDragStart()"))
-        assertTrue(overlayBlock.contains("onDragCancel = { actions.onDragCancel() }"))
+        assertTrue(handle.contains("actions: ReadingLineOverlayActions"))
+        assertTrue(handle.contains("val onDragStart: () -> Unit"))
+        assertTrue(handle.contains("val onDragCancel: () -> Unit"))
+        assertTrue(handle.contains("line.actions.onDragStart()"))
+        assertTrue(handle.contains("line.actions.onDragCancel()"))
     }
 
     @Test
@@ -339,7 +329,9 @@ class PatternViewerSourceTest {
             )
 
         assertTrue(projectViewer.contains("var rowCalibrationState by"))
-        assertTrue(projectViewer.contains("rememberSaveable(selectedDocument?.id, selectedDocument?.rowMapping,"))
+        assertTrue(projectViewer.contains("rememberSaveable(stateSaver = RowCalibrationState.Saver)"))
+        assertTrue(projectViewer.contains("selectedDocument.id == it.documentId"))
+        assertTrue(projectViewer.contains("selectedDocument.rowMapping == it.expectedMapping"))
         assertTrue(projectViewer.contains("onStartRowCalibration = {"))
         assertTrue(projectViewer.contains("counterViewModel.setReadingLineEnabled(true, selectedDocument?.id)"))
         assertTrue(projectViewer.contains("RowCalibrationPanel("))
@@ -357,12 +349,16 @@ class PatternViewerSourceTest {
         val source = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
         val calibrationBlock =
             source.blockBetween(
-                "private data class RowCalibrationState(",
+                "internal data class RowCalibrationState(",
                 "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LibraryPatternViewerScreen",
             )
 
         assertTrue(calibrationBlock.contains("showInvalidRowError: Boolean"))
-        assertTrue(calibrationBlock.contains("markers == null"))
+        val rejectedSave =
+            source.blockBetween("if (markers == null) {", "counterViewModel.mergePatternRowMarkers(")
+        assertTrue(rejectedSave.contains("invalidRowInput = calibrationState.rowInput.takeUnless { positionError }"))
+        assertTrue(rejectedSave.contains("showPositionError = positionError"))
+        assertFalse(rejectedSave.contains("rowCalibrationState = null"))
         assertTrue(calibrationBlock.contains("pattern_calibration_invalid_row"))
         assertTrue(calibrationBlock.contains("rowInput.toIntOrNull()"))
         assertFalse(calibrationBlock.contains("mergePatternRowMarkers(markers) } ?:"))
@@ -380,7 +376,8 @@ class PatternViewerSourceTest {
         assertTrue(guideMenu.contains("R.string.pattern_set_row_marker_here"))
         assertTrue(guideMenu.contains("R.string.pattern_clear_row_mark"))
         assertTrue(guideMenu.contains("R.string.pattern_clear_page_marks"))
-        assertTrue(guideMenu.contains("R.string.pattern_calibrate_rows"))
+        assertTrue(guideMenu.contains("state.countLabelType.calibrationTitleRes"))
+        assertTrue(source.contains("MainCounterLabelType.ROWS -> R.string.pattern_calibrate_rows"))
         assertTrue(guideMenu.contains("val currentRow = state.currentRow ?: return"))
         assertTrue(guideMenu.contains("mainCounterCountTextInline(MainCounterCountSlot("))
         assertFalse(guideMenu.contains("R.string.pattern_annotation_export_pdf"))
@@ -644,12 +641,14 @@ class PatternViewerSourceTest {
         val manualReadingLineCommit =
             Regex(
                 """counterViewModel\.commitManualReadingLinePosition\(\s*""" +
-                    """sanitizedYFraction,\s*selectedDocument\?\.id,?\s*\)""",
+                    """sanitizedYFraction,\s*selectedDocument\?\.id,\s*documentSelectionVersion,?\s*\)""",
             )
         const val PATTERN_ANNOTATION_VIEW_MODEL =
             "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternAnnotationViewModel.kt"
         const val PATTERN_DOCUMENT_VIEWPORT =
             "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternDocumentViewport.kt"
+        const val PATTERN_READING_LINE_HANDLE =
+            "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternReadingLineHandle.kt"
         const val COUNTER_SCREEN =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterScreen.kt"
         const val COUNTER_VIEW_MODEL =

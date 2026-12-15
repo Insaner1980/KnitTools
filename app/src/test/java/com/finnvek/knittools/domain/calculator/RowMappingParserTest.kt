@@ -197,4 +197,40 @@ class RowMappingParserTest {
             ),
         )
     }
+
+    @Test
+    fun `calibration rejects the same position on the same page`() {
+        assertNull(createCalibrationRowMarkers(10, 0, 0.5f, 20, 0, 0.5f))
+    }
+
+    @Test
+    fun `calibration rejects positions that sanitize to the same point`() {
+        assertNull(createCalibrationRowMarkers(10, 0, 0.01f, 20, 0, 0.02f))
+    }
+
+    @Test
+    fun `calibration accepts distinct points in either direction and on different pages`() {
+        listOf(
+            listOf(RowMarker(10, 0, 0.4f), RowMarker(20, 0, 0.6f)),
+            listOf(RowMarker(10, 0, 0.7f), RowMarker(20, 0, 0.3f)),
+            listOf(RowMarker(10, 0, 0.5f), RowMarker(20, 1, 0.5f)),
+            listOf(RowMarker(10, 0, 0.5f), RowMarker(20, 1, 0.3f)),
+            listOf(RowMarker(10, 0, 0.5f), RowMarker(20, 0, Math.nextUp(0.5f))),
+        ).forEach { (first, last) ->
+            val markers =
+                createCalibrationRowMarkers(first.row, first.page, first.yPosition, last.row, last.page, last.yPosition)
+            assertEquals(listOf(first, last), markers)
+            val reversed =
+                createCalibrationRowMarkers(last.row, last.page, last.yPosition, first.row, first.page, first.yPosition)
+            assertEquals(listOf(first, last), reversed)
+        }
+    }
+
+    @Test
+    fun `new calibration interpolates between different same page points`() {
+        val markers = requireNotNull(createCalibrationRowMarkers(10, 0, 0.4f, 20, 0, 0.6f))
+        val location = resolveReadingLineLocation(markers, 10, 15, 0, 0.4f)
+        assertEquals(ReadingLineResolutionKind.SAME_PAGE_INTERPOLATION, location.kind)
+        assertEquals(0.5f, location.targetYFraction, 0.000001f)
+    }
 }

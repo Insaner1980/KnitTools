@@ -308,10 +308,10 @@ internal fun LabeledSecureTextField(
     }
 }
 
-private val InputFieldShape = RoundedCornerShape(14.dp)
+internal val InputFieldShape = RoundedCornerShape(14.dp)
 
 @Composable
-private fun Modifier.inputFieldBorder(
+internal fun Modifier.inputFieldBorder(
     isFocused: Boolean,
     isError: Boolean,
 ): Modifier {

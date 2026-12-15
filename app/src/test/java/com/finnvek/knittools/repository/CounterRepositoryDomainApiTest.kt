@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -1013,6 +1014,31 @@ class CounterRepositoryDomainApiTest {
             assertEquals("project:7:document", stored.documentKey)
             assertFalse(repository.updatePatternRowMappingIfUnchanged(8L, null, 42L, "[]"))
             assertEquals("[]", stored.rowMapping)
+        }
+
+    @Test
+    fun `calibration only saves to the active document with the expected mapping`() =
+        runTest {
+            coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L, name = "Project")
+            val document =
+                projectDocument("file:///chart.pdf", "Chart").copy(
+                    id = 42L,
+                    rowMapping = null,
+                    readingLineEnabled = true,
+                    readingLineFollowCurrentRow = false,
+                )
+            coEvery { projectDocumentRepository.getDocument(42L) } returns document
+            coEvery { projectDocumentRepository.getActiveDocument(7L) } returns document.copy(id = 43L)
+            assertNull(repository.saveReadingLineCalibration(7L, "[]", 42L, null))
+
+            coEvery { projectDocumentRepository.getActiveDocument(7L) } returns document
+            assertNull(repository.saveReadingLineCalibration(7L, "[]", 42L, "changed"))
+            coVerify(exactly = 0) { projectDocumentRepository.updateViewerStateInTransaction(any()) }
+
+            val saved = document.copy(rowMapping = "[]")
+            coEvery { projectDocumentRepository.updateViewerStateInTransaction(saved) } returns true
+            assertEquals(saved, repository.saveReadingLineCalibration(7L, "[]", 42L, null))
+            coVerify(exactly = 1) { projectDocumentRepository.updateViewerStateInTransaction(saved) }
         }
 
     private fun projectDocument(

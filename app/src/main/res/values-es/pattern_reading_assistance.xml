@@ -30,22 +30,93 @@
     <string name="pattern_vertical_guide_description">Guía vertical</string>
     <string name="pattern_follow_current_row_on">Seguir el contador principal</string>
     <string name="pattern_follow_current_row_off">Dejar de seguir el contador</string>
-    <string name="pattern_return_to_current_row">Volver al valor actual</string>
-    <string name="pattern_follow_resumed">Seguimiento reanudado en el valor actual.</string>
-    <string name="pattern_follow_resumed_uncalibrated">La posición del contador no está calibrada. Seguimiento reanudado desde la posición actual.</string>
+    <string name="pattern_follow_resumed">Seguimiento reanudado.</string>
+    <string name="pattern_follow_resumed_uncalibrated">El seguimiento se reanuda desde la posición actual.</string>
     <string name="pattern_set_row_marker_here">Marcar %1$s aquí</string>
     <string name="pattern_follow_page_announcement">El valor %1$d movió la línea de lectura a la página %2$d de %3$d.</string>
-    <string name="pattern_bookmark_jump_announcement">%1$s, página %2$d de %3$d. Seguimiento del contador en pausa.</string>
+    <string name="pattern_bookmark_jump_announcement">%1$s, página %2$d de %3$d.</string>
+    <!-- Kirjanmerkki avattu ja seuranta keskeytyi. %1$s on nimi, %2$d sivu ja %3$d sivumäärä. -->
+    <string name="pattern_bookmark_jump_paused">%1$s, página %2$d de %3$d. Seguimiento en pausa.</string>
     <string name="pattern_reading_line_move_up">Mover la línea de lectura hacia arriba</string>
     <string name="pattern_reading_line_move_down">Mover la línea de lectura hacia abajo</string>
     <string name="pattern_vertical_guide_move_left">Mover la guía vertical a la izquierda</string>
     <string name="pattern_vertical_guide_move_right">Mover la guía vertical a la derecha</string>
     <string name="pattern_reading_line_position_state">%1$d%% desde arriba</string>
     <string name="pattern_vertical_guide_position_state">%1$d%% desde la izquierda</string>
-    <string name="pattern_row_following_paused">Seguimiento del contador en pausa.</string>
+    <string name="pattern_row_following_inactive">Seguimiento desactivado</string>
     <string name="pattern_row_following_active">Siguiendo el contador principal.</string>
     <string name="pattern_guide_enabled_state">Activada</string>
     <string name="pattern_guide_disabled_state">Desactivada</string>
     <string name="pattern_reading_line_following_state">%1$d%% desde arriba. Siguiendo el contador principal.</string>
-    <string name="pattern_reading_line_manual_state">%1$d%% desde arriba. Seguimiento del contador en pausa.</string>
+    <string name="pattern_reading_line_manual_state">%1$d%% desde arriba. Seguimiento desactivado.</string>
+    <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
+    <string name="pattern_follow_explanation">Al cambiar el contador principal, la línea de lectura se mueve en el patrón.</string>
+    <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
+    <string name="pattern_calibrate_explanation">Usa dos posiciones conocidas para ajustar la línea al gráfico.</string>
+    <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
+    <string name="pattern_following_line_hidden">Seguimiento activado, línea de lectura oculta</string>
+    <!-- Seuranta keskeytyi PDF:n lukutoiminnon vuoksi. -->
+    <string name="pattern_row_following_paused">Seguimiento en pausa</string>
+    <!-- Jatkaa lukutoiminnon vuoksi keskeytynyttä lukuviivan seurantaa. -->
+    <string name="pattern_follow_resume">Reanudar seguimiento</string>
+    <!-- Palaute, kun käsin siirretty lukuviiva keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_move">El seguimiento se ha pausado porque moviste la línea de lectura.</string>
+    <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_page">El seguimiento se ha pausado porque cambiaste de página.</string>
+    <!-- Kohdistuksen otsikko kierroslaskurille. -->
+    <string name="pattern_align_rounds">Alinear dos vueltas</string>
+    <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
+    <string name="pattern_align_counts">Alinear dos valores</string>
+    <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
+    <string name="pattern_calibration_next">Siguiente</string>
+    <!-- Kohdistus tallentui ja näkyvä lukuviiva seuraa päälaskuria. -->
+    <string name="pattern_calibration_saved_following">Ajuste guardado. El seguimiento está activado.</string>
+    <!-- Kohdistus tallentui, mutta lukuviiva on piilossa. -->
+    <string name="pattern_calibration_saved_hidden">Ajuste guardado. La línea de lectura está oculta.</string>
+    <!-- Kohdistus tallentui ja aiemmin käytössä ollut seuranta on keskeytynyt. -->
+    <string name="pattern_calibration_saved_paused">Ajuste guardado. El seguimiento está en pausa.</string>
+    <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
+    <string name="pattern_calibration_saved_inactive">Ajuste guardado. El seguimiento está desactivado.</string>
+    <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
+    <string name="pattern_calibration_step_first">Paso 1. Coloca la línea de lectura en una fila del gráfico cuyo número conozcas e introdúcelo. El contador principal no cambia.</string>
+    <string name="pattern_calibration_step_last">Paso 2. Coloca la línea de lectura en otra fila cuyo número conozcas e introdúcelo.</string>
+    <string name="pattern_calibration_step_first_round">Paso 1. Coloca la línea de lectura en una vuelta cuyo número conozcas e introdúcelo. El contador principal no cambia.</string>
+    <string name="pattern_calibration_step_last_round">Paso 2. Coloca la línea de lectura en otra vuelta cuyo número conozcas e introdúcelo.</string>
+    <string name="pattern_calibration_step_first_position">Paso 1. Coloca la línea de lectura en un punto conocido del gráfico e introduce su número. El contador principal no cambia.</string>
+    <string name="pattern_calibration_step_last_position">Paso 2. Coloca la línea de lectura en otro punto conocido e introduce su número.</string>
+    <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
+    <string name="pattern_calibration_same_row_position">Coloca la línea de lectura en otra fila antes de guardar.</string>
+    <string name="pattern_calibration_same_round_position">Coloca la línea de lectura en otra vuelta antes de guardar.</string>
+    <string name="pattern_calibration_same_position">Coloca la línea de lectura en otro punto antes de guardar.</string>
+
+    <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_first">Paso 1</string>
+    <!-- Vaakakohdistuksen toisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_second">Paso 2</string>
+    <!-- Avaa kohdistuksessa numerokentän ja näppäimistön. -->
+    <string name="pattern_calibration_enter_number">Introducir número</string>
+    <!-- Avaa säilyneen toisen kohdistusluvun muokattavaksi. -->
+    <string name="pattern_calibration_edit_number">Editar número</string>
+    <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_row">Segunda fila, número %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_round">Segunda vuelta, número %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_repeat">Segunda repetición, número %1$s</string>
+    <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_custom">Segundo valor (%1$s) %2$s</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_row">Mueve la línea de lectura a una fila conocida.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_other_row">Mueve la línea de lectura a otra fila conocida.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
+    <string name="pattern_calibration_position_round">Mueve la línea de lectura a una vuelta conocida.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
+    <string name="pattern_calibration_position_other_round">Mueve la línea de lectura a otra vuelta conocida.</string>
+    <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_point">Mueve la línea de lectura a un punto conocido.</string>
+    <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_other_point">Mueve la línea de lectura a otro punto conocido.</string>
+    <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
+    <string name="pattern_calibration_counter_unchanged">El contador principal no cambia.</string>
 </resources>

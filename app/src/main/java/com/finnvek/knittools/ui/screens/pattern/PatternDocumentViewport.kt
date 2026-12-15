@@ -35,6 +35,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import com.finnvek.knittools.domain.calculator.PatternPageCoordinateTransform
+import com.finnvek.knittools.domain.model.NormalizedPatternPoint
+import com.finnvek.knittools.ui.theme.PatternViewerDimens
 
 internal const val PATTERN_VIEWPORT_MIN_SCALE = 1f
 internal const val PATTERN_VIEWPORT_MAX_SCALE = 5f
@@ -107,6 +109,8 @@ internal fun PatternDocumentViewport(
     currentPage: Int = 0,
     focusRequest: PatternViewportFocusRequest? = null,
     onFocusRequestConsumed: (Long) -> Unit = {},
+    readingLine: PatternReadingLine? = null,
+    revealReadingLineOnResize: Boolean = false,
     overlay: @Composable BoxScope.(PatternViewportLayout) -> Unit = {},
     interactionOverlay: @Composable BoxScope.(PatternViewportLayout) -> Unit = {},
 ) {
@@ -123,7 +127,7 @@ internal fun PatternDocumentViewport(
         val pageHeight = maxWidth / aspectRatio
         val pageSize =
             with(LocalDensity.current) {
-                Size(maxWidth.toPx(), (maxWidth / aspectRatio).toPx())
+                Size(maxWidth.roundToPx().toFloat(), pageHeight.roundToPx().toFloat())
             }
         val viewportState =
             PatternViewportState(
@@ -145,12 +149,25 @@ internal fun PatternDocumentViewport(
                 updateViewport(current.applyTransform(zoomChange, panChange, anchor))
             }
         val layout = PatternViewportLayout(viewportState, viewportState.toPageCoordinateTransform(pageSize))
-        // Keep the page-relative top anchor; pixel offsets from another viewport are not portable.
-        LaunchedEffect(pageHeightPx, viewportHeightPx, scrollState.maxValue) {
-            if (pageHeightPx <= 0 || viewportHeightPx <= 0) return@LaunchedEffect
-            if (!scrollState.isScrollInProgress) {
-                scrollState.scrollTo((scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue))
-            }
+        val viewportSize = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+        val lineMarginPx = with(LocalDensity.current) { PatternViewerDimens.ReadingLineHandleSize.roundToPx() / 2 }
+        // Keep the page-relative top anchor; the temporary entry viewport may need to reveal the line.
+        LaunchedEffect(pageHeightPx, viewportHeightPx, scrollState.maxValue, revealReadingLineOnResize) {
+            if (pageHeightPx <= 0 || viewportHeightPx <= 0 || scrollState.isScrollInProgress) return@LaunchedEffect
+            val top = (scrollFraction * pageHeightPx).toInt().coerceIn(0, scrollState.maxValue)
+            val target =
+                if (revealReadingLineOnResize && readingLine != null) {
+                    val point =
+                        layout.coordinateTransform.pageToScreen(NormalizedPatternPoint(0f, readingLine.yFraction))
+                    point?.let {
+                        calibrationRevealScrollOffset(top, it.y, viewportHeightPx, lineMarginPx)
+                            .coerceIn(0, scrollState.maxValue)
+                    } ?: top
+                } else {
+                    top
+                }
+            // Resize adjustments leave the saved scroll anchor and canonical line position intact.
+            scrollState.dispatchRawDelta((target - scrollState.value).toFloat())
         }
         LaunchedEffect(scrollState) {
             var wasScrolling = false
@@ -190,41 +207,49 @@ internal fun PatternDocumentViewport(
             scrollFraction = target.toFloat() / pageHeightPx
             onFocusRequestConsumed(request.requestId)
         }
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .onSizeChanged { viewportHeightPx = it.height }
-                    .verticalScroll(scrollState),
+        PatternReadingLineViewport(
+            readingLine = readingLine,
+            pageTransform = layout.coordinateTransform,
+            viewportSize = viewportSize,
+            scrollState = scrollState,
+            currentPage = currentPage,
         ) {
-            Box(
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .height(pageHeight)
-                        .onSizeChanged { pageHeightPx = it.height }
-                        .pointerInput(Unit) {
-                            detectTapGestures(onDoubleTap = { updateViewport(viewportState.reset()) })
-                        }.transformable(state = transformableState, canPan = { viewportState.scale > 1f }),
+                        .fillMaxSize()
+                        .onSizeChanged { viewportHeightPx = it.height }
+                        .verticalScroll(scrollState),
             ) {
                 Box(
                     modifier =
-                        Modifier.fillMaxSize().graphicsLayer(
-                            scaleX = viewportState.scale,
-                            scaleY = viewportState.scale,
-                            translationX = viewportState.offset.x,
-                            translationY = viewportState.offset.y,
-                        ),
+                        Modifier
+                            .fillMaxWidth()
+                            .height(pageHeight)
+                            .onSizeChanged { pageHeightPx = it.height }
+                            .pointerInput(Unit) {
+                                detectTapGestures(onDoubleTap = { updateViewport(viewportState.reset()) })
+                            }.transformable(state = transformableState, canPan = { viewportState.scale > 1f }),
                 ) {
-                    Image(
-                        bitmap = renderedBitmap,
-                        contentDescription = contentDescription,
-                        contentScale = ContentScale.FillWidth,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    overlay(layout)
+                    Box(
+                        modifier =
+                            Modifier.fillMaxSize().graphicsLayer(
+                                scaleX = viewportState.scale,
+                                scaleY = viewportState.scale,
+                                translationX = viewportState.offset.x,
+                                translationY = viewportState.offset.y,
+                            ),
+                    ) {
+                        Image(
+                            bitmap = renderedBitmap,
+                            contentDescription = contentDescription,
+                            contentScale = ContentScale.FillWidth,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        overlay(layout)
+                    }
+                    interactionOverlay(layout)
                 }
-                interactionOverlay(layout)
             }
         }
     }
@@ -242,6 +267,21 @@ internal fun eligiblePatternViewportFocusRequest(
     renderedPageReady: Boolean,
     request: PatternViewportFocusRequest?,
 ): PatternViewportFocusRequest? = request?.takeIf { renderedPageReady && it.pageIndex == currentPage }
+
+internal fun calibrationRevealScrollOffset(
+    top: Int,
+    lineY: Float,
+    viewportHeight: Int,
+    handleHalfSize: Int,
+): Int {
+    val margin = minOf(handleHalfSize, viewportHeight / 2)
+    val visibleLineY = lineY - top
+    return when {
+        visibleLineY < margin -> (lineY - margin).toInt()
+        visibleLineY > viewportHeight - margin -> (lineY - viewportHeight + margin).toInt()
+        else -> top
+    }
+}
 
 internal fun patternViewportFocusScrollOffset(
     pageHeightPx: Int,

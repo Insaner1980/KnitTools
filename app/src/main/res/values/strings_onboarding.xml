@@ -135,7 +135,7 @@
     <!-- Oppaan kohdan otsikko: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
     <string name="guide_pattern_reading_line_title">The reading line</string>
     <!-- Oppaan kohdan selitys: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_body">Turn on Follow main counter and the line moves as you count. Calibrate counter positions once if your rows don\'t line up.</string>
+    <string name="guide_pattern_reading_line_body">Open the project PDF and choose the reading line button. Show the line and choose Follow main counter to move it as you count. If the line misses the right spot, align two known positions in the chart. After moving the line by hand, choose Resume following.</string>
     <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
     <string name="guide_pattern_bookmarks_title">Bookmarks</string>
     <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
@@ -630,7 +630,7 @@
     <!-- Projects-listan paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Your projects are only on this phone.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">The reading line can move with the counter.</string>
+    <string name="reading_line_notice">The reading line can follow the main counter.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Skip</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

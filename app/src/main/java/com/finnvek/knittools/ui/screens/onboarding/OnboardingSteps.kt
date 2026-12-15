@@ -96,7 +96,6 @@ import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.components.rememberStaggeredEntrance
 import com.finnvek.knittools.ui.components.staggeredEntrance
 import com.finnvek.knittools.ui.screens.pattern.ReadingLineOverlay
-import com.finnvek.knittools.ui.screens.pattern.ReadingLineOverlayActions
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.CrossStitchDimens
 import com.finnvek.knittools.ui.theme.IllustrationDimens
@@ -483,11 +482,8 @@ private fun JourneyDemoPattern(
         }
         ReadingLineOverlay(
             yFraction = lineY,
-            currentRow = null,
-            followingCurrentRow = null,
-            scale = 1f,
-            actions = ReadingLineOverlayActions({}, {}, {}, {}),
             modifier = Modifier.matchParentSize().clearAndSetSemantics { },
+            showStaticHandle = true,
         )
     }
 }

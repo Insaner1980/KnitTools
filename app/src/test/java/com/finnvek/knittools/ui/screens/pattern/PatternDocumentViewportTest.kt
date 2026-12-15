@@ -1,14 +1,28 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.finnvek.knittools.domain.calculator.PatternScreenPoint
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
+import com.finnvek.knittools.domain.model.READING_LINE_MAX_Y_FRACTION
+import com.finnvek.knittools.domain.model.READING_LINE_MIN_Y_FRACTION
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PatternDocumentViewportTest {
+    @Test
+    fun `calibration only shifts the viewport when the selected line would be obscured`() {
+        assertEquals(100, calibrationRevealScrollOffset(100, 210f, 160, 24))
+        assertEquals(164, calibrationRevealScrollOffset(100, 300f, 160, 24))
+        assertEquals(56, calibrationRevealScrollOffset(100, 80f, 160, 24))
+        assertEquals(280, calibrationRevealScrollOffset(100, 300f, 40, 24))
+    }
+
     @Test
     fun `viewport starts at identity transform`() {
         val state = PatternViewportState()
@@ -111,6 +125,127 @@ class PatternDocumentViewportTest {
 
         assertEquals(PatternScreenPoint(908f, 166f), wide.pageToScreen(NormalizedPatternPoint(0.75f, 0.25f)))
         assertEquals(PatternScreenPoint(458f, 316f), tall.pageToScreen(NormalizedPatternPoint(0.75f, 0.25f)))
+    }
+
+    @Test
+    fun `handle uses visible right edge and keeps its touch size across pan and zoom`() {
+        val page = Size(400f, 600f)
+        val viewport = Size(400f, 800f)
+        for (scale in listOf(1f, 1.5f, 2f, 3f, 4f, 5f)) {
+            val limit = page.width * (scale - 1f) / 2f
+            for (panX in listOf(-limit, 0f, limit)) {
+                val transform = PatternViewportState(scale, Offset(panX, 40f)).toPageCoordinateTransform(page)
+                val position = requireNotNull(readingLineHandlePosition(transform, viewport, 0.5f, 48f, 6f))
+
+                assertEquals(Rect(352f, 316f, 400f, 364f), position.touchBounds)
+                assertEquals(340f, position.centerY)
+                assertEquals(0.5f, requireNotNull(transform.screenToPage(PatternScreenPoint(400f, position.lineY))).y)
+            }
+        }
+    }
+
+    @Test
+    fun `scrolling clips the handle without moving the line in the document`() {
+        val viewport = Size(900f, 200f)
+        val page = Size(900f, 300f)
+        val state = PatternViewportState(2f, Offset(-450f, 15f))
+        val transform = state.toPageCoordinateTransform(page, viewportOrigin = Offset(0f, -160f))
+
+        val nearTop = requireNotNull(readingLineHandlePosition(transform, viewport, 0.5f, 48f, 6f))
+        val nearBottom = requireNotNull(readingLineHandlePosition(transform, viewport, 0.8f, 48f, 6f))
+        assertEquals(Rect(852f, 0f, 900f, 48f), nearTop.touchBounds)
+        assertEquals(5f, nearTop.lineY)
+        assertEquals(6f, nearTop.centerY)
+        assertEquals(Rect(852f, 152f, 900f, 200f), nearBottom.touchBounds)
+        assertEquals(185f, nearBottom.lineY)
+        assertNull(readingLineHandlePosition(transform, viewport, 0.49f, 48f, 6f))
+        assertNull(readingLineHandlePosition(transform, viewport, 0.84f, 48f, 6f))
+        assertEquals(0.5f, requireNotNull(transform.screenToPage(PatternScreenPoint(900f, nearTop.lineY))).y)
+    }
+
+    @Test
+    fun `short visible page can borrow viewport space for its touch target`() {
+        val viewport = Size(900f, 200f)
+        val transform = PatternViewportState().toPageCoordinateTransform(Size(900f, 30f))
+        val position = requireNotNull(readingLineHandlePosition(transform, viewport, 0.5f, 48f, 6f))
+
+        assertEquals(Rect(852f, 0f, 900f, 48f), position.touchBounds)
+        assertEquals(15f, position.lineY)
+    }
+
+    @Test
+    fun `short page keeps the circle on the line while the touch area extends beyond the page`() {
+        val viewport = Size(900f, 200f)
+        val transform = PatternViewportState().toPageCoordinateTransform(Size(900f, 135f))
+        val top = requireNotNull(readingLineHandlePosition(transform, viewport, READING_LINE_MIN_Y_FRACTION, 48f, 6f))
+        val bottom =
+            requireNotNull(readingLineHandlePosition(transform, viewport, READING_LINE_MAX_Y_FRACTION, 48f, 6f))
+
+        assertEquals(Rect(852f, 0f, 900f, 48f), top.touchBounds)
+        assertEquals(6.75f, top.lineY, 0.001f)
+        assertEquals(top.lineY, top.centerY)
+        assertEquals(6f, top.radius)
+        assertEquals(Rect(852f, 104f, 900f, 152f), bottom.touchBounds)
+        assertEquals(128.25f, bottom.lineY, 0.001f)
+        assertEquals(bottom.lineY, bottom.centerY)
+        assertEquals(6f, bottom.radius)
+        assertEquals(Rect(0f, 0f, 900f, 135f), bottom.visiblePage)
+    }
+
+    @Test
+    fun `handle uses only the displacement needed to fit its radius in the viewport`() {
+        val viewport = Size(900f, 200f)
+        val pages =
+            listOf(
+                Triple(Size(900f, 70f), PatternViewportState(), Offset.Zero),
+                Triple(Size(900f, 900f), PatternViewportState(), Offset.Zero),
+                Triple(Size(900f, 1200f), PatternViewportState(), Offset(0f, -300f)),
+                Triple(Size(900f, 500f), PatternViewportState(3f, Offset(-200f, 35f)), Offset(0f, -160f)),
+            )
+        val fractions =
+            listOf(READING_LINE_MIN_Y_FRACTION, 0.1f, 0.25f, 0.5f, 0.75f, 0.9f, READING_LINE_MAX_Y_FRACTION)
+        for ((page, state, origin) in pages) {
+            val transform = state.toPageCoordinateTransform(page, origin)
+            for (fraction in fractions) {
+                val line = requireNotNull(transform.pageToScreen(NormalizedPatternPoint(0.5f, fraction)))
+                val position = readingLineHandlePosition(transform, viewport, fraction, 48f, 6f)
+                if (line.y in 0f..viewport.height) {
+                    val handle = requireNotNull(position)
+                    assertEquals(line.y, handle.lineY)
+                    assertEquals(line.y.coerceIn(6f, 194f), handle.centerY)
+                    assertEquals(48f, handle.touchBounds.width)
+                    assertEquals(48f, handle.touchBounds.height)
+                    assertTrue(handle.centerY - handle.radius >= handle.touchBounds.top)
+                    assertTrue(handle.centerY + handle.radius <= handle.touchBounds.bottom)
+                } else {
+                    assertNull(position)
+                }
+            }
+        }
+
+        val tinyViewport = Size(900f, 8f)
+        val transform = PatternViewportState().toPageCoordinateTransform(Size(900f, 30f))
+        val tinyHandle = requireNotNull(readingLineHandlePosition(transform, tinyViewport, 0.1f, 48f, 6f))
+        assertEquals(3f, tinyHandle.lineY)
+        assertEquals(4f, tinyHandle.centerY)
+        assertEquals(4f, tinyHandle.radius)
+        assertEquals(Rect(852f, 0f, 900f, 8f), tinyHandle.touchBounds)
+    }
+
+    @Test
+    fun `counter label stays on the visible page and clear of the handle`() {
+        val viewport = Size(400f, 200f)
+        val transform = PatternViewportState().toPageCoordinateTransform(viewport)
+        val label = IntSize(100, 32)
+
+        fun position(fraction: Float) =
+            requireNotNull(readingLineHandlePosition(transform, viewport, fraction, 48f, 6f))
+
+        assertEquals(IntOffset(248, 26), position(0.05f).labelOffset(label, 4f, 16f, 34f))
+        assertEquals(IntOffset(248, 142), position(0.95f).labelOffset(label, 4f, 16f, 34f))
+        assertEquals(IntOffset(0, 40), position(0.5f).labelOffset(IntSize(370, 32), 4f, 16f, 34f))
+        assertNull(position(0.5f).labelOffset(IntSize(401, 32), 4f, 16f, 34f))
+        assertNull(position(0.5f).labelOffset(IntSize(100, 97), 4f, 16f, 34f))
     }
 
     @Test

@@ -135,7 +135,7 @@
     <!-- PDF-lukulinjan opaskohdan otsikko. -->
     <string name="guide_pattern_reading_line_title">Läslinjen</string>
     <!-- Follow main counter viittaa nykyiseen asetukseen; kalibrointi kohdistaa laskurin kerrokset. -->
-    <string name="guide_pattern_reading_line_body">Slå på Följ huvudräknaren så flyttas linjen medan du räknar. Kalibrera räknarpositionerna en gång om varven inte stämmer överens.</string>
+    <string name="guide_pattern_reading_line_body">Öppna projektets PDF och tryck på knappen för läslinjen. Visa linjen och välj Följ huvudräknaren. Linjen flyttas när du räknar. Om den hamnar fel kan du passa in den på två kända ställen i diagrammet. Välj Återuppta följning när du har flyttat linjen för hand.</string>
     <!-- PDF-kirjanmerkkien opaskohdan otsikko. -->
     <string name="guide_pattern_bookmarks_title">Bokmärken</string>
     <!-- Kirjanmerkit tallentavat usein käytetyt kohdat. -->
@@ -630,7 +630,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Dina projekt finns bara på den här telefonen.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
-    <string name="reading_line_notice">Läslinjen kan följa räknaren.</string>
+    <string name="reading_line_notice">Läslinjen kan följa huvudräknaren.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Hoppa över</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->

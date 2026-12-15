@@ -260,9 +260,26 @@ data class DismissedReminderTrigger(
 )
 
 sealed interface CounterViewerEvent {
+    val documentId: Long
+    val documentSelectionVersion: Long?
+
+    data class ReadingLineFollowingPaused(
+        override val documentId: Long,
+        override val documentSelectionVersion: Long,
+        val messageRes: Int,
+    ) : CounterViewerEvent
+
+    data class ReadingLineCalibrationSaved(
+        override val documentId: Long,
+        override val documentSelectionVersion: Long,
+        val following: Boolean,
+        val lineVisible: Boolean,
+    ) : CounterViewerEvent
+
     data class ReadingLineFollowingResumed(
-        val documentId: Long,
+        override val documentId: Long,
         val calibrated: Boolean,
+        override val documentSelectionVersion: Long? = null,
     ) : CounterViewerEvent
 }
 
@@ -3144,9 +3161,11 @@ class CounterViewModel
         fun updatePatternPage(
             page: Int,
             documentId: Long? = null,
+            documentSelectionVersion: Long? = null,
         ) {
             val projectId = _uiState.value.projectId ?: return
             val sanitizedPage = page.coerceAtLeast(0)
+            val selectionVersion = projectSelectionVersion
             _uiState.update {
                 it.copy(
                     currentPatternPage = sanitizedPage,
@@ -3154,7 +3173,18 @@ class CounterViewModel
                 )
             }
             launchProjectContentMutation {
-                repository.updateCurrentPatternPage(projectId, sanitizedPage, documentId)
+                val paused = repository.updateCurrentPatternPage(projectId, sanitizedPage, documentId)
+                if (paused && documentId != null && documentSelectionVersion != null &&
+                    selectionVersion == projectSelectionVersion
+                ) {
+                    _viewerEvents.emit(
+                        CounterViewerEvent.ReadingLineFollowingPaused(
+                            documentId,
+                            documentSelectionVersion,
+                            R.string.pattern_follow_paused_page,
+                        ),
+                    )
+                }
                 true
             }
         }
@@ -3196,9 +3226,11 @@ class CounterViewModel
         fun commitManualReadingLinePosition(
             yFraction: Float,
             documentId: Long? = null,
+            documentSelectionVersion: Long? = null,
         ) {
             val projectId = _uiState.value.projectId ?: return
             val sanitizedYFraction = sanitizeReadingLineYFraction(yFraction)
+            val selectionVersion = projectSelectionVersion
             _uiState.update {
                 it.copy(
                     readingLineYFraction = sanitizedYFraction,
@@ -3206,7 +3238,18 @@ class CounterViewModel
                 )
             }
             launchProjectContentMutation {
-                repository.commitManualReadingLinePosition(projectId, sanitizedYFraction, documentId)
+                val paused = repository.commitManualReadingLinePosition(projectId, sanitizedYFraction, documentId)
+                if (paused && documentId != null && documentSelectionVersion != null &&
+                    selectionVersion == projectSelectionVersion
+                ) {
+                    _viewerEvents.emit(
+                        CounterViewerEvent.ReadingLineFollowingPaused(
+                            documentId,
+                            documentSelectionVersion,
+                            R.string.pattern_follow_paused_move,
+                        ),
+                    )
+                }
                 true
             }
         }
@@ -3215,6 +3258,7 @@ class CounterViewModel
             enabled: Boolean,
             documentId: Long,
             fromNotice: Boolean = false,
+            documentSelectionVersion: Long? = null,
         ) {
             val projectId = _uiState.value.projectId ?: return
             val selectionVersion = projectSelectionVersion
@@ -3226,8 +3270,9 @@ class CounterViewModel
                             projectId,
                             enabled,
                             documentId,
-                            showReadingLine = fromNotice,
+                            showReadingLine = enabled,
                         )
+                if (enabled && resolution == null) return@launchProjectContentMutation false
                 if (fromNotice && resolution != null) onboardingStateRepository.dismissReadingLineNotice()
                 analytics.track(
                     UsageEvent.READING_AID_CHANGED,
@@ -3239,15 +3284,12 @@ class CounterViewModel
                         CounterViewerEvent.ReadingLineFollowingResumed(
                             documentId = documentId,
                             calibrated = resolution.kind.isCalibrated,
+                            documentSelectionVersion = documentSelectionVersion,
                         ),
                     )
                 }
                 true
             }
-        }
-
-        fun returnReadingLineToCurrentRow(documentId: Long) {
-            setReadingLineFollowCurrentRow(true, documentId)
         }
 
         fun setVerticalReadingGuideEnabled(
@@ -3340,10 +3382,13 @@ class CounterViewModel
 
         fun mergePatternRowMarkers(
             markersToMerge: List<RowMarker>,
-            documentId: Long? = null,
-            documentRowMapping: String? = null,
+            documentId: Long,
+            documentRowMapping: String?,
+            documentSelectionVersion: Long,
         ) {
             if (markersToMerge.isEmpty()) return
+            val projectId = _uiState.value.projectId ?: return
+            val selectionVersion = projectSelectionVersion
             val markers = currentPatternRowMarkers(documentId, documentRowMapping)?.toMutableList() ?: return
             markersToMerge.forEach { marker ->
                 val index = markers.indexOfFirst { it.row == marker.row && it.page == marker.page }
@@ -3353,7 +3398,23 @@ class CounterViewModel
                     markers += marker
                 }
             }
-            updatePatternRowMapping(serializeMapping(markers), documentId, documentRowMapping)
+            val mapping = serializeMapping(markers)
+            launchProjectContentMutation {
+                val saved =
+                    repository.saveReadingLineCalibration(projectId, mapping, documentId, documentRowMapping)
+                        ?: return@launchProjectContentMutation false
+                if (selectionVersion == projectSelectionVersion) {
+                    _viewerEvents.emit(
+                        CounterViewerEvent.ReadingLineCalibrationSaved(
+                            documentId = documentId,
+                            documentSelectionVersion = documentSelectionVersion,
+                            following = saved.readingLineFollowCurrentRow,
+                            lineVisible = saved.readingLineEnabled,
+                        ),
+                    )
+                }
+                true
+            }
         }
 
         private fun currentPatternRowMarkers(

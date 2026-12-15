@@ -81,11 +81,17 @@ data class ProjectDocumentUiState(
     fun isAvailable(documentId: Long): Boolean = availability[documentId] == true
 }
 
+internal data class PatternDocumentSelection(
+    val documentId: Long?,
+    val version: Long,
+)
+
 sealed interface PatternViewerEvent {
     data class BookmarkJumped(
         val requestId: Long,
         val bookmark: PatternBookmark,
         val documentSelectionVersion: Long,
+        val pausedFollowing: Boolean = false,
     ) : PatternViewerEvent
 }
 
@@ -189,6 +195,12 @@ class PatternViewerViewModel
             }
         private var nextRequestId = 1L
         private var bookmarkDocumentSelectionVersion = 0L
+        internal val currentDocumentSelection: PatternDocumentSelection
+            get() {
+                val id = selectedDocumentId.value?.takeIf { id -> documents.value?.any { it.id == id } == true }
+                return PatternDocumentSelection(id, bookmarkDocumentSelectionVersion)
+            }
+
         private var initialDocumentSelectionApplied = false
         private var pendingInitialDocumentId: Long? = null
         private val documentMutationMutex = Mutex()
@@ -336,8 +348,8 @@ class PatternViewerViewModel
                     ?: return setError(PatternBookmarkError.STALE_DOCUMENT)
             runMutation(
                 mutation = { bookmarkRepository.add(projectId, documentKey, name, pageIndex, yFraction) },
-                onSuccess = { bookmark ->
-                    selectedBookmarkId.value = bookmark.id
+                onSuccess = { result ->
+                    selectedBookmarkId.value = result.bookmark.id
                     analytics.track(UsageEvent.BOOKMARK_CREATED)
                     onSaved()
                 },
@@ -353,8 +365,8 @@ class PatternViewerViewModel
             val documentKey = uiState.value.documentKey ?: return setError(PatternBookmarkError.STALE_DOCUMENT)
             runMutation(
                 mutation = { bookmarkRepository.rename(projectId, documentKey, bookmarkId, name) },
-                onSuccess = { bookmark ->
-                    selectedBookmarkId.value = bookmark.id
+                onSuccess = { result ->
+                    selectedBookmarkId.value = result.bookmark.id
                     onSaved()
                 },
                 failureError = PatternBookmarkError.RENAME_FAILURE,
@@ -375,14 +387,15 @@ class PatternViewerViewModel
             val documentSelectionVersion = bookmarkDocumentSelectionVersion
             runMutation(
                 mutation = { bookmarkRepository.jumpTo(projectId, documentKey, bookmarkId) },
-                onSuccess = { bookmark ->
-                    selectedBookmarkId.value = bookmark.id
+                onSuccess = { result ->
+                    selectedBookmarkId.value = result.bookmark.id
                     analytics.track(UsageEvent.BOOKMARK_OPENED)
                     eventChannel.send(
                         PatternViewerEvent.BookmarkJumped(
                             requestId = nextRequestId++,
-                            bookmark = bookmark,
+                            bookmark = result.bookmark,
                             documentSelectionVersion = documentSelectionVersion,
+                            pausedFollowing = result.pausedFollowing,
                         ),
                     )
                 },
@@ -406,7 +419,7 @@ class PatternViewerViewModel
 
         private fun runMutation(
             mutation: suspend () -> PatternBookmarkMutationResult,
-            onSuccess: suspend (PatternBookmark) -> Unit,
+            onSuccess: suspend (PatternBookmarkMutationResult.Success) -> Unit,
             failureError: PatternBookmarkError,
         ) {
             if (operationState.value.isMutating) return
@@ -423,7 +436,7 @@ class PatternViewerViewModel
                     val result = mutation()
                     if (!isCurrentDocument()) return@launch
                     when (result) {
-                        is PatternBookmarkMutationResult.Success -> onSuccess(result.bookmark)
+                        is PatternBookmarkMutationResult.Success -> onSuccess(result)
                         PatternBookmarkMutationResult.EmptyName -> setError(PatternBookmarkError.EMPTY_NAME)
                         PatternBookmarkMutationResult.NameTooLong -> setError(PatternBookmarkError.NAME_TOO_LONG)
                         PatternBookmarkMutationResult.InvalidLocation -> setError(PatternBookmarkError.INVALID_LOCATION)

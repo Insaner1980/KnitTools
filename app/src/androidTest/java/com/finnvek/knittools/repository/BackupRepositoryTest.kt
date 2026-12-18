@@ -1487,6 +1487,55 @@ class BackupRepositoryTest {
             assertTrue(File(context.noBackupFilesDir, "manual-backup").listFiles().orEmpty().isEmpty())
         }
 
+    private fun omitColumns(
+        payload: File,
+        table: String,
+        vararg names: String,
+    ): Long {
+        val file = File(payload, "tables/$table.jsonl")
+        val rows = file.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
+        val omitted = names.map { JsonPrimitive(it) }
+        val kept = rows.first().indices.filter { rows.first()[it] !in omitted }
+        assertEquals(names.size, rows.first().size - kept.size)
+        file.writeText(
+            rows.joinToString("\n", postfix = "\n") { row -> JsonArray(kept.map(row::get)).toString() },
+        )
+        return rows.size.toLong() - 1
+    }
+
+    private fun removeHistorySnapshots(payload: File): Long =
+        omitColumns(payload, "counter_history", "linkedCounterDeltasJson", "sessionUndoJson")
+
+    @Test fun schema25RestoresAllMissingProjectSessionAndHistoryFieldsTogether() =
+        runBlocking {
+            seed()
+            val archive = File(directory, "schema25.knittools-backup")
+            repository.export(archive.toUri())
+            val payload = File(directory, "schema25").apply { mkdirs() }
+            val manifest = BackupArchive.extract(archive, payload)
+            omitColumns(payload, "counter_projects", "nextStep")
+            omitColumns(payload, "sessions", "counterUnit")
+            omitColumns(payload, "active_sessions", "counterUnit")
+            val historyRows = removeHistorySnapshots(payload)
+            assertTrue(historyRows > 0)
+            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 25))
+
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+
+            val projects = db.counterProjectDao().getAllProjectsOnce()
+            assertEquals(null, projects.single().nextStep)
+            assertEquals(1L, number("SELECT COUNT(*) FROM sessions WHERE counterUnit IS NULL"))
+            assertEquals(1L, number("SELECT COUNT(*) FROM active_sessions WHERE counterUnit IS NULL"))
+            assertEquals(
+                historyRows,
+                number(
+                    "SELECT COUNT(*) FROM counter_history " +
+                        "WHERE linkedCounterDeltasJson IS NULL AND sessionUndoJson IS NULL",
+                ),
+            )
+        }
+
     @Test fun legacyHistoryHeaderRequiresMatchingArchiveSchema() =
         runBlocking {
             seed()
@@ -1494,14 +1543,7 @@ class BackupRepositoryTest {
             repository.export(archive.toUri())
             val payload = File(directory, "history-payload").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            val history = File(payload, "tables/counter_history.jsonl")
-            val rows = history.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
-            val snapshotColumns = setOf(JsonPrimitive("linkedCounterDeltasJson"), JsonPrimitive("sessionUndoJson"))
-            val keptIndices = rows.first().indices.filter { rows.first()[it] !in snapshotColumns }
-            assertEquals(2, rows.first().size - keptIndices.size)
-            history.writeText(
-                rows.joinToString("\n", postfix = "\n") { row -> JsonArray(keptIndices.map(row::get)).toString() },
-            )
+            val historyRows = removeHistorySnapshots(payload)
             rewriteArchive(payload, archive, manifest)
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
             assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
@@ -1510,7 +1552,7 @@ class BackupRepositoryTest {
             prepare(archive.toUri())
             repository.restore(selectionId)
             assertEquals(
-                rows.size.toLong() - 1,
+                historyRows,
                 number(
                     "SELECT COUNT(*) FROM counter_history " +
                         "WHERE linkedCounterDeltasJson IS NULL AND sessionUndoJson IS NULL",
@@ -1538,15 +1580,7 @@ class BackupRepositoryTest {
 
             val payload = File(directory, "legacy-project-layout").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            val file = File(payload, "tables/counter_projects.jsonl")
-            val rows = file.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
-            val column = rows.first().indexOf(JsonPrimitive("nextStep"))
-            assertTrue(column >= 0)
-            file.writeText(
-                rows.joinToString("\n", postfix = "\n") { row ->
-                    JsonArray(row.filterIndexed { index, _ -> index != column }).toString()
-                },
-            )
+            omitColumns(payload, "counter_projects", "nextStep")
             rewriteArchive(payload, archive, manifest)
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
             rewriteArchive(payload, archive, manifest.copy(schemaVersion = 31))
@@ -1563,17 +1597,8 @@ class BackupRepositoryTest {
             repository.export(archive.toUri())
             val payload = File(directory, "legacy-session-units").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            for (table in listOf("sessions", "active_sessions")) {
-                val file = File(payload, "tables/$table.jsonl")
-                val rows = file.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
-                val unit = rows.first().indexOf(JsonPrimitive("counterUnit"))
-                assertTrue(unit >= 0)
-                file.writeText(
-                    rows.joinToString("\n", postfix = "\n") { row ->
-                        JsonArray(row.filterIndexed { index, _ -> index != unit }).toString()
-                    },
-                )
-            }
+            omitColumns(payload, "sessions", "counterUnit")
+            omitColumns(payload, "active_sessions", "counterUnit")
             rewriteArchive(payload, archive, manifest)
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
             rewriteArchive(payload, archive, manifest.copy(schemaVersion = 30))

@@ -33,8 +33,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -380,27 +382,29 @@ internal class PatternImageImportViewModel
             viewModelScope.launch(ioDispatcher) { storage.deleteStagedPage(page) }
         }
 
-        suspend fun applyAdjustment(
+        fun applyAdjustment(
             projectId: Long?,
             sessionId: String?,
             page: StagedPatternPage,
             adjustment: PatternImageAdjustment,
-        ): Boolean {
-            if (activeOperationId != null || !_uiState.value.canPreview) return false
-            val selection = PatternImageSelection(listOf(page))
-            val available =
-                withContext(ioDispatcher) {
-                    storage
-                        .restoreStagedSelection(context, projectId, sessionId, selection)
-                        ?.pages
-                        ?.singleOrNull()
-                        ?.byteCount == page.byteCount
-                }
-            if (!available || activeOperationId != null) return false
-            _uiState.value = _uiState.value.withAdjustment(projectId, sessionId, page, adjustment) ?: return false
-            persistState()
-            return true
-        }
+        ): Deferred<Boolean> =
+            viewModelScope.async {
+                if (activeOperationId != null || !_uiState.value.canPreview) return@async false
+                val selection = PatternImageSelection(listOf(page))
+                val available =
+                    withContext(ioDispatcher) {
+                        storage
+                            .restoreStagedSelection(context, projectId, sessionId, selection)
+                            ?.pages
+                            ?.singleOrNull()
+                            ?.byteCount == page.byteCount
+                    }
+                if (!available || activeOperationId != null) return@async false
+                _uiState.value =
+                    _uiState.value.withAdjustment(projectId, sessionId, page, adjustment) ?: return@async false
+                persistState()
+                true
+            }
 
         fun markPreviewFailed(
             pageId: String,

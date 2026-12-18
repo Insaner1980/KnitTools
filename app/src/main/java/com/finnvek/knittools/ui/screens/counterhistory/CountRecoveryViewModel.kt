@@ -18,12 +18,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.text.NumberFormat
 import java.time.Instant
@@ -116,8 +116,10 @@ internal class CountRecoveryViewModel
         private val openedPhotoId = savedStateHandle.getStateFlow<Long?>("openedPhotoId", null)
 
         val editorSource = savedStateHandle.getStateFlow<String?>("correctionSource", null)
-        val busy = MutableStateFlow(false)
-        val feedback = MutableStateFlow<CorrectionFeedback?>(null)
+        private val _busy = MutableStateFlow(false)
+        val busy = _busy.asStateFlow()
+        private val _feedback = MutableStateFlow<CorrectionFeedback?>(null)
+        val feedback = _feedback.asStateFlow()
 
         val uiState =
             if (projectId == null) {
@@ -163,21 +165,21 @@ internal class CountRecoveryViewModel
 
         fun openCorrection(source: CountCorrectionSource) {
             if (editorSource.value != null || busy.value || source.projectId != projectId) return
-            feedback.value = null
+            _feedback.value = null
             savedStateHandle["correctionSource"] = source.editorKey()
         }
 
         fun dismissCorrection() {
             if (!busy.value) {
                 savedStateHandle["correctionSource"] = null
-                feedback.value = null
+                _feedback.value = null
             }
         }
 
         fun discardStaleDraft(expected: String) {
             if (busy.value || editorSource.value != expected) return
             savedStateHandle["correctionSource"] = null
-            feedback.value = CorrectionFeedback.Changed
+            _feedback.value = CorrectionFeedback.Changed
         }
 
         fun saveCorrection(
@@ -213,19 +215,19 @@ internal class CountRecoveryViewModel
             write: suspend () -> Boolean,
         ) {
             if (busy.value) return
-            busy.value = true
-            feedback.value = null
+            _busy.value = true
+            _feedback.value = null
             viewModelScope.launch {
                 try {
-                    val applied = withContext(ioDispatcher) { write() }
+                    val applied = write()
                     savedStateHandle["correctionSource"] = null
-                    if (!applied) feedback.value = CorrectionFeedback.Changed
+                    if (!applied) _feedback.value = CorrectionFeedback.Changed
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    feedback.value = failure
+                    _feedback.value = failure
                 } finally {
-                    busy.value = false
+                    _busy.value = false
                 }
             }
         }

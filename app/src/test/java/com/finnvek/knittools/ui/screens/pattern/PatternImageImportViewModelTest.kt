@@ -146,8 +146,8 @@ class PatternImageAdjustmentViewModelTest : PatternImageImportTestFixture() {
                 )
             val model = viewModel(handle)
             val adjustment = PatternImageAdjustment(3, -35)
-            assertTrue(model.applyAdjustment(7L, "session-a", second, adjustment))
-            assertFalse(model.applyAdjustment(7L, "session-a", second, PatternImageAdjustment()))
+            assertTrue(model.applyAdjustment(7L, "session-a", second, adjustment).await())
+            assertFalse(model.applyAdjustment(7L, "session-a", second, PatternImageAdjustment()).await())
             model.moveEarlier(second.id)
             val expected = listOf(second.copy(adjustment = adjustment), first)
             assertEquals(
@@ -158,7 +158,7 @@ class PatternImageAdjustmentViewModelTest : PatternImageImportTestFixture() {
             every {
                 storage.restoreStagedSelection(context, 7L, "session-a", PatternImageSelection(listOf(first)))
             } returns null
-            assertFalse(model.applyAdjustment(7L, "session-a", first, adjustment))
+            assertFalse(model.applyAdjustment(7L, "session-a", first, adjustment).await())
             assertEquals(expected, model.uiState.value.selection.pages)
         }
 }

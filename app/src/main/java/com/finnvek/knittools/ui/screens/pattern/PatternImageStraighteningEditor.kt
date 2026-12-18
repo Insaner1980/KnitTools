@@ -80,6 +80,7 @@ internal fun PatternImageStraighteningEditor(
     onAdjustmentChange: (PatternImageAdjustment) -> Unit,
     onCancel: () -> Unit,
     onApply: () -> Unit,
+    applying: Boolean,
     canApply: Boolean,
     applyFailed: Boolean,
     modifier: Modifier = Modifier,
@@ -96,8 +97,10 @@ internal fun PatternImageStraighteningEditor(
                         .testTag("pattern-straighten-controls"),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                PatternFineRotation(draft, grid, onGridChange) { onAdjustmentChange(draft.copy(fineTenths = it)) }
-                PatternStraighteningActions(draft, onAdjustmentChange, onCancel, onApply, canApply)
+                PatternFineRotation(draft, grid, onGridChange, enabled = !applying) {
+                    onAdjustmentChange(draft.copy(fineTenths = it))
+                }
+                PatternStraighteningActions(draft, onAdjustmentChange, onCancel, onApply, canApply, applying)
                 if (applyFailed) {
                     Text(
                         stringResource(R.string.pattern_image_preview_unavailable),
@@ -183,6 +186,7 @@ private fun PatternFineRotation(
     draft: PatternImageAdjustment,
     grid: Boolean,
     onGridChange: (Boolean) -> Unit,
+    enabled: Boolean,
     onFineChange: (Int) -> Unit,
 ) {
     val fine = draft.fineTenths
@@ -236,14 +240,21 @@ private fun PatternFineRotation(
         PatternImageOutlinedIconButton(
             Icons.Default.Remove,
             stringResource(R.string.pattern_image_angle_decrease),
-            fine > MIN_FINE,
+            enabled && fine > MIN_FINE,
             { onFineChange((fine - 1).coerceAtLeast(MIN_FINE)) },
         )
-        PatternRotationSlider(fine, label, angle, onFineChange, Modifier.weight(1f).padding(horizontal = 8.dp))
+        PatternRotationSlider(
+            fine,
+            label,
+            angle,
+            onFineChange,
+            enabled,
+            Modifier.weight(1f).padding(horizontal = 8.dp),
+        )
         PatternImageOutlinedIconButton(
             Icons.Default.Add,
             stringResource(R.string.pattern_image_angle_increase),
-            fine < MAX_FINE,
+            enabled && fine < MAX_FINE,
             { onFineChange((fine + 1).coerceAtMost(MAX_FINE)) },
         )
     }
@@ -256,6 +267,7 @@ private fun PatternRotationSlider(
     label: String,
     angle: String,
     onFineChange: (Int) -> Unit,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.knitToolsColors.primaryReadable
@@ -271,6 +283,7 @@ private fun PatternRotationSlider(
     SideEffect { sliderState.value = fine.toFloat() }
     Slider(
         state = sliderState,
+        enabled = enabled,
         onValueChange = { onFineChange(it.roundToInt().coerceIn(MIN_FINE, MAX_FINE)) },
         modifier =
             modifier.testTag("pattern-straighten-slider").semantics {
@@ -305,6 +318,7 @@ private fun PatternStraighteningActions(
     onCancel: () -> Unit,
     onApply: () -> Unit,
     canApply: Boolean,
+    applying: Boolean,
 ) {
     val accent = MaterialTheme.knitToolsColors.primaryReadable
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
@@ -315,20 +329,21 @@ private fun PatternStraighteningActions(
             accent,
             Modifier.weight(1f),
             icon = Icons.AutoMirrored.Filled.RotateLeft,
+            enabled = !applying,
         )
         PatternStraighteningOutline(
             R.string.pattern_image_restore_original,
             { onAdjustmentChange(PatternImageAdjustment()) },
             secondary,
             Modifier.weight(1.25f),
-            enabled = draft != PatternImageAdjustment(),
+            enabled = !applying && draft != PatternImageAdjustment(),
         )
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PatternStraighteningOutline(R.string.cancel, onCancel, secondary, Modifier.weight(1f))
+        PatternStraighteningOutline(R.string.cancel, onCancel, secondary, Modifier.weight(1f), enabled = !applying)
         Button(
             onClick = onApply,
-            enabled = canApply,
+            enabled = canApply && !applying,
             modifier = Modifier.weight(1.25f).heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
         ) {

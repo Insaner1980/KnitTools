@@ -211,8 +211,6 @@ fun CounterWorkspace(
                     val metrics = measuredLayout.metrics
                     measuredLayout.copy(
                         minimumBodyHeight = 0.dp,
-                        sessionStripSpace =
-                            if (heroState.activeSession == null) 0.dp else measuredLayout.sessionStripSpace,
                         metrics = metrics.copy(controlsHeight = metrics.primaryTouchSize + metrics.undoSize),
                         compactStep = true,
                     )

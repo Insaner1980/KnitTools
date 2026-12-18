@@ -374,24 +374,29 @@ class CounterViewModel
             val saving = editor.copy(busy = true, error = null)
             nextStepEditorState.value = saving
             viewModelScope.launch {
-                val saved =
-                    try {
-                        if (complete) {
-                            repository.completeNextStep(editor.projectId, checkNotNull(editor.original))
-                        } else {
-                            repository.saveNextStep(editor.projectId, editor.original, editor.draft)
-                        }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        false
-                    }
+                val saved = persistNextStep(editor, complete)
                 nextStepEditorState.compareAndSet(
                     saving,
                     if (saved) null else editor.copy(error = R.string.next_step_write_failed),
                 )
             }
         }
+
+        private suspend fun persistNextStep(
+            editor: NextStepEditorState,
+            complete: Boolean,
+        ): Boolean =
+            try {
+                if (complete) {
+                    repository.completeNextStep(editor.projectId, checkNotNull(editor.original))
+                } else {
+                    repository.saveNextStep(editor.projectId, editor.original, editor.draft)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                false
+            }
 
         val onboardingState = onboardingStateRepository.state
         private val _projectSetupCelebration = MutableStateFlow<ProjectSetupVisit?>(null)

@@ -5207,14 +5207,36 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternDocumentViewport(re
     - interactionOverlay: STABLE (composable function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternFineRotation(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternFineRotation(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, enabled: kotlin.Boolean, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - draft: STABLE (class with no mutable properties)
     - grid: STABLE (primitive type)
     - onGridChange: STABLE (function type)
+    - enabled: STABLE (primitive type)
     - onFineChange: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportFooter(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, compactFooter: kotlin.Boolean, footerHeight: androidx.compose.ui.unit.Dp, onAddMore: kotlin.Function0<kotlin.Unit>, onCreate: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
+    - compactFooter: STABLE (primitive type)
+    - footerHeight: STABLE (marked @Stable or @Immutable)
+    - onAddMore: STABLE (function type)
+    - onCreate: STABLE (function type)
+    - onCancel: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportHeader(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, compactFooter: kotlin.Boolean, showPreviewHint: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
+    - compactFooter: STABLE (primitive type)
+    - showPreviewHint: STABLE (primitive type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportSurface(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, onAddMore: kotlin.Function0<kotlin.Unit>, onMoveEarlier: kotlin.Function1<kotlin.String, kotlin.Unit>, onMoveLater: kotlin.Function1<kotlin.String, kotlin.Unit>, onRemove: kotlin.Function1<kotlin.String, kotlin.Unit>, onCreate: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function1<kotlin.String, kotlin.Unit>, onApplyAdjustment: kotlin.coroutines.SuspendFunction2<com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Boolean>?): kotlin.Unit
@@ -5303,7 +5325,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternImageRemoveButton(pa
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageStraighteningEditor(painter: androidx.compose.ui.graphics.painter.Painter?, draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, canApply: kotlin.Boolean, applyFailed: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageStraighteningEditor(painter: androidx.compose.ui.graphics.painter.Painter?, draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, applying: kotlin.Boolean, canApply: kotlin.Boolean, applyFailed: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5314,6 +5336,7 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageStraighteningE
     - onAdjustmentChange: STABLE (function type)
     - onCancel: STABLE (function type)
     - onApply: STABLE (function type)
+    - applying: STABLE (primitive type)
     - canApply: STABLE (primitive type)
     - applyFailed: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
@@ -5405,6 +5428,19 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(
     - onCancelCamera: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternPreviewViewport(uri: kotlin.String, pageLabel: kotlin.String, painter: androidx.compose.ui.graphics.painter.Painter?, failed: kotlin.Boolean, viewportState: com.finnvek.knittools.ui.screens.counter.PhotoViewportState, updateViewport: kotlin.Function1<kotlin.Function1<com.finnvek.knittools.ui.screens.counter.PhotoViewportState, com.finnvek.knittools.ui.screens.counter.PhotoViewportState>, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - uri: STABLE (String is immutable)
+    - pageLabel: STABLE (String is immutable)
+    - painter: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - failed: STABLE (primitive type)
+    - viewportState: STABLE (class with no mutable properties)
+    - updateViewport: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineHandle(readingLine: com.finnvek.knittools.ui.screens.pattern.PatternReadingLine, position: com.finnvek.knittools.ui.screens.pattern.ReadingLineHandlePosition): kotlin.Unit
   skippable: true
   restartable: true
@@ -5443,7 +5479,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingOptionsMenu(e
     - actions: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternRotationSlider(fine: kotlin.Int, label: kotlin.String, angle: kotlin.String, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternRotationSlider(fine: kotlin.Int, label: kotlin.String, angle: kotlin.String, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>, enabled: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5451,6 +5487,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternRotationSlider(fine:
     - label: STABLE (String is immutable)
     - angle: STABLE (String is immutable)
     - onFineChange: STABLE (function type)
+    - enabled: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -5463,7 +5500,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternRowMarkerMenuItems(s
     - closeOverflowMenu: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningActions(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, canApply: kotlin.Boolean): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningActions(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, canApply: kotlin.Boolean, applying: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -5472,6 +5509,7 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningActions
     - onCancel: STABLE (function type)
     - onApply: STABLE (function type)
     - canApply: STABLE (primitive type)
+    - applying: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningOutline(label: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, color: androidx.compose.ui.graphics.Color, modifier: androidx.compose.ui.Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector?, enabled: kotlin.Boolean): kotlin.Unit

@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.datastore.AppLanguage
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import com.finnvek.knittools.ui.localizedTestContext
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertEquals
@@ -67,6 +68,33 @@ import java.text.NumberFormat
 class PatternImageImportSurfaceTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun angleControlsStayDisabledDuringApply() {
+        composeRule.setContent {
+            KnitToolsTheme(isDarkTheme = false) {
+                PatternImageStraighteningEditor(
+                    painter = null,
+                    draft = PatternImageAdjustment(1, 5),
+                    grid = true,
+                    onGridChange = {},
+                    onAdjustmentChange = {},
+                    onCancel = {},
+                    onApply = {},
+                    applying = true,
+                    canApply = true,
+                    applyFailed = false,
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("pattern-straighten-slider").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription(string(R.string.pattern_image_angle_decrease)).assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription(string(R.string.pattern_image_angle_increase)).assertIsNotEnabled()
+        composeRule.onNodeWithText(string(R.string.pattern_image_rotate_left)).assertIsNotEnabled()
+        composeRule.onNodeWithText(string(R.string.pattern_image_restore_original)).assertIsNotEnabled()
+        composeRule.onNodeWithText(string(R.string.pattern_image_apply_adjustment)).assertIsNotEnabled()
+    }
 
     // CPD-OFF: Compose-testin pintafixture pidetaan skenaarion yhteydessa.
     @Test

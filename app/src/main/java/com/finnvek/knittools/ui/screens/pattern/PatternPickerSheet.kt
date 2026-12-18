@@ -244,7 +244,12 @@ fun PatternPickerSheet(
                     onCancel = { imageImportViewModel.cancelImport(sessionId) },
                     onPreviewFailed = { imageImportViewModel.markPreviewFailed(it, sessionId) },
                     onApplyAdjustment = { page, adjustment ->
-                        imageImportViewModel.applyAdjustment(projectId, sessionId, page, adjustment)
+                        val pending = imageImportViewModel.applyAdjustment(projectId, sessionId, page, adjustment)
+                        try {
+                            pending.await()
+                        } finally {
+                            pending.cancel()
+                        }
                     },
                 )
             } else {

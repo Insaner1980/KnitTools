@@ -229,7 +229,7 @@ private fun CorrectionPreviewRow(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
-                Text(transition, style = style, softWrap = false)
+                Text(transition, style = style)
             }
         }
     }

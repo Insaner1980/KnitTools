@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
@@ -112,16 +113,6 @@ internal fun PatternImageImportSurface(
             )
         }
     }
-    val cameraRetake =
-        state.origin == PatternImageImportOrigin.CAMERA &&
-            canEditPages &&
-            (state.phase == PatternImageImportPhase.IDLE || state.phase == PatternImageImportPhase.ERROR) &&
-            state.selection.pages.isEmpty() &&
-            !state.cameraCapturePending
-    val footerScrollState = rememberScrollState()
-    LaunchedEffect(state.error) {
-        if (state.error != null) footerScrollState.scrollTo(0)
-    }
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 24.dp),
     ) {
@@ -129,57 +120,13 @@ internal fun PatternImageImportSurface(
             maxWidth >= 480.dp && maxHeight < 360.dp &&
                 LocalDensity.current.fontScale < FontScaleThresholds.LARGE
         val footerHeight = minOf(240.dp, maxHeight / 3)
-        val cancelText = stringResource(if (busy) R.string.pattern_image_cancel_conversion else R.string.cancel)
         Column(verticalArrangement = Arrangement.spacedBy(if (compactFooter) 8.dp else 12.dp)) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.pattern_image_import_title),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            maxItemsInEachRow = if (compactFooter) 2 else 1,
-                        ) {
-                            Text(
-                                text =
-                                    pluralStringResource(
-                                        if (pageCount > 1) {
-                                            R.plurals.pattern_images_selected_reorder
-                                        } else {
-                                            R.plurals.pattern_images_selected
-                                        },
-                                        pageCount,
-                                        pageCount,
-                                    ),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                            if (showPreviewHint) {
-                                Text(
-                                    text = stringResource(R.string.pattern_image_preview_hint),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                            }
-                        }
-
-                        if (state.duplicatesIgnored > 0) {
-                            Text(
-                                text =
-                                    pluralStringResource(
-                                        R.plurals.pattern_image_duplicates_ignored,
-                                        state.duplicatesIgnored,
-                                        state.duplicatesIgnored,
-                                    ),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
-                    }
+                    PatternImageImportHeader(state, compactFooter, showPreviewHint)
                 }
                 itemsIndexed(
                     items = state.selection.pages,
@@ -205,80 +152,159 @@ internal fun PatternImageImportSurface(
                 }
             }
 
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = footerHeight)
-                        .verticalScroll(footerScrollState),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                state.error?.let { error ->
-                    Text(
-                        text = stringResource(error.messageResource()),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                    )
-                }
+            PatternImageImportFooter(state, compactFooter, footerHeight, onAddMore, onCreate, onCancel)
+        }
+    }
+}
 
-                PatternImageProgress(state)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onAddMore,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        enabled =
-                            cameraRetake ||
-                                (
-                                    canEditPages &&
-                                        state.origin == PatternImageImportOrigin.GALLERY &&
-                                        pageCount < PatternImageImportLimits.MAX_PAGES
-                                ),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (cameraRetake) {
-                                    R.string.pattern_picker_camera_scan
-                                } else {
-                                    R.string.pattern_image_add_more
-                                },
-                            ),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    Button(
-                        onClick = onCreate,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        enabled =
-                            !busy &&
-                                (
-                                    state.attachmentPending ||
-                                        (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
-                                ),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.pattern_image_create_pdf), textAlign = TextAlign.Center)
-                    }
-                    if (compactFooter) {
-                        CancelButton(
-                            onClick = onCancel,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            text = cancelText,
-                        )
-                    }
-                }
-                if (!compactFooter) {
-                    CancelButton(
-                        onClick = onCancel,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        text = cancelText,
-                    )
-                }
+@Composable
+private fun PatternImageImportHeader(
+    state: PatternImageImportUiState,
+    compactFooter: Boolean,
+    showPreviewHint: Boolean,
+) {
+    val pageCount = state.selection.pages.size
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.pattern_image_import_title),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            maxItemsInEachRow = if (compactFooter) 2 else 1,
+        ) {
+            Text(
+                text =
+                    pluralStringResource(
+                        if (pageCount > 1) {
+                            R.plurals.pattern_images_selected_reorder
+                        } else {
+                            R.plurals.pattern_images_selected
+                        },
+                        pageCount,
+                        pageCount,
+                    ),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            if (showPreviewHint) {
+                Text(
+                    text = stringResource(R.string.pattern_image_preview_hint),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
+        }
+
+        if (state.duplicatesIgnored > 0) {
+            Text(
+                text =
+                    pluralStringResource(
+                        R.plurals.pattern_image_duplicates_ignored,
+                        state.duplicatesIgnored,
+                        state.duplicatesIgnored,
+                    ),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PatternImageImportFooter(
+    state: PatternImageImportUiState,
+    compactFooter: Boolean,
+    footerHeight: Dp,
+    onAddMore: () -> Unit,
+    onCreate: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val pageCount = state.selection.pages.size
+    val busy = state.isBusy
+    val canEditPages = !busy && !state.attachmentPending
+    val cameraRetake =
+        state.origin == PatternImageImportOrigin.CAMERA &&
+            canEditPages &&
+            (state.phase == PatternImageImportPhase.IDLE || state.phase == PatternImageImportPhase.ERROR) &&
+            state.selection.pages.isEmpty() &&
+            !state.cameraCapturePending
+    val footerScrollState = rememberScrollState()
+    LaunchedEffect(state.error) {
+        if (state.error != null) footerScrollState.scrollTo(0)
+    }
+    val cancelText = stringResource(if (busy) R.string.pattern_image_cancel_conversion else R.string.cancel)
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = footerHeight)
+                .verticalScroll(footerScrollState),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        state.error?.let { error ->
+            Text(
+                text = stringResource(error.messageResource()),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            )
+        }
+
+        PatternImageProgress(state)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedButton(
+                onClick = onAddMore,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                enabled =
+                    cameraRetake ||
+                        (
+                            canEditPages &&
+                                state.origin == PatternImageImportOrigin.GALLERY &&
+                                pageCount < PatternImageImportLimits.MAX_PAGES
+                        ),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (cameraRetake) {
+                            R.string.pattern_picker_camera_scan
+                        } else {
+                            R.string.pattern_image_add_more
+                        },
+                    ),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Button(
+                onClick = onCreate,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                enabled =
+                    !busy &&
+                        (
+                            state.attachmentPending ||
+                                (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
+                        ),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.pattern_image_create_pdf), textAlign = TextAlign.Center)
+            }
+            if (compactFooter) {
+                CancelButton(
+                    onClick = onCancel,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    text = cancelText,
+                )
+            }
+        }
+        if (!compactFooter) {
+            CancelButton(
+                onClick = onCancel,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                text = cancelText,
+            )
         }
     }
 }

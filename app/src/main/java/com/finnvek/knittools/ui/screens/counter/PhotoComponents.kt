@@ -319,7 +319,7 @@ private fun PhotoViewerContent(
                 viewportState = viewportState.value,
                 updateViewport = { transform -> viewportState.value = transform(viewportState.value) },
                 modifier = viewportModifier,
-                onLoadError = { if (readOnly) unavailable = true },
+                onLoadError = { unavailable = true },
             )
         }
     }
@@ -338,6 +338,7 @@ private fun PhotoViewerContent(
 
     BoxWithConstraints(modifier) {
         val captionMaxHeight = maxHeight * 0.36f
+        val detailsMaxHeight = (maxHeight - 48.dp).coerceAtLeast(0.dp) * 0.6f
         val details: @Composable (Modifier) -> Unit = { detailsModifier ->
             PhotoViewerDetails(
                 photo = photo,
@@ -352,13 +353,19 @@ private fun PhotoViewerContent(
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.align(Alignment.Top)) { close() }
                 photoViewport(Modifier.weight(1f).fillMaxHeight())
-                details(Modifier.width(336.dp))
+                details(Modifier.width(336.dp).verticalScroll(rememberScrollState()))
             }
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth()) { close() }
                 photoViewport(Modifier.weight(1f).fillMaxWidth())
-                details(Modifier.widthIn(max = 480.dp).fillMaxWidth())
+                details(
+                    Modifier
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth()
+                        .heightIn(max = detailsMaxHeight)
+                        .verticalScroll(rememberScrollState()),
+                )
             }
         }
     }

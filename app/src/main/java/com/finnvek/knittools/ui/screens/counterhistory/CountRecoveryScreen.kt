@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -200,66 +201,9 @@ private fun CountRecoveryContent(
                         LatestPhoto(state.latestPhoto, previewStatus, { previewStatus = it }, viewModel::selectPhoto)
                     }
                     if (state.latestPhoto != null) {
-                        item(key = "after") { RecoverySection(R.string.count_recovery_after) }
-                        if (state.days.isEmpty()) {
-                            item(key = "no-events") { RecoveryBody(stringResource(R.string.count_recovery_no_events)) }
-                        }
-                        state.days.forEach { day ->
-                            if (state.showDates) {
-                                item(key = "date:${day.key}") {
-                                    Text(day.date, style = MaterialTheme.typography.titleMedium)
-                                }
-                            }
-                            items(day.rows, key = { it.event.id }) { row ->
-                                RecoveryEvent(
-                                    row,
-                                    separator =
-                                        row.event.id !=
-                                            day.rows
-                                                .first()
-                                                .event.id,
-                                )
-                            }
-                        }
+                        recoveryTimeline(state)
                         if (usable) {
-                            if (undoId != null && source != null) {
-                                item(key = "undo-correction") {
-                                    RecoveryAction(
-                                        R.string.count_correction_undo,
-                                        onClick = {
-                                            if (source.stitchToReset > 0) {
-                                                confirmUndo = true
-                                            } else {
-                                                viewModel.undoCorrection(source, undoId)
-                                            }
-                                        },
-                                        enabled = !busy,
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.Undo,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(CounterDimens.CountRecoveryIcon),
-                                        )
-                                    }
-                                }
-                            } else {
-                                item(key = "compare") { RecoveryQuestion(state.comparisonCraft) }
-                                if (source != null) {
-                                    item(key = "correct-count") {
-                                        RecoveryAction(
-                                            R.string.count_correction_title,
-                                            onClick = { viewModel.openCorrection(source) },
-                                            enabled = !busy,
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Edit,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(CounterDimens.CountRecoveryIcon),
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                            recoveryActions(state, busy, viewModel) { confirmUndo = true }
                         }
                     }
                     if (feedback != null && editorKey == null) {
@@ -309,6 +253,78 @@ private fun CountRecoveryContent(
         state.openedPhoto?.let { photo ->
             key(photo.id) {
                 PhotoViewer(photo = photo, onDismiss = { viewModel.selectPhoto(null) })
+            }
+        }
+    }
+}
+
+private fun LazyListScope.recoveryTimeline(state: CountRecoveryUiState.Ready) {
+    item(key = "after") { RecoverySection(R.string.count_recovery_after) }
+    if (state.days.isEmpty()) {
+        item(key = "no-events") { RecoveryBody(stringResource(R.string.count_recovery_no_events)) }
+    }
+    state.days.forEach { day ->
+        if (state.showDates) {
+            item(key = "date:${day.key}") {
+                Text(day.date, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        items(day.rows, key = { it.event.id }) { row ->
+            RecoveryEvent(
+                row,
+                separator =
+                    row.event.id !=
+                        day.rows
+                            .first()
+                            .event.id,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.recoveryActions(
+    state: CountRecoveryUiState.Ready,
+    busy: Boolean,
+    viewModel: CountRecoveryViewModel,
+    onConfirmUndo: () -> Unit,
+) {
+    val source = state.correctionSource
+    val undoId = state.undoCorrectionId
+    if (undoId != null && source != null) {
+        item(key = "undo-correction") {
+            RecoveryAction(
+                R.string.count_correction_undo,
+                onClick = {
+                    if (source.stitchToReset > 0) {
+                        onConfirmUndo()
+                    } else {
+                        viewModel.undoCorrection(source, undoId)
+                    }
+                },
+                enabled = !busy,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Undo,
+                    contentDescription = null,
+                    modifier = Modifier.size(CounterDimens.CountRecoveryIcon),
+                )
+            }
+        }
+    } else {
+        item(key = "compare") { RecoveryQuestion(state.comparisonCraft) }
+        if (source != null) {
+            item(key = "correct-count") {
+                RecoveryAction(
+                    R.string.count_correction_title,
+                    onClick = { viewModel.openCorrection(source) },
+                    enabled = !busy,
+                ) {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(CounterDimens.CountRecoveryIcon),
+                    )
+                }
             }
         }
     }

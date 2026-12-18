@@ -82,10 +82,7 @@ class CounterHistoryRoomTest {
             assertEquals(initial.updatedAt, repository.getProject(id)?.updatedAt)
 
             val revised = "Neulo vielä kaksi kerrosta."
-            val count = async { repository.applyMainCounterChange(id, MainCounterChange.Increment) }
-            val update = async { repository.saveNextStep(id, instruction, revised) }
-            assertTrue(count.await())
-            assertTrue(update.await())
+            assertTrue(writeDuringIncrement(id) { repository.saveNextStep(id, instruction, revised) })
             assertTrue(repository.saveNextStep(other, null, "Virkkaa yksi kierros."))
             assertFalse(repository.completeNextStep(id, instruction))
             repository.updateProject(initial.copy(name = "Renamed"))
@@ -231,37 +228,46 @@ class CounterHistoryRoomTest {
             assertEquals(56 to 58, rows.first().let { it.previousValue to it.newValue })
         }
 
+    private suspend fun <T> writeDuringIncrement(
+        id: Long,
+        write: suspend () -> T,
+    ): T =
+        withTimeout(10_000) {
+            val dao = database.counterProjectDao()
+            val read = CompletableDeferred<Unit>()
+            val resume = CompletableDeferred<Unit>()
+            val pausingDao =
+                object : CounterProjectDao by dao {
+                    override suspend fun getProject(id: Long): CounterProjectEntity? {
+                        val project = dao.getProject(id)
+                        if (!read.isCompleted) {
+                            read.complete(Unit)
+                            resume.await()
+                        }
+                        return project
+                    }
+                }
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val paused = counterHistoryTestRepository(database, context, pausingDao)
+            val counterWrite = async { paused.applyMainCounterChange(id, MainCounterChange.Increment) }
+            read.await()
+            val competing = async(start = CoroutineStart.UNDISPATCHED) { write() }
+            try {
+                assertFalse(competing.isCompleted)
+            } finally {
+                resume.complete(Unit)
+            }
+            assertTrue(counterWrite.await())
+            competing.await()
+        }
+
     @Test fun pausedCounterTransactionPreservesCompetingNotesWriteAndHistory() =
         runBlocking {
             withTimeout(10_000) {
                 val dao = database.counterProjectDao()
                 val id = dao.insert(CounterProjectEntity(name = "Concurrent", count = 7, stepSize = 3, notes = "Base"))
-                val read = CompletableDeferred<Unit>()
-                val resume = CompletableDeferred<Unit>()
-                val pausingDao =
-                    object : CounterProjectDao by dao {
-                        override suspend fun getProject(id: Long): CounterProjectEntity? {
-                            val project = dao.getProject(id)
-                            if (!read.isCompleted) {
-                                read.complete(Unit)
-                                resume.await()
-                            }
-                            return project
-                        }
-                    }
-                val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-                val paused = counterHistoryTestRepository(database, context, pausingDao)
-                val counterWrite = async { paused.applyMainCounterChange(id, MainCounterChange.Increment) }
-                read.await()
-                val notesWrite =
-                    async(start = CoroutineStart.UNDISPATCHED) {
-                        repository.saveProjectNotes(id, "Base", "Edited notes")
-                    }
-                assertFalse(notesWrite.isCompleted)
-                resume.complete(Unit)
-
-                assertTrue(counterWrite.await())
-                assertTrue(notesWrite.await() is ProjectNotesSaveResult.Saved)
+                val result = writeDuringIncrement(id) { repository.saveProjectNotes(id, "Base", "Edited notes") }
+                assertTrue(result is ProjectNotesSaveResult.Saved)
                 val project = requireNotNull(dao.getProject(id))
                 assertEquals(10, project.count)
                 assertEquals("Edited notes", project.notes)

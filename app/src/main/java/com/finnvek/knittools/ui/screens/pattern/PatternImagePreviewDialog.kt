@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -120,6 +121,23 @@ internal fun PatternImagePreviewDialog(
             if (showEditor) editing = false else onDismiss()
         }
     }
+    val applyDraft: () -> Unit = {
+        if (!applying && onApplyAdjustment != null) {
+            applying = true
+            scope.launch {
+                try {
+                    if (onApplyAdjustment(page, draft)) {
+                        zoom.value = PhotoViewportState()
+                        editing = false
+                    } else {
+                        applyFailed = true
+                    }
+                } finally {
+                    applying = false
+                }
+            }
+        }
+    }
     val scheme = MaterialTheme.colorScheme
     val light = scheme.background.luminance() > 0.5f
     val chrome = if (light) scheme.background else scheme.surface
@@ -151,66 +169,35 @@ internal fun PatternImagePreviewDialog(
                     grid = grid,
                     onGridChange = { grid = it },
                     onAdjustmentChange = {
-                        quarterTurns = it.quarterTurns
-                        fineTenths = it.fineTenths
-                    },
-                    onCancel = dismiss,
-                    onApply = {
                         if (!applying) {
-                            applying = true
-                            scope.launch {
-                                try {
-                                    if (onApplyAdjustment(page, draft)) {
-                                        zoom.value = PhotoViewportState()
-                                        editing = false
-                                    } else {
-                                        applyFailed = true
-                                    }
-                                } finally {
-                                    applying = false
-                                }
-                            }
+                            quarterTurns = it.quarterTurns
+                            fineTenths = it.fineTenths
                         }
                     },
-                    canApply = source != null && !applying && !applyFailed,
+                    onCancel = dismiss,
+                    onApply = applyDraft,
+                    applying = applying,
+                    canApply = source != null && !applyFailed,
                     applyFailed = applyFailed,
                     modifier = Modifier.weight(1f),
                 )
             } else {
                 val painter = remember(source, page.adjustment) { source?.withPatternAdjustment(page.adjustment) }
                 val imageSize = painter?.intrinsicSize ?: Size.Zero
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth().background(scheme.scrim),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (failed) {
-                        Text(
-                            text = stringResource(R.string.pattern_image_preview_unavailable),
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.knitToolsColors.onPhotoScrim,
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                        )
-                    } else {
-                        PhotoViewportFrame(
-                            uri = uri,
-                            imageSize = imageSize,
-                            viewportState = zoom.value,
-                            updateViewport = { transform -> zoom.value = transform(zoom.value) },
-                            modifier =
-                                Modifier.fillMaxSize().onSizeChanged {
-                                    viewportSize = Size(it.width.toFloat(), it.height.toFloat())
-                                },
-                        ) { imageModifier ->
-                            if (painter != null) {
-                                Image(painter, pageLabel, imageModifier, contentScale = ContentScale.Fit)
-                            }
-                        }
-                        if (painter == null) {
-                            CircularProgressIndicator(color = MaterialTheme.knitToolsColors.onPhotoScrim)
-                        }
-                    }
-                }
+                PatternPreviewViewport(
+                    uri = uri,
+                    pageLabel = pageLabel,
+                    painter = painter,
+                    failed = failed,
+                    viewportState = zoom.value,
+                    updateViewport = { transform -> zoom.value = transform(zoom.value) },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .background(scheme.scrim)
+                            .onSizeChanged { viewportSize = Size(it.width.toFloat(), it.height.toFloat()) },
+                )
                 if (!failed) {
                     val state = zoom.value
                     PatternImageZoomControls(
@@ -233,6 +220,47 @@ internal fun PatternImagePreviewDialog(
                         canStraighten = painter != null,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PatternPreviewViewport(
+    uri: String,
+    pageLabel: String,
+    painter: Painter?,
+    failed: Boolean,
+    viewportState: PhotoViewportState,
+    updateViewport: ((PhotoViewportState) -> PhotoViewportState) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        if (failed) {
+            Text(
+                text = stringResource(R.string.pattern_image_preview_unavailable),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.knitToolsColors.onPhotoScrim,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            PhotoViewportFrame(
+                uri = uri,
+                imageSize = painter?.intrinsicSize ?: Size.Zero,
+                viewportState = viewportState,
+                updateViewport = updateViewport,
+                modifier = Modifier.fillMaxSize(),
+            ) { imageModifier ->
+                if (painter != null) {
+                    Image(painter, pageLabel, imageModifier, contentScale = ContentScale.Fit)
+                }
+            }
+            if (painter == null) {
+                CircularProgressIndicator(color = MaterialTheme.knitToolsColors.onPhotoScrim)
             }
         }
     }

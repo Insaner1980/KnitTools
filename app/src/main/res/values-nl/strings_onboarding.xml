@@ -99,7 +99,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_undo_title">Fouten ongedaan maken</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Met Ongedaan maken ga je stap voor stap terug door je recente wijzigingen.</string>
+    <string name="guide_continue_undo_body">Met Ongedaan maken draai je één wijziging per keer terug. Kies in het tellermenu Tellergeschiedenis → De tel kwijt? Vergelijk de tellerstand bij de foto met de latere wijzigingen. Kies zo nodig Tellerstand corrigeren en controleer de gekoppelde tellers voordat je opslaat.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_step_title">Meer dan één tellen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -111,7 +111,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_find_title">Vind het terug</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Een project waaraan je bent begonnen, staat bovenaan in Projecten, klaar om verder te gaan.</string>
+    <string name="guide_continue_find_body">Tik bij de teller op Volgende stap toevoegen en schrijf op waar je verdergaat. Als je project bovenaan in Projecten staat, zie je op de kaart je tekst en de laatste voortgangsfoto, als die er is. Tik bij de teller op het potlood om de stap te bewerken of als voltooid te markeren.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_widget_title">Tellen vanaf je startscherm</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -147,7 +147,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_camera_title">Papieren patronen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Fotografeer de pagina\'s en KnitTools maakt er een PDF van.</string>
+    <string name="guide_pattern_camera_body">Fotografeer de pagina’s van het patroon of kies afbeeldingen uit de galerij. Zet de pagina’s met de pijlen in de juiste volgorde. Tik op Pagina verwijderen om een afbeelding uit de pdf te laten. Tik op een afbeelding om in te zoomen. Staat de afbeelding scheef? Kies Afbeelding rechtzetten, pas de hoek aan en tik op Toepassen. Tik ten slotte op Patroon-PDF maken.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_yarn_title">Houd je garen op orde</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -183,7 +183,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_details_photos_title">Voortgangsfoto\'s</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Maak foto\'s terwijl je project groeit. De nieuwste wordt de projectfoto.</string>
+    <string name="guide_details_photos_body">Je kunt elke voortgangsfoto een naam geven. De nieuwste foto wordt de projectfoto. Bij de foto zie je de datum en de tellerstand op dat moment als die hoger was dan nul. Open de foto in de galerij om deze te delen of te verwijderen. Je moet de verwijdering bevestigen.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_tools_title">Berekenen, bijhouden en back-ups maken</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->

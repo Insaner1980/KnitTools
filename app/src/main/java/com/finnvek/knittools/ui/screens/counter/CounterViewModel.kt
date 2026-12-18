@@ -19,6 +19,7 @@ import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.analytics.counterDetail
 import com.finnvek.knittools.analytics.markCameraPhase
+import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
@@ -149,6 +150,7 @@ data class CounterUiState(
     val notes: String = "",
     val notesCreated: Boolean = false,
     val notesSaveFailed: Boolean = false,
+    val nextStep: String? = null,
     val sessionSeconds: Long = 0,
     val activeSession: ActiveWorkSession? = null,
     val sessionStartConflict: SessionStartConflict? = null,
@@ -202,6 +204,7 @@ data class CounterUiState(
     val dismissedReminderTrigger: DismissedReminderTrigger? = null,
     val projectCounters: List<ProjectCounter> = emptyList(),
     val latestPhotos: List<ProgressPhoto> = emptyList(),
+    val showCountRecoveryHint: Boolean = false,
     val linkedPattern: SavedPattern? = null,
     val projectDocuments: List<ProjectDocument> = emptyList(),
     val projectDocumentAvailability: Map<Long, Boolean> = emptyMap(),
@@ -338,6 +341,58 @@ class CounterViewModel
                 ),
             )
         val uiState: StateFlow<CounterUiState> = _uiState.asStateFlow()
+
+        private val nextStepEditorState = MutableStateFlow<NextStepEditorState?>(null)
+        internal val nextStepEditor = nextStepEditorState.asStateFlow()
+
+        internal fun openNextStepEditor() {
+            val project = _uiState.value
+            val id = project.projectId ?: return
+            if (nextStepEditorState.value?.busy == true) return
+            nextStepEditorState.value = NextStepEditorState(id, project.nextStep)
+        }
+
+        internal fun changeNextStepDraft(draft: String) {
+            nextStepEditorState.update { editor ->
+                editor?.let { if (it.busy) it else it.copy(draft = draft, error = null) }
+            }
+        }
+
+        internal fun dismissNextStepEditor() {
+            if (nextStepEditorState.value?.busy != true) nextStepEditorState.value = null
+        }
+
+        internal fun submitNextStep(complete: Boolean) {
+            val editor = nextStepEditorState.value ?: return
+            if (editor.busy || editor.projectId != _uiState.value.projectId) return
+            if (complete && editor.original == null) return
+            if (!complete && editor.draft.isBlank()) return
+            if (!complete && editor.draft.trim().length > BackupLimits.MAX_FIELD_CHARACTERS) {
+                nextStepEditorState.value = editor.copy(error = R.string.next_step_too_long)
+                return
+            }
+            val saving = editor.copy(busy = true, error = null)
+            nextStepEditorState.value = saving
+            viewModelScope.launch {
+                val saved =
+                    try {
+                        if (complete) {
+                            repository.completeNextStep(editor.projectId, checkNotNull(editor.original))
+                        } else {
+                            repository.saveNextStep(editor.projectId, editor.original, editor.draft)
+                        }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        false
+                    }
+                nextStepEditorState.compareAndSet(
+                    saving,
+                    if (saved) null else editor.copy(error = R.string.next_step_write_failed),
+                )
+            }
+        }
+
         val onboardingState = onboardingStateRepository.state
         private val _projectSetupCelebration = MutableStateFlow<ProjectSetupVisit?>(null)
         val projectSetupCelebration: StateFlow<ProjectSetupVisit?> = _projectSetupCelebration.asStateFlow()
@@ -929,7 +984,10 @@ class CounterViewModel
             restoring: Boolean = false,
         ) {
             projectSelectionVersion++
-            if (_uiState.value.projectId != project.id) invalidateProjectCompletion()
+            if (_uiState.value.projectId != project.id) {
+                invalidateProjectCompletion()
+                nextStepEditorState.value = null
+            }
             if (pendingReactivation?.projectId != project.id) dismissPendingReactivation()
             selectedLinkedYarnIds.value = project.yarnCardIds
 
@@ -1054,13 +1112,21 @@ class CounterViewModel
         }
 
         private fun clearSelectedProject() {
+            nextStepEditorState.value = null
             reminderCollectionJob?.cancel()
+            photoCollectionJob?.cancel()
             projectSelectionVersion++
             lastConfirmedCounterProject = null
             invalidateProjectCompletion()
             dismissPendingReactivation()
             savedStateHandle.remove<Long>(KEY_SELECTED_PROJECT_ID)
-            _uiState.update { it.copy(isRestoringProject = false, sessionStartConflict = null) }
+            _uiState.update {
+                it.copy(
+                    isRestoringProject = false,
+                    sessionStartConflict = null,
+                    showCountRecoveryHint = false,
+                )
+            }
         }
 
         private fun closeSelectedProject(selectionVersion: Long) {
@@ -2535,8 +2601,30 @@ class CounterViewModel
             photoCollectionJob?.cancel()
             photoCollectionJob =
                 viewModelScope.launch {
-                    photoRepository.getLatestPhotos(projectId).collect { photos ->
-                        _uiState.update { it.copy(latestPhotos = photos) }
+                    var checkedPhoto: ProgressPhoto? = null
+                    var displayable = false
+                    photoRepository.getLatestPhotos(projectId).collectLatest { photos ->
+                        val recent = photos.firstOrNull()?.copy(note = null)
+                        _uiState.update {
+                            it.copy(
+                                latestPhotos = photos,
+                                showCountRecoveryHint =
+                                    it.showCountRecoveryHint &&
+                                        (recent == checkedPhoto || (recent == null && it.latestPhotos.isEmpty())),
+                            )
+                        }
+                        val candidate =
+                            recent ?: photoRepository.findLatestComparisonPhoto(projectId)?.copy(note = null)
+                        if (candidate != checkedPhoto) {
+                            _uiState.update { it.copy(showCountRecoveryHint = false) }
+                            displayable =
+                                candidate != null &&
+                                candidate.projectId == projectId &&
+                                candidate.recordedCount != null &&
+                                photoRepository.canDisplayComparisonPhoto(candidate)
+                            checkedPhoto = candidate
+                        }
+                        _uiState.update { it.copy(showCountRecoveryHint = displayable && it.projectId == projectId) }
                     }
                 }
         }

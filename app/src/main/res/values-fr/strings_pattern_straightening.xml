@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">Redresser l’image</string>
+    <string name="pattern_image_straighten_close">Fermer le redressement de l’image</string>
+    <string name="pattern_image_fine_rotation">Réglage fin</string>
+    <string name="pattern_image_grid">Grille</string>
+    <string name="pattern_image_rotate_left">Pivoter de 90°</string>
+    <string name="pattern_image_restore_original">Rétablir l’original</string>
+    <string name="pattern_image_angle_decrease">Réduire l’angle de rotation</string>
+    <string name="pattern_image_angle_increase">Augmenter l’angle de rotation</string>
+    <string name="pattern_image_apply_adjustment">Appliquer</string>
+</resources>

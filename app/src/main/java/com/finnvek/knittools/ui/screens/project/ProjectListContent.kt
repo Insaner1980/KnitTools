@@ -28,6 +28,7 @@ data class ProjectListContent(
                     project.craftType,
                     project.mainCounterLabelType,
                     project.mainCounterCustomLabel,
+                    project.nextStep,
                 )
             }
 }

@@ -99,7 +99,7 @@
     <!-- Kumoamista käsittelevän opaskohdan otsikko. -->
     <string name="guide_continue_undo_title">Ångra misstag</string>
     <!-- Kumoaminen palauttaa viime muutoksia yksi painallus kerrallaan. -->
-    <string name="guide_continue_undo_body">Ångra går tillbaka genom dina senaste ändringar, ett tryck i taget.</string>
+    <string name="guide_continue_undo_body">Ångra tar tillbaka en ändring i taget. Välj Räknarhistorik → Tappade du räkningen? i räknarens meny. Se vad räknaren visade när du tog fotot och vad som ändrats sedan dess. Välj Korrigera värdet vid behov och kontrollera de länkade räknarna innan du sparar.</string>
     <!-- Askelkoon opaskohdan otsikko. -->
     <string name="guide_continue_step_title">Räkna mer än en åt gången</string>
     <!-- ×1 on painikkeiden välisen askelvalitsimen näkyvä merkintä; arvo on projektikohtainen. -->
@@ -111,7 +111,7 @@
     <!-- Keskeneräisen projektin löytämistä käsittelevä otsikko. -->
     <string name="guide_continue_find_title">Hitta tillbaka</string>
     <!-- Projects käyttää nykyisen Projektit-välilehden paikallistettua nimeä. -->
-    <string name="guide_continue_find_body">Ett projekt du har påbörjat väntar högst upp i Projekt, redo att fortsätta med.</string>
+    <string name="guide_continue_find_body">Tryck på Lägg till nästa steg i räknaren och skriv var du ska fortsätta. När projektet ligger överst i Projekt visar kortet texten och ditt senaste foto, om det finns ett. Tryck på pennan i räknaren för att ändra steget eller markera det som klart.</string>
     <!-- Aloitusnäytön laskemista käsittelevä otsikko. -->
     <string name="guide_continue_widget_title">Räkna från startskärmen</string>
     <!-- Widget tarkoittaa Androidin aloitusnäytön laskuripienoisohjelmaa. -->
@@ -147,7 +147,7 @@
     <!-- Paperiohjeen kuvaamisen opaskohdan otsikko. -->
     <string name="guide_pattern_camera_title">Pappersmönster</string>
     <!-- Valokuvista luodaan PDF; ei skanneri- tai tekstintunnistuslupausta. -->
-    <string name="guide_pattern_camera_body">Fotografera sidorna så gör KnitTools om dem till en PDF.</string>
+    <string name="guide_pattern_camera_body">Fotografera mönstrets sidor eller välj bilder från galleriet. Ändra sidornas ordning med pilarna. Tryck på Ta bort sida för att utelämna en bild från PDF-filen. Tryck på en bild för att förstora den. Om den är sned väljer du Räta upp bilden, justerar vinkeln och trycker på Använd. Tryck till sist på Skapa mönster-PDF.</string>
     <!-- Lankojen järjestämistä käsittelevän opasaiheen otsikko. -->
     <string name="guide_topic_yarn_title">Håll ordning på garnet</string>
     <!-- My Yarn käyttää täsmälleen nykyistä my_yarn_title-käännöstä. -->
@@ -183,7 +183,7 @@
     <!-- Edistymiskuvien opaskohdan otsikko. -->
     <string name="guide_details_photos_title">Projektfoton</string>
     <!-- Uusin edistymiskuva toimii projektin kuvana. -->
-    <string name="guide_details_photos_body">Ta foton medan projektet växer. Det senaste blir projektets bild.</string>
+    <string name="guide_details_photos_body">Du kan ge varje foto av arbetet ett namn. Det senaste fotot blir projektbild. Vid fotot visas datumet och räknarens värde när fotot togs, om värdet var över noll. Öppna fotot i galleriet för att dela eller ta bort det. Du måste bekräfta borttagningen.</string>
     <!-- Laskennan, seurannan ja varmuuskopioinnin opasaiheen otsikko. -->
     <string name="guide_topic_tools_title">Beräkna, följ upp och säkerhetskopiera</string>
     <!-- Insights käyttää nykyisen tilastovälilehden paikallistettua nimeä. -->

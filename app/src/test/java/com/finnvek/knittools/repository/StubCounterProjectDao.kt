@@ -41,6 +41,12 @@ open class StubCounterProjectDao(
 
     override suspend fun update(project: CounterProjectEntity) = Unit
 
+    override suspend fun updateNextStep(
+        id: Long,
+        expected: String?,
+        nextStep: String?,
+    ): Int = 0
+
     override suspend fun updateCounterState(
         id: Long,
         count: Int,

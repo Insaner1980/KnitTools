@@ -31,6 +31,40 @@ class MigrationTest {
     private val latestVersion = KNITTOOLS_DATABASE_VERSION
 
     @Test
+    fun migrate31to32KeepsProjectAndReminderDataWithNoNextStep() {
+        val name = "migration-test-next-step"
+        helper.createDatabase(name, 31).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO counter_projects
+                    (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName)
+                VALUES (1, 'Cowl', 86, 2, 1, 'Private notes', 1000, 2000, 'Sleeve')
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO row_reminders (id, projectId, targetRow, message, isCompleted, createdAt)
+                VALUES (1, 1, 86, 'Measure', 0, 1000)
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 32, true, *allMigrations).use { db ->
+            db.query("SELECT count, notes, sectionName, updatedAt, nextStep FROM counter_projects WHERE id = 1").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(86, it.getInt(0))
+                assertEquals("Private notes", it.getString(1))
+                assertEquals("Sleeve", it.getString(2))
+                assertEquals(2000L, it.getLong(3))
+                assertTrue(it.isNull(4))
+            }
+            db.query("SELECT message FROM row_reminders WHERE projectId = 1").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("Measure", it.getString(0))
+            }
+        }
+    }
+
+    @Test
     fun migrate30to31PreservesActiveAndCompletedSessionsWithoutGuessingUnits() {
         val name = "migration-test-session-units"
         helper.createDatabase(name, 1).use { db ->

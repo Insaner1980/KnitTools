@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vertailun otsikko ja avauspainike laskurihistoriassa. -->
+    <string name="count_recovery_title">Lost count?</string>
+    <!-- Päälaskurin ajantasainen lukema. -->
+    <string name="count_recovery_current">Counter now</string>
+    <!-- Paikka %1$s on laskurin lukeman positiivinen erotus kokonaislukuna. Lukeman historiallinen yksikkö ei ole tiedossa. -->
+    <string name="count_recovery_increase">The counter went up by %1$s after the photo.</string>
+    <!-- Projektin viimeisin saatavilla oleva edistymiskuva. -->
+    <string name="count_recovery_latest_photo">Latest progress photo</string>
+    <!-- Näytetään, kun projektilla ei ole saatavilla olevaa kuvaa. -->
+    <string name="count_recovery_no_photo">This project has no available progress photo.</string>
+    <!-- Kuvan avauspainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_open_photo">Enlarge progress photo</string>
+    <!-- Vihje näkyy, kun kuva on avattavissa. -->
+    <string name="count_recovery_photo_hint">Tap the photo to see it larger.</string>
+    <!-- Tiedosto löytyi, mutta kuvaa ei saatu ladattua. -->
+    <string name="count_recovery_image_unavailable">Could not open this photo.</string>
+    <!-- Vain kuvausajan jälkeen tallennettujen tapahtumien osio. -->
+    <string name="count_recovery_after">After the photo</string>
+    <!-- Laskurihistoriasta ei löytynyt kuvaushetken jälkeisiä tapahtumia. -->
+    <string name="count_recovery_no_events">There are no recorded counter changes after this photo.</string>
+    <!-- Neulojaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_knitting">Compare the photo with your work. How much have you knitted since it was taken?</string>
+    <!-- Virkkaajaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_crochet">Compare the photo with your work. How much have you crocheted since it was taken?</string>
+    <!-- Yksikötön vertailukysymys. -->
+    <string name="count_recovery_compare">Compare the photo with your work. Does the current count match your progress?</string>
+    <!-- Kuvakatselimen sulkemispainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_close_photo">Close progress photo</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">Lost count? Check the reading saved with your photo.</string>
+</resources>

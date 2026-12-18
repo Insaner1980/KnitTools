@@ -10,6 +10,11 @@ object ProjectCounterLogic {
     fun canLinkToMainCounter(counterType: ProjectCounterType): Boolean =
         counterType != ProjectCounterType.REPEAT_SECTION
 
+    fun countAfterMainCounterDelta(
+        count: Int,
+        delta: Long,
+    ): Int = (count.coerceAtLeast(0).toLong() + delta).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+
     fun enforceMainCounterLinkRules(counter: ProjectCounter): ProjectCounter =
         if (canLinkToMainCounter(counter.counterType)) {
             counter

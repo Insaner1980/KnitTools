@@ -243,6 +243,9 @@ fun PatternPickerSheet(
                     onCreate = { imageImportViewModel.createPatternPdf(sessionId) },
                     onCancel = { imageImportViewModel.cancelImport(sessionId) },
                     onPreviewFailed = { imageImportViewModel.markPreviewFailed(it, sessionId) },
+                    onApplyAdjustment = { page, adjustment ->
+                        imageImportViewModel.applyAdjustment(projectId, sessionId, page, adjustment)
+                    },
                 )
             } else {
                 PatternPickerSheetContent(

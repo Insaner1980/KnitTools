@@ -3,7 +3,6 @@ package com.finnvek.knittools.ui.screens.library
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,12 +48,8 @@ import com.finnvek.knittools.ui.components.CrossStitchGlyph
 import com.finnvek.knittools.ui.components.ProjectFilterOption
 import com.finnvek.knittools.ui.components.ProjectFilterPill
 import com.finnvek.knittools.ui.components.cardContainerColor
-import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
-import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.screens.counter.PhotoViewer
-import com.finnvek.knittools.ui.screens.counter.progressPhotoCaption
-import com.finnvek.knittools.ui.theme.knitToolsColors
-import java.util.Date
+import com.finnvek.knittools.ui.screens.counter.ProgressPhotoGrid
 
 // Data-luokat AllPhotosScreen-parametrien ryhmittelyyn (S107)
 data class AllPhotosState(
@@ -267,35 +259,33 @@ private fun PhotoGrid(
     onPhotoClick: (ProgressPhoto) -> Unit,
     gridState: LazyGridState,
 ) {
-    LazyVerticalGrid(
-        columns = PhotoGridCells,
-        state = gridState,
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(filteredPhotos, key = { it.id }) { photo ->
-            val projectName =
-                projectMap[photo.projectId]?.name ?: stringResource(R.string.new_project_name_format, photo.projectId)
-            PhotoGridItem(
-                photo = photo,
-                projectName = projectName,
-                isSelectMode = state.isSelectMode,
-                isSelected = photo.id in state.selectedPhotoIds,
-                onClick = {
-                    if (state.isSelectMode) {
-                        actions.onToggleSelection(photo.id)
-                    } else {
-                        onPhotoClick(photo)
-                    }
-                },
-                onLongClick = {
-                    if (!state.isSelectMode) {
-                        actions.onEnterSelectMode(photo.id)
-                    }
-                },
-            )
-        }
+    ProgressPhotoGrid(
+        photos = filteredPhotos,
+        gridState = gridState,
+        padding = PaddingValues(horizontal = 16.dp),
+        showHint = !state.isSelectMode,
+        projectName = { photo ->
+            projectMap[photo.projectId]?.name ?: stringResource(R.string.new_project_name_format, photo.projectId)
+        },
+    ) { photo, details ->
+        PhotoGridItem(
+            photo = photo,
+            details = details,
+            isSelectMode = state.isSelectMode,
+            isSelected = photo.id in state.selectedPhotoIds,
+            onClick = {
+                if (state.isSelectMode) {
+                    actions.onToggleSelection(photo.id)
+                } else {
+                    onPhotoClick(photo)
+                }
+            },
+            onLongClick = {
+                if (!state.isSelectMode) {
+                    actions.onEnterSelectMode(photo.id)
+                }
+            },
+        )
     }
 }
 
@@ -303,14 +293,12 @@ private fun PhotoGrid(
 @Composable
 private fun PhotoGridItem(
     photo: ProgressPhoto,
-    projectName: String,
+    details: @Composable () -> Unit,
     isSelectMode: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val dateFormat = rememberLocaleDateFormat("MMMd")
-
     val backgroundColor = cardContainerColor(selected = isSelected)
 
     Surface(
@@ -342,24 +330,7 @@ private fun PhotoGridItem(
                             .clip(MaterialTheme.shapes.medium),
                     contentScale = ContentScale.Crop,
                 )
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Text(
-                        text = projectName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.knitToolsColors.primaryReadable,
-                    )
-                    progressPhotoCaption(photo)?.let { caption ->
-                        Text(
-                            text = caption,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    Text(
-                        text = dateFormat.format(Date(photo.createdAt)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                details()
             }
 
             if (isSelectMode) {

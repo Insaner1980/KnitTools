@@ -1271,6 +1271,7 @@ private fun ProjectListContent(
                                     craftType = ck.craftType,
                                     mainCounterLabelType = ck.mainCounterLabelType,
                                     mainCounterCustomLabel = ck.mainCounterCustomLabel,
+                                    nextStep = ck.nextStep,
                                 ),
                             sessionStatus =
                                 workSessionHeroStatusText(
@@ -1283,6 +1284,8 @@ private fun ProjectListContent(
                             onClickLabel = stringResource(R.string.project_card_open_overview_action),
                             onOpenCounter = { actions.onOpenCounter(ck.projectId) },
                             showProgressPercent = true,
+                            showResumption = true,
+                            photoUri = state.latestPhotoUris[ck.projectId],
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }

@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,6 +8,61 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PatternImageImportStateTest {
+    @Test
+    fun `old drafts restore with zero adjustment and persisted out of range values are bounded`() {
+        val legacy = """[{"id":"a","sourceUri":"a","stagedPath":"p","byteCount":1,"width":200,"height":120}]"""
+        val page = decodeStagedPatternPages(legacy).single()
+        assertEquals(PatternImageAdjustment(), page.adjustment)
+        val adjusted = page.copy(adjustment = PatternImageAdjustment(3, -35))
+        assertEquals(adjusted, decodeStagedPatternPages(encodeStagedPatternPages(listOf(adjusted))).single())
+        val invalid = page.copy(adjustment = PatternImageAdjustment(-5, 751))
+        assertEquals(
+            PatternImageAdjustment(3, 150),
+            decodeStagedPatternPages(encodeStagedPatternPages(listOf(invalid))).single().adjustment,
+        )
+    }
+
+    @Test
+    fun `accepted metadata follows a page through reorder append removal and retry`() {
+        val original = page("a", 1)
+        val corrected = page("b", 1)
+        val third = page("c", 1)
+        val adjustment = PatternImageAdjustment(3, -35)
+        val state =
+            PatternImageImportUiState(7, "session", selection = PatternImageSelection(listOf(original, corrected)))
+        val accepted = requireNotNull(state.withAdjustment(7, "session", corrected, adjustment))
+        val reordered = accepted.selection.moveEarlier(1).remove(original.id)
+        val appended = reordered.append(listOf(third)) as PatternImageAppendResult.Accepted
+        assertEquals(listOf(corrected.copy(adjustment = adjustment), third), appended.selection.pages)
+        val failed = accepted.copy(phase = PatternImageImportPhase.ERROR, error = PatternImageImportError.CONVERSION)
+        assertEquals(accepted.selection, failed.beginConversion()?.selection)
+        assertEquals(
+            state.selection,
+            accepted.withAdjustment(7, "session", accepted.selection.pages[1], PatternImageAdjustment())?.selection,
+        )
+    }
+
+    @Test
+    fun `stale invalid busy or pending pages cannot accept an adjustment`() {
+        val page = page("a", 1)
+        val state = PatternImageImportUiState(7, "session", selection = PatternImageSelection(listOf(page)))
+        val adjustment = PatternImageAdjustment(3, -35)
+        assertNull(state.withAdjustment(8, "session", page, adjustment))
+        assertNull(state.withAdjustment(7, "old-session", page, adjustment))
+        assertNull(state.withAdjustment(7, "session", page.copy(stagedPath = "other-path"), adjustment))
+        val blocked =
+            listOf(
+                state.copy(attachmentPending = true),
+                state.copy(pickerRequestId = "pending"),
+                state.copy(cameraCapturePending = true),
+                state.copy(invalidPageIds = setOf(page.id)),
+            ) +
+                PatternImageImportPhase.entries
+                    .filterNot { it in setOf(PatternImageImportPhase.READY, PatternImageImportPhase.ERROR) }
+                    .map { state.copy(phase = it) }
+        blocked.forEach { assertNull(it.withAdjustment(7, "session", page, adjustment)) }
+    }
+
     @Test
     fun `late preview failure preserves a replaced page and a pending attachment`() {
         val original = page("old", 10L)

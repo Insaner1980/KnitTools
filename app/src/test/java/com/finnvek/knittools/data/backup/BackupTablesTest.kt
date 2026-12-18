@@ -79,6 +79,22 @@ class BackupTablesTest {
         assertThrows(BackupException::class.java) { readCounterHistory(directory) }
     }
 
+    @Test fun projectLayoutsBeforeSchema32RestoreAnEmptyNextStep() {
+        val folder = temporary.newFolder()
+        val file = File(folder, "tables/counter_projects.jsonl").apply { requireNotNull(parentFile).mkdirs() }
+        file.writeText("[\"id\",\"name\"]\n[7,\"Wool\"]\n")
+        val columns = listOf("id", "name", "nextStep")
+        for (version in 25..31) {
+            BackupTables.read(folder, "counter_projects", columns, schemaVersion = version) {
+                assertEquals(JsonNull, it["nextStep"])
+                assertEquals(JsonPrimitive(7), it["id"])
+            }
+        }
+        assertThrows(BackupException::class.java) {
+            BackupTables.read(folder, "counter_projects", columns) { error("Invalid header was accepted") }
+        }
+    }
+
     private fun schema27HistoryFixture(): File {
         val directory = temporary.newFolder()
         counterHistoryFile(directory).writeText("[\"id\",\"linkedCounterDeltasJson\",\"projectId\"]\n[1,\"{}\",7]\n")

@@ -93,13 +93,14 @@ internal class BackupIdentityMap(
             // Restore creates a new session identity and requires a new timing review.
             if ("sessionUndoJson" in row) row["sessionUndoJson"] = JsonNull
             row["linkedCounterDeltasJson"]?.takeUnless { it == JsonNull }?.let { value ->
-                val deltas = LinkedCounterDeltas.decode(value.jsonPrimitive.content)
+                val snapshot = LinkedCounterDeltas.decodeSnapshot(value.jsonPrimitive.content)
                 val rebased =
-                    deltas
+                    snapshot.deltas
                         .mapNotNull { (id, delta) ->
                             ids["project_counters"]?.get(id)?.let { it to delta }
                         }.toMap()
-                row["linkedCounterDeltasJson"] = JsonPrimitive(LinkedCounterDeltas.encode(rebased))
+                val photoId = snapshot.photoId?.let { ids["progress_photos"]?.get(it) }
+                row["linkedCounterDeltasJson"] = JsonPrimitive(LinkedCounterDeltas.encode(rebased, photoId))
             }
         }
         if (table == "active_sessions") resetSessionAnchors(row)

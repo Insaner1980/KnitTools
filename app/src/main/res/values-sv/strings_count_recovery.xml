@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_recovery_title">Tappade du räkningen?</string>
+    <string name="count_recovery_current">Räknaren nu</string>
+    <string name="count_recovery_increase">Räknaren har ökat med %1$s sedan bilden togs.</string>
+    <string name="count_recovery_latest_photo">Senaste framstegsbilden</string>
+    <string name="count_recovery_no_photo">Det finns ingen tillgänglig framstegsbild för det här projektet.</string>
+    <string name="count_recovery_open_photo">Förstora framstegsbilden</string>
+    <string name="count_recovery_photo_hint">Tryck på bilden för att förstora den.</string>
+    <string name="count_recovery_image_unavailable">Det gick inte att öppna bilden.</string>
+    <string name="count_recovery_after">Efter bilden</string>
+    <string name="count_recovery_no_events">Inga ändringar av räknaren har registrerats efter bilden.</string>
+    <string name="count_recovery_compare_knitting">Jämför bilden med ditt arbete. Hur mycket har du stickat sedan bilden togs?</string>
+    <string name="count_recovery_compare_crochet">Jämför bilden med ditt arbete. Hur mycket har du virkat sedan bilden togs?</string>
+    <string name="count_recovery_compare">Jämför bilden med ditt arbete. Stämmer räknaren med hur långt du har kommit?</string>
+    <string name="count_recovery_close_photo">Stäng framstegsbilden</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">Tappade du räkningen? Se talet som sparats med bilden.</string>
+</resources>

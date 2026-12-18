@@ -19,6 +19,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
@@ -57,6 +58,45 @@ class ProgressPhotoRepository
                 .getPhotosForProject(projectId)
                 .observeAvailable()
                 .retryOnRepositoryReadFailure()
+
+        fun observeComparisonPhotos(projectId: Long): Flow<List<ProgressPhoto>> =
+            dao
+                .getPhotosForProject(projectId)
+                .observeAvailable(pruneMissing = false)
+                .retryOnRepositoryReadFailure()
+
+        internal suspend fun comparisonPhotosOnce(projectId: Long): List<ProgressPhoto> =
+            dao.getPhotosForProject(projectId).first().mapNotNull(::availableComparisonPhoto)
+
+        // The recent-photo list can be empty even with an available photo beyond its window.
+        internal suspend fun findLatestComparisonPhoto(projectId: Long): ProgressPhoto? =
+            withContext(ioDispatcher) {
+                try {
+                    transactionRunner.run {
+                        var offset = 0
+                        var selected: ProgressPhoto?
+                        do {
+                            val page = dao.getLatestPhotos(projectId, offset = offset).first()
+                            selected = page.firstNotNullOfOrNull(::availableComparisonPhoto)
+                            offset += page.size
+                        } while (selected == null && page.isNotEmpty())
+                        selected
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+            }
+
+        private fun availableComparisonPhoto(photo: ProgressPhotoEntity): ProgressPhoto? =
+            photo.takeIf { storage.photoAvailability(context, it.photoUri) == PhotoAvailability.Available }?.toDomain()
+
+        internal suspend fun canDisplayComparisonPhoto(photo: ProgressPhoto): Boolean =
+            withContext(ioDispatcher) { isDecodableComparisonPhoto(photo) }
+
+        internal fun isDecodableComparisonPhoto(photo: ProgressPhoto): Boolean =
+            storage.isDecodablePhoto(context, photo.photoUri)
 
         fun getLatestPhotos(projectId: Long): Flow<List<ProgressPhoto>> =
             dao
@@ -204,7 +244,9 @@ class ProgressPhotoRepository
         }
 
         @OptIn(ExperimentalCoroutinesApi::class)
-        private fun Flow<List<ProgressPhotoEntity>>.observeAvailable(): Flow<List<ProgressPhoto>> =
+        private fun Flow<List<ProgressPhotoEntity>>.observeAvailable(
+            pruneMissing: Boolean = true,
+        ): Flow<List<ProgressPhoto>> =
             transformLatest { photos ->
                 var retryDelay = 1_000L
                 do {
@@ -223,7 +265,7 @@ class ProgressPhotoRepository
                                     }
 
                                     PhotoAvailability.Missing -> {
-                                        dao.delete(photo.id)
+                                        if (pruneMissing) dao.delete(photo.id)
                                         null
                                     }
                                 }

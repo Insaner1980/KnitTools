@@ -99,7 +99,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_undo_title">Fehler rückgängig machen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Mit Rückgängig gehst du deine letzten Änderungen Schritt für Schritt zurück.</string>
+    <string name="guide_continue_undo_body">Mit Rückgängig nimmst du jeweils eine Änderung zurück. Wähle im Zählermenü Zählerverlauf → Verzählt? Vergleiche den beim Foto gespeicherten Zählerstand mit den späteren Änderungen. Wähle bei Bedarf Zählerstand korrigieren und prüfe vor dem Speichern die verknüpften Zähler.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_step_title">Mehr als eins zählen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -111,7 +111,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_find_title">Wiederfinden</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Ein angefangenes Projekt wartet oben unter Projekte, damit du direkt weitermachen kannst.</string>
+    <string name="guide_continue_find_body">Tippe im Zähler auf Arbeitsschritt hinzufügen und notiere, wo du weitermachst. Steht das Projekt unter Projekte ganz oben, siehst du auf der Karte deine Notiz und, falls vorhanden, das letzte Fortschrittsfoto. Tippe im Zähler auf den Stift, um den Schritt zu bearbeiten oder als erledigt zu markieren.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_widget_title">Vom Startbildschirm aus zählen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -147,7 +147,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_camera_title">Anleitungen auf Papier</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Fotografiere die Seiten, und KnitTools macht daraus eine PDF.</string>
+    <string name="guide_pattern_camera_body">Fotografiere die Seiten der Anleitung oder wähle Bilder aus der Galerie. Sortiere die Seiten mit den Pfeilen. Tippe auf Seite entfernen, um ein Bild aus der PDF-Datei wegzulassen. Tippe zum Vergrößern auf ein Bild. Ist es schief, wähle Bild ausrichten, stelle den Winkel ein und tippe auf Anwenden. Tippe zum Schluss auf Anleitungs-PDF erstellen.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_yarn_title">Garn übersichtlich verwalten</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -183,7 +183,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_details_photos_title">Fortschrittsfotos</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Mach Fotos, während dein Projekt wächst. Das neueste wird zum Projektbild.</string>
+    <string name="guide_details_photos_body">Gib deinem Fortschrittsfoto auf Wunsch einen Namen. Das neueste Foto wird zum Projektbild. Beim Foto siehst du das Datum und den damaligen Zählerstand, sofern er größer als null war. Öffne das Foto in der Galerie, um es zu teilen oder zu löschen. Das Löschen musst du bestätigen.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_tools_title">Berechnen, erfassen und sichern</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->

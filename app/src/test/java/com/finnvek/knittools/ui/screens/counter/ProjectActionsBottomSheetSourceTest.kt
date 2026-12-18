@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.screens.counter
 
 import com.finnvek.knittools.ProjectSourceFiles
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,6 +52,17 @@ class ProjectActionsBottomSheetSourceTest {
                 text.contains("""name="project_actions_section_counter_tools""""),
             )
         }
+    }
+
+    @Test
+    fun `count recovery hint has distinct translations for all supported languages`() {
+        val translations =
+            ProjectSourceFiles.configuredResourceDirectories().associateWith { directory ->
+                ProjectSourceFiles.textResources(directory).getValue("counter_history_recovery_hint").textContent
+            }
+        assertEquals(12, translations.size)
+        assertEquals(12, translations.values.toSet().size)
+        assertEquals("Kadotitko laskun? Tarkista lukema kuvasta.", translations["values-fi"])
     }
 
     @Test

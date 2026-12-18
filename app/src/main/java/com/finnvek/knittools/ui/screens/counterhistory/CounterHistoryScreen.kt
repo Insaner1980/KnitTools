@@ -38,27 +38,32 @@ fun CounterHistoryScreen(
     onBack: () -> Unit,
     onProjectMissing: () -> Unit,
     isCurrentEntry: Boolean,
+    onCountRecovery: () -> Unit,
 ) {
     val viewModel: CounterHistoryViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val locale = rememberCurrentLocale()
-    val use24Hour = LocalUse24HourTime.current
-    val zone = ZoneId.systemDefault()
-    val format =
-        remember(locale, use24Hour, zone) {
-            CounterHistoryFormat(
-                locale,
-                zone,
-                localizedDateTimePattern(locale, "yMMMd"),
-                localizedDateTimePattern(locale, if (use24Hour) "Hm" else "hm"),
-            )
-        }
+    val format = rememberCounterHistoryFormat()
     LaunchedEffect(viewModel, format) { viewModel.setFormat(format) }
     val currentOnProjectMissing by rememberUpdatedState(onProjectMissing)
     LaunchedEffect(state.projectMissing, isCurrentEntry) {
         if (state.projectMissing && isCurrentEntry) currentOnProjectMissing()
     }
-    CounterHistoryContent(state, onBack)
+    CounterHistoryContent(state, onBack, onCountRecovery = onCountRecovery)
+}
+
+@Composable
+internal fun rememberCounterHistoryFormat(): CounterHistoryFormat {
+    val locale = rememberCurrentLocale()
+    val use24Hour = LocalUse24HourTime.current
+    val zone = ZoneId.systemDefault()
+    return remember(locale, use24Hour, zone) {
+        CounterHistoryFormat(
+            locale,
+            zone,
+            localizedDateTimePattern(locale, "yMMMd"),
+            localizedDateTimePattern(locale, if (use24Hour) "Hm" else "hm"),
+        )
+    }
 }
 
 @Composable
@@ -66,6 +71,7 @@ internal fun CounterHistoryContent(
     state: CounterHistoryUiState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onCountRecovery: (() -> Unit)? = null,
 ) {
     ToolScreenScaffold(
         contentWidthPolicy = ContentWidthPolicy.ListDetail,
@@ -92,6 +98,9 @@ internal fun CounterHistoryContent(
                     // Projektin nimi samana osiomerkkinä kuin istuntohistoriassa, ei omana roosana otsikkona.
                     item(key = "project") {
                         ProjectNameLabel(name = state.projectName)
+                    }
+                    if (onCountRecovery != null) {
+                        item(key = "count-recovery") { CountRecoveryButton(onClick = onCountRecovery) }
                     }
                     if (state.days.isEmpty()) {
                         item(key = "empty") { CounterHistoryEmpty() }
@@ -128,15 +137,7 @@ private fun CounterHistoryEmpty() {
 
 @Composable
 private fun CounterHistoryEvent(row: CounterHistoryRow) {
-    val action =
-        stringResource(
-            when (row.event.action) {
-                CounterHistoryAction.INCREASE -> R.string.counter_history_increase
-                CounterHistoryAction.DECREASE -> R.string.counter_history_decrease
-                CounterHistoryAction.RESET -> R.string.counter_history_reset
-                CounterHistoryAction.CHANGED -> R.string.counter_history_changed
-            },
-        )
+    val action = stringResource(row.event.action.labelRes())
     val description =
         stringResource(
             R.string.counter_history_event_description,

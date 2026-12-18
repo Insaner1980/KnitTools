@@ -183,6 +183,24 @@
     <string name="pattern_page_number">Numéro de page</string>
     <string name="pattern_page_indicator">Page %1$d sur %2$d</string>
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
+    <!-- Koko näytön ohjekuvan otsikko. -->
+    <!-- Ohjesivujen tarkistusnäkymässä, kun ainakin yhden kuvan voi avata ja suoristaa. -->
+    <string name="pattern_image_preview_hint">Touchez l’image pour l’agrandir ou la redresser.</string>
+    <string name="pattern_image_preview_title">Image du modèle</string>
+    <!-- Pikkukuvan saavutettava nimi. %1$s on käännetty sivunumero ja sivumäärä. -->
+    <string name="pattern_image_preview_open">Ouvrir l’image du modèle, %1$s</string>
+    <!-- Ohjekuvan sulkupainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_close">Fermer l’image du modèle</string>
+    <!-- Ohjekuvan suurennuspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_in">Agrandir</string>
+    <!-- Ohjekuvan pienennyspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_out">Réduire</string>
+    <!-- Ohje kuvan suurentamiseen kahdella sormella. -->
+    <string name="pattern_image_preview_pinch">Écartez deux doigts pour agrandir l’image.</string>
+    <!-- Ohje koko kuvan palauttamiseen, kun kuvaa on suurennettu. -->
+    <string name="pattern_image_preview_reset">Touchez deux fois pour afficher l’image entière.</string>
+    <!-- Ohjekuvan lataus epäonnistui esikatselussa. -->
+    <string name="pattern_image_preview_unavailable">Impossible d’afficher cette image.</string>
     <string name="pattern_previous_page">Page précédente</string>
     <string name="pattern_next_page">Page suivante</string>
     <string name="pattern_picker_add_new">Ajouter un modèle</string>
@@ -194,12 +212,20 @@
     <string name="pattern_picker_choose_images">Choisir des images</string>
     <string name="pattern_image_import_title">Vérifier les pages du modèle</string>
     <plurals name="pattern_images_selected"><item quantity="one">%1$d image sélectionnée</item><item quantity="many">%1$d images sélectionnées</item><item quantity="other">%1$d images sélectionnées</item></plurals>
+    <!-- Tarkistusnäkymän rivillä valittujen kuvien määrä ja ohje sivujen järjestämiseen. -->
+    <plurals name="pattern_images_selected_reorder">
+        <item quantity="one">%1$d image. Triez les pages avec les flèches.</item>
+        <item quantity="many">%1$d images. Triez-les avec les flèches.</item>
+        <item quantity="other">%1$d images. Triez-les avec les flèches.</item>
+    </plurals>
     <string name="pattern_images_document_label">%1$s, photos du modèle</string>
     <string name="pattern_images_document_fallback">Photos du modèle</string>
     <string name="pattern_image_add_more">En ajouter</string>
     <string name="pattern_image_move_earlier">Déplacer la page %1$d plus tôt</string>
     <string name="pattern_image_move_later">Déplacer la page %1$d plus tard</string>
     <string name="pattern_image_remove_page">Supprimer la page %1$d</string>
+    <!-- Ohjesivun poistopainikkeen näkyvä teksti ilman sivunumeroa. -->
+    <string name="pattern_image_remove_page_label">Supprimer la page</string>
     <string name="pattern_image_create_pdf">Créer le PDF du modèle</string>
     <string name="pattern_image_conversion_progress">Création de la page %1$d sur %2$d</string>
     <string name="pattern_image_attaching">Ajout du PDF du modèle</string>
@@ -672,7 +698,9 @@
     <string name="take_photo">Prendre une photo</string>
     <string name="progress_photos">Photos de progression</string>
     <string name="counters_list_empty">Aucun compteur supplémentaire</string>
-    <string name="photo_count_label_format">Valeur %d</string>
+    <string name="photo_count_label_format">Valeur %1$s</string>
+    <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
+    <string name="progress_photo_browse_hint">Touchez une photo pour l’ouvrir. Vous pouvez ensuite la partager ou la supprimer.</string>
     <string name="share_photo">Partager</string>
     <string name="photo_share_failed">Impossible de partager la photo.</string>
     <string name="delete_photo">Supprimer la photo</string>

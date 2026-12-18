@@ -413,7 +413,9 @@ class ProgressPhotoRepositoryDomainApiTest {
         override fun getLatestPhotos(
             projectId: Long,
             limit: Int,
-        ): Flow<List<ProgressPhotoEntity>> = flowOf(progressPhotos.filter { it.projectId == projectId }.take(limit))
+            offset: Int,
+        ): Flow<List<ProgressPhotoEntity>> =
+            flowOf(progressPhotos.filter { it.projectId == projectId }.drop(offset).take(limit))
 
         override fun getPhotoCount(projectId: Long): Flow<Int> =
             flowOf(progressPhotos.count { it.projectId == projectId })

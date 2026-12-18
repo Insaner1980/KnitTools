@@ -99,7 +99,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_undo_title">Fortryd fejl</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Fortryd går tilbage gennem dine seneste ændringer, ét tryk ad gangen.</string>
+    <string name="guide_continue_undo_body">Fortryd annullerer én ændring ad gangen. Vælg Tællerhistorik → Mistet tællingen? i tællerens menu. Sammenlign tællerstanden, da du tog billedet, med de senere ændringer. Vælg Ret tællerstanden, og tjek de tilknyttede tællere, før du gemmer.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_step_title">Tæl mere end én</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -111,7 +111,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_find_title">Find det igen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Et projekt, du har startet, venter øverst i Projekter, klar til at fortsætte.</string>
+    <string name="guide_continue_find_body">Tryk på Tilføj næste trin på tælleren, og skriv, hvor du vil fortsætte. Når projektet står øverst i Projekter, viser kortet din tekst og det seneste billede, hvis du har taget et. Tryk på blyanten på tælleren for at redigere trinnet eller markere det som udført.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_continue_widget_title">Tæl fra din startskærm</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -147,7 +147,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_pattern_camera_title">Papirmønstre</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Tag billeder af siderne, så laver KnitTools dem om til en PDF.</string>
+    <string name="guide_pattern_camera_body">Tag billeder af opskriftens sider, eller vælg billeder fra galleriet. Brug pilene til at ændre rækkefølgen. Tryk på Fjern side for at udelade et billede fra PDF’en. Tryk på et billede for at zoome ind. Er siden skæv, så vælg Ret billedet op, juster vinklen, og tryk på Anvend. Tryk til sidst på Opret opskrifts-PDF.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_yarn_title">Hold styr på garnet</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
@@ -183,7 +183,7 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_details_photos_title">Billeder af fremskridt</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Tag billeder, efterhånden som projektet vokser. Det nyeste bliver projektets billede.</string>
+    <string name="guide_details_photos_body">Tag et billede af arbejdet, og giv det eventuelt et navn. Det nyeste billede bliver projektets billede. Du kan se datoen og tællerstanden, da billedet blev taget, hvis tallet var over nul. Åbn billedet i galleriet for at dele eller slette det. Du skal bekræfte sletningen.</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_tools_title">Beregn, følg med og sikkerhedskopiér</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->

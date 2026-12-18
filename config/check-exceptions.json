@@ -479,7 +479,8 @@
         "db.openHelper.writableDatabase.execSQL( \"UPDATE pattern_annotations SET kind = 'CHART_TRACKER', payloadJson = ?\", arrayOf(payload), )",
         "db.openHelper.writableDatabase.execSQL(\"UPDATE project_yarn_notes SET savedYarnCardId = 999\")",
         "db.openHelper.writableDatabase.execSQL(\"DELETE FROM project_counters\")",
-        "sql.execSQL( \"INSERT INTO `$table` (${columns.joinToString( \",\", ) { \"`${it.name}`\" }}) VALUES (${columns.joinToString(\",\") { \"?\" }})\", values.toTypedArray(), )"
+        "sql.execSQL( \"INSERT INTO `$table` (${columns.joinToString( \",\", ) { \"`${it.name}`\" }}) VALUES (${columns.joinToString(\",\") { \"?\" }})\", values.toTypedArray(), )",
+        "sql.execSQL( \"UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, \" + \"linkedCounterDeltasJson = ?, sessionUndoJson = ?\", arrayOf( LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId), CounterSessionUndo.outsideSessionSnapshot, ), )"
       ]
     },
     {
@@ -679,14 +680,11 @@
       "expires": "2027-11-30",
       "tracking": "local-review:knittools-mobsf-hardcoded-counter-reminder-key",
       "sourcePath": "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterWorkspaceSections.kt",
-      "selector": "key = \"active-reminder-alert\"",
+      "selector": "key = \"counter-hero\"",
       "findingPath": "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterWorkspaceSections.kt",
       "findingSelectors": [
-        "key = \"active-reminder-alert\"",
-        "key = \"active-work-session\"",
         "key = \"counter-hero-reveal-gap\"",
         "key = \"counter-hero\"",
-        "key = \"counter-supporting-controls\"",
         "key = \"extra-counters-title\"",
         "key = \"project-content\""
       ]
@@ -1432,7 +1430,9 @@
         "db.execSQL(\"INSERT INTO onboarding_projects (draftId, projectId) VALUES ('starter', 1)\")",
         "db.execSQL(\"UPDATE counter_history SET linkedCounterDeltasJson = '{\\\"20\\\":-2}' WHERE id = 1\")",
         "db.execSQL( \"\"\" INSERT INTO counter_projects ( id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt ) VALUES (2, 'New project', 0, 0, 1, '', 3000, 3000) \"\"\".trimIndent(), )",
-        "db.execSQL( \"\"\" INSERT INTO saved_patterns ( source, name, designerName, availability, originalUrl, canonicalUrl, isAvailableOffline, savedAt, updatedAt ) VALUES ('OTHER', 'New pattern', '', 'unknown', '', '', 0, 5000, 5000) \"\"\".trimIndent(), )"
+        "db.execSQL( \"\"\" INSERT INTO saved_patterns ( source, name, designerName, availability, originalUrl, canonicalUrl, isAvailableOffline, savedAt, updatedAt ) VALUES ('OTHER', 'New pattern', '', 'unknown', '', '', 0, 5000, 5000) \"\"\".trimIndent(), )",
+        "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName) VALUES (1, 'Cowl', 86, 2, 1, 'Private notes', 1000, 2000, 'Sleeve') \"\"\".trimIndent(), )",
+        "db.execSQL( \"\"\" INSERT INTO row_reminders (id, projectId, targetRow, message, isCompleted, createdAt) VALUES (1, 1, 86, 'Measure', 0, 1000) \"\"\".trimIndent(), )"
       ]
     },
     {
@@ -1870,7 +1870,8 @@
         "db.execSQL( \"CREATE UNIQUE INDEX IF NOT EXISTS `index_project_creation_receipts_projectId` \" + \"ON `project_creation_receipts` (`projectId`)\", )",
         "db.execSQL( \"\"\" UPDATE sqlite_sequence SET seq = MAX(seq, COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'saved_patterns'), 0)) WHERE name = 'saved_patterns_new' \"\"\".trimIndent(), )",
         "db.execSQL(\"DROP TABLE `saved_patterns`\")",
-        "db.execSQL(\"ALTER TABLE `saved_patterns_new` RENAME TO `saved_patterns`\")"
+        "db.execSQL(\"ALTER TABLE `saved_patterns_new` RENAME TO `saved_patterns`\")",
+        "db.execSQL(\"ALTER TABLE counter_projects ADD COLUMN nextStep TEXT\")"
       ]
     },
     {
@@ -13277,6 +13278,43 @@
       "reviewedLine": 20,
       "reviewedLineSha256": [
         "7a0b098fbd4d539dc833772726e0b6999198b88173eb4a289cf77fc050b99830"
+      ]
+    },
+    {
+      "id": "knittools-mobsf-count-recovery-test-sql",
+      "tool": "mobsfscan",
+      "rule": "android_kotlin_sql_raw_query",
+      "scope": "Exact SQLite fault fixtures in CountRecoveryRuntimeTest.kt",
+      "reason": "These isolated Android tests use literal SQL to corrupt a synthetic session zone and inject and remove a deliberate write failure. No external query input reaches the fixture.",
+      "owner": "project-maintainers",
+      "added": "2026-12-18",
+      "expires": "2027-11-30",
+      "tracking": "local-review:android-check-20261217T235905986-45e41734",
+      "sourcePath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryRuntimeTest.kt",
+      "selector": "correction_test_failure",
+      "findingPath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryRuntimeTest.kt",
+      "findingSelectors": [
+        "db.execSQL(\"UPDATE active_sessions SET startZoneId = 'Invalid/Zone'\")",
+        "db.execSQL( \"CREATE TRIGGER correction_test_failure BEFORE INSERT ON counter_history \" + \"WHEN NEW.action = 'correction' BEGIN SELECT RAISE(ABORT, 'fixture failure'); END\", )",
+        "db.execSQL(\"DROP TRIGGER correction_test_failure\")"
+      ]
+    },
+    {
+      "id": "knittools-mobsf-next-step-test-sql",
+      "tool": "mobsfscan",
+      "rule": "android_kotlin_sql_raw_query",
+      "scope": "Exact SQLite fault fixture in NextStepRuntimeTest.kt",
+      "reason": "The isolated Android test installs and removes a fixed temporary trigger to prove the Next step editor handles a failed write. It never runs against a user database.",
+      "owner": "project-maintainers",
+      "added": "2026-12-18",
+      "expires": "2027-11-30",
+      "tracking": "local-review:android-check-20261217T235905986-45e41734",
+      "sourcePath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/NextStepRuntimeTest.kt",
+      "selector": "stage06_fail_write",
+      "findingPath": "app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/NextStepRuntimeTest.kt",
+      "findingSelectors": [
+        "sqlite.execSQL( \"CREATE TRIGGER stage06_fail_write BEFORE UPDATE OF nextStep ON counter_projects \" + \"BEGIN SELECT RAISE(ABORT, 'test'); END\", )",
+        "sqlite.execSQL(\"DROP TRIGGER IF EXISTS stage06_fail_write\")"
       ]
     }
   ]

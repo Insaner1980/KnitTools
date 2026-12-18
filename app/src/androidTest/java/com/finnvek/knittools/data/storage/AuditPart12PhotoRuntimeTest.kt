@@ -12,6 +12,7 @@ import com.finnvek.knittools.repository.ProgressPhotoRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -30,7 +31,7 @@ class AuditPart12PhotoRuntimeTest {
             val source = File(context.cacheDir, "$name.png")
             try {
                 writeTestBitmap(source)
-                db.counterProjectDao().insert(CounterProjectEntity(id = projectId, name = "Synthetic note"))
+                db.counterProjectDao().insert(CounterProjectEntity(id = projectId, name = "Synthetic note", count = 42))
                 val repository =
                     ProgressPhotoRepository(
                         db.progressPhotoDao(),
@@ -43,10 +44,13 @@ class AuditPart12PhotoRuntimeTest {
                 repository.savePhoto(projectId, source.toUri(), 42, "a".repeat(99) + "\uD83D\uDE00")
                 val original = db.progressPhotoDao().getAllPhotosOnce().single()
                 assertEquals("a".repeat(99), original.note)
+                assertEquals(42, original.rowNumber)
+                db.counterProjectDao().updateCount(projectId, 45, original.createdAt + 1)
                 val values =
                     listOf(
                         null to null,
                         "" to null,
+                        " \n " to null,
                         "a".repeat(99) to "a".repeat(99),
                         "a".repeat(100) to "a".repeat(100),
                         "a".repeat(101) to "a".repeat(100),
@@ -145,6 +149,62 @@ class AuditPart12PhotoRuntimeTest {
     }
 
     @Test
+    fun oversizedJpegUsesFullTargetAndPreservesExifOrientation() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        check(context.packageName.endsWith(".activepolicytest"))
+        val directory = File(context.cacheDir, "photo-target-${UUID.randomUUID()}").apply { mkdirs() }
+        try {
+            val source = File(directory, "source.jpg")
+            val bitmap = Bitmap.createBitmap(2_048, 1_536, Bitmap.Config.ARGB_8888)
+            try {
+                android.graphics.Canvas(bitmap).apply {
+                    drawColor(Color.BLUE)
+                    save()
+                    clipRect(0, 0, bitmap.width / 2, bitmap.height)
+                    drawColor(Color.RED)
+                    restore()
+                }
+                source.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+            } finally {
+                bitmap.recycle()
+            }
+            ExifInterface(source.path).apply {
+                setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
+                saveAttributes()
+            }
+
+            val output = File(directory, "output.jpg")
+            val storage = ProgressPhotoStorage()
+            assertTrue(storage.compressAndSave(context, source.toUri(), output))
+            val decoded = requireNotNull(BitmapFactory.decodeFile(output.path))
+            try {
+                assertEquals(1_440, decoded.width)
+                assertEquals(1_920, decoded.height)
+                assertTrue(Color.red(decoded.getPixel(720, 480)) > 200)
+                assertTrue(Color.blue(decoded.getPixel(720, 1_440)) > 200)
+            } finally {
+                decoded.recycle()
+            }
+
+            val empty = File(directory, "empty.jpg").apply { createNewFile() }
+            val missing = File(directory, "missing.jpg")
+            val truncated =
+                File(directory, "truncated.jpg").apply {
+                    val bytes = source.readBytes()
+                    writeBytes(bytes.copyOf(bytes.size / 2))
+                }
+            val failedOutput = File(directory, "failed.jpg")
+            for (invalid in listOf(empty, missing, truncated)) {
+                assertFalse(storage.compressAndSave(context, invalid.toUri(), failedOutput))
+                assertFalse(failedOutput.exists())
+            }
+            assertFalse(storage.compressAndSave(context, source.toUri(), directory))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun progressPhotoLongEdgeBoundaryProducesBoundedReadableJpeg() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         check(context.packageName.endsWith(".activepolicytest"))
@@ -163,9 +223,8 @@ class AuditPart12PhotoRuntimeTest {
                 assertTrue(ProgressPhotoStorage().compressAndSave(context, source.toUri(), output))
                 val decoded = requireNotNull(BitmapFactory.decodeFile(output.path))
                 try {
-                    assertTrue(decoded.width in 1..1920)
-                    assertTrue(decoded.height in 1..1920)
-                    if (edge <= 1920) assertEquals(edge, decoded.width)
+                    assertEquals(minOf(edge, 1920), decoded.width)
+                    assertEquals(20, decoded.height)
                 } finally {
                     decoded.recycle()
                 }

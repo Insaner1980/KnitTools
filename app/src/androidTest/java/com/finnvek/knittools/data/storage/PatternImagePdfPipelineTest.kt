@@ -2,13 +2,18 @@ package com.finnvek.knittools.data.storage
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.pdf.PdfRenderer
 import android.media.ExifInterface
 import android.os.ParcelFileDescriptor
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import com.finnvek.knittools.ui.screens.pattern.PatternImageImportLimits
 import com.finnvek.knittools.ui.screens.pattern.PatternImageSelection
 import com.finnvek.knittools.ui.screens.pattern.StagedPatternPage
@@ -26,6 +31,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.util.Base64
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class PatternImagePdfPipelineTest {
@@ -39,6 +45,83 @@ class PatternImagePdfPipelineTest {
         File(context.filesDir, "pattern_captures/$projectId/session-a").deleteRecursively()
         fixtureDir.deleteRecursively()
         File(context.filesDir, "pattern_pdfs/$projectId").deleteRecursively()
+    }
+
+    @Test
+    fun adjustedPagesRenderEveryCornerInTheCorrectOrientation() {
+        val source = File(fixtureDir, "corners.png")
+        val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.MAGENTA)
+        val corners = floatArrayOf(8f, 8f, 312f, 8f, 8f, 232f, 312f, 232f)
+        val image = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888)
+        try {
+            image.eraseColor(Color.GRAY)
+            val canvas = Canvas(image)
+            val paint = Paint()
+            colors.forEachIndexed { index, color ->
+                paint.color = color
+                canvas.drawCircle(corners[index * 2], corners[index * 2 + 1], 7f, paint)
+            }
+            source.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        } finally {
+            image.recycle()
+        }
+        val unchanged = source.readBytes()
+        val angles = listOf(0 to 0, 0 to -35, 0 to 35, 1 to 0, 2 to 0, 3 to 0, 3 to -35, 0 to -150, 0 to 150)
+        val pages =
+            angles.mapIndexed { index, (turns, fine) ->
+                page(source, "$index").copy(adjustment = PatternImageAdjustment(turns, fine))
+            }
+        val pdf = runBlocking { storage.convertImagesToPdf(context, projectId, pages, "corners.pdf") { _, _ -> } }
+        assertTrue(source.readBytes().contentEquals(unchanged))
+        requireNotNull(context.contentResolver.openFileDescriptor(pdf.first.toUri(), "r")).use { descriptor ->
+            PdfRenderer(descriptor).use { renderer ->
+                assertEquals(angles.size, renderer.pageCount)
+                angles.forEachIndexed { index, (turns, fine) ->
+                    renderer.openPage(index).use { page ->
+                        verifyRotatedCorners(page, turns, fine, corners, colors)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun verifyRotatedCorners(
+        page: PdfRenderer.Page,
+        turns: Int,
+        fine: Int,
+        corners: FloatArray,
+        colors: List<Int>,
+    ) {
+        if (fine == 0) {
+            assertEquals(if (turns % 2 == 0) 320 else 240, page.width)
+            assertEquals(if (turns % 2 == 0) 240 else 320, page.height)
+        }
+        val points = corners.copyOf()
+        Matrix().apply {
+            setRotate(turns * 90f + fine / 10f, 160f, 120f)
+            postTranslate(page.width / 2f - 160f, page.height / 2f - 120f)
+            mapPoints(points)
+        }
+        val rendered = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+        try {
+            page.render(rendered, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            colors.forEachIndexed { index, color ->
+                assertColorNear(
+                    color,
+                    rendered.getPixel(points[index * 2].roundToInt(), points[index * 2 + 1].roundToInt()),
+                )
+            }
+            if (fine != 0) assertColorNear(Color.WHITE, rendered.getPixel(0, 0))
+            if (InstrumentationRegistry.getArguments().getString("closedTestingEvidence") == "true") {
+                val evidence = File(requireNotNull(context.getExternalFilesDir(null)), "closed-testing-evidence")
+                evidence.mkdirs()
+                File(evidence, "pdf-corners-${turns}x$fine.png").outputStream().use {
+                    assertTrue(rendered.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+            }
+        } finally {
+            rendered.recycle()
+        }
     }
 
     // CPD-OFF: PDF-renderointifixture pidetaan sivujarjestystestin yhteydessa.

@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -23,6 +25,7 @@ import com.finnvek.knittools.ui.components.mainCounterLabelText
 import com.finnvek.knittools.ui.components.mainCounterTargetStatus
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.layout.AdaptiveLayoutSize
+import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.FontScaleThresholds
 import com.finnvek.knittools.ui.theme.ProjectListDimens
@@ -37,9 +40,8 @@ internal data class CounterHeroMetrics(
     val minusVisualSize: Dp,
     val undoSize: Dp,
     val controlsMaxWidth: Dp,
+    val controlsHeight: Dp = primaryTouchSize + CounterDimens.CounterUndoVerticalSpacing + undoSize,
 ) {
-    val controlsHeight: Dp get() = primaryTouchSize + CounterDimens.CounterUndoVerticalSpacing + undoSize
-
     companion object {
         val Regular = scaled(1f)
         val Large = scaled(CounterDimens.LargeHeroScale)
@@ -58,6 +60,18 @@ internal data class CounterHeroMetrics(
 }
 
 internal val LocalCounterHeroMetrics = staticCompositionLocalOf { CounterHeroMetrics.Regular }
+
+// Keep the glyph size and remove only the extra leading above and below the large digits.
+internal fun Modifier.compactNumberSpacing(compact: Boolean): Modifier =
+    if (!compact) {
+        this
+    } else {
+        layout { measurable, constraints ->
+            val number = measurable.measure(constraints)
+            val inset = minOf(ComponentDimens.ContentPadding.roundToPx(), number.height / 8)
+            layout(number.width, number.height - 2 * inset) { number.placeRelative(0, -inset) }
+        }
+    }
 
 internal fun counterRepeatToRowSpacing(compact: Boolean): Dp =
     if (compact) CounterDimens.CounterRepeatToRowCompactSpacing else CounterDimens.CounterRepeatToRowSpacing
@@ -104,6 +118,7 @@ internal data class CounterHeroLayout(
     val forceInlineSessionStrip: Boolean = false,
     val sessionStripSpace: Dp = 0.dp,
     val supportingControlsPlacement: SupportingControlsPlacement = SupportingControlsPlacement.InHero,
+    val compactStep: Boolean = false,
 )
 
 /**

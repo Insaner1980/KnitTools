@@ -24,11 +24,13 @@ interface ProgressPhotoDao {
     fun getPhotosForProject(projectId: Long): Flow<List<ProgressPhotoEntity>>
 
     @Query(
-        "SELECT * FROM progress_photos WHERE projectId = :projectId ORDER BY createdAt DESC, id DESC LIMIT :limit",
+        "SELECT * FROM progress_photos WHERE projectId = :projectId " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
     )
     fun getLatestPhotos(
         projectId: Long,
         limit: Int = 5,
+        offset: Int = 0,
     ): Flow<List<ProgressPhotoEntity>>
 
     @Query("SELECT COUNT(*) FROM progress_photos WHERE projectId = :projectId")

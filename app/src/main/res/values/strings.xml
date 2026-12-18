@@ -181,6 +181,24 @@
     <string name="pattern_page_number">Page number</string>
     <string name="pattern_page_indicator">Page %1$d of %2$d</string>
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
+    <!-- Koko näytön ohjekuvan otsikko. -->
+    <!-- Ohjesivujen tarkistusnäkymässä, kun ainakin yhden kuvan voi avata ja suoristaa. -->
+    <string name="pattern_image_preview_hint">Tap an image to zoom in or straighten it.</string>
+    <string name="pattern_image_preview_title">Pattern image</string>
+    <!-- Pikkukuvan saavutettava nimi. %1$s on käännetty sivunumero ja sivumäärä. -->
+    <string name="pattern_image_preview_open">Open pattern image, %1$s</string>
+    <!-- Ohjekuvan sulkupainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_close">Close pattern image</string>
+    <!-- Ohjekuvan suurennuspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_in">Zoom in</string>
+    <!-- Ohjekuvan pienennyspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_out">Zoom out</string>
+    <!-- Ohje kuvan suurentamiseen kahdella sormella. -->
+    <string name="pattern_image_preview_pinch">Pinch to zoom in.</string>
+    <!-- Ohje koko kuvan palauttamiseen, kun kuvaa on suurennettu. -->
+    <string name="pattern_image_preview_reset">Double-tap to fit the whole image.</string>
+    <!-- Ohjekuvan lataus epäonnistui esikatselussa. -->
+    <string name="pattern_image_preview_unavailable">This image cannot be displayed.</string>
     <string name="pattern_previous_page">Previous page</string>
     <string name="pattern_next_page">Next page</string>
     <string name="pattern_picker_add_new">Add new</string>
@@ -195,12 +213,19 @@
         <item quantity="one">%1$d image selected</item>
         <item quantity="other">%1$d images selected</item>
     </plurals>
+    <!-- Tarkistusnäkymän rivillä valittujen kuvien määrä ja ohje sivujen järjestämiseen. -->
+    <plurals name="pattern_images_selected_reorder">
+        <item quantity="one">%1$d image selected. Reorder with the arrows.</item>
+        <item quantity="other">%1$d images selected. Reorder with the arrows.</item>
+    </plurals>
     <string name="pattern_images_document_label">%1$s pattern photos</string>
     <string name="pattern_images_document_fallback">Pattern photos</string>
     <string name="pattern_image_add_more">Add more</string>
     <string name="pattern_image_move_earlier" tools:ignore="PluralsCandidate">Move page %1$d earlier</string>
     <string name="pattern_image_move_later" tools:ignore="PluralsCandidate">Move page %1$d later</string>
     <string name="pattern_image_remove_page">Remove page %1$d</string>
+    <!-- Ohjesivun poistopainikkeen näkyvä teksti ilman sivunumeroa. -->
+    <string name="pattern_image_remove_page_label">Remove page</string>
     <string name="pattern_image_create_pdf">Create pattern PDF</string>
     <string name="pattern_image_conversion_progress">Creating page %1$d of %2$d</string>
     <string name="pattern_image_attaching">Attaching pattern PDF</string>
@@ -922,7 +947,9 @@
     <string name="take_photo">Take photo</string>
     <string name="progress_photos">Progress photos</string>
     <string name="counters_list_empty">No extra counters</string>
-    <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %d</string>
+    <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %1$s</string>
+    <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
+    <string name="progress_photo_browse_hint">Tap a photo to open it. You can then share or delete it.</string>
     <string name="share_photo">Share</string>
     <string name="photo_share_failed">Photo could not be shared.</string>
     <string name="delete_photo">Delete photo</string>

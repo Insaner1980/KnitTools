@@ -1992,8 +1992,14 @@ class AuditPart08RuntimeMatrixTest {
             db.projectCounterDao().insert(ProjectCounterEntity(projectId = projectId, name = counterName))
         }
         counter()
-        tap("main_counter_rows")
+        val rowLabel = s("main_counter_rows")
+        await {
+            nodes()
+                .firstOrNull { it.isVisibleToUser && it.isClickable && matches(it, rowLabel) }
+                ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+        }
         see("target_rows_remove")
+        assertEquals(42, runBlocking(Dispatchers.IO) { db.counterProjectDao().getProject(projectId)?.count })
         captureRound2("04-target-rows")
         tap("cancel")
         tap("project_actions_title")

@@ -225,6 +225,8 @@ fun ProjectContentHost(
     val onUpgradeToPro = actions.onUpgradeToPro
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val patternImportInProgress by viewModel.patternImportInProgress.collectAsStateWithLifecycle()
+    val nextStepEditor by viewModel.nextStepEditor.collectAsStateWithLifecycle()
+    val visibleNextStepEditor = nextStepEditor?.takeIf { !overview && it.projectId == state.projectId }
     val snackbarHostState = remember { SnackbarHostState() }
     val yarnSnackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -635,6 +637,7 @@ fun ProjectContentHost(
                 onMarkComplete = requestProjectCompletion,
                 onShowStepSize = { showStepSizeSheet = true },
                 onDismissReminder = viewModel::dismissReminder,
+                onEditNextStep = viewModel::openNextStepEditor,
                 onStopSession = viewModel::stopWorkSession,
                 onResolveSessionRecovery = viewModel::showRecoveryPrompt,
             )
@@ -858,6 +861,7 @@ fun ProjectContentHost(
                 projectName = state.projectName,
                 craftType = state.craftType,
                 photoUri = state.latestPhotos.firstOrNull()?.photoUri,
+                showCountRecoveryHint = state.showCountRecoveryHint,
                 projectCounterCount = state.projectCounters.size,
                 stitchTrackingEnabled = state.stitchTrackingEnabled,
                 keepScreenAwake = state.keepScreenAwake,
@@ -961,6 +965,16 @@ fun ProjectContentHost(
         actions = projectCountersActions,
         onDismiss = { showCountersListSheet = false },
     )
+
+    visibleNextStepEditor?.let { editor ->
+        NextStepSheet(
+            editor = editor,
+            onDraftChange = viewModel::changeNextStepDraft,
+            onSave = { viewModel.submitNextStep(complete = false) },
+            onComplete = { viewModel.submitNextStep(complete = true) },
+            onDismiss = viewModel::dismissNextStepEditor,
+        )
+    }
 
     if (showRemindersSheet) {
         RemindersSheet(
@@ -1190,6 +1204,7 @@ fun ProjectContentHost(
             showDocumentsSheet,
             patternImportInProgress,
             showStepSizeSheet,
+            visibleNextStepEditor != null,
             targetProjectId != null,
             pendingProAction != null,
             overviewMenuOpen,

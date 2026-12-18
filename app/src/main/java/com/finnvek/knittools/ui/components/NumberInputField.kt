@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.MeasurementNumberError
@@ -223,7 +225,9 @@ fun LabeledTextField(
     enabled: Boolean = true,
     onFocusLost: (() -> Unit)? = null,
     singleLine: Boolean = true,
+    minLines: Int = 1,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    showLabel: Boolean = true,
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
@@ -231,8 +235,10 @@ fun LabeledTextField(
     val isFocused by interactionSource.collectIsFocusedAsState()
     var hadFocus by remember { mutableStateOf(false) }
     Column(modifier = modifier) {
-        LabelWithInfo(label = label, info = null)
-        Spacer(modifier = Modifier.height(8.dp))
+        if (showLabel) {
+            LabelWithInfo(label = label, info = null)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
         TextField(
             value = value,
             enabled = enabled,
@@ -266,6 +272,7 @@ fun LabeledTextField(
             keyboardActions = keyboardActions,
             isError = errorMessage != null,
             singleLine = singleLine,
+            minLines = minLines,
             maxLines = maxLines,
             shape = InputFieldShape,
             colors = cardTextFieldColors(),
@@ -376,4 +383,45 @@ private fun filterNumericInput(
         )
     if (parsed.value == null) return value
     return value.trim().replace(DecimalFormatSymbols.getInstance(locale).decimalSeparator, '.')
+}
+
+/** An editable integer buffer whose selection and unvalidated input belong to the caller. */
+@Composable
+internal fun NumberInputField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    semanticLabel: String,
+    enabled: Boolean,
+    errorMessage: String?,
+    modifier: Modifier = Modifier,
+) {
+    val focusManager = LocalFocusManager.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier =
+            modifier
+                .heightIn(min = 56.dp)
+                .then(
+                    if (isFocused || errorMessage != null) {
+                        Modifier.inputFieldBorder(isFocused, errorMessage != null)
+                    } else {
+                        Modifier
+                    },
+                ).semantics {
+                    contentDescription = semanticLabel
+                    errorMessage?.let { error(it) }
+                },
+        enabled = enabled,
+        isError = errorMessage != null,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        shape = InputFieldShape,
+        colors = cardTextFieldColors(),
+        interactionSource = interactionSource,
+    )
 }

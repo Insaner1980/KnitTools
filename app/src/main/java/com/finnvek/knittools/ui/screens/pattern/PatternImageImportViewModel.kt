@@ -20,6 +20,7 @@ import com.finnvek.knittools.data.storage.PatternImageValidationException
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.PatternDisplayNames
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProStatus
@@ -379,6 +380,28 @@ internal class PatternImageImportViewModel
             viewModelScope.launch(ioDispatcher) { storage.deleteStagedPage(page) }
         }
 
+        suspend fun applyAdjustment(
+            projectId: Long?,
+            sessionId: String?,
+            page: StagedPatternPage,
+            adjustment: PatternImageAdjustment,
+        ): Boolean {
+            if (activeOperationId != null || !_uiState.value.canPreview) return false
+            val selection = PatternImageSelection(listOf(page))
+            val available =
+                withContext(ioDispatcher) {
+                    storage
+                        .restoreStagedSelection(context, projectId, sessionId, selection)
+                        ?.pages
+                        ?.singleOrNull()
+                        ?.byteCount == page.byteCount
+                }
+            if (!available || activeOperationId != null) return false
+            _uiState.value = _uiState.value.withAdjustment(projectId, sessionId, page, adjustment) ?: return false
+            persistState()
+            return true
+        }
+
         fun markPreviewFailed(
             pageId: String,
             sessionId: String? = _uiState.value.sessionId,
@@ -402,7 +425,14 @@ internal class PatternImageImportViewModel
         fun createPatternPdf(sessionId: String? = _uiState.value.sessionId) {
             if (!isCurrentSession(sessionId) || activeOperationId != null) return
             if (_uiState.value.pickerRequestId != null || _uiState.value.cameraCapturePending) return
-            startCreation()
+            val startState = _uiState.value.beginConversion() ?: return
+            val projectId = startState.projectId ?: return
+            val session = startState.sessionId ?: return
+            analytics.track(UsageEvent.PDF_IMPORT_STARTED, startState.origin.analyticsDetail())
+            _uiState.value = startState
+            launchOperation { operationId ->
+                createAndAttachPattern(startState, projectId, session, operationId)
+            }
         }
 
         fun consumeCloseRequest(sessionId: String? = _uiState.value.sessionId): Boolean {
@@ -456,19 +486,6 @@ internal class PatternImageImportViewModel
             finishCancelled(projectId, sessionId, operationId)
         }
 
-        private fun startCreation() {
-            if (activeOperationId != null) return
-            if (_uiState.value.pickerRequestId != null || _uiState.value.cameraCapturePending) return
-            val startState = _uiState.value.beginConversion() ?: return
-            val projectId = startState.projectId ?: return
-            val sessionId = startState.sessionId ?: return
-            analytics.track(UsageEvent.PDF_IMPORT_STARTED, _uiState.value.origin.analyticsDetail())
-            _uiState.value = startState
-            launchOperation { operationId ->
-                createAndAttachPattern(startState, projectId, sessionId, operationId)
-            }
-        }
-
         @Suppress("SwallowedException", "TooGenericExceptionCaught")
         private suspend fun createAndAttachPattern(
             startState: PatternImageImportUiState,
@@ -520,7 +537,7 @@ internal class PatternImageImportViewModel
                     return
                 }
                 analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, _uiState.value.origin.analyticsDetail())
-                recordTrialPhotoPdfCreated()
+                recordTrialPhotoPdfCreated(proManager, applicationScope, onboardingStateRepository)
                 finishImport(projectId, sessionId, PatternImageImportPhase.SUCCESS, operationId)
             } catch (failure: CancellationException) {
                 withContext(NonCancellable) {
@@ -530,21 +547,6 @@ internal class PatternImageImportViewModel
             } catch (failure: Exception) {
                 deleteGeneratedPdf(uncommittedOutputUri)
                 showRecoverableFailure(PatternImageImportError.CONVERSION, failure, operationId)
-            }
-        }
-
-        private fun recordTrialPhotoPdfCreated() {
-            if (!proManager.initialStateReady.value) return
-            val proState = proManager.proState.value
-            if (proState.status != ProStatus.TRIAL_ACTIVE || proState.trialStartTimestamp <= 0L) return
-            applicationScope.launch {
-                try {
-                    onboardingStateRepository.markTrialPhotoPdfCreated(proState.trialStartTimestamp)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // Kokeilulistan kirjausvirhe ei muuta onnistunutta PDF-tuontia virheeksi.
-                }
             }
         }
 
@@ -584,14 +586,7 @@ internal class PatternImageImportViewModel
         }
 
         private fun updateSelection(transform: (PatternImageSelection) -> PatternImageSelection) {
-            _uiState.update { state ->
-                val selection = transform(state.selection)
-                state.copy(
-                    selection = selection,
-                    phase = if (state.invalidPageIds.isEmpty()) selectionPhase(selection.pages) else state.phase,
-                    error = PatternImageImportError.UNSUPPORTED.takeIf { state.invalidPageIds.isNotEmpty() },
-                )
-            }
+            _uiState.update { it.withReorderedOrRemovedPages(transform(it.selection)) }
             persistState()
         }
 
@@ -756,6 +751,25 @@ private suspend fun CounterRepository.attachGeneratedPattern(
     return false
 }
 
+private fun recordTrialPhotoPdfCreated(
+    proManager: ProManager,
+    applicationScope: CoroutineScope,
+    onboardingStateRepository: OnboardingStateRepository,
+) {
+    if (!proManager.initialStateReady.value) return
+    val proState = proManager.proState.value
+    if (proState.status != ProStatus.TRIAL_ACTIVE || proState.trialStartTimestamp <= 0L) return
+    applicationScope.launch {
+        try {
+            onboardingStateRepository.markTrialPhotoPdfCreated(proState.trialStartTimestamp)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Trial bookkeeping must not turn a successfully imported PDF into a failure.
+        }
+    }
+}
+
 private const val KEY_PROJECT_ID = "pattern_image_project_id"
 private const val KEY_SESSION_ID = "pattern_image_session_id"
 private const val KEY_PAGES = "pattern_image_pages"
@@ -862,9 +876,6 @@ private fun PatternImageImportError.analyticsDetail(): UsageDetail =
 
         else -> UsageDetail.ERROR_WRITE
     }
-
-private fun selectionPhase(pages: List<StagedPatternPage>): PatternImageImportPhase =
-    if (pages.isEmpty()) PatternImageImportPhase.IDLE else PatternImageImportPhase.READY
 
 private fun PatternImageStageFailure.toImportError(): PatternImageImportError =
     when (this) {

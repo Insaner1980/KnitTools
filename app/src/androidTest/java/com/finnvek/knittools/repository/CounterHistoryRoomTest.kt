@@ -8,6 +8,7 @@ import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectDao
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
+import com.finnvek.knittools.data.local.RowReminderEntity
 import com.finnvek.knittools.domain.model.CounterHistory
 import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.MainCounterChange
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -59,6 +61,55 @@ class CounterHistoryRoomTest {
             assertFalse(repository.applyMainCounterChange(id, MainCounterChange.Decrement))
             assertTrue(repository.applyMainCounterChange(id, MainCounterChange.Undo))
             assertEquals(2, repository.getProject(id)?.count)
+        }
+
+    @Test fun nextStepSurvivesConcurrentCounterWritesAndDatabaseReopen() =
+        runBlocking {
+            val projects = database.counterProjectDao()
+            val id =
+                projects.insert(
+                    CounterProjectEntity(name = "Wool", count = 86, notes = "Private", sectionName = "Sleeve"),
+                )
+            val other = projects.insert(CounterProjectEntity(name = "Cotton"))
+            val reminder = RowReminderEntity(projectId = id, targetRow = 86, message = "Measure")
+            val reminderId = database.rowReminderDao().insert(reminder)
+            val initial = requireNotNull(repository.getProject(id))
+
+            assertNull(initial.nextStep)
+            assertFalse(repository.saveNextStep(id, null, " \n\t "))
+            val instruction = "Neulo oikein.\nVaihda vihreään."
+            assertTrue(repository.saveNextStep(id, null, " $instruction "))
+            assertEquals(initial.updatedAt, repository.getProject(id)?.updatedAt)
+
+            val revised = "Neulo vielä kaksi kerrosta."
+            val count = async { repository.applyMainCounterChange(id, MainCounterChange.Increment) }
+            val update = async { repository.saveNextStep(id, instruction, revised) }
+            assertTrue(count.await())
+            assertTrue(update.await())
+            assertTrue(repository.saveNextStep(other, null, "Virkkaa yksi kierros."))
+            assertFalse(repository.completeNextStep(id, instruction))
+            repository.updateProject(initial.copy(name = "Renamed"))
+            database.close()
+            setup()
+
+            val restored = requireNotNull(repository.getProject(id))
+            assertEquals("Renamed", restored.name)
+            assertEquals(87, restored.count)
+            assertEquals("Private", restored.notes)
+            assertEquals("Sleeve", restored.sectionName)
+            assertEquals(revised, restored.nextStep)
+            assertEquals("Virkkaa yksi kierros.", repository.getProject(other)?.nextStep)
+            assertEquals(reminder.copy(id = reminderId), database.rowReminderDao().getReminder(reminderId))
+
+            repository.archiveProject(id, completedAt = 2_000L)
+            assertEquals(revised, repository.getProject(id)?.nextStep)
+            assertFalse(repository.saveNextStep(id, revised, " "))
+            assertTrue(repository.completeNextStep(id, revised))
+            assertTrue(requireNotNull(repository.getProject(id)).isCompleted)
+            assertNull(repository.getProject(id)?.nextStep)
+            repository.deleteProject(id)
+            assertFalse(repository.saveNextStep(id, null, "Obsolete editor"))
+            assertFalse(repository.completeNextStep(id, revised))
         }
 
     private lateinit var database: KnitToolsDatabase

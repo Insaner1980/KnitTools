@@ -199,10 +199,11 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
         runTest {
             val viewModel = viewModel()
             advanceUntilIdle()
-            val oldPhoto = ProgressPhoto(id = 1L, projectId = 7L, photoUri = "file:///old.jpg", rowNumber = 0)
+            val oldPhoto = ProgressPhoto(id = 1L, projectId = 7L, photoUri = "file:///old.jpg", rowNumber = 42)
             val oldPhotos = MutableStateFlow(listOf(oldPhoto))
             val newPhotos = MutableSharedFlow<List<ProgressPhoto>>()
             every { photoRepository.getLatestPhotos(7L) } returns oldPhotos
+            coEvery { photoRepository.canDisplayComparisonPhoto(oldPhoto) } returns true
             every { photoRepository.getPhotosForProject(7L) } returns oldPhotos
             every { photoRepository.getLatestPhotos(8L) } returns newPhotos
             every { photoRepository.getPhotosForProject(8L) } returns newPhotos
@@ -214,12 +215,14 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             advanceUntilIdle()
             assertEquals(listOf(oldPhoto), viewModel.allPhotos.value)
             assertEquals(listOf(oldPhoto), viewModel.uiState.value.latestPhotos)
+            assertTrue(viewModel.uiState.value.showCountRecoveryHint)
 
             viewModel.selectProject(other)
             advanceUntilIdle()
 
             assertEquals(8L, viewModel.uiState.value.projectId)
             assertNull(viewModel.allPhotos.value)
+            assertFalse(viewModel.uiState.value.showCountRecoveryHint)
             assertTrue(
                 viewModel.uiState.value.latestPhotos
                     .isEmpty(),
@@ -229,6 +232,37 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             advanceUntilIdle()
             assertEquals(listOf(newPhoto), viewModel.allPhotos.value)
             assertEquals(listOf(newPhoto), viewModel.uiState.value.latestPhotos)
+            assertFalse(viewModel.uiState.value.showCountRecoveryHint)
+        }
+
+    @Test
+    fun `the hint waits for the selected image and ignores a cancelled decode`() =
+        runTest {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val photo = ProgressPhoto(id = 5L, projectId = 7L, photoUri = "file:///valid.jpg", rowNumber = 42)
+            val replacement = photo.copy(id = 6L, photoUri = "file:///corrupt.jpg")
+            val photos = MutableStateFlow(listOf(photo))
+            val decode = CompletableDeferred<Boolean>()
+            every { photoRepository.getLatestPhotos(7L) } returns photos
+            coEvery { photoRepository.canDisplayComparisonPhoto(photo) } coAnswers { decode.await() }
+            viewModel.selectProject(observedProject.value)
+            advanceUntilIdle()
+            assertEquals(listOf(photo), viewModel.uiState.value.latestPhotos)
+            assertFalse(viewModel.uiState.value.showCountRecoveryHint)
+
+            photos.value = listOf(replacement, photo)
+            advanceUntilIdle()
+            decode.complete(true)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.showCountRecoveryHint)
+            photos.value = listOf(photo)
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.showCountRecoveryHint)
+            photos.value = listOf(photo.copy(note = "Caption"))
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.showCountRecoveryHint)
+            coVerify(exactly = 2) { photoRepository.canDisplayComparisonPhoto(photo) }
         }
 
     @Test

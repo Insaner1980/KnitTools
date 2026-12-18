@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">Suorista kuva</string>
+    <string name="pattern_image_straighten_close">Sulje kuvan suoristus</string>
+    <string name="pattern_image_fine_rotation">Hienosäätö</string>
+    <string name="pattern_image_grid">Ruudukko</string>
+    <string name="pattern_image_rotate_left">Käännä 90°</string>
+    <string name="pattern_image_restore_original">Palauta alkuperäinen</string>
+    <string name="pattern_image_angle_decrease">Pienennä kiertokulmaa</string>
+    <string name="pattern_image_angle_increase">Suurenna kiertokulmaa</string>
+    <string name="pattern_image_apply_adjustment">Käytä</string>
+</resources>

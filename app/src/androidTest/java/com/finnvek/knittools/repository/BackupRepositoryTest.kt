@@ -41,6 +41,7 @@ import com.finnvek.knittools.data.datastore.ThemeMode
 import com.finnvek.knittools.data.local.ActiveSessionSchemaConstraints
 import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectEntity
+import com.finnvek.knittools.data.local.CounterSessionUndo
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.LinkedCounterDeltas
 import com.finnvek.knittools.data.local.MAX_COMPLETED_SESSIONS
@@ -773,6 +774,44 @@ class BackupRepositoryTest {
             assertEquals(2L, number("SELECT count FROM project_counters"))
         }
 
+    @Test fun correctionPreservesPhotoAndCounterIdentityAcrossBackupRestore() =
+        runBlocking {
+            seed()
+            val sql = db.openHelper.writableDatabase
+            sql.execSQL("DELETE FROM active_sessions")
+            sql.execSQL("UPDATE counter_projects SET count = 0")
+            sql.execSQL("UPDATE project_counters SET count = 0, linkedToMainCounter = 1, counterType = 'COUNT_UP'")
+            val oldCounterId = number("SELECT id FROM project_counters")
+            val oldPhotoId = number("SELECT id FROM progress_photos")
+            sql.execSQL(
+                "UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, " +
+                    "linkedCounterDeltasJson = ?, sessionUndoJson = ?",
+                arrayOf(
+                    LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId),
+                    CounterSessionUndo.outsideSessionSnapshot,
+                ),
+            )
+            val archive = File(directory, "correction-undo-backup")
+            repository.export(archive.toUri())
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            val restoredCounterId = number("SELECT id FROM project_counters")
+            val restoredPhotoId = number("SELECT id FROM progress_photos")
+            val project = db.counterProjectDao().getAllProjectsOnce().single()
+            val history = checkNotNull(db.counterProjectDao().getLatestHistory(project.id))
+            assertTrue(restoredCounterId > oldCounterId)
+            assertTrue(restoredPhotoId > oldPhotoId)
+            assertEquals("correction", history.action)
+            assertEquals(null, history.sessionUndoJson)
+            assertEquals(
+                LinkedCounterDeltas.Snapshot(mapOf(restoredCounterId to -2), restoredPhotoId),
+                LinkedCounterDeltas.decodeSnapshot(checkNotNull(history.linkedCounterDeltasJson)),
+            )
+            RoomCounterTestFixture(db, context).counterRepository().undoLastChange(project.id)
+            assertEquals(7, db.counterProjectDao().getProject(project.id)?.count)
+            assertEquals(2L, number("SELECT count FROM project_counters"))
+        }
+
     @Test fun restoredSharedCardCannotStealAnotherNotesUsage() =
         runBlocking {
             seed()
@@ -1477,6 +1516,44 @@ class BackupRepositoryTest {
                         "WHERE linkedCounterDeltasJson IS NULL AND sessionUndoJson IS NULL",
                 ),
             )
+        }
+
+    @Test fun nextStepsRoundTripByProjectAndSchema31DefaultsToNull() =
+        runBlocking {
+            seed()
+            val instructions = mapOf("Cardigan" to "Neulo oikein.\nVaihda vihreään.", "Cowl" to "Work the next round.")
+            val dao = db.counterProjectDao()
+            val initialProject = dao.getAllProjectsOnce().single()
+            val additionalProjectId = dao.insert(CounterProjectEntity(name = "Cowl"))
+            assertEquals(1, dao.updateNextStep(initialProject.id, null, instructions.getValue("Cardigan")))
+            assertEquals(1, dao.updateNextStep(additionalProjectId, null, instructions.getValue("Cowl")))
+
+            val archive = File(directory, "next-steps.knittools-backup")
+            repository.export(archive.toUri())
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            val remapped = dao.getAllProjectsOnce()
+            assertEquals(instructions, remapped.associate { it.name to it.nextStep })
+            assertTrue(remapped.none { it.id == initialProject.id || it.id == additionalProjectId })
+
+            val payload = File(directory, "legacy-project-layout").apply { mkdirs() }
+            val manifest = BackupArchive.extract(archive, payload)
+            val file = File(payload, "tables/counter_projects.jsonl")
+            val rows = file.readLines().map { BackupFormat.json.parseToJsonElement(it).jsonArray }
+            val column = rows.first().indexOf(JsonPrimitive("nextStep"))
+            assertTrue(column >= 0)
+            file.writeText(
+                rows.joinToString("\n", postfix = "\n") { row ->
+                    JsonArray(row.filterIndexed { index, _ -> index != column }).toString()
+                },
+            )
+            rewriteArchive(payload, archive, manifest)
+            expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
+            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 31))
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertEquals(instructions.keys, dao.getAllProjectsOnce().map { it.name }.toSet())
+            assertTrue(dao.getAllProjectsOnce().all { it.nextStep == null })
         }
 
     @Test fun schema30RestoresBothSessionTablesWithoutCounterUnits() =

@@ -374,7 +374,7 @@ class PatternDocumentStorage
                             conversionContext.ensureActive()
                             val bitmap = decodeBoundedBitmap(File(page.stagedPath))
                             try {
-                                writer.writePage(bitmap)
+                                writer.writePage(bitmap, page.adjustment)
                             } finally {
                                 bitmap.recycle()
                             }

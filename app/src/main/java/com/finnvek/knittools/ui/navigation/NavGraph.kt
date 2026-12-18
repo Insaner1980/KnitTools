@@ -61,6 +61,7 @@ import com.finnvek.knittools.ui.screens.chartsymbols.ChartSymbolScreen
 import com.finnvek.knittools.ui.screens.counter.CounterScreenActions
 import com.finnvek.knittools.ui.screens.counter.CounterViewModel
 import com.finnvek.knittools.ui.screens.counter.ProjectContentHost
+import com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryScreen
 import com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryScreen
 import com.finnvek.knittools.ui.screens.gauge.GaugeScreen
 import com.finnvek.knittools.ui.screens.home.HomeScreen
@@ -703,7 +704,7 @@ private fun NavGraphBuilder.projectsGraph(
                 },
             )
         }
-        counterHistoryDestination(navController)
+        counterHistoryDestinations(navController)
         gaugeDestination(navController)
         guideDestinations(navController, onLaunchCounter)
         projectDestination(navController, Screen.NotesEditor.ROUTE) { backStackEntry, _ ->
@@ -1366,16 +1367,31 @@ internal fun NavHostController.openProjectOverview(projectId: Long) {
 private fun NavBackStackEntry.positiveLongArgument(name: String): Long? =
     arguments?.getLong(name)?.toPositiveRouteIdOrNull()
 
-private fun NavGraphBuilder.counterHistoryDestination(navController: NavHostController) {
+private fun NavGraphBuilder.counterHistoryDestinations(navController: NavHostController) {
     composable(
         Screen.CounterHistory.ROUTE,
         arguments = listOf(navArgument(ARG_PROJECT_ID) { type = NavType.LongType }),
     ) { backStackEntry ->
-        if (backStackEntry.positiveLongArgument(ARG_PROJECT_ID) == null) {
+        val projectId = backStackEntry.positiveLongArgument(ARG_PROJECT_ID)
+        if (projectId == null) {
             RouteArgumentFallback({ navController }, TopLevelDestination.Projects)
             return@composable
         }
         CounterHistoryScreen(
+            onCountRecovery = {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.navigateSingleTopTo(Screen.CountRecovery(projectId).route)
+                }
+            },
+            isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
+            onBack = { navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Projects) },
+            onProjectMissing = {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) navController.returnToProjectList()
+            },
+        )
+    }
+    projectDestination(navController, Screen.CountRecovery.ROUTE) { backStackEntry, _ ->
+        CountRecoveryScreen(
             isCurrentEntry = navController.currentBackStackEntryAsState().value?.id == backStackEntry.id,
             onBack = { navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Projects) },
             onProjectMissing = {

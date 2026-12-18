@@ -118,6 +118,14 @@ sealed class Screen(
         }
     }
 
+    data class CountRecovery(
+        val projectId: Long,
+    ) : Screen("count_recovery/$projectId") {
+        companion object {
+            const val ROUTE = "count_recovery/{projectId}"
+        }
+    }
+
     data class CounterHistory(
         val projectId: Long,
     ) : Screen("counter_history/$projectId") {

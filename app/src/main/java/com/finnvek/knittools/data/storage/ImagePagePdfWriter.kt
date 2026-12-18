@@ -1,9 +1,13 @@
 package com.finnvek.knittools.data.storage
 
 import android.graphics.Bitmap
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import java.io.DataOutputStream
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.zip.Deflater
 import java.util.zip.DeflaterOutputStream
+import kotlin.math.ceil
 
 /** Image-only PDF. The output retains object offsets, never earlier pages' pixel data. */
 internal class ImagePagePdfWriter(
@@ -19,16 +23,35 @@ internal class ImagePagePdfWriter(
         offsets.add(0) // The page tree is object 2 and is written after its children.
     }
 
-    fun writePage(bitmap: Bitmap) {
+    fun writePage(
+        bitmap: Bitmap,
+        adjustment: PatternImageAdjustment = PatternImageAdjustment(),
+    ) {
         val width = bitmap.width
         val height = bitmap.height
+        val bounds = adjustment.bounds(width.toDouble(), height.toDouble())
+        val pageWidth = ceil(bounds.width).toInt()
+        val pageHeight = ceil(bounds.height).toInt()
         val page = objectHeader()
         pageIds.add(page)
         output.writeBytes(
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 $width $height] " +
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 $pageWidth $pageHeight] " +
                 "/Contents ${page + 1} 0 R /Resources << /XObject << /Image ${page + 2} 0 R >> >> >>\nendobj\n",
         )
-        val paint = "q $width 0 0 $height 0 0 cm /Image Do Q\n"
+        // PDF Y increases upward. Place the center of the image at the center of the outward-rounded page.
+        val paint =
+            if (adjustment == PatternImageAdjustment()) {
+                "q $width 0 0 $height 0 0 cm /Image Do Q\n"
+            } else {
+                val a = width * bounds.cosine
+                val b = -width * bounds.sine
+                val c = height * bounds.sine
+                val d = height * bounds.cosine
+                val matrix =
+                    listOf(a, b, c, d, (pageWidth - a - c) / 2, (pageHeight - b - d) / 2)
+                        .joinToString(" ") { it.pdfNumber() }
+                "q 1 g 0 0 $pageWidth $pageHeight re f $matrix cm /Image Do Q\n"
+            }
         objectHeader()
         output.writeBytes("<< /Length ${paint.length} >>\nstream\n${paint}endstream\nendobj\n")
         objectHeader()
@@ -92,3 +115,10 @@ internal class ImagePagePdfWriter(
         return (255 - alpha + ((channel and 255) * alpha + 127) / 255).toByte()
     }
 }
+
+private fun Double.pdfNumber(): String =
+    BigDecimal
+        .valueOf(this)
+        .setScale(9, RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()

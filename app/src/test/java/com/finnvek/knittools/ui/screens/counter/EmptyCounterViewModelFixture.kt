@@ -15,6 +15,7 @@ import com.finnvek.knittools.repository.ProjectYarnNoteRepository
 import com.finnvek.knittools.repository.ReminderRepository
 import com.finnvek.knittools.repository.SavedPatternRepository
 import com.finnvek.knittools.repository.YarnCardRepository
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,6 +84,7 @@ private fun emptyProjectCounters(): ProjectCounterRepository {
 private fun emptyProgressPhotos(): ProgressPhotoRepository {
     val photos = mockk<ProgressPhotoRepository>()
     every { photos.getLatestPhotos(any()) } returns flowOf(emptyList())
+    coEvery { photos.findLatestComparisonPhoto(any()) } returns null
     every { photos.getPhotosForProject(any()) } returns flowOf(emptyList())
     return photos
 }

@@ -7,19 +7,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -51,7 +46,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
@@ -77,13 +71,10 @@ import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.components.ProjectNameLabel
 import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.proMarkerDescription
-import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
-import com.finnvek.knittools.ui.layout.PhotoGridCells
 import com.finnvek.knittools.ui.theme.ProjectListDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import java.util.Date
 
 data class PhotoGalleryActions(
     val authorizePhotoCreation: (Long) -> Boolean,
@@ -369,24 +360,18 @@ private fun PhotoGalleryGrid(
     onPhotoLongClick: (ProgressPhoto) -> Unit,
     gridState: LazyGridState,
 ) {
-    LazyVerticalGrid(
-        columns = PhotoGridCells,
-        state = gridState,
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding),
-        contentPadding = PaddingValues(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(photos, key = { it.id }) { photo ->
-            PhotoGridItem(
-                photo = photo,
-                onClick = { onPhotoClick(photo) },
-                onLongClick = { onPhotoLongClick(photo) },
-            )
-        }
+    ProgressPhotoGrid(
+        photos = photos,
+        gridState = gridState,
+        padding = PaddingValues(12.dp),
+        modifier = Modifier.fillMaxSize().padding(padding),
+    ) { photo, details ->
+        PhotoGridItem(
+            photo = photo,
+            details = details,
+            onClick = { onPhotoClick(photo) },
+            onLongClick = { onPhotoLongClick(photo) },
+        )
     }
 }
 
@@ -394,11 +379,10 @@ private fun PhotoGalleryGrid(
 @Composable
 private fun PhotoGridItem(
     photo: ProgressPhoto,
+    details: @Composable () -> Unit,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val dateFormat = rememberLocaleDateFormat("MMMd")
-
     Card(
         modifier =
             Modifier
@@ -419,7 +403,7 @@ private fun PhotoGridItem(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(3.dp)
+                        .padding(start = 3.dp, top = 3.dp, end = 3.dp)
                         .aspectRatio(1f)
                         .clip(MaterialTheme.shapes.medium),
             ) {
@@ -430,24 +414,7 @@ private fun PhotoGridItem(
                     contentScale = ContentScale.Crop,
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            progressPhotoCaption(photo)?.let { caption ->
-                Text(
-                    text = caption,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp),
-                )
-            }
-            Text(
-                text = dateFormat.format(Date(photo.createdAt)),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 6.dp),
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            details()
         }
     }
 }

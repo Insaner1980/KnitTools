@@ -1019,6 +1019,17 @@ class PatternAnnotationViewModel
             return true
         }
 
+        fun rejectExportDestination(requestId: String) {
+            val request = exportRequest ?: return
+            if (
+                request.id == requestId &&
+                exportPhase == PatternPdfExportPhase.DESTINATION &&
+                isCurrentExport(request)
+            ) {
+                handleExportFailure(request, IllegalArgumentException("Invalid export destination"))
+            }
+        }
+
         fun exportAnnotatedPdf(
             requestId: String,
             context: PatternPdfExportContext?,

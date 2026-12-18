@@ -13,6 +13,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -78,6 +79,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     private val results = DelayedResults()
@@ -90,6 +92,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     private var pdf: File? = null
     private val captureAllowed = mutableStateOf(true)
     private val regressionFiles = mutableListOf<File>()
+    private val regressionDocuments = mutableListOf<Uri>()
     private val regressionTriggers = mutableListOf<String>()
 
     @Before
@@ -146,6 +149,9 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         if (ownerA > 0) cleanup { runBlocking(Dispatchers.IO) { repository.deleteProject(ownerA) } }
         if (ownerB > 0) cleanup { runBlocking(Dispatchers.IO) { repository.deleteProject(ownerB) } }
         (listOfNotNull(pendingCaptureFile, pdf) + regressionFiles).forEach { file -> cleanup { file.delete() } }
+        regressionDocuments.forEach { document ->
+            cleanup { assertTrue(DocumentsContract.deleteDocument(app.contentResolver, document)) }
+        }
         cleanup {
             if (com.finnvek.knittools.pro.ProPolicyTestControl.isActive) {
                 com.finnvek.knittools.pro.ProPolicyTestControl
@@ -325,26 +331,81 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         rule.runOnUiThread { viewer.selectDocument(second.id) }
         rule.waitUntil(5_000) { viewer.documentUiState.value.selectedDocumentId == second.id }
         rule.waitForIdle()
-        val target = File(app.cacheDir, "rw03b-export-${UUID.randomUUID()}.pdf")
-        regressionFiles += target
-        target.writeText("Unchanged destination")
-        rule.runOnUiThread { results.reply(stale, Activity.RESULT_OK, Uri.fromFile(target)) }
+        val target = createExportDocument()
+        val resolver = app.contentResolver
+        val marker = "Unchanged destination"
+        requireNotNull(resolver.openOutputStream(target, "wt")).bufferedWriter().use { it.write(marker) }
+
+        fun readTarget(): ByteArray = requireNotNull(resolver.openInputStream(target)).use { it.readBytes() }
+
+        rule.runOnUiThread { results.reply(stale, Activity.RESULT_OK, target) }
         rule.waitForIdle()
-        assertEquals("Unchanged destination", target.readText())
+        assertEquals(marker, readTarget().decodeToString())
         assertFalse(annotations.uiState.value.exportFailed)
         requestExport()
         val current = results.launches.last { it.kind == "export" }
-        rule.runOnUiThread { results.reply(current, Activity.RESULT_OK, Uri.fromFile(target)) }
-        rule.waitUntil(15_000) { target.length() > 100 && !annotations.uiState.value.isExporting }
-        android.os.ParcelFileDescriptor.open(target, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+        rule.runOnUiThread { results.reply(current, Activity.RESULT_OK, target) }
+        rule.waitUntil(15_000) { !annotations.uiState.value.isExporting && readTarget().size > 100 }
+        requireNotNull(resolver.openFileDescriptor(target, "r")).use { descriptor ->
             android.graphics.pdf
                 .PdfRenderer(descriptor)
                 .use { assertEquals(2, it.pageCount) }
         }
-        val bytes = target.readBytes()
-        rule.runOnUiThread { results.reply(current, Activity.RESULT_OK, Uri.fromFile(target)) }
+        val bytes = readTarget()
+        rule.runOnUiThread { results.reply(current, Activity.RESULT_OK, target) }
         rule.waitForIdle()
-        org.junit.Assert.assertArrayEquals(bytes, target.readBytes())
+        org.junit.Assert.assertArrayEquals(bytes, readTarget())
+    }
+
+    private fun createExportDocument(): Uri {
+        val name = "knittools-test-export-${UUID.randomUUID()}.pdf"
+        val created = AtomicReference<Uri>()
+        val activity = rule.activity
+        val picker =
+            rule.runOnUiThread {
+                activity.activityResultRegistry.register(
+                    name,
+                    ActivityResultContracts.StartActivityForResult(),
+                ) { result ->
+                    if (result.resultCode == Activity.RESULT_OK) {
+                        result.data?.data?.let {
+                            regressionDocuments += it
+                            created.set(it)
+                        }
+                    }
+                }
+            }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val initialFlags = automation.serviceInfo.flags
+        try {
+            automation.serviceInfo =
+                automation.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
+            val initialDirectory =
+                DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
+            rule.runOnUiThread {
+                picker.launch(
+                    Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/pdf")
+                        .putExtra(Intent.EXTRA_TITLE, name)
+                        .putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialDirectory),
+                )
+            }
+            rule.waitUntil(conditionDescription = "Writable Android document", timeoutMillis = 15_000) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
+                val root = automation.rootInActiveWindow?.takeIf { it.packageName.toString().contains("documentsui") }
+                val save =
+                    root
+                        ?.findAccessibilityNodeInfosByViewId("android:id/button1")
+                        ?.firstOrNull { it.isVisibleToUser && it.isEnabled && it.isClickable }
+                save?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+            }
+            rule.waitUntil(10_000) { created.get() != null }
+            return requireNotNull(created.get())
+        } finally {
+            rule.runOnUiThread { picker.unregister() }
+            automation.serviceInfo = automation.serviceInfo.apply { flags = initialFlags }
+        }
     }
 
     private fun showRegressionViewer(): Pair<PatternViewerViewModel, PatternAnnotationViewModel> {

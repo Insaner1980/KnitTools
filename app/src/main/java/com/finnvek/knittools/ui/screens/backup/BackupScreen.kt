@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.backup.BackupError
 import com.finnvek.knittools.data.backup.BackupFormat
+import com.finnvek.knittools.data.storage.isWritableExportDocument
 import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.ConfirmationDialog
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
@@ -49,8 +51,15 @@ fun BackupScreen(
 ) {
     val viewModel: BackupViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val export =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupFormat.MIME), viewModel::export)
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupFormat.MIME)) { destination ->
+            if (destination == null || destination.isWritableExportDocument(context)) {
+                viewModel.export(destination)
+            } else {
+                viewModel.selectionFailed(BackupError.WRITE)
+            }
+        }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), viewModel::prepare)
     BackupContent(
         state = state,

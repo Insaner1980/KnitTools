@@ -618,6 +618,8 @@ class PatternViewerSourceTest {
         assertTrue(callback.contains("rememberLauncherForActivityResult("))
         assertTrue(callback.contains("ActivityResultContracts.CreateDocument(\"application/pdf\")"))
         assertTrue(callback.contains("if (pendingExportRequestId == requestId) pendingExportRequestId = null"))
+        assertTrue(callback.contains("destination == null || destination.isWritableExportDocument(context)"))
+        assertTrue(callback.contains("annotationActions.onRejectExportDestination(requestId)"))
         assertTrue(
             callback.contains("annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)"),
         )

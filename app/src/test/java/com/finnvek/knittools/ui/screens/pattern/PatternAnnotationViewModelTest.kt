@@ -2571,6 +2571,22 @@ class PatternAnnotationExportOwnershipTest {
         }
 
     @Test
+    fun `a rejected picker destination fails only its current request`() =
+        runTest {
+            val fixture = ExportFixture(this)
+            val request = fixture.ready()
+            fixture.vm.rejectExportDestination("stale")
+            assertFalse(fixture.vm.uiState.value.exportFailed)
+            fixture.vm.rejectExportDestination(request)
+            runCurrent()
+
+            assertTrue(fixture.vm.uiState.value.exportFailed)
+            assertFalse(fixture.vm.uiState.value.isExporting)
+            assertTrue(fixture.exports.isEmpty())
+            coVerify(exactly = 0) { fixture.exporter.removeEmptyDestination(any(), any()) }
+        }
+
+    @Test
     fun `duplicate launch and destination cannot replay or finish a running export`() =
         runTest {
             val fixture = ExportFixture(this)

@@ -125,6 +125,7 @@ import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
 import com.finnvek.knittools.data.storage.PdfPageRenderer
+import com.finnvek.knittools.data.storage.isWritableExportDocument
 import com.finnvek.knittools.di.AppDispatchers
 import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
 import com.finnvek.knittools.domain.calculator.RowMarker
@@ -2616,6 +2617,7 @@ private fun PatternViewerContent(
     val exportStyle = rememberPatternAnnotationRenderStyle()
     val exportRequests = annotationActions.exportDestinationRequestsProvider()
     val activity = LocalActivity.current
+    val context = LocalContext.current
     SideEffect { annotationActions.onExportContextChanged(state.exportContext) }
     DisposableEffect(exportRequests, activity) {
         onDispose {
@@ -2641,8 +2643,10 @@ private fun PatternViewerContent(
                 ActivityResultContracts.CreateDocument("application/pdf"),
             ) { destination ->
                 if (pendingExportRequestId == requestId) pendingExportRequestId = null
-                if (requestId != null) {
+                if (requestId != null && (destination == null || destination.isWritableExportDocument(context))) {
                     annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)
+                } else if (requestId != null) {
+                    annotationActions.onRejectExportDestination(requestId)
                 }
             }
         LaunchedEffect(requestId) {
@@ -2906,6 +2910,7 @@ private data class PatternViewerAnnotationActions(
     val exportDestinationRequestsProvider: () -> Flow<String>,
     val onExportContextChanged: (PatternPdfExportContext?) -> Unit,
     val onLaunchExportDestination: (String, PatternPdfExportContext?) -> Boolean,
+    val onRejectExportDestination: (String) -> Unit,
     val onExport: (String, PatternPdfExportContext?, Uri?, PatternAnnotationRenderStyle) -> Unit,
 )
 
@@ -2921,6 +2926,7 @@ private fun PatternAnnotationViewModel.patternContentAnnotationActions() =
         exportDestinationRequestsProvider = { exportDestinationRequests },
         onExportContextChanged = ::setExportContext,
         onLaunchExportDestination = ::launchExportDestination,
+        onRejectExportDestination = ::rejectExportDestination,
         onExport = ::exportAnnotatedPdf,
     )
 

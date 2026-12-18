@@ -1,6 +1,7 @@
 package com.finnvek.knittools.repository
 
 import android.content.Context
+import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectDao
 import com.finnvek.knittools.data.local.CounterProjectEntity
@@ -10,7 +11,9 @@ import com.finnvek.knittools.data.local.ProjectCounterEntity
 import com.finnvek.knittools.data.local.SessionDao
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.ProgressPhotoStorage
+import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectDocument
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -29,6 +32,114 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class CounterRepositoryMainCounterChangeTest {
+    @Test
+    fun `next step trims valid text and respects concurrent edits on save and completion`() =
+        runTest {
+            val dao = mockk<CounterProjectDao>()
+            val repository = buildRepository(dao, mockk())
+            val limit = BackupLimits.MAX_FIELD_CHARACTERS
+            val longest = "x".repeat(limit)
+            coEvery { dao.updateNextStep(7L, null, longest) } returns 1
+            coEvery { dao.updateNextStep(7L, "stale", "cuff") } returns 0
+            coEvery { dao.updateNextStep(7L, "stale", null) } returns 0
+            coEvery { dao.updateNextStep(7L, longest, null) } returns 1
+
+            assertFalse(repository.saveNextStep(7L, null, "  "))
+            assertFalse(repository.saveNextStep(7L, null, longest + "x"))
+            assertTrue(repository.saveNextStep(7L, null, " $longest "))
+            assertFalse(repository.saveNextStep(7L, "stale", "cuff"))
+            assertFalse(repository.completeNextStep(7L, "stale"))
+            assertTrue(repository.completeNextStep(7L, longest))
+            coVerify(exactly = 4) { dao.updateNextStep(any(), any(), any()) }
+        }
+
+    @Test
+    fun `correction preview matches clamped linked change and undo restores the actual delta once`() =
+        runTest {
+            val fixture = CorrectionFixture()
+            val repository = fixture.repository
+            val source = requireNotNull(fixture.snapshot()?.correctionSource)
+            assertEquals(7, source.count)
+            assertEquals(4, source.photoReading)
+            assertEquals(listOf(0), source.linkedPreview(0))
+            assertNull(source.latestHistoryId)
+            assertTrue(repository.correctMainCounter(source, 0))
+            assertEquals(0, fixture.linked.count)
+            assertFalse(repository.correctMainCounter(source, 3))
+
+            val corrected = requireNotNull(fixture.snapshot())
+            assertEquals(0, corrected.project.count)
+            assertEquals(1L, corrected.undoCorrectionId)
+            assertEquals(1L, corrected.correctionSource?.latestHistoryId)
+            assertEquals(CounterHistoryAction.CORRECTION, corrected.history.single().action)
+            assertEquals(corrected.history, repository.observeCounterHistory(7L).first())
+            assertFalse(repository.undoCountCorrection(7L, 9L, 2L, 0))
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 1))
+            fixture.photo = fixture.photo?.copy(id = 10L)
+            assertNull(fixture.snapshot()?.undoCorrectionId)
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 0))
+            fixture.photo = fixture.photo?.copy(id = 9L)
+            assertTrue(repository.undoCountCorrection(7L, 9L, 1L, 0))
+            assertEquals(7, fixture.project?.count)
+            assertEquals(2, fixture.linked.count)
+            assertTrue(fixture.history.isEmpty())
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 7))
+        }
+
+    @Test
+    fun `correction requires the same active project decodable photo and linked readings`() =
+        runTest {
+            val fixture = CorrectionFixture()
+            val repository = fixture.repository
+            val source = requireNotNull(fixture.snapshot()?.correctionSource)
+            assertFalse(repository.correctMainCounter(source, -1))
+            assertFalse(repository.correctMainCounter(source, source.count))
+            assertFalse(repository.correctMainCounter(source.copy(projectId = 0L), 4))
+            fixture.decodable = false
+            assertFalse(repository.correctMainCounter(source, 4))
+            fixture.decodable = true
+            fixture.linked = fixture.linked.copy(count = 3)
+            assertFalse(repository.correctMainCounter(source, 4))
+            fixture.linked = fixture.linked.copy(count = 2)
+            val project = requireNotNull(fixture.project)
+            fixture.project = project.copy(isCompleted = true)
+            assertNull(fixture.snapshot()?.correctionSource)
+            assertFalse(repository.correctMainCounter(source, 4))
+            fixture.project = project
+            fixture.photo = null
+            assertNull(fixture.snapshot()?.correctionSource)
+            assertFalse(repository.correctMainCounter(source, 4))
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 7))
+            fixture.project = null
+            assertNull(fixture.snapshot())
+            assertFalse(repository.correctMainCounter(source, 4))
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 7))
+            assertTrue(fixture.history.isEmpty())
+        }
+
+    @Test
+    fun `undo rejects stale stitches invalid identities and damaged correction history`() =
+        runTest {
+            val fixture = CorrectionFixture()
+            val repository = fixture.repository
+            fixture.project = fixture.project?.copy(stitchTrackingEnabled = true, stitchCount = 8, currentStitch = 3)
+            assertEquals(3, fixture.snapshot()?.correctionSource?.stitchToReset)
+            assertFalse(repository.undoCountCorrection(0L, 9L, 1L, 7))
+            assertFalse(repository.undoCountCorrection(7L, 0L, 1L, 7))
+            assertFalse(repository.undoCountCorrection(7L, 9L, 0L, 7))
+            assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 7, 2))
+            val entry =
+                CounterHistoryEntity(id = 1L, projectId = 7L, action = "correction", previousValue = 2, newValue = 7)
+            for (invalid in listOf(entry, entry.copy(linkedCounterDeltasJson = "{"), entry.copy(previousValue = 7))) {
+                fixture.history.clear()
+                fixture.history += invalid
+                assertNull(fixture.snapshot()?.undoCorrectionId)
+                assertFalse(repository.undoCountCorrection(7L, 9L, 1L, 7, 3))
+                assertEquals(invalid, fixture.history.single())
+            }
+            assertEquals(7, fixture.project?.count)
+        }
+
     @Test
     fun `undo restores actual linked changes across clamping and repository recreation`() =
         runTest {
@@ -752,6 +863,35 @@ class CounterRepositoryReadingGuideTest {
         }
 }
 
+private class CorrectionFixture {
+    var project: CounterProjectEntity? = CounterProjectEntity(id = 7L, name = "Cuff", count = 7)
+    var photo: ProgressPhoto? = ProgressPhoto(9L, 7L, "file:///cuff.jpg", 4)
+    var decodable = true
+    var linked = ProjectCounterEntity(id = 20L, projectId = 7L, name = "Linked", count = 2, linkedToMainCounter = true)
+    val history = mutableListOf<CounterHistoryEntity>()
+    val repository: CounterRepository
+
+    init {
+        val dao = mockk<CounterProjectDao>(relaxed = true)
+        val counters = mockk<ProjectCounterDao>(relaxed = true)
+        val photos = mockk<ProgressPhotoRepository>()
+        val manual = linked.copy(id = 21L, linkedToMainCounter = false)
+        val repeat = linked.copy(id = 22L, counterType = "REPEAT_SECTION")
+        coEvery { dao.getProject(7L) } answers { project }
+        every { dao.observeProject(7L) } answers { flowOf(project) }
+        every { dao.observeCounterHistory(7L) } answers { flowOf(history.toList()) }
+        dao.recordCounterHistory(7L, history) { project = project?.copy(count = it) }
+        every { counters.getCountersForProject(7L) } answers { flowOf(listOf(linked, manual, repeat)) }
+        coEvery { counters.updateCount(20L, any()) } answers { linked = linked.copy(count = secondArg()) }
+        every { photos.observeComparisonPhotos(7L) } answers { flowOf(listOfNotNull(photo)) }
+        coEvery { photos.comparisonPhotosOnce(7L) } answers { listOfNotNull(photo) }
+        every { photos.isDecodableComparisonPhoto(any()) } answers { decodable }
+        repository = buildRepository(dao, counters, photos = photos)
+    }
+
+    suspend fun snapshot(): CountRecoverySnapshot? = repository.observeCountRecovery(7L).first()
+}
+
 private fun linkedCounterDao(
     projectId: Long,
     linkedCount: Int,
@@ -796,6 +936,7 @@ private fun buildRepository(
     projectCounterDao: ProjectCounterDao,
     transactionRunner: DatabaseTransactionRunner = ImmediateRecordingTransactionRunner,
     projectDocumentRepository: ProjectDocumentRepository = emptyProjectDocumentRepository(),
+    photos: ProgressPhotoRepository? = null,
 ): CounterRepository =
     CounterRepository(
         dao = projectDao,
@@ -811,6 +952,7 @@ private fun buildRepository(
         projectFolderDao = mockk(relaxed = true),
         transactionRunner = transactionRunner,
         ioDispatcher = Dispatchers.Unconfined,
+        progressPhotoRepository = photos,
     )
 
 private fun emptyProjectDocumentRepository(): ProjectDocumentRepository =

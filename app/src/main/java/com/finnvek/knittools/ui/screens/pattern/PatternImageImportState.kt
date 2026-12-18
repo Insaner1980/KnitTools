@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -21,6 +22,7 @@ internal data class StagedPatternPage(
     val byteCount: Long,
     val width: Int,
     val height: Int,
+    val adjustment: PatternImageAdjustment = PatternImageAdjustment(),
 )
 
 internal data class PatternImageSelection(
@@ -137,6 +139,31 @@ internal data class PatternImageImportUiState(
                 phase == PatternImageImportPhase.CONVERTING ||
                 phase == PatternImageImportPhase.ATTACHING
 
+    val canPreview: Boolean
+        get() =
+            sessionId != null && !isBusy && !attachmentPending && !closeReady &&
+                !cameraCapturePending && pickerRequestId == null &&
+                (phase == PatternImageImportPhase.READY || phase == PatternImageImportPhase.ERROR)
+
+    fun withAdjustment(
+        project: Long?,
+        session: String?,
+        page: StagedPatternPage,
+        adjustment: PatternImageAdjustment,
+    ): PatternImageImportUiState? {
+        if (!canPreview || project == null || project != projectId || session != sessionId) return null
+        if (page.id in invalidPageIds || page !in selection.pages) return null
+        return copy(
+            selection =
+                selection.copy(
+                    pages =
+                        selection.pages.map {
+                            if (it == page) it.copy(adjustment = adjustment.normalized()) else it
+                        },
+                ),
+        )
+    }
+
     fun beginConversion(): PatternImageImportUiState? =
         takeIf { !isBusy && (attachmentPending || (selection.pages.isNotEmpty() && invalidPageIds.isEmpty())) }
             ?.copy(
@@ -145,6 +172,13 @@ internal data class PatternImageImportUiState(
                 progress = null,
                 error = null,
             )
+
+    fun withReorderedOrRemovedPages(selection: PatternImageSelection): PatternImageImportUiState =
+        copy(
+            selection = selection,
+            phase = if (invalidPageIds.isEmpty()) selectionPhase(selection.pages) else phase,
+            error = PatternImageImportError.UNSUPPORTED.takeIf { invalidPageIds.isNotEmpty() },
+        )
 
     fun withFailedPreview(page: StagedPatternPage): PatternImageImportUiState {
         if (page !in selection.pages || attachmentPending) return this
@@ -170,8 +204,13 @@ internal data class PatternImageImportUiState(
 
 internal fun encodeStagedPatternPages(pages: List<StagedPatternPage>): String = Json.encodeToString(pages)
 
+internal fun selectionPhase(pages: List<StagedPatternPage>): PatternImageImportPhase =
+    if (pages.isEmpty()) PatternImageImportPhase.IDLE else PatternImageImportPhase.READY
+
 internal fun decodeStagedPatternPages(encoded: String): List<StagedPatternPage> =
-    runCatching { Json.decodeFromString<List<StagedPatternPage>>(encoded) }.getOrDefault(emptyList())
+    runCatching {
+        Json.decodeFromString<List<StagedPatternPage>>(encoded).map { it.copy(adjustment = it.adjustment.normalized()) }
+    }.getOrDefault(emptyList())
 
 private fun <T> List<T>.swap(
     first: Int,

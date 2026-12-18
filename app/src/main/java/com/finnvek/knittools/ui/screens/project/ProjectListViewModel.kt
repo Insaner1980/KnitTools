@@ -75,6 +75,7 @@ data class ContinueKnittingProject(
     val craftType: CraftType,
     val mainCounterLabelType: MainCounterLabelType,
     val mainCounterCustomLabel: String?,
+    val nextStep: String? = null,
 )
 
 data class PendingProjectListSessionAction(

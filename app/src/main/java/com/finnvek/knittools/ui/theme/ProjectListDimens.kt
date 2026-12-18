@@ -25,6 +25,7 @@ object ProjectListDimens {
     val ListBottomPaddingWithCreateButton = 112.dp
     val HeroPadding = 20.dp
     val HeroContentGap = 12.dp
+    val HeroThumbnailSize = 64.dp
 
     val HeroActionTouchSize = 72.dp
     val HeroActionVisualSize = 64.dp

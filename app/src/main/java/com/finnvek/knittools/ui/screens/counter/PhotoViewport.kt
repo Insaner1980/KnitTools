@@ -6,9 +6,11 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -22,15 +24,29 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import kotlin.math.roundToInt
 
 private const val PHOTO_VIEWPORT_DECODE_SIZE = 1920
+private const val FIT_SCALE = 1f
+private const val MAX_SCALE = 5f
 
 internal data class PhotoViewportState(
-    val scale: Float = 1f,
+    val scale: Float = FIT_SCALE,
     val panX: Float = 0f,
     val panY: Float = 0f,
 ) {
+    val canZoomOut: Boolean get() = scale > FIT_SCALE
+    val canZoomIn: Boolean get() = scale < MAX_SCALE
+    val zoomPercent: Int
+        get() =
+            when {
+                !canZoomOut -> 100
+                !canZoomIn -> 500
+                else -> (scale * 100).roundToInt().coerceIn(101, 499)
+            }
+
     fun offset(
         viewport: Size,
         image: Size,
@@ -48,9 +64,28 @@ internal data class PhotoViewportState(
         viewport: Size,
         image: Size,
     ): PhotoViewportState {
-        val nextScale = (scale * zoom).coerceIn(1f, 5f)
-        if (nextScale == 1f || viewport.width <= 0f || viewport.height <= 0f) return PhotoViewportState()
-        val moved = offset(viewport, image) + pan
+        if (!zoom.isFinite() || !pan.x.isFinite() || !pan.y.isFinite()) return this
+        val nextScale = (scale * zoom).coerceIn(FIT_SCALE, MAX_SCALE)
+        return withTransform(nextScale, offset(viewport, image) + pan, viewport, image)
+    }
+
+    fun zoomBy(
+        step: Float,
+        viewport: Size,
+        image: Size,
+    ): PhotoViewportState {
+        val nextScale = (scale + step).coerceIn(FIT_SCALE, MAX_SCALE)
+        val centeredOffset = offset(viewport, image) * (nextScale / scale)
+        return withTransform(nextScale, centeredOffset, viewport, image)
+    }
+
+    private fun withTransform(
+        nextScale: Float,
+        moved: Offset,
+        viewport: Size,
+        image: Size,
+    ): PhotoViewportState {
+        if (nextScale == FIT_SCALE || viewport.width <= 0f || viewport.height <= 0f) return PhotoViewportState()
         val next = PhotoViewportState(nextScale, moved.x / viewport.width, moved.y / viewport.height)
         val bounded = next.offset(viewport, image)
         return next.copy(panX = bounded.x / viewport.width, panY = bounded.y / viewport.height)
@@ -66,47 +101,93 @@ internal data class PhotoViewportState(
 }
 
 @Composable
+internal fun rememberPhotoViewportState(uri: String): MutableState<PhotoViewportState> =
+    rememberSaveable(uri, stateSaver = PhotoViewportState.Saver) { mutableStateOf(PhotoViewportState()) }
+
+@Composable
 internal fun PhotoViewport(
     uri: String,
     description: String,
     modifier: Modifier = Modifier,
     onLoadError: () -> Unit = {},
 ) {
-    var state by rememberSaveable(uri, stateSaver = PhotoViewportState.Saver) { mutableStateOf(PhotoViewportState()) }
+    val state = rememberPhotoViewportState(uri)
+    PhotoViewportContent(
+        uri = uri,
+        description = description,
+        viewportState = state.value,
+        updateViewport = { transform -> state.value = transform(state.value) },
+        modifier = modifier,
+        onLoadError = onLoadError,
+    )
+}
+
+@Composable
+internal fun PhotoViewportContent(
+    uri: String,
+    description: String,
+    viewportState: PhotoViewportState,
+    updateViewport: ((PhotoViewportState) -> PhotoViewportState) -> Unit,
+    modifier: Modifier = Modifier,
+    memoryCachePolicy: CachePolicy = CachePolicy.ENABLED,
+    onLoadSuccess: (Size) -> Unit = {},
+    onLoadError: () -> Unit = {},
+) {
     var imageSize by remember(uri) { mutableStateOf(Size.Zero) }
     val context = LocalPlatformContext.current
     val imageRequest =
-        remember(context, uri) {
+        remember(context, uri, memoryCachePolicy) {
             ImageRequest
                 .Builder(context)
                 .data(uri)
                 .size(PHOTO_VIEWPORT_DECODE_SIZE)
+                .memoryCachePolicy(memoryCachePolicy)
                 .build()
         }
-    BoxWithConstraints(modifier.clipToBounds().testTag("photo-viewport")) {
-        val viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
-        val offset = state.offset(viewport, imageSize)
-        val gestures =
-            rememberTransformableState { _, zoom, pan, _ ->
-                state = state.transform(zoom, pan, viewport, imageSize)
-            }
+    PhotoViewportFrame(uri, viewportState, imageSize, updateViewport, modifier) { imageModifier ->
         AsyncImage(
             model = imageRequest,
             contentDescription = description,
-            onSuccess = { imageSize = it.painter.intrinsicSize },
+            onSuccess = {
+                imageSize = it.painter.intrinsicSize
+                onLoadSuccess(imageSize)
+            },
             onError = { onLoadError() },
             contentScale = ContentScale.Fit,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .pointerInput(uri) { detectTapGestures(onDoubleTap = { state = PhotoViewportState() }) }
-                    .transformable(gestures, canPan = { state.scale > 1f })
-                    .graphicsLayer {
-                        scaleX = state.scale
-                        scaleY = state.scale
-                        translationX = offset.x
-                        translationY = offset.y
-                    },
+            modifier = imageModifier,
+        )
+    }
+}
+
+@Composable
+internal fun PhotoViewportFrame(
+    uri: String,
+    viewportState: PhotoViewportState,
+    imageSize: Size,
+    updateViewport: ((PhotoViewportState) -> PhotoViewportState) -> Unit,
+    modifier: Modifier = Modifier,
+    image: @Composable (Modifier) -> Unit,
+) {
+    val updateState by rememberUpdatedState(updateViewport)
+    BoxWithConstraints(modifier.clipToBounds().testTag("photo-viewport")) {
+        val viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+        val offset = viewportState.offset(viewport, imageSize)
+        val gestures =
+            rememberTransformableState { _, zoom, pan, _ ->
+                updateState { it.transform(zoom, pan, viewport, imageSize) }
+            }
+        image(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(uri) {
+                    detectTapGestures(onDoubleTap = { updateState { PhotoViewportState() } })
+                }.transformable(gestures, canPan = { viewportState.canZoomOut })
+                .graphicsLayer {
+                    scaleX = viewportState.scale
+                    scaleY = viewportState.scale
+                    translationX = offset.x
+                    translationY = offset.y
+                },
         )
     }
 }

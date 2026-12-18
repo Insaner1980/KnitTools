@@ -15,6 +15,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -26,6 +27,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -40,6 +43,62 @@ class ProgressPhotoRepositoryDomainApiTest {
     fun setup() {
         context = mockk(relaxed = true)
     }
+
+    @Test
+    fun `comparison skips a missing page of photos without pruning and verifies the selected image`() =
+        runTest {
+            val older = ProgressPhotoEntity(9L, 7L, "file:///older.jpg", 10, createdAt = 100L)
+            val latest = ProgressPhotoEntity(1L, 7L, "file:///latest.jpg", 12, createdAt = 200L)
+            val missing = (2L..6L).map { ProgressPhotoEntity(it, 7L, "file:///$it.jpg", 13, createdAt = 300L) }
+            val dao = FakeProgressPhotoDao(listOf(older, latest) + missing)
+            val storage = mockk<ProgressPhotoStorage>()
+            every { storage.photoAvailability(context, any()) } returns PhotoAvailability.Missing
+            every { storage.photoAvailability(context, older.photoUri) } returns PhotoAvailability.Available
+            every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Available
+            every { storage.isDecodablePhoto(context, latest.photoUri) } returns false andThen true
+            val repository =
+                ProgressPhotoRepository(
+                    dao,
+                    storage,
+                    context,
+                    StandardTestDispatcher(testScheduler),
+                    ImmediateDatabaseTransactionRunner,
+                )
+            val selected = requireNotNull(repository.findLatestComparisonPhoto(7L))
+            assertEquals(latest.id, selected.id)
+            val available = repository.comparisonPhotosOnce(7L)
+            assertEquals(listOf(latest.id, older.id), available.map { it.id })
+            assertEquals(available, repository.observeComparisonPhotos(7L).first())
+            assertTrue(dao.deletedIds.isEmpty())
+            assertFalse(repository.canDisplayComparisonPhoto(selected))
+            assertTrue(repository.canDisplayComparisonPhoto(selected))
+            every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Missing
+            assertEquals(older.id, repository.findLatestComparisonPhoto(7L)?.id)
+            every { storage.photoAvailability(context, older.photoUri) } returns PhotoAvailability.Missing
+            assertNull(repository.findLatestComparisonPhoto(7L))
+            assertNull(repository.findLatestComparisonPhoto(8L))
+        }
+
+    @Test
+    fun `comparison treats read failures as unavailable but preserves cancellation`() =
+        runTest {
+            val dao = mockk<ProgressPhotoDao>()
+            val repository =
+                ProgressPhotoRepository(
+                    dao,
+                    mockk(),
+                    context,
+                    StandardTestDispatcher(testScheduler),
+                    ImmediateDatabaseTransactionRunner,
+                )
+            every { dao.getLatestPhotos(7L) } throws IllegalStateException("read failed")
+            assertNull(repository.findLatestComparisonPhoto(7L))
+            val cancelled = CancellationException("cancelled")
+            every { dao.getLatestPhotos(7L) } throws cancelled
+            val result = runCatching { repository.findLatestComparisonPhoto(7L) }
+            assertTrue(result.exceptionOrNull() is CancellationException)
+            assertEquals(cancelled.message, result.exceptionOrNull()?.message)
+        }
 
     @Test
     fun `cancelled capture target handoff discards its unclaimed file`() =
@@ -408,12 +467,18 @@ class ProgressPhotoRepositoryDomainApiTest {
         val updatedNotes = linkedMapOf<Long, String?>()
 
         override fun getPhotosForProject(projectId: Long): Flow<List<ProgressPhotoEntity>> =
-            flowOf(progressPhotos.filter { it.projectId == projectId })
+            flowOf(projectPhotos(projectId))
+
+        private fun projectPhotos(projectId: Long): List<ProgressPhotoEntity> =
+            progressPhotos
+                .filter { it.projectId == projectId }
+                .sortedWith(compareByDescending<ProgressPhotoEntity> { it.createdAt }.thenByDescending { it.id })
 
         override fun getLatestPhotos(
             projectId: Long,
             limit: Int,
-        ): Flow<List<ProgressPhotoEntity>> = flowOf(progressPhotos.filter { it.projectId == projectId }.take(limit))
+            offset: Int,
+        ): Flow<List<ProgressPhotoEntity>> = flowOf(projectPhotos(projectId).drop(offset).take(limit))
 
         override fun getPhotoCount(projectId: Long): Flow<Int> =
             flowOf(progressPhotos.count { it.projectId == projectId })

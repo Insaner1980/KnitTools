@@ -2,9 +2,11 @@ package com.finnvek.knittools.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -36,6 +38,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
@@ -73,6 +76,8 @@ fun FormSheet(
     modifier: Modifier = Modifier,
     description: String? = null,
     cancelEnabled: Boolean = true,
+    afterActions: (@Composable () -> Unit)? = null,
+    compactActionGap: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val canDismiss by rememberUpdatedState(cancelEnabled)
@@ -96,10 +101,10 @@ fun FormSheet(
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = ComponentDimens.FormSheetHorizontalPadding)
-                    .padding(bottom = if (compactInput) 0.dp else ComponentDimens.FormSheetBottomPadding),
+                    .padding(bottom = if (compactInput) compactActionGap else ComponentDimens.FormSheetBottomPadding),
             verticalArrangement =
                 Arrangement.spacedBy(
-                    if (compactInput) 0.dp else ComponentDimens.FormSheetItemSpacing,
+                    if (compactInput) compactActionGap else ComponentDimens.FormSheetItemSpacing,
                 ),
         ) {
             Column(
@@ -116,7 +121,27 @@ fun FormSheet(
                 }
                 content()
             }
-            FormSheetActions(confirm = confirm, onCancel = onDismiss, cancelEnabled = cancelEnabled)
+            if (compactInput && afterActions != null) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = ComponentDimens.StandardSpacing, bottom = ComponentDimens.CompactSpacing),
+                    horizontalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FormSheetActions(
+                        confirm = confirm,
+                        onCancel = onDismiss,
+                        cancelEnabled = cancelEnabled,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(Modifier.weight(1f)) { afterActions() }
+                }
+            } else {
+                FormSheetActions(confirm = confirm, onCancel = onDismiss, cancelEnabled = cancelEnabled)
+                afterActions?.invoke()
+            }
         }
     }
 }

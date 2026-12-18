@@ -154,6 +154,8 @@ abstract class CounterViewModelFixture {
             every { counters.getCountersForProject(any()) } returns flowOf(emptyList())
         }
         every { photoRepository.getLatestPhotos(any()) } returns flowOf(emptyList())
+        coEvery { photoRepository.findLatestComparisonPhoto(any()) } returns null
+        coEvery { photoRepository.canDisplayComparisonPhoto(any()) } returns false
         every { photoRepository.getPhotosForProject(any()) } returns flowOf(emptyList())
         val yarnNotes = yarnNoteRepositoryOverride ?: mockk<ProjectYarnNoteRepository>()
         every { yarnNotes.observeForProject(any()) } returns flowOf(emptyList())

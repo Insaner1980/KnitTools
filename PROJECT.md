@@ -12,7 +12,7 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | Current app version | `1.0.0`, version code `5` |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
-| Room | Version 31, 20 tables, 219 columns, exported versions 1–31 |
+| Room | Version 32, 20 tables, 220 columns, exported versions 1–32 |
 | App languages | 12 locales plus System as a selection mode. See the [current resource counts](#localization). |
 | Main application sources | 471 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
 | Test sources | 395 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, one in `sharedTest`, 228 Kotlin and two Java files in `androidTest` |
@@ -340,6 +340,10 @@ Project deletion collects the candidate files in the Room transaction and commit
 ## Counting, reminders and notes
 
 ### Main counter, target, history, and Undo
+
+**Next step.** On the counter, use Add next step to record where to resume. The pencil reopens the [editor](app/src/main/java/com/finnvek/knittools/ui/screens/counter/NextStepComponents.kt) to edit the instruction or mark it done. Cancel discards the draft. The [Projects Continue card](app/src/main/java/com/finnvek/knittools/ui/components/ContinueProjectCard.kt) shows the saved instruction and latest available project photo. Completing the step clears only the instruction.
+
+[CounterViewModel](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt) keeps the draft and the original value. [CounterRepository](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt) trims the text, rejects blank or oversized input, and uses the original value to guard both edits and completion. If the write fails or another edit won, the editor keeps the draft and reports the failure. The field belongs to the project and survives backup and restore independently of notes, reminders, counter readings and the numeric step size.
 
 The main workspace prioritizes the unit label, a large count, increase/decrease controls and Undo. The count label is Rows, Rounds, Repeats or custom text; craft-aware/localized display slots come from `CounterValueFormatter` and `MainCounterDisplayText`, not scattered hard-coded row strings.
 
@@ -1020,9 +1024,9 @@ Contextual prompts retain pending user actions so that a successful trial activa
 
 [BackupScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupScreen.kt) and [BackupViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupViewModel.kt) expose user-selected SAF export and import preview. Confirmed restore **replaces all current project data**; it is not a merge. Preview/confirmation state is separate from a live mutation.
 
-[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2, schema 31 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
+[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2, schema 32 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
 
-The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–31**. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
+The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–32**. Older project rows may omit `nextStep`, which restores as null. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
 
 Included: 18 of the 20 tables, durable referenced PDFs, progress photos and yarn photos, relationships, annotation payloads, mappings/bookmarks, folders/usage/completions, and active-session recovery state. Excluded: onboarding draft and ordinary project creation receipts, preferences/language/theme/consent, trial/Play state, credentials/WebView cookies, widget configurations/launch tokens, caches/pending capture sessions, diagnostics, and raw SQLite files. Destination settings remain destination-owned.
 
@@ -1423,6 +1427,7 @@ Selected project and document changes use context/generation guards so delayed w
 | User trigger | UI / asynchronous owner | Canonical mutation boundary | Durable outcome |
 | --- | --- | --- | --- |
 | Main +/−/Reset/Undo | `ProjectContentHost` → `CounterViewModel` | `CounterRepository.applyMainCounterChange` | Count/history, linked deltas, stitch reset, active-session checkpoint, active-document follow |
+| Save or complete Next step | `NextStepSheet` → `CounterViewModel.submitNextStep` | `CounterRepository.saveNextStep` or `completeNextStep` → `CounterProjectDao.updateNextStep` | Only the matching project's `nextStep` changes when the stored value still matches the editor's original value |
 | Save main step (×1/×2/×5/custom) | `MainCounterStepSheet` → `CounterViewModel.setStepSize`, `viewModelScope` job/result callback | `updateProjectStepSize` → transaction → `CounterProjectDao.updateStepSize` | Existing project `stepSize` and `updatedAt` only; no count/history/session mutation |
 | Widget +/− | `CounterWidgetActions` and Hilt `WidgetEntryPoint` | `applyWidgetCountChange` → main mutation | Same semantics followed by best-effort widget state refresh |
 | Open counter from widget | `WidgetCounterLaunchActivity` → `MainActivity` → `CounterDestination` | Issue and consume launch ID, then load the requested project | Single-use persisted launch ID and validated entry selection; opening does not change the project count |
@@ -1471,7 +1476,7 @@ Expected validation/missing/stale/feature failures use typed result models. Read
 
 ### Room ownership and constraints
 
-[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 31 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–31 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 31's identity hash is `c7f795eb825e238818044caab161605c`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 31 adds nullable counter units to active and saved sessions. Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows.
+[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 32 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–32 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 32's identity hash is `c4f5decfa9027fd990f641e53ef2d8c3`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows. Schema 31 adds nullable counter units to active and saved sessions. Schema 32 adds the optional project `nextStep`.
 
 | Table | Entity / DAO | Canonical writer / meaning |
 | --- | --- | --- |
@@ -1552,6 +1557,7 @@ Primary key: `id` (auto-generated).
 | `stitchTrackingEnabled` | INTEGER | No | `0` |
 | `currentStitch` | INTEGER | No | `0` |
 | `targetRows` | INTEGER | Yes | `NULL` |
+| `nextStep` | TEXT | Yes | — |
 
 Indexes: `index_counter_projects_linkedPatternId` (`linkedPatternId`).
 
@@ -1953,7 +1959,7 @@ Primary key is `attemptId` (TEXT). The unique `index_project_creation_receipts_p
 
 ### Migration chain
 
-Room exports every version 1–31. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
+Room exports every version 1–32. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
 
 | Transition | Implemented change / preservation boundary |
 | --- | --- |
@@ -1987,6 +1993,7 @@ Room exports every version 1–31. Versions 1→2 and 2→3 use declared auto-mi
 | 28→29 | `MIGRATION_28_29` adds ordinary project creation receipts and their unique project index |
 | 29→30 | Rebuilds `saved_patterns` with nullable `designerName`, clears localized import labels for legacy local PDFs and preserves saved IDs, document links, layers, annotations and triggers. [SavedPatternMigration30.kt](app/src/main/java/com/finnvek/knittools/data/local/SavedPatternMigration30.kt) |
 | 30→31 | `MIGRATION_30_31` adds nullable `counterUnit` to active and saved sessions. Earlier session rows retain null units and their original data. |
+| 31→32 | `MIGRATION_31_32` adds nullable `nextStep` to `counter_projects`. Existing projects start with a null Next step. |
 
 Migration 24→25 requires a credible completion timestamp at/after creation; it does not invent all historical completion cycles. Session null zones and completion null zones keep the established current-device-zone fallback. Migration 18→19 must preserve tables that reference the rebuilt saved-pattern table; a successful table rebuild without those rows is not a correct migration.
 
@@ -2462,6 +2469,7 @@ Follow a test name to its source. The path identifies the execution environment.
 | Committed completion events and next-project action | [CounterRepositoryCelebrationTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryCelebrationTest.kt), [CounterCompletionCelebrationTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterCompletionCelebrationTest.kt), [ProjectListCompletionCelebrationTest](app/src/test/java/com/finnvek/knittools/ui/screens/project/ProjectListCompletionCelebrationTest.kt) and [ProjectCompletedSheetTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/project/ProjectCompletedSheetTest.kt) cover the event snapshot, consumption and ordinary creation handoff |
 | Trial journey facts, progress, start queue and three-day notice | [TrialJourneyStateRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/TrialJourneyStateRepositoryTest.kt), [TrialThreeDayNoticeTest](app/src/test/java/com/finnvek/knittools/pro/TrialThreeDayNoticeTest.kt), [OnboardingStateRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/OnboardingStateRepositoryTest.kt), [ProjectCounterRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/ProjectCounterRepositoryTest.kt), [TrialJourneyStartViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyStartViewModelTest.kt), [InsightsTrialJourneyTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsTrialJourneyTest.kt), [PatternImageImportViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/pattern/PatternImageImportViewModelTest.kt), [TrialJourneyUiTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyUiTest.kt), [TrialJourneyPresentationTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyPresentationTest.kt), [TrialJourneyNavigationTest](app/src/androidTest/java/com/finnvek/knittools/ui/navigation/TrialJourneyNavigationTest.kt), [TrialNoticeRestorationTest](app/src/androidTest/java/com/finnvek/knittools/pro/TrialNoticeRestorationTest.kt); real loading, half-open trial window, active-project targeting, markers, successful-start queueing, actual visible/import completion, modal settling/focus, restored direct actions, atomic claims, persistence failure and notice recreation without repeat claims. Execution receipts are tracked separately in `reports/onboarding-implementation/PROGRESS.md` |
 | Onboarding resource lifecycle | [OnboardingResourcesSourceTest](app/src/test/java/com/finnvek/knittools/OnboardingResourcesSourceTest.kt), [BrazilianPortugueseLocaleContractTest](app/src/test/java/com/finnvek/knittools/BrazilianPortugueseLocaleContractTest.kt), [ReferenceResourceLocalizationTest](app/src/test/java/com/finnvek/knittools/ReferenceResourceLocalizationTest.kt), [OnboardingLocalePresentationTest](app/src/androidTest/java/com/finnvek/knittools/ui/components/OnboardingLocalePresentationTest.kt); configured locale parity, types/placeholders/plurals/comments and live consumers; no MissingTranslation suppression |
+| Next step editor, Continue card, concurrent writes and restore | [NextStepRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/NextStepRuntimeTest.kt), [CounterRepositoryMainCounterChangeTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryMainCounterChangeTest.kt), [CounterHistoryRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterHistoryRoomTest.kt), [BackupRepositoryTest](app/src/androidTest/java/com/finnvek/knittools/repository/BackupRepositoryTest.kt) |
 | Current-row main writes, Undo and widget semantics | [CounterRepositoryMainCounterChangeTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryMainCounterChangeTest.kt), [CounterHistoryRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterHistoryRoomTest.kt), [CounterRepositoryWidgetActionTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryWidgetActionTest.kt), [CounterMainWriteResultTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterMainWriteResultTest.kt) |
 | Snapshot-backed Undo, clock reversal and late observation | [CounterUndoIntegrityRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterUndoIntegrityRoomTest.kt), [CounterSessionUndoTest](app/src/test/java/com/finnvek/knittools/repository/CounterSessionUndoTest.kt), [CounterHistoryContractTest](app/src/test/java/com/finnvek/knittools/CounterHistoryContractTest.kt), [CounterUndoSourceTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterUndoSourceTest.kt) and counter ViewModel tests cover actual linked deltas, same-session/interval row accounting and forward-only elapsed time |
 | Reset, session boundaries and failed optimistic counts | [CounterLogicTest](app/src/test/java/com/finnvek/knittools/domain/calculator/CounterLogicTest.kt), [CounterRepositoryActiveSessionTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryActiveSessionTest.kt) and [MainCounterStepViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/MainCounterStepViewModelTest.kt) cover Reset at zero, Undo of a pre-session reset and rollback to the last confirmed count when both change and readback fail |
@@ -2641,7 +2649,7 @@ Release PostHog is optional. Release Crashlytics requires independent opt-in. It
 | Shaping | Stored shaping setup and cadence display are available in the existing counter flow |
 | Large session history | 100,000-session writer/archive admission and bounded queries; maximum device latency/memory and writer blocking not measured here |
 | File/provider resilience | Bounded copy/ownership/journals exist; hostile provider cancellation can retain admission, partial exported output can remain |
-| Backup | Format 1, data versions 1–2, schemas 25–31. Replacement only; archives are unencrypted and unauthenticated |
+| Backup | Format 1, data versions 1–2, schemas 25–32. Replacement only; archives are unencrypted and unauthenticated |
 | Cleanup | SQL commits before best-effort file deletion; orphans possible, with directory-specific pruning rather than a universal sweep |
 | Browser | Arbitrary HTTPS redirect/subframe/download destinations can pass; retained website session, no native Disconnect/DNS firewall |
 | Google Play rating card | **Open for the first internal test.** Complete the planned code review and CodeRabbit checks before internal testing. Using a tester account and a fresh KnitTools installation from the internal track, reach 20 main-counter actions. Capture the actual card over KnitTools. Check the displayed app name and icon, how the card looks against the app screen, whether it interrupts counting, and whether dismissing it returns to the same counter and value. Record the result with the build and screenshot. [Play testing instructions](https://developer.android.com/guide/playcore/in-app-review/test) |

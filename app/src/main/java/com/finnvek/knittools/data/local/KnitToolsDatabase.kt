@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-const val KNITTOOLS_DATABASE_VERSION = 31
+const val KNITTOOLS_DATABASE_VERSION = 32
 
 @Database(
     entities = [
@@ -792,6 +792,13 @@ abstract class KnitToolsDatabase : RoomDatabase() {
                 }
             }
 
+        val MIGRATION_31_32 =
+            object : Migration(31, 32) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE counter_projects ADD COLUMN nextStep TEXT")
+                }
+            }
+
         private fun replaceSavedPatternsTable(db: SupportSQLiteDatabase) {
             // A deleted pattern ID can still appear in a legacy project's soft link.
             db.execSQL(
@@ -836,6 +843,7 @@ abstract class KnitToolsDatabase : RoomDatabase() {
                     MIGRATION_28_29,
                     MIGRATION_29_30,
                     MIGRATION_30_31,
+                    MIGRATION_31_32,
                 )
     }
 }

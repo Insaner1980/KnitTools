@@ -324,6 +324,8 @@ internal object BackupTables {
             }
 
             "counter_projects" -> {
+                val nextStep = row["nextStep"] as? JsonPrimitive
+                if (nextStep?.isString == true && nextStep.content.isBlank()) row["nextStep"] = JsonNull
                 val value = row["yarnCardIds"] as? JsonPrimitive ?: return
                 if (!value.isString) return
                 BackupFormat.requireValid(
@@ -459,6 +461,7 @@ private fun allowedColumnLayouts(
     schemaVersion: Int,
 ): List<List<String>> =
     buildList {
+        if (schemaVersion < 32 && table == "counter_projects") add(columns - "nextStep")
         if (schemaVersion < 31 && (table == "sessions" || table == "active_sessions")) add(columns - "counterUnit")
         add(columns)
         if (table == "counter_history") {

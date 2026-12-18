@@ -3,6 +3,7 @@ package com.finnvek.knittools.repository
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.annotation.VisibleForTesting
+import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.local.ActiveSessionEntity
 import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectDao
@@ -48,14 +49,18 @@ import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
 import com.finnvek.knittools.domain.model.ActiveSessionTimeEvaluation
 import com.finnvek.knittools.domain.model.ActiveSessionTimingAnchors
 import com.finnvek.knittools.domain.model.ActiveWorkSession
+import com.finnvek.knittools.domain.model.COUNT_CORRECTION_ACTION
+import com.finnvek.knittools.domain.model.CountCorrectionSource
 import com.finnvek.knittools.domain.model.CounterHistory
 import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.KnitSession
+import com.finnvek.knittools.domain.model.LinkedCounterReading
 import com.finnvek.knittools.domain.model.MainCounterChange
 import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.OnboardingDraft
+import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectCompletion
 import com.finnvek.knittools.domain.model.ProjectCompletionSnapshot
 import com.finnvek.knittools.domain.model.ProjectCounterType
@@ -79,6 +84,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -149,6 +155,14 @@ sealed interface ProjectNotesSaveResult {
     data object PersistenceFailure : ProjectNotesSaveResult
 }
 
+internal data class CountRecoverySnapshot(
+    val project: CounterProject,
+    val history: List<CounterHistory>,
+    val photos: List<ProgressPhoto>,
+    val correctionSource: CountCorrectionSource?,
+    val undoCorrectionId: Long?,
+)
+
 @Singleton
 @Suppress("LargeClass") // Pää- ja widget-laskurin atomiset invariantit kuuluvat samaan repository-rajaan.
 class CounterRepository
@@ -169,22 +183,82 @@ class CounterRepository
         private val sessionTimeSource: SessionTimeSource = UnavailableBootSessionTimeSource,
         private val proManager: ProManager? = null,
         private val fileReferenceCoordinator: PatternFileReferenceCoordinator = PatternFileReferenceCoordinator(),
+        private val progressPhotoRepository: ProgressPhotoRepository? = null,
     ) {
         fun observeCounterHistory(projectId: Long): Flow<List<CounterHistory>> =
             dao
                 .observeCounterHistory(projectId)
-                .map { entries ->
-                    entries.map { entry ->
-                        CounterHistory(
-                            id = entry.id,
-                            action = CounterHistoryAction.fromPersistedValue(entry.action),
-                            previousValue = entry.previousValue,
-                            newValue = entry.newValue,
-                            timestamp = entry.timestamp,
-                        )
-                    }
-                }.retryOnRepositoryReadFailure()
+                .map { entries -> entries.map { it.toHistory() } }
+                .retryOnRepositoryReadFailure()
                 .flowOn(ioDispatcher)
+
+        internal fun observeCountRecovery(projectId: Long): Flow<CountRecoverySnapshot?> {
+            require(projectId > 0)
+            val photoRepository = checkNotNull(progressPhotoRepository)
+            return combine(
+                dao.observeProject(projectId),
+                dao.observeCounterHistory(projectId),
+                projectCounterDao.getCountersForProject(projectId),
+                photoRepository.observeComparisonPhotos(projectId),
+            ) { _, _, _, _ ->
+                // Observe all dependencies, then read them together so a write cannot split the preview.
+                transactionRunner.run { countRecoverySnapshot(projectId) }
+            }.retryOnRepositoryReadFailure()
+                .flowOn(ioDispatcher)
+        }
+
+        private suspend fun countRecoverySnapshot(projectId: Long): CountRecoverySnapshot? {
+            val project = dao.getProject(projectId)?.toDomain() ?: return null
+            val entries = dao.observeCounterHistory(projectId).first()
+            val latest = entries.maxByOrNull { it.id }
+            val photos = checkNotNull(progressPhotoRepository).comparisonPhotosOnce(projectId)
+            val photo = photos.firstOrNull()
+            return CountRecoverySnapshot(
+                project = project,
+                history = entries.map { it.toHistory() },
+                photos = photos,
+                correctionSource = correctionSource(project, photo, latest),
+                undoCorrectionId = photo?.let { latest?.takeIf { entry -> entry.canUndoCorrection(project, it) }?.id },
+            )
+        }
+
+        private suspend fun correctionSource(
+            project: CounterProject,
+            photo: ProgressPhoto?,
+            latest: CounterHistoryEntity?,
+        ): CountCorrectionSource? {
+            if (photo == null || project.isCompleted || project.count < 0) return null
+            val linked =
+                projectCounterDao.getCountersForProject(project.id).first().mapNotNull { counter ->
+                    val type = ProjectCounterType.fromPersistedValue(counter.counterType)
+                    if (counter.linkedToMainCounter && ProjectCounterLogic.canLinkToMainCounter(type)) {
+                        LinkedCounterReading(counter.id, counter.name, counter.count)
+                    } else {
+                        null
+                    }
+                }
+            return CountCorrectionSource(
+                projectId = project.id,
+                photoId = photo.id,
+                photoUri = photo.photoUri,
+                photoReading = photo.rowNumber,
+                photoCreatedAt = photo.createdAt,
+                count = project.count,
+                latestHistoryId = latest?.id,
+                labelType =
+                    resolvedMainCounterLabelType(
+                        project.craftType,
+                        project.mainCounterLabelType,
+                        project.mainCounterCustomLabel,
+                    ),
+                customLabel = project.mainCounterCustomLabel,
+                stitchToReset = if (project.stitchTrackingEnabled) project.currentStitch else 0,
+                linked = linked,
+            )
+        }
+
+        private fun CounterHistoryEntity.toHistory(): CounterHistory =
+            CounterHistory(id, CounterHistoryAction.fromPersistedValue(action), previousValue, newValue, timestamp)
 
         fun observeCanUndo(projectId: Long): Flow<Boolean> =
             dao
@@ -498,10 +572,27 @@ class CounterRepository
                 if (current.isCompleted != project.isCompleted) return@run
                 val projectName = uniqueProjectName(project.name, excludedProjectId = project.id) ?: return@run
                 val normalized =
-                    normalizeProjectDetails(project.copy(name = projectName, count = current.count)) ?: return@run
+                    normalizeProjectDetails(
+                        project.copy(name = projectName, count = current.count, nextStep = current.nextStep),
+                    ) ?: return@run
                 dao.update(normalized.copy(updatedAt = System.currentTimeMillis()).toEntity())
             }
         }
+
+        suspend fun saveNextStep(
+            id: Long,
+            expected: String?,
+            instruction: String,
+        ): Boolean {
+            val nextStep = instruction.trim()
+            if (nextStep.length !in 1..BackupLimits.MAX_FIELD_CHARACTERS) return false
+            return dao.updateNextStep(id, expected, nextStep) == 1
+        }
+
+        suspend fun completeNextStep(
+            id: Long,
+            expected: String,
+        ): Boolean = dao.updateNextStep(id, expected, null) == 1
 
         suspend fun updateProjectDetails(
             id: Long,
@@ -546,21 +637,95 @@ class CounterRepository
                     } else {
                         null
                     }
-                val changed =
-                    when (change) {
-                        MainCounterChange.Undo -> undoMainCounterChange(id, project, undoHistory)
-                        else -> applyHistoryTrackedMainCounterChange(id, project, change)
+                changeMainCounterInTransaction(id, undoHistory) {
+                    if (change == MainCounterChange.Undo) {
+                        undoMainCounterChange(id, project, undoHistory)
+                    } else {
+                        val before = CounterState(project.count, project.stepSize)
+                        applyHistoryTrackedMainCounterChange(id, project, change.applyTo(before), change.historyAction)
                     }
-                if (!changed) return@run false
-                val updated = checkNotNull(dao.getProject(id))
-                checkpointActiveSessionForRowChange(
-                    projectId = id,
-                    newRow = updated.count,
-                    undoneReset = undoHistory?.action == MainCounterChange.Reset.historyAction,
-                    undoHistory = undoHistory,
-                )
-                true
+                }
             }
+
+        internal suspend fun correctMainCounter(
+            expected: CountCorrectionSource,
+            target: Int,
+        ): Boolean {
+            if (expected.projectId <= 0 || target < 0 || target == expected.count) return false
+            val photoRepository = checkNotNull(progressPhotoRepository)
+            val changed =
+                transactionRunner.run {
+                    val id = expected.projectId
+                    val project = dao.getProject(id)?.toDomain() ?: return@run false
+                    val photo = photoRepository.comparisonPhotosOnce(id).firstOrNull() ?: return@run false
+                    val source = correctionSource(project, photo, dao.getLatestHistory(id))
+                    if (source != expected || !photoRepository.isDecodableComparisonPhoto(photo)) return@run false
+                    changeMainCounterInTransaction(id, correction = true) {
+                        applyHistoryTrackedMainCounterChange(
+                            id,
+                            project,
+                            CounterState(target, project.stepSize),
+                            COUNT_CORRECTION_ACTION,
+                            photo.id,
+                        )
+                    }
+                }
+            if (changed) refreshCorrectionWidgets()
+            return changed
+        }
+
+        internal suspend fun undoCountCorrection(
+            projectId: Long,
+            photoId: Long,
+            historyId: Long,
+            expectedCount: Int,
+            confirmedStitches: Int = 0,
+        ): Boolean {
+            if (projectId <= 0 || photoId <= 0 || historyId <= 0) return false
+            val changed =
+                transactionRunner.run {
+                    val project = dao.getProject(projectId)?.toDomain() ?: return@run false
+                    val stitches = if (project.stitchTrackingEnabled) project.currentStitch else 0
+                    if (stitches != confirmedStitches) return@run false
+                    val photo = checkNotNull(progressPhotoRepository).comparisonPhotosOnce(projectId).firstOrNull()
+                    if (photo?.id != photoId || project.count != expectedCount) return@run false
+                    val history = dao.getLatestHistory(projectId) ?: return@run false
+                    if (history.id != historyId || !history.canUndoCorrection(project, photo)) return@run false
+                    changeMainCounterInTransaction(projectId, history) {
+                        undoMainCounterChange(projectId, project, history)
+                    }
+                }
+            if (changed) refreshCorrectionWidgets()
+            return changed
+        }
+
+        private suspend fun refreshCorrectionWidgets() {
+            try {
+                CounterWidgetState.refreshAll(context)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A widget refresh cannot roll back a committed counter write.
+            }
+        }
+
+        private suspend fun changeMainCounterInTransaction(
+            id: Long,
+            undoHistory: CounterHistoryEntity? = null,
+            correction: Boolean = false,
+            write: suspend () -> Boolean,
+        ): Boolean {
+            if (!write()) return false
+            val updated = checkNotNull(dao.getProject(id))
+            checkpointActiveSessionForRowChange(
+                projectId = id,
+                newRow = updated.count,
+                undoneReset = undoHistory?.action == MainCounterChange.Reset.historyAction,
+                undoHistory = undoHistory,
+                restrictSessionToProject = correction || undoHistory?.action == COUNT_CORRECTION_ACTION,
+            )
+            return true
+        }
 
         suspend fun applyWidgetCountChange(
             id: Long,
@@ -1323,28 +1488,28 @@ class CounterRepository
         private suspend fun applyHistoryTrackedMainCounterChange(
             id: Long,
             project: CounterProject,
-            change: MainCounterChange,
+            after: CounterState,
+            action: String,
+            correctionPhotoId: Long? = null,
         ): Boolean {
-            val before = CounterState(count = project.count, stepSize = project.stepSize)
-            val after = change.applyTo(before)
-            if (after.count == before.count) return false
+            if (after.count == project.count) return false
 
             val updatedAt = System.currentTimeMillis()
-            val linkedDeltas = applyCounterPositions(id, after.count, after.count - before.count)
+            val linkedDeltas = applyCounterPositions(id, after.count, after.count.toLong() - project.count)
             dao.updateCounterStateWithHistory(
                 projectId = id,
                 count = after.count,
                 stepSize = after.stepSize,
-                action = change.historyAction,
-                previousValue = before.count,
+                action = action,
+                previousValue = project.count,
                 updatedAt = updatedAt,
-                linkedCounterDeltasJson = LinkedCounterDeltas.encode(linkedDeltas),
+                linkedCounterDeltasJson = LinkedCounterDeltas.encode(linkedDeltas, correctionPhotoId),
             )
             resetCurrentStitchIfNeeded(id, project, updatedAt)
             projectDocumentRepository.getActiveDocument(id)?.let { document ->
                 applyReadingLineFollow(
                     document = document,
-                    previousRow = before.count,
+                    previousRow = project.count,
                     newRow = after.count,
                 )
             }
@@ -1365,7 +1530,7 @@ class CounterRepository
             applyCounterPositions(
                 id,
                 history.previousValue,
-                history.previousValue - history.newValue,
+                history.previousValue.toLong() - history.newValue,
                 linkedDeltas?.mapValues { (_, delta) -> -delta },
             )
             projectDocumentRepository.getActiveDocument(id)?.let { document ->
@@ -1394,9 +1559,20 @@ class CounterRepository
                 MainCounterChange.Increment.historyAction -> newValue > previousValue
                 MainCounterChange.Decrement.historyAction -> newValue < previousValue
                 MainCounterChange.Reset.historyAction -> newValue == 0 && previousValue > 0
+                COUNT_CORRECTION_ACTION -> newValue != previousValue && correctionSnapshot() != null
                 else -> false
             }
         }
+
+        private fun CounterHistoryEntity.correctionSnapshot(): LinkedCounterDeltas.Snapshot? =
+            linkedCounterDeltasJson?.let { runCatching { LinkedCounterDeltas.decodeSnapshot(it) }.getOrNull() }
+
+        private fun CounterHistoryEntity.canUndoCorrection(
+            project: CounterProject,
+            photo: ProgressPhoto,
+        ): Boolean =
+            !project.isCompleted && action == COUNT_CORRECTION_ACTION &&
+                isReversibleFor(project.id, project.count) && correctionSnapshot()?.photoId == photo.id
 
         private suspend fun applyReadingLineFollow(
             document: ProjectDocument,
@@ -1464,10 +1640,10 @@ class CounterRepository
         private suspend fun applyCounterPositions(
             projectId: Long,
             mainCount: Int,
-            delta: Int,
+            delta: Long,
             counterDeltas: Map<Long, Int>? = null,
         ): Map<Long, Int> {
-            if (delta == 0) return emptyMap()
+            if (delta == 0L) return emptyMap()
             val appliedDeltas = mutableMapOf<Long, Int>()
             val counters = projectCounterDao.getCountersForProject(projectId).first()
             for (counter in counters) {
@@ -1486,12 +1662,9 @@ class CounterRepository
                         )
                 }.forEach { counter ->
                     val requestedDelta =
-                        if (counterDeltas == null) delta else counterDeltas[counter.id] ?: return@forEach
+                        if (counterDeltas == null) delta else counterDeltas[counter.id]?.toLong() ?: return@forEach
                     val previousCount = counter.count.coerceAtLeast(0)
-                    val updatedCount =
-                        (previousCount.toLong() + requestedDelta)
-                            .coerceIn(0L, Int.MAX_VALUE.toLong())
-                            .toInt()
+                    val updatedCount = ProjectCounterLogic.countAfterMainCounterDelta(counter.count, requestedDelta)
                     if (updatedCount != counter.count) {
                         projectCounterDao.updateCount(counter.id, updatedCount)
                         appliedDeltas[counter.id] = updatedCount - previousCount
@@ -2058,8 +2231,12 @@ class CounterRepository
 
         suspend fun getLatestSession(projectId: Long): KnitSession? = sessionDao.getLatestSession(projectId)?.toDomain()
 
-        private suspend fun synchronizeActiveSession(now: SessionTimeSnapshot): ActiveSessionEntity? {
+        private suspend fun synchronizeActiveSession(
+            now: SessionTimeSnapshot,
+            expectedProjectId: Long? = null,
+        ): ActiveSessionEntity? {
             val active = sessionDao.getActiveSession() ?: return null
+            if (expectedProjectId != null && active.projectId != expectedProjectId) return null
             if (active.recoveryReason != null && active.recoveryIntervalToken != null) return active
             if (
                 active.recoveryReason != null ||
@@ -2146,9 +2323,12 @@ class CounterRepository
             newRow: Int,
             undoneReset: Boolean,
             undoHistory: CounterHistoryEntity?,
+            restrictSessionToProject: Boolean,
         ) {
             val now = sessionTimeSource.snapshot()
-            val synchronized = synchronizeActiveSession(now)?.takeIf { it.projectId == projectId }
+            val synchronized =
+                synchronizeActiveSession(now, projectId.takeIf { restrictSessionToProject })
+                    ?.takeIf { it.projectId == projectId }
             if (undoHistory == null) {
                 val snapshot = synchronized?.let(CounterSessionUndo::capture)?.encode()
                 dao.updateLatestHistorySessionUndo(projectId, snapshot ?: CounterSessionUndo.outsideSessionSnapshot)

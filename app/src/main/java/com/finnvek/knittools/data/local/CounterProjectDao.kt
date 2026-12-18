@@ -53,6 +53,13 @@ interface CounterProjectDao {
     @Update
     suspend fun update(project: CounterProjectEntity)
 
+    @Query("UPDATE counter_projects SET nextStep = :nextStep WHERE id = :id AND nextStep IS :expected")
+    suspend fun updateNextStep(
+        id: Long,
+        expected: String?,
+        nextStep: String?,
+    ): Int
+
     @Query(
         """
         UPDATE counter_projects

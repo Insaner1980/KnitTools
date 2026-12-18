@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,7 @@ import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
+import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
@@ -83,6 +85,7 @@ data class ProjectActionsSheetState(
     val isCompleted: Boolean,
     val keepScreenAwake: Boolean = false,
     val focusWorkSession: Boolean = false,
+    val showCountRecoveryHint: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -201,6 +204,8 @@ private fun CounterToolActions(
         )
         ActionRow(
             label = stringResource(R.string.counter_history_title),
+            supportingText =
+                if (state.showCountRecoveryHint) stringResource(R.string.counter_history_recovery_hint) else null,
             onClick = callbacks.onOpenCounterHistory,
         )
         if (!state.isCompleted) {
@@ -283,6 +288,7 @@ private fun ActionRow(
     trailingCount: Int? = null,
     showChevron: Boolean = true,
     enabled: Boolean = true,
+    supportingText: String? = null,
     badge: @Composable () -> Unit = {},
 ) {
     val locale = rememberCurrentLocale()
@@ -299,7 +305,7 @@ private fun ActionRow(
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ActionRowBody(label = label)
+        ActionRowBody(label = label, supportingText = supportingText)
         if (trailingCount != null) {
             Text(
                 text = formatIntegerForDisplay(trailingCount.toLong(), locale),
@@ -313,7 +319,10 @@ private fun ActionRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp),
+                modifier =
+                    Modifier
+                        .size(20.dp)
+                        .then(if (supportingText != null) Modifier.testTag("counter-history-chevron") else Modifier),
                 tint = mutedColor,
             )
         }
@@ -351,13 +360,24 @@ private fun SwitchRow(
 
 @Composable
 // Ilman yleisiä Material-ikoneita kuten asetuksissa: Counters ja Measurements jakoivat saman listaikonin.
-private fun RowScope.ActionRowBody(label: String) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.weight(1f),
-    )
+private fun RowScope.ActionRowBody(
+    label: String,
+    supportingText: String? = null,
+) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (supportingText != null) {
+            Text(
+                text = supportingText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable

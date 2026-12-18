@@ -109,6 +109,20 @@ class ProgressPhotoGallerySourceTest {
         assertFalse(source.contains("\"Project \$projectId\""))
     }
 
+    @Test
+    fun `all photo count translations have one localized number placeholder`() {
+        val localeSuffixes = listOf("", "-da", "-de", "-es", "-fi", "-fr", "-it", "-nb", "-nl", "-pt", "-pt-rBR", "-sv")
+        val entry = Regex("""<string name="photo_count_label_format"[^>]*>([^<]+)</string>""")
+        for (suffix in localeSuffixes) {
+            val contents = ProjectSourceFiles.read("app/src/main/res/values$suffix/strings.xml")
+            val label = entry.find(contents)?.groupValues?.get(1)
+            assertTrue(
+                "Missing or invalid photo count label in values$suffix",
+                label != null && label.count { it == '%' } == 1 && "%1\$s" in label,
+            )
+        }
+    }
+
     private companion object {
         private const val PHOTO_GALLERY_SCREEN =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/PhotoGalleryScreen.kt"

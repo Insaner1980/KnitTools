@@ -103,6 +103,7 @@ import com.finnvek.knittools.ui.layout.AdaptiveContent
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.LocalAdaptiveContentSize
 import com.finnvek.knittools.ui.layout.contentWidth
+import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
@@ -139,6 +140,7 @@ data class CounterWorkspaceActions(
     val onResolveSessionRecovery: () -> Unit,
     val onShowStepSize: () -> Unit = {},
     val onMarkComplete: () -> Unit = {},
+    val onEditNextStep: (() -> Unit)? = null,
 )
 
 internal data class CounterHeroState(
@@ -197,7 +199,28 @@ fun CounterWorkspace(
     Box(Modifier.fillMaxSize().padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding), Alignment.TopCenter) {
         AdaptiveContent(Modifier.contentWidth(ContentWidthPolicy.Form).fillMaxSize()) {
             val heroState = state.toCounterHeroState()
-            val heroLayout = rememberCounterHeroLayout(heroState, LocalAdaptiveContentSize.current)
+            val measuredLayout = rememberCounterHeroLayout(heroState, LocalAdaptiveContentSize.current)
+            val compactStep =
+                actions.onEditNextStep != null &&
+                    measuredLayout.arrangement == CounterHeroArrangement.StackedCompact &&
+                    measuredLayout.supportingControlsPlacement == SupportingControlsPlacement.InHero
+            val heroLayout =
+                if (actions.onEditNextStep == null) {
+                    measuredLayout
+                } else if (compactStep) {
+                    val metrics = measuredLayout.metrics
+                    measuredLayout.copy(
+                        minimumBodyHeight = 0.dp,
+                        metrics = metrics.copy(controlsHeight = metrics.primaryTouchSize + metrics.undoSize),
+                        compactStep = true,
+                    )
+                } else {
+                    // Use the spare space beneath the controls for the next step on taller screens.
+                    measuredLayout.copy(
+                        minimumBodyHeight =
+                            (measuredLayout.minimumBodyHeight - CounterDimens.HeroMaxExtraHeight).coerceAtLeast(0.dp),
+                    )
+                }
             val sideBySide = heroLayout.arrangement == CounterHeroArrangement.SideBySide
             val roomyHero = heroLayout.arrangement == CounterHeroArrangement.Stacked
             CompositionLocalProvider(LocalCounterHeroMetrics provides heroLayout.metrics) {
@@ -213,7 +236,10 @@ fun CounterWorkspace(
                             end = CounterDimens.ScreenHorizontalPadding,
                             bottom = CounterDimens.ContentBottomPadding,
                         ),
-                    verticalArrangement = Arrangement.spacedBy(CounterDimens.WorkspaceSectionSpacing),
+                    verticalArrangement =
+                        Arrangement.spacedBy(
+                            if (compactStep) ComponentDimens.ContentSpacing else CounterDimens.WorkspaceSectionSpacing,
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     item(key = "counter-hero") {
@@ -230,7 +256,10 @@ fun CounterWorkspace(
                     }
                     // Keep item indices stable when supporting controls move out of the hero.
                     item(key = "counter-hero-reveal-gap") {
-                        Column(verticalArrangement = Arrangement.spacedBy(CounterDimens.WorkspaceSectionSpacing)) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(CounterDimens.WorkspaceSectionSpacing),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             when (heroLayout.supportingControlsPlacement) {
                                 SupportingControlsPlacement.InHero -> {
                                     Unit
@@ -247,6 +276,18 @@ fun CounterWorkspace(
                                 SupportingControlsPlacement.BelowHero -> {
                                     CounterSupportingControls(heroState, actions)
                                 }
+                            }
+                            state.activeAlert?.let { reminder ->
+                                ReminderAlertCard(
+                                    reminder = reminder,
+                                    currentRow = state.counter.count,
+                                    label =
+                                        MainCounterLabelSlot(state.mainCounterLabelType, state.mainCounterCustomLabel),
+                                    onDismiss = actions.onDismissReminder,
+                                )
+                            }
+                            actions.onEditNextStep?.let { onEdit ->
+                                CounterNextStep(text = state.nextStep, onEdit = onEdit)
                             }
                             Spacer(
                                 modifier =
@@ -290,22 +331,6 @@ fun CounterWorkspace(
                                 actions = projectCountersActions,
                                 onBlockingSurfaceChanged = { onBlockingCounterChanged(counter.id, it) },
                             )
-                        }
-                    }
-                    if (state.activeAlert != null) {
-                        state.activeAlert.let { reminder ->
-                            item(key = "active-reminder-alert") {
-                                ReminderAlertCard(
-                                    reminder = reminder,
-                                    currentRow = state.counter.count,
-                                    label =
-                                        MainCounterLabelSlot(
-                                            state.mainCounterLabelType,
-                                            state.mainCounterCustomLabel,
-                                        ),
-                                    onDismiss = actions.onDismissReminder,
-                                )
-                            }
                         }
                     }
                 }
@@ -619,7 +644,7 @@ private fun CounterHero(
             CounterMainNumber(
                 state = state,
                 stepDelta = stepDelta,
-                modifier = Modifier.heightIn(max = layout.numberMaximumHeight),
+                modifier = Modifier.heightIn(max = layout.numberMaximumHeight).compactNumberSpacing(layout.compactStep),
             )
             if (showRepeatAndTarget) {
                 val display = CounterValueFormatter.forMainCounter(state.toMainCounterProject())
@@ -642,7 +667,9 @@ private fun CounterHero(
                 CounterStitchTracker(state = state, actions = actions)
             }
             Spacer(modifier = Modifier.weight(CounterDimens.CounterHeroBottomWeight))
-            Spacer(modifier = Modifier.height(CounterDimens.HeroBottomBreathingSpace))
+            if (actions.onEditNextStep == null) {
+                Spacer(modifier = Modifier.height(CounterDimens.HeroBottomBreathingSpace))
+            }
         }
     }
 }

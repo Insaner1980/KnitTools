@@ -99,7 +99,7 @@
     <!-- Oppaan kohdan otsikko: viimeisimpien laskurimuutosten kumoaminen. -->
     <string name="guide_continue_undo_title">Kumoa virheet</string>
     <!-- Oppaan kohdan selitys: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_body">Kumoa peruu viimeisimpiä muutoksia napautus kerrallaan.</string>
+    <string name="guide_continue_undo_body">Kumoa peruu yhden muutoksen kerrallaan. Valitse laskurin valikosta Laskurihistoria → Kadotitko laskun? Vertaa edistymiskuvan lukemaa myöhempiin muutoksiin. Valitse tarvittaessa Korjaa lukema ja tarkista myös linkitetyt laskurit ennen tallennusta.</string>
     <!-- Oppaan kohdan otsikko: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
     <string name="guide_continue_step_title">Laske useampi kerralla</string>
     <!-- Oppaan kohdan selitys: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
@@ -111,7 +111,7 @@
     <!-- Oppaan kohdan otsikko: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
     <string name="guide_continue_find_title">Löydä projektisi uudelleen</string>
     <!-- Oppaan kohdan selitys: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_body">Aloittamasi projekti odottaa Projektit-näkymän yläosassa, valmiina jatkettavaksi.</string>
+    <string name="guide_continue_find_body">Valitse laskurissa Lisää seuraava työvaihe ja kirjoita, mistä jatkat. Kun projekti näkyy Projektit-näkymän ylimmällä kortilla, näet siinä myös Seuraavaksi-tekstin. Jos olet ottanut edistymiskuvia, kortilla näkyy uusin kuva. Napauta laskurissa kynää, niin voit muokata tekstiä tai merkitä vaiheen tehdyksi.</string>
     <!-- Oppaan kohdan otsikko: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
     <string name="guide_continue_widget_title">Laske aloitusnäytöltä</string>
     <!-- Oppaan kohdan selitys: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
@@ -147,7 +147,7 @@
     <!-- Oppaan kohdan otsikko: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
     <string name="guide_pattern_camera_title">Paperiohjeet</string>
     <!-- Oppaan kohdan selitys: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_body">Valokuvaa sivut, niin KnitTools tekee niistä PDF:n.</string>
+    <string name="guide_pattern_camera_body">Kuvaa ohjeen sivut tai valitse kuvat galleriasta. Järjestä sivut nuolilla. Voit jättää kuvan pois PDF:stä napauttamalla Poista sivu. Napauta kuvaa, niin voit suurentaa sitä. Jos kuva on vinossa, valitse Suorista kuva, säädä kulmaa ja napauta Käytä. Valitse lopuksi Luo ohje-PDF.</string>
     <!-- Oppaan aiheen näyttöotsikko: lankatietojen järjestäminen. Vain englanniksi Title Case. -->
     <string name="guide_topic_yarn_title">Pidä langat järjestyksessä</string>
     <!-- Oppaan aiheen lyhyt kuvaus: lankatietojen järjestäminen. -->
@@ -183,7 +183,7 @@
     <!-- Oppaan kohdan otsikko: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
     <string name="guide_details_photos_title">Edistymiskuvat</string>
     <!-- Oppaan kohdan selitys: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_body">Ota kuvia työn edetessä. Uusimmasta tulee projektin kuva.</string>
+    <string name="guide_details_photos_body">Ota edistymiskuva ja anna sille halutessasi nimi. Uusimmasta kuvasta tulee projektin kuva. Näet kuvan yhteydessä päivämäärän ja kuvaushetken lukeman. Nollalukemaa ei näytetä. Avaa kuva galleriassa, niin voit jakaa tai poistaa sen. Poisto vaatii vahvistuksen.</string>
     <!-- Oppaan aiheen näyttöotsikko: työkalut, työaika ja varmuuskopiointi. Vain englanniksi Title Case. -->
     <string name="guide_topic_tools_title">Laske, seuraa ja varmuuskopioi</string>
     <!-- Oppaan aiheen lyhyt kuvaus: työkalut, työaika ja varmuuskopiointi. -->

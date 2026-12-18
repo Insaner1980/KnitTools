@@ -12,6 +12,7 @@ private val HIDE_NAVIGATION_ROUTES =
         Screen.PatternViewer.ROUTE,
         Screen.LibraryPatternViewer.ROUTE,
         Screen.NotesEditor.ROUTE,
+        Screen.CountRecovery.ROUTE,
         Screen.WebPatternEditor.ROUTE,
     )
 

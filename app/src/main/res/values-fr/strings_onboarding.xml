@@ -99,7 +99,7 @@
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_undo_title">Annuler les erreurs</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_undo_body">Annuler revient sur vos dernières modifications, une à chaque appui.</string>
+    <string name="guide_continue_undo_body">Annuler revient sur une modification à la fois. Dans le menu du compteur, choisissez Historique du compteur → Vous avez perdu le compte ? Comparez la valeur enregistrée avec la photo aux changements suivants. Au besoin, choisissez Corriger le compteur et vérifiez les compteurs liés avant d’enregistrer.</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_step_title">Compter plusieurs unités à la fois</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
@@ -111,7 +111,7 @@
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_find_title">Retrouvez votre projet</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_find_body">Un projet commencé vous attend en haut de Projets, prêt à être repris.</string>
+    <string name="guide_continue_find_body">Dans le compteur, touchez Ajouter la prochaine étape et notez où reprendre. Quand le projet figure en tête de Projets, sa fiche affiche votre note et la dernière photo de progression, si elle existe. Touchez le crayon dans le compteur pour modifier l’étape ou la marquer comme faite.</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_widget_title">Comptez depuis votre écran d’accueil</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
@@ -147,7 +147,7 @@
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
     <string name="guide_pattern_camera_title">Modèles sur papier</string>
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_camera_body">Photographiez les pages et KnitTools les transforme en PDF.</string>
+    <string name="guide_pattern_camera_body">Photographiez les pages du modèle ou choisissez des images dans la galerie. Réorganisez les pages avec les flèches. Touchez Supprimer la page pour exclure une image du PDF. Touchez une image pour l’agrandir. Si elle est inclinée, choisissez Redresser l’image, réglez l’angle et touchez Appliquer. Terminez par Créer le PDF du modèle.</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
     <string name="guide_topic_yarn_title">Organisez vos fils</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
@@ -183,7 +183,7 @@
     <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
     <string name="guide_details_photos_title">Photos de progression</string>
     <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_photos_body">Prenez des photos à mesure que votre projet avance. La plus récente devient l’image du projet.</string>
+    <string name="guide_details_photos_body">Vous pouvez nommer chaque photo de progression. La plus récente devient l’image du projet. La date et la valeur du compteur au moment de la prise de vue sont indiquées. La valeur zéro est masquée. Ouvrez la photo dans la galerie pour la partager ou la supprimer. La suppression demande confirmation.</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
     <string name="guide_topic_tools_title">Calculez, suivez et sauvegardez</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->

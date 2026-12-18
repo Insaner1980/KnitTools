@@ -637,6 +637,7 @@ class CounterViewModelRestorationTest {
     private fun TestScope.viewModel(handle: SavedStateHandle = SavedStateHandle()): CounterViewModel {
         val photos = mockk<ProgressPhotoRepository>()
         every { photos.getLatestPhotos(any()) } answers { flowOf(listOf(photo(firstArg()))) }
+        coEvery { photos.canDisplayComparisonPhoto(any()) } returns false
         every { photos.getPhotosForProject(any()) } answers { flowOf(listOf(photo(firstArg()))) }
         return emptyCounterViewModel(repository, dispatcher, handle, counters, photos)
             .also { store.put("counter-${viewModelIndex++}", it) }

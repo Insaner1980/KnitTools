@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
@@ -51,6 +52,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -160,12 +162,24 @@ class AllPhotosRestorationTest {
             }
             val locale = localized.resources.configuration.locales[0]
             val dates = SimpleDateFormat(localizedDateTimePattern(locale, "MMMd"), locale)
+            val formattedCount = NumberFormat.getIntegerInstance(locale).format(photos.first().rowNumber)
+            val count = localized.getString(R.string.photo_count_label_format, formattedCount)
             captureClosedTestingEvidence("library-photo-cards")
-            for ((value, size) in listOf(first to 16.sp, second to 16.sp, note to 16.sp)) {
-                assertEquals(size, textLayout(value).layoutInput.style.fontSize)
+            for (name in listOf(first, second)) {
+                assertEquals(16.sp, textLayout(name).layoutInput.style.fontSize)
             }
+            val caption = textLayout(note, captionPreview = true)
+            assertEquals(16.sp, caption.layoutInput.style.fontSize)
+            assertEquals(2, caption.lineCount)
+            val preview = caption.layoutInput.text.text
+            assertTrue(preview.endsWith("…"))
+            val visibleWords = preview.dropLast(1)
+            assertTrue(note.startsWith(visibleWords) && note.getOrNull(visibleWords.length)?.isWhitespace() == true)
+            val reading = textLayout(count).layoutInput.style
+            assertEquals(16.sp, reading.fontSize)
+            assertEquals(FontWeight.SemiBold, reading.fontWeight)
             for (day in listOf(madeOn, nextDay)) {
-                assertEquals(14.sp, textLayout(dates.format(Date(day))).layoutInput.style.fontSize)
+                assertEquals(16.sp, textLayout(dates.format(Date(day))).layoutInput.style.fontSize)
             }
             assertProjectNameContrast(first)
             assertProjectNameContrast(second)
@@ -179,6 +193,7 @@ class AllPhotosRestorationTest {
             composeRule.onNodeWithText(second).assertDoesNotExist()
             composeRule.onNodeWithText(note).performClick()
             composeRule.onNode(hasText(note) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+            composeRule.onNode(hasText(count) and hasAnyAncestor(isDialog())).assertIsDisplayed()
             composeRule
                 .onNodeWithContentDescription(localized.getString(R.string.cancel))
                 .assertIsDisplayed()
@@ -202,13 +217,17 @@ class AllPhotosRestorationTest {
         assertTrue("Project name contrast was $contrast:1 for $name", contrast >= 4.5f)
     }
 
-    private fun textLayout(text: String): TextLayoutResult {
+    private fun textLayout(
+        text: String,
+        captionPreview: Boolean = false,
+    ): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
         val node = composeRule.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
         node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         val layout = layouts.single()
         assertFalse("Truncated photo text: $text", layout.multiParagraph.didExceedMaxLines)
-        assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+        if (!captionPreview) assertEquals(text, layout.layoutInput.text.text)
+        assertEquals(layout.layoutInput.text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
         val bounds = node.fetchSemanticsNode().boundsInRoot
         for (line in 0 until layout.lineCount) {
             val right = layout.getLineRight(line)

@@ -99,7 +99,7 @@
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_undo_title">Deshacer errores</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_undo_body">Deshacer revierte los cambios recientes, uno por toque.</string>
+    <string name="guide_continue_undo_body">Deshacer revierte un cambio cada vez. En el menú del contador, elige Historial del contador → ¿Has perdido la cuenta? Consulta el valor del contador al tomar la foto y los cambios posteriores. Si hace falta, elige Corregir el contador y revisa los contadores vinculados antes de guardar.</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_step_title">Contar de varias en varias</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
@@ -111,7 +111,7 @@
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_find_title">Encuéntralo de nuevo</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_find_body">El proyecto que has empezado te espera en la parte superior de Proyectos, listo para continuar.</string>
+    <string name="guide_continue_find_body">En el contador, pulsa Añadir siguiente paso y anota por dónde seguir. Cuando el proyecto aparece arriba en Proyectos, su tarjeta muestra la nota y la última foto de progreso, si la hay. Pulsa el lápiz en el contador para editar el paso o marcarlo como hecho.</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
     <string name="guide_continue_widget_title">Cuenta desde la pantalla de inicio</string>
     <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
@@ -147,7 +147,7 @@
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
     <string name="guide_pattern_camera_title">Patrones en papel</string>
     <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_camera_body">Fotografía las páginas y KnitTools las convertirá en un PDF.</string>
+    <string name="guide_pattern_camera_body">Fotografía las páginas del patrón o selecciona imágenes de la galería. Ordena las páginas con las flechas. Pulsa Eliminar página para excluir una imagen del PDF. Toca una imagen para ampliarla. Si está torcida, elige Enderezar imagen, ajusta el ángulo y pulsa Aplicar. Al final, pulsa Crear PDF del patrón.</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
     <string name="guide_topic_yarn_title">Mantén el hilo organizado</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
@@ -183,7 +183,7 @@
     <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
     <string name="guide_details_photos_title">Fotos de progreso</string>
     <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_photos_body">Haz fotos mientras tu proyecto crece. La más reciente se convierte en la imagen del proyecto.</string>
+    <string name="guide_details_photos_body">Puedes dar un nombre a cada foto de progreso. La más reciente se convierte en la imagen del proyecto. Junto a la foto verás la fecha y el valor del contador en ese momento si era mayor que cero. Abre la foto en la galería para compartirla o eliminarla. Tendrás que confirmar la eliminación.</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
     <string name="guide_topic_tools_title">Calcula, registra y haz copias de seguridad</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->

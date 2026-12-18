@@ -8,6 +8,7 @@ import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectDao
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.KnitToolsDatabase
+import com.finnvek.knittools.data.local.RowReminderEntity
 import com.finnvek.knittools.domain.model.CounterHistory
 import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.MainCounterChange
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -59,6 +61,52 @@ class CounterHistoryRoomTest {
             assertFalse(repository.applyMainCounterChange(id, MainCounterChange.Decrement))
             assertTrue(repository.applyMainCounterChange(id, MainCounterChange.Undo))
             assertEquals(2, repository.getProject(id)?.count)
+        }
+
+    @Test fun nextStepSurvivesConcurrentCounterWritesAndDatabaseReopen() =
+        runBlocking {
+            val projects = database.counterProjectDao()
+            val id =
+                projects.insert(
+                    CounterProjectEntity(name = "Wool", count = 86, notes = "Private", sectionName = "Sleeve"),
+                )
+            val other = projects.insert(CounterProjectEntity(name = "Cotton"))
+            val reminder = RowReminderEntity(projectId = id, targetRow = 86, message = "Measure")
+            val reminderId = database.rowReminderDao().insert(reminder)
+            val initial = requireNotNull(repository.getProject(id))
+
+            assertNull(initial.nextStep)
+            assertFalse(repository.saveNextStep(id, null, " \n\t "))
+            val instruction = "Neulo oikein.\nVaihda vihreään."
+            assertTrue(repository.saveNextStep(id, null, " $instruction "))
+            assertEquals(initial.updatedAt, repository.getProject(id)?.updatedAt)
+
+            val revised = "Neulo vielä kaksi kerrosta."
+            assertTrue(writeDuringIncrement(id) { repository.saveNextStep(id, instruction, revised) })
+            assertTrue(repository.saveNextStep(other, null, "Virkkaa yksi kierros."))
+            assertFalse(repository.completeNextStep(id, instruction))
+            repository.updateProject(initial.copy(name = "Renamed"))
+            database.close()
+            setup()
+
+            val restored = requireNotNull(repository.getProject(id))
+            assertEquals("Renamed", restored.name)
+            assertEquals(87, restored.count)
+            assertEquals("Private", restored.notes)
+            assertEquals("Sleeve", restored.sectionName)
+            assertEquals(revised, restored.nextStep)
+            assertEquals("Virkkaa yksi kierros.", repository.getProject(other)?.nextStep)
+            assertEquals(reminder.copy(id = reminderId), database.rowReminderDao().getReminder(reminderId))
+
+            repository.archiveProject(id, completedAt = 2_000L)
+            assertEquals(revised, repository.getProject(id)?.nextStep)
+            assertFalse(repository.saveNextStep(id, revised, " "))
+            assertTrue(repository.completeNextStep(id, revised))
+            assertTrue(requireNotNull(repository.getProject(id)).isCompleted)
+            assertNull(repository.getProject(id)?.nextStep)
+            repository.deleteProject(id)
+            assertFalse(repository.saveNextStep(id, null, "Obsolete editor"))
+            assertFalse(repository.completeNextStep(id, revised))
         }
 
     private lateinit var database: KnitToolsDatabase
@@ -180,37 +228,46 @@ class CounterHistoryRoomTest {
             assertEquals(56 to 58, rows.first().let { it.previousValue to it.newValue })
         }
 
+    private suspend fun <T> writeDuringIncrement(
+        id: Long,
+        write: suspend () -> T,
+    ): T =
+        withTimeout(10_000) {
+            val dao = database.counterProjectDao()
+            val read = CompletableDeferred<Unit>()
+            val resume = CompletableDeferred<Unit>()
+            val pausingDao =
+                object : CounterProjectDao by dao {
+                    override suspend fun getProject(id: Long): CounterProjectEntity? {
+                        val project = dao.getProject(id)
+                        if (!read.isCompleted) {
+                            read.complete(Unit)
+                            resume.await()
+                        }
+                        return project
+                    }
+                }
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val paused = counterHistoryTestRepository(database, context, pausingDao)
+            val counterWrite = async { paused.applyMainCounterChange(id, MainCounterChange.Increment) }
+            read.await()
+            val competing = async(start = CoroutineStart.UNDISPATCHED) { write() }
+            try {
+                assertFalse(competing.isCompleted)
+            } finally {
+                resume.complete(Unit)
+            }
+            assertTrue(counterWrite.await())
+            competing.await()
+        }
+
     @Test fun pausedCounterTransactionPreservesCompetingNotesWriteAndHistory() =
         runBlocking {
             withTimeout(10_000) {
                 val dao = database.counterProjectDao()
                 val id = dao.insert(CounterProjectEntity(name = "Concurrent", count = 7, stepSize = 3, notes = "Base"))
-                val read = CompletableDeferred<Unit>()
-                val resume = CompletableDeferred<Unit>()
-                val pausingDao =
-                    object : CounterProjectDao by dao {
-                        override suspend fun getProject(id: Long): CounterProjectEntity? {
-                            val project = dao.getProject(id)
-                            if (!read.isCompleted) {
-                                read.complete(Unit)
-                                resume.await()
-                            }
-                            return project
-                        }
-                    }
-                val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-                val paused = counterHistoryTestRepository(database, context, pausingDao)
-                val counterWrite = async { paused.applyMainCounterChange(id, MainCounterChange.Increment) }
-                read.await()
-                val notesWrite =
-                    async(start = CoroutineStart.UNDISPATCHED) {
-                        repository.saveProjectNotes(id, "Base", "Edited notes")
-                    }
-                assertFalse(notesWrite.isCompleted)
-                resume.complete(Unit)
-
-                assertTrue(counterWrite.await())
-                assertTrue(notesWrite.await() is ProjectNotesSaveResult.Saved)
+                val result = writeDuringIncrement(id) { repository.saveProjectNotes(id, "Base", "Edited notes") }
+                assertTrue(result is ProjectNotesSaveResult.Saved)
                 val project = requireNotNull(dao.getProject(id))
                 assertEquals(10, project.count)
                 assertEquals("Edited notes", project.notes)

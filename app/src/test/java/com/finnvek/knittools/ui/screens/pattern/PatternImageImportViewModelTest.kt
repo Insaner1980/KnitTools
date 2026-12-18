@@ -15,6 +15,7 @@ import com.finnvek.knittools.data.storage.PatternImageStageBatch
 import com.finnvek.knittools.data.storage.PatternImageStageException
 import com.finnvek.knittools.data.storage.PatternImageStageFailure
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.domain.model.PatternImageAdjustment
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
@@ -126,6 +127,40 @@ abstract class PatternImageImportTestFixture {
         )
 
     protected fun uri(value: String): Uri = mockk<Uri>().also { uri -> every { uri.toString() } returns value }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternImageAdjustmentViewModelTest : PatternImageImportTestFixture() {
+    @Test
+    fun `accepted adjustment persists with its file identity and survives draft recreation`() =
+        runTest {
+            val first = page("first")
+            val second = page("second")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first, second)),
+                    ),
+                )
+            val model = viewModel(handle)
+            val adjustment = PatternImageAdjustment(3, -35)
+            assertTrue(model.applyAdjustment(7L, "session-a", second, adjustment).await())
+            assertFalse(model.applyAdjustment(7L, "session-a", second, PatternImageAdjustment()).await())
+            model.moveEarlier(second.id)
+            val expected = listOf(second.copy(adjustment = adjustment), first)
+            assertEquals(
+                expected,
+                viewModel(handle)
+                    .uiState.value.selection.pages,
+            )
+            every {
+                storage.restoreStagedSelection(context, 7L, "session-a", PatternImageSelection(listOf(first)))
+            } returns null
+            assertFalse(model.applyAdjustment(7L, "session-a", first, adjustment).await())
+            assertEquals(expected, model.uiState.value.selection.pages)
+        }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

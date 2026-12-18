@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,15 +11,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.CounterValueFormatter
@@ -49,10 +56,16 @@ fun ContinueProjectCard(
     showName: Boolean = true,
     enabled: Boolean = true,
     showProgressPercent: Boolean = false,
+    showResumption: Boolean = false,
+    photoUri: String? = null,
 ) {
     val display = CounterValueFormatter.forMainCounter(project)
     val targetStatus = mainCounterTargetStatus(display.targetLine)
     val progressFraction = mainCounterTargetFraction(display.targetLine)
+    val statusText = targetStatus?.let { projectListTargetStatusText(it) }
+    val photo = if (showResumption) rememberContinuePhoto(project.id, photoUri) else null
+    val countColor =
+        if (showResumption) MaterialTheme.knitToolsColors.primaryReadable else MaterialTheme.colorScheme.primary
     val countText =
         display.targetLine?.let { mainCounterTargetText(it) } ?: mainCounterCountText(display.projectCardCount)
     Card(
@@ -92,7 +105,24 @@ fun ContinueProjectCard(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier =
+                    if (photo != null) Modifier.padding(top = ProjectListDimens.ProgressGroupTopGap) else Modifier,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (photo != null) {
+                    Image(
+                        painter = photo,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier =
+                            Modifier
+                                .size(ProjectListDimens.HeroThumbnailSize)
+                                .clip(RoundedCornerShape(ProjectListDimens.ThumbnailCornerRadius))
+                                .testTag("continue-project-photo"),
+                    )
+                    Spacer(Modifier.width(ProjectListDimens.HeroContentGap))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     if (showName) {
                         Spacer(modifier = Modifier.height(ProjectListDimens.ItemLineGap))
@@ -109,10 +139,11 @@ fun ContinueProjectCard(
                     Spacer(modifier = Modifier.height(ProjectListDimens.ProgressGroupTopGap))
                     ContinueCountAndStatus(
                         countText,
-                        targetStatus?.let { projectListTargetStatusText(it) },
+                        statusText.takeIf { photo == null },
                         showProgressPercent,
+                        countColor,
                     )
-                    if (progressFraction != null) {
+                    if (progressFraction != null && photo == null) {
                         Spacer(modifier = Modifier.height(ProjectListDimens.ItemLineGap))
                         if (showProgressPercent) {
                             ProjectProgressBarWithPercent(progressFraction)
@@ -137,6 +168,24 @@ fun ContinueProjectCard(
                     )
                 }
             }
+            if (photo != null && progressFraction != null) {
+                Spacer(Modifier.height(ProjectListDimens.ProgressGroupTopGap))
+                ProjectProgressBarWithPercent(progressFraction, status = statusText)
+            }
+            if (showResumption && project.nextStep != null) {
+                Spacer(Modifier.height(ProjectListDimens.HeroContentGap))
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = ProjectListDimens.ProgressTrackAlpha),
+                )
+                Spacer(Modifier.height(ProjectListDimens.HeroContentGap))
+                Text(
+                    text = stringResource(R.string.next_step_title).localizedUppercase(),
+                    style = MaterialTheme.typography.sectionHeading,
+                    color = MaterialTheme.knitToolsColors.primaryReadable,
+                )
+                Spacer(Modifier.height(ProjectListDimens.ItemLineGap))
+                NextStepPreview(project.nextStep)
+            }
         }
     }
 }
@@ -146,9 +195,10 @@ private fun ContinueCountAndStatus(
     count: String,
     status: String?,
     alignStatusToEnd: Boolean,
+    countColor: Color,
 ) {
     ProjectTextPair(alignSecondaryToEnd = alignStatusToEnd) {
-        Text(count, style = MaterialTheme.typography.projectHeroCount, color = MaterialTheme.colorScheme.primary)
+        Text(count, style = MaterialTheme.typography.projectHeroCount, color = countColor)
         if (status != null) {
             Text(
                 status,

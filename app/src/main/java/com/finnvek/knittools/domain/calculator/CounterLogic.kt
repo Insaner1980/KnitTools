@@ -1,5 +1,22 @@
 package com.finnvek.knittools.domain.calculator
 
+import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
+import java.util.Locale
+
+internal fun parseCountCorrection(
+    text: String,
+    locale: Locale,
+): Int? {
+    val separator = DecimalFormatSymbols.getInstance(locale).groupingSeparator
+    val grouped = separator in text
+    val digits = if (grouped) text.replace(separator.toString(), "") else text
+    if (digits.isEmpty() || !digits.all(Char::isDigit)) return null
+    val value = digits.toIntOrNull() ?: return null
+    if (grouped && NumberFormat.getIntegerInstance(locale).format(value) != text) return null
+    return value
+}
+
 const val MAX_MAIN_COUNTER_STEP_SIZE = 99
 
 fun parseMainCounterStepSize(text: String): Int? =

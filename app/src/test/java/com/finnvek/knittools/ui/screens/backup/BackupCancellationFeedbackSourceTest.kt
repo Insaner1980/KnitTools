@@ -9,6 +9,17 @@ class BackupCancellationFeedbackSourceTest {
     private val screen =
         ProjectSourceFiles.read("app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupScreen.kt")
 
+    @Test fun backupExportValidatesThePickerDestinationBeforeForwardingIt() {
+        val export =
+            screen
+                .substringAfter("ActivityResultContracts.CreateDocument(BackupFormat.MIME)")
+                .substringBefore("val restore")
+        val validation = export.indexOf("destination == null || destination.isWritableExportDocument(context)")
+        assertTrue(validation >= 0)
+        assertTrue(export.indexOf("viewModel.export(destination)") > validation)
+        assertTrue(export.contains("viewModel.selectionFailed(BackupError.WRITE)"))
+    }
+
     @Test fun cancellationOutcomeUsesTheObservedLocalizedVisibleError() {
         val route = screen.substringBefore("internal fun BackupContent(")
         assertTrue(route.contains("val state by viewModel.state.collectAsStateWithLifecycle()"))

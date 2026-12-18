@@ -99,7 +99,7 @@
     <!-- Kumoamista käsittelevän opaskohdan otsikko. -->
     <string name="guide_continue_undo_title">Anule os enganos</string>
     <!-- Kumoaminen palauttaa viime muutoksia yksi painallus kerrallaan. -->
-    <string name="guide_continue_undo_body">Anular reverte as alterações recentes, uma por toque.</string>
+    <string name="guide_continue_undo_body">Anular desfaz uma alteração de cada vez. No menu do contador, escolhe Histórico do contador → Perdeste a conta? Compara o valor do contador no momento da foto com as alterações posteriores. Se necessário, escolhe Corrigir a contagem e verifica os contadores associados antes de guardar.</string>
     <!-- Askelkoon opaskohdan otsikko. -->
     <string name="guide_continue_step_title">Conte mais de uma unidade</string>
     <!-- ×1 on painikkeiden välisen askelvalitsimen näkyvä merkintä; arvo on projektikohtainen. -->
@@ -111,7 +111,7 @@
     <!-- Keskeneräisen projektin löytämistä käsittelevä otsikko. -->
     <string name="guide_continue_find_title">Encontre o projeto novamente</string>
     <!-- Projects käyttää nykyisen Projektit-välilehden paikallistettua nimeä. -->
-    <string name="guide_continue_find_body">Um projeto que já começou fica no topo de Projetos, pronto para continuar.</string>
+    <string name="guide_continue_find_body">No contador, toca em Adicionar próximo passo e anota onde vais retomar o trabalho. Quando o projeto aparece no topo de Projetos, o cartão mostra a nota e a última foto do progresso, se existir. Toca no lápis no contador para editar o passo ou marcá-lo como feito.</string>
     <!-- Aloitusnäytön laskemista käsittelevä otsikko. -->
     <string name="guide_continue_widget_title">Conte a partir do ecrã inicial</string>
     <!-- Widget tarkoittaa Androidin aloitusnäytön laskuripienoisohjelmaa. -->
@@ -147,7 +147,7 @@
     <!-- Paperiohjeen kuvaamisen opaskohdan otsikko. -->
     <string name="guide_pattern_camera_title">Receitas em papel</string>
     <!-- Valokuvista luodaan PDF; ei skanneri- tai tekstintunnistuslupausta. -->
-    <string name="guide_pattern_camera_body">Fotografe as páginas e o KnitTools transforma-as num PDF.</string>
+    <string name="guide_pattern_camera_body">Fotografa as páginas da receita ou escolhe imagens da galeria. Usa as setas para ordenar as páginas. Toca em Remover página para excluir uma imagem do PDF. Toca numa imagem para ampliar. Se estiver inclinada, escolhe Endireitar imagem, ajusta o ângulo e toca em Aplicar. Por fim, toca em Criar PDF da receita.</string>
     <!-- Lankojen järjestämistä käsittelevän opasaiheen otsikko. -->
     <string name="guide_topic_yarn_title">Mantenha os fios organizados</string>
     <!-- My Yarn käyttää täsmälleen nykyistä my_yarn_title-käännöstä. -->
@@ -183,7 +183,7 @@
     <!-- Edistymiskuvien opaskohdan otsikko. -->
     <string name="guide_details_photos_title">Fotos do progresso</string>
     <!-- Uusin edistymiskuva toimii projektin kuvana. -->
-    <string name="guide_details_photos_body">Tire fotos à medida que o projeto cresce. A mais recente passa a ser a imagem do projeto.</string>
+    <string name="guide_details_photos_body">Podes dar um nome a cada foto do progresso. A mais recente passa a ser a imagem do projeto. Junto à foto vês a data e o valor do contador nesse momento, se for superior a zero. Abre a foto na galeria para a partilhar ou apagar. Tens de confirmar a eliminação.</string>
     <!-- Laskennan, seurannan ja varmuuskopioinnin opasaiheen otsikko. -->
     <string name="guide_topic_tools_title">Calcule, acompanhe e faça cópias de segurança</string>
     <!-- Insights käyttää nykyisen tilastovälilehden paikallistettua nimeä. -->

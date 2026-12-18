@@ -67,4 +67,5 @@ data class CounterProjectEntity(
     val currentStitch: Int = 0,
     @ColumnInfo(defaultValue = "NULL")
     val targetRows: Int? = null,
+    val nextStep: String? = null,
 )

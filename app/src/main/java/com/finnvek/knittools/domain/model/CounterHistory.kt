@@ -8,10 +8,13 @@ data class CounterHistory(
     val timestamp: Long,
 )
 
+internal const val COUNT_CORRECTION_ACTION = "correction"
+
 enum class CounterHistoryAction {
     INCREASE,
     DECREASE,
     RESET,
+    CORRECTION,
     CHANGED,
     ;
 
@@ -21,6 +24,7 @@ enum class CounterHistoryAction {
                 "increment" -> INCREASE
                 "decrement" -> DECREASE
                 "reset" -> RESET
+                COUNT_CORRECTION_ACTION -> CORRECTION
                 else -> CHANGED
             }
     }

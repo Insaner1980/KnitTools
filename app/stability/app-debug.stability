@@ -149,16 +149,17 @@ internal fun com.finnvek.knittools.ui.components.ContextualNotice(message: kotli
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.components.ContinueCountAndStatus(count: kotlin.String, status: kotlin.String?, alignStatusToEnd: kotlin.Boolean): kotlin.Unit
+private fun com.finnvek.knittools.ui.components.ContinueCountAndStatus(count: kotlin.String, status: kotlin.String?, alignStatusToEnd: kotlin.Boolean, countColor: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - count: STABLE (String is immutable)
     - status: STABLE (class with no mutable properties)
     - alignStatusToEnd: STABLE (primitive type)
+    - countColor: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.finnvek.knittools.ui.components.ContinueProjectCard(project: com.finnvek.knittools.domain.model.CounterProject, sessionStatus: kotlin.String?, onClick: kotlin.Function0<kotlin.Unit>?, onClickLabel: kotlin.String?, onOpenCounter: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier, showName: kotlin.Boolean, enabled: kotlin.Boolean, showProgressPercent: kotlin.Boolean): kotlin.Unit
+public fun com.finnvek.knittools.ui.components.ContinueProjectCard(project: com.finnvek.knittools.domain.model.CounterProject, sessionStatus: kotlin.String?, onClick: kotlin.Function0<kotlin.Unit>?, onClickLabel: kotlin.String?, onOpenCounter: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier, showName: kotlin.Boolean, enabled: kotlin.Boolean, showProgressPercent: kotlin.Boolean, showResumption: kotlin.Boolean, photoUri: kotlin.String?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -171,6 +172,8 @@ public fun com.finnvek.knittools.ui.components.ContinueProjectCard(project: com.
     - showName: STABLE (primitive type)
     - enabled: STABLE (primitive type)
     - showProgressPercent: STABLE (primitive type)
+    - showResumption: STABLE (primitive type)
+    - photoUri: STABLE (class with no mutable properties)
 
 @Composable
 public fun com.finnvek.knittools.ui.components.CounterImageButton(imageRes: kotlin.Int, contentDescription: kotlin.String, visualSize: androidx.compose.ui.unit.Dp, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, visualOffsetY: androidx.compose.ui.unit.Dp, enabled: kotlin.Boolean): kotlin.Unit
@@ -331,7 +334,7 @@ public fun com.finnvek.knittools.ui.components.FilterMenuItem(label: kotlin.Stri
     - showsDot: STABLE (primitive type)
 
 @Composable
-public fun com.finnvek.knittools.ui.components.FormSheet(title: kotlin.String, confirm: com.finnvek.knittools.ui.components.FormSheetConfirm, onDismiss: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, cancelEnabled: kotlin.Boolean, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+public fun com.finnvek.knittools.ui.components.FormSheet(title: kotlin.String, confirm: com.finnvek.knittools.ui.components.FormSheetConfirm, onDismiss: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, cancelEnabled: kotlin.Boolean, afterActions: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, compactActionGap: androidx.compose.ui.unit.Dp, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -341,6 +344,8 @@ public fun com.finnvek.knittools.ui.components.FormSheet(title: kotlin.String, c
     - modifier: STABLE (marked @Stable or @Immutable)
     - description: STABLE (class with no mutable properties)
     - cancelEnabled: STABLE (primitive type)
+    - afterActions: STABLE (composable function type)
+    - compactActionGap: STABLE (marked @Stable or @Immutable)
     - content: STABLE (composable function type)
 
 @Composable
@@ -456,7 +461,7 @@ internal fun com.finnvek.knittools.ui.components.LabeledSecureTextField(state: a
     - errorMessage: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, label: kotlin.String, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String?, inputModifier: androidx.compose.ui.Modifier, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions, errorMessage: kotlin.String?, supportingText: kotlin.String?, enabled: kotlin.Boolean, onFocusLost: kotlin.Function0<kotlin.Unit>?, singleLine: kotlin.Boolean, maxLines: kotlin.Int, readOnly: kotlin.Boolean, trailingIcon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
+public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, label: kotlin.String, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String?, inputModifier: androidx.compose.ui.Modifier, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions, errorMessage: kotlin.String?, supportingText: kotlin.String?, enabled: kotlin.Boolean, onFocusLost: kotlin.Function0<kotlin.Unit>?, singleLine: kotlin.Boolean, minLines: kotlin.Int, maxLines: kotlin.Int, showLabel: kotlin.Boolean, readOnly: kotlin.Boolean, trailingIcon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -473,7 +478,9 @@ public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.St
     - enabled: STABLE (primitive type)
     - onFocusLost: STABLE (function type)
     - singleLine: STABLE (primitive type)
+    - minLines: STABLE (primitive type)
     - maxLines: STABLE (primitive type)
+    - showLabel: STABLE (primitive type)
     - readOnly: STABLE (primitive type)
     - trailingIcon: STABLE (composable function type)
 
@@ -506,6 +513,14 @@ internal fun com.finnvek.knittools.ui.components.MoreOptionsIconButton(onClick: 
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+internal fun com.finnvek.knittools.ui.components.NextStepPreview(text: kotlin.String, inCounter: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - inCounter: STABLE (primitive type)
+
+@Composable
 private fun com.finnvek.knittools.ui.components.NoticeAction(label: kotlin.String, color: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, textAlign: androidx.compose.ui.text.style.TextAlign): kotlin.Unit
   skippable: true
   restartable: true
@@ -533,6 +548,18 @@ public fun com.finnvek.knittools.ui.components.NumberInputField(value: kotlin.St
     - info: STABLE (class with no mutable properties)
     - supportingText: STABLE (class with no mutable properties)
     - enabled: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.components.NumberInputField(value: androidx.compose.ui.text.input.TextFieldValue, onValueChange: kotlin.Function1<androidx.compose.ui.text.input.TextFieldValue, kotlin.Unit>, semanticLabel: kotlin.String, enabled: kotlin.Boolean, errorMessage: kotlin.String?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - value: STABLE (marked @Stable or @Immutable)
+    - onValueChange: STABLE (function type)
+    - semanticLabel: STABLE (String is immutable)
+    - enabled: STABLE (primitive type)
+    - errorMessage: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 internal fun com.finnvek.knittools.ui.components.OverviewEmptyText(resource: kotlin.Int): kotlin.Unit
@@ -781,11 +808,12 @@ public fun com.finnvek.knittools.ui.components.ProjectProgressBar(fraction: kotl
     - height: STABLE (marked @Stable or @Immutable)
 
 @Composable
-internal fun com.finnvek.knittools.ui.components.ProjectProgressBarWithPercent(fraction: kotlin.Float): kotlin.Unit
+internal fun com.finnvek.knittools.ui.components.ProjectProgressBarWithPercent(fraction: kotlin.Float, status: kotlin.String?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - fraction: STABLE (primitive type)
+    - status: STABLE (class with no mutable properties)
 
 @Composable
 private fun com.finnvek.knittools.ui.components.ProjectStartingCountField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, startCount: kotlin.Int?, labelType: com.finnvek.knittools.domain.model.MainCounterLabelType, moreOptionsExpanded: kotlin.Boolean, startFocus: androidx.compose.ui.focus.FocusRequester, nextFocus: androidx.compose.ui.focus.FocusRequester, nameFocus: androidx.compose.ui.focus.FocusRequester): kotlin.Unit
@@ -1435,6 +1463,14 @@ internal fun com.finnvek.knittools.ui.components.rememberBoundedEditorState(init
     - inputs: UNSTABLE (cross-module type without @Stable/@Immutable)
 
 @Composable
+internal fun com.finnvek.knittools.ui.components.rememberContinuePhoto(projectId: kotlin.Long, uri: kotlin.String?): androidx.compose.ui.graphics.painter.Painter?
+  skippable: false
+  restartable: false
+  params:
+    - projectId: STABLE (primitive type)
+    - uri: STABLE (class with no mutable properties)
+
+@Composable
 internal fun com.finnvek.knittools.ui.components.rememberCurrentLocale(): java.util.Locale
   skippable: false
   restartable: false
@@ -1854,7 +1890,7 @@ public fun com.finnvek.knittools.ui.screens.chartsymbols.ChartSymbolScreen(onBac
     - onBack: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.ActionRow(label: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, trailingCount: kotlin.Int?, showChevron: kotlin.Boolean, enabled: kotlin.Boolean, badge: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.ActionRow(label: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, trailingCount: kotlin.Int?, showChevron: kotlin.Boolean, enabled: kotlin.Boolean, supportingText: kotlin.String?, badge: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1863,14 +1899,16 @@ private fun com.finnvek.knittools.ui.screens.counter.ActionRow(label: kotlin.Str
     - trailingCount: STABLE (class with no mutable properties)
     - showChevron: STABLE (primitive type)
     - enabled: STABLE (primitive type)
+    - supportingText: STABLE (class with no mutable properties)
     - badge: STABLE (composable function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.ActionRowBody(label: kotlin.String): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.ActionRowBody(label: kotlin.String, supportingText: kotlin.String?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - label: STABLE (String is immutable)
+    - supportingText: STABLE (class with no mutable properties)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.ActiveSessionCompletionDialog(onSave: kotlin.Function0<kotlin.Unit>, onDiscard: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -1992,6 +2030,14 @@ private fun com.finnvek.knittools.ui.screens.counter.CounterMainNumber(state: co
     - stepDelta: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
     - inlineStepFeedback: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.CounterNextStep(text: kotlin.String?, onEdit: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (class with no mutable properties)
+    - onEdit: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.CounterOverflowMenu(counterName: kotlin.String, expanded: kotlin.Boolean, onExpandedChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onRename: kotlin.Function0<kotlin.Unit>?, onReset: kotlin.Function0<kotlin.Unit>?, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -2199,6 +2245,29 @@ internal fun com.finnvek.knittools.ui.screens.counter.MainCounterStepSheet(stepS
     - onDismiss: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.counter.NextStepOutlinedAction(label: kotlin.String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, enabled: kotlin.Boolean, containerColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (String is immutable)
+    - icon: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - enabled: STABLE (primitive type)
+    - containerColor: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.NextStepSheet(editor: com.finnvek.knittools.ui.screens.counter.NextStepEditorState, onDraftChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onComplete: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - editor: STABLE (class with no mutable properties)
+    - onDraftChange: STABLE (function type)
+    - onSave: STABLE (function type)
+    - onComplete: STABLE (function type)
+    - onDismiss: STABLE (function type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.counter.NotesSheet(notes: kotlin.String, notesSaveFailed: kotlin.Boolean, onNotesChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, onExpandToFullScreen: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -2258,22 +2327,74 @@ public fun com.finnvek.knittools.ui.screens.counter.PhotoGalleryScreen(photos: k
     - errorsProvider: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, details: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - photo: STABLE (class with no mutable properties)
+    - details: STABLE (composable function type)
     - onClick: STABLE (function type)
     - onLongClick: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counter.PhotoViewer(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onDismiss: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.PhotoRowDetails(row: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, column: kotlin.Int, widths: kotlin.collections.List<kotlin.Int>, projectName: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.String?>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - row: RUNTIME (requires runtime check)
+    - column: STABLE (primitive type)
+    - widths: RUNTIME (requires runtime check)
+    - projectName: STABLE (composable function type)
+
+@Composable
+public fun com.finnvek.knittools.ui.screens.counter.PhotoViewer(photo: com.finnvek.knittools.domain.model.ProgressPhoto, onDismiss: kotlin.Function0<kotlin.Unit>, onDelete: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - photo: STABLE (class with no mutable properties)
     - onDismiss: STABLE (function type)
     - onDelete: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.PhotoViewerAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.PhotoViewerContent(photo: com.finnvek.knittools.domain.model.ProgressPhoto, recordedCount: kotlin.String?, date: kotlin.String, onDismiss: kotlin.Function0<kotlin.Unit>, onRequestDelete: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+    - recordedCount: STABLE (class with no mutable properties)
+    - date: STABLE (String is immutable)
+    - onDismiss: STABLE (function type)
+    - onRequestDelete: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.PhotoViewerDetails(photo: com.finnvek.knittools.domain.model.ProgressPhoto, recordedCount: kotlin.String?, date: kotlin.String, captionMaxHeight: androidx.compose.ui.unit.Dp, onDelete: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+    - recordedCount: STABLE (class with no mutable properties)
+    - date: STABLE (String is immutable)
+    - captionMaxHeight: STABLE (marked @Stable or @Immutable)
+    - onDelete: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.PhotoViewerSystemBars(scrim: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - scrim: STABLE (marked @Stable or @Immutable)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewport(uri: kotlin.String, description: kotlin.String, modifier: androidx.compose.ui.Modifier, onLoadError: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -2284,6 +2405,73 @@ internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewport(uri: kotlin.
     - description: STABLE (String is immutable)
     - modifier: STABLE (marked @Stable or @Immutable)
     - onLoadError: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewportContent(uri: kotlin.String, description: kotlin.String, viewportState: com.finnvek.knittools.ui.screens.counter.PhotoViewportState, updateViewport: kotlin.Function1<kotlin.Function1<com.finnvek.knittools.ui.screens.counter.PhotoViewportState, com.finnvek.knittools.ui.screens.counter.PhotoViewportState>, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, memoryCachePolicy: coil3.request.CachePolicy, onLoadSuccess: kotlin.Function1<androidx.compose.ui.geometry.Size, kotlin.Unit>, onLoadError: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - uri: STABLE (String is immutable)
+    - description: STABLE (String is immutable)
+    - viewportState: STABLE (class with no mutable properties)
+    - updateViewport: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - memoryCachePolicy: STABLE (class with no mutable properties)
+    - onLoadSuccess: STABLE (function type)
+    - onLoadError: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.PhotoViewportFrame(uri: kotlin.String, viewportState: com.finnvek.knittools.ui.screens.counter.PhotoViewportState, imageSize: androidx.compose.ui.geometry.Size, updateViewport: kotlin.Function1<kotlin.Function1<com.finnvek.knittools.ui.screens.counter.PhotoViewportState, com.finnvek.knittools.ui.screens.counter.PhotoViewportState>, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, image: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.ui.Modifier, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - uri: STABLE (String is immutable)
+    - viewportState: STABLE (class with no mutable properties)
+    - imageSize: STABLE (marked @Stable or @Immutable)
+    - updateViewport: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - image: STABLE (composable function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.ProgressPhotoBrowseHint(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.ProgressPhotoCardDetails(photo: com.finnvek.knittools.domain.model.ProgressPhoto, projectName: kotlin.String?, headerHeight: androidx.compose.ui.unit.Dp, stack: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+    - projectName: STABLE (class with no mutable properties)
+    - headerHeight: STABLE (marked @Stable or @Immutable)
+    - stack: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.ProgressPhotoGrid(photos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState, padding: androidx.compose.foundation.layout.PaddingValues, modifier: androidx.compose.ui.Modifier, showHint: kotlin.Boolean, projectName: @[Composable] androidx.compose.runtime.internal.ComposableFunction1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.String?>, card: @[Composable] androidx.compose.runtime.internal.ComposableFunction2<com.finnvek.knittools.domain.model.ProgressPhoto, @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photos: RUNTIME (requires runtime check)
+    - gridState: STABLE (marked @Stable or @Immutable)
+    - padding: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - showHint: STABLE (primitive type)
+    - projectName: STABLE (composable function type)
+    - card: STABLE (composable function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.ProgressPhotoReadingAndDate(count: kotlin.String?, date: kotlin.String, countColor: androidx.compose.ui.graphics.Color, dateColor: androidx.compose.ui.graphics.Color, centered: kotlin.Boolean, stack: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (class with no mutable properties)
+    - date: STABLE (String is immutable)
+    - countColor: STABLE (marked @Stable or @Immutable)
+    - dateColor: STABLE (marked @Stable or @Immutable)
+    - centered: STABLE (primitive type)
+    - stack: STABLE (primitive type)
 
 @Composable
 public fun com.finnvek.knittools.ui.screens.counter.ProjectActionsBottomSheet(state: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetState, callbacks: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetCallbacks): kotlin.Unit
@@ -2673,6 +2861,15 @@ private fun com.finnvek.knittools.ui.screens.counter.UsageField(draft: com.finnv
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.counter.ViewerCaption(caption: kotlin.String, maxCaptionHeight: androidx.compose.ui.unit.Dp, color: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - caption: STABLE (String is immutable)
+    - maxCaptionHeight: STABLE (marked @Stable or @Immutable)
+    - color: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.counter.WorkSessionActionRow(state: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetState, callbacks: com.finnvek.knittools.ui.screens.counter.ProjectActionsSheetCallbacks): kotlin.Unit
   skippable: true
   restartable: true
@@ -2869,6 +3066,23 @@ internal fun com.finnvek.knittools.ui.screens.counter.progressPhotoCaption(photo
     - photo: STABLE (class with no mutable properties)
 
 @Composable
+internal fun com.finnvek.knittools.ui.screens.counter.progressPhotoRecordedCount(photo: com.finnvek.knittools.domain.model.ProgressPhoto): kotlin.String?
+  skippable: false
+  restartable: false
+  params:
+    - photo: STABLE (class with no mutable properties)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.readingFits(measurer: androidx.compose.ui.text.TextMeasurer, count: kotlin.String, date: kotlin.String, width: kotlin.Int): kotlin.Boolean
+  skippable: false
+  restartable: false
+  params:
+    - measurer: STABLE (marked @Stable or @Immutable)
+    - count: STABLE (String is immutable)
+    - date: STABLE (String is immutable)
+    - width: STABLE (primitive type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.counter.recoveryReasonText(reason: com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason?): kotlin.String
   skippable: false
   restartable: false
@@ -2917,6 +3131,13 @@ private fun com.finnvek.knittools.ui.screens.counter.rememberCounterTopBarAction
   restartable: false
   params:
     - dependencies: STABLE (class with no mutable properties)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.rememberPhotoViewportState(uri: kotlin.String): androidx.compose.runtime.MutableState<com.finnvek.knittools.ui.screens.counter.PhotoViewportState>
+  skippable: false
+  restartable: false
+  params:
+    - uri: STABLE (String is immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.rememberProjectCountersSectionActions(viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, performHaptic: kotlin.Function0<kotlin.Unit>, onShowAddCounter: kotlin.Function0<kotlin.Unit>): com.finnvek.knittools.ui.screens.counter.ProjectCountersSectionActions
@@ -2980,13 +3201,97 @@ internal fun com.finnvek.knittools.ui.screens.counter.yarnUsageRemaining(amounts
     - unit: STABLE (class with no mutable properties)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryContent(state: com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryUiState, onBack: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counterhistory.CorrectionError(message: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - message: STABLE (String is immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CorrectionInput(draft: androidx.compose.ui.text.input.TextFieldValue, target: kotlin.Int?, enabled: kotlin.Boolean, onChange: kotlin.Function1<androidx.compose.ui.text.input.TextFieldValue, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: STABLE (marked @Stable or @Immutable)
+    - target: STABLE (class with no mutable properties)
+    - enabled: STABLE (primitive type)
+    - onChange: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CorrectionPreview(source: com.finnvek.knittools.domain.model.CountCorrectionSource, target: kotlin.Int, format: kotlin.Function1<kotlin.Int, kotlin.String>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - source: RUNTIME (requires runtime check)
+    - target: STABLE (primitive type)
+    - format: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CorrectionPreviewRow(label: kotlin.String, before: kotlin.String, after: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (String is immutable)
+    - before: STABLE (String is immutable)
+    - after: STABLE (String is immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CorrectionStep(icon: androidx.compose.ui.graphics.vector.ImageVector, label: kotlin.Int, enabled: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (primitive type)
+    - enabled: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counterhistory.CountCorrectionSheet(source: com.finnvek.knittools.domain.model.CountCorrectionSource, locale: java.util.Locale, busy: kotlin.Boolean, feedback: com.finnvek.knittools.ui.screens.counterhistory.CorrectionFeedback?, onDismiss: kotlin.Function0<kotlin.Unit>, onSave: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - source: RUNTIME (requires runtime check)
+    - locale: STABLE (known stable type)
+    - busy: STABLE (primitive type)
+    - feedback: STABLE (class with no mutable properties)
+    - onDismiss: STABLE (function type)
+    - onSave: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryButton(onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onClick: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryContent(state: com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryUiState, onBack: kotlin.Function0<kotlin.Unit>, viewModel: com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryViewModel, locale: java.util.Locale): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - onBack: STABLE (function type)
+    - viewModel: UNSTABLE (has mutable properties or unstable members)
+    - locale: STABLE (known stable type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counterhistory.CountRecoveryScreen(onBack: kotlin.Function0<kotlin.Unit>, onProjectMissing: kotlin.Function0<kotlin.Unit>, isCurrentEntry: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onBack: STABLE (function type)
+    - onProjectMissing: STABLE (function type)
+    - isCurrentEntry: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryContent(state: com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryUiState, onBack: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, onCountRecovery: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
     - onBack: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - onCountRecovery: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryEmpty(): kotlin.Unit
@@ -3002,13 +3307,95 @@ private fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryEvent(
     - row: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>, onProjectMissing: kotlin.Function0<kotlin.Unit>, isCurrentEntry: kotlin.Boolean): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryScreen(onBack: kotlin.Function0<kotlin.Unit>, onProjectMissing: kotlin.Function0<kotlin.Unit>, isCurrentEntry: kotlin.Boolean, onCountRecovery: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onBack: STABLE (function type)
     - onProjectMissing: STABLE (function type)
     - isCurrentEntry: STABLE (primitive type)
+    - onCountRecovery: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.CurrentCount(count: kotlin.String, increase: kotlin.String?, corrected: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (String is immutable)
+    - increase: STABLE (class with no mutable properties)
+    - corrected: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.LatestPhoto(photo: com.finnvek.knittools.domain.model.ProgressPhoto?, status: com.finnvek.knittools.ui.screens.counterhistory.PreviewStatus, onStatus: kotlin.Function1<com.finnvek.knittools.ui.screens.counterhistory.PreviewStatus, kotlin.Unit>, onPhotoSelection: kotlin.Function1<kotlin.Long?, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+    - status: STABLE (class with no mutable properties)
+    - onStatus: STABLE (function type)
+    - onPhotoSelection: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryAction(label: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, enabled: kotlin.Boolean, icon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - enabled: STABLE (primitive type)
+    - icon: STABLE (composable function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryBody(text: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryEvent(row: com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryRow, separator: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - row: STABLE (class with no mutable properties)
+    - separator: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryPhotoDetails(photo: com.finnvek.knittools.domain.model.ProgressPhoto): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryPhotoPreview(photo: com.finnvek.knittools.domain.model.ProgressPhoto, status: com.finnvek.knittools.ui.screens.counterhistory.PreviewStatus, onStatus: kotlin.Function1<com.finnvek.knittools.ui.screens.counterhistory.PreviewStatus, kotlin.Unit>, onPhotoSelection: kotlin.Function1<kotlin.Long?, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - photo: STABLE (class with no mutable properties)
+    - status: STABLE (class with no mutable properties)
+    - onStatus: STABLE (function type)
+    - onPhotoSelection: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoveryQuestion(craft: com.finnvek.knittools.domain.model.CraftType?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - craft: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counterhistory.RecoverySection(labelRes: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - labelRes: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counterhistory.rememberCounterHistoryFormat(): com.finnvek.knittools.ui.screens.counterhistory.CounterHistoryFormat
+  skippable: false
+  restartable: false
+  params:
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.gauge.ActualGaugeFields(state: com.finnvek.knittools.ui.screens.gauge.GaugeUiState, onAction: kotlin.Function1<com.finnvek.knittools.ui.screens.gauge.GaugeAction, kotlin.Unit>, axis: com.finnvek.knittools.ui.screens.gauge.GaugeAxis?): kotlin.Unit
@@ -3767,12 +4154,12 @@ private fun com.finnvek.knittools.ui.screens.library.PhotoGrid(filteredPhotos: k
     - gridState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.library.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, projectName: kotlin.String, isSelectMode: kotlin.Boolean, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.library.PhotoGridItem(photo: com.finnvek.knittools.domain.model.ProgressPhoto, details: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>, isSelectMode: kotlin.Boolean, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - photo: STABLE (class with no mutable properties)
-    - projectName: STABLE (String is immutable)
+    - details: STABLE (composable function type)
     - isSelectMode: STABLE (primitive type)
     - isSelected: STABLE (primitive type)
     - onClick: STABLE (function type)
@@ -4657,6 +5044,21 @@ public fun com.finnvek.knittools.ui.screens.pattern.LibraryPatternViewerScreen(p
     - annotationViewModelProvider: STABLE (composable function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternAlignmentGrid(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternAlignmentViewport(painter: androidx.compose.ui.graphics.painter.Painter?, grid: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - painter: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - grid: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 internal fun com.finnvek.knittools.ui.screens.pattern.PatternAnnotationInputOverlay(activeTool: com.finnvek.knittools.ui.screens.pattern.PatternAnnotationTool, coordinateTransform: com.finnvek.knittools.domain.calculator.PatternPageCoordinateTransform, viewportScale: kotlin.Float, pressureEnabled: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.pattern.PatternAnnotationInputActions, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -4805,7 +5207,39 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternDocumentViewport(re
     - interactionOverlay: STABLE (composable function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportSurface(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, onAddMore: kotlin.Function0<kotlin.Unit>, onMoveEarlier: kotlin.Function1<kotlin.String, kotlin.Unit>, onMoveLater: kotlin.Function1<kotlin.String, kotlin.Unit>, onRemove: kotlin.Function1<kotlin.String, kotlin.Unit>, onCreate: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.pattern.PatternFineRotation(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, enabled: kotlin.Boolean, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: STABLE (class with no mutable properties)
+    - grid: STABLE (primitive type)
+    - onGridChange: STABLE (function type)
+    - enabled: STABLE (primitive type)
+    - onFineChange: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportFooter(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, compactFooter: kotlin.Boolean, footerHeight: androidx.compose.ui.unit.Dp, onAddMore: kotlin.Function0<kotlin.Unit>, onCreate: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
+    - compactFooter: STABLE (primitive type)
+    - footerHeight: STABLE (marked @Stable or @Immutable)
+    - onAddMore: STABLE (function type)
+    - onCreate: STABLE (function type)
+    - onCancel: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportHeader(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, compactFooter: kotlin.Boolean, showPreviewHint: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
+    - compactFooter: STABLE (primitive type)
+    - showPreviewHint: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportSurface(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState, onAddMore: kotlin.Function0<kotlin.Unit>, onMoveEarlier: kotlin.Function1<kotlin.String, kotlin.Unit>, onMoveLater: kotlin.Function1<kotlin.String, kotlin.Unit>, onRemove: kotlin.Function1<kotlin.String, kotlin.Unit>, onCreate: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function1<kotlin.String, kotlin.Unit>, onApplyAdjustment: kotlin.coroutines.SuspendFunction2<com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Boolean>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4817,9 +5251,20 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageImportSurface(
     - onCreate: STABLE (function type)
     - onCancel: STABLE (function type)
     - onPreviewFailed: STABLE (function type)
+    - onApplyAdjustment: UNKNOWN (interface or non-final class; concrete implementation unknown)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, index: kotlin.Int, totalPages: kotlin.Int, enabled: kotlin.Boolean, invalid: kotlin.Boolean, onMoveEarlier: kotlin.Function0<kotlin.Unit>, onMoveLater: kotlin.Function0<kotlin.Unit>, onRemove: kotlin.Function0<kotlin.Unit>, onPreviewFailed: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageOutlinedIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: kotlin.String, enabled: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (marked @Stable or @Immutable)
+    - description: STABLE (String is immutable)
+    - enabled: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, index: kotlin.Int, totalPages: kotlin.Int, enabled: kotlin.Boolean, invalid: kotlin.Boolean, onMoveEarlier: kotlin.Function0<kotlin.Unit>, onMoveLater: kotlin.Function0<kotlin.Unit>, onRemove: kotlin.Function0<kotlin.Unit>, onOpenPreview: kotlin.Function0<kotlin.Unit>?, onPreviewFailed: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4831,7 +5276,36 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePageRow(page: c
     - onMoveEarlier: STABLE (function type)
     - onMoveLater: STABLE (function type)
     - onRemove: STABLE (function type)
+    - onOpenPreview: STABLE (function type)
     - onPreviewFailed: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternImagePreviewDialog(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, number: kotlin.Int, total: kotlin.Int, onDismiss: kotlin.Function0<kotlin.Unit>, onApplyAdjustment: kotlin.coroutines.SuspendFunction2<com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Boolean>?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - page: STABLE (class with no mutable properties)
+    - number: STABLE (primitive type)
+    - total: STABLE (primitive type)
+    - onDismiss: STABLE (function type)
+    - onApplyAdjustment: UNKNOWN (interface or non-final class; concrete implementation unknown)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePreviewHeader(pageLabel: kotlin.String, editing: kotlin.Boolean, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - pageLabel: STABLE (String is immutable)
+    - editing: STABLE (primitive type)
+    - onDismiss: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImagePreviewSystemBars(chrome: androidx.compose.ui.graphics.Color, light: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - chrome: STABLE (marked @Stable or @Immutable)
+    - light: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternImageProgress(state: com.finnvek.knittools.ui.screens.pattern.PatternImageImportUiState): kotlin.Unit
@@ -4839,6 +5313,64 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternImageProgress(state:
   restartable: true
   params:
     - state: RUNTIME (requires runtime check)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageRemoveButton(pageNumber: kotlin.Int, enabled: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - pageNumber: STABLE (primitive type)
+    - enabled: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pattern.PatternImageStraighteningEditor(painter: androidx.compose.ui.graphics.painter.Painter?, draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, grid: kotlin.Boolean, onGridChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, applying: kotlin.Boolean, canApply: kotlin.Boolean, applyFailed: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - painter: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - draft: STABLE (class with no mutable properties)
+    - grid: STABLE (primitive type)
+    - onGridChange: STABLE (function type)
+    - onAdjustmentChange: STABLE (function type)
+    - onCancel: STABLE (function type)
+    - onApply: STABLE (function type)
+    - applying: STABLE (primitive type)
+    - canApply: STABLE (primitive type)
+    - applyFailed: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageThumbnail(page: com.finnvek.knittools.ui.screens.pattern.StagedPatternPage, onPreviewFailed: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - page: STABLE (class with no mutable properties)
+    - onPreviewFailed: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageZoomControls(percent: kotlin.Int, enlarged: kotlin.Boolean, canZoomOut: kotlin.Boolean, canZoomIn: kotlin.Boolean, onZoomOut: kotlin.Function0<kotlin.Unit>, onZoomIn: kotlin.Function0<kotlin.Unit>, onStraighten: kotlin.Function0<kotlin.Unit>?, canStraighten: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - percent: STABLE (primitive type)
+    - enlarged: STABLE (primitive type)
+    - canZoomOut: STABLE (primitive type)
+    - canZoomIn: STABLE (primitive type)
+    - onZoomOut: STABLE (function type)
+    - onZoomIn: STABLE (function type)
+    - onStraighten: STABLE (function type)
+    - canStraighten: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternImageZoomInstruction(textRes: kotlin.Int, visible: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - textRes: STABLE (primitive type)
+    - visible: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternPageJumpDialog(currentPage: kotlin.Int, totalPages: kotlin.Int, onDismiss: kotlin.Function0<kotlin.Unit>, onConfirm: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
@@ -4896,6 +5428,19 @@ internal fun com.finnvek.knittools.ui.screens.pattern.PatternPickerSheetContent(
     - onCancelCamera: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternPreviewViewport(uri: kotlin.String, pageLabel: kotlin.String, painter: androidx.compose.ui.graphics.painter.Painter?, failed: kotlin.Boolean, viewportState: com.finnvek.knittools.ui.screens.counter.PhotoViewportState, updateViewport: kotlin.Function1<kotlin.Function1<com.finnvek.knittools.ui.screens.counter.PhotoViewportState, com.finnvek.knittools.ui.screens.counter.PhotoViewportState>, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - uri: STABLE (String is immutable)
+    - pageLabel: STABLE (String is immutable)
+    - painter: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - failed: STABLE (primitive type)
+    - viewportState: STABLE (class with no mutable properties)
+    - updateViewport: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingLineHandle(readingLine: com.finnvek.knittools.ui.screens.pattern.PatternReadingLine, position: com.finnvek.knittools.ui.screens.pattern.ReadingLineHandlePosition): kotlin.Unit
   skippable: true
   restartable: true
@@ -4934,6 +5479,18 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternReadingOptionsMenu(e
     - actions: STABLE (class with no mutable properties)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternRotationSlider(fine: kotlin.Int, label: kotlin.String, angle: kotlin.String, onFineChange: kotlin.Function1<kotlin.Int, kotlin.Unit>, enabled: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - fine: STABLE (primitive type)
+    - label: STABLE (String is immutable)
+    - angle: STABLE (String is immutable)
+    - onFineChange: STABLE (function type)
+    - enabled: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternRowMarkerMenuItems(state: com.finnvek.knittools.ui.screens.pattern.TopBarState, actions: com.finnvek.knittools.ui.screens.pattern.TopBarActions, closeOverflowMenu: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -4941,6 +5498,30 @@ private fun com.finnvek.knittools.ui.screens.pattern.PatternRowMarkerMenuItems(s
     - state: STABLE (class with no mutable properties)
     - actions: STABLE (class with no mutable properties)
     - closeOverflowMenu: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningActions(draft: com.finnvek.knittools.domain.model.PatternImageAdjustment, onAdjustmentChange: kotlin.Function1<com.finnvek.knittools.domain.model.PatternImageAdjustment, kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, onApply: kotlin.Function0<kotlin.Unit>, canApply: kotlin.Boolean, applying: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: STABLE (class with no mutable properties)
+    - onAdjustmentChange: STABLE (function type)
+    - onCancel: STABLE (function type)
+    - onApply: STABLE (function type)
+    - canApply: STABLE (primitive type)
+    - applying: STABLE (primitive type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.pattern.PatternStraighteningOutline(label: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, color: androidx.compose.ui.graphics.Color, modifier: androidx.compose.ui.Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector?, enabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - color: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - icon: STABLE (marked @Stable or @Immutable)
+    - enabled: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pattern.PatternStrokeStyleControls(selectedArgb: kotlin.Int, strokeWidth: kotlin.Float, pressureEnabled: kotlin.Boolean, onArgbChange: kotlin.Function1<kotlin.Int, kotlin.Unit>, onStrokeWidthChange: kotlin.Function1<kotlin.Float, kotlin.Unit>, onPressureEnabledChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, showPressureToggle: kotlin.Boolean): kotlin.Unit

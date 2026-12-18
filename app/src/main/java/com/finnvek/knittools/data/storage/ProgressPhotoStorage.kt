@@ -4,11 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
-import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 @Singleton
 class ProgressPhotoStorage
@@ -30,18 +30,16 @@ class ProgressPhotoStorage
             sourceUri: Uri,
             targetFile: File,
         ): Boolean {
-            val original = decodeBoundedBitmap(context, sourceUri, MAX_DIMENSION) ?: return false
+            val bitmap = decodeBoundedBitmap(context, sourceUri) ?: return false
 
-            val scaled = scaleDown(original, MAX_DIMENSION)
             return try {
                 runCatching {
                     targetFile.outputStream().use { out ->
-                        scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
                     }
                 }.getOrDefault(false)
             } finally {
-                if (scaled !== original) scaled.recycle()
-                original.recycle()
+                bitmap.recycle()
             }
         }
 
@@ -124,33 +122,34 @@ class ProgressPhotoStorage
             AppFileStorage.deleteIfAppOwned(context, sourceUri)
         }
 
-        private fun scaleDown(
-            bitmap: Bitmap,
-            maxDimension: Int,
-        ): Bitmap {
-            val width = bitmap.width
-            val height = bitmap.height
-            if (width <= maxDimension && height <= maxDimension) return bitmap
-
-            val ratio = maxDimension.toFloat() / maxOf(width, height)
-            val newWidth = (width * ratio).toInt().coerceAtLeast(1)
-            val newHeight = (height * ratio).toInt().coerceAtLeast(1)
-            return bitmap.scale(newWidth, newHeight)
+        internal fun isDecodablePhoto(
+            context: Context,
+            photoUri: String,
+        ): Boolean {
+            val photo = decodeBoundedBitmap(context, photoUri.toUri(), maxDimension = 64) ?: return false
+            photo.recycle()
+            return true
         }
 
         private fun decodeBoundedBitmap(
             context: Context,
             sourceUri: Uri,
-            maxDimension: Int,
+            maxDimension: Int = MAX_DIMENSION,
         ): Bitmap? =
             runCatching {
                 ImageDecoder.decodeBitmap(
                     ImageDecoder.createSource(context.contentResolver, sourceUri),
                 ) { decoder, info, _ ->
                     decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    decoder.setTargetSampleSize(
-                        calculateBitmapInSampleSize(info.size.width, info.size.height, maxDimension),
-                    )
+                    val size = info.size
+                    val longestEdge = maxOf(size.width, size.height)
+                    if (longestEdge > maxDimension) {
+                        val scale = maxDimension.toDouble() / longestEdge
+                        decoder.setTargetSize(
+                            (size.width * scale).roundToInt().coerceAtLeast(1),
+                            (size.height * scale).roundToInt().coerceAtLeast(1),
+                        )
+                    }
                 }
             }.getOrNull()
 
@@ -166,20 +165,6 @@ class ProgressPhotoStorage
                 canonicalFile.path.startsWith(canonicalRoot.path + File.separator)
         }
     }
-
-internal fun calculateBitmapInSampleSize(
-    width: Int,
-    height: Int,
-    maxDimension: Int,
-): Int {
-    val safeMaxDimension = maxDimension.coerceAtLeast(1)
-    val longestEdge = maxOf(width, height).coerceAtLeast(1)
-    var sampleSize = 1
-    while (longestEdge / sampleSize > safeMaxDimension && sampleSize <= Int.MAX_VALUE / 2) {
-        sampleSize *= 2
-    }
-    return sampleSize
-}
 
 enum class PhotoAvailability {
     Available,

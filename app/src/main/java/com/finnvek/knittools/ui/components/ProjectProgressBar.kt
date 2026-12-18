@@ -22,7 +22,10 @@ import com.finnvek.knittools.ui.theme.knitToolsColors
 internal const val PROJECT_PROGRESS_TRACK_ALPHA = 0.1f
 
 @Composable
-internal fun ProjectProgressBarWithPercent(fraction: Float) {
+internal fun ProjectProgressBarWithPercent(
+    fraction: Float,
+    status: String? = null,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ProjectListDimens.ProgressLabelGap),
@@ -35,6 +38,13 @@ internal fun ProjectProgressBarWithPercent(fraction: Float) {
             softWrap = false,
         )
         ProjectProgressBar(fraction, Modifier.weight(1f).testTag("project-progress-track"))
+        status?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

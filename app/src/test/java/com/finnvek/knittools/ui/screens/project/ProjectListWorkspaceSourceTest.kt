@@ -20,11 +20,20 @@ class ProjectListWorkspaceSourceTest {
             ProjectListContent(
                 active =
                     listOf(
-                        CounterProject(id = 7, name = "Cardigan", count = 12, sectionName = "Sleeve", targetRows = 40),
+                        CounterProject(
+                            id = 7,
+                            name = "Cardigan",
+                            count = 12,
+                            sectionName = "Sleeve",
+                            targetRows = 40,
+                            nextStep = "Knit the next row.",
+                        ),
+                        CounterProject(id = 8, name = "Cowl", count = 4, nextStep = "Change yarn."),
                     ),
             ).continueKnitting
         assertEquals("Sleeve", hero?.sectionName)
         assertEquals(40, hero?.targetRows)
+        assertEquals("Knit the next row.", hero?.nextStep)
         assertFalse(viewModel.contains("val totalMinutes: Int"))
         assertFalse(viewModel.contains("getTotalMinutesForProject"))
     }
@@ -43,7 +52,8 @@ class ProjectListWorkspaceSourceTest {
 
         assertTrue(card.contains("mainCounterTargetStatus(display.targetLine)"))
         assertTrue(card.contains("mainCounterTargetFraction(display.targetLine)"))
-        assertTrue(card.contains("if (progressFraction != null)"))
+        assertTrue(card.contains("if (progressFraction != null && photo == null)"))
+        assertTrue(card.contains("if (photo != null && progressFraction != null)"))
         assertTrue(card.contains("ProjectProgressBar(progressFraction)"))
         assertTrue(card.contains("MaterialTheme.knitToolsColors.primaryReadable"))
         // Ylärivi seuraa käsityötyyppiä, eikä virkkausprojektille sanota "Continue knitting".
@@ -56,9 +66,9 @@ class ProjectListWorkspaceSourceTest {
             "onClick = it",
             "modifier = Modifier.size(ProjectListDimens.HeroActionTouchSize)",
         )
-        // Iso lukema on samaa primary-oranssia kuin palkki ja painike.
         assertTrue(card.contains("style = MaterialTheme.typography.projectHeroCount"))
-        assertTrue(card.contains("color = MaterialTheme.colorScheme.primary"))
+        assertTrue(card.contains("else MaterialTheme.colorScheme.primary"))
+        assertTrue(card.contains("color = countColor"))
         // Listalla heron runko avaa projektinäkymän ja nappi laskurin; projektinäkymässä molemmat laskurin.
         assertTokensInOrder(
             screen,

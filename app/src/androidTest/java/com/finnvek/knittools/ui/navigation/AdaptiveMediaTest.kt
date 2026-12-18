@@ -32,7 +32,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -179,7 +179,7 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
         waitText(label(R.string.all_projects))
         text(R.string.all_projects).performClick()
         rule.onNode(hasText("Media cardigan") and hasAnyAncestor(isPopup())).performClick()
-        list().performScrollToIndex(24)
+        list().performScrollToKey(49L)
         text("Photo 49").performTouchInput { longClick() }
         for ((width, height) in matrix) {
             resize(width, height)
@@ -191,14 +191,15 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
             screenshot("gallery-$width-$height")
         }
         back()
-        text("Media cardigan").assertIsDisplayed()
+        val projectFilter = hasText("Media cardigan") and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+        rule.onNode(projectFilter).assertIsDisplayed()
         assertEquals(100, runBlocking { db.progressPhotoDao().getAllPhotosOnce().size })
     }
 
     @Test
     fun projectGalleryViewerAndRenameDraftRemainUsableAcrossTheMatrix() {
         openProjectPhotos()
-        list().performScrollToIndex(12)
+        list().performScrollToKey(25L)
         for ((width, height) in matrix) {
             resize(width, height)
             rule.activityRule.scenario.recreate()
@@ -250,6 +251,27 @@ class AdaptiveMediaTest : AdaptiveRouteTestFixture() {
         }
         text(R.string.cancel).performClick()
         text("Photo 25").assertIsDisplayed()
+    }
+
+    @Test
+    fun confirmingOneLibraryPhotoDeletesOnlyItsRoomRow() {
+        val photosBefore = runBlocking { db.progressPhotoDao().getAllPhotosOnce() }
+        val projectsBefore = runBlocking { db.counterProjectDao().getAllProjectsOnce() }
+        tab(TopLevelDestination.Library)
+        text(R.string.all_photos_title).performClick()
+        waitText(label(R.string.all_projects))
+        list().performScrollToKey(1L)
+        text("Photo 1").performClick()
+        text(R.string.delete_photo).performClick()
+        text(R.string.delete_photo_title).assertIsDisplayed()
+        text(R.string.delete).performClick()
+
+        rule.waitUntil(10_000) {
+            val remaining = runBlocking { db.progressPhotoDao().getAllPhotosOnce() }
+            remaining.size == photosBefore.size - 1
+        }
+        assertEquals(photosBefore.filterNot { it.id == 1L }, runBlocking { db.progressPhotoDao().getAllPhotosOnce() })
+        assertEquals(projectsBefore, runBlocking { db.counterProjectDao().getAllProjectsOnce() })
     }
 
     @Test

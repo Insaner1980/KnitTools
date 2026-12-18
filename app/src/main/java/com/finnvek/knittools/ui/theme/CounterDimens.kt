@@ -20,6 +20,14 @@ object CounterDimens {
     val ContentBottomPadding = 24.dp
     val WorkspaceSectionSpacing = 20.dp
     val WorkspaceGroupSpacing = 16.dp
+    val CountRecoverySummarySpace = 176.dp
+    val CountRecoveryTwoColumnWidth = 280.dp
+    val CountRecoveryPhotoWidth = 144.dp
+    val CountRecoveryPhotoHeight = 172.dp
+    val CountRecoveryPhotoCorners = 12.dp
+    val CountRecoveryIcon = 20.dp
+    val CountRecoveryMagnifier = 32.dp
+    val CountRecoveryTimeColumn = 60.dp
     val HeroBottomBreathingSpace = 24.dp
     val CounterProjectRevealGap = 48.dp
 

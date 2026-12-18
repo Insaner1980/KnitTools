@@ -178,6 +178,24 @@
     <string name="pattern_page_number">Sidenummer</string>
     <string name="pattern_page_indicator">Side %1$d af %2$d</string>
     <string name="pattern_page_indicator_compact">%1$d / %2$d</string>
+    <!-- Koko näytön ohjekuvan otsikko. -->
+    <!-- Ohjesivujen tarkistusnäkymässä, kun ainakin yhden kuvan voi avata ja suoristaa. -->
+    <string name="pattern_image_preview_hint">Tryk på billedet for at zoome eller rette det op.</string>
+    <string name="pattern_image_preview_title">Opskriftsbillede</string>
+    <!-- Pikkukuvan saavutettava nimi. %1$s on käännetty sivunumero ja sivumäärä. -->
+    <string name="pattern_image_preview_open">Åbn opskriftsbillede, %1$s</string>
+    <!-- Ohjekuvan sulkupainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_close">Luk opskriftsbilledet</string>
+    <!-- Ohjekuvan suurennuspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_in">Zoom ind</string>
+    <!-- Ohjekuvan pienennyspainikkeen saavutettava nimi. -->
+    <string name="pattern_image_preview_zoom_out">Zoom ud</string>
+    <!-- Ohje kuvan suurentamiseen kahdella sormella. -->
+    <string name="pattern_image_preview_pinch">Spred to fingre for at zoome ind.</string>
+    <!-- Ohje koko kuvan palauttamiseen, kun kuvaa on suurennettu. -->
+    <string name="pattern_image_preview_reset">Tryk to gange for at se hele billedet.</string>
+    <!-- Ohjekuvan lataus epäonnistui esikatselussa. -->
+    <string name="pattern_image_preview_unavailable">Billedet kan ikke vises.</string>
     <string name="pattern_previous_page">Forrige side</string>
     <string name="pattern_next_page">Næste side</string>
     <string name="pattern_picker_add_new">Tilføj nyt</string>
@@ -189,12 +207,19 @@
     <string name="pattern_picker_choose_images">Vælg billeder</string>
     <string name="pattern_image_import_title">Gennemse opskriftssider</string>
     <plurals name="pattern_images_selected"><item quantity="one">%1$d billede valgt</item><item quantity="other">%1$d billeder valgt</item></plurals>
+    <!-- Tarkistusnäkymän rivillä valittujen kuvien määrä ja ohje sivujen järjestämiseen. -->
+    <plurals name="pattern_images_selected_reorder">
+        <item quantity="one">%1$d billede valgt. Flyt siderne med pilene.</item>
+        <item quantity="other">%1$d billeder valgt. Flyt siderne med pilene.</item>
+    </plurals>
     <string name="pattern_images_document_label">%1$s, opskriftsbilleder</string>
     <string name="pattern_images_document_fallback">Opskriftsbilleder</string>
     <string name="pattern_image_add_more">Tilføj flere</string>
     <string name="pattern_image_move_earlier">Flyt side %1$d tidligere</string>
     <string name="pattern_image_move_later">Flyt side %1$d senere</string>
     <string name="pattern_image_remove_page">Fjern side %1$d</string>
+    <!-- Ohjesivun poistopainikkeen näkyvä teksti ilman sivunumeroa. -->
+    <string name="pattern_image_remove_page_label">Fjern side</string>
     <string name="pattern_image_create_pdf">Opret opskrifts-PDF</string>
     <string name="pattern_image_conversion_progress">Opretter side %1$d af %2$d</string>
     <string name="pattern_image_attaching">Vedhæfter opskrifts-PDF</string>
@@ -655,7 +680,9 @@
     <string name="take_photo">Tag billede</string>
     <string name="progress_photos">Fremdriftsbilleder</string>
     <string name="counters_list_empty">Ingen ekstra tællere</string>
-    <string name="photo_count_label_format">Værdi %d</string>
+    <string name="photo_count_label_format">Værdi %1$s</string>
+    <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
+    <string name="progress_photo_browse_hint">Tryk på et billede for at åbne det. Så kan du dele eller slette det.</string>
     <string name="share_photo">Del</string>
     <string name="photo_share_failed">Billedet kunne ikke deles.</string>
     <string name="delete_photo">Slet billede</string>

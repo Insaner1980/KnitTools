@@ -107,12 +107,12 @@ class ClosedTestingPresentationTest {
                 compose.waitForIdle()
                 val caption =
                     note?.takeIf { it.isNotBlank() }
-                        ?: context.getString(R.string.photo_count_label_format, count).takeIf { count != 0 }
+                        ?: context.getString(R.string.photo_count_label_format, count.toString()).takeIf { count != 0 }
                 compose.onAllNodesWithText(gridDate).assertCountEquals(1)
                 compose.onNodeWithText(caption ?: gridDate).performClick()
                 compose.onNode(hasText(caption ?: viewerDate) and hasAnyAncestor(isDialog())).assertIsDisplayed()
                 compose.onAllNodes(hasText(viewerDate) and hasAnyAncestor(isDialog())).assertCountEquals(1)
-                compose.onNodeWithText(context.getString(R.string.photo_count_label_format, 0)).assertDoesNotExist()
+                compose.onNodeWithText(context.getString(R.string.photo_count_label_format, "0")).assertDoesNotExist()
                 compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
             }
         }

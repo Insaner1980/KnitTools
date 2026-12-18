@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.util.Size
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -22,14 +23,6 @@ import kotlin.io.path.createTempFile
 
 class ProgressPhotoStorageTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
-
-    @Test
-    fun `bitmap sampling bounds the decoded longest edge before allocation`() {
-        assertEquals(1, calculateBitmapInSampleSize(1_920, 1_080, 1_920))
-        assertEquals(2, calculateBitmapInSampleSize(3_840, 2_160, 1_920))
-        assertEquals(4, calculateBitmapInSampleSize(1, 4_000, 1_920))
-        assertEquals(2_097_152, calculateBitmapInSampleSize(Int.MAX_VALUE, 1, 1_920))
-    }
 
     @Test
     fun `external path to a directory is unreachable and a readable file remains available`() {
@@ -77,38 +70,64 @@ class ProgressPhotoStorageTest {
     }
 
     @Test
-    fun `compressAndSave keeps scaled dimensions positive for extreme aspect ratios`() {
+    fun `compressAndSave decodes high resolution photos at the longest edge limit`() {
+        assertDecodeTarget(3_072, 4_080, 1_446 to 1_920)
+        assertDecodeTarget(4_080, 3_072, 1_920 to 1_446)
+    }
+
+    @Test
+    fun `compressAndSave keeps extreme dimensions positive and avoids upscaling`() {
+        assertDecodeTarget(1, 4_000, 1 to 1_920)
+        assertDecodeTarget(4_000, 1, 1_920 to 1)
+        assertDecodeTarget(2_048, 2_048, 1_920 to 1_920)
+        assertDecodeTarget(1_921, 1_080, 1_920 to 1_079)
+        assertDecodeTarget(Int.MAX_VALUE, Int.MAX_VALUE - 1, 1_920 to 1_920)
+        assertDecodeTarget(Int.MAX_VALUE, 1, 1_920 to 1)
+        assertDecodeTarget(1_920, 1_080, null)
+        assertDecodeTarget(1_080, 1_920, null)
+        assertDecodeTarget(640, 480, null)
+    }
+
+    private fun assertDecodeTarget(
+        width: Int,
+        height: Int,
+        target: Pair<Int, Int>?,
+    ) {
         val context = mockk<Context>()
         val contentResolver = mockk<ContentResolver>()
         val sourceUri = mockk<Uri>()
-        val original = mockk<Bitmap>()
-        val scaled = mockk<Bitmap>()
-        val targetFile = createTempFile(suffix = ".jpg").toFile()
+        val source = mockk<ImageDecoder.Source>()
+        val decoder = mockk<ImageDecoder>(relaxed = true)
+        val info = mockk<ImageDecoder.ImageInfo>()
+        val size = mockk<Size>()
+        val bitmap = mockk<Bitmap>()
+        val targetFile = temporaryFolder.newFile()
 
         every { context.contentResolver } returns contentResolver
-        every { original.width } returns 1
-        every { original.height } returns 4_000
-        every { original.recycle() } just runs
-        every { scaled.compress(Bitmap.CompressFormat.JPEG, any(), any()) } returns true
-        every { scaled.recycle() } just runs
+        every { info.size } returns size
+        every { size.width } returns width
+        every { size.height } returns height
+        every { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, any()) } returns true
+        every { bitmap.recycle() } just runs
 
-        val source = mockk<ImageDecoder.Source>()
         mockkStatic(ImageDecoder::class)
-        mockkStatic(Bitmap::class)
         try {
             every { ImageDecoder.createSource(contentResolver, sourceUri) } returns source
-            every { ImageDecoder.decodeBitmap(source, any<ImageDecoder.OnHeaderDecodedListener>()) } returns original
-            every { Bitmap.createScaledBitmap(original, any(), any(), true) } answers {
-                require(secondArg<Int>() > 0) { "Scaled width must be positive" }
-                require(thirdArg<Int>() > 0) { "Scaled height must be positive" }
-                scaled
+            every { ImageDecoder.decodeBitmap(source, any<ImageDecoder.OnHeaderDecodedListener>()) } answers {
+                secondArg<ImageDecoder.OnHeaderDecodedListener>().onHeaderDecoded(decoder, info, source)
+                bitmap
             }
-
             assertTrue(ProgressPhotoStorage().compressAndSave(context, sourceUri, targetFile))
+            verify(exactly = 1) { decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+            verify(exactly = 0) { decoder.setTargetSampleSize(any()) }
+            if (target == null) {
+                verify(exactly = 0) { decoder.setTargetSize(any(), any()) }
+            } else {
+                verify(exactly = 1) { decoder.setTargetSize(target.first, target.second) }
+            }
+            verify(exactly = 1) { bitmap.recycle() }
         } finally {
-            unmockkStatic(Bitmap::class)
             unmockkStatic(ImageDecoder::class)
-            targetFile.delete()
         }
     }
 

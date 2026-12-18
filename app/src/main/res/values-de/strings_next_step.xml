@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Als Nächstes</string>
+    <string name="next_step_description">Schreib auf, wo du beim nächsten Mal weitermachst.</string>
+    <string name="next_step_placeholder">Nächsten Arbeitsschritt eingeben</string>
+    <string name="next_step_add">Arbeitsschritt hinzufügen</string>
+    <string name="next_step_edit">Arbeitsschritt bearbeiten</string>
+    <string name="next_step_complete">Als erledigt markieren</string>
+    <string name="next_step_write_failed">Der Arbeitsschritt konnte nicht aktualisiert werden. Versuche es erneut oder öffne die Bearbeitung erneut, falls sich das Projekt geändert hat.</string>
+    <string name="next_step_too_long">Der Arbeitsschritt ist zu lang. Kürze den Text und versuche es erneut.</string>
+</resources>

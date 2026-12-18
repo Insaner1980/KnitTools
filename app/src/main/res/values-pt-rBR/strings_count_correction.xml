@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Corrigir a contagem</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">A contagem na foto era %1$s. O contador está em %2$s agora.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">O contador está em %1$s agora.</string>
+    <string name="count_correction_new_reading">Nova contagem</string>
+    <string name="count_correction_main">Contador principal</string>
+    <string name="count_correction_linked">Contadores vinculados</string>
+    <string name="count_correction_minus">Diminuir a nova contagem em um</string>
+    <string name="count_correction_plus">Aumentar a nova contagem em um</string>
+    <string name="count_correction_event">Correção</string>
+    <string name="count_correction_saved">Contagem corrigida.</string>
+    <string name="count_correction_undo">Desfazer a correção</string>
+    <string name="count_correction_invalid">Digite um número inteiro entre 0 e 2.147.483.647.</string>
+    <string name="count_correction_changed">Os dados da comparação mudaram. Confira os valores atuais antes de corrigir a contagem.</string>
+    <string name="count_correction_save_failed">Não foi possível salvar a correção. Tente novamente.</string>
+    <string name="count_correction_undo_failed">Não foi possível desfazer a correção. Tente novamente.</string>
+    <string name="count_correction_stitches">Ao salvar, a contagem de pontos da carreira atual volta a zero.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Ao desfazer a correção, a contagem atual de pontos (%1$s) volta a zero.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Nästa steg</string>
+    <string name="next_step_description">Skriv var du vill fortsätta nästa gång.</string>
+    <string name="next_step_placeholder">Skriv nästa steg</string>
+    <string name="next_step_add">Lägg till nästa steg</string>
+    <string name="next_step_edit">Redigera nästa steg</string>
+    <string name="next_step_complete">Markera som klart</string>
+    <string name="next_step_write_failed">Det gick inte att uppdatera nästa steg. Försök igen eller öppna formuläret på nytt om projektet har ändrats.</string>
+    <string name="next_step_too_long">Nästa steg är för långt för att spara. Korta ned texten och försök igen.</string>
+</resources>

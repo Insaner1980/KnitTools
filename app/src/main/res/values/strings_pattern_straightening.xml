@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">Straighten image</string>
+    <string name="pattern_image_straighten_close">Close image straightening</string>
+    <string name="pattern_image_fine_rotation">Fine adjustment</string>
+    <string name="pattern_image_grid">Grid</string>
+    <string name="pattern_image_rotate_left">Rotate 90°</string>
+    <string name="pattern_image_restore_original">Restore original</string>
+    <string name="pattern_image_angle_decrease">Decrease rotation angle</string>
+    <string name="pattern_image_angle_increase">Increase rotation angle</string>
+    <string name="pattern_image_apply_adjustment">Apply</string>
+</resources>

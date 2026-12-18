@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Correggi il conteggio</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Nella foto il conteggio era %1$s. Ora il contatore segna %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">Il contatore segna ora %1$s.</string>
+    <string name="count_correction_new_reading">Nuovo conteggio</string>
+    <string name="count_correction_main">Contatore principale</string>
+    <string name="count_correction_linked">Contatori collegati</string>
+    <string name="count_correction_minus">Diminuisci di uno il nuovo conteggio</string>
+    <string name="count_correction_plus">Aumenta di uno il nuovo conteggio</string>
+    <string name="count_correction_event">Correzione</string>
+    <string name="count_correction_saved">Conteggio corretto.</string>
+    <string name="count_correction_undo">Annulla la correzione</string>
+    <string name="count_correction_invalid">Inserisci un numero intero tra 0 e 2.147.483.647.</string>
+    <string name="count_correction_changed">I dati del confronto sono cambiati. Controlla i valori aggiornati prima di correggere il conteggio.</string>
+    <string name="count_correction_save_failed">Impossibile salvare la correzione. Riprova.</string>
+    <string name="count_correction_undo_failed">Impossibile annullare la correzione. Riprova.</string>
+    <string name="count_correction_stitches">Il salvataggio azzera il conteggio delle maglie in corso.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Se annulli la correzione, il conteggio attuale delle maglie (%1$s) verrà azzerato.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Siguiente paso</string>
+    <string name="next_step_description">Escribe por dónde continuarás la próxima vez.</string>
+    <string name="next_step_placeholder">Escribe el siguiente paso</string>
+    <string name="next_step_add">Añadir siguiente paso</string>
+    <string name="next_step_edit">Editar siguiente paso</string>
+    <string name="next_step_complete">Marcar como hecho</string>
+    <string name="next_step_write_failed">No se pudo actualizar el siguiente paso. Inténtalo de nuevo o vuelve a abrir el editor si el proyecto cambió.</string>
+    <string name="next_step_too_long">El siguiente paso es demasiado largo. Acorta el texto e inténtalo de nuevo.</string>
+</resources>

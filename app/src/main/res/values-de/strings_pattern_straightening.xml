@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">Bild ausrichten</string>
+    <string name="pattern_image_straighten_close">Bildausrichtung schließen</string>
+    <string name="pattern_image_fine_rotation">Feineinstellung</string>
+    <string name="pattern_image_grid">Raster</string>
+    <string name="pattern_image_rotate_left">Um 90° drehen</string>
+    <string name="pattern_image_restore_original">Original wiederherstellen</string>
+    <string name="pattern_image_angle_decrease">Drehwinkel verringern</string>
+    <string name="pattern_image_angle_increase">Drehwinkel erhöhen</string>
+    <string name="pattern_image_apply_adjustment">Anwenden</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Seuraavaksi</string>
+    <string name="next_step_description">Kirjoita, mistä jatkat ensi kerralla.</string>
+    <string name="next_step_placeholder">Kirjoita seuraava työvaihe</string>
+    <string name="next_step_add">Lisää seuraava työvaihe</string>
+    <string name="next_step_edit">Muokkaa seuraavaa työvaihetta</string>
+    <string name="next_step_complete">Merkitse tehdyksi</string>
+    <string name="next_step_write_failed">Työvaihetta ei voitu päivittää. Yritä uudelleen tai avaa lomake uudestaan, jos projekti on muuttunut.</string>
+    <string name="next_step_too_long">Työvaihe on liian pitkä tallennettavaksi. Lyhennä tekstiä ja yritä uudelleen.</string>
+</resources>

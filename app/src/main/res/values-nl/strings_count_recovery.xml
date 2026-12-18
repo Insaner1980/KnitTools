@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_recovery_title">De tel kwijt?</string>
+    <string name="count_recovery_current">Huidige tellerstand</string>
+    <string name="count_recovery_increase">De teller is sinds de foto met %1$s gestegen.</string>
+    <string name="count_recovery_latest_photo">Nieuwste voortgangsfoto</string>
+    <string name="count_recovery_no_photo">Voor dit project is geen voortgangsfoto beschikbaar.</string>
+    <string name="count_recovery_open_photo">Voortgangsfoto vergroten</string>
+    <string name="count_recovery_photo_hint">Tik op de foto om deze groter te bekijken.</string>
+    <string name="count_recovery_image_unavailable">De foto kon niet worden geopend.</string>
+    <string name="count_recovery_after">Na de foto</string>
+    <string name="count_recovery_no_events">Sinds deze foto zijn er geen wijzigingen aan de teller vastgelegd.</string>
+    <string name="count_recovery_compare_knitting">Vergelijk de foto met je werk. Hoeveel heb je gebreid sinds de foto is genomen?</string>
+    <string name="count_recovery_compare_crochet">Vergelijk de foto met je werk. Hoeveel heb je gehaakt sinds de foto is genomen?</string>
+    <string name="count_recovery_compare">Vergelijk de foto met je werk. Klopt de tellerstand met hoe ver je bent?</string>
+    <string name="count_recovery_close_photo">Voortgangsfoto sluiten</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">De tel kwijt? Bekijk de stand die bij de foto is opgeslagen.</string>
+</resources>

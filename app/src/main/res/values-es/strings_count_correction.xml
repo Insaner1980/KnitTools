@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Corregir el contador</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Al tomar la foto, el contador marcaba %1$s. Ahora marca %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">El contador marca ahora %1$s.</string>
+    <string name="count_correction_new_reading">Nuevo valor</string>
+    <string name="count_correction_main">Contador principal</string>
+    <string name="count_correction_linked">Contadores vinculados</string>
+    <string name="count_correction_minus">Reducir el nuevo valor en uno</string>
+    <string name="count_correction_plus">Aumentar el nuevo valor en uno</string>
+    <string name="count_correction_event">Corrección</string>
+    <string name="count_correction_saved">Contador corregido.</string>
+    <string name="count_correction_undo">Deshacer la corrección</string>
+    <string name="count_correction_invalid">Introduce un número entero entre 0 y 2.147.483.647.</string>
+    <string name="count_correction_changed">Los datos de la comparación han cambiado. Revisa los valores actuales antes de corregir el contador.</string>
+    <string name="count_correction_save_failed">No se pudo guardar la corrección. Inténtalo de nuevo.</string>
+    <string name="count_correction_undo_failed">No se pudo deshacer la corrección. Inténtalo de nuevo.</string>
+    <string name="count_correction_stitches">Al guardar, se pondrá a cero el recuento de puntos de la fila actual.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Al deshacer la corrección, el recuento actual de puntos (%1$s) volverá a cero.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Korjaa lukema</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Kuvan lukema oli %1$s. Laskurissa on nyt %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">Laskurissa on nyt %1$s.</string>
+    <string name="count_correction_new_reading">Uusi lukema</string>
+    <string name="count_correction_main">Päälaskuri</string>
+    <string name="count_correction_linked">Linkitetyt laskurit</string>
+    <string name="count_correction_minus">Vähennä uutta lukemaa yhdellä</string>
+    <string name="count_correction_plus">Lisää uutta lukemaa yhdellä</string>
+    <string name="count_correction_event">Korjaus</string>
+    <string name="count_correction_saved">Lukema korjattu.</string>
+    <string name="count_correction_undo">Kumoa korjaus</string>
+    <string name="count_correction_invalid">Syötä kokonaisluku väliltä 0–2 147 483 647.</string>
+    <string name="count_correction_changed">Vertailun tiedot muuttuivat. Tarkista ajantasaiset lukemat ennen korjaamista.</string>
+    <string name="count_correction_save_failed">Korjausta ei voitu tallentaa. Yritä uudelleen.</string>
+    <string name="count_correction_undo_failed">Korjausta ei voitu kumota. Yritä uudelleen.</string>
+    <string name="count_correction_stitches">Tallentaminen nollaa keskeneräisen kerroksen silmukkalukeman.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Kumoaminen nollaa keskeneräisen kerroksen silmukkalukeman (%1$s).</string>
+</resources>

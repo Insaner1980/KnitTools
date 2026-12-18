@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_recovery_title">Mistet tellingen?</string>
+    <string name="count_recovery_current">Telleren nå</string>
+    <string name="count_recovery_increase">Telleren har økt med %1$s siden bildet ble tatt.</string>
+    <string name="count_recovery_latest_photo">Siste bilde av arbeidet</string>
+    <string name="count_recovery_no_photo">Ingen bilder av arbeidet er tilgjengelige for dette prosjektet.</string>
+    <string name="count_recovery_open_photo">Forstørr bildet av arbeidet</string>
+    <string name="count_recovery_photo_hint">Trykk på bildet for å se det større.</string>
+    <string name="count_recovery_image_unavailable">Kunne ikke åpne bildet.</string>
+    <string name="count_recovery_after">Etter bildet</string>
+    <string name="count_recovery_no_events">Det er ikke registrert noen endringer i telleren etter bildet.</string>
+    <string name="count_recovery_compare_knitting">Sammenlign bildet med arbeidet ditt. Hvor mye har du strikket siden bildet ble tatt?</string>
+    <string name="count_recovery_compare_crochet">Sammenlign bildet med arbeidet ditt. Hvor mye har du heklet siden bildet ble tatt?</string>
+    <string name="count_recovery_compare">Sammenlign bildet med arbeidet ditt. Stemmer tallet på telleren med hvor langt du har kommet?</string>
+    <string name="count_recovery_close_photo">Lukk bildet av arbeidet</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">Mistet tellingen? Se tallet som er lagret med bildet.</string>
+</resources>

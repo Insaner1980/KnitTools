@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">Afbeelding rechtzetten</string>
+    <string name="pattern_image_straighten_close">Rechtzetten sluiten</string>
+    <string name="pattern_image_fine_rotation">Fijnafstelling</string>
+    <string name="pattern_image_grid">Raster</string>
+    <string name="pattern_image_rotate_left">90° draaien</string>
+    <string name="pattern_image_restore_original">Origineel herstellen</string>
+    <string name="pattern_image_angle_decrease">Draaihoek verkleinen</string>
+    <string name="pattern_image_angle_increase">Draaihoek vergroten</string>
+    <string name="pattern_image_apply_adjustment">Toepassen</string>
+</resources>

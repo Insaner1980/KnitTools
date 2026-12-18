@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Ret tællerstanden</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Tælleren stod på %1$s ved billedet. Den står nu på %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">Tælleren står nu på %1$s.</string>
+    <string name="count_correction_new_reading">Ny tællerstand</string>
+    <string name="count_correction_main">Hovedtæller</string>
+    <string name="count_correction_linked">Tilknyttede tællere</string>
+    <string name="count_correction_minus">Sænk den nye tællerstand med én</string>
+    <string name="count_correction_plus">Hæv den nye tællerstand med én</string>
+    <string name="count_correction_event">Rettelse</string>
+    <string name="count_correction_saved">Tællerstanden er rettet.</string>
+    <string name="count_correction_undo">Fortryd rettelsen</string>
+    <string name="count_correction_invalid">Indtast et heltal mellem 0 og 2.147.483.647.</string>
+    <string name="count_correction_changed">Oplysningerne i sammenligningen er ændret. Kontrollér de aktuelle tal, før du retter tællerstanden.</string>
+    <string name="count_correction_save_failed">Rettelsen kunne ikke gemmes. Prøv igen.</string>
+    <string name="count_correction_undo_failed">Rettelsen kunne ikke fortrydes. Prøv igen.</string>
+    <string name="count_correction_stitches">Når du gemmer, nulstilles masketælleren for den igangværende række.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Hvis du fortryder rettelsen, nulstilles det aktuelle masketal (%1$s).</string>
+</resources>

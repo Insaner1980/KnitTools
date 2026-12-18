@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Next step</string>
+    <string name="next_step_description">Write down where to pick up next time.</string>
+    <string name="next_step_placeholder">Enter the next step</string>
+    <string name="next_step_add">Add next step</string>
+    <string name="next_step_edit">Edit next step</string>
+    <string name="next_step_complete">Mark as done</string>
+    <string name="next_step_write_failed">Couldn’t update the next step. Try again, or reopen the editor if the project changed.</string>
+    <string name="next_step_too_long">This next step is too long to save. Shorten the text and try again.</string>
+</resources>

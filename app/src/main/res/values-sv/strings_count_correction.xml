@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Korrigera värdet</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Värdet på bilden var %1$s. Räknaren visar nu %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">Räknaren visar nu %1$s.</string>
+    <string name="count_correction_new_reading">Nytt värde</string>
+    <string name="count_correction_main">Huvudräknare</string>
+    <string name="count_correction_linked">Länkade räknare</string>
+    <string name="count_correction_minus">Minska det nya värdet med ett</string>
+    <string name="count_correction_plus">Öka det nya värdet med ett</string>
+    <string name="count_correction_event">Korrigering</string>
+    <string name="count_correction_saved">Värdet har korrigerats.</string>
+    <string name="count_correction_undo">Ångra korrigeringen</string>
+    <string name="count_correction_invalid">Ange ett heltal mellan 0 och 2 147 483 647.</string>
+    <string name="count_correction_changed">Jämförelsen har ändrats. Kontrollera de aktuella värdena innan du korrigerar.</string>
+    <string name="count_correction_save_failed">Det gick inte att spara korrigeringen. Försök igen.</string>
+    <string name="count_correction_undo_failed">Det gick inte att ångra korrigeringen. Försök igen.</string>
+    <string name="count_correction_stitches">När du sparar nollställs maskräknaren för pågående varv.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Om du ångrar korrigeringen nollställs det aktuella maskantalet (%1$s).</string>
+</resources>

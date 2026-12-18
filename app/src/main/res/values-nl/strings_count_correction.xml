@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">Tellerstand corrigeren</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">Bij de foto stond de teller op %1$s. De teller staat nu op %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">De teller staat nu op %1$s.</string>
+    <string name="count_correction_new_reading">Nieuwe tellerstand</string>
+    <string name="count_correction_main">Hoofdteller</string>
+    <string name="count_correction_linked">Gekoppelde tellers</string>
+    <string name="count_correction_minus">Verlaag de nieuwe tellerstand met één</string>
+    <string name="count_correction_plus">Verhoog de nieuwe tellerstand met één</string>
+    <string name="count_correction_event">Correctie</string>
+    <string name="count_correction_saved">Tellerstand gecorrigeerd.</string>
+    <string name="count_correction_undo">Correctie ongedaan maken</string>
+    <string name="count_correction_invalid">Voer een geheel getal in tussen 0 en 2.147.483.647.</string>
+    <string name="count_correction_changed">De gegevens van de vergelijking zijn gewijzigd. Controleer de actuele waarden voordat je de tellerstand corrigeert.</string>
+    <string name="count_correction_save_failed">De correctie kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="count_correction_undo_failed">De correctie kon niet ongedaan worden gemaakt. Probeer het opnieuw.</string>
+    <string name="count_correction_stitches">Bij het opslaan wordt het aantal steken van de huidige rij op nul gezet.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">Als je de correctie ongedaan maakt, wordt de huidige stekenteller (%1$s) op nul gezet.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_recovery_title">Verzählt?</string>
+    <string name="count_recovery_current">Aktueller Zählerstand</string>
+    <string name="count_recovery_increase">Nach der Aufnahme ist der Zählerstand um %1$s gestiegen.</string>
+    <string name="count_recovery_latest_photo">Neuestes Fortschrittsfoto</string>
+    <string name="count_recovery_no_photo">Für dieses Projekt ist kein Fortschrittsfoto verfügbar.</string>
+    <string name="count_recovery_open_photo">Fortschrittsfoto vergrößern</string>
+    <string name="count_recovery_photo_hint">Tippe auf das Foto, um es größer anzusehen.</string>
+    <string name="count_recovery_image_unavailable">Das Foto konnte nicht geöffnet werden.</string>
+    <string name="count_recovery_after">Nach dem Foto</string>
+    <string name="count_recovery_no_events">Nach der Aufnahme wurden keine Änderungen am Zähler erfasst.</string>
+    <string name="count_recovery_compare_knitting">Vergleiche das Foto mit deiner Arbeit. Wie viel hast du seit der Aufnahme gestrickt?</string>
+    <string name="count_recovery_compare_crochet">Vergleiche das Foto mit deiner Arbeit. Wie viel hast du seit der Aufnahme gehäkelt?</string>
+    <string name="count_recovery_compare">Vergleiche das Foto mit deiner Arbeit. Passt der aktuelle Zählerstand zu deinem Fortschritt?</string>
+    <string name="count_recovery_close_photo">Fortschrittsfoto schließen</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">Verzählt? Prüfe den Zählerstand zum Foto.</string>
+</resources>

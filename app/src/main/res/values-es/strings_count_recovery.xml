@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_recovery_title">¿Has perdido la cuenta?</string>
+    <string name="count_recovery_current">Contador actual</string>
+    <string name="count_recovery_increase">El contador ha subido %1$s desde la foto.</string>
+    <string name="count_recovery_latest_photo">Última foto del progreso</string>
+    <string name="count_recovery_no_photo">No hay ninguna foto del progreso disponible para este proyecto.</string>
+    <string name="count_recovery_open_photo">Ampliar foto del progreso</string>
+    <string name="count_recovery_photo_hint">Toca la foto para verla más grande.</string>
+    <string name="count_recovery_image_unavailable">No se ha podido abrir la foto.</string>
+    <string name="count_recovery_after">Después de la foto</string>
+    <string name="count_recovery_no_events">No hay cambios del contador registrados después de esta foto.</string>
+    <string name="count_recovery_compare_knitting">Compara la foto con tu labor. ¿Cuánto has tejido a dos agujas desde que la hiciste?</string>
+    <string name="count_recovery_compare_crochet">Compara la foto con tu labor. ¿Cuánto has tejido a ganchillo desde que la hiciste?</string>
+    <string name="count_recovery_compare">Compara la foto con tu labor. ¿Coincide el contador con lo que has avanzado?</string>
+    <string name="count_recovery_close_photo">Cerrar foto del progreso</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">¿Has perdido la cuenta? Mira el recuento guardado con la foto.</string>
+</resources>

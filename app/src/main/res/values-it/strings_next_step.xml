@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Prossimo passaggio</string>
+    <string name="next_step_description">Annota da dove riprendere la prossima volta.</string>
+    <string name="next_step_placeholder">Scrivi il prossimo passaggio</string>
+    <string name="next_step_add">Aggiungi il prossimo passaggio</string>
+    <string name="next_step_edit">Modifica il prossimo passaggio</string>
+    <string name="next_step_complete">Segna come fatto</string>
+    <string name="next_step_write_failed">Impossibile aggiornare il prossimo passaggio. Riprova o riapri il modulo se il progetto è cambiato.</string>
+    <string name="next_step_too_long">Il prossimo passaggio è troppo lungo. Accorcia il testo e riprova.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Neste steg</string>
+    <string name="next_step_description">Skriv hvor du vil fortsette neste gang.</string>
+    <string name="next_step_placeholder">Skriv neste steg</string>
+    <string name="next_step_add">Legg til neste steg</string>
+    <string name="next_step_edit">Rediger neste steg</string>
+    <string name="next_step_complete">Merk som gjort</string>
+    <string name="next_step_write_failed">Kunne ikke oppdatere neste steg. Prøv igjen, eller åpne redigeringen på nytt hvis prosjektet er endret.</string>
+    <string name="next_step_too_long">Neste steg er for langt til å lagres. Forkort teksten og prøv igjen.</string>
+</resources>

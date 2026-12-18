@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">Volgende stap</string>
+    <string name="next_step_description">Schrijf op waar je de volgende keer verdergaat.</string>
+    <string name="next_step_placeholder">Schrijf de volgende stap</string>
+    <string name="next_step_add">Volgende stap toevoegen</string>
+    <string name="next_step_edit">Volgende stap bewerken</string>
+    <string name="next_step_complete">Markeren als gedaan</string>
+    <string name="next_step_write_failed">De volgende stap kon niet worden bijgewerkt. Probeer het opnieuw of open het formulier opnieuw als het project is gewijzigd.</string>
+    <string name="next_step_too_long">De volgende stap is te lang. Kort de tekst in en probeer het opnieuw.</string>
+</resources>

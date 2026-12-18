@@ -47,12 +47,15 @@ class ProgressPhotoRepositoryDomainApiTest {
     @Test
     fun `comparison skips a missing page of photos without pruning and verifies the selected image`() =
         runTest {
-            val rows = (1L..6L).map { ProgressPhotoEntity(it, 7L, "file:///$it.jpg", 12) }
-            val dao = FakeProgressPhotoDao(rows)
+            val older = ProgressPhotoEntity(9L, 7L, "file:///older.jpg", 10, createdAt = 100L)
+            val latest = ProgressPhotoEntity(1L, 7L, "file:///latest.jpg", 12, createdAt = 200L)
+            val missing = (2L..6L).map { ProgressPhotoEntity(it, 7L, "file:///$it.jpg", 13, createdAt = 300L) }
+            val dao = FakeProgressPhotoDao(listOf(older, latest) + missing)
             val storage = mockk<ProgressPhotoStorage>()
             every { storage.photoAvailability(context, any()) } returns PhotoAvailability.Missing
-            every { storage.photoAvailability(context, rows.last().photoUri) } returns PhotoAvailability.Available
-            every { storage.isDecodablePhoto(context, rows.last().photoUri) } returns false andThen true
+            every { storage.photoAvailability(context, older.photoUri) } returns PhotoAvailability.Available
+            every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Available
+            every { storage.isDecodablePhoto(context, latest.photoUri) } returns false andThen true
             val repository =
                 ProgressPhotoRepository(
                     dao,
@@ -62,13 +65,16 @@ class ProgressPhotoRepositoryDomainApiTest {
                     ImmediateDatabaseTransactionRunner,
                 )
             val selected = requireNotNull(repository.findLatestComparisonPhoto(7L))
-            assertEquals(6L, selected.id)
-            assertEquals(listOf(selected), repository.comparisonPhotosOnce(7L))
-            assertEquals(listOf(selected), repository.observeComparisonPhotos(7L).first())
+            assertEquals(latest.id, selected.id)
+            val available = repository.comparisonPhotosOnce(7L)
+            assertEquals(listOf(latest.id, older.id), available.map { it.id })
+            assertEquals(available, repository.observeComparisonPhotos(7L).first())
             assertTrue(dao.deletedIds.isEmpty())
             assertFalse(repository.canDisplayComparisonPhoto(selected))
             assertTrue(repository.canDisplayComparisonPhoto(selected))
-            every { storage.photoAvailability(context, rows.last().photoUri) } returns PhotoAvailability.Missing
+            every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Missing
+            assertEquals(older.id, repository.findLatestComparisonPhoto(7L)?.id)
+            every { storage.photoAvailability(context, older.photoUri) } returns PhotoAvailability.Missing
             assertNull(repository.findLatestComparisonPhoto(7L))
             assertNull(repository.findLatestComparisonPhoto(8L))
         }
@@ -461,14 +467,18 @@ class ProgressPhotoRepositoryDomainApiTest {
         val updatedNotes = linkedMapOf<Long, String?>()
 
         override fun getPhotosForProject(projectId: Long): Flow<List<ProgressPhotoEntity>> =
-            flowOf(progressPhotos.filter { it.projectId == projectId })
+            flowOf(projectPhotos(projectId))
+
+        private fun projectPhotos(projectId: Long): List<ProgressPhotoEntity> =
+            progressPhotos
+                .filter { it.projectId == projectId }
+                .sortedWith(compareByDescending<ProgressPhotoEntity> { it.createdAt }.thenByDescending { it.id })
 
         override fun getLatestPhotos(
             projectId: Long,
             limit: Int,
             offset: Int,
-        ): Flow<List<ProgressPhotoEntity>> =
-            flowOf(progressPhotos.filter { it.projectId == projectId }.drop(offset).take(limit))
+        ): Flow<List<ProgressPhotoEntity>> = flowOf(projectPhotos(projectId).drop(offset).take(limit))
 
         override fun getPhotoCount(projectId: Long): Flow<Int> =
             flowOf(progressPhotos.count { it.projectId == projectId })

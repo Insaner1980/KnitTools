@@ -1,5 +1,22 @@
 # KnitToolsin ensimmäisen julkaisun muistilista
 
+## Alpha ja julkinen julkaisu
+
+- [ ] Varmista Play Consolesta sovellus `com.finnvek.knittools`, kohderaita ja seuraava vapaa versionumero. Valitse julkaisuun sovittu lähdekoodiversio. Jos alta puuttuu tarvittava komento, pysähdy. Älä korvaa sitä vanhalla käännöstavalla.
+- [ ] Aja vain valitun raidan komento projektin juuressa nykyisillä allekirjoitusasetuksilla. Korvaa N oikealla numerolla myös tarkistuskomennossa. Käännös ei lähetä sovellusta Playhin.
+
+| Kohde | Käännös | Tarkistus juuri ennen latausta | Tiedosto kansiossa `app/build/outputs/play` |
+| --- | --- | --- | --- |
+| Suljettu Alpha-testi | `.\gradlew.bat :app:bundleAlpha "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyAlphaBundle "-Pknittools.versionCode=N"` | `KnitTools-ALPHA-N.aab` |
+| Julkinen tuotanto | `.\gradlew.bat :app:bundleProduction "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyProductionBundle "-Pknittools.versionCode=N"` | `KnitTools-PRODUCTION-N.aab` |
+
+- [ ] Tarkista Alpha-versiolla, että uuden projektin luonti muiden rinnalle onnistuu myös päättyneen kokeilun jälkeen ilman ostoa. Automaattinen Pro pysyy auki niin kauan kuin kyseinen testiversio on asennettuna.
+- [ ] Tee tuotantoon aina uusi paketti suuremmalla versionumerolla. Älä siirrä Alpha-versiota tuotantoon Play Consolesta tai valitse sitä pakettikirjastosta. Varmista päivityksessä, että ilman oikeaa ostoa, voimassa olevaa kokeilua tai erillistä demokoodia uuden projektin luontiin sovelletaan normaalia rajaa ja vanhat projektit säilyvät.
+- [ ] Käännös ja erillinen tarkistus varmistavat paketin allekirjoituksen, sovellustunnuksen, versionumeron ja sovelluksen käyttämän Pro-asetuksen. Virhe keskeyttää työn. Kirjaa SHA-256 ja varmista, että tarkistat ja lataat saman tiedoston. Älä lataa välitiedostoa `app-release.aab`.
+- [ ] Varmista ennen lähetystä Playn esikatselusta kohderaita, versionumero ja muutosten rajaus. Paikallinen tarkistus ei voi estää väärää valintaa Play Consolessa. Lähetä vain erikseen sovittu julkaisu.
+
+## Aiemmat tarkistukset
+
 Samsung Galaxy A13:lla (Android 14) tarkistettiin 24.11.2026, että suomeksi valitun sovelluksen PostHog-tapahtumassa oli `$app_language = fi`. Suostumuksen peruminen poisti vanhan tapahtuman jonosta. Testit käyttivät paikallista vastaanotinta.
 
 Firebase kuittasi saman päivän paketin nimikartan vastaanotetuksi. Kartta täsmäsi paketin sisältöön. Se palautti paikallisen testivirheen oikeaksi tiedostoksi `PostHogConsentClient.kt` ja riviksi 111. Firebasen raportissa ei ollut kaatumisongelmia ajalta 27.8.–24.11.2026.

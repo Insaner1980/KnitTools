@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import com.finnvek.knittools.R
 import com.finnvek.knittools.pro.ProStatus
@@ -25,7 +26,7 @@ internal fun ProDemoControl(
     activate: (String) -> Deferred<Boolean>,
     deactivate: () -> Deferred<Boolean>,
 ) {
-    if (status == ProStatus.PRO_PURCHASED) return
+    if (booleanResource(R.bool.closed_test_pro) || status == ProStatus.PRO_PURCHASED) return
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }

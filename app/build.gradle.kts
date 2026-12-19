@@ -1,3 +1,5 @@
+import com.android.aapt.Resources
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.BuildConfigField
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import com.google.gms.googleservices.GoogleServicesTask
@@ -10,15 +12,19 @@ import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.io.File
+import java.io.OutputStream
 import java.io.StringReader
 import java.nio.channels.FileChannel
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
+import java.security.MessageDigest
 import java.util.Base64
+import java.util.HexFormat
 import java.util.Properties
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.jar.JarFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -120,9 +126,27 @@ val posthogProjectToken =
         ).map(String::trim)
 val posthogTokenValid = posthogProjectToken.map { it.matches(Regex("phc_[A-Za-z0-9]+")) }
 
+val baseApplicationId = "com.finnvek.knittools"
+
+// Only an explicit task can enable test access. Never inherit it from gradle.properties.
+val playCommands =
+    gradle.startParameter.taskNames
+        .map { it.substringAfterLast(':') }
+        .toSet()
+val alphaBundle = "bundleAlpha" in playCommands
+val productionBundle = "bundleProduction" in playCommands
+val playVersion = gradle.startParameter.projectProperties["knittools.versionCode"]?.toIntOrNull()
+check("knittools.closedTestVersionCode" !in gradle.startParameter.projectProperties) {
+    "Retired Alpha flag. Use :app:bundleAlpha or :app:bundleProduction with -Pknittools.versionCode=N."
+}
+check(!alphaBundle || !productionBundle) { "Build Alpha and Production separately." }
+val verifyBundle = "verifyAlphaBundle" in playCommands || "verifyProductionBundle" in playCommands
+if (alphaBundle || productionBundle || verifyBundle) {
+    check(playVersion != null && playVersion in 1..2_100_000_000) { "Supply -Pknittools.versionCode=N." }
+}
+
 // Erillinen, verkkoluvaton testipaketti laitetesteille, jotka tyhjentävät tietokannan tai ohjaavat Pro-tilaa.
 // Use -Pknittools.isolatedTest=activepolicy|notes|onboarding for isolated debug builds.
-val baseApplicationId = "com.finnvek.knittools"
 val optimizedSmoke = providers.gradleProperty("knittools.optimizedSmoke").orNull == "true"
 val isolatedProfileVariants = setOf("benchmarkRelease", "nonMinifiedRelease")
 // The connected test entry points must keep their fixtures out of the normal app.
@@ -412,6 +436,7 @@ android {
                 .toInt()
         versionCode = 6
         versionName = "1.0.0"
+        resValue("bool", "closed_test_pro", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (isolatedTestProfile != null) {
@@ -465,6 +490,7 @@ android {
             }
         }
         release {
+            resValue("bool", "closed_test_pro", alphaBundle.toString())
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -486,7 +512,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-        resValues = isolatedTestProfile == "onboarding"
+        resValues = true
     }
 
     lint {
@@ -539,6 +565,32 @@ androidComponents {
         }
     }
     onVariants(selector().withBuildType("release")) { variant ->
+        val code = playVersion
+        if (alphaBundle || productionBundle) {
+            variant.outputs.forEach { it.versionCode.set(checkNotNull(code)) }
+        }
+        val signedBundle = variant.artifacts.get(SingleArtifact.BUNDLE)
+        for (track in listOf("Alpha", "Production")) {
+            val destination = layout.buildDirectory.file("outputs/play/KnitTools-${track.uppercase()}-$code.aab")
+            tasks.register("bundle$track") {
+                group = "build"
+                description = "Builds and verifies the signed Google Play bundle for $track."
+                dependsOn("bundleRelease")
+                doLast {
+                    val source = signedBundle.get().asFile
+                    PlayBundleCheck.verify(source, track, checkNotNull(code))
+                    val output = destination.get().asFile
+                    source.copyTo(output, overwrite = true)
+                    PlayBundleCheck.verify(output, track, code)
+                }
+            }
+            tasks.register("verify${track}Bundle") {
+                group = "verification"
+                description = "Checks the app, version, signature and Pro access before upload to $track."
+                mustRunAfter("bundle$track")
+                doLast { PlayBundleCheck.verify(destination.get().asFile, track, checkNotNull(code)) }
+            }
+        }
         // The stability plugin adds its tracing runtime to implementation even when tracing is off.
         variant.runtimeConfiguration.exclude(group = "com.github.skydoves", module = "compose-stability-runtime")
     }
@@ -742,7 +794,68 @@ tasks.matching { it.name in setOf("dependencyCheckAnalyze", "dependencyCheckAggr
     doNotTrackState("Dependency-Check shares its output directory with unrelated report archives")
 }
 
+object PlayBundleCheck {
+    // Public upload certificate fingerprint, shared with Alpha 11 and 12.
+    private const val UPLOAD_SHA256 = "C31F2806EFA207CE5669647EC6902A1395788B5C0143AE3527983951F1A37D97"
+
+    private fun digest(bytes: ByteArray): String =
+        HexFormat.of().withUpperCase().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
+
+    fun verify(
+        file: File,
+        track: String,
+        version: Int,
+    ) {
+        check(file.isFile) { "Missing Play bundle: $file" }
+        JarFile(file, true).use { jar ->
+            val manifest =
+                jar.getInputStream(jar.getJarEntry("base/manifest/AndroidManifest.xml")).use {
+                    Resources.XmlNode.parseFrom(it).element
+                }
+            val attributes = manifest.attributeList
+            check(attributes.single { it.name == "package" }.value == "com.finnvek.knittools") { "Wrong app" }
+            val code = attributes.single { it.name == "versionCode" }.compiledItem
+            check(code.prim.intDecimalValue == version) {
+                "Wrong versionCode for $track. Expected $version."
+            }
+            val table =
+                jar.getInputStream(jar.getJarEntry("base/resources.pb")).use { Resources.ResourceTable.parseFrom(it) }
+            val flag =
+                table.packageList
+                    .single { it.packageName == "com.finnvek.knittools" }
+                    .typeList
+                    .single { it.name == "bool" }
+                    .entryList
+                    .single { it.name == "closed_test_pro" }
+                    .configValueList
+                    .single()
+                    .value.item.prim
+            check(flag.hasBooleanValue() && flag.booleanValue == (track == "Alpha")) {
+                "Wrong closed_test_pro for $track. Upload blocked."
+            }
+            for (entry in jar.entries()) {
+                if (entry.isDirectory || entry.name.startsWith("META-INF/")) continue
+                jar.getInputStream(entry).use { it.transferTo(OutputStream.nullOutputStream()) }
+                val signer =
+                    entry.codeSigners
+                        ?.singleOrNull()
+                        ?.signerCertPath
+                        ?.certificates
+                        ?.firstOrNull()
+                check(signer != null && digest(signer.encoded) == UPLOAD_SHA256) { "Invalid signature: ${entry.name}" }
+            }
+        }
+        println("Verified $track $version: $file SHA-256 ${digest(file.readBytes())}")
+    }
+}
+
 gradle.taskGraph.whenReady {
+    val bundleTasks = setOf(":app:bundleRelease", ":app:packageReleaseBundle", ":app:signReleaseBundle")
+    if (allTasks.any { it.path in bundleTasks }) {
+        check((alphaBundle && hasTask(":app:bundleAlpha")) || (productionBundle && hasTask(":app:bundleProduction"))) {
+            "Select :app:bundleAlpha or :app:bundleProduction with -Pknittools.versionCode=N."
+        }
+    }
     // Gradle also accepts abbreviations and tasks that pull connected tests in as dependencies.
     if (isolatedTestProfile == null && allTasks.any { it.path == ":app:connectedDebugAndroidTest" }) {
         error(

@@ -151,6 +151,9 @@ Use [`CLAUDE.md`](CLAUDE.md) when product wording, visual direction, or UX struc
 
 ## Data And Build Rules
 
+- Before any KnitTools Google Play release, read [JULKAISUTARKISTUKSET.md](JULKAISUTARKISTUKSET.md). Require the intended track and a fresh version code from Play Console. Build from the intended revision with the existing signing environment. Use `:app:bundleAlpha` for Closed testing - Alpha (automatic Pro on) or `:app:bundleProduction` for Production (automatic Pro off), always with `-Pknittools.versionCode=N`. Never use the legacy Alpha switch, an init script override, a generic release bundle or an earlier Alpha artifact for production.
+- Immediately before upload, run `:app:verifyAlphaBundle` or `:app:verifyProductionBundle` for the intended destination and version. Upload only the exact verified `app/build/outputs/play/KnitTools-ALPHA-N.aab` or `KnitTools-PRODUCTION-N.aab`. Match the SHA-256, app, track and version with the release record and Play preview. Stop if commands are missing, checks fail or the target differs. Never promote an Alpha bundle to Production. Build a fresh Production bundle with a higher version code. Release preparation does not authorize submission.
+
 - Room changes must keep the migration chain and schema export coherent
 - Do not bypass repositories from UI code just because a DAO is nearby
 - Do not add back `org.jetbrains.kotlin.android`

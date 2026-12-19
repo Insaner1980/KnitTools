@@ -18,6 +18,19 @@ class ProDemoAccessTest {
     @get:Rule val folder = TemporaryFolder()
 
     @Test
+    fun closedTestUnlocksWithoutLeavingAccessInTheNextRegularBuild() =
+        runTest {
+            val store =
+                PreferenceDataStoreFactory.create(
+                    scope = backgroundScope,
+                    produceFile = { folder.root.resolve("demo.preferences_pb") },
+                )
+            assertTrue(ProDemoAccess(store, "unused", closedTest = true).active.first())
+            assertTrue(store.data.first().asMap().isEmpty())
+            assertFalse(ProDemoAccess(store, "unused").active.first())
+        }
+
+    @Test
     fun accessPersistsUntilExitAndRejectsIncorrectOrRetiredCodes() =
         runTest {
             val store =

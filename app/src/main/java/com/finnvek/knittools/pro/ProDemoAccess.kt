@@ -5,10 +5,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.finnvek.knittools.R
 import com.finnvek.knittools.data.datastore.editPreferencesSafely
 import com.finnvek.knittools.data.datastore.safePreferencesData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
 import javax.inject.Inject
@@ -22,13 +24,20 @@ class ProDemoAccess
     internal constructor(
         private val store: DataStore<Preferences>,
         private val verifier: String,
+        closedTest: Boolean = false,
     ) {
         @Inject
         constructor(
             @ApplicationContext context: Context,
-        ) : this(context.proDemoStore, VERIFIER)
+        ) : this(context.proDemoStore, VERIFIER, context.resources.getBoolean(R.bool.closed_test_pro))
 
-        val active = store.safePreferencesData.map { it[verifiedCredential] == verifier }.distinctUntilChanged()
+        // Keep test access in this build only. Never persist it as a demo code or a purchase.
+        val active =
+            if (closedTest) {
+                flowOf(true)
+            } else {
+                store.safePreferencesData.map { it[verifiedCredential] == verifier }.distinctUntilChanged()
+            }
 
         suspend fun activate(code: String): Boolean {
             val normalized = code.trim().uppercase(java.util.Locale.ROOT)

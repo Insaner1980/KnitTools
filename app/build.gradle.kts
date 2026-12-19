@@ -574,6 +574,7 @@ androidComponents {
             val destination = layout.buildDirectory.file("outputs/play/KnitTools-${track.uppercase()}-$code.aab")
             tasks.register("bundle$track") {
                 group = "build"
+                description = "Builds and verifies the signed Google Play bundle for $track."
                 dependsOn("bundleRelease")
                 doLast {
                     val source = signedBundle.get().asFile
@@ -585,6 +586,7 @@ androidComponents {
             }
             tasks.register("verify${track}Bundle") {
                 group = "verification"
+                description = "Checks the app, version, signature and Pro access before upload to $track."
                 mustRunAfter("bundle$track")
                 doLast { PlayBundleCheck.verify(destination.get().asFile, track, checkNotNull(code)) }
             }

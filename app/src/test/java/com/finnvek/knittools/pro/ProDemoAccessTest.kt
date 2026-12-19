@@ -26,7 +26,8 @@ class ProDemoAccessTest {
                     produceFile = { folder.root.resolve("demo.preferences_pb") },
                 )
             assertTrue(ProDemoAccess(store, "unused", closedTest = true).active.first())
-            assertTrue(store.data.first().asMap().isEmpty())
+            val savedPreferences = store.data.first()
+            assertTrue(savedPreferences.asMap().isEmpty())
             assertFalse(ProDemoAccess(store, "unused").active.first())
         }
 

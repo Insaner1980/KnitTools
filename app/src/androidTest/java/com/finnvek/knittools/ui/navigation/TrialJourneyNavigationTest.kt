@@ -71,7 +71,11 @@ class TrialJourneyNavigationTest {
                 }
             compose.runOnIdle { nav.navigateFromTrialJourney(action, facts(), launches::add) }
             compose.runOnIdle {
-                assertNotEquals(firstRequest, nav.currentBackStackEntry!!.savedStateHandle.get<String>(requestKey))
+                assertEquals(destination.startRoute, nav.currentDestination?.route)
+                val entry = checkNotNull(nav.currentBackStackEntry) { "Missing root for $action" }
+                val second = checkNotNull(entry.savedStateHandle.get<String>(requestKey))
+                assertEquals(second, UUID.fromString(second).toString())
+                assertNotEquals(firstRequest, second)
             }
         }
         assertTrue(launches.isEmpty())

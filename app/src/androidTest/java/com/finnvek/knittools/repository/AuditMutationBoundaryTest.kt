@@ -400,8 +400,9 @@ class AuditMutationBoundaryTest(
                 else -> error("No owning SQL write for $prompt")
             }
         val sqlite = database.openHelper.writableDatabase
+        val timing = if (operation == 999) "AFTER" else "BEFORE"
         sqlite.execSQL(
-            "CREATE TEMP TRIGGER audit_failure BEFORE $target BEGIN SELECT RAISE(ABORT, 'audit-$prompt'); END",
+            "CREATE TEMP TRIGGER audit_failure $timing $target BEGIN SELECT RAISE(ABORT, 'audit-$prompt'); END",
         )
         try {
             gate.storageFailure = null
@@ -644,7 +645,9 @@ class AuditMutationBoundaryTest(
         assertEquals(10, database.counterProjectDao().getProject(1)!!.count)
         assertEquals(20, database.counterProjectDao().getProject(2)!!.count)
         for (original in originalDocuments) {
-            val current = database.projectDocumentDao().getById(original.id) ?: continue
+            val current = database.projectDocumentDao().getById(original.id)
+            if (operation == 979) assertNotNull("Missing document ${original.id}", current)
+            if (current == null) continue
             if (operation == 999 && original.id != documentId) {
                 assertEquals("Only the selected document can be renamed", original.label, current.label)
             }

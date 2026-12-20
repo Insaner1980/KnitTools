@@ -41,6 +41,7 @@ internal fun ProjectProgressBarWithPercent(
         status?.let {
             Text(
                 text = it,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

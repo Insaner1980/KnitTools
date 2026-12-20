@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -192,6 +193,13 @@ class ProManagerTest {
 
             assertEquals(TrialStartResult.Started, result)
             coVerify(exactly = 1) { trialManager.startTrial() }
+
+            coEvery { trialManager.startTrial() } throws IllegalStateException("DataStore unavailable")
+            assertEquals(TrialStartResult.Failed, manager.startTrial())
+
+            val cancellation = CancellationException("cancelled")
+            coEvery { trialManager.startTrial() } throws cancellation
+            assertEquals(cancellation, runCatching { manager.startTrial() }.exceptionOrNull())
         }
 
     @Test

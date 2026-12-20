@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Backup export and replacement restore
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - evalScript: ${output.backupFile = 'maestro-backup-' + Date.now() + '.knittools-backup'}
 - tapOn: "New Project"
 - tapOn:

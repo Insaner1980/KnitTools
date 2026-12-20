@@ -265,17 +265,24 @@ class AdaptiveNavigationTest {
     fun toolScaffoldKeepsFormDefaultAndExplicitWideContentPolicies() {
         width = 1600
         height = 600
-        var policy by mutableStateOf(ContentWidthPolicy.Form)
+        var policy by mutableStateOf<ContentWidthPolicy?>(null)
         rule.setContent {
             TestWindow {
-                ToolScreenScaffold("Test", {}, contentWidthPolicy = policy) {
+                val body: @Composable () -> Unit = {
                     val size = LocalAdaptiveContentSize.current
                     SideEffect { contentSize = size }
                     Box(Modifier.fillMaxSize().testTag("tool-body"))
                 }
+                val selected = policy
+                if (selected == null) {
+                    ToolScreenScaffold("Test", {}) { body() }
+                } else {
+                    ToolScreenScaffold("Test", {}, contentWidthPolicy = selected) { body() }
+                }
             }
         }
         for ((nextPolicy, expected) in listOf(
+            null to 600,
             ContentWidthPolicy.Form to 600,
             ContentWidthPolicy.ListDetail to 840,
             ContentWidthPolicy.Chart to 1200,

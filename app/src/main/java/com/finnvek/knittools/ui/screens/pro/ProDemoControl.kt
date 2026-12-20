@@ -38,6 +38,8 @@ internal fun ProDemoControl(
     }) { Text(action) }
     if (active && failed) Text(stringResource(R.string.generic_error_unknown))
     if (open) {
+        val dialogScope = rememberCoroutineScope()
+        var pending by remember { mutableStateOf(false) }
         val code = remember { TextFieldState() }
         LaunchedEffect(code.text) { failed = false }
         ScrollableFormDialog(
@@ -51,11 +53,19 @@ internal fun ProDemoControl(
                 )
             },
             confirmButton = {
-                TextButton(enabled = code.text.isNotBlank(), onClick = {
+                TextButton(enabled = !pending && code.text.isNotBlank(), onClick = {
                     val submittedCode = code.text.toString()
-                    scope.launch {
-                        failed = !activate(submittedCode).await()
-                        if (!failed) open = false
+                    pending = true
+                    dialogScope.launch {
+                        try {
+                            val accepted = activate(submittedCode).await()
+                            if (open && code.text.toString() == submittedCode) {
+                                failed = !accepted
+                                if (accepted) open = false
+                            }
+                        } finally {
+                            pending = false
+                        }
                     }
                 }) { Text(stringResource(R.string.confirm)) }
             },

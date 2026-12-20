@@ -381,7 +381,7 @@ class ActiveProjectPolicyRoomTest {
     fun concurrentCompletionCreatesExactlyOneEvent() =
         runBlocking {
             val id = seed("Concurrent")
-            coroutineScope {
+            kotlinx.coroutines.withTimeout(20_000) {
                 listOf(
                     async(Dispatchers.IO) {
                         repository.completeProjectWithSessionChoice(id, null)
@@ -395,79 +395,81 @@ class ActiveProjectPolicyRoomTest {
     @Test
     fun pausedCompletionSerializesAnotherAttemptAndPreservesTheFirstWholeRecord() =
         runBlocking {
-            val id = seed("Paused completion")
-            val before = requireNotNull(database.counterProjectDao().getProject(id))
-            val dao = database.counterProjectDao()
-            val read = CompletableDeferred<Unit>()
-            val resume = CompletableDeferred<Unit>()
-            var paused = false
-            val pausedDao =
-                object : CounterProjectDao by dao {
-                    override suspend fun getProject(id: Long): CounterProjectEntity? {
-                        val row = dao.getProject(id)
-                        if (!paused) {
-                            paused = true
-                            read.complete(Unit)
-                            resume.await()
-                        }
-                        return row
-                    }
-                }
-            val first =
-                async(Dispatchers.IO) {
-                    newCounterRepository(pausedDao).completeProjectWithSessionChoice(id, null, 200L)
-                }
-            try {
-                kotlinx.coroutines.withTimeout(10_000) { read.await() }
-            } catch (failure: Throwable) {
-                resume.complete(Unit)
-                throw failure
-            }
-            val attempted = CompletableDeferred<Unit>()
-            val entered = CompletableDeferred<Unit>()
-            val fixture = RoomCounterTestFixture(database, context)
-            val secondRunner =
-                object : DatabaseTransactionRunner {
-                    override suspend fun <T> run(block: suspend () -> T): T {
-                        attempted.complete(Unit)
-                        return fixture.transactionRunner.run {
-                            entered.complete(Unit)
-                            block()
+            kotlinx.coroutines.withTimeout(20_000) {
+                val id = seed("Paused completion")
+                val before = requireNotNull(database.counterProjectDao().getProject(id))
+                val dao = database.counterProjectDao()
+                val read = CompletableDeferred<Unit>()
+                val resume = CompletableDeferred<Unit>()
+                var paused = false
+                val pausedDao =
+                    object : CounterProjectDao by dao {
+                        override suspend fun getProject(id: Long): CounterProjectEntity? {
+                            val row = dao.getProject(id)
+                            if (!paused) {
+                                paused = true
+                                read.complete(Unit)
+                                resume.await()
+                            }
+                            return row
                         }
                     }
-                }
-            val secondDao =
-                object : CounterProjectDao by dao {
-                    override suspend fun getProject(id: Long): CounterProjectEntity? {
-                        assertTrue("The contender reads inside its transaction", entered.isCompleted)
-                        return dao.getProject(id)
+                val first =
+                    async(Dispatchers.IO) {
+                        newCounterRepository(pausedDao).completeProjectWithSessionChoice(id, null, 200L)
                     }
+                try {
+                    kotlinx.coroutines.withTimeout(10_000) { read.await() }
+                } catch (failure: Throwable) {
+                    resume.complete(Unit)
+                    throw failure
                 }
-            val contender = fixture.counterRepository(projectDao = secondDao, transactions = secondRunner)
-            val second = async(Dispatchers.IO) { contender.completeProjectWithSessionChoice(id, null, 300L) }
-            try {
-                kotlinx.coroutines.withTimeout(10_000) { attempted.await() }
-                assertFalse("The contender cannot enter before the first transaction commits", entered.isCompleted)
-                assertFalse(second.isCompleted)
-            } finally {
-                resume.complete(Unit)
+                val attempted = CompletableDeferred<Unit>()
+                val entered = CompletableDeferred<Unit>()
+                val fixture = RoomCounterTestFixture(database, context)
+                val secondRunner =
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            attempted.complete(Unit)
+                            return fixture.transactionRunner.run {
+                                entered.complete(Unit)
+                                block()
+                            }
+                        }
+                    }
+                val secondDao =
+                    object : CounterProjectDao by dao {
+                        override suspend fun getProject(id: Long): CounterProjectEntity? {
+                            assertTrue("The contender reads inside its transaction", entered.isCompleted)
+                            return dao.getProject(id)
+                        }
+                    }
+                val contender = fixture.counterRepository(projectDao = secondDao, transactions = secondRunner)
+                val second = async(Dispatchers.IO) { contender.completeProjectWithSessionChoice(id, null, 300L) }
+                try {
+                    kotlinx.coroutines.withTimeout(10_000) { attempted.await() }
+                    assertFalse("The contender cannot enter before the first transaction commits", entered.isCompleted)
+                    assertFalse(second.isCompleted)
+                } finally {
+                    resume.complete(Unit)
+                }
+                assertTrue(first.await() is ProjectCompletionResult.CompletedNow)
+                assertEquals(ProjectCompletionResult.Completed, second.await())
+                assertEquals(
+                    before.copy(isCompleted = true, completedAt = 200L, totalRows = before.count, updatedAt = 200L),
+                    dao.getProject(id),
+                )
+                val event = repository.observeCompletions(id).first().single()
+                assertEquals(id, event.projectId)
+                assertEquals(200L, event.completedAt)
+                assertEquals(
+                    java.time.ZoneId
+                        .systemDefault()
+                        .id,
+                    event.zoneId,
+                )
+                assertNull(database.sessionDao().getActiveSession())
             }
-            assertTrue(first.await() is ProjectCompletionResult.CompletedNow)
-            assertEquals(ProjectCompletionResult.Completed, second.await())
-            assertEquals(
-                before.copy(isCompleted = true, completedAt = 200L, totalRows = before.count, updatedAt = 200L),
-                dao.getProject(id),
-            )
-            val event = repository.observeCompletions(id).first().single()
-            assertEquals(id, event.projectId)
-            assertEquals(200L, event.completedAt)
-            assertEquals(
-                java.time.ZoneId
-                    .systemDefault()
-                    .id,
-                event.zoneId,
-            )
-            assertNull(database.sessionDao().getActiveSession())
         }
 
     private suspend fun race(

@@ -114,6 +114,7 @@ fun IncreaseDecreaseScreen(onBack: () -> Unit) {
                     options =
                         NumberInputOptions(
                             suffix = stringResource(R.string.unit_st),
+                            allowZero = false,
                             placeholder = EXAMPLE_CURRENT_STITCHES,
                         ),
                 )

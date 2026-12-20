@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.finnvek.knittools.data.datastore.editPreferencesSafely
 import com.finnvek.knittools.data.time.SessionTimeSource
 import com.finnvek.knittools.data.time.UnavailableBootSessionTimeSource
+import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.SessionTimeSnapshot
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -77,18 +78,19 @@ class TrialManager
         private val dataStore: DataStore<Preferences>,
         private val ioDispatcher: CoroutineDispatcher,
         private val sessionTimeSource: SessionTimeSource,
+        private val refreshScope: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher),
     ) {
         @Inject
         constructor(
             @ApplicationContext context: Context,
             @IoDispatcher ioDispatcher: CoroutineDispatcher,
             sessionTimeSource: SessionTimeSource = UnavailableBootSessionTimeSource,
-        ) : this(context.trialDataStore, ioDispatcher, sessionTimeSource)
+            @ApplicationScope applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher),
+        ) : this(context.trialDataStore, ioDispatcher, sessionTimeSource, applicationScope)
 
         private val _trialState = MutableStateFlow(TrialState(isAvailable = false))
         val trialState: StateFlow<TrialState> = _trialState.asStateFlow()
         private var lastKnownEvaluation: TrialTimingEvaluation? = null
-        private val refreshScope = CoroutineScope(SupervisorJob() + ioDispatcher)
         private var refreshJob: Job? = null
         private val refreshLoopMutex = Mutex()
         private val stateMutex = Mutex()
@@ -281,7 +283,7 @@ class TrialManager
                 if (refreshJob?.isActive == true) return@withLock
 
                 refreshJob =
-                    refreshScope.launch {
+                    refreshScope.launch(ioDispatcher) {
                         var refreshSucceeded = initialRefreshSucceeded
                         while (isActive) {
                             val currentState = _trialState.value

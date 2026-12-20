@@ -271,9 +271,10 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         assertNotEquals(fit, frame())
         val zoomed = frame()
         viewport.performTouchInput { swipe(center, center + Offset(-200f, 160f)) }
-        assertNotEquals(zoomed, frame())
+        val panned = frame()
+        assertNotEquals(zoomed, panned)
         viewport.pinchZoomIn()
-        assertNotEquals(zoomed, frame())
+        assertNotEquals(panned, frame())
         viewport.performTouchInput { doubleClick() }
         assertZoom(100)
         assertEquals(fit, frame())
@@ -879,16 +880,20 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         rule.waitUntil(5_000) {
             val image = thumbnail.captureToImage()
             val pixels = image.toPixelMap()
-            pixels[image.width / 4, image.height / 4].red > 0.9f &&
-                pixels[image.width / 4, image.height * 3 / 4].blue > 0.9f
+            val red = pixels[image.width / 4, image.height / 4]
+            val blue = pixels[image.width / 4, image.height * 3 / 4]
+            red.red > 0.9f && red.green < 0.15f && red.blue < 0.15f &&
+                blue.blue > 0.9f && blue.red < 0.15f && blue.green < 0.15f
         }
         assertTrue(source.delete())
         openPreview(page, 1, 1)
         rule.waitUntil(5_000) {
             val image = viewport.captureToImage()
             val pixels = image.toPixelMap()
-            pixels[image.width / 2, image.height / 3].red > 0.9f &&
-                pixels[image.width / 2, image.height * 2 / 3].blue > 0.9f
+            val red = pixels[image.width / 2, image.height / 3]
+            val blue = pixels[image.width / 2, image.height * 2 / 3]
+            red.red > 0.9f && red.green < 0.15f && red.blue < 0.15f &&
+                blue.blue > 0.9f && blue.red < 0.15f && blue.green < 0.15f
         }
         openStraightening()
         editorAction(R.string.pattern_image_rotate_left).performClick()
@@ -896,8 +901,10 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         rule.waitUntil(5_000) {
             val image = viewport.captureToImage()
             val pixels = image.toPixelMap()
-            pixels[image.width / 4, image.height / 2].red > 0.9f &&
-                pixels[image.width * 3 / 4, image.height / 2].blue > 0.9f
+            val red = pixels[image.width / 4, image.height / 2]
+            val blue = pixels[image.width * 3 / 4, image.height / 2]
+            red.red > 0.9f && red.green < 0.15f && red.blue < 0.15f &&
+                blue.blue > 0.9f && blue.red < 0.15f && blue.green < 0.15f
         }
         closePreview()
         val document = generateChartDocument()
@@ -909,8 +916,10 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
                     val rendered = Bitmap.createBitmap(pdfPage.width, pdfPage.height, Bitmap.Config.ARGB_8888)
                     try {
                         pdfPage.render(rendered, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        assertTrue(Color.red(rendered.getPixel(pdfPage.width / 4, pdfPage.height / 2)) > 230)
-                        assertTrue(Color.blue(rendered.getPixel(pdfPage.width * 3 / 4, pdfPage.height / 2)) > 230)
+                        val left = rendered.getPixel(pdfPage.width / 4, pdfPage.height / 2)
+                        val right = rendered.getPixel(pdfPage.width * 3 / 4, pdfPage.height / 2)
+                        assertTrue(Color.red(left) > 230 && Color.green(left) < 40 && Color.blue(left) < 40)
+                        assertTrue(Color.blue(right) > 230 && Color.green(right) < 40 && Color.red(right) < 40)
                     } finally {
                         rendered.recycle()
                     }
@@ -1094,7 +1103,7 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
     }
 
     @Test
-    fun straightenedWideChartKeepsReadingLineOnOneRow() {
+    fun straightenedWideChartAlignsTheMarkedRowInTheRenderedPdf() {
         rule.runOnIdle { language = "fi" }
         val source = makeWideChart()
         stage(listOf(source))

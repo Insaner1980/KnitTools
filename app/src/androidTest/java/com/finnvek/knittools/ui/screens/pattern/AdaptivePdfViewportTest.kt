@@ -258,7 +258,7 @@ class AdaptivePdfViewportTest {
             val measured = strokeThickness()
             assertTrue(
                 "Expected ${expectedThickness}px stroke, measured ${measured}px",
-                abs(measured - expectedThickness) <= 2f,
+                measured > 0 && abs(measured - expectedThickness) <= 2f,
             )
         }
 

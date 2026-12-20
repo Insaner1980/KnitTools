@@ -60,6 +60,7 @@ internal data class PatternReadingLine(
     val actions: ReadingLineOverlayActions,
     val countSlot: MainCounterCountSlot? = null,
     val followingPaused: Boolean = false,
+    val documentId: Long? = null,
 )
 
 @Composable
@@ -95,7 +96,7 @@ internal fun PatternReadingLineViewport(
 
     Box(
         modifier =
-            Modifier.fillMaxSize().pointerInput(transform, viewportSize, currentPage) {
+            Modifier.fillMaxSize().pointerInput(transform, viewportSize, currentPage, readingLine?.documentId) {
                 if (transform != null) {
                     detectReadingLineDrag(transform, { latestReadingLine }, { latestPosition })
                 }

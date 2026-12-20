@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Crochet project completion reactivation and deletion
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"

@@ -204,7 +204,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     }
 
     @Test
-    fun imageDraftsStayWithTheirProjectsAndLateGalleryResultIsConsumedOnce() {
+    fun imageDraftsStayWithTheirProjectsOnRepeatedGalleryRegistryDispatch() {
         openPatternPicker(R.string.pattern_picker_choose_images, standalone = true)
         val first = results.launches.last { it.kind == "images" }
         val image = File(app.cacheDir, "rw03b-image-${UUID.randomUUID()}.jpg")
@@ -467,14 +467,23 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         assertFalse(pendingCaptureFile!!.exists())
     }
 
+    private fun captureSnapshot(folder: String): Set<String> =
+        File(app.filesDir, folder)
+            .walkTopDown()
+            .filter(File::isFile)
+            .map { it.path }
+            .toSet()
+
     @Test
     fun lockedPhotoActionDoesNotLaunchCameraOrCreateTarget() {
         setPolicyStatus(ProStatus.TRIAL_EXPIRED)
         captureAllowed.value = false
         showGallery()
+        val before = captureSnapshot("progress_photos")
         rule.onNodeWithContentDescription(photoAction()).performClick()
         rule.waitForIdle()
         assertTrue(results.launches.isEmpty())
+        assertEquals(before, captureSnapshot("progress_photos"))
         assertTrue(photos(ownerA).isEmpty())
         assertTrue(photos(ownerB).isEmpty())
     }
@@ -561,7 +570,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     }
 
     @Test
-    fun restoredSafResultWaitsForRoomAndAttachesOnceToA() {
+    fun restoredSafResultWaitsForRoomAndAttachesOnceOnRepeatedRegistryDispatch() {
         openPatternPicker(R.string.pattern_picker_import_pdf)
         val request = results.document()
         val uri = pdfFixture()
@@ -804,9 +813,11 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     fun lockedPatternPhotoActionDoesNotLaunchCameraOrCreateTarget() {
         setPolicyStatus(ProStatus.TRIAL_EXPIRED)
         captureAllowed.value = false
+        val before = captureSnapshot("pattern_captures")
         openPatternPicker(R.string.pattern_picker_camera_scan, standalone = true)
         rule.waitForIdle()
         assertTrue(results.launches.isEmpty())
+        assertEquals(before, captureSnapshot("pattern_captures"))
         assertTrue(documents(ownerA).isEmpty())
     }
 

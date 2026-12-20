@@ -1255,6 +1255,13 @@ public fun com.finnvek.knittools.ui.components.care.CareSymbolIcon(symbol: com.f
     - tint: STABLE (marked @Stable or @Immutable)
 
 @Composable
+internal fun com.finnvek.knittools.ui.components.counterButtonFocus(interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource): androidx.compose.ui.Modifier
+  skippable: false
+  restartable: false
+  params:
+    - interactionSource: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.finnvek.knittools.ui.components.craftTypeLabel(craftType: com.finnvek.knittools.domain.model.CraftType): kotlin.String
   skippable: false
   restartable: false
@@ -4328,7 +4335,7 @@ internal fun com.finnvek.knittools.ui.screens.library.WebPatternEditReviewSheet(
     - onDismiss: STABLE (function type)
 
 @Composable
-internal fun com.finnvek.knittools.ui.screens.library.WebPatternEditorContent(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, onBack: kotlin.Function0<kotlin.Unit>, onTitleChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onDesignerChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onUrlChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onKeepDraft: kotlin.Function0<kotlin.Unit>, onUseSharedLink: kotlin.Function0<kotlin.Unit>, onDismissReplacement: kotlin.Function0<kotlin.Unit>, onConfirmReplacement: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.library.WebPatternEditorContent(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, onBack: kotlin.Function0<kotlin.Unit>, onTitleChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onDesignerChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onUrlChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onKeepDraft: kotlin.Function0<kotlin.Unit>, onUseSharedLink: kotlin.Function0<kotlin.Unit>, onDismissReplacement: kotlin.Function0<kotlin.Unit>, onConfirmReplacement: kotlin.Function0<kotlin.Unit>, onRetryLoad: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4342,6 +4349,7 @@ internal fun com.finnvek.knittools.ui.screens.library.WebPatternEditorContent(st
     - onUseSharedLink: STABLE (function type)
     - onDismissReplacement: STABLE (function type)
     - onConfirmReplacement: STABLE (function type)
+    - onRetryLoad: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.WebPatternEditorFields(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, validationAttempted: kotlin.Boolean, focus: com.finnvek.knittools.ui.screens.library.WebPatternEditorFocus, callbacks: com.finnvek.knittools.ui.screens.library.WebPatternEditorFieldCallbacks): kotlin.Unit

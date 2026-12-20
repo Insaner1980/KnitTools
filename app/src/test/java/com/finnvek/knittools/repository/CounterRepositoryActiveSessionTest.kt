@@ -94,6 +94,20 @@ class CounterRepositoryActiveSessionTest : CounterRepositoryActiveSessionFixture
         }
 
     @Test
+    fun `discard decision predating a reboot cannot replace a session awaiting recovery`() =
+        runTest {
+            val started = repository.startSession(7L) as StartSessionResult.Started
+            timeSource.reboot()
+            val recovery = requireNotNull(repository.refreshActiveSession())
+
+            val result = repository.replaceActiveSession(8L, started.session, saveCurrent = false)
+
+            assertTrue(result is StartSessionResult.ProjectConflict)
+            assertEquals(started.session.sessionToken, active?.sessionToken)
+            assertEquals(requireNotNull(recovery.recoveryIntervalToken), active?.recoveryIntervalToken)
+        }
+
+    @Test
     fun `full history leaves replacement and project completion transactions unchanged`() =
         runTest {
             repository = buildRepository(repositoryProjectCounterDao(), SnapshotTransactionRunner())
@@ -104,11 +118,11 @@ class CounterRepositoryActiveSessionTest : CounterRepositoryActiveSessionFixture
 
             assertEquals(
                 StartSessionResult.HistoryLimitReached,
-                repository.replaceActiveSession(8L, started.session.sessionToken, saveCurrent = true),
+                repository.replaceActiveSession(8L, started.session, saveCurrent = true),
             )
             assertEquals(
                 StartSessionResult.HistoryLimitReached,
-                repository.replaceActiveSession(8L, started.session.sessionToken, saveCurrent = false),
+                repository.replaceActiveSession(8L, started.session, saveCurrent = false),
             )
             assertEquals(
                 ProjectCompletionResult.HistoryLimitReached,
@@ -932,7 +946,8 @@ abstract class CounterRepositoryActiveSessionFixture {
         }
         coEvery { sessionDao.countCompletedSessions() } answers { completed.size.toLong() }
         coEvery { sessionDao.getTotalMinutes(any()) } answers {
-            completed.filter { it.projectId == firstArg<Long>() }.sumOf { it.durationMinutes }
+            val seconds = completed.filter { it.projectId == firstArg<Long>() }.sumOf { it.durationSeconds.toDouble() }
+            ((seconds + 59) / 60).toInt()
         }
         repository = buildRepository(mockk<ProjectCounterDao>(relaxed = true))
     }

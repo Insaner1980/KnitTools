@@ -128,7 +128,6 @@ abstract class HistoryNavigationTest(
         description: String,
         matches: (AccessibilityNodeInfo) -> Boolean,
     ) {
-        automation.waitForIdle(100, 20_000)
         var scrollAction = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
         await(description) {
             var target = find(matches)
@@ -144,14 +143,12 @@ abstract class HistoryNavigationTest(
                     }
                     scrollable.performAction(scrollAction)
                 }
-                automation.waitForIdle(100, 20_000)
                 false
             } else {
                 while (target != null && !target.isClickable) target = target.parent
                 target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
             }
         }
-        automation.waitForIdle(100, 20_000)
     }
 
     protected fun hasText(

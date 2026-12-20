@@ -118,6 +118,22 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
         }
 
     @Test
+    fun failedEditLoadCanBeRetriedWithoutLeavingTheForm() =
+        runTest {
+            val pattern = webPattern(9L)
+            coEvery { patterns.getById(9L) } throws java.io.IOException() andThen pattern
+            val editor = model(routeHandle(WebPatternEditorOrigin.Edit, patternId = 9L))
+            runCurrent()
+            assertEquals(WebPatternEditorError.PatternUnavailable, editor.uiState.value.error)
+            editor.retryEditLoad()
+            editor.retryEditLoad()
+            runCurrent()
+            assertEquals(null, editor.uiState.value.error)
+            assertEquals(pattern.name, editor.uiState.value.title)
+            coVerify(exactly = 2) { patterns.getById(9L) }
+        }
+
+    @Test
     fun oversizedEditReopensTheSavedPatternAfterProcessLoss() =
         runTest {
             val pattern = webPattern(9L)
@@ -157,8 +173,12 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
             assertEquals("Incoming", restored.uiState.value.title)
             assertEquals("https://example.com/incoming", restored.uiState.value.url)
             assertNull(restored.uiState.value.pendingIncomingShare)
+            restored.updateTitle("New edit")
+            restored.updateUrl("https://example.com/edited")
             assertEquals(WebPatternShareAcceptResult.Stored, restored.offerSharedRequest(request))
             assertNull(restored.uiState.value.pendingIncomingShare)
+            assertEquals("New edit", restored.uiState.value.title)
+            assertEquals("https://example.com/edited", restored.uiState.value.url)
             coVerify(exactly = 0) { patterns.createWebPattern(any()) }
             coVerify(exactly = 0) { patterns.updateWebPattern(any(), any(), any()) }
         }
@@ -184,6 +204,8 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
             assertNull(model.uiState.value.pendingIncomingShare)
             assertEquals(WebPatternShareAcceptResult.Stored, model.offerSharedRequest(request))
             assertNull(model.uiState.value.pendingIncomingShare)
+            assertEquals("Current draft", model.uiState.value.title)
+            assertEquals("https://example.com/current", model.uiState.value.url)
             val second = request.copy(requestId = 14L)
             assertEquals(WebPatternShareAcceptResult.Stored, model.offerSharedRequest(second))
             keepFirstDraft()

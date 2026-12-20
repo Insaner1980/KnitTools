@@ -163,7 +163,7 @@
     <!-- Oppaan kohdan otsikko: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
     <string name="guide_yarn_my_yarn_title">Omat langat</string>
     <!-- Oppaan kohdan selitys: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_body">Tallenna lanka värinumeroineen, värjäyserineen ja kuvineen kerran ja liitä se sitten haluamiisi projekteihin.</string>
+    <string name="guide_yarn_my_yarn_body">Tallenna langan värinumero, värjäyserä ja kuvat. Voit liittää lankakortin yhteen projektiin kerrallaan.</string>
     <!-- Oppaan aiheen näyttöotsikko: projektin yksityiskohdat. Vain englanniksi Title Case. -->
     <string name="guide_topic_details_title">Muista yksityiskohdat</string>
     <!-- Oppaan aiheen lyhyt kuvaus: projektin yksityiskohdat. -->
@@ -257,7 +257,7 @@
     <!-- My Yarn -lankakirjaston hyöty, ei projektin maksuttomat lankatiedot. -->
     <string name="onboarding_pro_yarn_title">Rakenna oma lankakirjastosi</string>
     <!-- Sama hyöty uuden lankakortin ja projektin langan tallentamisen yhteydessä. -->
-    <string name="onboarding_pro_yarn_body">Tallenna lanka kerran ja liitä se haluamiisi projekteihin.</string>
+    <string name="onboarding_pro_yarn_body">Tallenna lanka ja liitä lankakortti haluamaasi projektiin.</string>
     <!-- Lisälaskurien Pro-kehotteen otsikko. -->
     <string name="onboarding_pro_counters_title">Laske mallikertoja kerrosten rinnalla</string>
     <!-- Lisälaskurien käyttötarkoitukset; pattern tarkoittaa ohjetta. -->
@@ -508,9 +508,9 @@
     <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
     <string name="journey_toolbox_and_more">Ja paljon muuta</string>
     <!-- Kerroslaskurin laatan hyötyrivi neulojalle. -->
-    <string name="journey_tool_counter_body">Jokainen kerros laskettuna, kumoa ja askelkoko mukana.</string>
+    <string name="journey_tool_counter_body">Laske kerroksia, säädä askelkokoa ja kumoa virhepainallukset.</string>
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
-    <string name="journey_tool_counter_body_crochet">Jokainen kierros laskettuna, kumoa ja askelkoko mukana.</string>
+    <string name="journey_tool_counter_body_crochet">Laske kierroksia, säädä askelkokoa ja kumoa virhepainallukset.</string>
     <!-- PDF-ohjeiden laatan hyötyrivi: lukuviiva seuraa kohtaa ohjeessa. -->
     <string name="journey_tool_pattern_body">Lukuviiva voi seurata päälaskuria.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->

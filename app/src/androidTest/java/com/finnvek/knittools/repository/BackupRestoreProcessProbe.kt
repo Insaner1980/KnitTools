@@ -301,6 +301,14 @@ internal class BackupRestoreProcessProbe(
         first: File,
         stage: String,
     ) {
+        database.query("PRAGMA quick_check").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("ok", cursor.getString(0))
+            assertFalse(cursor.moveToNext())
+        }
+        database.query("PRAGMA foreign_key_check").use { cursor -> assertFalse(cursor.moveToFirst()) }
+        val staging = File(context.noBackupFilesDir, "manual-backup")
+        assertTrue(!staging.exists() || requireNotNull(staging.listFiles()).isEmpty())
         recordContent(database, context, after)
         File(after, "owned-files.json").writeText(
             fileSnapshot(

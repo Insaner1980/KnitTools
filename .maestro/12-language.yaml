@@ -1,11 +1,7 @@
 appId: com.finnvek.knittools
 name: Runtime language switch and persistence
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "New Project"
-    timeout: 30000
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "SETTINGS"
 - tapOn: "App language"
 - tapOn: "Suomi"

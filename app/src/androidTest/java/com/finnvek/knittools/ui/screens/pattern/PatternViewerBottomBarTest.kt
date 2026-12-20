@@ -75,7 +75,11 @@ class PatternViewerBottomBarTest {
         assertEquals(counterTop(), pageTop())
         rule.runOnIdle { state.value = sample.copy(countSlot = sampleCount.copy(count = 100_000)) }
         assertTrue(pageTop() > counterTop())
+        rule.runOnIdle { state.value = sample.copy(currentPage = 0, totalPages = 1_250) }
+        assertTrue(pageTop() > counterTop())
+        val firstPageTop = pageTop()
         rule.runOnIdle { state.value = sample.copy(currentPage = 1_000, totalPages = 1_250) }
+        assertEquals(firstPageTop, pageTop())
         assertTrue(pageTop() > counterTop())
     }
 }

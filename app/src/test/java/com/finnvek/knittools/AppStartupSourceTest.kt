@@ -43,7 +43,15 @@ class AppStartupSourceTest {
                 "preferencesManager.storedAppLanguageApplied.collectAsStateWithLifecycle()",
             ),
         )
-        assertTrue(mainActivity.contains("if (!storedAppLanguageApplied) return"))
+        assertTrue(mainActivity.contains("val languageReady = languageApplied || languageFallback"))
+        assertTrue(mainActivity.contains("if (!languageReady) return"))
+        assertTrue(preferencesManager.contains("if (attempts == 3) _startupLanguageFallback.value = true"))
+        assertTrue(
+            preferencesManager
+                .substringAfter("if (applied) {")
+                .substringBefore("return")
+                .contains("_storedAppLanguageApplied.value = true"),
+        )
     }
 
     @Test

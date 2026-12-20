@@ -27,7 +27,7 @@ class BackupProviderDeadlineTest {
                 val name =
                     withTimeout(10_000) {
                         ContentResolverBackupProviderIo.readOptionalMetadata(cancelled::countDown) {
-                            releaseLookup.await()
+                            check(releaseLookup.await(15, TimeUnit.SECONDS))
                             "late result"
                         }
                     }

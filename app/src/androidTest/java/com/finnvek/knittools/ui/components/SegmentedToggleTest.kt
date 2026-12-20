@@ -257,11 +257,21 @@ class SegmentedToggleTest {
         val option = composeRule.onNodeWithTag(optionTag).assertIsDisplayed()
         val interaction =
             composeRule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(optionTag)), useUnmergedTree = true)
-        val button = option.fetchSemanticsNode().boundsInRoot
-        val target = option.fetchSemanticsNode().touchBoundsInRoot
-        assertTrue("Touch target: $target", target.width >= minimumTarget - 1f && target.height >= minimumTarget - 1f)
         for (selected in listOf(false, true)) {
-            if (selected) option.performClick().assertIsSelected()
+            if (selected) {
+                option.performClick().assertIsSelected()
+            } else {
+                val other = if (index == 0) 1 else 0
+                composeRule.onNodeWithTag("${PREFIX}_option_$other").performClick().assertIsSelected()
+                option.assertIsNotSelected()
+            }
+            val segment = option.fetchSemanticsNode()
+            val button = segment.boundsInRoot
+            val target = segment.touchBoundsInRoot
+            assertTrue(
+                "Touch target: $target",
+                target.width >= minimumTarget - 1f && target.height >= minimumTarget - 1f,
+            )
             val label = interaction.fetchSemanticsNode().boundsInRoot
             assertTrue("Label crosses its segment", label.left >= button.left - 1 && label.right <= button.right + 1)
             val layout = mutableListOf<TextLayoutResult>()

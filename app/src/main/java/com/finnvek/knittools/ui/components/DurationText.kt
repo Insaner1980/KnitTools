@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.DurationDisplay
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
@@ -28,6 +27,7 @@ import com.finnvek.knittools.ui.theme.insightsHeroPrimaryNumber
 import com.finnvek.knittools.ui.theme.insightsHeroPrimaryUnit
 import com.finnvek.knittools.ui.theme.insightsHeroSecondaryNumber
 import com.finnvek.knittools.ui.theme.insightsHeroSecondaryUnit
+import com.finnvek.knittools.ui.theme.scaledHeroRun
 
 /**
  * Yksi paikka, jossa [DurationDisplay]-slotit käännetään lokalisoiduksi tekstiksi.
@@ -191,10 +191,7 @@ private fun heroRunStyle(
         }
     // Ei tabulaarinumeroita: hero on yksi luku, ei sarake. Tasalevyinen ykkönen
     // repi "1 h" auki samalla kun "9h" pysyi tiiviinä.
-    return baseStyle.copy(
-        color = color,
-        fontSize = (baseStyle.fontSize.value * scale).sp,
-    )
+    return baseStyle.scaledHeroRun(scale).copy(color = color)
 }
 
 @Composable

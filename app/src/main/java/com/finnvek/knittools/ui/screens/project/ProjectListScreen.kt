@@ -366,8 +366,8 @@ fun ProjectListScreen(
         )
     }
 
+    val attemptId = rememberSaveable(showCreateProjectDialog) { UUID.randomUUID().toString() }
     if (showCreateProjectDialog && !content.isLoading) {
-        val attemptId = rememberSaveable { UUID.randomUUID().toString() }
         val destinationMissing = projectCreationError == ProjectCreationResult.FolderMissing
         LaunchedEffect(destinationMissing) {
             if (destinationMissing) {

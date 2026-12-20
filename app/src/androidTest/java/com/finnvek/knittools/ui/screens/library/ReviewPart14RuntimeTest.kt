@@ -71,7 +71,7 @@ class ReviewPart14RuntimeTest {
     fun cleanup() {
         rule.runOnUiThread { testModels.clear() }
         scope.cancel()
-        database.close()
+        if (::database.isInitialized) database.close()
     }
 
     @Test

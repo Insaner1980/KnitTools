@@ -151,7 +151,7 @@ class LegacyPatternCleanupRoomTest {
 
             assertEquals(
                 projectBefore.copy(patternUri = null),
-                database.counterProjectDao().getProject(PROJECT_ID)?.copy(patternUri = null),
+                database.counterProjectDao().getProject(PROJECT_ID),
             )
             assertNotNull(patterns.getById(PATTERN_ID))
             assertReadableBytes()

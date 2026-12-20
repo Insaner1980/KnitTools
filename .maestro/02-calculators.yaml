@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Calculator numeric results
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "TOOLS"
 - tapOn: "Increase / Decrease"
 - tapOn:

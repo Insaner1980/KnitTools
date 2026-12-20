@@ -23,9 +23,11 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
             every { repository.getActiveProjects() } returns flowOf(listOf(project))
             val vm = viewModel()
             advanceUntilIdle()
+            val entered = CompletableDeferred<Unit>()
             val read = CompletableDeferred<Unit>()
             coEvery { repository.applyStitchChange(7L, true) } returns true
             coEvery { repository.getProject(7L) } coAnswers {
+                entered.complete(Unit)
                 read.await()
                 project.copy(currentStitch = 1)
             }
@@ -34,6 +36,7 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
             assertEquals(1, vm.uiState.value.currentStitch)
             observedProject.value = project.copy(count = project.count + 1)
             advanceUntilIdle()
+            assertEquals(true, entered.isCompleted)
             read.complete(Unit)
             advanceUntilIdle()
             assertEquals(0, vm.uiState.value.currentStitch)
@@ -210,6 +213,34 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
 
             assertEquals(12, viewModel.uiState.value.targetRows)
             coVerify(exactly = 0) { repository.setTargetRows(any(), any()) }
+        }
+
+    @Test
+    fun `a delayed target read cannot overwrite a newer observed target`() =
+        runTest {
+            val project = observedProject.value.copy(targetRows = 12)
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            val vm = viewModel()
+            advanceUntilIdle()
+            val entered = CompletableDeferred<Unit>()
+            val read = CompletableDeferred<Unit>()
+            coEvery { repository.setTargetRows(7L, 20) } returns Unit
+            coEvery { repository.getProject(7L) } coAnswers {
+                entered.complete(Unit)
+                read.await()
+                project.copy(targetRows = 20)
+            }
+
+            vm.setTargetRows(20)
+            advanceUntilIdle()
+            observedProject.value = project.copy(targetRows = 30)
+            advanceUntilIdle()
+            assertEquals(true, entered.isCompleted)
+            read.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(30, vm.uiState.value.targetRows)
         }
 
     @Test

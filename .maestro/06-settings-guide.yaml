@@ -1,11 +1,7 @@
 appId: com.finnvek.knittools
 name: Settings themes guide and backup entry
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "New Project"
-    timeout: 30000
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "SETTINGS"
 - tapOn: "Dark"
 - assertVisible: "App language"

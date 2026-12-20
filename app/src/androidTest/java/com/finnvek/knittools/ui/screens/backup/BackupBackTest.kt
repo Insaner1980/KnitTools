@@ -71,6 +71,10 @@ class BackupBackTest {
             state.value = BackupUiState(BackupPhase.RESTORED)
         }
         back(false)
+        compose.runOnIdle {
+            assertEquals(0, exits)
+            assertEquals(1, restored)
+        }
         back(true)
         compose.runOnIdle {
             assertEquals(0, exits)

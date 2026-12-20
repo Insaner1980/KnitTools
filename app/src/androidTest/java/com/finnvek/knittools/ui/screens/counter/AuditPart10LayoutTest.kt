@@ -228,6 +228,7 @@ class AuditPart10LayoutTest(
     @Test
     fun recoveryActionsRemainReadableAndSeparateInEveryLanguage() {
         var added: Long? = null
+        var discarded = 0
         compose.setContent {
             Frame {
                 SessionRecoveryDialog(
@@ -238,7 +239,7 @@ class AuditPart10LayoutTest(
                     suggestedDurationSeconds = 120L,
                     pendingRowsWorked = 2,
                     onAdd = { added = it },
-                    onDiscard = {},
+                    onDiscard = { discarded++ },
                     onEdit = {},
                     onDismiss = {},
                 )
@@ -263,6 +264,15 @@ class AuditPart10LayoutTest(
             ).performScrollTo()
             .performClick()
         assertEquals(120L, added)
+        assertEquals(0, discarded)
+        added = null
+        compose
+            .onNodeWithText(
+                context.getString(R.string.work_session_discard_pending),
+            ).performScrollTo()
+            .performClick()
+        assertEquals(1, discarded)
+        assertEquals(null, added)
     }
 
     @Test

@@ -7,6 +7,7 @@ final class AuditPart15BillingClient extends com.android.billingclient.api.Billi
     int ackCode = 0;
     int queries = 0;
     int acknowledgements = 0;
+    Runnable beforeAcknowledgement = () -> {};
     boolean deferQueries = false;
     com.android.billingclient.api.PurchasesResponseListener deferredQuery;
     private com.android.billingclient.api.BillingResult result(int code) {
@@ -20,7 +21,7 @@ final class AuditPart15BillingClient extends com.android.billingclient.api.Billi
     @SuppressWarnings("deprecation")
     @Override public com.android.billingclient.api.BillingResult showExternalOfferInformationDialog(android.app.Activity p0, com.android.billingclient.api.ExternalOfferInformationDialogListener p1) { throw new UnsupportedOperationException("Unexpected test operation: showExternalOfferInformationDialog"); }
     @Override public com.android.billingclient.api.BillingResult showInAppMessages(android.app.Activity p0, com.android.billingclient.api.InAppMessageParams p1, com.android.billingclient.api.InAppMessageResponseListener p2) { throw new UnsupportedOperationException("Unexpected test operation: showInAppMessages"); }
-    @Override public void acknowledgePurchase(com.android.billingclient.api.AcknowledgePurchaseParams p0, com.android.billingclient.api.AcknowledgePurchaseResponseListener p1) { acknowledgements++; p1.onAcknowledgePurchaseResponse(result(ackCode)); }
+    @Override public void acknowledgePurchase(com.android.billingclient.api.AcknowledgePurchaseParams p0, com.android.billingclient.api.AcknowledgePurchaseResponseListener p1) { beforeAcknowledgement.run(); acknowledgements++; p1.onAcknowledgePurchaseResponse(result(ackCode)); }
     @Override public void consumeAsync(com.android.billingclient.api.ConsumeParams p0, com.android.billingclient.api.ConsumeResponseListener p1) { throw new UnsupportedOperationException("Unexpected test operation: consumeAsync"); }
     @Override public void createAlternativeBillingOnlyReportingDetailsAsync(com.android.billingclient.api.AlternativeBillingOnlyReportingDetailsListener p0) { throw new UnsupportedOperationException("Unexpected test operation: createAlternativeBillingOnlyReportingDetailsAsync"); }
     @Override public void createBillingProgramReportingDetailsAsync(com.android.billingclient.api.BillingProgramReportingDetailsParams p0, com.android.billingclient.api.BillingProgramReportingDetailsListener p1) { throw new UnsupportedOperationException("Unexpected test operation: createBillingProgramReportingDetailsAsync"); }

@@ -103,11 +103,15 @@ class ProjectOverviewNavigationTest {
         closeProjectAndAssertList()
     }
 
+    private lateinit var overviewEntryId: String
+    private lateinit var counterEntryId: String
+
     @Test
     fun overviewCounterRoundTripReusesOverview() {
         setup()
         roundTripThroughCounter(7)
         rule.runOnIdle {
+            assertEquals(overviewEntryId, nav.currentBackStackEntry?.id)
             assertEquals(Screen.ProjectOverview.ROUTE, nav.currentDestination?.route)
             assertEquals(Screen.ProjectList.route, nav.previousBackStackEntry?.destination?.route)
             assertTrue(nav.popBackStack())
@@ -122,6 +126,7 @@ class ProjectOverviewNavigationTest {
         rule.runOnIdle { projectWorkspaceActions(nav, {}).onOpenCounter() }
         rule.waitForIdle()
         rule.runOnIdle {
+            assertEquals(counterEntryId, nav.currentBackStackEntry?.id)
             assertEquals(Screen.Counter.route, nav.currentDestination?.route)
             assertEquals(Screen.ProjectList.route, nav.previousBackStackEntry?.destination?.route)
         }
@@ -182,7 +187,10 @@ class ProjectOverviewNavigationTest {
     ) {
         rule.runOnIdle { nav.navigate(Screen.ProjectOverview(initialProjectId).route) }
         rule.waitForIdle()
-        rule.runOnIdle { projectWorkspaceActions(nav, {}).onOpenCounter() }
+        rule.runOnIdle {
+            overviewEntryId = checkNotNull(nav.currentBackStackEntry).id
+            projectWorkspaceActions(nav, {}).onOpenCounter()
+        }
         rule.waitForIdle()
         rule.runOnIdle { projectWorkspaceActions(nav, {}).onProjectOverview(finalProjectId) }
         rule.waitForIdle()
@@ -192,6 +200,7 @@ class ProjectOverviewNavigationTest {
         rule.runOnIdle { nav.navigate(Screen.Counter.route) }
         rule.waitForIdle()
         rule.runOnIdle {
+            counterEntryId = checkNotNull(nav.currentBackStackEntry).id
             nav.currentBackStackEntry?.savedStateHandle?.set(COUNTER_ENTRY_PROJECT_ID, counterProjectId)
             projectWorkspaceActions(nav, {}).onProjectOverview(7)
         }

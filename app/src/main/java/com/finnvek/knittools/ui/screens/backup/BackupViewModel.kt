@@ -70,19 +70,11 @@ class BackupViewModel
 
         fun selectionFailed(error: BackupError) {
             if (state.value.phase == BackupPhase.SELECTING) {
-                analytics.track(
-                    if (error ==
-                        BackupError.WRITE
-                    ) {
-                        UsageEvent.BACKUP_EXPORT_FAILED
-                    } else {
-                        UsageEvent.BACKUP_RESTORE_FAILED
-                    },
-                    backupErrorDetail(error),
-                )
-                mutableState.value = BackupUiState(error = error)
+                reportFailure(error, exporting = error == BackupError.WRITE)
             }
         }
+
+        @Volatile private var exportWritten = false
 
         fun export(uri: Uri?) {
             if (cancelling || state.value.busy) return
@@ -91,9 +83,10 @@ class BackupViewModel
                 mutableState.value = BackupUiState()
                 return
             }
+            exportWritten = false
             analytics.track(UsageEvent.BACKUP_EXPORT_STARTED)
             run(BackupPhase.EXPORTING) {
-                repository.export(uri)
+                repository.export(uri) { exportWritten = true }
                 BackupUiState(BackupPhase.EXPORTED)
             }
         }
@@ -149,14 +142,8 @@ class BackupViewModel
             ) {
                 return
             }
-            if (phase != BackupPhase.SELECTING) {
-                analytics.track(
-                    if (phase == BackupPhase.EXPORTING) {
-                        UsageEvent.BACKUP_EXPORT_CANCELLED
-                    } else {
-                        UsageEvent.BACKUP_RESTORE_CANCELLED
-                    },
-                )
+            if (phase != BackupPhase.SELECTING && phase != BackupPhase.EXPORTING) {
+                analytics.track(UsageEvent.BACKUP_RESTORE_CANCELLED)
             }
             cancelling = true
             val cancelledSelection = selectionId
@@ -166,6 +153,14 @@ class BackupViewModel
                 viewModelScope.launch {
                     try {
                         if (phase == BackupPhase.VALIDATING || phase == BackupPhase.EXPORTING) cancelledJob?.join()
+                        if (phase == BackupPhase.EXPORTING) {
+                            if (exportWritten) {
+                                mutableState.value = BackupUiState(BackupPhase.EXPORTED)
+                                recordSuccess(BackupPhase.EXPORTED)
+                                return@launch
+                            }
+                            analytics.track(UsageEvent.BACKUP_EXPORT_CANCELLED)
+                        }
                         repository.cancelPreview(cancelledSelection)
                         mutableState.value =
                             BackupUiState(error = if (phase == BackupPhase.EXPORTING) BackupError.WRITE else null)
@@ -185,7 +180,7 @@ class BackupViewModel
                 viewModelScope.launch {
                     try {
                         val result = block()
-                        currentCoroutineContext().ensureActive()
+                        if (result.phase != BackupPhase.RESTORED) currentCoroutineContext().ensureActive()
                         mutableState.value = result
                         recordSuccess(result.phase)
                     } catch (failure: CancellationException) {
@@ -194,19 +189,18 @@ class BackupViewModel
                         mutableState.value = BackupUiState()
                     } catch (failure: BackupException) {
                         currentCoroutineContext().ensureActive()
-                        analytics.track(
-                            if (phase ==
-                                BackupPhase.EXPORTING
-                            ) {
-                                UsageEvent.BACKUP_EXPORT_FAILED
-                            } else {
-                                UsageEvent.BACKUP_RESTORE_FAILED
-                            },
-                            backupErrorDetail(failure.error),
-                        )
-                        mutableState.value = BackupUiState(error = failure.error)
+                        reportFailure(failure.error, exporting = phase == BackupPhase.EXPORTING)
                     }
                 }
+        }
+
+        private fun reportFailure(
+            error: BackupError,
+            exporting: Boolean,
+        ) {
+            val event = if (exporting) UsageEvent.BACKUP_EXPORT_FAILED else UsageEvent.BACKUP_RESTORE_FAILED
+            analytics.track(event, backupErrorDetail(error))
+            mutableState.value = BackupUiState(error = error)
         }
 
         private suspend fun recordSuccess(phase: BackupPhase) {

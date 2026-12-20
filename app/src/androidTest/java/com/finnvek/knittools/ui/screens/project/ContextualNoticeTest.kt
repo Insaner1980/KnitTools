@@ -90,6 +90,8 @@ class ContextualNoticeTest {
         notice(R.string.projects_backup_notice).assertDoesNotExist()
         compose.runOnIdle { hasAnyProject.value = true }
         notice(R.string.projects_backup_notice).assertDoesNotExist()
+        compose.runOnIdle { today.value = 7L }
+        notice(R.string.projects_backup_notice).assertDoesNotExist()
         compose.runOnIdle { today.value = 8L }
         notice(R.string.projects_backup_notice).assertIsDisplayed()
         compose.runOnIdle { hasAnyProject.value = false }

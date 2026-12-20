@@ -1,11 +1,7 @@
 appId: com.finnvek.knittools
 name: Project creation and counter persistence
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "New Project"
-    timeout: 30000
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"

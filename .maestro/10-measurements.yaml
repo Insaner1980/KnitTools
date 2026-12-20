@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Measurement conversion and invalid numeric input
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "TOOLS"
 - tapOn: "Measurements and Gauge"
 - tapOn: "Convert measurements"

@@ -72,6 +72,8 @@ class PreferencesManager
     ) {
         private val _storedAppLanguageApplied = MutableStateFlow(false)
         val storedAppLanguageApplied: StateFlow<Boolean> = _storedAppLanguageApplied.asStateFlow()
+        private val _startupLanguageFallback = MutableStateFlow(false)
+        val startupLanguageFallback: StateFlow<Boolean> = _startupLanguageFallback.asStateFlow()
         private val languageMutex = Mutex()
         private var systemLanguageHandoffStarted = false
 
@@ -191,13 +193,13 @@ class PreferencesManager
 
         suspend fun applyStoredAppLanguage() {
             var retryDelay = 100L
+            var attempts = 0
             while (true) {
                 val applied =
                     languageMutex.withLock {
                         val prefs = context.dataStore.readPreferencesOrNull() ?: return@withLock false
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
-                            return@withLock true
+                            return@withLock applyAppLanguage(AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]))
                         }
                         if (prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] == true) {
                             syncAppLanguageMirror()
@@ -205,8 +207,13 @@ class PreferencesManager
                             migrateStoredLanguageToSystemIfNeeded(prefs)
                         }
                     }
-                _storedAppLanguageApplied.value = true
-                if (applied) return
+                if (applied) {
+                    _storedAppLanguageApplied.value = true
+                    return
+                }
+                // After three failed reads, allow startup in the current locale and continue retrying.
+                attempts++
+                if (attempts == 3) _startupLanguageFallback.value = true
                 delay(retryDelay)
                 retryDelay = (retryDelay * 2).coerceAtMost(5_000L)
             }

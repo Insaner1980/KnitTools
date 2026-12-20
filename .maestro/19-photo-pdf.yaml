@@ -1,11 +1,7 @@
 appId: com.finnvek.knittools
 name: Camera photo to project PDF
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "New Project"
-    timeout: 30000
+- runFlow: fixtures/launch-main.yaml
 - tapOn:
     text: "New Project"
     retryTapIfNoChange: true

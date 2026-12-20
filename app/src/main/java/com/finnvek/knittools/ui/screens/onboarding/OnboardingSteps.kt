@@ -237,12 +237,12 @@ private fun JourneyCraftTile(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.medium)
             .background(animatedSelectionColor(selected))
             .border(
                 OnboardingDimens.SelectionBorderWidth,
                 animatedSelectionBorder(selected),
-                MaterialTheme.shapes.large,
+                MaterialTheme.shapes.medium,
             ).selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .heightIn(min = OnboardingDimens.CraftTileMinHeight)
             .padding(horizontal = ComponentDimens.ContentPadding, vertical = ComponentDimens.StandardSpacing),

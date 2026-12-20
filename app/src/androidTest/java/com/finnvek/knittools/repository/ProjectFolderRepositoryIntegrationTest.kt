@@ -387,6 +387,12 @@ class ProjectFolderRepositoryIntegrationTest {
             arrayOf(projectId),
         )
         sql.execSQL(
+            "INSERT INTO project_yarn_usage (projectId, projectYarnNoteId, sourceNameSnapshot, " +
+                "usedMeters, createdAt, updatedAt) " +
+                "SELECT projectId, id, name, 5.0, 100, 100 FROM project_yarn_notes WHERE projectId = ?",
+            arrayOf(projectId),
+        )
+        sql.execSQL(
             "INSERT INTO row_reminders (projectId, targetRow, repeatInterval, message, isCompleted, createdAt) VALUES (?, 5, NULL, 'Reminder', 0, 100)",
             arrayOf(projectId),
         )
@@ -411,6 +417,7 @@ class ProjectFolderRepositoryIntegrationTest {
             bookmarks = rows("SELECT * FROM pattern_bookmarks WHERE projectId = $projectId"),
             photos = rows("SELECT * FROM progress_photos WHERE projectId = $projectId"),
             yarn = rows("SELECT * FROM yarn_cards WHERE linkedProjectId = $projectId"),
+            yarnUsage = rows("SELECT * FROM project_yarn_usage WHERE projectId = $projectId"),
             yarnNotes = rows("SELECT * FROM project_yarn_notes WHERE projectId = $projectId"),
             reminders = rows("SELECT * FROM row_reminders WHERE projectId = $projectId"),
             counters = rows("SELECT * FROM project_counters WHERE projectId = $projectId"),
@@ -480,6 +487,7 @@ class ProjectFolderRepositoryIntegrationTest {
         val photos: List<List<String?>>,
         val yarn: List<List<String?>>,
         val yarnNotes: List<List<String?>>,
+        val yarnUsage: List<List<String?>>,
         val reminders: List<List<String?>>,
         val counters: List<List<String?>>,
     )

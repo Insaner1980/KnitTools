@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object CounterDimens {
+    val ButtonFocusWidth = 2.dp
     val StepRingMinimumSize = 48.dp
     val StepRingMaximumSize = 96.dp
     val StepRingTextPadding = 8.dp

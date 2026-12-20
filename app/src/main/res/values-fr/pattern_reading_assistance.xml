@@ -108,17 +108,17 @@
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Seconde valeur (%1$s) %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_row">Place la ligne de lecture sur un rang connu.</string>
+    <string name="pattern_calibration_position_row">Placez la ligne de lecture sur un rang connu.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_other_row">Place la ligne de lecture sur un autre rang connu.</string>
+    <string name="pattern_calibration_position_other_row">Placez la ligne de lecture sur un autre rang connu.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
-    <string name="pattern_calibration_position_round">Place la ligne de lecture sur un tour connu.</string>
+    <string name="pattern_calibration_position_round">Placez la ligne de lecture sur un tour connu.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
-    <string name="pattern_calibration_position_other_round">Place la ligne de lecture sur un autre tour connu.</string>
+    <string name="pattern_calibration_position_other_round">Placez la ligne de lecture sur un autre tour connu.</string>
     <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
-    <string name="pattern_calibration_position_point">Place la ligne de lecture à un endroit connu.</string>
+    <string name="pattern_calibration_position_point">Placez la ligne de lecture à un endroit connu.</string>
     <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
-    <string name="pattern_calibration_position_other_point">Place la ligne de lecture à un autre endroit connu.</string>
+    <string name="pattern_calibration_position_other_point">Placez la ligne de lecture à un autre endroit connu.</string>
     <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
     <string name="pattern_calibration_counter_unchanged">Le compteur principal ne change pas.</string>
 </resources>

@@ -43,7 +43,7 @@ class BackupCancellationFeedbackSourceTest {
         )
     }
 
-    @Test fun incompleteDestinationGuidanceExistsInEveryConfiguredLocale() {
+    @Test fun writeErrorExistsInEveryLocaleWithDeletionGuidanceCheckedInEnglishAndFinnish() {
         for (directory in ProjectSourceFiles.configuredResourceDirectories()) {
             val resources = ProjectSourceFiles.textResources(directory)
             val message = resources.getValue("backup_error_write").textContent

@@ -12,8 +12,10 @@ import io.mockk.every
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -33,6 +35,7 @@ class ProjectsStartStateViewModelTest : ProjectListViewModelFixture() {
             val vm = createViewModel()
             val store = ViewModelStore().apply { put("projects", vm) }
             try {
+                backgroundScope.launch { vm.content.collect() }
                 runCurrent()
                 assertTrue(vm.content.value.isLoading)
                 onboarding.emit(OnboardingState(welcomeDismissed = true))
@@ -90,6 +93,7 @@ class ProjectsStartStateViewModelTest : ProjectListViewModelFixture() {
                 first.recordWelcomeDemoUsed()
                 first.recordWelcomeDemoUsed()
                 second.recordWelcomeDemoUsed()
+                runCurrent()
                 assertEquals(listOf(UsageEvent.WELCOME_DEMO_USED), events)
                 coVerify(
                     exactly = 0,

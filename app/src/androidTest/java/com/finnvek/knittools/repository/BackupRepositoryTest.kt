@@ -477,7 +477,12 @@ class BackupRepositoryTest {
             if (cancel) {
                 val restore = scope.async { repository.restore(selectionId) }
                 try {
-                    withTimeout(20_000) { writerReady.await() }
+                    withTimeout(20_000) {
+                        kotlinx.coroutines.selects.select<Unit> {
+                            writerReady.onAwait { }
+                            restore.onAwait { error("Restore finished before the FIFO reader opened") }
+                        }
+                    }
                     assertTrue(checkNotNull(secondTarget).isFile)
                     assertEquals(0L, checkNotNull(secondTarget).length())
                     restore.cancel(CancellationException("Synthetic partial-copy cancellation"))

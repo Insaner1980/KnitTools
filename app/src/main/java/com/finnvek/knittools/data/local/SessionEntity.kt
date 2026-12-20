@@ -35,7 +35,7 @@ data class SessionEntity(
     @ColumnInfo(defaultValue = "0")
     val durationSeconds: Long = durationMinutes.toLong() * 60L,
     @ColumnInfo(defaultValue = "0")
-    val rowsWorked: Int = (endRow - startRow).coerceAtLeast(0),
+    val rowsWorked: Int = (endRow.toLong() - startRow).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
     val zoneId: String? = null,
     val counterUnit: String? = null,
 )

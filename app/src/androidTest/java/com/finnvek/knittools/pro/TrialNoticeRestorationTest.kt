@@ -109,8 +109,11 @@ class TrialNoticeRestorationTest {
     @After
     fun close() {
         try {
-            scenario?.onActivity { it.intent = launcherIntent() }
-            scenario?.close()
+            try {
+                scenario?.onActivity { it.intent = launcherIntent() }
+            } finally {
+                scenario?.close()
+            }
         } finally {
             try {
                 originalTrialPreferences?.let { previous ->

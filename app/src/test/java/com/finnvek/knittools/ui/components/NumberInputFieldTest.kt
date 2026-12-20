@@ -20,18 +20,5 @@ class NumberInputFieldTest {
     private fun filterNumericInput(
         value: String,
         allowNegative: Boolean,
-    ): String {
-        val method =
-            Class
-                .forName("com.finnvek.knittools.ui.components.NumberInputFieldKt")
-                .getDeclaredMethod(
-                    "filterNumericInput",
-                    String::class.java,
-                    Boolean::class.javaPrimitiveType,
-                    Boolean::class.javaPrimitiveType,
-                    Locale::class.java,
-                )
-        method.isAccessible = true
-        return method.invoke(null, value, false, allowNegative, Locale.US) as String
-    }
+    ): String = filterNumericInput(value, isDecimal = false, allowNegative = allowNegative, locale = Locale.US)
 }

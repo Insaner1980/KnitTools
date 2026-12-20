@@ -321,7 +321,8 @@ class WebPatternEditorViewModel
                         is SavedPatternMetadataMutationResult.Attached,
                         is SavedPatternMetadataMutationResult.AlreadyAttached,
                         -> {
-                            complete(WebPatternEditorCompletion.OpenProject(nextEventId(), pending.projectId))
+                            val eventId = savedStateHandle.nextEventId()
+                            complete(WebPatternEditorCompletion.OpenProject(eventId, pending.projectId))
                         }
 
                         is SavedPatternMetadataMutationResult.ReplacementRequired,
@@ -399,7 +400,7 @@ class WebPatternEditorViewModel
         fun dismissReplacement() {
             if (mutableUiState.value.isSaving) return
             val pending = mutableUiState.value.pendingReplacement ?: return
-            complete(WebPatternEditorCompletion.OpenProject(nextEventId(), pending.projectId))
+            complete(WebPatternEditorCompletion.OpenProject(savedStateHandle.nextEventId(), pending.projectId))
         }
 
         fun consumeCompletion(eventId: Long) {
@@ -408,8 +409,18 @@ class WebPatternEditorViewModel
             persistState()
         }
 
+        fun retryEditLoad() {
+            val state = mutableUiState.value
+            if (state.isLoading || state.error != WebPatternEditorError.PatternUnavailable ||
+                state.expectedUpdatedAt != null || route?.origin != WebPatternEditorOrigin.Edit
+            ) {
+                return
+            }
+            route.patternId?.let(::loadPatternForEdit)
+        }
+
         private fun loadPatternForEdit(patternId: Long) {
-            mutableUiState.update { it.copy(isLoading = true) }
+            mutableUiState.update { it.copy(isLoading = true, error = null) }
             viewModelScope.launch {
                 try {
                     val pattern = savedPatternRepository.getById(patternId)
@@ -481,12 +492,12 @@ class WebPatternEditorViewModel
 
                 is WebPatternMutationResult.Updated -> {
                     complete(
-                        WebPatternEditorCompletion.OpenDetail(nextEventId(), result.patternId),
+                        WebPatternEditorCompletion.OpenDetail(savedStateHandle.nextEventId(), result.patternId),
                     )
                 }
 
                 WebPatternMutationResult.RavelryOwnedUrl -> {
-                    complete(WebPatternEditorCompletion.OpenRavelry(nextEventId(), submittedUrl))
+                    complete(WebPatternEditorCompletion.OpenRavelry(savedStateHandle.nextEventId(), submittedUrl))
                 }
 
                 WebPatternMutationResult.InvalidTitle,
@@ -536,7 +547,7 @@ class WebPatternEditorViewModel
         ) {
             val projectId = currentRoute.projectId
             if (currentRoute.origin != WebPatternEditorOrigin.Project || projectId == null) {
-                complete(WebPatternEditorCompletion.OpenDetail(nextEventId(), patternId))
+                complete(WebPatternEditorCompletion.OpenDetail(savedStateHandle.nextEventId(), patternId))
                 return
             }
             mutableUiState.update { it.copy(didPersist = true, pendingAttachmentId = patternId) }
@@ -545,7 +556,7 @@ class WebPatternEditorViewModel
                 is SavedPatternMetadataMutationResult.Attached,
                 is SavedPatternMetadataMutationResult.AlreadyAttached,
                 -> {
-                    complete(WebPatternEditorCompletion.OpenProject(nextEventId(), projectId))
+                    complete(WebPatternEditorCompletion.OpenProject(savedStateHandle.nextEventId(), projectId))
                 }
 
                 is SavedPatternMetadataMutationResult.ReplacementRequired -> {
@@ -649,16 +660,16 @@ class WebPatternEditorViewModel
             }
         }
 
-        private fun nextEventId(): Long {
-            val next = (savedStateHandle.get<Long>(KEY_NEXT_EVENT_ID) ?: 0L) + 1L
-            savedStateHandle[KEY_NEXT_EVENT_ID] = next
-            return next
-        }
-
         private fun persistState() {
             savedStateHandle.saveWebPatternEditorState(mutableUiState.value)
         }
     }
+
+private fun SavedStateHandle.nextEventId(): Long {
+    val next = (get<Long>(KEY_NEXT_EVENT_ID) ?: 0L) + 1L
+    this[KEY_NEXT_EVENT_ID] = next
+    return next
+}
 
 private fun WebPatternEditorUiState.hasCurrentDraft(): Boolean =
     route?.origin == WebPatternEditorOrigin.Edit ||

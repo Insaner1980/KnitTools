@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.screens.pro
 
 import android.content.Intent
-import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.MainActivity
@@ -56,7 +55,9 @@ class TrialJourneyContinuationTest {
             click(R.string.trial_action_counter)
             waitText(R.string.add_counter)
             waitText(R.string.repeating)
-            SystemClock.sleep(2_500)
+            waitForTrialUi(
+                "Journey is hidden while its action is open",
+            ) { !hasText(R.string.trial_started_screen_title) }
             assertFalse(hasText(R.string.trial_started_screen_title))
             assertTrue(coordinator.pending.value)
             click(R.string.cancel)
@@ -64,7 +65,9 @@ class TrialJourneyContinuationTest {
 
             click(R.string.trial_action_project)
             waitText(R.string.new_project_details_title)
-            SystemClock.sleep(2_500)
+            waitForTrialUi(
+                "Journey is hidden while its action is open",
+            ) { !hasText(R.string.trial_started_screen_title) }
             assertFalse(hasText(R.string.trial_started_screen_title))
             assertTrue(coordinator.pending.value)
             click(R.string.cancel)
@@ -75,7 +78,11 @@ class TrialJourneyContinuationTest {
             click(R.string.completed_close)
             waitForTrialUi("Explicit Close consumes the journey") { !coordinator.pending.value }
             scenario.recreate()
-            SystemClock.sleep(2_500)
+            waitForTrialUi("The restored screen is ready") {
+                var ready = false
+                scenario.onActivity { ready = it.fullyDrawnReporter.isFullyDrawnReported }
+                ready && !hasText(R.string.trial_started_screen_title)
+            }
             assertFalse(hasText(R.string.trial_started_screen_title))
         } finally {
             try {

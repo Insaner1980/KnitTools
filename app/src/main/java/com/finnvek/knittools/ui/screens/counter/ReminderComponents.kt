@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
@@ -69,6 +68,7 @@ import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.emphasizedBody
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import java.util.Locale
 
@@ -161,8 +161,7 @@ fun ReminderAlertCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = reminder.message,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.emphasizedBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (reminder.repeatInterval != null) {

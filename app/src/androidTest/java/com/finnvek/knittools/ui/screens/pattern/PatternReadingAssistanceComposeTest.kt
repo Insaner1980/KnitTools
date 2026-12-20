@@ -239,7 +239,10 @@ class PatternReadingAssistanceComposeTest {
     @Test
     fun bookmarkSheetSupportsNarrowWidthLargeFontAndLongNames() {
         val longName = "Long localized bookmark name that remains readable"
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
                 MaterialTheme {
@@ -261,14 +264,14 @@ class PatternReadingAssistanceComposeTest {
         }
 
         composeRule.onNodeWithText(longName).assertIsDisplayed()
-        composeRule.onNodeWithText("Page 10 of 10").assertIsDisplayed()
+        composeRule.onNodeWithText(resources.getString(R.string.pattern_page_indicator, 10, 10)).assertIsDisplayed()
         composeRule
-            .onNodeWithText("Previous bookmark")
+            .onNodeWithText(resources.getString(R.string.pattern_bookmark_previous))
             .performScrollTo()
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
         composeRule
-            .onNodeWithText("Next bookmark")
+            .onNodeWithText(resources.getString(R.string.pattern_bookmark_next))
             .performScrollTo()
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
@@ -454,13 +457,14 @@ class PatternReadingAssistanceComposeTest {
 
     @Test
     fun viewportConsumesFocusOnlyAfterMatchingPageIsRendered() {
+        val renderedPage = mutableIntStateOf(1)
         var consumedRequestId: Long? = null
         composeRule.setContent {
             MaterialTheme {
                 PatternDocumentViewport(
                     renderedBitmapProvider = { ImageBitmap(width = 100, height = 400) },
                     contentDescription = "Pattern page",
-                    currentPage = 2,
+                    currentPage = renderedPage.intValue,
                     focusRequest = PatternViewportFocusRequest(requestId = 17, pageIndex = 2, yFraction = 0.8f),
                     onFocusRequestConsumed = { consumedRequestId = it },
                     modifier = Modifier.width(320.dp).height(400.dp),
@@ -468,6 +472,10 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
+        composeRule.runOnIdle {
+            assertTrue(consumedRequestId == null)
+            renderedPage.intValue = 2
+        }
         composeRule.waitUntil(timeoutMillis = 5_000) { consumedRequestId == 17L }
         composeRule.runOnIdle { assertTrue(consumedRequestId == 17L) }
     }

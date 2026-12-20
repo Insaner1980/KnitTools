@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
@@ -122,7 +123,7 @@ class BackupCancellationRuntimeTest {
             assertEquals(16L, target.length())
             rule.runOnUiThread { vm.cancel() }
             assertEquals(BackupError.WRITE, vm.state.value.error)
-            rule.runOnUiThread { vm.export(Uri.fromFile(target)) }
+            rule.onNodeWithText(app.getString(R.string.backup_export)).performScrollTo().performClick()
             rule.waitUntil(10_000) { vm.state.value.phase == BackupPhase.EXPORTED }
             rule.onNodeWithText(app.getString(R.string.backup_error_write)).assertDoesNotExist()
             assertTrue(target.length() > 16)

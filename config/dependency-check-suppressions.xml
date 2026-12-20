@@ -65,7 +65,7 @@
         Compose Runtimein Android-artefaktit eivät ole JetBrains Runtime -JDK. CVE-2025-29903
         koskee JetBrains Runtimen macOS-latausasetuksia, ei Compose Android -runtimea.
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.compose\.runtime/runtime(?:-saveable)?-android@1\.12\.0$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.compose\.runtime/runtime(?:-saveable)?-android@1\.13\.0$</packageUrl>
         <cve>CVE-2025-29903</cve>
     </suppress>
 

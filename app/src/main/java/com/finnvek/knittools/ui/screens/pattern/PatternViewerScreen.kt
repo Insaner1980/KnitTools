@@ -285,9 +285,11 @@ fun PatternViewerScreen(
     val selectedDocumentAvailable = selectedDocument?.let { documentState.isAvailable(it.id) } == true
     val patternUri = selectedDocument?.localPdfUri?.takeIf { selectedDocumentAvailable }
     val documentError = documentState.error
+    val documentUnavailable = selectedDocument != null && documentState.availability[selectedDocument.id] == false
+    val selectionFailed = selectedDocument == null && documentError == ProjectDocumentError.MUTATION_FAILURE
     val unavailableDocumentError =
         when {
-            selectedDocument != null && documentState.availability[selectedDocument.id] == false -> {
+            documentUnavailable -> {
                 stringResource(R.string.project_documents_error_unavailable)
             }
 
@@ -627,6 +629,7 @@ fun PatternViewerScreen(
                 state =
                     TopBarState(
                         patternName = selectedDocument?.label,
+                        documentId = selectedDocument?.id,
                         totalPages = renderState.renderer?.pageCount ?: 0,
                         currentPage = currentPage,
                         currentRow = counterSlot.count.takeIf { patternUri != null },
@@ -839,9 +842,7 @@ fun PatternViewerScreen(
                 actions =
                     PatternViewerContentActions(
                         onRetryDocument =
-                            if (selectedDocument == null &&
-                                documentError == ProjectDocumentError.MUTATION_FAILURE
-                            ) {
+                            if (!documentState.isMutating && (selectionFailed || documentUnavailable)) {
                                 patternViewerViewModel::retryDocumentSelection
                             } else {
                                 null
@@ -2032,6 +2033,7 @@ internal data class TopBarState(
     val canUndoAnnotation: Boolean = false,
     val canRedoAnnotation: Boolean = false,
     val canClearAnnotationPage: Boolean = false,
+    val documentId: Long? = null,
 )
 
 internal data class TopBarActions(
@@ -2092,8 +2094,10 @@ internal fun PatternViewerTopBar(
 ) {
     var showOverflowMenu by rememberSaveable { mutableStateOf(false) }
     var showReadingLineMenu by rememberSaveable { mutableStateOf(false) }
-    var showPageJumpDialog by rememberSaveable { mutableStateOf(false) }
-    var showClearPageDialog by rememberSaveable(state.currentPage, state.patternName) { mutableStateOf(false) }
+    var showPageJumpDialog by rememberSaveable(state.documentId) { mutableStateOf(false) }
+    var showClearPageDialog by rememberSaveable(state.documentId, state.currentPage, state.patternName) {
+        mutableStateOf(false)
+    }
     val menuOrDialogOpen = showOverflowMenu || showReadingLineMenu || showPageJumpDialog || showClearPageDialog
     SideEffect { onBlockingChanged(menuOrDialogOpen) }
     val titleFocusRequester = remember { FocusRequester() }
@@ -2782,6 +2786,7 @@ private fun PatternViewerContent(
                             readingLine =
                                 if (state.readingLineEnabled) {
                                     PatternReadingLine(
+                                        documentId = state.exportContext?.projectDocumentId,
                                         yFraction = state.readingLineYFraction,
                                         followingCurrentRow = state.readingLineFollowCurrentRow,
                                         followingPaused = state.followingPaused,

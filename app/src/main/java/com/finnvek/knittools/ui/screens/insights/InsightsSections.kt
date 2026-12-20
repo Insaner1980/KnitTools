@@ -185,8 +185,8 @@ internal fun streakStatDisplay(
     bestStreak: Int,
 ): StreakStatDisplay =
     when {
-        currentStreak > 0 -> StreakStatDisplay(currentStreak, StreakStatLabel.DAY_STREAK)
-        bestStreak > 0 -> StreakStatDisplay(bestStreak, StreakStatLabel.BEST_STREAK)
+        currentStreak > MINIMUM_MEANINGFUL_STREAK -> StreakStatDisplay(currentStreak, StreakStatLabel.DAY_STREAK)
+        bestStreak > MINIMUM_MEANINGFUL_STREAK -> StreakStatDisplay(bestStreak, StreakStatLabel.BEST_STREAK)
         else -> StreakStatDisplay(0, StreakStatLabel.DAY_STREAK)
     }
 
@@ -197,7 +197,7 @@ internal fun streakStatDisplay(
 internal fun allTimeBestStreakTrend(
     currentStreak: Int,
     bestStreak: Int,
-): Int? = bestStreak.takeIf { currentStreak > 0 && it > MINIMUM_MEANINGFUL_STREAK }
+): Int? = bestStreak.takeIf { currentStreak > MINIMUM_MEANINGFUL_STREAK && it > MINIMUM_MEANINGFUL_STREAK }
 
 /**
  * Toissijaiset luvut yhtenä rivinä. Sarake jätetään pois kun sillä ei ole kerrottavaa:

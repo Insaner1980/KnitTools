@@ -38,7 +38,8 @@ class InsightsStreakDisplayTest {
     fun `a one day best streak is meaningless in the trend row too`() {
         // Sarake piilottaa arvon 1, joten trendirivi ei saa näyttää sitä takaovesta.
         assertNull(allTimeBestStreakTrend(currentStreak = 1, bestStreak = 1))
-        assertEquals(2, allTimeBestStreakTrend(currentStreak = 1, bestStreak = 2))
+        assertNull(allTimeBestStreakTrend(currentStreak = 1, bestStreak = 2))
+        assertEquals(StreakStatDisplay(5, StreakStatLabel.BEST_STREAK), streakStatDisplay(1, 5))
     }
 
     @Test

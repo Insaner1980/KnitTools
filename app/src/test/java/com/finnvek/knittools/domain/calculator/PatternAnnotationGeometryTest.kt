@@ -117,6 +117,9 @@ class PatternAnnotationGeometryTest {
         assertTrue(isPointNearShape(PatternAnnotationKind.LINE, shape, NormalizedPatternPoint(0.5f, 0.51f), 0.02f))
         assertTrue(isPointNearShape(PatternAnnotationKind.RECTANGLE, shape, NormalizedPatternPoint(0.2f, 0.5f), 0.02f))
         assertFalse(isPointNearShape(PatternAnnotationKind.RECTANGLE, shape, NormalizedPatternPoint(0.5f, 0.5f), 0.02f))
+        val rectangle = PatternAnnotationKind.RECTANGLE
+        assertFalse(isPointNearShape(rectangle, shape, NormalizedPatternPoint(0.181f, 0.181f), 0.02f))
+        assertTrue(isPointNearShape(rectangle, shape, NormalizedPatternPoint(0.19f, 0.19f), 0.02f))
         assertTrue(isPointNearShape(PatternAnnotationKind.ELLIPSE, shape, NormalizedPatternPoint(0.5f, 0.2f), 0.02f))
         assertFalse(isPointNearShape(PatternAnnotationKind.ELLIPSE, shape, NormalizedPatternPoint(0.5f, 0.5f), 0.02f))
     }

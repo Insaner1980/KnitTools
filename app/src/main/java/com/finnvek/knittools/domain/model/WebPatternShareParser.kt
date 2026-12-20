@@ -7,7 +7,7 @@ private val SHARED_URL_PATTERN = Regex("""(?i)\b[a-z][a-z0-9+.-]*(://[^\s<>\"]+)
 private val POTENTIAL_UNSUPPORTED_URL_PATTERN =
     Regex("""(?i)\b[a-z][a-z0-9+.-]*(:(?![a-z][a-z0-9+.-]*://)[^\s<>\"]+)?""")
 
-private val ADJACENT_URL_WRAPPER = Regex("""(?i)(?<=[)\]}])[(\[{]+(?=[a-z][a-z0-9+.-]*://)""")
+private val ADJACENT_URL_WRAPPER = Regex("""(?i)(?<=[)\]}]),?[(\[{]+(?=[a-z][a-z0-9+.-]*://)""")
 
 private fun Regex.urlRanges(text: CharSequence): Sequence<IntRange> =
     sequence {

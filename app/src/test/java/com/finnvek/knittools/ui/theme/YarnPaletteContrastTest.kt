@@ -26,7 +26,8 @@ class YarnPaletteContrastTest {
 
     @Test
     fun `both palettes hold the same eight slots so an id keeps its identity`() {
-        assertEquals(YarnColors.size, LightYarnColors.size)
+        assertEquals(8, YarnColors.size)
+        assertEquals(8, LightYarnColors.size)
     }
 
     @Test

@@ -98,6 +98,9 @@ class AuditPart08LoadingUiTest {
         val origin = semantics.positionInRoot
         val visible = semantics.boundsInRoot
         layouts.forEach { layout ->
+            assertTrue(detail, layout.lineCount > 0)
+            assertTrue(detail, !layout.multiParagraph.didExceedMaxLines)
+            assertEquals(detail, layout.layoutInput.text.length, layout.getLineEnd(layout.lineCount - 1))
             repeat(layout.lineCount) { line ->
                 assertTrue(detail, origin.x + layout.getLineLeft(line) >= visible.left - 1f)
                 assertTrue(detail, origin.x + layout.getLineRight(line) <= visible.right + 1f)

@@ -244,8 +244,13 @@ class PatternAnnotationPageLimitViewModelTest {
                     0L,
                 )
             every { annotationRepository.observePage(31L, 0, any()) } returns flowOf(listOf(visible))
+            val pageReadable = CompletableDeferred<Unit>()
+            coEvery { annotationRepository.awaitReadablePage(31L, 1) } coAnswers { pageReadable.await() }
             every { annotationRepository.observePage(31L, 1, any()) } returns
-                flow { throw PatternAnnotationPageLimitException() }
+                flow {
+                    if (!pageReadable.isCompleted) throw PatternAnnotationPageLimitException()
+                    emit(listOf(visible.copy(page = 1)))
+                }
             val viewModel =
                 PatternAnnotationViewModel(
                     SavedStateHandle(mapOf("savedPatternId" to 12L)),
@@ -271,6 +276,11 @@ class PatternAnnotationPageLimitViewModelTest {
             viewModel.eraseStrokeAt(NormalizedPatternPoint(0.5f, 0.5f))
             runCurrent()
             coVerify(exactly = 0) { annotationRepository.deleteAnnotation(any()) }
+            val recovered = visible.copy(page = 1)
+            pageReadable.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(PatternAnnotationLoadError.NONE, viewModel.uiState.value.loadError)
+            assertEquals(listOf(recovered), viewModel.uiState.value.masterAnnotations)
             viewModel.setCurrentPage(0)
             advanceUntilIdle()
             assertEquals(PatternAnnotationLoadError.NONE, viewModel.uiState.value.loadError)
@@ -861,13 +871,7 @@ class PatternAnnotationGestureTest {
             runCurrent()
             assertEquals(61L, viewModel.uiState.value.selectedAnnotationId)
             val firstPoint = NormalizedPatternPoint(0.2f, 0.5f)
-            viewModel.collectEraseHit(firstPoint)
-            runCurrent()
-            coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
-            viewModel.cancelStroke()
-            viewModel.commitEraseGesture()
-            runCurrent()
-            coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+            verifyCancelledEraseHits(viewModel, annotationRepository, firstPoint)
             viewModel.collectEraseHit(firstPoint)
             viewModel.commitEraseGesture()
             try {
@@ -890,6 +894,26 @@ class PatternAnnotationGestureTest {
             advanceUntilIdle()
             coVerify(exactly = 1) { annotationRepository.deleteAnnotation(62L) }
         }
+
+    private fun TestScope.verifyCancelledEraseHits(
+        viewModel: PatternAnnotationViewModel,
+        annotationRepository: PatternAnnotationRepository,
+        point: NormalizedPatternPoint,
+    ) {
+        viewModel.collectEraseHit(point)
+        runCurrent()
+        coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+        viewModel.setMasterLayerVisible(false)
+        viewModel.setMasterLayerVisible(true)
+        viewModel.commitEraseGesture()
+        runCurrent()
+        coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+        viewModel.collectEraseHit(point)
+        viewModel.cancelStroke()
+        viewModel.commitEraseGesture()
+        runCurrent()
+        coVerify(exactly = 0) { annotationRepository.deleteAnnotation(61L) }
+    }
 
     private fun eraserRectangle(
         id: Long,
@@ -1835,18 +1859,27 @@ class PatternAnnotationWriteFeedbackTest {
             runCurrent()
             fixture.stroke(endX = 0.6f)
             runCurrent()
-            val queuedDraft = fixture.vm.uiState.value.draftStroke
+            val queuedPoints = requireNotNull(fixture.vm.uiState.value.draftStroke).points.toList()
             firstGate.complete(Unit)
             runCurrent()
             assertTrue(fixture.vm.uiState.value.isSaving)
             assertEquals(PatternAnnotationWriteError.WRITE_FAILED, fixture.vm.uiState.value.writeError)
             fixture.vm.dismissWriteError()
             runCurrent()
-            assertTrue(queuedDraft === fixture.vm.uiState.value.draftStroke)
+            assertEquals(queuedPoints, requireNotNull(fixture.vm.uiState.value.draftStroke).points)
             assertTrue(fixture.vm.uiState.value.inProgressAnnotation != null)
             nextGate.complete(Unit)
             advanceUntilIdle()
             assertEquals(2, fixture.writeAttempts)
+            assertEquals(
+                0.6f,
+                (
+                    fixture.rows.value
+                        .single()
+                        .payload as FreehandPayload
+                ).points.last().x,
+                0.0001f,
+            )
             assertEquals(
                 41L,
                 fixture.rows.value
@@ -2553,6 +2586,29 @@ class PatternAnnotationExportOwnershipTest {
             fixture.deliver(request)
             runCurrent()
             assertEquals(listOf(listOf(41L), listOf(41L)), fixture.queries)
+        }
+
+    @Test
+    fun `destination remains available after collector recreation until claimed once`() =
+        runTest {
+            val fixture = ExportFixture(this)
+            fixture.request()
+            runCurrent()
+            val request = fixture.requests.single()
+            val delivered = mutableListOf<String>()
+            val collector =
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                    fixture.vm.exportDestinationRequests.collect { delivered += it }
+                }
+            assertEquals(listOf(request), delivered)
+            assertTrue(fixture.vm.launchExportDestination(request, fixture.context))
+            assertFalse(fixture.vm.launchExportDestination(request, fixture.context))
+            collector.cancel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                fixture.vm.exportDestinationRequests.collect { delivered += it }
+            }
+            runCurrent()
+            assertEquals(listOf(request), delivered)
         }
 
     @Test

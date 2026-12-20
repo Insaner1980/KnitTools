@@ -472,8 +472,15 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
         val window = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
         val ime = checkNotNull(visibleImeInsets())
         val keyboardTop = window.height() - ime.getInsets(WindowInsetsCompat.Type.ime()).bottom
-        val button = text(confirm).fetchSemanticsNode().boundsInWindow
-        assertTrue("Action above keyboard: $button / $keyboardTop", button.bottom <= keyboardTop + 1)
+        for (action in listOf(confirm, R.string.cancel)) {
+            val node = text(action).fetchSemanticsNode()
+            val bounds = node.boundsInWindow
+            assertTrue(
+                "Action clipped: $bounds",
+                bounds.height >= node.size.height - 1 && bounds.width >= node.size.width - 1,
+            )
+            assertTrue("Action above keyboard: $bounds / $keyboardTop", bounds.bottom <= keyboardTop + 1)
+        }
         Espresso.closeSoftKeyboard()
         resize(360, 800)
     }

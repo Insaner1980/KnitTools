@@ -3,10 +3,12 @@ package com.finnvek.knittools.ui.screens.project
 import androidx.lifecycle.SavedStateHandle
 import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.domain.calculator.ProjectStartValues
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType.CROCHET
 import com.finnvek.knittools.domain.model.MainCounterLabelType.CUSTOM
 import com.finnvek.knittools.pro.ProFeature
+import com.finnvek.knittools.repository.ProjectCreationOptions
 import com.finnvek.knittools.repository.ProjectCreationResult
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -75,7 +77,9 @@ class ProjectCreationPolicyTest : ProjectListViewModelFixture() {
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 vm.navigateToProject.collect { navigated += it }
             }
-            vm.createProject("Original", CROCHET, CUSTOM, "Circuits", 12L)
+            val start = ProjectStartValues(initialCount = 8, targetRows = 76)
+            val attempt = "fe00e1aa-b8c7-41e6-b830-fb0769791904"
+            vm.createProject("Original", CROCHET, CUSTOM, "Circuits", 12L, start, attempt)
             runCurrent()
             assertEquals(1, vm.projectCreationPromptCount.value)
             val staleCount = CompletableDeferred<Int>()
@@ -109,13 +113,17 @@ class ProjectCreationPolicyTest : ProjectListViewModelFixture() {
             vm.retryPendingProjectCreation()
             runCurrent()
             assertEquals(listOf(42L), navigated)
-            coVerify(exactly = 2) {
-                repository.createProject("Original", CROCHET, CUSTOM, "Circuits", false, 12L, options = any())
-            }
-            coVerify(exactly = 2) {
-                repository.createProject(any(), any(), any(), any(), any(), any(), options = any())
-            }
+            verifyOriginalDraftSubmissions(ProjectCreationOptions(start, attempt))
         }
+
+    private fun verifyOriginalDraftSubmissions(options: ProjectCreationOptions) {
+        coVerify(exactly = 2) {
+            repository.createProject("Original", CROCHET, CUSTOM, "Circuits", false, 12L, options = options)
+        }
+        coVerify(exactly = 2) {
+            repository.createProject(any(), any(), any(), any(), any(), any(), options = any())
+        }
+    }
 
     @Test
     fun `zero and entitlement observations consume pending creation once`() =
@@ -538,6 +546,7 @@ class ProjectCreationPolicyTest : ProjectListViewModelFixture() {
             runCurrent()
             assertEquals(1, dialogs)
             active.value = listOf(CounterProject(id = 10L, name = "Another"))
+            runCurrent()
             active.value = emptyList()
             runCurrent()
             assertEquals(1, dialogs)

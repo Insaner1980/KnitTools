@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Web pattern validation and persistence
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "LIBRARY"
 - tapOn: "Saved Patterns"
 - tapOn: "Add Web Pattern"

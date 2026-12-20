@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Folder creation and project destination
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "All Projects"
 - tapOn: "Create folder"
 - tapOn: "Folder name"

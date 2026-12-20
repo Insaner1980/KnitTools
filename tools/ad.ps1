@@ -30,6 +30,7 @@ try {
         -NoBuild:$NoBuild `
         -ApkPath $ApkPath `
         @AdbArgs
+    if ($ResolveOnly -and $?) { exit 0 }
     exit $LASTEXITCODE
 } finally {
     $env:ANDROID_SERIAL = $previousSerial

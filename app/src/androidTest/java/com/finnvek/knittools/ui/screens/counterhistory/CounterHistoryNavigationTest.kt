@@ -36,7 +36,27 @@ class CounterHistoryNavigationTest : HistoryNavigationTest("History test ", step
         }
         runBlocking(Dispatchers.IO) { repository.applyWidgetCountChange(id, true) }
         awaitHistorySize(5)
-        awaitAction(R.string.counter_history_increase)
+        val added = runBlocking(Dispatchers.IO) { repository.observeCounterHistory(id).first().maxBy { it.id } }
+        val transition =
+            app
+                .getString(
+                    R.string.counter_history_event_description,
+                    label(R.string.counter_history_increase),
+                    added.previousValue.toString(),
+                    added.newValue.toString(),
+                    "",
+                    "",
+                ).substringBeforeLast(",")
+                .trim()
+        await("widget increment is visible") {
+            val reset = label(R.string.counter_history_reset) + "."
+            val latest =
+                find {
+                    val description = it.contentDescription?.toString().orEmpty()
+                    description.startsWith(reset) || description.startsWith(transition)
+                }
+            latest?.contentDescription?.toString()?.startsWith(transition) == true
+        }
         back()
         awaitDescription(R.string.project_actions_title)
         clickDescription(R.string.counter_undo_last_change)

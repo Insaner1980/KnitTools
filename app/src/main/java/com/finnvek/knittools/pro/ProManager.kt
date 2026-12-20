@@ -1,6 +1,7 @@
 package com.finnvek.knittools.pro
 
 import com.finnvek.knittools.billing.BillingManager
+import com.finnvek.knittools.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,9 +27,9 @@ class ProManager
         private val trialManager: TrialManager,
         private val billingManager: BillingManager,
         private val demoAccess: ProDemoAccess,
+        @param:ApplicationScope private val scope: CoroutineScope =
+            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     ) {
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
         private val _proState = MutableStateFlow(ProState())
         val proState: StateFlow<ProState> = _proState.asStateFlow()
         private val _initialStateReady = MutableStateFlow(false)
@@ -131,7 +132,14 @@ class ProManager
                 currentDemoActive,
             )
 
-        suspend fun startTrial(): TrialStartResult = ProPolicyTestControl.startTrial { trialManager.startTrial() }
+        suspend fun startTrial(): TrialStartResult =
+            try {
+                ProPolicyTestControl.startTrial { trialManager.startTrial() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                TrialStartResult.Failed
+            }
 
         suspend fun hasFeatureAfterInitialLoad(feature: ProFeature): Boolean =
             when (featureAccessAfterInitialLoad(feature)) {

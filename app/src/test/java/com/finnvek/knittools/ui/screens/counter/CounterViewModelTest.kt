@@ -383,7 +383,7 @@ class CounterViewModelTest : CounterViewModelFixture() {
         runTest {
             val active = activeSession()
             coEvery { repository.startSession(7L) } returns StartSessionResult.ProjectConflict(active, 7L)
-            coEvery { repository.replaceActiveSession(7L, "existing", true) } returns
+            coEvery { repository.replaceActiveSession(7L, active, true) } returns
                 StartSessionResult.PersistenceFailure
             val viewModel = viewModel()
             advanceUntilIdle()
@@ -397,7 +397,7 @@ class CounterViewModelTest : CounterViewModelFixture() {
             assertEquals(R.string.work_session_could_not_start, viewModel.uiState.value.workSessionErrorRes)
             assertTrue(viewModel.uiState.value.workSessionErrorCanRetry)
 
-            coEvery { repository.replaceActiveSession(7L, "existing", true) } returns
+            coEvery { repository.replaceActiveSession(7L, active, true) } returns
                 StartSessionResult.Started(active.copy(projectId = 7L))
             viewModel.retryWorkSessionAction()
             advanceUntilIdle()

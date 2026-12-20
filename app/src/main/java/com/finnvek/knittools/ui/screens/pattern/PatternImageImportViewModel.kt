@@ -266,9 +266,16 @@ internal class PatternImageImportViewModel
                                 sourceUris = sourceUris,
                             )
                         }
-                    val accepted = state.selection.append(batch.pages) as? PatternImageAppendResult.Accepted
-                    val selection = accepted?.selection ?: state.selection
-                    val duplicateCount = batch.duplicatesIgnored + (accepted?.duplicatesIgnored ?: 0)
+                    val result = state.selection.append(batch.pages)
+                    val selection: PatternImageSelection
+                    val duplicateCount: Int
+                    if (result is PatternImageAppendResult.Accepted) {
+                        selection = result.selection
+                        duplicateCount = batch.duplicatesIgnored + result.duplicatesIgnored
+                    } else {
+                        selection = state.selection
+                        duplicateCount = batch.duplicatesIgnored
+                    }
                     updateOperation(operationId) {
                         it.copy(
                             selection = selection,
@@ -452,7 +459,6 @@ internal class PatternImageImportViewModel
             ) {
                 return
             }
-            analytics.track(UsageEvent.PDF_IMPORT_CANCELLED, _uiState.value.origin.analyticsDetail())
             if (activeOperationId != null) {
                 operationJob?.cancel()
                 return
@@ -578,6 +584,9 @@ internal class PatternImageImportViewModel
         ) = withContext(NonCancellable) {
             withContext(ioDispatcher) { storage.deleteImportSession(context, projectId, sessionId) }
             if (activeOperationId == operationId && isCurrentSession(sessionId)) {
+                if (phase == PatternImageImportPhase.CANCELLED) {
+                    analytics.track(UsageEvent.PDF_IMPORT_CANCELLED, _uiState.value.origin.analyticsDetail())
+                }
                 savedStateHandle.clearPatternImageImport()
                 _uiState.value =
                     PatternImageImportUiState(

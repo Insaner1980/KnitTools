@@ -330,12 +330,14 @@ class ProjectListViewModel
         fun enterMultiSelectMode(initialProjectId: Long? = null) {
             if (initialProjectId != null && !isVisibleProject(initialProjectId)) return
             selectionGeneration++
+            failedFolderMove = null
             _isMultiSelectMode.value = true
             _selectedProjectIds.value = if (initialProjectId != null) setOf(initialProjectId) else emptySet()
         }
 
         fun exitMultiSelectMode() {
             selectionGeneration++
+            failedFolderMove = null
             _isMultiSelectMode.value = false
             _selectedProjectIds.value = emptySet()
             _pendingCompletionSessionAction.value = null

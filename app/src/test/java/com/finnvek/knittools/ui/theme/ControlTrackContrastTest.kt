@@ -13,6 +13,7 @@ class ControlTrackContrastTest {
 
     @Test
     fun `dialog segmented tracks and labels clear contrast minimums in both themes`() {
+        assertTrue(contrastRatio(OnPrimary, Primary) >= 4.5)
         assertTrue(contrastRatio(TextPrimary, DarkSurfaceDialogTrack) >= 4.5)
         assertTrue(contrastRatio(LightTextPrimary, LightSurfaceHighest) >= 4.5)
     }

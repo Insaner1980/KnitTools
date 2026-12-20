@@ -46,11 +46,13 @@ class ProMarkerTest {
             .onNodeWithContentDescription(text(R.string.pro_badge_locked_description))
             .assertIsDisplayed()
             .assertHeightIsEqualTo(ProMarkerDimens.Height)
+        compose.onNodeWithText(text(R.string.pro_badge), useUnmergedTree = true).assertIsDisplayed()
         compose.runOnIdle { access.value = ProActionAccess.Trial }
         compose
             .onNodeWithContentDescription(text(R.string.pro_badge_trial_description))
             .assertIsDisplayed()
             .assertHeightIsEqualTo(ProMarkerDimens.Height)
+        compose.onNodeWithText(text(R.string.pro_marker_trial), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithContentDescription(text(R.string.pro_badge_locked_description)).assertDoesNotExist()
     }
 
@@ -109,6 +111,8 @@ class ProMarkerTest {
     }
 
     private fun assertNoMarker() {
+        compose.onNodeWithText(text(R.string.pro_badge), useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.pro_marker_trial), useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(R.string.pro_badge_locked_description)).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(R.string.pro_badge_trial_description)).assertDoesNotExist()
     }

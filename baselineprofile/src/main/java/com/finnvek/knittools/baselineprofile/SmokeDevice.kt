@@ -35,10 +35,13 @@ internal class SmokeDevice : TestWatcher() {
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     val evidence = File(context.getExternalFilesDir(null), "optimized-smoke")
 
+    private var fixtureAdmitted = false
+
     override fun failed(
         error: Throwable,
         description: Description,
     ) {
+        if (!fixtureAdmitted) return
         evidence.mkdirs()
         device.dumpWindowHierarchy(File(evidence, "${description.methodName}.xml"))
         device.takeScreenshot(File(evidence, "${description.methodName}.png"))
@@ -46,6 +49,7 @@ internal class SmokeDevice : TestWatcher() {
     }
 
     fun reset() {
+        fixtureAdmitted = false
         assertEquals(
             "English device locale is required before resetting the isolated smoke fixture",
             "en",
@@ -73,6 +77,7 @@ internal class SmokeDevice : TestWatcher() {
         assertFalse(permissions.contains("android.permission.INTERNET"))
         assertFalse(permissions.contains("com.android.vending.BILLING"))
         assertFalse(permissions.contains("android.permission.CAMERA"))
+        fixtureAdmitted = true
         recoverSystemStartupDialog()
         assertEquals("Success", shell("pm clear $PACKAGE").trim())
         shell("wm size 720x1600")

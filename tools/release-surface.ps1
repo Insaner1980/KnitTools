@@ -1122,7 +1122,7 @@ function Get-KnownRavelrySecretValues {
             while ($index + 1 -lt $rawLines.Count -and [regex]::Match($line, '\\+$').Length % 2 -eq 1) {
                 $line = $line.Substring(0, $line.Length - 1) + $rawLines[++$index].TrimStart()
             }
-            if ($line -notmatch '^\s*([^#!=:\s][^!=:]*)\s*[=:]\s*(.*)\s*$') {
+            if ($line -notmatch '^\s*((?:\\.|[^\s=:\\])+)\s*(?:[=:]\s*|\s+)(.*)$') {
                 continue
             }
 
@@ -1513,8 +1513,13 @@ function Test-RoomSchema {
 
         $edges = @()
         $activeOptions = $database.Options -replace '(?m)//[^\r\n]*', ''
-        foreach ($match in [regex]::Matches($activeOptions, 'AutoMigration\s*\(\s*from\s*=\s*(\d+)\s*,\s*to\s*=\s*(\d+)')) {
-            $edges += [pscustomobject]@{ From = [int]$match.Groups[1].Value; To = [int]$match.Groups[2].Value }
+        foreach ($match in [regex]::Matches($activeOptions, '\bAutoMigration\s*\(([^)]*)\)')) {
+            $arguments = $match.Groups[1].Value
+            $from = [regex]::Match($arguments, '\bfrom\s*=\s*(\d+)')
+            $to = [regex]::Match($arguments, '\bto\s*=\s*(\d+)')
+            if ($from.Success -and $to.Success) {
+                $edges += [pscustomobject]@{ From = [int]$from.Groups[1].Value; To = [int]$to.Groups[1].Value }
+            }
         }
 
         $manualMigrations = Get-RegisteredManualMigrationEdges -SourceRoot $sourceRoot -DatabaseText $databaseText

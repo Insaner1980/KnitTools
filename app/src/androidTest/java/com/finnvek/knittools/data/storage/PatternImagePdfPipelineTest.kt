@@ -150,7 +150,7 @@ class PatternImagePdfPipelineTest {
     fun transparentInputIsPaintedOnWhitePdfPage() {
         val transparent = File(fixtureDir, "transparent.png")
         Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888).also { bitmap ->
-            bitmap.setPixel(15, 10, Color.RED)
+            for (x in 12..18) for (y in 7..13) bitmap.setPixel(x, y, Color.RED)
             transparent.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
         }
@@ -173,6 +173,7 @@ class PatternImagePdfPipelineTest {
                     val rendered = Bitmap.createBitmap(pdfPage.width, pdfPage.height, Bitmap.Config.ARGB_8888)
                     pdfPage.render(rendered, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     assertColorNear(Color.WHITE, rendered.getPixel(1, 1))
+                    assertColorNear(Color.RED, rendered.getPixel(rendered.width / 2, rendered.height / 2))
                     rendered.recycle()
                 }
             }
@@ -293,6 +294,7 @@ class PatternImagePdfPipelineTest {
                 sizes += pendingPdf.length()
             }
         }
+        assertEquals(pages.size, sizes.size)
         assertTrue(sizes.first() > 0)
         assertTrue(sizes.zipWithNext().all { (previous, next) -> next > previous })
     }

@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhotoViewportStateTest {
+    @Test
+    fun pinchKeepsTheImagePointUnderTheFingersWhilePanning() {
+        val pivot = Offset(100f, 200f)
+        val zoomed = PhotoViewportState().transform(2f, Offset(10f, 0f), viewport, portrait, pivot)
+        assertEquals(Offset(110f, 100f), zoomed.offset(viewport, portrait))
+        val next = zoomed.transform(1.5f, Offset.Zero, viewport, portrait, pivot)
+        val moved = next.offset(viewport, portrait)
+        assertEquals(215f, moved.x, 0.001f)
+        assertEquals(200f, moved.y, 0.001f)
+    }
+
     private val viewport = Size(400f, 600f)
     private val portrait = Size(800f, 1200f)
 

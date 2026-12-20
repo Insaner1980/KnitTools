@@ -1,11 +1,7 @@
 appId: com.finnvek.knittools
 name: Local Pro trial without Play billing
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "New Project"
-    timeout: 30000
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "SETTINGS"
 - scrollUntilVisible:
     element:

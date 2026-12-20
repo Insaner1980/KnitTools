@@ -126,6 +126,25 @@ class ProjectFolderMoveViewModelTest {
         }
 
     @Test
+    fun `an older move cannot dismiss a reopened sheet for the same project`() =
+        runTest {
+            val result = CompletableDeferred<ProjectFolderMutationResult>()
+            coEvery { repository.moveProjects(setOf(7), 2) } coAnswers { result.await() }
+            viewModel.prepareProject(7)
+            viewModel.moveTo(2)
+            viewModel.stopObserving()
+            viewModel.prepareProject(7)
+            val events = mutableListOf<Long>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.movedEvents.collect { events += it }
+            }
+            result.complete(ProjectFolderMutationResult.Assigned(7, 2))
+            runCurrent()
+            assertTrue(events.isEmpty())
+            assertFalse(viewModel.state.value.isMutating)
+        }
+
+    @Test
     fun `repreparing the same project during a move keeps it busy and does not duplicate the write`() =
         runTest {
             val result = CompletableDeferred<ProjectFolderMutationResult>()

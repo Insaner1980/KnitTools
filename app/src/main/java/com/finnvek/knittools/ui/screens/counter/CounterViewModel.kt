@@ -990,6 +990,7 @@ class CounterViewModel
         ) {
             projectSelectionVersion++
             if (_uiState.value.projectId != project.id) {
+                pendingProjectYarnNoteId = null
                 invalidateProjectCompletion()
                 nextStepEditorState.value = null
             }
@@ -1117,6 +1118,7 @@ class CounterViewModel
         }
 
         private fun clearSelectedProject() {
+            pendingProjectYarnNoteId = null
             nextStepEditorState.value = null
             reminderCollectionJob?.cancel()
             photoCollectionJob?.cancel()
@@ -1129,6 +1131,9 @@ class CounterViewModel
                 it.copy(
                     isRestoringProject = false,
                     sessionStartConflict = null,
+                    reminders = emptyList(),
+                    activeAlert = null,
+                    dismissedReminderTrigger = null,
                     showCountRecoveryHint = false,
                 )
             }
@@ -1276,7 +1281,7 @@ class CounterViewModel
                 val result =
                     repository.replaceActiveSession(
                         requestedProjectId = conflict.requestedProjectId,
-                        expectedSessionToken = conflict.activeSession.sessionToken,
+                        expectedSession = conflict.activeSession,
                         saveCurrent = saveCurrent,
                     )
                 if (selectionVersion != projectSelectionVersion || _uiState.value.sessionStartConflict != conflict) {
@@ -1911,27 +1916,38 @@ class CounterViewModel
             _uiState.update { it.copy(targetRows = target) }
             launchProjectContentMutation {
                 targetRowsSaveMutex.withLock {
-                    val saved =
-                        tryProjectWrite {
-                            repository.setTargetRows(projectId, target)
-                            analytics.track(
-                                UsageEvent.COUNTER_TARGET_CHANGED,
-                                if (target != null) UsageDetail.ENABLED else UsageDetail.DISABLED,
-                            )
-                            true
-                        }
-                    val readVersion = counterStateVersion
-                    val persisted = repository.getProject(projectId) ?: return@withLock false
-                    if (requestVersion != targetRowsRequestVersion ||
-                        selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId
-                    ) {
-                        return@withLock saved
-                    }
-                    _uiState.update { it.copy(targetRows = persisted.targetRows) }
-                    if (saved && readVersion == counterStateVersion) syncWidget(persisted)
-                    saved
+                    persistTargetRows(projectId, target, selectionVersion, requestVersion)
                 }
             }
+        }
+
+        private suspend fun persistTargetRows(
+            projectId: Long,
+            target: Int?,
+            selectionVersion: Long,
+            requestVersion: Long,
+        ): Boolean {
+            val saved =
+                tryProjectWrite {
+                    repository.setTargetRows(projectId, target)
+                    analytics.track(
+                        UsageEvent.COUNTER_TARGET_CHANGED,
+                        if (target != null) UsageDetail.ENABLED else UsageDetail.DISABLED,
+                    )
+                    true
+                }
+            val readVersion = counterStateVersion
+            val persisted = repository.getProject(projectId) ?: return false
+            if (requestVersion != targetRowsRequestVersion ||
+                selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId
+            ) {
+                return saved
+            }
+            _uiState.update { state ->
+                if (state.targetRows == target) state.copy(targetRows = persisted.targetRows) else state
+            }
+            if (saved && readVersion == counterStateVersion) syncWidget(persisted)
+            return saved
         }
 
         fun deleteProject(id: Long) {
@@ -3054,6 +3070,7 @@ class CounterViewModel
                             expectedExistingSavedPatternId = expectedExistingSavedPatternId,
                         )
                     } catch (cancellation: CancellationException) {
+                        onResult(SavedPatternMetadataMutationResult.PersistenceFailure)
                         throw cancellation
                     } catch (_: Exception) {
                         SavedPatternMetadataMutationResult.PersistenceFailure
@@ -3525,18 +3542,14 @@ class CounterViewModel
             val state = _uiState.value
             val projectId = state.projectId ?: return
             val selectionVersion = projectSelectionVersion
+            val versionBeforeWrite = counterStateVersion
             pendingCounterWrites[selectionVersion] = (pendingCounterWrites[selectionVersion] ?: 0) + 1
             viewModelScope.launch {
                 val changed =
                     try {
                         counterWriteMutex.withLock { applyCountChange(projectId, change) }
                     } finally {
-                        val remaining = requireNotNull(pendingCounterWrites[selectionVersion]) - 1
-                        if (remaining == 0) {
-                            pendingCounterWrites.remove(selectionVersion)
-                        } else {
-                            pendingCounterWrites[selectionVersion] = remaining
-                        }
+                        finishPendingCounterWrite(selectionVersion)
                     }
                 if (changed) {
                     updateSelectedProjectState(projectId, selectionVersion) {
@@ -3555,7 +3568,9 @@ class CounterViewModel
                 }
                 val confirmed =
                     persisted
-                        ?: lastConfirmedCounterProject?.takeIf { !changed && it.id == projectId }
+                        ?: lastConfirmedCounterProject?.takeIf {
+                            it.id == projectId && (!changed || versionBeforeWrite != readVersion)
+                        }
                         ?: return@launch
                 lastConfirmedCounterProject = confirmed
                 counterStateVersion++
@@ -3571,6 +3586,15 @@ class CounterViewModel
                 ) {
                     syncWidget(persisted)
                 }
+            }
+        }
+
+        private fun finishPendingCounterWrite(selectionVersion: Long) {
+            val remaining = requireNotNull(pendingCounterWrites[selectionVersion]) - 1
+            if (remaining == 0) {
+                pendingCounterWrites.remove(selectionVersion)
+            } else {
+                pendingCounterWrites[selectionVersion] = remaining
             }
         }
 
@@ -3757,17 +3781,18 @@ class CounterViewModel
         ) {
             val selectionVersion = projectSelectionVersion
             val actionVersion = ++stitchActionVersion
+            val mainActionVersion = counterActionVersion
             launchProjectContentMutation {
                 stitchSaveMutex.withLock {
                     val saved = tryProjectWrite(operation)
                     val readVersion = counterStateVersion
                     val persisted = repository.getProject(projectId) ?: return@withLock false
-                    if (actionVersion == stitchActionVersion &&
-                        readVersion == counterStateVersion &&
-                        selectionVersion == projectSelectionVersion &&
-                        _uiState.value.projectId == projectId
-                    ) {
-                        _uiState.update {
+                    val writeIsCurrent =
+                        actionVersion == stitchActionVersion &&
+                            mainActionVersion == counterActionVersion &&
+                            readVersion == counterStateVersion
+                    if (writeIsCurrent) {
+                        updateSelectedProjectState(projectId, selectionVersion) {
                             it.copy(
                                 stitchCount = persisted.stitchCount,
                                 currentStitch = persisted.currentStitch,

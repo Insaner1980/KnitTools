@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.formatIntegerForDisplay
@@ -50,6 +50,7 @@ import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
+import com.finnvek.knittools.ui.theme.emphasizedBody
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import kotlinx.coroutines.flow.first
 
@@ -298,6 +299,7 @@ private fun ActionRow(
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
+                .background(MaterialTheme.knitToolsColors.cardContainer, MaterialTheme.shapes.medium)
                 .clickable(enabled = enabled, onClick = onClick)
                 .padding(
                     horizontal = CounterDimens.ProjectActionsHorizontalPadding,
@@ -340,6 +342,7 @@ private fun SwitchRow(
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
+                .background(MaterialTheme.knitToolsColors.cardContainer, MaterialTheme.shapes.medium)
                 .toggleable(
                     value = checked,
                     role = Role.Switch,
@@ -367,7 +370,7 @@ private fun RowScope.ActionRowBody(
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing)) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.emphasizedBody,
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (supportingText != null) {

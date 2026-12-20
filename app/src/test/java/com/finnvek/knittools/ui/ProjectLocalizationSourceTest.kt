@@ -13,7 +13,7 @@ class ProjectLocalizationSourceTest {
 
         assertEquals(EXPECTED_LOCALE_DIRECTORIES, files.map { it.parent.fileName.toString() }.toSet())
         files.forEach { file ->
-            val source = ProjectSourceFiles.read(file)
+            val source = ProjectSourceFiles.textResources(file.parent.fileName.toString())
             PROJECT_FORMATS.forEach { (name, placeholders) ->
                 val value = stringValue(source, name)
 
@@ -31,7 +31,7 @@ class ProjectLocalizationSourceTest {
 
     @Test
     fun `default project formats keep the exact English wording`() {
-        val source = ProjectSourceFiles.read(DEFAULT_STRINGS)
+        val source = ProjectSourceFiles.textResources("values")
 
         DEFAULT_PROJECT_FORMATS.forEach { (name, expected) ->
             assertEquals("Unexpected default value for $name", expected, stringValue(source, name))
@@ -39,7 +39,7 @@ class ProjectLocalizationSourceTest {
     }
 
     @Test
-    fun `project timestamps stay localized relative time without a date cutoff`() {
+    fun `project timestamps delegate older dates to Android without a custom cutoff`() {
         val source = ProjectSourceFiles.read(PROJECT_LIST_ITEM)
 
         assertTrue(source.contains(".getRelativeTimeSpanString("))
@@ -51,15 +51,10 @@ class ProjectLocalizationSourceTest {
     }
 
     private fun stringValue(
-        source: String,
+        source: Map<String, org.w3c.dom.Element>,
         name: String,
     ): String =
-        STRING_VALUE_REGEX
-            .format(name)
-            .toRegex()
-            .find(source)
-            ?.groupValues
-            ?.get(1)
+        source[name]?.takeIf { it.tagName == "string" }?.textContent
             ?: throw AssertionError("Missing string resource: $name")
 
     private fun formatPlaceholders(value: String): List<String> =
@@ -73,8 +68,6 @@ class ProjectLocalizationSourceTest {
     private companion object {
         private const val PROJECT_LIST_ITEM =
             "app/src/main/java/com/finnvek/knittools/ui/components/ProjectCardText.kt"
-        private const val DEFAULT_STRINGS = "app/src/main/res/values/strings.xml"
-        private const val STRING_VALUE_REGEX = "<string name=\\\"%s\\\">([^<]*)</string>"
         private const val MIDDLE_DOT = '\u00b7'
 
         private val FORMAT_PLACEHOLDER_REGEX =

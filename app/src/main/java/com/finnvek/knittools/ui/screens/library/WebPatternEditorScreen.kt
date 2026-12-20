@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -95,6 +96,7 @@ fun WebPatternEditorScreen(
         onDesignerChange = viewModel::updateDesigner,
         onUrlChange = viewModel::updateUrl,
         onSave = viewModel::save,
+        onRetryLoad = viewModel::retryEditLoad,
         onKeepDraft = { incomingShare?.let { viewModel.resolveIncomingShare(it.requestId, useIncoming = false) } },
         onUseSharedLink = { incomingShare?.let { viewModel.resolveIncomingShare(it.requestId, useIncoming = true) } },
         onDismissReplacement = viewModel::dismissReplacement,
@@ -171,6 +173,7 @@ internal fun WebPatternEditorContent(
     onUseSharedLink: () -> Unit,
     onDismissReplacement: () -> Unit,
     onConfirmReplacement: () -> Unit,
+    onRetryLoad: () -> Unit = {},
 ) {
     val titleFocus = remember { FocusRequester() }
     val urlFocus = remember { FocusRequester() }
@@ -219,6 +222,11 @@ internal fun WebPatternEditorContent(
     ) {
         if (state.isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+        } else if (state.route?.origin == WebPatternEditorOrigin.Edit &&
+            state.expectedUpdatedAt == null && state.error == WebPatternEditorError.PatternUnavailable
+        ) {
+            Text(editorError(WebPatternEditorError.PatternUnavailable), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onRetryLoad) { Text(stringResource(R.string.retry)) }
         } else {
             WebPatternEditorFields(
                 state = state,

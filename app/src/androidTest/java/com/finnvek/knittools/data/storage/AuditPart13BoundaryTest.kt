@@ -108,15 +108,16 @@ class AuditPart13BoundaryTest {
         val (files, payload) = preparedFiles()
         val old = File(context.filesDir, "pattern_pdfs/0/old.pdf")
         files.journal(setOf(old.toUri().toString()))
-        assertNotNull(
+        val interruption = java.io.IOException("Synthetic interrupted publication")
+        val caught =
             runCatching {
                 files.publish {
-                    if (context.filesDir.walkTopDown().count { it.isFile && it.name.startsWith("restore-") } >= 1) {
-                        throw java.io.IOException("Synthetic interrupted publication")
+                    if (context.filesDir.walkTopDown().any { it.isFile && it.name.startsWith("restore-") }) {
+                        throw interruption
                     }
                 }
-            }.exceptionOrNull(),
-        )
+            }.exceptionOrNull()
+        assertTrue(generateSequence(caught) { it.cause }.any { it === interruption })
         assertTrue(BackupRestoreFiles.cleanup(context, payload, setOf(old.toUri().toString())))
         assertEquals("old bytes", old.readText())
         assertFalse(context.filesDir.walkTopDown().any { it.name.startsWith("restore-") })

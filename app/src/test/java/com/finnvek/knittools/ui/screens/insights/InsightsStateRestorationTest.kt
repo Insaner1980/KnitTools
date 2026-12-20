@@ -77,6 +77,7 @@ class InsightsStateRestorationTest {
             assertTrue(restored.uiState.value.isLoading)
             val job = backgroundScope.launch(dispatcher) { restored.uiState.collect() }
             runCurrent()
+            assertTrue(restored.uiState.value.isLoading)
             assertEquals(7L, restored.selectedProjectId.value)
             projects.emit(listOf(CounterProject(id = 7, name = "Saved project")))
             runCurrent()
@@ -86,6 +87,8 @@ class InsightsStateRestorationTest {
             runCurrent()
             assertNull(restored.selectedProjectId.value)
             assertEquals(TimeRange.THIS_MONTH, restored.timeRange.value)
+            assertNull(restored.uiState.value.selectedProjectId)
+            assertEquals(TimeRange.THIS_MONTH, restored.uiState.value.timeRange)
             job.cancel()
         }
 }

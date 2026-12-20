@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: PDF import bookmarks annotations and export
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - evalScript: ${output.exportName = 'Maestro-export-' + Date.now()}
 - tapOn: "New Project"
 - tapOn:

@@ -162,6 +162,7 @@ class ProjectDetailsSheetTest {
         compose.onNodeWithText("40").assertExists()
         compose.onNodeWithText(label(R.string.create_project)).assertIsDisplayed().performClick()
         compose.runOnIdle {
+            assertEquals(CraftType.CROCHET, submitted?.craftType)
             assertEquals("Sections", submitted?.mainCounterCustomLabel)
             assertEquals(40, submitted?.targetRows)
         }

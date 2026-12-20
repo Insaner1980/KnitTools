@@ -98,10 +98,15 @@ class CounterSessionPresentationTest : CounterViewModelFixture() {
             val vm = viewModel()
             runCurrent()
             val pending = CompletableDeferred<Long>()
-            coEvery { repository.activeSessionDurationSeconds(session) } coAnswers { pending.await() }
+            val entered = CompletableDeferred<Unit>()
+            coEvery { repository.activeSessionDurationSeconds(session) } coAnswers {
+                entered.complete(Unit)
+                pending.await()
+            }
 
             vm.stopWorkSession()
             runCurrent()
+            assertTrue(entered.isCompleted)
             vm.cancelSessionStop()
             pending.complete(30L)
             runCurrent()
@@ -163,10 +168,15 @@ class CounterSessionPresentationTest : CounterViewModelFixture() {
             val vm = viewModel()
             runCurrent()
             val pending = CompletableDeferred<StartSessionResult>()
-            coEvery { repository.startSession(7L) } coAnswers { pending.await() }
+            val entered = CompletableDeferred<Unit>()
+            coEvery { repository.startSession(7L) } coAnswers {
+                entered.complete(Unit)
+                pending.await()
+            }
             vm.startWorkSession()
             runCurrent()
 
+            assertTrue(entered.isCompleted)
             vm.selectProject(observeOtherProject(count = 0))
             runCurrent()
             pending.complete(StartSessionResult.ProjectConflict(activeSession().copy(projectId = 9L), 7L))
@@ -184,10 +194,15 @@ class CounterSessionPresentationTest : CounterViewModelFixture() {
             val vm = viewModel()
             runCurrent()
             val pending = CompletableDeferred<Long>()
-            coEvery { repository.activeSessionDurationSeconds(session) } coAnswers { pending.await() }
+            val entered = CompletableDeferred<Unit>()
+            coEvery { repository.activeSessionDurationSeconds(session) } coAnswers {
+                entered.complete(Unit)
+                pending.await()
+            }
 
             vm.stopWorkSession()
             runCurrent()
+            assertTrue(entered.isCompleted)
             vm.selectProject(observeOtherProject(count = 0))
             runCurrent()
             pending.complete(30L)
@@ -219,9 +234,14 @@ class CounterSessionPresentationTest : CounterViewModelFixture() {
     ): CompletableDeferred<Long> {
         runCurrent()
         val pending = CompletableDeferred<Long>()
-        coEvery { repository.activeSessionDurationSeconds(session) } coAnswers { pending.await() }
+        val entered = CompletableDeferred<Unit>()
+        coEvery { repository.activeSessionDurationSeconds(session) } coAnswers {
+            entered.complete(Unit)
+            pending.await()
+        }
         vm.stopWorkSession()
         runCurrent()
+        assertTrue(entered.isCompleted)
         return pending
     }
 

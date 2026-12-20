@@ -701,7 +701,7 @@ class CounterRepository
 
         private suspend fun refreshCorrectionWidgets() {
             try {
-                CounterWidgetState.refreshAll(context)
+                withContext(NonCancellable) { CounterWidgetState.refreshAll(context) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -1923,7 +1923,7 @@ class CounterRepository
 
         suspend fun replaceActiveSession(
             requestedProjectId: Long,
-            expectedSessionToken: String,
+            expectedSession: ActiveWorkSession,
             saveCurrent: Boolean,
         ): StartSessionResult =
             runSessionMutation(StartSessionResult.PersistenceFailure, StartSessionResult.HistoryLimitReached) {
@@ -1936,7 +1936,7 @@ class CounterRepository
                 if (current == null) {
                     return@runSessionMutation createStartedSession(requested, now)
                 }
-                if (current.sessionToken != expectedSessionToken) {
+                if (!current.matchesDecision(expectedSession)) {
                     return@runSessionMutation StartSessionResult.ProjectConflict(current.toDomain(), requestedProjectId)
                 }
                 if (saveCurrent && current.recoveryReason != null) {

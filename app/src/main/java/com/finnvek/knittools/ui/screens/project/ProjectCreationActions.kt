@@ -137,13 +137,14 @@ internal class ProjectCreationActions(
     }
 
     private suspend fun reconcileCreationLimit() {
-        val count = repository.getActiveProjectCount()
         val request = pendingProjectCreation
         if (!pendingCreationOpening && request == null) return
-        if (!isPro && count >= 1) {
-            val alreadyCreated = request?.let { repository.findProjectCreationResult(it.attemptId) } != null
-            if (!pendingCreationOpening && (request == null || pendingProjectCreation != request)) return
-            if (!alreadyCreated) {
+        val alreadyCreated = request?.let { repository.findProjectCreationResult(it.attemptId) } != null
+        if (pendingProjectCreation != request || (request == null && !pendingCreationOpening)) return
+        if (!alreadyCreated && !isPro) {
+            val count = repository.getActiveProjectCount()
+            if (pendingProjectCreation != request || (request == null && !pendingCreationOpening)) return
+            if (count >= 1 && !isPro) {
                 _projectCreationPromptCount.value = count
                 return
             }

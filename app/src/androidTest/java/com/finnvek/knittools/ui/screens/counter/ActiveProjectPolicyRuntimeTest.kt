@@ -168,7 +168,10 @@ class ActiveProjectPolicyRuntimeTest {
         waitText(text(R.string.onboarding_pro_projects_title))
         click(R.string.pro_prompt_not_now)
         runBlocking { repository.deleteProject(active) }
-        idle()
+        waitFor {
+            findText("Active project")?.isVisibleToUser != true &&
+                runBlocking { repository.getProjectCount() == 0 }
+        }
         assertFalse(findText(text(R.string.new_project_details_title))?.isVisibleToUser == true)
         assertEquals(0, runBlocking { repository.getProjectCount() })
     }
@@ -301,7 +304,8 @@ class ActiveProjectPolicyRuntimeTest {
         )) {
             trialResult(result)
             click(R.string.pro_start_free_trial)
-            idle()
+            waitFor { ProPolicyTestControl.consumedTrialResult == result }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             assertTrue(runBlocking { requireNotNull(repository.getProject(completed)).isCompleted })
         }
         trial(TrialState(hasStarted = true))
@@ -382,7 +386,7 @@ class ActiveProjectPolicyRuntimeTest {
         actionSearch++
         diagnostic("before-open-sheet", requested = text(label))
         clickDescription(R.string.project_actions_title)
-        repeat(8) { attempt ->
+        repeat(9) { attempt ->
             val node = findText(text(label))
             val visible = node?.isVisibleToUser == true
             diagnostic("lookup", attempt + 1, text(label), node, visible)
@@ -394,6 +398,7 @@ class ActiveProjectPolicyRuntimeTest {
                 diagnostic("action-clicked", attempt + 1, text(label))
                 return
             }
+            if (attempt == 8) return@repeat
             val scrollNode = findNode { it.isScrollable }
             diagnostic("scroll-selected", attempt + 1, text(label), selected = scrollNode)
             try {

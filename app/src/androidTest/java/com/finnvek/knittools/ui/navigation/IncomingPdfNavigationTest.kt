@@ -38,14 +38,17 @@ class IncomingPdfNavigationTest {
                 }
             }
         }
+        lateinit var detailId: String
         composeRule.runOnIdle {
             nav.navigateToTopLevel(library)
             nav.navigate(Screen.SavedPatterns.route)
             nav.navigate(detail)
+            detailId = checkNotNull(nav.currentBackStackEntry).id
             nav.navigate(Screen.LibraryPatternViewer(savedPatternId).route)
         }
         composeRule.runOnIdle {
             nav.openIncomingPdfOutcome(IncomingPdfOutcome.OpenSavedPattern(savedPatternId))
+            assertEquals(detailId, nav.currentBackStackEntry?.id)
             assertEquals(Screen.SavedPatternDetail.ROUTE, nav.currentDestination?.route)
             assertEquals(library.route, nav.currentDestination?.parent?.route)
             nav.popBackStack()

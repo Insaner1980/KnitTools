@@ -367,7 +367,7 @@ try {
             param($fixture)
             $path = Join-Path $fixture 'app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt'
             $text = Get-Content -LiteralPath $path -Raw
-            Set-FileText $path ($text.Replace('version = KNITTOOLS_DATABASE_VERSION,', 'version = 3_1,'))
+            Set-FileText $path ($text.Replace('version = KNITTOOLS_DATABASE_VERSION,', 'version = 3_2,'))
         }
         Test-Mutation -Name 'room-version-expression' -ExpectedStatus 'FAIL' -ExpectedCheck 'room-schema' -PassMessage 'Room version validation does not accept a prefix of an unsupported expression' -Mutate {
             param($fixture)
@@ -415,6 +415,12 @@ try {
             param($fixture)
             Add-Content -LiteralPath (Join-Path $fixture "gradle/libs.versions.toml") -Value 'diagnostics = { id = "io.sentry.android.gradle", version = "1.0" }'
             Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'plugins { alias(libs.plugins.diagnostics) }'
+        }
+        Test-Mutation -Name "room-reordered-arguments" -ExpectedStatus "PASS" -ExpectedCheck "room-schema" -PassMessage "Room migration endpoints are resolved by name" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt"
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace("AutoMigration(from = 1, to = 2)", "AutoMigration(to = 2, from = 1)"))
         }
         Test-Mutation -Name "room-branch-hole" -ExpectedStatus "FAIL" -ExpectedCheck "room-schema" -PassMessage "intermediate exported schema must reach current version" -Mutate {
             param($fixture)
@@ -708,6 +714,12 @@ try {
             $discovery = $app.SelectNodes("service") | Where-Object { $_.GetAttribute("name", $android) -eq "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" }
             $discovery.SetAttribute("name", $android, "com.finnvek.knittools.SyntheticUnrelatedService")
             $manifest.Save($target)
+        }
+
+        Test-Mutation -Name 'whitespace-debug-property' -ExpectedStatus 'FAIL' -ExpectedCheck 'known-ravelry-secrets' -ExpectedDetail 'found in 1 checked file(s)' -ForbiddenOutput 'synthetic-spacing-value' -PassMessage 'whitespace-delimited properties are checked without disclosing values' -Mutate {
+            param($fixture)
+            Set-FileText (Join-Path $fixture 'debug.credentials.properties') 'ravelry_client_secret  synthetic-spacing-value'
+            Set-FileText (Join-Path $fixture 'gradle.properties') 'sample=synthetic-spacing-value'
         }
 
         Test-Mutation -Name 'escaped-debug-property' -ExpectedStatus 'FAIL' -ExpectedCheck 'known-ravelry-secrets' -ExpectedDetail 'found in 2 checked file(s)' -ForbiddenOutput @('synthetic-escaped-value', 'synthetic-\u0065scaped-value') -PassMessage 'both configured property representations are checked without disclosing values' -Mutate {

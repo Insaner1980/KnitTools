@@ -263,8 +263,9 @@ class MainActivity : AppCompatActivity() {
     @Composable
     @Suppress("kotlin:S3776") // Aktivointipyynnöt käsitellään yhdessä activityn juurisisällössä.
     private fun MainActivityContent() {
-        val storedAppLanguageApplied by
-            preferencesManager.storedAppLanguageApplied.collectAsStateWithLifecycle()
+        val languageApplied by preferencesManager.storedAppLanguageApplied.collectAsStateWithLifecycle()
+        val languageFallback by preferencesManager.startupLanguageFallback.collectAsStateWithLifecycle()
+        val languageReady = languageApplied || languageFallback
         val prefs by preferencesManager.preferences.collectAsStateWithLifecycle(initialValue = null)
         val proState by proManager.proState.collectAsStateWithLifecycle()
         val proStateReady by proManager.initialStateReady.collectAsStateWithLifecycle()
@@ -291,7 +292,7 @@ class MainActivity : AppCompatActivity() {
         var onboardingVisible by remember { mutableStateOf(true) }
         var pdfSurfaceReady by remember { mutableStateOf(false) }
         val startupReady =
-            storedAppLanguageApplied &&
+            languageReady &&
                 prefs != null &&
                 launchRequestsReady &&
                 startupSplashRemoved &&
@@ -305,7 +306,7 @@ class MainActivity : AppCompatActivity() {
         // Register before either asynchronous language/theme early return. This does not hold the splash.
         val currentStartupReady by rememberUpdatedState(startupReady)
         ReportDrawnWhen { currentStartupReady }
-        if (!storedAppLanguageApplied) return
+        if (!languageReady) return
         val isDarkTheme = prefs.resolveStartupDarkTheme(isSystemInDarkTheme()) ?: return
 
         SideEffect {

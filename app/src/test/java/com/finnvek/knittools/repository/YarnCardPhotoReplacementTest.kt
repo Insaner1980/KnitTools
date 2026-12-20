@@ -17,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -256,15 +257,17 @@ class YarnCardPhotoReplacementTest {
             var pruneCalled = false
             val dispatcher = StandardTestDispatcher(testScheduler)
             every { context.filesDir } returns filesDir
-            coEvery { yarnDao.getCard(5L) } returns YarnCardEntity(id = 5L, photoUri = oldPhotoUri)
+            val cards = MutableStateFlow(listOf(YarnCardEntity(id = 5L, photoUri = oldPhotoUri)))
+            coEvery { yarnDao.getCard(5L) } answers { cards.value.single() }
             every { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
             coEvery { yarnDao.updatePhotoUri(5L, copiedPhotoUri) } coAnswers {
                 updateStarted.complete(Unit)
                 allowUpdate.await()
+                cards.value = listOf(cards.value.single().copy(photoUri = copiedPhotoUri))
                 1
             }
-            every { yarnDao.getAllCards() } returns flowOf(emptyList())
-            every { storage.pruneUnreferencedPhotos(context, emptySet()) } answers {
+            every { yarnDao.getAllCards() } returns cards
+            every { storage.pruneUnreferencedPhotos(context, setOf(copiedPhotoUri)) } answers {
                 pruneCalled = true
             }
             val repository =

@@ -35,11 +35,10 @@ class NeedleSizeRuntimeTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("12,5")
         rule.onNodeWithText("17").performScrollTo().assertIsDisplayed()
         val image = rule.onRoot().captureToImage().asAndroidBitmap()
-        File(
-            rule.activity.getExternalFilesDir(null),
-            "needle-${if (dark) "dark" else "light"}.png",
-        ).outputStream().use {
-            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        val directory = checkNotNull(rule.activity.getExternalFilesDir(null))
+        val output = File(directory, "needle-${if (dark) "dark" else "light"}.png")
+        output.outputStream().use {
+            check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) { "Failed to write $output" }
         }
     }
 }

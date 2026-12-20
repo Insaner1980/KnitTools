@@ -245,7 +245,15 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             val photos = MutableStateFlow(listOf(photo))
             val decode = CompletableDeferred<Boolean>()
             every { photoRepository.getLatestPhotos(7L) } returns photos
-            coEvery { photoRepository.canDisplayComparisonPhoto(photo) } coAnswers { decode.await() }
+            var cancelled = false
+            coEvery { photoRepository.canDisplayComparisonPhoto(photo) } coAnswers {
+                try {
+                    decode.await()
+                } catch (failure: kotlinx.coroutines.CancellationException) {
+                    cancelled = true
+                    throw failure
+                }
+            }
             viewModel.selectProject(observedProject.value)
             advanceUntilIdle()
             assertEquals(listOf(photo), viewModel.uiState.value.latestPhotos)
@@ -253,6 +261,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
 
             photos.value = listOf(replacement, photo)
             advanceUntilIdle()
+            assertTrue(cancelled)
             decode.complete(true)
             advanceUntilIdle()
             assertFalse(viewModel.uiState.value.showCountRecoveryHint)

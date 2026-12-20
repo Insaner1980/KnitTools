@@ -32,12 +32,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ProjectFolder
 import com.finnvek.knittools.domain.model.ProjectFolderFilter
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
@@ -52,6 +54,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 class ProjectFolderComponentsTest {
+    private val saveLabel get() = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.save)
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -103,7 +107,8 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("Folders").assertIsDisplayed()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithText(context.getString(R.string.folder_sheet_title)).assertIsDisplayed()
         composeRule
             .onNodeWithContentDescription("All projects. Virtual view of every project.")
             .assertIsDisplayed()
@@ -137,13 +142,13 @@ class ProjectFolderComponentsTest {
         composeRule.onNodeWithText("Maximum 50 characters").assertIsDisplayed()
         val required = composeRule.onNodeWithText("Enter a folder name.")
         required.assertDoesNotExist()
-        composeRule.onNodeWithText("Save").assertIsNotEnabled()
+        composeRule.onNodeWithText(saveLabel).assertIsNotEnabled()
         val name = composeRule.onNodeWithContentDescription("Folder name")
         name.performTextReplacement(" ")
         required.assertIsDisplayed()
         composeRule.onNodeWithText("Maximum 50 characters").assertDoesNotExist()
         name.performTextReplacement("Gifts")
-        composeRule.onNodeWithText("Save").assertIsEnabled().performClick()
+        composeRule.onNodeWithText(saveLabel).assertIsEnabled().performClick()
         composeRule.runOnIdle { assertEquals("Gifts", confirmedName) }
         captureScreenshot("rename-dialog-validation-light")
     }
@@ -314,7 +319,7 @@ class ProjectFolderComponentsTest {
 
         composeRule.onNodeWithText("Create folder").assertIsDisplayed()
         composeRule.onNodeWithText("Folder name already in use.").assertIsDisplayed()
-        composeRule.onNodeWithText("Save").assertIsNotEnabled()
+        composeRule.onNodeWithText(saveLabel).assertIsNotEnabled()
         captureScreenshot("create-folder-duplicate-light")
     }
 
@@ -339,11 +344,11 @@ class ProjectFolderComponentsTest {
             composeRule.onNodeWithContentDescription("Folder name").performTouchInput { click() }
             composeRule.waitUntil(timeoutMillis = 5_000) { isKeyboardVisible() }
             composeRule
-                .onNode(hasText("Save") and hasClickAction())
+                .onNode(hasText(saveLabel) and hasClickAction())
                 .assertIsDisplayed()
             captureScreenshot("create-folder-ime-open-light")
             composeRule
-                .onNode(hasText("Save") and hasClickAction())
+                .onNode(hasText(saveLabel) and hasClickAction())
                 .performTouchInput { click() }
             composeRule.runOnIdle { assertEquals("Gifts", createdName) }
         } finally {
@@ -402,6 +407,7 @@ class ProjectFolderComponentsTest {
 
     @Test
     fun bulkMoveAndLongFolderRowsRemainReachableAtNarrowLargeFont() {
+        var destination: Long? = null
         val longFolders =
             (1L..7L).map { index ->
                 ProjectFolder(
@@ -428,7 +434,7 @@ class ProjectFolderComponentsTest {
                                 isLoading = false,
                                 errorMessage = null,
                                 isMoving = false,
-                                onMoveToFolder = {},
+                                onMoveToFolder = { destination = it },
                                 onRetry = {},
                                 onDismiss = {},
                             )
@@ -443,6 +449,8 @@ class ProjectFolderComponentsTest {
             .onNodeWithText("Long project organization folder name number 1")
             .assertHeightIsAtLeast(48.dp)
         captureScreenshot("move-folder-bulk-dark-large-font-narrow")
+        composeRule.onNodeWithText(longFolders.last().name).performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(7L, destination) }
     }
 
     // CPD-ON
@@ -458,7 +466,7 @@ class ProjectFolderComponentsTest {
         composeRule.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         awaitCommittedFrame(instrumentation)
-        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+        val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "Capture failed for $name" }
         val outputDir = File(instrumentation.targetContext.cacheDir, SCREENSHOT_DIRECTORY).apply { mkdirs() }
         val output = File(outputDir, "$name.png")
         FileOutputStream(output).use { stream ->

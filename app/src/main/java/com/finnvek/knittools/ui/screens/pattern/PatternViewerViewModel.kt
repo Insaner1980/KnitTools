@@ -241,7 +241,20 @@ class PatternViewerViewModel
         }
 
         fun retryDocumentSelection() {
-            documents.value?.let(::reconcileDocumentSelection)
+            val selection = currentDocumentSelection
+            val id = selection.documentId
+            if (id == null || documentAvailability.value[id] != false) {
+                documents.value?.let(::reconcileDocumentSelection)
+                return
+            }
+            runDocumentMutation(
+                mutation = { documentRepository.select(projectId, id) },
+                shouldPublishResult = { currentDocumentSelection == selection },
+                onSuccess = {
+                    documentAvailability.update { it + (id to true) }
+                    initialDocumentSelectionApplied = true
+                },
+            )
         }
 
         fun selectDocument(

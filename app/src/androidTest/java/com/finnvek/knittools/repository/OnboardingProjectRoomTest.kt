@@ -95,11 +95,11 @@ class OnboardingProjectRoomTest {
                     } finally {
                         pdf.close()
                     }
+                    val injected = IllegalStateException("Receipt write failed")
                     val failingDao =
                         object : CounterProjectDao by database.counterProjectDao() {
-                            override suspend fun insertOnboardingProject(receipt: OnboardingProjectEntity) {
-                                error("Receipt write failed")
-                            }
+                            override suspend fun insertOnboardingProject(receipt: OnboardingProjectEntity): Unit =
+                                throw injected
                         }
                     val draft =
                         OnboardingDraft(
@@ -112,11 +112,11 @@ class OnboardingProjectRoomTest {
                             pdfName = "Pattern",
                         )
                     val before = database.auditSnapshot()
-                    assertTrue(
+                    val failure =
                         runCatching {
                             fixture.counterRepository(projectDao = failingDao).createOnboardingProject(draft, false)
-                        }.isFailure,
-                    )
+                        }.exceptionOrNull()
+                    assertTrue(generateSequence(failure) { it.cause }.any { it === injected })
                     assertEquals(before, database.auditSnapshot())
                     assertTrue(file.exists())
                     val result = fixture.counterRepository().createOnboardingProject(draft, false)

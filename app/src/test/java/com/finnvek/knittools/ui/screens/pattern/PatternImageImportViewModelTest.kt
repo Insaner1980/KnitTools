@@ -433,20 +433,21 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
     fun `late preview failure keeps conversion and attachment busy`() =
         runTest {
             val page = page("first")
+            val second = page("second")
             val outputUri = "file:///pattern_pdfs/7/generated.pdf"
             val handle =
                 SavedStateHandle(
                     mapOf(
                         "pattern_image_project_id" to 7L,
                         "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page, second)),
                     ),
                 )
             val viewModel = viewModel(handle)
             val conversion = CompletableDeferred<Pair<String, String>>()
             val attachment = CompletableDeferred<ProjectDocumentMutationResult>()
-            every { storage.hasCreationSpace(context, page.byteCount) } returns true
-            coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } coAnswers {
+            every { storage.hasCreationSpace(context, page.byteCount + second.byteCount) } returns true
+            coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page, second), any(), any()) } coAnswers {
                 conversion.await()
             }
             coEvery { repository.attachPattern(7L, outputUri, PHOTO_LABEL, 0, null, true) } coAnswers {
@@ -461,7 +462,8 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
             val convertingState = viewModel.uiState.value
             conversion.complete(outputUri to "generated.pdf")
             runCurrent()
-            viewModel.markPreviewFailed(page.id)
+            viewModel.markPreviewFailed(second.id)
+            runCurrent()
             val attachingState = viewModel.uiState.value
             attachment.complete(ProjectDocumentMutationResult.AlreadyAttached)
             advanceUntilIdle()
@@ -471,6 +473,7 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
             assertEquals(setOf(page.id), convertingState.invalidPageIds)
             assertEquals(PatternImageImportPhase.ATTACHING, attachingState.phase)
             assertTrue(attachingState.isBusy)
+            assertEquals(setOf(page.id), attachingState.invalidPageIds)
             assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
             verify(exactly = 0) { storage.deleteStagedPage(any()) }
         }
@@ -703,6 +706,7 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
             assertEquals(PatternImageImportPhase.CANCELLED, vm.uiState.value.phase)
             assertTrue(vm.uiState.value.closeReady)
             assertFalse("pattern_image_pending_output" in handle.keys())
+            verify(exactly = 1) { analytics.track(UsageEvent.PDF_IMPORT_CANCELLED, UsageDetail.SOURCE_GALLERY) }
             coVerify(exactly = 1) { repository.deleteUnreferencedPatternPdf(output) }
         }
 
@@ -909,6 +913,7 @@ class PatternImageImportTrialTest : PatternImageImportTestFixture() {
     @Test
     fun `new camera and gallery admission reject an expired trial even with an old active presentation`() =
         runTest(dispatcher) {
+            every { proManager.initialStateReady } returns MutableStateFlow(true)
             every { proManager.proState } returns MutableStateFlow(ProState(ProStatus.TRIAL_ACTIVE))
             every { proManager.hasCurrentFeature(ProFeature.PATTERN_CAMERA_SCAN) } returns false
             val model = viewModel()

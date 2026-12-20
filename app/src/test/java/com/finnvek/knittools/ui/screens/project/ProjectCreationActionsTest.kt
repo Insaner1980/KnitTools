@@ -278,13 +278,15 @@ class ProjectCreationActionsTest {
             val receipt = ProjectCreationResult.Created(7L, wasFirstProject = true, alreadyExisted = true)
             val restored = SavedStateHandle(mapOf(PENDING_KEY to draft)).serializedCopy()
             every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns false
-            coEvery { repository.getActiveProjectCount() } returns 1
+            coEvery { repository.getActiveProjectCount() } throws
+                AssertionError("Receipt must resolve before project limit")
             coEvery { repository.findProjectCreationResult(draft.attemptId) } returns receipt
             coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), any()) } returns receipt
             val events = mutableListOf<UsageEvent>()
             val actions = actions(restored, UsageAnalytics { events += it })
             runCurrent()
-
+            coVerify(exactly = 1) { repository.findProjectCreationResult(draft.attemptId) }
+            coVerify(exactly = 0) { repository.getActiveProjectCount() }
             coVerify(exactly = 1) {
                 repository.createProject(
                     any(),

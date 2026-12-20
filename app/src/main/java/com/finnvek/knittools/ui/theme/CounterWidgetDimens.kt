@@ -32,6 +32,9 @@ object CounterWidgetDimens {
     val SmallNameSize = 11.sp
     val CaptionSize = 10.sp
     val SmallCountSize = 22.sp
+
+    fun compactCountSize(count: Int) = (82f / count.toString().length).coerceAtMost(SmallCountSize.value).sp
+
     val StackedCountSize = 28.sp
     val CountSize = 30.sp
     val LargeCountSize = 48.sp

@@ -496,6 +496,22 @@ class ProjectFoldersViewModelTest {
         }
 
     @Test
+    fun `reselecting the same project does not retry an earlier move`() =
+        runTest {
+            val vm = viewModel()
+            vm.enterMultiSelectMode(1L)
+            coEvery { folderRepository.moveProjects(setOf(1L), 2L) } returns
+                ProjectFolderMutationResult.PersistenceFailure
+            vm.moveSelectedProjects(2L)
+
+            vm.exitMultiSelectMode()
+            vm.enterMultiSelectMode(1L)
+            vm.retryFolderMove()
+
+            coVerify(exactly = 1) { folderRepository.moveProjects(setOf(1L), 2L) }
+        }
+
+    @Test
     fun `retrying a failed bulk move repeats the original Unfiled request`() =
         runTest {
             val vm = viewModel()

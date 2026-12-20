@@ -85,12 +85,16 @@ class ProjectDocumentRuntimeIntegrationTest {
             assertOwnedDataIsIsolated(projectId, documentA, documentB)
 
             assertEquals(ProjectDocumentMutationResult.Reordered, repository.moveEarlier(projectId, documentC.id))
+            val reordered = repository.getDocuments(projectId)
+            assertEquals(listOf(documentA.id, documentC.id, documentB.id), reordered.map { it.id })
+            assertEquals(listOf(0, 1, 2), reordered.map { it.sortOrder })
             assertEquals(ProjectDocumentMutationResult.PrimaryChanged, repository.setPrimary(projectId, documentC.id))
             val orderBeforeReopen = repository.getDocuments(projectId).map(ProjectDocument::id)
 
             database.close()
             openDatabase()
 
+            assertOwnedDataIsIsolated(projectId, documentA, documentB)
             assertEquals(orderBeforeReopen, repository.getDocuments(projectId).map(ProjectDocument::id))
             assertEquals(documentC.id, repository.getPrimary(projectId)?.id)
             assertEquals(8, repository.getDocument(documentA.id)?.currentPage)

@@ -460,13 +460,23 @@ class BillingManagerTest : BillingManagerTestFixture() {
             mockkStatic("com.android.billingclient.api.BillingClientKotlinKt")
             val client = mockk<BillingClient>(relaxed = true)
             val response = CompletableDeferred<ProductDetailsResult>()
-            coEvery { client.queryProductDetails(any()) } coAnswers { response.await() }
+            var cancelled = false
+            coEvery { client.queryProductDetails(any()) } coAnswers {
+                try {
+                    response.await()
+                } catch (failure: kotlinx.coroutines.CancellationException) {
+                    cancelled = true
+                    throw failure
+                }
+            }
             val manager = createManager(client)
             manager.retryProductDetails()
             manager.retryProductDetails()
             assertEquals(BillingProductStatus.Loading, manager.productStatus.value)
             coVerify(exactly = 1) { client.queryProductDetails(any()) }
             manager.destroy()
+            runCurrent()
+            assertTrue(cancelled)
             response.complete(productResult(launchProduct(1_000, 2_000)))
             runCurrent()
             assertNull(manager.selectedOffer.value)
@@ -536,6 +546,7 @@ class BillingManagerRestoreTest : BillingManagerTestFixture() {
             val restore = async { manager.restorePurchasesWithResult() }
             runCurrent()
             assertFalse(restore.isCompleted)
+            coVerify(exactly = 0) { billingClient.queryPurchasesAsync(any()) }
 
             val readyField = BillingManager::class.java.getDeclaredField("initialConnectionReady")
             readyField.isAccessible = true

@@ -20,6 +20,7 @@ import com.finnvek.knittools.domain.model.YarnCard
 import com.finnvek.knittools.domain.model.YarnCardStatus
 import com.finnvek.knittools.domain.model.YarnUsageAmounts
 import com.finnvek.knittools.domain.model.YarnUsageSource
+import com.finnvek.knittools.domain.model.parseYarnCardIds
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
@@ -687,13 +688,14 @@ class AuditPart07YarnBoundaryTest(
     private suspend fun assertReciprocal() {
         val cards = yarn.getAllCards().first()
         val projects = database.counterProjectDao().getAllProjectsOnce()
+        val links = projects.associate { it.id to parseYarnCardIds(it.yarnCardIds) }
         cards.forEach { card ->
-            val owners = projects.filter { card.id.toString() in it.yarnCardIds.split(',') }.map { it.id }
+            val owners = links.filterValues { card.id in it }.keys.toList()
             assertEquals(card.linkedProjectId?.let { listOf(it) }.orEmpty(), owners)
         }
-        projects.forEach { project ->
-            project.yarnCardIds.split(',').filter { it.isNotEmpty() }.forEach { id ->
-                assertEquals(project.id, cards.single { it.id == id.toLong() }.linkedProjectId)
+        links.forEach { (projectId, ids) ->
+            ids.forEach { id ->
+                assertEquals(projectId, cards.single { it.id == id }.linkedProjectId)
             }
         }
         assertEquals(13, requireNotNull(database.counterProjectDao().getProject(3)).count)

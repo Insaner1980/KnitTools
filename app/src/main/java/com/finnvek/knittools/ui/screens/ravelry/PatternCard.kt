@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.screens.ravelry
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -172,20 +171,7 @@ internal fun PatternAvailabilityBadge(availability: PatternAvailability) {
             }
         }
     val text = stringResource(patternAvailabilityLabelRes(availability))
-    Box(
-        modifier =
-            Modifier
-                .background(
-                    color = containerColor,
-                    shape = RoundedCornerShape(4.dp),
-                ).padding(horizontal = 6.dp, vertical = 2.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
-        )
-    }
+    BadgePill(text = text, containerColor = containerColor, contentColor = contentColor, uppercase = false)
 }
 
 internal fun patternAvailabilityLabelRes(availability: PatternAvailability): Int =

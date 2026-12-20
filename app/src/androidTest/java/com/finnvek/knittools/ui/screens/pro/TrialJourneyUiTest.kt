@@ -34,6 +34,8 @@ import com.finnvek.knittools.ui.components.ProPromptSheet
 import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -49,6 +51,7 @@ class TrialJourneyUiTest {
     private val app get() = ApplicationProvider.getApplicationContext<App>()
     private val manager get() = app.proManager.get()
     private val store = ViewModelStore()
+    private val testScope = MainScope()
 
     @Before
     fun setUp() {
@@ -60,6 +63,7 @@ class TrialJourneyUiTest {
 
     @After
     fun tearDown() {
+        testScope.cancel()
         store.clear()
         if (ProPolicyTestControl.isActive) {
             try {
@@ -84,7 +88,11 @@ class TrialJourneyUiTest {
         store.put("upgrade", viewModel)
         compose.setContent {
             KnitToolsTheme {
-                ProUpgradeScreen(onBack = {}, onPurchase = { _, _ -> }, viewModelProvider = { viewModel })
+                ProUpgradeScreen(
+                    onBack = {},
+                    onPurchase = { _, _ -> error("Unexpected purchase") },
+                    viewModelProvider = { viewModel },
+                )
             }
         }
         compose.onNodeWithText(app.getString(R.string.pro_demo_code)).performScrollTo().performClick()
@@ -101,9 +109,9 @@ class TrialJourneyUiTest {
     @Test
     fun promptQueuesStartedJourneyBeforeResumingItsPendingActionOnce() {
         val coordinator = TrialJourneyCoordinator()
-        val trialManager = TrialManager(app, Dispatchers.IO)
+        val trialManager = TrialManager(app, Dispatchers.IO, applicationScope = testScope)
         val billingManager = app.billingManager.get()
-        val delayedManager = ProManager(trialManager, billingManager, ProDemoAccess(app))
+        val delayedManager = ProManager(trialManager, billingManager, ProDemoAccess(app), testScope)
         val viewModel = ProPromptViewModel(delayedManager, trialManager, coordinator, billingManager)
         store.put("prompt", viewModel)
         val visible = mutableStateOf(true)

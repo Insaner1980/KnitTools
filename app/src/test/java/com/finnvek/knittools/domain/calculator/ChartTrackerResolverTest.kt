@@ -64,7 +64,8 @@ class ChartTrackerResolverTest {
 
     @Test
     fun `missing extra counter yields explicit unavailable state`() {
-        val result = resolveChartTrackerHighlight(tracker(), counterValue = null)
+        val extra = tracker().copy(counterType = ChartCounterType.EXTRA, extraCounterId = 99L)
+        val result = resolveChartTrackerHighlight(extra, counterValue = null)
 
         assertFalse(result.counterAvailable)
         assertTrue(result.cells.isEmpty())

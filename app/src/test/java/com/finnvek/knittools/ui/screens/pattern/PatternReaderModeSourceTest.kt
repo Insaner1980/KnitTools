@@ -14,8 +14,8 @@ class PatternReaderModeSourceTest {
                 .blockBetween("android:name=\".MainActivity\"", "</activity>")
                 .split("</intent-filter>")
                 .filter { it.contains("android:mimeType=\"application/pdf\"") }
-        val viewFilter = pdfFilters.single { it.contains("android.intent.action.VIEW") }
-        val sendFilter = pdfFilters.single { it.contains("android.intent.action.SEND") }
+        val viewFilter = pdfFilters.single { it.contains("android:name=\"android.intent.action.VIEW\"") }
+        val sendFilter = pdfFilters.single { it.contains("android:name=\"android.intent.action.SEND\"") }
 
         assertTrue(viewFilter.contains("android:scheme=\"content\""))
         assertFalse(viewFilter.contains("android.intent.action.SEND"))

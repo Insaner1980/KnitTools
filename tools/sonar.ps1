@@ -6,6 +6,9 @@ param(
 
     [switch]$AllowExternalUpload,
 
+    [ValidatePattern('^[A-Za-z0-9._/-]+\z')]
+    [string]$AnalysisBranch,
+
     [ValidateRange(1, 86400)]
     [int]$GradleTimeoutSeconds = 3600,
 
@@ -134,6 +137,13 @@ if ([string]::IsNullOrWhiteSpace($projectKey)) {
     throw "sonar.projectKey puuttuu sonar-project.properties-tiedostosta."
 }
 
+$gradleArguments = @("sonar", "--console=plain")
+$issueArguments = @("list", "issues", "--project", $projectKey, "--statuses", "OPEN,CONFIRMED", "--format", "json")
+if ($AnalysisBranch) {
+    $gradleArguments += "-Dsonar.branch.name=$AnalysisBranch"
+    $issueArguments += @("--branch", $AnalysisBranch)
+}
+
 if ($PlanOnly) {
     Write-Output @(
         "sonar"
@@ -141,6 +151,7 @@ if ($PlanOnly) {
         "  - voi lähettää lähdekoodia ja analyysimetatietoa ulkoiseen palveluun"
         "  - varsinainen ajo vaatii -AllowExternalUpload"
         "  - project: $projectKey"
+        if ($AnalysisBranch) { "  - branch: $AnalysisBranch" }
     )
     exit 0
 }
@@ -151,6 +162,7 @@ Set-Content -LiteralPath $scanReport -Encoding utf8 -Value @(
     "sonar"
     "Root: $repoRoot"
     "Project: $projectKey"
+    if ($AnalysisBranch) { "Branch: $AnalysisBranch" }
     "Command: reports/sonar.txt :: ./gradlew sonar"
     "Started: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     ""
@@ -189,7 +201,7 @@ try {
         Import-SharedCheckerModule -ModuleName "CheckRuntime"
         $scanResult = Invoke-ManagedProcess `
             -Executable (Join-Path $repoRoot "gradlew.bat") `
-            -Arguments @("sonar", "--console=plain") `
+            -Arguments $gradleArguments `
             -WorkingDirectory $repoRoot `
             -TimeoutSeconds $GradleTimeoutSeconds
         foreach ($streamText in @($scanResult.StandardOutput, $scanResult.StandardError)) {
@@ -223,7 +235,7 @@ try {
         Import-SharedCheckerModule -ModuleName "SonarProjectChecks"
         Invoke-SonarIssueExport `
             -Executable $cliPath `
-            -Arguments @("list", "issues", "--project", $projectKey, "--statuses", "OPEN,CONFIRMED", "--format", "json") `
+            -Arguments $issueArguments `
             -WorkingDirectory $repoRoot `
             -ReportPath $issuesReport | Out-Null
     }

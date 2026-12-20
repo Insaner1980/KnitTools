@@ -26,8 +26,9 @@ class InsightsJourneyEffectsTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private lateinit var listState: LazyListState
     private lateinit var scope: CoroutineScope
-    private val handled = mutableListOf<String>()
-    private var seen = 0
+    private val handled = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    @Volatile private var seen = 0
 
     @Test
     fun offscreenChartIsNotSeenUntilItEntersTheResumedViewport() {
@@ -36,6 +37,7 @@ class InsightsJourneyEffectsTest {
         compose.runOnIdle { assertEquals(0, seen) }
         compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.runOnIdle { scope.launch { listState.scrollToItem(5) } }
+        compose.waitUntil { listState.layoutInfo.visibleItemsInfo.any { it.key == "chart" } }
         compose.runOnIdle { assertEquals(0, seen) }
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitUntil { seen == 1 }
@@ -78,6 +80,7 @@ class InsightsJourneyEffectsTest {
         val state = mutableStateOf(readyState().copy(isPro = false))
         showContent(state)
         compose.runOnIdle { scope.launch { listState.scrollToItem(5) } }
+        compose.waitUntil { listState.layoutInfo.visibleItemsInfo.any { it.key == "chart" } }
         compose.runOnIdle {
             assertEquals(0, seen)
         }

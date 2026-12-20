@@ -10,6 +10,7 @@ import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.PatternAnnotationPageLimitException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,6 +39,20 @@ class PatternAnnotationRepository
                     retryIf = { it !is PatternAnnotationPageLimitException },
                     onReadFailure = onReadFailure,
                 )
+
+        suspend fun awaitReadablePage(
+            layerId: Long,
+            page: Int,
+        ) {
+            dao.observePageChanges(layerId, page).first {
+                try {
+                    dao.getPageBounded(layerId, page)
+                    true
+                } catch (_: PatternAnnotationPageLimitException) {
+                    false
+                }
+            }
+        }
 
         suspend fun getForTextEdit(annotation: PatternAnnotation): PatternAnnotation? =
             dao.getPageBounded(annotation.layerId, annotation.page).firstOrNull { it.id == annotation.id }?.toDomain()

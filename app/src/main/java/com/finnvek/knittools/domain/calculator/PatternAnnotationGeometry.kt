@@ -114,19 +114,12 @@ private fun isPointNearRectangle(
     val bottom = maxOf(shape.start.y, shape.end.y)
     val inside = point.x in left..right && point.y in top..bottom
     if (shape.fillArgb != null && shape.fillAlpha > 0f && inside) return true
-    val nearHorizontal =
-        point.x in (left - tolerance)..(right + tolerance) &&
-            (
-                abs(point.y - top) <= tolerance ||
-                    abs(point.y - bottom) <= tolerance
-            )
-    val nearVertical =
-        point.y in (top - tolerance)..(bottom + tolerance) &&
-            (
-                abs(point.x - left) <= tolerance ||
-                    abs(point.x - right) <= tolerance
-            )
-    return nearHorizontal || nearVertical
+    val otherStart = NormalizedPatternPoint(shape.start.x, shape.end.y)
+    val otherEnd = NormalizedPatternPoint(shape.end.x, shape.start.y)
+    return pointSegmentDistance(point, shape.start, otherStart) <= tolerance ||
+        pointSegmentDistance(point, otherStart, shape.end) <= tolerance ||
+        pointSegmentDistance(point, shape.end, otherEnd) <= tolerance ||
+        pointSegmentDistance(point, otherEnd, shape.start) <= tolerance
 }
 
 private fun isPointNearEllipse(

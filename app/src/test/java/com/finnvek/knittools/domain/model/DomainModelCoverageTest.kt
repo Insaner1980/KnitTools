@@ -59,6 +59,7 @@ class DomainModelCoverageTest {
         assertEquals(CraftType.KNITTING, CraftType.fromPersistedValue("unknown"))
         assertEquals(MainCounterLabelType.ROWS, CraftType.KNITTING.defaultMainCounterLabelType())
         assertEquals(MainCounterLabelType.ROUNDS, CraftType.CROCHET.defaultMainCounterLabelType())
+        assertEquals(MainCounterLabelType.ROUNDS, CounterProject(craftType = CraftType.CROCHET).mainCounterLabelType)
 
         assertEquals(MainCounterLabelType.REPEATS, MainCounterLabelType.fromPersistedValue("REPEATS"))
         assertEquals(MainCounterLabelType.ROWS, MainCounterLabelType.fromPersistedValue(null))

@@ -320,6 +320,7 @@ class WebPatternTextTest {
         val nested = parseWebPatternSharedText("([($first)])", null) as WebPatternShareParseResult.WebLink
         assertEquals(first, nested.url.originalUrl)
         assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("($first)($second)", null))
+        assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("($first),($second)", null))
         assertEquals(WebPatternShareParseResult.Ambiguous, parseWebPatternSharedText("(($first))[$second]", null))
 
         val embedded = "https://example.com/chart?next=($second)"

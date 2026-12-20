@@ -140,12 +140,14 @@ class PatternDocumentStoragePdfImportTest {
             val pdf = fixture.newFile("chart.pdf").also(::writeOnePagePdf)
             val (readEnd, writeEnd) = ParcelFileDescriptor.createPipe()
             val pipeOpened = CountDownLatch(1)
+            val projectOpened = CountDownLatch(1)
             val sourceContext =
                 providerContext { uri ->
                     if (uri == PROVIDER_URI) {
                         pipeOpened.countDown()
                         AssetFileDescriptor(readEnd, 0L, AssetFileDescriptor.UNKNOWN_LENGTH)
                     } else {
+                        projectOpened.countDown()
                         AssetFileDescriptor(
                             ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY),
                             0L,
@@ -170,6 +172,7 @@ class PatternDocumentStoragePdfImportTest {
                         }
                     runCurrent()
                     assertTrue(queued.isActive)
+                    assertEquals(1L, projectOpened.count)
                     assertFalse(targetDirectory.exists())
                     writer.write(pdf.readBytes())
                     queued
@@ -178,6 +181,7 @@ class PatternDocumentStoragePdfImportTest {
             for (result in listOf(shared.await(), project.await())) {
                 assertArrayEquals(pdf.readBytes(), File(requireNotNull(result?.toUri()?.path)).readBytes())
             }
+            assertEquals(0L, projectOpened.count)
         }
 
     private fun providerContext(open: (Uri) -> AssetFileDescriptor): Context =

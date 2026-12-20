@@ -223,8 +223,24 @@ class YarnCardRepositoryDomainApiTest {
         runTest {
             val yarnDao = mockk<com.finnvek.knittools.data.local.YarnCardDao>(relaxed = true)
             var stored = YarnCardEntity(id = 5L, yarnName = "Sock", quantityInStash = 3)
-            coEvery { yarnDao.getCard(5L) } answers { stored }
+            var transactionActive = false
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        transactionActive = true
+                        try {
+                            return block()
+                        } finally {
+                            transactionActive = false
+                        }
+                    }
+                }
+            coEvery { yarnDao.getCard(5L) } answers {
+                check(transactionActive)
+                stored
+            }
             coEvery { yarnDao.updateQuantity(5L, any()) } answers {
+                check(transactionActive)
                 stored = stored.copy(quantityInStash = secondArg())
                 1
             }
@@ -233,7 +249,7 @@ class YarnCardRepositoryDomainApiTest {
                     yarnDao,
                     RepositoryDomainFakeCounterProjectDao(),
                     context,
-                    ImmediateDatabaseTransactionRunner,
+                    runner,
                     UnconfinedTestDispatcher(testScheduler),
                 )
 

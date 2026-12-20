@@ -78,16 +78,18 @@ class PatternPdfExporterTest {
                         rendered.pageCount,
                     ) { page -> assertEquals(original.pageSize(page), rendered.pageSize(page)) }
                     val annotatedPage = rendered.renderPage(0, targetWidth = 300)
+                    val plainPage = original.renderPage(0, targetWidth = 300)
                     try {
                         assertTrue(
-                            (30..270).any { x ->
-                                (40..120).any { y ->
-                                    Color.red(annotatedPage.getPixel(x, y)) <
-                                        128
+                            (31..269).any { x ->
+                                (41..119).any { y ->
+                                    Color.red(annotatedPage.getPixel(x, y)) < 128 &&
+                                        Color.red(plainPage.getPixel(x, y)) >= 128
                                 }
                             },
                         )
                     } finally {
+                        plainPage.recycle()
                         annotatedPage.recycle()
                     }
                 }
@@ -549,7 +551,7 @@ class PatternPdfExporterTest {
             payload =
                 TextBoxPayload(
                     bounds = NormalizedPatternBounds(0.1f, 0.1f, 0.9f, 0.3f),
-                    text = "Neulehuomautus: ääkköset ✓",
+                    text = "ÄäÖöÅå ✓",
                     textSizeSp = 24f,
                     textArgb = Color.BLACK,
                 ),

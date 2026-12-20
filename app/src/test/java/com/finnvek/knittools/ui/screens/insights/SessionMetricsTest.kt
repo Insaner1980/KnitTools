@@ -11,6 +11,17 @@ import java.time.ZonedDateTime
 
 class SessionMetricsTest {
     @Test
+    fun defaultWorkedRowsClampWithoutWrappingAndExplicitDeltasSurvive() {
+        fun session(
+            start: Int,
+            end: Int,
+        ) = KnitSession(projectId = 1, startedAt = 0, endedAt = 1, startRow = start, endRow = end, durationMinutes = 0)
+        assertEquals(Int.MAX_VALUE, session(Int.MIN_VALUE, Int.MAX_VALUE).rowsWorked)
+        assertEquals(0, session(Int.MAX_VALUE, Int.MIN_VALUE).rowsWorked)
+        assertEquals(-2, session(2, 0).copy(rowsWorked = -2).rowsWorked)
+    }
+
+    @Test
     fun `pace includes fractional seconds from another session in the same day`() {
         val zone = ZoneId.of("UTC")
         val date = LocalDate.of(2026, 1, 5)
@@ -104,6 +115,22 @@ class SessionMetricsTest {
         assertEquals(expected, SessionMetrics.dailyActivitySeconds(listOf(session), firstDate, zone))
         val pace = SessionMetrics.paceBuckets(listOf(session), null, PaceGroupingInterval.DAY, zone)
         assertEquals(expected, pace.mapValues { it.value.totalSeconds })
+
+        val device = ZoneId.of("UTC")
+        val cutoff =
+            firstDate
+                .plusDays(1)
+                .atStartOfDay(device)
+                .toInstant()
+                .toEpochMilli()
+        val summary = SessionMetrics.summarize(listOf(session), cutoff, device)
+        assertEquals(600L, summary.totalSeconds)
+        assertEquals(1L, summary.totalRows)
+        for (interval in PaceGroupingInterval.entries) {
+            val filtered = SessionMetrics.paceBuckets(listOf(session), cutoff, interval, device)
+            assertEquals(600L, filtered.values.sumOf { it.totalSeconds })
+            assertEquals(1L, filtered.values.sumOf { it.totalRows })
+        }
     }
 
     @Test

@@ -92,6 +92,11 @@ test("share checks the final stream and an unconditional read-grant expression",
   const clip = 'clipData = ClipData.newRawUri("label", firstUri); ';
   for (const body of [
     grant + clip + "putExtra(Intent.EXTRA_STREAM, secondUri)",
+    grant + clip + "this.flags = 0",
+    grant + clip + "this.removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)",
+    grant + clip + "this.clipData = null",
+    "val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION; " + clip,
+    grant + "var " + clip,
     grant + "firstUri = secondUri; " + clip,
     grant + clip + "setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION.inv())",
     clip + "flags = flags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv()",
@@ -99,6 +104,7 @@ test("share checks the final stream and an unconditional read-grant expression",
     assert.equal(androidUriShareWithoutClipData.match(start + body + " }", productionPath).length, 1, body);
   }
   assert.deepEqual(androidUriShareWithoutClipData.match(start + grant + clip + " }", productionPath), []);
+  assert.deepEqual(androidUriShareWithoutClipData.match(start + "this." + grant + "this." + clip + " }", productionPath), []);
 });
 
 test("share scan retains executable Kotlin templates and skips their literal text", () => {

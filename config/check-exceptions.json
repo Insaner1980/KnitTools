@@ -1256,6 +1256,7 @@
         "sql.execSQL( \"INSERT INTO progress_photos (projectId, photoUri, rowNumber, note, createdAt) VALUES (?, 'file:///progress-' || ? || '.jpg', 4, 'Progress', 100)\", arrayOf(projectId, projectId), )",
         "sql.execSQL( \"INSERT INTO yarn_cards (brand, yarnName, fiberContent, weightGrams, lengthMeters, needleSize, gaugeInfo, colorName, colorNumber, dyeLot, weightCategory, careSymbols, photoUri, createdAt, quantityInStash, status, linkedProjectId) VALUES ('', 'Yarn', '', '', '', '', '', '', '', '', '', 0, '', 100, 1, 'IN_STASH', ?)\", arrayOf(projectId), )",
         "sql.execSQL( \"INSERT INTO project_yarn_notes (projectId, name, description, quantity, notes, savedYarnCardId, createdAt, updatedAt) VALUES (?, 'Yarn', '', 1, '', NULL, 100, 100)\", arrayOf(projectId), )",
+        "sql.execSQL( \"INSERT INTO project_yarn_usage (projectId, projectYarnNoteId, sourceNameSnapshot, \" + \"usedMeters, createdAt, updatedAt) \" + \"SELECT projectId, id, name, 5.0, 100, 100 FROM project_yarn_notes WHERE projectId = ?\", arrayOf(projectId), )",
         "sql.execSQL( \"INSERT INTO row_reminders (projectId, targetRow, repeatInterval, message, isCompleted, createdAt) VALUES (?, 5, NULL, 'Reminder', 0, 100)\", arrayOf(projectId), )",
         "sql.execSQL( \"INSERT INTO project_counters (projectId, name, count, stepSize, repeatAt, sortOrder, createdAt, counterType, linkedToMainCounter) VALUES (?, 'Counter', 1, 1, NULL, 0, 100, 'COUNT_UP', 0)\", arrayOf(projectId), )"
       ]
@@ -1472,7 +1473,7 @@
         "db.execSQL(\"DELETE FROM saved_patterns WHERE id = 21\")",
         "db.execSQL(\"DELETE FROM counter_projects WHERE id = 3\")",
         "db.execSQL( \"\"\" INSERT INTO project_documents ( projectId, savedPatternId, documentKey, label, localPdfUri, sortOrder, isPrimary, currentPage, rowMapping, readingLineEnabled, readingLineYFraction, readingLineFollowCurrentRow, verticalReadingGuideEnabled, verticalReadingGuideXFraction, createdAt, updatedAt ) VALUES (4, NULL, 'second-primary', 'Second', 'content://second.pdf', 1, 1, 0, NULL, 0, 0.5, 1, 0, 0.5, 1000, 1000) \"\"\".trimIndent(), )",
-        "db.execSQL( \"\"\" INSERT INTO project_documents ( projectId, savedPatternId, documentKey, label, localPdfUri, sortOrder, isPrimary, currentPage, rowMapping, readingLineEnabled, readingLineYFraction, readingLineFollowCurrentRow, verticalReadingGuideEnabled, verticalReadingGuideXFraction, createdAt, updatedAt ) VALUES ($values, ${index + 1}, 0, 0, NULL, 0, 0.5, 1, 0, 0.5, 1000, 1000) \"\"\".trimIndent(), )"
+        "db.execSQL( \"\"\" INSERT INTO project_documents ( projectId, savedPatternId, documentKey, label, localPdfUri, sortOrder, isPrimary, currentPage, rowMapping, readingLineEnabled, readingLineYFraction, readingLineFollowCurrentRow, verticalReadingGuideEnabled, verticalReadingGuideXFraction, createdAt, updatedAt ) VALUES ($values, $order, 0, 0, NULL, 0, 0.5, 1, 0, 0.5, 1000, 1000) \"\"\".trimIndent(), )"
       ]
     },
     {
@@ -1532,7 +1533,7 @@
       "selector": "sqlite.execSQL(",
       "findingPath": "app/src/androidTest/java/com/finnvek/knittools/repository/AuditMutationBoundaryTest.kt",
       "findingSelectors": [
-        "sqlite.execSQL( \"CREATE TEMP TRIGGER audit_failure BEFORE $target BEGIN SELECT RAISE(ABORT, 'audit-$prompt'); END\", )",
+        "sqlite.execSQL( \"CREATE TEMP TRIGGER audit_failure $timing $target BEGIN SELECT RAISE(ABORT, 'audit-$prompt'); END\", )",
         "sqlite.execSQL(\"DROP TRIGGER audit_failure\")"
       ]
     },

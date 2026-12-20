@@ -38,7 +38,21 @@ exit "$DELEGATE_TEST_EXIT"
     Push-Location $caller
     try {
         foreach ($name in @('security-check', 'security-check-full')) {
-            foreach ($case in $cases) {
+            $missing = Join-Path $fixture "missing-$name"
+        New-Item -ItemType Directory -Path $missing | Out-Null
+        if (Test-Path -LiteralPath $env:DELEGATE_TEST_OUTPUT) {
+            Remove-Item -LiteralPath $env:DELEGATE_TEST_OUTPUT
+        }
+        $actualExit = & {
+            $PSNativeCommandUseErrorActionPreference = $false
+            & $Bash $launch.Replace('\', '/') (Join-Path $repo "scripts/$name-global.sh").Replace('\', '/') $missing.Replace('\', '/')
+            $LASTEXITCODE
+        }
+        if ($actualExit -ne 2 -or (Test-Path -LiteralPath $env:DELEGATE_TEST_OUTPUT)) {
+            throw "$name / missing delegate: expected exit 2 without a fallback invocation"
+        }
+        Write-Output "PASS $name / missing delegate"
+        foreach ($case in $cases) {
                 foreach ($exitCode in @(0, 37)) {
                     $env:DELEGATE_TEST_EXIT = "$exitCode"
                     if (Test-Path -LiteralPath $env:DELEGATE_TEST_OUTPUT) {

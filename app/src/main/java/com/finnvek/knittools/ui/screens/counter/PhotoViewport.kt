@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -63,10 +64,15 @@ internal data class PhotoViewportState(
         pan: Offset,
         viewport: Size,
         image: Size,
+        centroid: Offset = Offset.Unspecified,
     ): PhotoViewportState {
         if (!zoom.isFinite() || !pan.x.isFinite() || !pan.y.isFinite()) return this
         val nextScale = (scale * zoom).coerceIn(FIT_SCALE, MAX_SCALE)
-        return withTransform(nextScale, offset(viewport, image) + pan, viewport, image)
+        val current = offset(viewport, image)
+        val center = Offset(viewport.width / 2f, viewport.height / 2f)
+        val pivot = if (centroid.isSpecified) centroid - center else Offset.Zero
+        val translated = current + pan + (pivot - current) * (1f - nextScale / scale)
+        return withTransform(nextScale, translated, viewport, image)
     }
 
     fun zoomBy(
@@ -173,8 +179,8 @@ internal fun PhotoViewportFrame(
         val viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         val offset = viewportState.offset(viewport, imageSize)
         val gestures =
-            rememberTransformableState { _, zoom, pan, _ ->
-                updateState { it.transform(zoom, pan, viewport, imageSize) }
+            rememberTransformableState { centroid, zoom, pan, _ ->
+                updateState { it.transform(zoom, pan, viewport, imageSize, centroid) }
             }
         image(
             Modifier

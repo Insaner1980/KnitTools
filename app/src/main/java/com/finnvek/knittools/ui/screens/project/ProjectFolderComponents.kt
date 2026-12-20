@@ -134,11 +134,12 @@ fun ProjectFoldersSheet(
     val createFocusRequester = remember { FocusRequester() }
     val folderFocusRequesters = remember { mutableStateMapOf<Long, FocusRequester>() }
 
-    LaunchedEffect(focusFolderId, focusCreateFolder) {
+    val focusTargetReady = !isLoading && !isMutating && folders.any { it.id == focusFolderId }
+    LaunchedEffect(focusFolderId, focusCreateFolder, focusTargetReady, isMutating) {
         withFrameNanos { }
         when {
-            focusCreateFolder -> createFocusRequester.requestFocus()
-            focusFolderId != null -> folderFocusRequesters[focusFolderId]?.requestFocus()
+            focusCreateFolder && !isMutating -> createFocusRequester.requestFocus()
+            focusTargetReady && focusFolderId != null -> folderFocusRequesters[focusFolderId]?.requestFocus()
         }
     }
 

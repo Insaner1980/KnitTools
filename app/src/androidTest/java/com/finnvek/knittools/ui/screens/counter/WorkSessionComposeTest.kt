@@ -289,6 +289,7 @@ class WorkSessionComposeTest {
             }
         }
         composeRule.onNodeWithText(text(R.string.work_session_discard_and_delete)).assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText(text(R.string.cancel)).assertHeightIsAtLeast(48.dp)
         assertButtonsDoNotOverlap(text(R.string.work_session_discard_and_delete), text(R.string.cancel))
     }
 
@@ -298,7 +299,17 @@ class WorkSessionComposeTest {
     ): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
     private fun assertButtonsDoNotOverlap(vararg labels: String) {
-        val bounds = labels.map { composeRule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+        val bounds =
+            labels.map {
+                val box =
+                    composeRule
+                        .onNodeWithText(it)
+                        .assertIsDisplayed()
+                        .fetchSemanticsNode()
+                        .boundsInRoot
+                assertTrue(box.width > 0f && box.height > 0f)
+                box
+            }
         bounds.forEachIndexed { index, first ->
             bounds.drop(index + 1).forEach { second ->
                 assertTrue(

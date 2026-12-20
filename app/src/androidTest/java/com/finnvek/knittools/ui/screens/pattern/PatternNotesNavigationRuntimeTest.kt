@@ -120,6 +120,8 @@ class PatternNotesNavigationRuntimeTest {
                 ProjectDocumentFileAvailability(app, Dispatchers.IO),
             )
         runBlocking(Dispatchers.IO) {
+            val active = database.sessionDao().getActiveSession()
+            check(active == null) { "Unexpected active session for project ${active?.projectId}" }
             InstrumentationRegistry.getArguments().getString("readerTheme")?.let { theme ->
                 previousTheme =
                     app.preferencesManager
@@ -170,20 +172,24 @@ class PatternNotesNavigationRuntimeTest {
         try {
             scenario?.close()
         } finally {
-            if (::repository.isInitialized) {
-                runBlocking(Dispatchers.IO) {
-                    val active = database.sessionDao().getActiveSession()
-                    if (active?.projectId in
-                        projectIds
-                    ) {
-                        repository.discardActiveSession(checkNotNull(active).sessionToken)
+            try {
+                if (::repository.isInitialized) {
+                    runBlocking(Dispatchers.IO) {
+                        try {
+                            val active = database.sessionDao().getActiveSession()
+                            if (active?.projectId in projectIds) {
+                                repository.discardActiveSession(checkNotNull(active).sessionToken)
+                            }
+                            projectIds.forEach { repository.deleteProject(it) }
+                            savedPatternIds.forEach { savedPatterns.deleteById(it) }
+                        } finally {
+                            previousTheme?.let { app.preferencesManager.get().setThemeMode(it) }
+                        }
                     }
-                    projectIds.forEach { repository.deleteProject(it) }
-                    savedPatternIds.forEach { savedPatterns.deleteById(it) }
-                    previousTheme?.let { app.preferencesManager.get().setThemeMode(it) }
                 }
+            } finally {
+                fixtureFiles.forEach { it.delete() }
             }
-            fixtureFiles.forEach { it.delete() }
         }
     }
 

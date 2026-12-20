@@ -6,7 +6,7 @@ export const fileproviderBroadPath: MatcherPlugin = {
   description:
     "Broad Android FileProvider path declarations that can expose more local files than intended",
   noiseTier: "precise",
-  filePatterns: ["app/src/main/res/xml/**/*.xml"],
+  filePatterns: ["app/src/main/res/xml/**/*.xml", "app/src/main/res/xml-*/**/*.xml"],
   match(content, filePath): CandidateMatch[] {
     if (!filePath.endsWith("file_paths.xml") && !content.includes("<paths")) return [];
 

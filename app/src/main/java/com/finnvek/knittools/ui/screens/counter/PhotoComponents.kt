@@ -58,7 +58,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +78,7 @@ import com.finnvek.knittools.ui.components.rememberLocaleDateFormat
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
+import com.finnvek.knittools.ui.theme.photoCount
 import java.text.NumberFormat
 import java.util.Date
 import kotlin.math.roundToInt
@@ -173,7 +173,7 @@ internal fun readingFits(
     width: Int,
 ): Boolean {
     val body = MaterialTheme.typography.bodyLarge
-    val countStyle = body.copy(fontWeight = FontWeight.SemiBold)
+    val countStyle = MaterialTheme.typography.photoCount
     val gap = with(LocalDensity.current) { ComponentDimens.CompactSpacing.roundToPx() }
     return measurer.measure(count, countStyle, softWrap = false).size.width +
         measurer.measure("·", body).size.width +
@@ -191,7 +191,7 @@ private fun ProgressPhotoReadingAndDate(
     stack: Boolean = false,
 ) {
     val dateStyle = MaterialTheme.typography.bodyLarge
-    val countStyle = dateStyle.copy(fontWeight = FontWeight.SemiBold)
+    val countStyle = MaterialTheme.typography.photoCount
     val alignment = if (centered) TextAlign.Center else TextAlign.Start
     val separator = "·"
     val gap = ComponentDimens.CompactSpacing

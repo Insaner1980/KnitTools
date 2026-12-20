@@ -144,7 +144,15 @@ class AuditPart15BillingTest {
             assertEquals(0, client.acknowledgements)
         }
 
-    @Test fun matchingPurchasedUnlocksBeforeAckAndBlankOrAcknowledgedTokensAreNotAcknowledged() =
+    @Test fun firstValidPurchaseUnlocksBeforeAcknowledgement() =
+        runBlocking(Dispatchers.Main) {
+            assertFalse(manager.isProPurchased.value)
+            client.beforeAcknowledgement = Runnable { assertTrue(manager.isProPurchased.value) }
+            manager.onPurchasesUpdated(result(0), listOf(purchase()))
+            assertEquals(1, client.acknowledgements)
+        }
+
+    @Test fun blankAcknowledgedAndDuplicateTokensAreNotAcknowledgedAgain() =
         runBlocking(Dispatchers.Main) {
             manager.onPurchasesUpdated(result(0), listOf(purchase(token = "")))
             assertTrue(manager.isProPurchased.value)

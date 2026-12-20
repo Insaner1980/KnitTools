@@ -128,7 +128,11 @@ class CounterStringResourcesSourceTest {
             assertEquals(
                 "repeat_section_progress_format placeholders changed in $stringsFile",
                 EXPECTED_REPEAT_SECTION_PLACEHOLDERS,
-                FORMAT_PLACEHOLDER_REGEX.findAll(format).map { it.value }.toList(),
+                FORMAT_PLACEHOLDER_REGEX
+                    .findAll(format)
+                    .map { it.value }
+                    .filterNot { it == "%%" }
+                    .toList(),
             )
         }
     }
@@ -203,7 +207,7 @@ class CounterStringResourcesSourceTest {
                 "rows_format",
             )
         val EXPECTED_REPEAT_SECTION_PLACEHOLDERS = listOf("%1\$d", "%2\$d", "%3\$d", "%4\$d")
-        val FORMAT_PLACEHOLDER_REGEX = Regex("%\\d\\\$d")
+        val FORMAT_PLACEHOLDER_REGEX = Regex("""%%|%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?(?:[tT][a-zA-Z]|[a-zA-Z])""")
 
         const val COUNTER_WORKSPACE_SECTIONS =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterWorkspaceSections.kt"

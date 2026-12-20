@@ -7,7 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,15 +37,16 @@ class RoomDatabaseTransactionRunnerTest {
             projectDao.insert(CounterProjectEntity(id = 10L, yarnCardIds = "1"))
             val runner = RoomDatabaseTransactionRunner(database)
 
+            val injected = IllegalStateException("Injected failure after link update")
             val failure =
                 runCatching {
                     runner.run {
                         projectDao.updateYarnCardIds(id = 10L, yarnCardIds = "1,5", updatedAt = 2L)
-                        error("Myöhempi linkkikirjoitus epäonnistui")
+                        throw injected
                     }
                 }.exceptionOrNull()
 
-            assertTrue(failure is IllegalStateException)
+            assertSame(injected, failure)
             assertEquals("1", projectDao.getProject(10L)?.yarnCardIds)
         }
 }

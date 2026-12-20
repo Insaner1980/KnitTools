@@ -314,12 +314,11 @@ class WebPatternRepositoryRoomTest {
             val secondUri = createReadablePdf("project-delete-two")
             counterRepository.attachPattern(projectId, firstUri, "First PDF", 0, null)
             counterRepository.attachPattern(projectId, secondUri, "Second PDF", 0, null)
-            val savedPatternIdsBefore =
-                database
-                    .savedPatternDao()
-                    .getAllOnce()
-                    .map { it.id }
-                    .toSet()
+            val library = database.savedPatternDao().getAllOnce()
+            val first = library.single { it.localPdfUri == firstUri }
+            val second = library.single { it.localPdfUri == secondUri }
+            assertTrue(first.id != second.id)
+            val savedPatternIdsBefore = library.map { it.id }.toSet()
 
             counterRepository.deleteProject(projectId)
 

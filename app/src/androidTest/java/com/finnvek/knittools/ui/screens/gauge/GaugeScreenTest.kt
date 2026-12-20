@@ -83,12 +83,19 @@ class GaugeScreenTest {
     private val viewModelStore = ViewModelStore()
     private var modelNumber = 0
     private var previousClip: ClipData? = null
+    private var clipListener: ClipboardManager.OnPrimaryClipChangedListener? = null
     private var copiedLabel: String? = null
     private var copiedText: String? = null
 
     @After
     fun tearDown() {
         composeRule.runOnUiThread {
+            clipListener?.let {
+                context
+                    .getSystemService(
+                        ClipboardManager::class.java,
+                    ).removePrimaryClipChangedListener(it)
+            }
             viewModelStore.clear()
             copiedLabel?.let { label ->
                 val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -386,7 +393,7 @@ class GaugeScreenTest {
         choose("measurement_task", 0)
         edit(GaugeField.CONVERSION, " 12,7 ")
         result("conversion_converted", expectedInches)
-        preserveClipboard()
+        preserveClipboard(localized)
         copyButton().performClick()
         val confirmation = composeRule.onNodeWithText(localized.getString(R.string.measurement_copied))
         composeRule.waitUntil(5_000) { confirmation.isDisplayed() }
@@ -447,6 +454,12 @@ class GaugeScreenTest {
         composeRule.onNodeWithText("Result copied").assertIsDisplayed()
         assertTrue(ownClipboardText(localizedContext(Locale.US)).contains("25.4 cm"))
         assertEquals(MeasurementUnit.INCH, model.state.value.fromUnit)
+        val marker = "recreate-" + java.util.UUID.randomUUID()
+        composeRule.runOnUiThread {
+            copiedLabel = marker
+            copiedText = marker
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(marker, marker))
+        }
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()
@@ -460,6 +473,16 @@ class GaugeScreenTest {
         field(GaugeField.CONVERSION).performScrollTo().assertEditableTextEquals("10")
         result("conversion_converted", "25.4 cm")
         composeRule.onNodeWithText("Result copied").assertDoesNotExist()
+        composeRule.runOnUiThread {
+            assertEquals(
+                marker,
+                context
+                    .getSystemService(ClipboardManager::class.java)
+                    .primaryClip
+                    ?.getItemAt(0)
+                    ?.text,
+            )
+        }
     }
 
     @Test
@@ -519,7 +542,7 @@ class GaugeScreenTest {
 
     private fun verifyNarrowLayout(dark: Boolean) {
         render(locale = Locale.GERMAN, dark = dark, narrow = true)
-        composeRule.onNodeWithTag("measurement_task").assertHeightIsAtLeast(48.dp).performClick()
+        composeRule.onNodeWithTag("measurement_task").assertHeightIsAtLeast(48.dp)
         composeRule
             .onNodeWithTag(
                 "measurement_task_option_3",
@@ -592,7 +615,7 @@ class GaugeScreenTest {
     private fun assertQuietResults() {
         composeRule
             .onAllNodes(
-                hasAnyAncestor(hasTestTag("measurement_results")) and
+                (hasTestTag("measurement_results") or hasAnyAncestor(hasTestTag("measurement_results"))) and
                     SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
                 useUnmergedTree = true,
             ).assertCountEquals(0)
@@ -693,9 +716,22 @@ class GaugeScreenTest {
         composeRule.onNodeWithTag("measurement_result_" + id).performScrollTo().assertTextEquals(expected)
     }
 
-    private fun preserveClipboard() {
+    private fun preserveClipboard(localized: Context = localizedContext(Locale.US)) {
+        val expectedLabel = localized.getString(R.string.measurement_title)
         composeRule.runOnUiThread {
-            previousClip = context.getSystemService(ClipboardManager::class.java).primaryClip
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            previousClip = clipboard.primaryClip
+            val listener =
+                ClipboardManager.OnPrimaryClipChangedListener {
+                    if (copiedLabel != null && copiedLabel != expectedLabel) return@OnPrimaryClipChangedListener
+                    val clip = clipboard.primaryClip ?: return@OnPrimaryClipChangedListener
+                    if (clip.itemCount == 1 && clip.description.label?.toString() == expectedLabel) {
+                        copiedLabel = expectedLabel
+                        copiedText = clip.getItemAt(0).text?.toString()
+                    }
+                }
+            clipListener = listener
+            clipboard.addPrimaryClipChangedListener(listener)
         }
     }
 
@@ -704,9 +740,10 @@ class GaugeScreenTest {
         composeRule.runOnUiThread {
             val clipboard = context.getSystemService(ClipboardManager::class.java)
             val label = localized.getString(R.string.measurement_title)
-            assertEquals(label, clipboard.primaryClipDescription?.label?.toString())
+            val clip = requireNotNull(clipboard.primaryClip)
+            assertEquals(label, clip.description.label?.toString())
+            copied = clip.getItemAt(0).text.toString()
             copiedLabel = label
-            copied = requireNotNull(clipboard.primaryClip).getItemAt(0).text.toString()
             copiedText = copied
         }
         return copied

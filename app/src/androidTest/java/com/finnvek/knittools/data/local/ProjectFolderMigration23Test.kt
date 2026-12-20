@@ -26,6 +26,9 @@ class ProjectFolderMigration23Test {
         val testDb = "migration-onboarding-v26"
         lateinit var before: DatabaseSnapshot
         helper.createDatabase(testDb, 25).apply {
+            ActiveSessionSchemaConstraints.create(this)
+            PatternAnnotationSchemaConstraints.create(this)
+            ProjectDocumentSchemaConstraints.create(this)
             insertProject(1, "Active", updatedAt = 101)
             insertProject(2, "Completed", isCompleted = true, updatedAt = 202)
             insertSavedPattern(30)
@@ -72,6 +75,9 @@ class ProjectFolderMigration23Test {
         val testDb = "migration-completion-v25"
         lateinit var before: DatabaseSnapshot
         helper.createDatabase(testDb, 24).apply {
+            ActiveSessionSchemaConstraints.create(this)
+            PatternAnnotationSchemaConstraints.create(this)
+            ProjectDocumentSchemaConstraints.create(this)
             insertProject(1, "Completed", isCompleted = true, updatedAt = 300)
             insertProject(2, "Reopened", updatedAt = 400)
             insertProject(3, "Missing date", isCompleted = true, updatedAt = 500)

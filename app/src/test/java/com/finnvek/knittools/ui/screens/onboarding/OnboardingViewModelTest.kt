@@ -65,13 +65,22 @@ class OnboardingViewModelTest {
         runTest {
             preparePdfReplacement()
             var deleted = false
-            coEvery { state.saveDraft(match { it.pdfUri == "copied-uri" }) } throws CancellationException()
+            val entered = CompletableDeferred<Unit>()
+            val outcome = CompletableDeferred<Boolean>()
+            coEvery { state.saveDraft(match { it.pdfUri == "copied-uri" }) } coAnswers {
+                entered.complete(Unit)
+                outcome.await()
+            }
             coEvery { patterns.deleteLocalPatternFileIfUnused("copied-uri") } coAnswers {
                 delay(1)
                 deleted = true
             }
             val vm = viewModel()
             vm.selectPdf("new-uri", "pdf")
+            runCurrent()
+            assertTrue(entered.isCompleted)
+            store.clear()
+            outcome.completeExceptionally(CancellationException())
             advanceUntilIdle()
             verify(exactly = 0) { analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.SOURCE_ONBOARDING) }
             assertTrue(deleted)
@@ -180,7 +189,7 @@ class OnboardingViewModelTest {
             store.clear()
             saved.value = null
             coEvery { projects.hasAnyProject() } returns true
-            assertFalse(viewModel().state.value.required!!)
+            assertEquals(false, viewModel().state.value.required)
             assertNull(saved.value)
         }
 
@@ -189,8 +198,8 @@ class OnboardingViewModelTest {
             val vm = viewModel()
             vm.skip()
             advanceUntilIdle()
-            assertTrue(saved.value!!.completed)
-            assertFalse(vm.state.value.required!!)
+            assertEquals(true, saved.value?.completed)
+            assertEquals(false, vm.state.value.required)
             verify(exactly = 0) { analytics.track(any()) }
             verify(exactly = 0) { analytics.track(any(), *anyVararg()) }
             coVerify(exactly = 0) { projects.createOnboardingProject(any(), any()) }
@@ -249,6 +258,22 @@ class OnboardingViewModelTest {
             verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
         }
 
+    @Test fun `a failed demo save does not consume the first successful change`() =
+        runTest {
+            every { preferences.privacyChoices } returns MutableStateFlow(PrivacyChoices(usage = true))
+            saved.value = OnboardingDraft("demo", step = OnboardingStep.Counter)
+            val vm = viewModel()
+            backgroundScope.launch { vm.privacyChoices.collect() }
+            runCurrent()
+            coEvery { state.saveDraft(match { it.demoCount == 1 }) } returns false
+            vm.edit { it.changeDemo(1) }
+            runCurrent()
+            verify(exactly = 0) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+            vm.edit { it.changeDemo(1) }
+            runCurrent()
+            verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_DEMO_USED) }
+        }
+
     @Test fun `grant after first demo use never backfills the interaction`() =
         runTest {
             val consent = MutableStateFlow(PrivacyChoices())
@@ -273,7 +298,7 @@ class OnboardingViewModelTest {
                 saved.value = OnboardingDraft("path", step = OnboardingStep.Price, skipped = skipped)
                 viewModel().finish()
                 runCurrent()
-                assertTrue(saved.value!!.completed)
+                assertEquals(true, saved.value?.completed)
             }
             verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_GUIDED) }
             verify(exactly = 1) { analytics.track(UsageEvent.ONBOARDING_COMPLETED, UsageDetail.PATH_SKIPPED) }
@@ -299,6 +324,13 @@ class OnboardingViewModelTest {
                 OnboardingCreateTransactionException(IOException())
             vm.createProject()
             runCurrent()
+            verify(exactly = 1) {
+                analytics.track(
+                    UsageEvent.PROJECT_CREATION_FAILED,
+                    UsageDetail.SOURCE_ONBOARDING,
+                    UsageDetail.ERROR_WRITE,
+                )
+            }
             coEvery { projects.createOnboardingProject(any(), any()) } throws CancellationException()
             vm.createProject()
             runCurrent()
@@ -314,7 +346,7 @@ class OnboardingViewModelTest {
                     UsageDetail.ERROR_WRITE,
                 )
             }
-            assertEquals(17L, saved.value!!.projectId)
+            assertEquals(17L, saved.value?.projectId)
         }
 
     @Test fun `project entry with a committed receipt resumes ready without creating another project`() =
@@ -364,7 +396,7 @@ class OnboardingViewModelTest {
             val vm = viewModel()
 
             assertEquals(false, vm.state.value.required)
-            assertTrue(saved.value!!.completed)
+            assertEquals(true, saved.value?.completed)
             assertNull(saved.value?.pdfUri)
             assertNull(saved.value?.pdfName)
             coVerify(exactly = 1) { patterns.deleteLocalPatternFileIfUnused("old-uri") }
@@ -574,15 +606,15 @@ class OnboardingViewModelTest {
             val vm = viewModel()
             vm.finishWithPro("price")
             runCurrent()
-            assertFalse(saved.value!!.completed)
+            assertEquals(false, saved.value?.completed)
             proState.value = ProState(status = ProStatus.PRO_PURCHASED)
             vm.finishWithPro("old-price")
             runCurrent()
-            assertFalse(saved.value!!.completed)
+            assertEquals(false, saved.value?.completed)
             vm.finishWithPro("price")
             runCurrent()
             assertEquals(R.string.journey_pro_active, vm.state.value.completionMessageRes)
-            assertTrue(saved.value!!.completed)
+            assertEquals(true, saved.value?.completed)
         }
 
     @Test fun `queued field edits cannot overwrite a later completed draft`() =
@@ -595,7 +627,7 @@ class OnboardingViewModelTest {
             runCurrent()
             assertEquals("My socks", saved.value?.name)
             assertTrue(saved.value?.completed == true)
-            assertFalse(vm.state.value.required!!)
+            assertEquals(false, vm.state.value.required)
         }
 
     @Test

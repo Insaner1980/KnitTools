@@ -161,7 +161,8 @@ class BackupPostCommitCancellationTest {
             assertNull(vm.state.value.error)
             gate.release.countDown()
             runBlocking { withTimeout(15_000) { requireNotNull(firstScope).join() } }
-            assertEquals(BackupPhase.RESTORING, vm.state.value.phase)
+            assertEquals(BackupPhase.RESTORED, vm.state.value.phase)
+            assertNull(vm.state.value.error)
             assertEquals(committed, snapshot(databaseFile))
             val restoredFile = requireNotNull(AppFileStorage.resolveAppOwnedFile(context, Uri.parse(committed.uri)))
             assertArrayEquals(expectedBytes, restoredFile.readBytes())
@@ -209,12 +210,15 @@ class BackupPostCommitCancellationTest {
         } finally {
             gate.release.countDown()
             try {
-                scenario?.close()
-                runBlocking {
-                    try {
-                        withTimeout(15_000) { firstScope?.join() }
-                    } finally {
-                        scope.coroutineContext[Job]?.cancelAndJoin()
+                try {
+                    scenario?.close()
+                } finally {
+                    runBlocking {
+                        try {
+                            withTimeout(15_000) { firstScope?.join() }
+                        } finally {
+                            scope.coroutineContext[Job]?.cancelAndJoin()
+                        }
                     }
                 }
             } finally {

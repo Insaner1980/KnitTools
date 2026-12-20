@@ -23,16 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import com.finnvek.knittools.R
 import com.finnvek.knittools.ui.components.CrossStitchGlyph
 import com.finnvek.knittools.ui.components.CrossStitchIcon
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.FontScaleThresholds
+import com.finnvek.knittools.ui.theme.counterTileLabel
 import com.finnvek.knittools.ui.theme.knitToolsColors
 
 enum class ProjectContentCardKind(
@@ -173,9 +172,7 @@ private fun ProjectContentCardView(
             BasicText(
                 text = title,
                 style =
-                    MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        lineHeight = TextUnit.Unspecified,
+                    MaterialTheme.typography.counterTileLabel.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     ),

@@ -100,7 +100,10 @@ class PatternViewerTopBarTest {
     fun longDocumentLabelKeepsBackAndOverflowActionsReachableAtNarrowLargeFont() {
         var documentsOpened = false
         val longLabel = "Main cardigan chart with a deliberately long label"
+        lateinit var resources: Resources
         composeRule.setContent {
+            val currentResources = LocalResources.current
+            SideEffect { resources = currentResources }
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
                 MaterialTheme {
@@ -115,9 +118,17 @@ class PatternViewerTopBarTest {
         }
 
         composeRule.onNodeWithText(longLabel).assertIsDisplayed().assertIsFocused()
-        composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("More options").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("Documents").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription(resources.getString(R.string.back)).assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(
+                resources.getString(R.string.more_options),
+            ).assertIsDisplayed()
+            .performClick()
+        composeRule
+            .onNodeWithText(
+                resources.getString(R.string.project_documents_title),
+            ).assertIsDisplayed()
+            .performClick()
         composeRule.runOnIdle { assertEquals(true, documentsOpened) }
         captureScreenshot("viewer-top-bar-long-label")
     }
@@ -541,10 +552,14 @@ class PatternViewerTopBarTest {
         language: String,
     ) {
         val layouts = mutableListOf<TextLayoutResult>()
-        composeRule
-            .onNodeWithText(text, useUnmergedTree = true)
-            .assertIsDisplayed()
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val label = composeRule.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
+        label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val node = label.fetchSemanticsNode()
+        assertTrue(
+            "Clipped label in $language",
+            node.boundsInRoot.height >= node.size.height - 1 &&
+                node.boundsInRoot.width >= node.size.width - 1,
+        )
         assertTrue("No text layout for $language: $text", layouts.isNotEmpty())
         layouts.forEach { layout ->
             val details = "$language: $text, size=${layout.size}"

@@ -10,6 +10,17 @@ import org.junit.Test
 
 class SavedPatternAttachmentViewModelTest {
     @Test
+    fun failedStartReleasesTheAttachmentForRetry() {
+        val model = SavedPatternAttachmentViewModel(SavedStateHandle())
+        val failure = IllegalStateException()
+        val caught = runCatching { model.attach(7L, null) { _, _ -> throw failure } }
+        assertEquals(failure, caught.exceptionOrNull())
+        assertFalse(model.state.value.inFlight)
+        model.attach(7L, null) { _, callback -> callback(SavedPatternMetadataMutationResult.ProjectMissing) }
+        assertEquals(SavedPatternMetadataMutationResult.ProjectMissing, model.state.value.result)
+    }
+
+    @Test
     fun `recreation retains only the admitted project without replaying the attachment`() {
         val handle = SavedStateHandle()
         val model = SavedPatternAttachmentViewModel(handle)

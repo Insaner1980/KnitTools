@@ -123,6 +123,7 @@ internal fun PatternImagePreviewDialog(
     }
     val applyDraft: () -> Unit = {
         if (!applying && onApplyAdjustment != null) {
+            applyFailed = false
             applying = true
             scope.launch {
                 try {
@@ -177,7 +178,7 @@ internal fun PatternImagePreviewDialog(
                     onCancel = dismiss,
                     onApply = applyDraft,
                     applying = applying,
-                    canApply = source != null && !applyFailed,
+                    canApply = source != null,
                     applyFailed = applyFailed,
                     modifier = Modifier.weight(1f),
                 )

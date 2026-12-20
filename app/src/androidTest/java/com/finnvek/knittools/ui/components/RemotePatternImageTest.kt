@@ -58,17 +58,24 @@ class RemotePatternImageTest {
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private val imageLoaders = mutableListOf<ImageLoader>()
+    private val engines = mutableListOf<MockEngine>()
     private val httpClients = mutableListOf<HttpClient>()
 
     @After
     fun tearDown() {
         imageLoaders.forEach { imageLoader -> imageLoader.shutdown() }
         httpClients.forEach { client -> client.close() }
+        engines.forEach { it.close() }
     }
 
     @Test
     fun nullAndBlankUrlsCreateNoSlotOrNetworkRequest() {
-        val engine = MockEngine { error("Invalid image URL must not start a request") }
+        val attempts = AtomicInteger()
+        val engine =
+            MockEngine {
+                attempts.incrementAndGet()
+                error("Invalid image URL must not start a request")
+            }
         val imageLoader = imageLoader(engine)
 
         composeRule.setContent {
@@ -103,6 +110,7 @@ class RemotePatternImageTest {
         composeRule.onNodeWithTag(MALFORMED_IMAGE_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(HTTP_IMAGE_TAG).assertDoesNotExist()
         composeRule.runOnIdle {
+            assertEquals(0, attempts.get())
             assertTrue(engine.requestHistory.isEmpty())
         }
     }
@@ -297,6 +305,7 @@ class RemotePatternImageTest {
         onSuccess: () -> Unit = {},
         onError: () -> Unit = {},
     ): ImageLoader {
+        engines += engine
         val client = HttpClient(engine) { install(PatternThumbnailNetwork) }.also(httpClients::add)
         return ImageLoader
             .Builder(context)

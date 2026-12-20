@@ -142,7 +142,7 @@ private fun GuideItemSection(
         }
         Text(
             stringResource(item.body),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         item.action?.let { action ->

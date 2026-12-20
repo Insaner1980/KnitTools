@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Yarn creation and persistence
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "LIBRARY"
 - tapOn: "My Yarn"
 - tapOn: "Add Yarn"

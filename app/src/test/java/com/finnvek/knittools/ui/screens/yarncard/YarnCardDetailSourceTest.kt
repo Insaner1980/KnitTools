@@ -119,7 +119,7 @@ class YarnCardDetailSourceTest {
             val strings = ProjectSourceFiles.textResources(directory)
             listOf(30, 40, 60).forEach { temperature ->
                 val label = strings["care_wash_$temperature"]?.textContent.orEmpty()
-                assertTrue("$directory: $label", label.contains(Regex("""$temperature\s*°C""")))
+                assertTrue("$directory: $label", label.contains(Regex("""(?<!\d)$temperature\s*°C""")))
             }
         }
     }

@@ -3,6 +3,7 @@ package com.finnvek.knittools.data.storage
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import android.provider.OpenableColumns
 import kotlinx.coroutines.CancellationException
 
@@ -29,6 +30,8 @@ internal fun ContentResolver.displayNameOrNull(
         }
     } catch (cancellation: CancellationException) {
         throw cancellation
+    } catch (cancelled: OperationCanceledException) {
+        throw cancelled
     } catch (_: Exception) {
         null
     }

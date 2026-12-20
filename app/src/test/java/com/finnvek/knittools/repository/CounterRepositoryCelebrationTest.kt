@@ -46,7 +46,8 @@ class CounterRepositoryCelebrationTest : CounterRepositoryActiveSessionFixture()
         }
         coEvery { sessionDao.getTotalMinutes(7L) } answers {
             check(insideTransaction)
-            completed.filter { it.projectId == 7L }.sumOf { it.durationMinutes }
+            val seconds = completed.filter { it.projectId == 7L }.sumOf { it.durationSeconds.toDouble() }
+            ((seconds + 59) / 60).toInt()
         }
         repository = buildRepository(repositoryProjectCounterDao(), CelebrationTransactionRunner())
     }

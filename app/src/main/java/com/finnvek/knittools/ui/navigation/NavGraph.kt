@@ -179,19 +179,23 @@ fun KnitToolsNavHost(
     var handledOnboardingLaunchId by rememberSaveable { mutableStateOf<String?>(null) }
     val onboardingLaunch = onboarding.pendingCounterLaunch(externalEntry, handledOnboardingLaunchId)
     val effectiveCounterLaunch = requests.counterLaunch ?: internalCounterLaunch ?: onboardingLaunch
+    val currentLaunch = rememberUpdatedState(effectiveCounterLaunch)
+    val currentExternalLaunch by rememberUpdatedState(requests.counterLaunch)
+    val currentActions by rememberUpdatedState(actions)
+    val currentOnboardingLaunch by rememberUpdatedState(onboardingLaunch)
     val onCounterLaunchHandled: (String) -> Unit = { requestId ->
         when {
-            requests.counterLaunch?.requestId == requestId -> {
-                actions.onCounterLaunchHandled(requestId)
+            currentExternalLaunch?.requestId == requestId -> {
+                currentActions.onCounterLaunchHandled(requestId)
             }
 
             internalCounterLaunch?.requestId == requestId -> {
                 internalCounterLaunch = null
             }
 
-            onboardingLaunch?.requestId == requestId -> {
-                handledOnboardingLaunchId = onboardingLaunch.requestId
-                onboardingViewModel.acknowledgeExit(onboardingLaunch.requestId)
+            currentOnboardingLaunch?.requestId == requestId -> {
+                handledOnboardingLaunchId = requestId
+                onboardingViewModel.acknowledgeExit(requestId)
             }
         }
     }
@@ -356,10 +360,10 @@ fun KnitToolsNavHost(
             ) {
                 projectsGraph(
                     navController = navController,
-                    counterLaunchRequest = effectiveCounterLaunch,
+                    counterLaunchRequest = currentLaunch,
                     isCurrentCounterLaunch = { requestId ->
-                        effectiveCounterLaunch?.requestId == requestId &&
-                            (requests.counterLaunch == null || actions.isCurrentExternalCounterLaunch(requestId))
+                        currentLaunch.value?.requestId == requestId &&
+                            (currentExternalLaunch == null || currentActions.isCurrentExternalCounterLaunch(requestId))
                     },
                     onCounterLaunchHandled = onCounterLaunchHandled,
                     onStartupReady = destinationReady,
@@ -534,7 +538,7 @@ private fun NavGraphBuilder.webPatternEditorDestination(
 private fun NavGraphBuilder.projectsGraph(
     setupVisitGeneration: State<Long>,
     navController: NavHostController,
-    counterLaunchRequest: CounterLaunchRequest?,
+    counterLaunchRequest: State<CounterLaunchRequest?>,
     isCurrentCounterLaunch: (String) -> Boolean,
     onCounterLaunchHandled: (String) -> Unit,
     onStartupReady: (NavBackStackEntry, Boolean) -> Unit,
@@ -619,7 +623,7 @@ private fun NavGraphBuilder.projectsGraph(
             CounterDestination(
                 navController = navController,
                 backStackEntry = backStackEntry,
-                counterLaunchRequest = counterLaunchRequest,
+                counterLaunchRequest = counterLaunchRequest.value,
                 isCurrentCounterLaunch = isCurrentCounterLaunch,
                 onCounterLaunchHandled = onCounterLaunchHandled,
                 onImportFromRavelry = onImportFromRavelry,
@@ -1174,7 +1178,7 @@ private fun rememberLibraryYarnCardDetailReady(
 ): Boolean {
     val navController = navControllerProvider()
     val yarnCardViewModel = viewModelProvider()
-    var cardRouteReady by remember(cardId) { mutableStateOf(false) }
+    var cardRouteReady by remember(cardId) { mutableStateOf<Boolean?>(null) }
     val cardFlow = remember(cardId, yarnCardViewModel) { yarnCardViewModel.observeCardForDetail(cardId) }
 
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -1184,9 +1188,6 @@ private fun rememberLibraryYarnCardDetailReady(
             if (card == null) {
                 cardRouteReady = false
                 yarnCardViewModel.clearFormState()
-                if (!isDeleteInProgress) {
-                    navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Library)
-                }
             } else {
                 yarnCardViewModel.loadFromCard(card)
                 cardRouteReady = true
@@ -1194,7 +1195,14 @@ private fun rememberLibraryYarnCardDetailReady(
         }
     }
 
-    return cardRouteReady
+    LaunchedEffect(cardRouteReady, isDeleteInProgress, currentEntry?.id) {
+        if (cardRouteReady == false && !isDeleteInProgress &&
+            navController.currentBackStackEntry?.id == backStackEntryId
+        ) {
+            navController.popBackStackOrNavigateToTopLevel(TopLevelDestination.Library)
+        }
+    }
+    return cardRouteReady == true
 }
 
 private fun NavGraphBuilder.libraryAllPhotosRoute(navController: NavHostController) {

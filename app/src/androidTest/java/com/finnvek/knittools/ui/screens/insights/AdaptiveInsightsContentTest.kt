@@ -336,6 +336,8 @@ class AdaptiveInsightsContentTest {
                 list().performScrollToKey("hero")
                 rule.onNodeWithTag("insights-hero").assertIsDisplayed()
                 rule.onNodeWithTag("insights-chart").assertDoesNotExist()
+                val keys = list().fetchSemanticsNode().config[SemanticsProperties.IndexForKey]
+                assertEquals(-1, keys("chart"))
                 rule.runOnIdle { state = populated().copy(isPro = false, chartBuckets = emptyList()) }
                 list().performScrollToKey("chart")
                 rule.onNodeWithTag("insights-chart").assertIsDisplayed()
@@ -366,20 +368,22 @@ class AdaptiveInsightsContentTest {
                 LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
                 KnitToolsTheme {
-                    Box(Modifier.width(width.dp).testTag("axis-bounds")) {
-                        ChartAxisLabels(
-                            buckets = axisBuckets(range),
-                            interval =
-                                if (range ==
-                                    TimeRange.ALL_TIME
-                                ) {
-                                    PaceGroupingInterval.MONTH
-                                } else {
-                                    PaceGroupingInterval.DAY
-                                },
-                            timeRange = range,
-                            today = today,
-                        )
+                    DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(width.dp, 160.dp))) {
+                        Box(Modifier.width(width.dp).testTag("axis-bounds")) {
+                            ChartAxisLabels(
+                                buckets = axisBuckets(range),
+                                interval =
+                                    if (range ==
+                                        TimeRange.ALL_TIME
+                                    ) {
+                                        PaceGroupingInterval.MONTH
+                                    } else {
+                                        PaceGroupingInterval.DAY
+                                    },
+                                timeRange = range,
+                                today = today,
+                            )
+                        }
                     }
                 }
             }

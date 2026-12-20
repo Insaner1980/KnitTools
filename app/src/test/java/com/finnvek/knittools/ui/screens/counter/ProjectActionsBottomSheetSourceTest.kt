@@ -62,7 +62,7 @@ class ProjectActionsBottomSheetSourceTest {
             }
         assertEquals(12, translations.size)
         assertEquals(12, translations.values.toSet().size)
-        assertEquals("Kadotitko laskun? Tarkista lukema kuvasta.", translations["values-fi"])
+        assertEquals("Menitkö laskuissa sekaisin? Tarkista kuvaushetken lukema.", translations["values-fi"])
     }
 
     @Test

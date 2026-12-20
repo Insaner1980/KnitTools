@@ -173,26 +173,27 @@ class WebPatternEditorScreenTest {
                     override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.CREATED }
                 }
             }
-        val model =
-            composeRule.runOnIdle {
-                WebPatternEditorViewModel(
-                    patterns,
-                    projects,
-                    SavedStateHandle(
-                        mapOf(
-                            Screen.WebPatternEditor.ARG_ORIGIN to WebPatternEditorOrigin.Manual.persistedValue,
-                        ),
-                    ),
-                ).apply {
-                    updateTitle("Lifecycle test pattern")
-                    updateUrl("https://example.com/pattern-${UUID.randomUUID()}")
-                    save()
-                }
-            }
-        composeRule.waitUntil(5_000) { model.uiState.value.completion is WebPatternEditorCompletion.OpenDetail }
-        val completion = model.uiState.value.completion as WebPatternEditorCompletion.OpenDetail
-        val opened = mutableListOf<Long>()
+        val fixtureUrl = "https://example.com/pattern-${UUID.randomUUID()}"
         try {
+            val model =
+                composeRule.runOnIdle {
+                    WebPatternEditorViewModel(
+                        patterns,
+                        projects,
+                        SavedStateHandle(
+                            mapOf(
+                                Screen.WebPatternEditor.ARG_ORIGIN to WebPatternEditorOrigin.Manual.persistedValue,
+                            ),
+                        ),
+                    ).apply {
+                        updateTitle("Lifecycle test pattern")
+                        updateUrl(fixtureUrl)
+                        save()
+                    }
+                }
+            composeRule.waitUntil(5_000) { model.uiState.value.completion is WebPatternEditorCompletion.OpenDetail }
+            val completion = model.uiState.value.completion as WebPatternEditorCompletion.OpenDetail
+            val opened = mutableListOf<Long>()
             composeRule.setContent {
                 CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                     KnitToolsTheme(isDarkTheme = false) {
@@ -221,7 +222,10 @@ class WebPatternEditorScreenTest {
             composeRule.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.STARTED }
             composeRule.runOnIdle { assertEquals(listOf(completion.patternId), opened) }
         } finally {
-            runBlocking(Dispatchers.IO) { database.savedPatternDao().deleteById(completion.patternId) }
+            runBlocking(Dispatchers.IO) {
+                val dao = database.savedPatternDao()
+                dao.getByCanonicalUrl(fixtureUrl)?.let { dao.deleteById(it.id) }
+            }
         }
     }
 
@@ -717,7 +721,19 @@ class PatternShareActivityLifecycleTest {
                 ) as MainActivity
             checkNotNull(activity).awaitClearedShareIntent()
 
+            fun shareState(target: MainActivity): SavedStateHandle {
+                val coordinator = ViewModelProvider(target)[PatternShareCoordinatorViewModel::class.java]
+                return PatternShareCoordinatorViewModel::class.java
+                    .getDeclaredField("savedStateHandle")
+                    .apply { isAccessible = true }
+                    .get(coordinator) as SavedStateHandle
+            }
             val previousActivity = checkNotNull(activity)
+            var coldRequest = 0L
+            instrumentation.runOnMainSync {
+                coldRequest = shareState(previousActivity).get<Long>("pattern_share_next_request_id") ?: 0L
+                assertTrue(coldRequest > 0L)
+            }
             instrumentation.runOnMainSync { previousActivity.recreate() }
             activity = awaitRecreatedActivity(previousActivity)
             val currentActivity = checkNotNull(activity)
@@ -726,13 +742,9 @@ class PatternShareActivityLifecycleTest {
             val warmUrl = "https://example.com/warm"
             val warmIntent = shareIntent(warmUrl)
             instrumentation.runOnMainSync {
-                val coordinator = ViewModelProvider(currentActivity)[PatternShareCoordinatorViewModel::class.java]
-                val state =
-                    PatternShareCoordinatorViewModel::class.java
-                        .getDeclaredField("savedStateHandle")
-                        .apply { isAccessible = true }
-                        .get(coordinator) as SavedStateHandle
+                val state = shareState(currentActivity)
                 val previous = state.get<Long>("pattern_share_next_request_id") ?: 0L
+                assertEquals(coldRequest, previous)
                 instrumentation.callActivityOnNewIntent(currentActivity, warmIntent)
                 assertEquals(previous + 1L, state.get<Long>("pattern_share_next_request_id"))
                 assertEquals(

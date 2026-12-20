@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -461,11 +462,12 @@ class ProjectOverviewScreenTest {
     @Test
     fun selectedCardHidesCounterAndTogglesSelection() {
         var selected = 0
+        var opened = 0
         rule.setContent {
             KnitToolsTheme {
                 ProjectCard(
                     CounterProject(id = 8, name = "Project"),
-                    onClick = { selected++ },
+                    onClick = { opened++ },
                     selected = true,
                     onToggleSelection = { selected++ },
                 )
@@ -475,8 +477,9 @@ class ProjectOverviewScreenTest {
             .onNodeWithContentDescription(
                 context.getString(R.string.project_continue_content_description, "Project"),
             ).assertDoesNotExist()
-        rule.onNodeWithText("Project").performClick()
+        rule.onNode(isToggleable()).performClick()
         assertEquals(1, selected)
+        assertEquals(0, opened)
     }
 
     @Test
@@ -569,7 +572,7 @@ class ProjectOverviewScreenTest {
     private fun saveScreenshot(name: String) {
         val image = rule.onRoot().captureToImage().asAndroidBitmap()
         File(context.getExternalFilesDir(null), name).outputStream().use {
-            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            assertTrue("Could not save $name", image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
         }
     }
 

@@ -1642,23 +1642,15 @@ internal fun ActiveSessionDeletionDialog(
     onDiscardAndDelete: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    ScrollableFormDialog(
-        onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.work_session_delete_project_title)) },
-        text = { Text(stringResource(R.string.work_session_delete_project_body)) },
-        confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(
-                    onClick = onDiscardAndDelete,
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(stringResource(R.string.work_session_discard_and_delete))
-                }
-                CancelButton(onClick = onCancel, modifier = Modifier.defaultMinSize(minHeight = 48.dp))
-            }
-        },
-        dismissButton = {},
+    ConfirmationDialog(
+        title = stringResource(R.string.work_session_delete_project_title),
+        message = stringResource(R.string.work_session_delete_project_body),
+        confirmText = stringResource(R.string.work_session_discard_and_delete),
+        isDestructive = true,
+        onConfirm = onDiscardAndDelete,
+        onDismiss = onCancel,
+        confirmModifier = Modifier.defaultMinSize(minHeight = 48.dp),
+        dismissModifier = Modifier.defaultMinSize(minHeight = 48.dp),
     )
 }
 

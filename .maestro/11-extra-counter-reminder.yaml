@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Extra counter and reminder
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"

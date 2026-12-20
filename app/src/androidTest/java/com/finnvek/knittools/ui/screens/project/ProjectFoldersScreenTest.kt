@@ -377,10 +377,16 @@ class ProjectFoldersScreenTest {
     @Test
     fun welcomeToolsActionDismissesBeforeNavigation() {
         var navigated = false
-        val viewModel = renderScreen(onOpenTools = { navigated = true })
+        var dismissedAtNavigation = false
+        val viewModel =
+            renderScreen(onOpenTools = {
+                dismissedAtNavigation = runBlocking { onboardingStateRepository.state.first().welcomeDismissed }
+                navigated = true
+            })
         composeRule.waitUntil(5_000) { !viewModel.content.value.isLoading }
         composeRule.onNodeWithText("I just need the tools").performScrollTo().performClick()
         composeRule.waitUntil(5_000) { navigated }
+        assertTrue(dismissedAtNavigation)
         assertTrue(runBlocking { onboardingStateRepository.state.first().welcomeDismissed })
         assertFalse(runBlocking { database.counterProjectDao().hasAnyProject() })
     }
@@ -797,8 +803,13 @@ class ProjectFoldersScreenTest {
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()
 
-        val recreatedViewModel =
-            createViewModel(activitySavedStateHandle("project-folders-restoration"))
+        val restoredOwner =
+            object : androidx.lifecycle.ViewModelStoreOwner {
+                override val viewModelStore = this@ProjectFoldersScreenTest.viewModelStore
+            }
+        val restoredHandle = activitySavedStateHandle("project-folders-restoration", restoredOwner)
+        org.junit.Assert.assertNotSame(savedStateHandle, restoredHandle)
+        val recreatedViewModel = createViewModel(restoredHandle)
         viewModelStore.put("project-folders-restored-view-model", recreatedViewModel)
         composeRule.runOnUiThread {
             composeRule.activity.setContent {
@@ -879,11 +890,14 @@ class ProjectFoldersScreenTest {
         }
     }
 
-    private fun activitySavedStateHandle(key: String): SavedStateHandle =
+    private fun activitySavedStateHandle(
+        key: String,
+        owner: androidx.lifecycle.ViewModelStoreOwner = composeRule.activity,
+    ): SavedStateHandle =
         MutableCreationExtras()
             .apply {
                 set(SAVED_STATE_REGISTRY_OWNER_KEY, composeRule.activity)
-                set(VIEW_MODEL_STORE_OWNER_KEY, composeRule.activity)
+                set(VIEW_MODEL_STORE_OWNER_KEY, owner)
                 set(VIEW_MODEL_KEY, key)
             }.createSavedStateHandle()
 

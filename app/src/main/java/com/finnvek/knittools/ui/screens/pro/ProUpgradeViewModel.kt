@@ -43,10 +43,13 @@ class ProUpgradeViewModel
         private val _isStartingTrial = MutableStateFlow(false)
         val isStartingTrial: StateFlow<Boolean> = _isStartingTrial.asStateFlow()
 
+        private var messageVersion = 0L
+
         init {
             viewModelScope.launch {
                 billingManager.purchaseMessages.collect { message ->
                     if (message != BillingUserMessage.PRICE_REFRESHING || billingManager.productQueryInFlight.value) {
+                        messageVersion++
                         _statusMessageRes.value = message.toMessageRes()
                     }
                 }
@@ -67,10 +70,13 @@ class ProUpgradeViewModel
         fun restorePurchases() {
             if (_isRestoring.value) return
             _isRestoring.value = true
+            val version = messageVersion
             viewModelScope.launch {
                 try {
+                    val result = billingManager.restorePurchasesWithResult()
+                    if (messageVersion != version) return@launch
                     _statusMessageRes.value =
-                        when (billingManager.restorePurchasesWithResult()) {
+                        when (result) {
                             RestorePurchasesResult.RESTORED -> com.finnvek.knittools.R.string.pro_restored
                             RestorePurchasesResult.NOT_FOUND -> com.finnvek.knittools.R.string.no_purchases_found
                             RestorePurchasesResult.FAILED -> com.finnvek.knittools.R.string.generic_error_unknown
@@ -90,6 +96,7 @@ class ProUpgradeViewModel
                     if (result == TrialStartResult.Started) trialJourneyCoordinator.requestStartedJourney()
                     val failureMessage = com.finnvek.knittools.R.string.pro_trial_start_failed
                     if (result == TrialStartResult.Failed) {
+                        messageVersion++
                         _statusMessageRes.value = failureMessage
                     } else {
                         _statusMessageRes.compareAndSet(failureMessage, null)

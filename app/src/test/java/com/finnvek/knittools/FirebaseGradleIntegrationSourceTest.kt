@@ -176,7 +176,10 @@ class FirebaseGradleIntegrationSourceTest {
         assertTrue(rootBuild.contains("dependsOn(\":app:jacocoDebugUnitTestReport\")"))
         assertTrue(sonarWrapper.contains("Command: reports/sonar.txt :: ./gradlew sonar"))
         assertTrue(sonarWrapper.contains("Invoke-ManagedProcess"))
-        assertTrue(sonarWrapper.contains("-Arguments @(\"sonar\", \"--console=plain\")"))
+        assertTrue(sonarWrapper.contains("${'$'}gradleArguments = @(\"sonar\", \"--console=plain\")"))
+        assertTrue(sonarWrapper.contains("-Arguments ${'$'}gradleArguments"))
+        assertTrue(sonarWrapper.contains("-Dsonar.branch.name=${'$'}AnalysisBranch"))
+        assertTrue(sonarWrapper.contains("@(\"--branch\", ${'$'}AnalysisBranch)"))
         assertFalse(sonarWrapper.contains("assembleDebug"))
     }
 }

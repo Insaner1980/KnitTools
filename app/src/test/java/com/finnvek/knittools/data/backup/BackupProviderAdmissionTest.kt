@@ -236,57 +236,60 @@ class BackupProviderAdmissionTest {
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
             Dispatchers.setMain(dispatcher)
-            val root = temporary.newFolder()
-            val context = mockk<Context> { every { noBackupFilesDir } returns root }
-            val started = CountDownLatch(1)
-            val release = CountDownLatch(1)
-            val aborted = CountDownLatch(2)
-            val opens = AtomicInteger()
-            val io = providerWithBlockedFirstRead(opens, release, started, aborted)
-            val repository =
-                BackupRepository(
-                    context,
-                    mockk(),
-                    PatternFileReferenceCoordinator(),
-                    mockk(),
-                    dispatcher,
-                    backgroundScope,
-                    io,
-                )
-            val viewModel = BackupViewModel(repository, mockk(relaxed = true))
-            val store = ViewModelStore().apply { put("backup", viewModel) }
-            val staging = File(root, "manual-backup")
             try {
-                viewModel.prepare(uri)
-                runCurrent()
-                started.awaitBounded()
-                viewModel.cancel()
-                runCurrent()
-                aborted.awaitBounded()
-                assertEquals(BackupPhase.IDLE, viewModel.state.value.phase)
-                assertProviderRetriesRejected(viewModel, staging)
-                repository.recoverInterruptedOperations()
-                assertTrue(staging.listFiles().orEmpty().isEmpty())
-                assertEquals(1, opens.get())
-                release.countDown()
-                awaitWorker()
-                awaitClosers()
-                runCurrent()
-                assertTrue(staging.listFiles().orEmpty().isEmpty())
-                viewModel.prepare(uri)
-                runCurrent()
-                awaitWorker()
-                runCurrent()
-                assertEquals(2, opens.get())
-                assertEquals(BackupError.INVALID, viewModel.state.value.error)
-                assertTrue(staging.listFiles().orEmpty().isEmpty())
+                val root = temporary.newFolder()
+                val context = mockk<Context> { every { noBackupFilesDir } returns root }
+                val started = CountDownLatch(1)
+                val release = CountDownLatch(1)
+                val aborted = CountDownLatch(2)
+                val opens = AtomicInteger()
+                val io = providerWithBlockedFirstRead(opens, release, started, aborted)
+                val repository =
+                    BackupRepository(
+                        context,
+                        mockk(),
+                        PatternFileReferenceCoordinator(),
+                        mockk(),
+                        dispatcher,
+                        backgroundScope,
+                        io,
+                    )
+                val viewModel = BackupViewModel(repository, mockk(relaxed = true))
+                val store = ViewModelStore().apply { put("backup", viewModel) }
+                val staging = File(root, "manual-backup")
+                try {
+                    viewModel.prepare(uri)
+                    runCurrent()
+                    started.awaitBounded()
+                    viewModel.cancel()
+                    runCurrent()
+                    aborted.awaitBounded()
+                    assertEquals(BackupPhase.IDLE, viewModel.state.value.phase)
+                    assertProviderRetriesRejected(viewModel, staging)
+                    repository.recoverInterruptedOperations()
+                    assertTrue(staging.listFiles().orEmpty().isEmpty())
+                    assertEquals(1, opens.get())
+                    release.countDown()
+                    awaitWorker()
+                    awaitClosers()
+                    runCurrent()
+                    assertTrue(staging.listFiles().orEmpty().isEmpty())
+                    viewModel.prepare(uri)
+                    runCurrent()
+                    awaitWorker()
+                    runCurrent()
+                    assertEquals(2, opens.get())
+                    assertEquals(BackupError.INVALID, viewModel.state.value.error)
+                    assertTrue(staging.listFiles().orEmpty().isEmpty())
+                } finally {
+                    release.countDown()
+                    store.clear()
+                    runCurrent()
+                    awaitWorker()
+                    awaitClosers()
+                    runCurrent()
+                }
             } finally {
-                release.countDown()
-                store.clear()
-                runCurrent()
-                awaitWorker()
-                awaitClosers()
-                runCurrent()
                 Dispatchers.resetMain()
             }
         }

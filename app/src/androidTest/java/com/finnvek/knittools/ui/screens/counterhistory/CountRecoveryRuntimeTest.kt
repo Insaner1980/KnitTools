@@ -71,7 +71,9 @@ import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProPolicyTestControl
+import com.finnvek.knittools.repository.ActiveSessionCompletionChoice
 import com.finnvek.knittools.repository.ProgressPhotoRepository
+import com.finnvek.knittools.repository.ProjectCompletionResult
 import com.finnvek.knittools.ui.TestContentSplashRule
 import com.finnvek.knittools.ui.captureClosedTestingEvidence
 import com.finnvek.knittools.ui.localizedTestContext
@@ -126,6 +128,7 @@ class CountRecoveryRuntimeTest {
                 Dispatchers.IO,
                 RoomDatabaseTransactionRunner(database),
             )
+    private val fixtureFiles = mutableListOf<File>()
     private var generatedInput: File? = null
     private val input by lazy {
         val supplied = args.getString("photoFixture")
@@ -175,6 +178,7 @@ class CountRecoveryRuntimeTest {
                     }
                 }
             } finally {
+                fixtureFiles.forEach { file -> if (file.exists()) check(file.delete()) }
                 generatedInput?.let { check(it.delete()) }
             }
         }
@@ -343,7 +347,7 @@ class CountRecoveryRuntimeTest {
                     description(R.string.project_actions_title).performClick()
                     val orientation = if (landscape) "landscape" else "portrait"
                     val suffix = "${locale.languageTag}-${theme.name.lowercase()}-$orientation"
-                    verifyHistoryMenuLayout(suffix, singleLine = locale == AppLanguage.FINNISH)
+                    verifyHistoryMenuLayout(suffix)
                     if (locale in listOf(AppLanguage.FINNISH, AppLanguage.GERMAN, AppLanguage.BRAZILIAN_PORTUGUESE) &&
                         (landscape || locale != AppLanguage.FINNISH)
                     ) {
@@ -362,10 +366,7 @@ class CountRecoveryRuntimeTest {
         }
     }
 
-    private fun verifyHistoryMenuLayout(
-        suffix: String,
-        singleLine: Boolean,
-    ) {
+    private fun verifyHistoryMenuLayout(suffix: String) {
         val titleLabel = label(R.string.counter_history_title)
         val hintLabel = recoveryHintLabel()
         val row = await(hasText(titleLabel) and hasText(hintLabel)).performScrollTo().assertHasClickAction()
@@ -374,7 +375,7 @@ class CountRecoveryRuntimeTest {
         val chevron = compose.onNodeWithTag("counter-history-chevron", useUnmergedTree = true)
         val neighboringRow = await(hasText(label(R.string.counters)), unmerged = true)
         assertTextLayout(title)
-        assertTextLayout(hint, singleLine = singleLine)
+        assertTextLayout(hint)
         val titleBounds = title.getUnclippedBoundsInRoot()
         val hintBounds = hint.getUnclippedBoundsInRoot()
         val arrow = chevron.getUnclippedBoundsInRoot()
@@ -767,9 +768,18 @@ class CountRecoveryRuntimeTest {
             val stale = current()
             photos.delete(photo)
             assertFalse(repository.correctMainCounter(stale, 47))
-            assertEquals(0, current().photoReading)
-            repository.archiveProject(id, System.currentTimeMillis())
-            assertFalse(repository.correctMainCounter(stale, 47))
+            val archivedTarget = current()
+            assertEquals(0, archivedTarget.photoReading)
+            val pending =
+                repository.completeProjectWithSessionChoice(id, null) as ProjectCompletionResult.NeedsActiveSessionChoice
+            val completion =
+                repository.completeProjectWithSessionChoice(
+                    projectId = id,
+                    choice = ActiveSessionCompletionChoice.DISCARD,
+                    expectedSession = pending.session,
+                )
+            assertTrue(completion is ProjectCompletionResult.CompletedNow)
+            assertFalse(repository.correctMainCounter(archivedTarget, 47))
         }
     }
 
@@ -967,11 +977,9 @@ class CountRecoveryRuntimeTest {
         val longId = fixturePhoto(id, 42, longCaption, taken + 300)
         openPhoto()
         rotate(true)
-        val text = await(hasText(longCaption) and hasAnyAncestor(isDialog()), unmerged = true)
-        assertWholeVisibleCaption(text)
+        val captionScroll = await(hasText(longCaption) and hasAnyAncestor(isDialog()), unmerged = true)
+        assertWholeVisibleCaption(captionScroll)
         capture("long-caption-landscape")
-        val scrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-        val captionScroll = compose.onNode(scrollable and hasAnyAncestor(isDialog()), useUnmergedTree = true)
         val range = captionScroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertTrue(range.maxValue() > 0f)
         captionScroll.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
@@ -1308,6 +1316,7 @@ class CountRecoveryRuntimeTest {
     ): Long =
         runBlocking(Dispatchers.IO) {
             val (file, _) = ProgressPhotoStorage().createPhotoFile(app, id)
+            fixtureFiles += file
             if (broken) file.writeText("Not an image") else input.copyTo(file, overwrite = true)
             photos.insert(
                 ProgressPhotoEntity(

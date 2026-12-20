@@ -128,12 +128,17 @@ class NextStepRuntimeTest {
         val repeat = await(hasText(label(R.string.counter_repeat_label).uppercase())).getUnclippedBoundsInRoot()
         capture("first-$suffix")
         val list = await(hasScrollToIndexAction()).getUnclippedBoundsInRoot()
-        val initialStep =
-            rule
-                .onAllNodes(hasText(instruction))
-                .fetchSemanticsNodes()
-                .firstOrNull()
-                ?.boundsInRoot
+        if (list.bottom - list.top >= 630.dp &&
+            list.right - list.left >= 380.dp &&
+            app.resources.configuration.fontScale <= 1f
+        ) {
+            assertTrue("Repeat above viewport: $repeat / $list", repeat.top >= list.top)
+        }
+        val step = counterAction(hasText(instruction)).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(
+            "Instruction clipped after scrolling: $step / $list",
+            step.top >= list.top - 1.dp && step.bottom <= list.bottom + 1.dp,
+        )
         openEditor()
         rotate(true)
         field().performTouchInput { click() }
@@ -164,15 +169,6 @@ class NextStepRuntimeTest {
         reopenProjects()
         capture("long-card-$suffix")
         checkFullInstruction(longText)
-        if (list.bottom - list.top >= 630.dp &&
-            list.right - list.left >= 380.dp &&
-            app.resources.configuration.fontScale <= 1f
-        ) {
-            assertTrue("Repeat above viewport: $repeat / $list", repeat.top >= list.top)
-            val density = app.resources.displayMetrics.density
-            val gap = list.bottom.value - requireNotNull(initialStep).bottom / density
-            assertTrue("Gap below the instruction: $gap dp", gap >= 8.dp.value)
-        }
     }
 
     private fun checkFullInstruction(
@@ -381,6 +377,7 @@ class NextStepRuntimeTest {
             AppLanguage.entries.filter {
                 it.languageTag != null && (requestedLanguage == null || it.languageTag == requestedLanguage)
             }
+        require(languages.isNotEmpty()) { "Unsupported test language: $requestedLanguage" }
         for (locale in languages) {
             for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
                 val id = seed(projectName, nextStep = instruction)

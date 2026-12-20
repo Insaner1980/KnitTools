@@ -146,8 +146,9 @@ class MentalModelClarityRuntimeTest {
         rule.onNodeWithContentDescription(moreOptions).performClick()
         rule.onNodeWithText(action).performClick()
         capture("delete-${source.name}")
-        assertReadable(message)
         rule.onNodeWithText(message).performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        assertReadable(rule.onNodeWithText(message, useUnmergedTree = true), scrollable = true)
         capture("delete-${source.name}-scrolled")
         rule.onNodeWithText(text(R.string.cancel)).assertIsDisplayed().performClick()
         rule.runOnIdle { assertEquals(0, deleted) }
@@ -173,10 +174,10 @@ class MentalModelClarityRuntimeTest {
         }
         rule.onNodeWithText(text(R.string.delete)).performClick()
         capture("delete-bulk")
-        assertReadable(context.resources.getQuantityString(R.plurals.delete_patterns_confirm, 2, 2))
-        rule
-            .onNodeWithText(context.resources.getQuantityString(R.plurals.delete_patterns_confirm, 2, 2))
-            .performTouchInput { swipeUp() }
+        val message = context.resources.getQuantityString(R.plurals.delete_patterns_confirm, 2, 2)
+        rule.onNodeWithText(message).performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        assertReadable(rule.onNodeWithText(message, useUnmergedTree = true), scrollable = true)
         capture("delete-bulk-scrolled")
         rule.onNodeWithText(text(R.string.cancel)).assertIsDisplayed().performClick()
         rule.runOnIdle { assertEquals(0, deleted) }
@@ -351,7 +352,10 @@ class MentalModelClarityRuntimeTest {
 
     private fun assertReadable(value: String) = assertReadable(rule.onNodeWithText(value, useUnmergedTree = true))
 
-    private fun assertReadable(textNode: SemanticsNodeInteraction) {
+    private fun assertReadable(
+        textNode: SemanticsNodeInteraction,
+        scrollable: Boolean = false,
+    ) {
         val layouts = mutableListOf<TextLayoutResult>()
         textNode
             .assertIsDisplayed()
@@ -414,7 +418,15 @@ class MentalModelClarityRuntimeTest {
                 ),
             )
             assertTrue("Text is horizontally clipped by its parent: $details", node.boundsInRoot.width >= width - 1f)
-            assertTrue("Text is vertically clipped by its parent: $details", node.boundsInRoot.height >= height - 1f)
+            if (scrollable) {
+                val end = node.positionInRoot.y + layout.getLineBottom(layout.lineCount - 1)
+                assertTrue("Text ends outside the scrolled viewport: $details", end <= node.boundsInRoot.bottom + 1f)
+            } else {
+                assertTrue(
+                    "Text is vertically clipped by its parent: $details",
+                    node.boundsInRoot.height >= height - 1f,
+                )
+            }
         }
     }
 

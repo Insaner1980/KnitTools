@@ -367,7 +367,7 @@ private fun numericKeyboardType(
         else -> KeyboardType.Number
     }
 
-private fun filterNumericInput(
+internal fun filterNumericInput(
     value: String,
     isDecimal: Boolean,
     allowNegative: Boolean,

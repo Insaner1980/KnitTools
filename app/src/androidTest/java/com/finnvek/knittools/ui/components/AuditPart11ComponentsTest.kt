@@ -24,6 +24,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
@@ -143,12 +144,13 @@ class AuditPart11ComponentsTest(
         var selected = ""
         compose.setContent {
             Frame {
-                SheetTitle(title.value)
+                val currentTitle = title.value
+                SheetTitle(currentTitle)
                 SheetOptionRow(
                     title = context.getString(R.string.save),
                     body = longName,
                     enabled = enabled.value,
-                    onClick = { selected = title.value },
+                    onClick = { selected = currentTitle },
                 )
             }
         }
@@ -226,9 +228,11 @@ class AuditPart11ComponentsTest(
         }
         labels.forEach { compose.onNodeWithText(it).assertHeightIsAtLeast(48.dp).assertIsDisplayed() }
         compose.onNodeWithText(labels[2]).performClick().assertIsSelected()
+        labels.filterIndexed { i, _ -> i != 2 }.forEach { compose.onNodeWithText(it).assertIsNotSelected() }
         assertEquals(1, actions)
         compose.runOnIdle { selected.value = 1 }
         compose.onNodeWithText(labels[1]).assertIsSelected()
+        labels.filterIndexed { i, _ -> i != 1 }.forEach { compose.onNodeWithText(it).assertIsNotSelected() }
     }
 
     @Test
@@ -251,7 +255,8 @@ class AuditPart11ComponentsTest(
                             ),
                         ),
                 )
-                RowOverflowMenu(listOf(RowMenuAction("Edit current item") { action = "edit-${target.value}" }))
+                val currentTarget = target.value
+                RowOverflowMenu(listOf(RowMenuAction("Edit current item") { action = "edit-$currentTarget" }))
             }
         }
         compose.onNodeWithText(context.getString(R.string.delete)).assertIsNotEnabled()
@@ -397,6 +402,7 @@ class AuditPart11ComponentsTest(
         var resolutions = 0
         compose.setContent {
             Frame {
+                val needsRecovery = recovery.value
                 val duration = workSessionDurationText(360_061)
                 WorkSessionStrip(
                     label =
@@ -408,7 +414,7 @@ class AuditPart11ComponentsTest(
                         context.getString(
                             if (recovery.value) R.string.work_session_resolve else R.string.work_session_stop_short,
                         ),
-                    onAction = { if (recovery.value) resolutions++ else stops++ },
+                    onAction = { if (needsRecovery) resolutions++ else stops++ },
                     contentDescription =
                         context.getString(
                             R.string.work_session_active_description,

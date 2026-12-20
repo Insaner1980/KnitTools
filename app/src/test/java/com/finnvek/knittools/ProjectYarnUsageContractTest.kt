@@ -49,8 +49,16 @@ class ProjectYarnUsageContractTest {
                 if (node.tagName == "string") {
                     assertEquals(
                         "$locale $name",
-                        placeholders.findAll(base.getValue(name).textContent).map { it.value }.toList(),
-                        placeholders.findAll(node.textContent).map { it.value }.toList(),
+                        placeholders
+                            .findAll(base.getValue(name).textContent)
+                            .map { it.value }
+                            .sorted()
+                            .toList(),
+                        placeholders
+                            .findAll(node.textContent)
+                            .map { it.value }
+                            .sorted()
+                            .toList(),
                     )
                 } else {
                     val children = node.getElementsByTagName("item")

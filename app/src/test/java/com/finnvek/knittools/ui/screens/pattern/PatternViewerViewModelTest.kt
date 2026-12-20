@@ -17,7 +17,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
@@ -236,6 +235,18 @@ class PatternViewerViewModelTest {
             assertEquals(ProjectDocumentError.UNAVAILABLE, viewModel.documentUiState.value.error)
             assertFalse(viewModel.documentUiState.value.isAvailable(41L))
             coVerify(exactly = 0) { documentRepository.select(any(), any()) }
+
+            coEvery { documentRepository.select(7L, 41L) } returns ProjectDocumentMutationResult.PdfUnavailable
+            viewModel.retryDocumentSelection()
+            advanceUntilIdle()
+            assertFalse(viewModel.documentUiState.value.isAvailable(41L))
+            assertEquals(ProjectDocumentError.UNAVAILABLE, viewModel.documentUiState.value.error)
+
+            coEvery { documentRepository.select(7L, 41L) } returns ProjectDocumentMutationResult.Selected
+            viewModel.retryDocumentSelection()
+            advanceUntilIdle()
+            assertTrue(viewModel.documentUiState.value.isAvailable(41L))
+            assertEquals(null, viewModel.documentUiState.value.error)
         }
 
     @Test
@@ -502,16 +513,16 @@ class PatternViewerViewModelTest {
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
             advanceUntilIdle()
 
-            val samePageEvent = async { viewModel.events.first() }
+            val received = mutableListOf<PatternViewerEvent>()
+            backgroundScope.launch(
+                UnconfinedTestDispatcher(testScheduler),
+            ) { viewModel.events.collect { received += it } }
             viewModel.jumpToBookmark(1L)
             advanceUntilIdle()
-            assertEquals(first, (samePageEvent.await() as PatternViewerEvent.BookmarkJumped).bookmark)
-
-            val crossPageEvent = async { viewModel.events.first() }
+            assertEquals(first, (received.single() as PatternViewerEvent.BookmarkJumped).bookmark)
             viewModel.jumpToBookmark(2L)
             advanceUntilIdle()
-            val jumped = crossPageEvent.await() as PatternViewerEvent.BookmarkJumped
-            assertEquals(second, jumped.bookmark)
+            assertEquals(listOf(first, second), received.map { (it as PatternViewerEvent.BookmarkJumped).bookmark })
             assertEquals(2L, viewModel.uiState.value.selectedBookmarkId)
         }
 

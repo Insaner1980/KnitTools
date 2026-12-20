@@ -1,6 +1,7 @@
 package com.finnvek.knittools.data.storage
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -47,6 +48,7 @@ class StorageFileNamesTest {
         val directory = tempDirectory()
 
         val first = StorageFileNames.uniqueTimestampedFile(directory, "", ".jpg", timestampMillis = 42L)
+        assertTrue(first.isFile)
         val second = StorageFileNames.uniqueTimestampedFile(directory, "", ".jpg", timestampMillis = 42L)
 
         assertEquals("42.jpg", first.name)

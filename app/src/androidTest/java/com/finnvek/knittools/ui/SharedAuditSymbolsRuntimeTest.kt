@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
@@ -68,7 +71,7 @@ class SharedAuditSymbolsRuntimeTest {
         rule.setContent {
             KnitToolsTheme(isDarkTheme = dark) {
                 Surface {
-                    Column {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         CareSymbol.entries.chunked(4).forEach { group ->
                             Row {
                                 group.forEach { symbol ->
@@ -87,7 +90,8 @@ class SharedAuditSymbolsRuntimeTest {
             }
         }
         CareSymbol.entries.forEach {
-            rule.onNodeWithContentDescription(rule.activity.getString(it.labelRes)).assertIsDisplayed()
+            val label = rule.activity.getString(it.labelRes)
+            rule.onNodeWithContentDescription(label).performScrollTo().assertIsDisplayed()
         }
         save("care-$dark")
     }
@@ -96,7 +100,7 @@ class SharedAuditSymbolsRuntimeTest {
         rule.setContent {
             KnitToolsTheme(isDarkTheme = dark) {
                 Surface {
-                    Column {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         ChartSymbolData.symbols.chunked(3).forEach { group ->
                             Row {
                                 group.forEach { symbol ->
@@ -120,9 +124,14 @@ class SharedAuditSymbolsRuntimeTest {
                 }
             }
         }
-        ChartSymbolData.symbols.forEach { rule.onNodeWithTag(it.id).assertIsDisplayed() }
+        ChartSymbolData.symbols.forEach { rule.onNodeWithTag(it.id).performScrollTo().assertIsDisplayed() }
 
-        fun bitmap(id: String) = rule.onNodeWithTag(id).captureToImage().asAndroidBitmap()
+        fun bitmap(id: String) =
+            rule
+                .onNodeWithTag(id)
+                .performScrollTo()
+                .captureToImage()
+                .asAndroidBitmap()
         assertFalse(bitmap("knit_tbl").sameAs(bitmap("purl_tbl")))
         assertFalse(bitmap("m1l").sameAs(bitmap("m1r")))
         assertFalse(bitmap("m1l").sameAs(bitmap("lifted_inc_left")))

@@ -131,19 +131,28 @@ internal object SessionMetrics {
 
         val started = startedAt
         val ended = effectiveEndedAt()
-        val rangeStart = calendarRangeStartMillis(rangeStartMillis, zone)
-        val overlapStart = maxOf(started, rangeStart ?: started)
-        val overlapEnd = maxOf(overlapStart, ended)
-        if (overlapEnd <= overlapStart) return null
+        val range = calendarRange(rangeStartMillis, zone)
+        val overlapStart = maxOf(started, range?.start ?: started)
+        if (ended <= overlapStart) return null
 
-        val excludedFraction =
-            sessionMillisBetween(started, overlapStart) / sessionMillisBetween(started, ended).coerceAtLeast(1.0)
-        val seconds = activeSeconds - scaledSeconds(activeSeconds, excludedFraction)
-        if (seconds <= 0L) return null
+        val duration = sessionMillisBetween(started, ended).coerceAtLeast(1.0)
+
+        fun fraction(at: Long) = sessionMillisBetween(started, at) / duration
         val rows = workedRows()
+        var includedRows = rows - scaledRows(rows, fraction(overlapStart))
+        var seconds = activeSeconds - scaledSeconds(activeSeconds, fraction(overlapStart))
+        range?.excluded?.let { excluded ->
+            val from = maxOf(overlapStart, excluded.first)
+            val to = minOf(ended, excluded.last + 1)
+            if (from < to) {
+                seconds -= scaledSeconds(activeSeconds, fraction(to)) - scaledSeconds(activeSeconds, fraction(from))
+                includedRows -= scaledRows(rows, fraction(to)) - scaledRows(rows, fraction(from))
+            }
+        }
+        if (seconds <= 0L) return null
         return SessionMetricSummary(
             totalSeconds = seconds,
-            totalRows = (rows - scaledRows(rows, excludedFraction)).toLong(),
+            totalRows = includedRows.toLong(),
             sessionCount = 1,
         )
     }
@@ -211,16 +220,10 @@ internal object SessionMetrics {
         val started = startedAt
         val ended = effectiveEndedAt()
         if (ended <= started) return emptyMap()
-        val boundedStartMillis =
-            Instant
-                .ofEpochMilli(ended - 1L)
-                .atZone(sessionZone)
-                .toLocalDate()
-                .minusDays(MAX_SESSION_ANALYSIS_DAYS - 1L)
-                .atStartOfDay(sessionZone)
-                .toInstant()
-                .boundedEpochMillis()
-        var cursor = maxOf(started, calendarRangeStartMillis(rangeStartMillis, zone) ?: started, boundedStartMillis)
+        val boundedStartMillis = earliestPaceBucketStart(ended, sessionZone)
+        val range = calendarRange(rangeStartMillis, zone)
+        val excluded = range?.excluded
+        var cursor = maxOf(started, range?.start ?: started, boundedStartMillis)
         val sessionMillis = sessionMillisBetween(started, ended).coerceAtLeast(1.0)
         val initialFraction = sessionMillisBetween(started, cursor) / sessionMillis
         var allocatedSeconds = scaledSeconds(activeSeconds, initialFraction)
@@ -236,7 +239,13 @@ internal object SessionMetrics {
                     .bucketStart(interval, firstDayOfWeek)
             val nextBucketStartMillis =
                 nextSessionBucketBoundary(cursor, bucketStart, interval, sessionZone, firstDayOfWeek)
-            val segmentEnd = minOf(ended, nextBucketStartMillis)
+            val segmentEnd =
+                when {
+                    excluded == null -> minOf(ended, nextBucketStartMillis)
+                    cursor < excluded.first -> minOf(ended, nextBucketStartMillis, excluded.first)
+                    cursor in excluded -> minOf(ended, excluded.last + 1)
+                    else -> minOf(ended, nextBucketStartMillis)
+                }
             if (segmentEnd <= cursor) break
 
             val fraction = sessionMillisBetween(cursor, segmentEnd) / sessionMillis
@@ -249,7 +258,7 @@ internal object SessionMetrics {
             val segmentRows = cumulativeRows - allocatedRows
             allocatedSeconds = cumulativeSeconds
             allocatedRows = cumulativeRows
-            if (seconds > 0.0) {
+            if (seconds > 0.0 && (excluded == null || cursor !in excluded)) {
                 val contribution = contributions.getOrPut(bucketStart) { MutablePaceBucket() }
                 contribution.seconds += seconds
                 contribution.rows += bucketRows
@@ -262,19 +271,43 @@ internal object SessionMetrics {
         return contributions
     }
 
-    private fun KnitSession.calendarRangeStartMillis(
+    private fun earliestPaceBucketStart(
+        ended: Long,
+        sessionZone: ZoneId,
+    ): Long =
+        Instant
+            .ofEpochMilli(ended - 1L)
+            .atZone(sessionZone)
+            .toLocalDate()
+            .minusDays(MAX_SESSION_ANALYSIS_DAYS - 1L)
+            .atStartOfDay(sessionZone)
+            .toInstant()
+            .boundedEpochMillis()
+
+    private fun KnitSession.calendarRange(
         rangeStartMillis: Long?,
         zone: ZoneId,
-    ): Long? =
-        rangeStartMillis?.let { start ->
-            Instant
-                .ofEpochMilli(start)
-                .atZone(zone)
-                .toLocalDate()
-                .atStartOfDay(analyticsZoneOr(zone))
-                .toInstant()
-                .boundedEpochMillis()
-        }
+    ): CalendarRange? {
+        val start = rangeStartMillis ?: return null
+        val date = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
+        val sessionZone = analyticsZoneOr(zone)
+        val midnight = date.atStartOfDay(sessionZone)
+        val transition = sessionZone.rules.getTransition(date.atStartOfDay())
+        // A rollback just after midnight can briefly return to the preceding date.
+        val excluded =
+            if (transition?.isOverlap == true && transition.dateTimeAfter.toLocalDate() < date) {
+                transition.instant.boundedEpochMillis() until
+                    midnight.withLaterOffsetAtOverlap().toInstant().boundedEpochMillis()
+            } else {
+                null
+            }
+        return CalendarRange(midnight.toInstant().boundedEpochMillis(), excluded)
+    }
+
+    private data class CalendarRange(
+        val start: Long,
+        val excluded: LongRange?,
+    )
 }
 
 private const val MAX_SESSION_ANALYSIS_DAYS = 366L

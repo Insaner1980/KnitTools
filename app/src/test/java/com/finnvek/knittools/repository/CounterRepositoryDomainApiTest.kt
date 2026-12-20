@@ -346,16 +346,10 @@ class CounterRepositoryDomainApiTest {
                 )
             coEvery { projectDao.insert(any()) } returns 12L
 
+            coEvery { projectFolderDao.insertOrReplaceAssignment(any()) } throws
+                SQLiteConstraintException("Folder deleted")
             val result =
-                createRepository(
-                    transactionRunner =
-                        object : DatabaseTransactionRunner {
-                            override suspend fun <T> run(block: suspend () -> T): T {
-                                block()
-                                throw SQLiteConstraintException("Folder deleted")
-                            }
-                        },
-                ).createProject(
+                repository.createProject(
                     name = "Race",
                     canCreateAdditionalProjects = true,
                     targetFolderId = 5L,
@@ -371,17 +365,11 @@ class CounterRepositoryDomainApiTest {
                 ProjectFolderEntity(id = 5L, name = "Gifts", normalizedName = "gifts", sortOrder = 0)
             coEvery { projectDao.insert(any()) } returns 12L
 
+            coEvery { projectFolderDao.insertOrReplaceAssignment(any()) } throws
+                SQLiteConstraintException("Assignment trigger rejected")
             val error =
                 runCatching {
-                    createRepository(
-                        transactionRunner =
-                            object : DatabaseTransactionRunner {
-                                override suspend fun <T> run(block: suspend () -> T): T {
-                                    block()
-                                    throw SQLiteConstraintException("Assignment trigger rejected")
-                                }
-                            },
-                    ).createProject(
+                    repository.createProject(
                         name = "Trigger",
                         canCreateAdditionalProjects = true,
                         targetFolderId = 5L,
@@ -584,11 +572,20 @@ class CounterRepositoryDomainApiTest {
     fun `updateProjectSecondaryCount gates first use inside transaction`() =
         runTest {
             coEvery { proManager.hasFeatureAfterInitialLoad(ProFeature.SECONDARY_COUNTER) } returns true
-            every { proManager.hasCurrentFeature(ProFeature.SECONDARY_COUNTER) } returns false
+            var entitled = true
+            every { proManager.hasCurrentFeature(ProFeature.SECONDARY_COUNTER) } answers { entitled }
             coEvery { projectDao.getProject(7L) } returns
                 CounterProjectEntity(id = 7L, name = "Project", secondaryCounterUsed = false)
 
-            assertFalse(repository.updateProjectSecondaryCount(7L, 1))
+            val runner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        entitled = false
+                        return block()
+                    }
+                }
+            assertFalse(createRepository(transactionRunner = runner).updateProjectSecondaryCount(7L, 1))
+            assertFalse(entitled)
             coVerify(exactly = 0) { projectDao.updateSecondaryCount(any(), any(), any()) }
         }
 
@@ -1012,6 +1009,7 @@ class CounterRepositoryDomainApiTest {
             assertEquals("[]", stored.rowMapping)
             assertEquals(42L, stored.id)
             assertEquals("project:7:document", stored.documentKey)
+            coEvery { projectDao.getProject(8L) } returns CounterProjectEntity(id = 8L, name = "Other")
             assertFalse(repository.updatePatternRowMappingIfUnchanged(8L, null, 42L, "[]"))
             assertEquals("[]", stored.rowMapping)
         }

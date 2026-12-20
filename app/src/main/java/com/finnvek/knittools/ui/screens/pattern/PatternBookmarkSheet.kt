@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.pattern
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +57,7 @@ import com.finnvek.knittools.ui.layout.AdaptiveDropdownMenu
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
+import com.finnvek.knittools.ui.theme.knitToolsColors
 
 internal data class PatternBookmarkSheetActions(
     val onDismiss: () -> Unit,
@@ -268,14 +270,21 @@ private fun PatternBookmarkRow(
             stringResource(R.string.delete),
             bookmark.name,
         )
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.knitToolsColors.cardContainer),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .weight(1f)
                     .heightIn(min = ProjectOverviewDimens.ActionTouchSize)
-                    .clip(MaterialTheme.shapes.small)
+                    .clip(MaterialTheme.shapes.medium)
                     .clickable(role = Role.Button, onClick = onJump)
                     .semantics {
                         contentDescription = description

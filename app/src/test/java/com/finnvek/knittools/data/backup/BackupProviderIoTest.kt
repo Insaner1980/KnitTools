@@ -54,6 +54,16 @@ class BackupProviderIoTest {
             assertArrayEquals(byteArrayOf(), target.readBytes())
         }
 
+    @Test fun oversizedArchiveIsRejectedBeforeOpeningDestination() =
+        runBlocking {
+            val source = temporary.newFile().apply { writeText("archive") }
+            val io = providerIo(TestRequest(open = { error("Destination must not open") }))
+
+            val failure = runCatching { io.write(source, providerUri, source.length() - 1) }.exceptionOrNull()
+
+            assertTrue(failure is BackupException)
+        }
+
     @Test fun writerRejectsCanonicalSourceAliasBeforeOpeningDestination() =
         runBlocking {
             val source = temporary.newFile().apply { writeText("archive") }

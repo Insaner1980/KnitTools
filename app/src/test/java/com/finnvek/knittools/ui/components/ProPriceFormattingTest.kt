@@ -30,7 +30,9 @@ class ProPriceFormattingTest {
                 priceAmountMicros = 24_900_000,
                 launchDetails = LaunchOfferDetails(1, 2, 32_900_000),
             )
-        assertTrue(formatOfferFullPrice(brazil, Locale.forLanguageTag("pt")).orEmpty().contains("32,90"))
+        val portuguese = formatOfferFullPrice(brazil, Locale.forLanguageTag("pt")).orEmpty()
+        assertTrue(portuguese.contains("32,90"))
+        assertTrue(portuguese.contains("R$") || portuguese.contains("BRL"))
         assertTrue(
             formatOfferFullPrice(
                 quote.copy(priceCurrencyCode = "EUR"),
@@ -49,7 +51,8 @@ class ProPriceFormattingTest {
             )
         assertEquals("¥1,500", formatOfferFullPrice(yen, Locale.US))
         val dinar = quote.copy(priceCurrencyCode = "BHD", launchDetails = LaunchOfferDetails(1, 2, 14_999_000))
-        assertTrue(formatOfferFullPrice(dinar, Locale.US).orEmpty().contains("14.999"))
+        val formatted = formatOfferFullPrice(dinar, Locale.US).orEmpty()
+        assertTrue(formatted.contains(Regex("""(?<!\d)14\.999(?!\d)""")))
     }
 
     @Test

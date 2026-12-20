@@ -37,6 +37,7 @@ import com.finnvek.knittools.data.local.SessionEntity
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,6 +59,7 @@ class PseudolocaleNavigationTest {
 
     private val app: App = ApplicationProvider.getApplicationContext()
     private var originalSize: String? = null
+    private var originalLanguage: AppLanguage? = null
     private var originalLocales: LocaleList? = null
     private val projectName = "Neule ABC 123 — وشاح ٤٥٦"
     private val patternName = "Pattern 42 — وشاح ABC"
@@ -66,6 +68,9 @@ class PseudolocaleNavigationTest {
     @After
     fun restoreEnvironment() {
         originalLocales?.let { locales ->
+            originalLanguage?.let { language ->
+                runBlocking(Dispatchers.Main) { check(app.preferencesManager.get().setAppLanguage(language)) }
+            }
             rule.runOnUiThread { app.getSystemService(LocaleManager::class.java).applicationLocales = locales }
             shell("wm size ${originalSize ?: "reset"}")
             ProPolicyTestControl.setPurchased(false)
@@ -92,6 +97,14 @@ class PseudolocaleNavigationTest {
                 .firstOrNull { it.startsWith("Override size:") }
                 ?.substringAfter(":")
                 ?.trim()
+        originalLanguage =
+            runBlocking {
+                app.preferencesManager
+                    .get()
+                    .preferences
+                    .first()
+                    .appLanguage
+            }
         originalLocales = manager.applicationLocales
         ProPolicyTestControl.setPurchased(true)
         runBlocking(Dispatchers.Main) { app.preferencesManager.get().setAppLanguage(AppLanguage.ENGLISH) }

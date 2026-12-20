@@ -85,6 +85,7 @@ class RavelryBrowserStateTest {
                 )
                 assertEquals(listOf(FIRST), view.loads)
                 assertTrue(externalActions.isEmpty())
+                assertTrue(view.postedActions.isEmpty())
                 client.onPageStarted(view, "https://www.paypal.com/checkout", null)
                 client.onPageStarted(view, CHECKOUT, null)
                 assertEquals(listOf(FIRST to "checkout", FIRST to "checkout"), externalActions)

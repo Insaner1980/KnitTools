@@ -144,7 +144,7 @@ class InsightsTrialJourneyTest {
             val analytics = mockk<UsageAnalytics>(relaxed = true)
             val vm = weeklyModel(analytics)
 
-            TimeRange.entries.forEach { range ->
+            (TimeRange.entries + TimeRange.ALL_TIME).forEach { range ->
                 vm.selectTimeRange(range)
                 vm.uiState.first { !it.isLoading && it.timeRange == range }
                 vm.onWeeklyChartVisible()

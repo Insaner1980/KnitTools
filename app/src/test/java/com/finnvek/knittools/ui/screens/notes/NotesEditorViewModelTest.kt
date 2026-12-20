@@ -750,7 +750,8 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             every { repository.observeProject(1L) } returns observations
             coEvery { repository.saveProjectNotes(any(), any(), any(), any()) } coAnswers { saved.await() }
             coEvery { repository.getProject(1L) } throws IllegalStateException("read failed")
-            val editor = createEditor()
+            val handle = SavedStateHandle(mapOf("projectId" to 1L))
+            val editor = createEditor(handle)
             runCurrent()
             editor.onNotesChanged("Local")
             editor.saveImmediately(exitAfterSave = true)
@@ -763,11 +764,15 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             assertTrue(editor.uiState.value.saveFailed)
             assertFalse(editor.consumeExitRequest())
             assertEquals("Local", editor.uiState.value.notes)
+            assertEquals("Local", handle.get<String>("notesDraft"))
+            assertEquals("Base", handle.get<String>("notesDraftBase"))
             coEvery { repository.getProject(1L) } returns committed
             editor.saveImmediately()
             advanceUntilIdle()
             assertEquals(committed.notes, editor.uiState.value.notes)
             assertFalse(editor.uiState.value.saveFailed)
+            assertNull(handle.get<String>("notesDraft"))
+            assertNull(handle.get<String>("notesDraftBase"))
             coVerify(exactly = 1) { repository.saveProjectNotes(any(), any(), any(), any()) }
         }
 

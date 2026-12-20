@@ -171,8 +171,13 @@ internal fun PatternDocumentViewport(
                 if (revealReadingLineOnResize && lineFraction != null) {
                     val point = currentTransform.pageToScreen(NormalizedPatternPoint(0f, lineFraction))
                     point?.let {
-                        calibrationRevealScrollOffset(top, it.y, viewportHeightPx, lineMarginPx)
-                            .coerceIn(0, scrollState.maxValue)
+                        val desired = calibrationRevealScrollOffset(top, it.y, viewportHeightPx, lineMarginPx)
+                        val bounded = desired.coerceIn(0, scrollState.maxValue)
+                        if (bounded != desired && viewportState.scale > 1f) {
+                            val shift = Offset(0f, (bounded - desired).toFloat())
+                            updateViewport(viewportState.copy(offset = viewportState.offset + shift))
+                        }
+                        bounded
                     } ?: top
                 } else {
                     top

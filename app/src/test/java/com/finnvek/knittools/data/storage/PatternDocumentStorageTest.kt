@@ -83,7 +83,9 @@ class PatternDocumentStorageTest {
             every { uri.authority } returns "com.finnvek.knittools.fileprovider"
             every { uri.pathSegments } returns listOf("unsupported-root", "missing.pdf")
 
+            assertTrue(AppFileStorage.isInternalUri(context, uri))
             assertNull(PatternDocumentStorage(Dispatchers.Unconfined).copyPdfToInternal(context, 7L, uri, "chart.pdf"))
+            verify(exactly = 0) { context.getSystemService(StorageManager::class.java) }
             assertNull(AppFileStorage.openReadDescriptor(context, uri))
             verify(exactly = 0) { resolver.openInputStream(any()) }
             verify(exactly = 0) { resolver.openFileDescriptor(any(), any()) }

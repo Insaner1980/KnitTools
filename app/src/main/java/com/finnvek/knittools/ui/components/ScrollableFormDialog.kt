@@ -18,10 +18,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.dialogWidth
+import com.finnvek.knittools.ui.theme.ComponentDimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,20 +52,25 @@ internal fun ScrollableFormDialog(
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 12.dp),
+                    .padding(
+                        start = ComponentDimens.LargeContentPadding,
+                        top = ComponentDimens.LargeContentPadding,
+                        end = ComponentDimens.LargeContentPadding,
+                        bottom = ComponentDimens.ContentSpacing,
+                    ),
             ) {
                 ProvideTextStyle(
                     MaterialTheme.typography.headlineSmall.copy(color = AlertDialogDefaults.titleContentColor),
                 ) {
                     title()
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(ComponentDimens.ContentPadding))
                 ProvideTextStyle(MaterialTheme.typography.bodyLarge) { text() }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(ComponentDimens.ContentSpacing))
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ComponentDimens.StandardSpacing, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(ComponentDimens.ContentSpacing),
                 ) {
                     dismissButton()
                     confirmButton()

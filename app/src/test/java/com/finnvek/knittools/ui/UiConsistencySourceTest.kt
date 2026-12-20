@@ -94,8 +94,21 @@ class UiConsistencySourceTest {
                 .filterKeys { it !in titleExceptions }
                 .mapValues { (_, text) ->
                     sheetCall.findAll(text).count { match ->
-                        val argumentsEnd = match.range.last + callArguments(text, match.range.last).length
-                        !hasSheetTitle(text, trailingBlock(text, argumentsEnd))
+                        val arguments = callArguments(text, match.range.last)
+                        val end = match.range.last + arguments.length + 1
+                        val named =
+                            topLevelArguments(arguments).firstOrNull {
+                                it.substringBefore('=').trim() ==
+                                    "content"
+                            }
+                        val next = (end until text.length).firstOrNull { !text[it].isWhitespace() }
+                        val content =
+                            when {
+                                named != null -> named.substringAfter('=')
+                                next != null && text[next] == '{' -> trailingBlock(text, next)
+                                else -> ""
+                            }
+                        !hasSheetTitle(text, content)
                     }
                 }.filterValues { it > 0 }
         assertEquals("Käytä SheetTitlea jokaisen sheetin otsikkona", emptyMap<String, Int>(), withoutTitle)
@@ -117,6 +130,7 @@ class UiConsistencySourceTest {
     @Test
     fun `sheet surface check requires the complete Material surface value`() {
         assertTrue(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surface,"))
+        assertFalse(hasSharedSheetSurface("(x = nested(containerColor = MaterialTheme.colorScheme.surface," + ")"))
         assertFalse(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surfaceVariant,"))
         assertFalse(hasSharedSheetSurface("(containerColor = MaterialTheme.colorScheme.surfaceContainer,"))
     }
@@ -131,6 +145,7 @@ class UiConsistencySourceTest {
 
         assertFalse(hasSheetTitle(helpers, "{ Untitled() }"))
         assertTrue(hasSheetTitle(helpers, "{ Titled() }"))
+        assertFalse(hasSheetTitle(helpers + "\nfun Titled(id: Int) {}", "{ Titled(1) }"))
     }
 
     @Test
@@ -150,6 +165,7 @@ class UiConsistencySourceTest {
                 "ModalBottomSheet(onDismissRequest = {}) {",
                 "    /* ulompi /* sisempi */ SheetTitle(text = otsikko) */",
                 "    Text(\"SheetTitle(\")",
+                "    Text(\"\${if (show) \"SheetTitle(\" else \"\"}\")",
                 "    // SheetTitle(text = otsikko)",
                 "}",
             ).joinToString("\n")
@@ -202,7 +218,7 @@ class UiConsistencySourceTest {
             sources
                 .filterValues { source ->
                     fields.findAll(source).any { field ->
-                        inlineLabel.containsMatchIn(callArguments(source, field.range.last))
+                        topLevelArguments(callArguments(source, field.range.last)).any { inlineLabel.matchesAt(it, 0) }
                     }
                 }.keys
         assertEquals(emptySet<String>(), violations)
@@ -224,9 +240,14 @@ class UiConsistencySourceTest {
                             val label = destructiveLabel.find(arguments)?.value ?: return@mapNotNull null
                             val destructive =
                                 if (menu.groupValues[1] == "DropdownMenuItem") {
-                                    "MaterialTheme.colorScheme.error" in arguments
+                                    topLevelArguments(arguments).any {
+                                        it.substringBefore('=').trim() in setOf("text", "colors") &&
+                                            "MaterialTheme.colorScheme.error" in it
+                                    }
                                 } else {
-                                    "isDestructive = true" in arguments
+                                    topLevelArguments(
+                                        arguments,
+                                    ).any { it.matches(Regex("""isDestructive\s*=\s*true""")) }
                                 }
                             label.takeUnless { destructive }
                         }.toList()
@@ -292,6 +313,7 @@ class UiConsistencySourceTest {
     fun `marker resolver check rejects literals mutable aliases unrelated functions and ad hoc pro checks`() {
         val valid =
             listOf(
+                "fun Row() = ProMarker(access = proActionAccess(state, ready, feature))",
                 "fun Row() { ProMarker(access = proActionAccess(state, ready, feature)) }",
                 "fun Row() { val itemAccess = proActionAccess(state, ready, feature); Box { ProMarker(itemAccess) } }",
                 "fun Row() { val itemAccess: ProActionAccess = proActionAccess(state, ready, feature); " +
@@ -303,6 +325,7 @@ class UiConsistencySourceTest {
         valid.forEach { assertTrue(it, markerResolverViolations(it).isEmpty()) }
         val invalid =
             listOf(
+                "fun Row() { val access = proActionAccess(state, ready, feature); list.forEach { access -> ProMarker(access) } }",
                 "fun Row() { ProMarker(ProActionAccess.Locked) }",
                 "fun Row() { var itemAccess = proActionAccess(state, ready, feature); ProMarker(itemAccess) }",
                 "fun Row(access: ProActionAccess) { ProMarker(access) }",
@@ -352,9 +375,25 @@ class UiConsistencySourceTest {
         val declarations = Regex("""[{}]|\b(val|var)\s+${Regex.escape(name)}(?:\s*:\s*ProActionAccess)?\s*=\s*""")
         declarations.findAll(prefix).forEach { token ->
             when (token.value) {
-                "{" -> scopes.add(null)
-                "}" -> scopes.removeAt(scopes.lastIndex)
-                else -> scopes[scopes.lastIndex] = token
+                "{" -> {
+                    val parameters = Regex("""^\s*([\w\s,:?.]+)\s*->""").find(prefix.substring(token.range.last + 1))
+                    val shadows =
+                        parameters
+                            ?.groupValues
+                            ?.get(1)
+                            ?.split(',')
+                            ?.any { it.substringBefore(':').trim() == name } ==
+                            true
+                    scopes.add(if (shadows) token else null)
+                }
+
+                "}" -> {
+                    scopes.removeAt(scopes.lastIndex)
+                }
+
+                else -> {
+                    scopes[scopes.lastIndex] = token
+                }
             }
         }
         return scopes.lastOrNull { it != null }
@@ -369,6 +408,19 @@ class UiConsistencySourceTest {
             .findAll(code)
             .mapNotNull { declaration ->
                 val parametersEnd = declaration.range.last + callArguments(code, declaration.range.last).length
+                val bodyToken =
+                    (parametersEnd + 1 until code.length).firstOrNull { !code[it].isWhitespace() }
+                        ?: return@mapNotNull null
+                if (code[bodyToken] == '=' && bodyToken < callIndex) {
+                    val expression = code.substring(bodyToken + 1, callIndex)
+                    if (Regex(
+                            """(?m)^\s*(?:(?:private|internal|public)\s+)?(?:fun|class|object|val|var)\s+""",
+                        ).containsMatchIn(expression)
+                    ) {
+                        return@mapNotNull null
+                    }
+                    return@mapNotNull bodyToken to expression
+                }
                 val bodyStart = code.indexOf('{', parametersEnd)
                 if (bodyStart < 0 || bodyStart > callIndex) return@mapNotNull null
                 if (Regex(
@@ -434,7 +486,8 @@ class UiConsistencySourceTest {
         val ownContent = withoutNestedModals(block)
         if (ownContent.containsTitle()) return true
         return Regex("""\b([A-Z]\w+)\(""").findAll(ownContent).any { call ->
-            val declaration = Regex("""fun ${call.groupValues[1]}\(""").find(fileText) ?: return@any false
+            val declaration =
+                Regex("""fun ${call.groupValues[1]}\(""").findAll(fileText).singleOrNull() ?: return@any false
             val bodyStart = declaration.range.last + callArguments(fileText, declaration.range.last).length
             val nextDeclaration = Regex("""(?m)^[ \t]*(?:\w+[ \t]+)*fun[ \t]+""").find(fileText, bodyStart)
             val body = trailingBlock(fileText.substring(bodyStart, nextDeclaration?.range?.first ?: fileText.length), 0)
@@ -459,9 +512,36 @@ class UiConsistencySourceTest {
             append(block, end.coerceAtMost(block.length), block.length)
         }
 
+    private fun topLevelArguments(arguments: String): List<String> =
+        buildList {
+            val content = arguments.removePrefix("(")
+            var depth = 0
+            var start = 0
+            content.forEachIndexed { index, token ->
+                when (token) {
+                    '(', '{', '[' -> {
+                        depth++
+                    }
+
+                    ')', '}', ']' -> {
+                        depth--
+                    }
+
+                    ',' -> {
+                        if (depth == 0) {
+                            add(content.substring(start, index).trim())
+                            start = index + 1
+                        }
+                    }
+                }
+            }
+            add(content.substring(start).trim())
+        }
+
     private fun hasSharedSheetSurface(arguments: String): Boolean =
-        Regex("""(?:^|[(,])\s*containerColor\s*=\s*MaterialTheme\.colorScheme\.surface\s*(?:,|$)""")
-            .containsMatchIn(arguments)
+        topLevelArguments(
+            arguments,
+        ).any { it.matches(Regex("""containerColor\s*=\s*MaterialTheme\.colorScheme\.surface""")) }
 
     private fun String.containsTitle(): Boolean = titleCall.containsMatchIn(this)
 
@@ -522,22 +602,9 @@ internal fun String.codeOnly(): String {
     while (index < length) {
         index =
             when {
-                startsWith(RAW_QUOTE, index) -> {
-                    code.append("\"\"")
-                    indexOf(RAW_QUOTE, index + RAW_QUOTE.length).let { end ->
-                        if (end < 0) length else end + RAW_QUOTE.length
-                    }
-                }
-
                 this[index] == '"' || this[index] == '\'' -> {
-                    val quote = this[index]
-                    var end = index + 1
-                    while (end < length && this[end] != quote && this[end] != '\n') {
-                        if (this[end] == '\\') end++
-                        end++
-                    }
-                    code.append(quote).append(quote)
-                    minOf(end + 1, length)
+                    code.append(this[index]).append(this[index])
+                    literalEnd(index)
                 }
 
                 startsWith("//", index) -> {
@@ -576,4 +643,52 @@ internal fun String.codeOnly(): String {
             }
     }
     return code.toString()
+}
+
+private fun String.literalEnd(start: Int): Int {
+    val delimiter = if (startsWith(RAW_QUOTE, start)) RAW_QUOTE else this[start].toString()
+    var i = start + delimiter.length
+    while (i < length) {
+        when {
+            startsWith(delimiter, i) -> {
+                return i + delimiter.length
+            }
+
+            delimiter != RAW_QUOTE && this[i] == '\\' -> {
+                i += 2
+            }
+
+            this[start] == '"' && this[i] == '$' && getOrNull(i + 1) == '{' -> {
+                i = interpolationEnd(i + 2)
+            }
+
+            else -> {
+                i++
+            }
+        }
+    }
+    return length
+}
+
+private fun String.interpolationEnd(start: Int): Int {
+    var i = start
+    var depth = 1
+    while (i < length && depth > 0) {
+        when (this[i]) {
+            '"', '\'' -> {
+                i = literalEnd(i)
+                continue
+            }
+
+            '{' -> {
+                depth++
+            }
+
+            '}' -> {
+                depth--
+            }
+        }
+        i++
+    }
+    return i
 }

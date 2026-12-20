@@ -126,6 +126,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         if (destination.scheme == "file" && destination.path?.let(::File)?.canonicalFile == source.canonicalFile) {
             throw IOException("Backup destination must not overwrite its source archive")
         }
+        BackupFormat.requireValid(source.length() <= maxBytes)
         transfer(destination, "wt", { FileInputStream(source) }) { handle, deadline, input ->
             val output = deadline.call { handle.outputStream() }
             copyToProvider(input, output, maxBytes, deadline, check)

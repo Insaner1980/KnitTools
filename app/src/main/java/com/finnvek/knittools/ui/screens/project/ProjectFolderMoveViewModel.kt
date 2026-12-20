@@ -29,6 +29,7 @@ class ProjectFolderMoveViewModel
         val movedEvents = movedEventChannel.receiveAsFlow()
         private var projectId: Long? = null
         private var observation: Job? = null
+        private var sheetGeneration = 0L
         private var failedMove: Pair<Long, Long?>? = null
 
         fun prepareProject(id: Long) {
@@ -59,7 +60,11 @@ class ProjectFolderMoveViewModel
         }
 
         fun stopObserving() {
+            sheetGeneration++
             observation?.cancel()
+            while (movedEventChannel.tryReceive().isSuccess) {
+                // A dismissed sheet no longer owns these completions.
+            }
         }
 
         fun retry() {
@@ -77,6 +82,7 @@ class ProjectFolderMoveViewModel
 
         fun moveTo(folderId: Long?) {
             val id = projectId ?: return
+            val generation = sheetGeneration
             if (_state.value.isMutating) return
             failedMove = null
             _state.update { it.copy(isMutating = true, mutationError = null) }
@@ -85,8 +91,8 @@ class ProjectFolderMoveViewModel
                     val result = repository.moveProjects(setOf(id), folderId)
                     if (result.isSuccess) {
                         analytics.track(UsageEvent.PROJECTS_MOVED)
-                        movedEventChannel.send(id)
-                    } else if (projectId == id) {
+                        if (generation == sheetGeneration) movedEventChannel.send(id)
+                    } else if (generation == sheetGeneration && projectId == id) {
                         failedMove = id to folderId
                         _state.update { it.copy(mutationError = result) }
                     }

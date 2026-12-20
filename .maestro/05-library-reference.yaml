@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Library reference and Insights navigation
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "LIBRARY"
 - tapOn: "Needle Sizes"
 - assertVisible: "Needle Sizes"

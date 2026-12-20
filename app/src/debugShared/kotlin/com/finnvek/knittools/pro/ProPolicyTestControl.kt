@@ -41,6 +41,7 @@ internal object ProPolicyTestControl {
             trialStateOverride.value =
                 TrialState(isActive = true, daysRemaining = TrialManager.TRIAL_DURATION_DAYS, hasStarted = true)
         }
+        consumedTrialResult = result
         return result
     }
 
@@ -49,6 +50,7 @@ internal object ProPolicyTestControl {
         purchasedOverride.value = null
         trialStateOverride.value = null
         trialStartResult = null
+        consumedTrialResult = null
     }
 
     fun setPurchased(value: Boolean) {
@@ -61,8 +63,13 @@ internal object ProPolicyTestControl {
         trialStateOverride.value = state
     }
 
+    @Volatile
+    var consumedTrialResult: TrialStartResult? = null
+        private set
+
     fun setTrialStartResult(result: TrialStartResult) {
         requireActive()
+        consumedTrialResult = null
         trialStartResult = result
     }
 

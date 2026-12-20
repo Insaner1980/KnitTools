@@ -44,6 +44,9 @@ class EntityMappersTest {
                 secondaryCount = 3,
                 stepSize = 2,
                 notes = "Sleeves in progress",
+                secondaryCounterUsed = true,
+                notesCreated = true,
+                nextStep = "Start cuff",
                 createdAt = 1_700_000_001L,
                 updatedAt = 1_700_000_002L,
                 sectionName = "Left sleeve",
@@ -65,6 +68,9 @@ class EntityMappersTest {
                 mainCounterCustomLabel = "Pattern row",
                 readingLineEnabled = true,
                 readingLineYFraction = 0.42f,
+                readingLineFollowCurrentRow = false,
+                verticalReadingGuideEnabled = true,
+                verticalReadingGuideXFraction = 0.38f,
             ),
         )
         assertCounterProjectMapping(
@@ -373,11 +379,15 @@ class EntityMappersTest {
         assertEquals(sanitizeMainCounterCustomLabel(entity.mainCounterCustomLabel), domain.mainCounterCustomLabel)
         assertEquals(entity.readingLineEnabled, domain.readingLineEnabled)
         assertEquals(entity.readingLineYFraction.coerceIn(0f, 1f), domain.readingLineYFraction, 0f)
+        assertEquals(entity.readingLineFollowCurrentRow, domain.readingLineFollowCurrentRow)
+        assertEquals(entity.verticalReadingGuideEnabled, domain.verticalReadingGuideEnabled)
+        assertEquals(entity.verticalReadingGuideXFraction, domain.verticalReadingGuideXFraction, 0f)
         assertEquals(entity.secondaryCount, domain.secondaryCount)
         assertEquals(entity.secondaryCounterUsed, domain.secondaryCounterUsed)
         assertEquals(entity.stepSize, domain.stepSize)
         assertEquals(entity.notes, domain.notes)
         assertEquals(entity.notesCreated, domain.notesCreated)
+        assertEquals(entity.nextStep, domain.nextStep)
         assertEquals(entity.createdAt, domain.createdAt)
         assertEquals(entity.updatedAt, domain.updatedAt)
         assertEquals(entity.sectionName, domain.sectionName)

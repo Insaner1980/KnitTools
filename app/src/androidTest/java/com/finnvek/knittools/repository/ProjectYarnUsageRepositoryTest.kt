@@ -162,9 +162,11 @@ class ProjectYarnUsageRepositoryTest {
             val read = CompletableDeferred<Unit>()
             val resume = CompletableDeferred<Unit>()
             var paused = false
+            var firstTransactionActive = false
             val pausedDao =
                 object : ProjectYarnUsageDao by dao {
                     override suspend fun getById(id: Long): ProjectYarnUsageEntity? {
+                        check(firstTransactionActive)
                         val row = dao.getById(id)
                         if (!paused) {
                             paused = true
@@ -174,7 +176,19 @@ class ProjectYarnUsageRepositoryTest {
                         return row
                     }
                 }
-            val firstRepository = newRepository(usageDao = pausedDao)
+            val firstRunner =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T =
+                        database.withTransaction {
+                            firstTransactionActive = true
+                            try {
+                                block()
+                            } finally {
+                                firstTransactionActive = false
+                            }
+                        }
+                }
+            val firstRepository = newRepository(runner = firstRunner, usageDao = pausedDao)
             val first =
                 async(Dispatchers.IO) {
                     firstRepository.update(1, original.id, original.updatedAt, amounts.copy(plannedMeters = 1500.0))
@@ -459,6 +473,7 @@ class ProjectYarnUsageRepositoryTest {
                 noteRepository(failingRunner()).saveToMyYarn(4)
                 fail("Expected rollback")
             } catch (_: IllegalStateException) {
+                assertEquals(1, injectedFailures)
                 assertEquals(cardsBefore, database.yarnCardDao().getAllCards().first())
             }
             assertEquals(noteBefore, database.projectYarnNoteDao().getById(4))
@@ -591,6 +606,7 @@ class ProjectYarnUsageRepositoryTest {
                 newRepository(
                     failingRunner(),
                 ).create(1, YarnUsageSource(projectYarnNoteId = 4), amounts, "Yarn")
+            assertEquals(1, injectedFailures)
             assertEquals(YarnUsageResult.PersistenceFailure, failure)
             try {
                 newRepository(
@@ -598,15 +614,19 @@ class ProjectYarnUsageRepositoryTest {
                 ).create(1, YarnUsageSource(projectYarnNoteId = 4), amounts, "Yarn")
                 fail("Cancellation must propagate")
             } catch (_: CancellationException) {
+                assertEquals(2, injectedFailures)
                 assertTrue(requireNotNull(repository.observeForProject(1).first()).all { it.usage == null })
             }
         }
+
+    private var injectedFailures = 0
 
     private fun failingRunner(cancel: Boolean = false) =
         object : DatabaseTransactionRunner {
             override suspend fun <T> run(block: suspend () -> T): T =
                 database.withTransaction {
                     block()
+                    injectedFailures++
                     if (cancel) throw CancellationException("Fixture cancellation")
                     error("Fixture rollback")
                 }

@@ -1,9 +1,12 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -121,7 +124,9 @@ class CounterPdfShortcutTest {
                 LocalAdaptiveContentSize provides AdaptiveLayoutSize(384.dp, if (compact) 400.dp else 720.dp),
             ) {
                 KnitToolsTheme(isDarkTheme = dark) {
-                    CounterTopBar(state, CounterTopBarActions({}, {}, { overviewOpens++ })) {}
+                    Box(Modifier.requiredWidth(384.dp)) {
+                        CounterTopBar(state, CounterTopBarActions({}, {}, { overviewOpens++ })) {}
+                    }
                 }
             }
         }

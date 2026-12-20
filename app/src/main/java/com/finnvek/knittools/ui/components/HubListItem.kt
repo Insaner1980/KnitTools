@@ -38,7 +38,7 @@ fun HubListItem(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.knitToolsColors.cardContainer,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,

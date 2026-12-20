@@ -58,7 +58,7 @@ abstract class PatternAnnotationDao {
     }
 
     @Query("SELECT EXISTS(SELECT 1 FROM pattern_annotations WHERE layerId = :layerId AND page = :page)")
-    protected abstract fun observePageChanges(
+    abstract fun observePageChanges(
         layerId: Long,
         page: Int,
     ): Flow<Boolean>

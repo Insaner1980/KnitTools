@@ -42,8 +42,12 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
       const shareBlock = code.slice(bodyStart, bodyEnd);
       if (!shareBlock.includes("Intent.EXTRA_STREAM")) return [];
 
-      // Only unconditional, unqualified operations on this Intent's apply receiver can prove a grant.
-      const receiverCode = withoutNestedBlocks(shareBlock);
+      // Preserve source offsets when normalizing explicit writes to the apply receiver.
+      const receiverCode = withoutNestedBlocks(shareBlock).replace(
+        /(?<![\w.])this\s*\.\s*(?=(?:flags|clipData|addFlags|setFlags|removeFlags|putExtra|removeExtra|putExtras|replaceExtras)\b)/g,
+        (prefix) => " ".repeat(prefix.length),
+      );
+      const shadowed = /\b(?:val|var)\s+(?:flags|clipData)\b/.test(receiverCode);
       const flagChanges = /(?<![\w.])(?:(addFlags|setFlags|removeFlags)\s*\(|flags\s*=(?!=)\s*([^;\r\n]+))/g;
       const readFlag = "FLAG_GRANT_READ_URI_PERMISSION";
       const namedFlag = /^(?:Intent\.)?FLAG_[A-Z_]+$/;
@@ -76,9 +80,9 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
       const uncertainWrites = [...shareBlock.matchAll(/\b(?:removeFlags\s*\(|setFlags\s*\(|flags\s*=|clipData\s*=|(?:putExtra|removeExtra)\s*\(\s*Intent\.EXTRA_STREAM\b|(?:putExtras|replaceExtras)\s*\()/g)]
         .some((write) => receiverCode.slice(write.index, write.index + write[0].length) !== write[0]);
       const hasControlFlow = /\b(?:if|else|when|for|while|do|return|throw)\b|&&|\|\||\?:/.test(receiverCode);
-      if (apply && hasReadGrant && hasClipData && !uncertainWrites && !hasControlFlow) return [];
+      if (apply && hasReadGrant && hasClipData && !shadowed && !uncertainWrites && !hasControlFlow) return [];
 
-      const issue = hasControlFlow || uncertainWrites
+      const issue = shadowed || hasControlFlow || uncertainWrites
         ? "EXTRA_STREAM content URI share without a proven unconditional read grant and ClipData assignment"
         : hasReadGrant
           ? "EXTRA_STREAM content URI share without ClipData"

@@ -50,7 +50,7 @@ class DeletionCleanupOrderingTest {
                 val failed = projectFixture(databaseFailure = IOException("database failed"))
                 val deleted = projectFixture()
                 coEvery { CounterWidgetState.refreshAll(any()) } coAnswers {
-                    assertEquals("transaction-commit", deleted.events.last())
+                    deleted.events += "refresh-widget"
                     throw IOException("widget unavailable")
                 }
 
@@ -65,6 +65,7 @@ class DeletionCleanupOrderingTest {
                 )
                 coVerify(exactly = 1) { CounterWidgetState.refreshAll(deleted.context) }
                 deleted.assertDatabaseDeletePrecedesCleanup()
+                assertTrue(deleted.events.indexOf("refresh-widget") > deleted.events.indexOf("transaction-commit"))
             }
         }
 
@@ -176,7 +177,7 @@ class DeletionCleanupOrderingTest {
                     transactionRunner = ImmediateDatabaseTransactionRunner,
                 )
 
-            repository.deletePhoto(photo())
+            repository.deletePhoto(photo().copy(photoUri = "file:///stale-caller.jpg"))
 
             assertEquals(listOf("delete-row", "delete-file"), events)
         }
@@ -209,8 +210,15 @@ class DeletionCleanupOrderingTest {
     fun `individual photo cancellation after commit cleans its physical file`() =
         runTest {
             val cancelled = CancellationException("cancelled after commit")
-            val fixture = progressPhotoFixture(databaseFailure = cancelled)
-            coEvery { fixture.dao.getByIds(listOf(PHOTO_ID)) } returnsMany listOf(listOf(photoEntity()), emptyList())
+            val fixture = progressPhotoFixture()
+            var exists = true
+            coEvery { fixture.dao.getByIds(listOf(PHOTO_ID)) } answers {
+                if (exists) listOf(photoEntity()) else emptyList()
+            }
+            coEvery { fixture.dao.delete(PHOTO_ID) } answers {
+                exists = false
+                throw cancelled
+            }
 
             val thrown = runCatching { fixture.repository.deletePhoto(photo()) }.exceptionOrNull()
 
@@ -260,12 +268,21 @@ class DeletionCleanupOrderingTest {
                     storage,
                     context,
                     UnconfinedTestDispatcher(testScheduler),
-                    transactionRunner = ImmediateDatabaseTransactionRunner,
+                    transactionRunner = EventTransactionRunner(events),
                 )
 
             repository.deletePhotos(listOf(PHOTO_ID, 4L))
 
-            assertEquals(listOf("delete-rows", "delete-first-file", "delete-second-file"), events)
+            assertEquals(
+                listOf(
+                    "transaction-start",
+                    "delete-rows",
+                    "transaction-commit",
+                    "delete-first-file",
+                    "delete-second-file",
+                ),
+                events,
+            )
         }
 
     @Test
@@ -534,7 +551,7 @@ class DeletionCleanupOrderingTest {
         val captureStorage: PatternDocumentStorage,
         val savedPatternRepository: SavedPatternRepository,
         val context: Context,
-        val events: List<String>,
+        val events: MutableList<String>,
     ) {
         fun assertDatabaseDeletePrecedesCleanup() {
             val databaseDelete = events.indexOf("delete-project")

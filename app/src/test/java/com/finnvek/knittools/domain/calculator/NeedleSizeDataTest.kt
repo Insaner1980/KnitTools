@@ -46,6 +46,15 @@ class NeedleSizeDataTest {
         val results = NeedleSizeData.search("2,5")
 
         assertTrue(results.any { it.metricMm == 2.5 })
+        assertEquals(results, NeedleSizeData.search("2,50"))
+        assertEquals(results, NeedleSizeData.search("2.50"))
+    }
+
+    @Test
+    fun `trailing decimal zeros match without combining numbered zero sizes`() {
+        assertEquals(3.5, NeedleSizeData.search("3,50").single().metricMm, 0.0)
+        assertEquals(1.75, NeedleSizeData.search("00").single { it.us == "00" }.metricMm, 0.0)
+        assertTrue(NeedleSizeData.search("000").none { it.us == "00" || it.us == "0" })
     }
 
     @Test

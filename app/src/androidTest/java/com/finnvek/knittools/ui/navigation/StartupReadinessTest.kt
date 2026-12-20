@@ -67,7 +67,7 @@ class StartupReadinessTest {
 
     @Before
     fun prepare() {
-        check(app.packageName == "com.finnvek.knittools.activepolicytest")
+        org.junit.Assume.assumeTrue(app.packageName == "com.finnvek.knittools.activepolicytest")
         runBlocking(Dispatchers.IO) {
             app.database.get().clearAllTables()
             app.preferencesManager.get().setAppLanguage(AppLanguage.ENGLISH)

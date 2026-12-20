@@ -452,7 +452,6 @@ internal class PatternImageImportViewModel
             ) {
                 return
             }
-            analytics.track(UsageEvent.PDF_IMPORT_CANCELLED, _uiState.value.origin.analyticsDetail())
             if (activeOperationId != null) {
                 operationJob?.cancel()
                 return
@@ -578,6 +577,9 @@ internal class PatternImageImportViewModel
         ) = withContext(NonCancellable) {
             withContext(ioDispatcher) { storage.deleteImportSession(context, projectId, sessionId) }
             if (activeOperationId == operationId && isCurrentSession(sessionId)) {
+                if (phase == PatternImageImportPhase.CANCELLED) {
+                    analytics.track(UsageEvent.PDF_IMPORT_CANCELLED, _uiState.value.origin.analyticsDetail())
+                }
                 savedStateHandle.clearPatternImageImport()
                 _uiState.value =
                     PatternImageImportUiState(

@@ -75,36 +75,39 @@ class BackupRepository
         @Volatile private var pending: File? = null
         private var latestSelectionId: UUID? = null
 
-        suspend fun export(destination: Uri) =
-            withContext(ioDispatcher) {
-                val coroutine = currentCoroutineContext()
-                val check = { coroutine.ensureActive() }
-                IncompleteDestination.writeWithCleanup(context, destination) {
-                    val directory =
+        suspend fun export(
+            destination: Uri,
+            onWritten: () -> Unit = {},
+        ) = withContext(ioDispatcher) {
+            val coroutine = currentCoroutineContext()
+            val check = { coroutine.ensureActive() }
+            IncompleteDestination.writeWithCleanup(context, destination) {
+                val directory =
+                    operation.withLock {
+                        newDirectory().also { activeDirectories += it }
+                    }
+                try {
+                    val externalFiles = operationResult(BackupError.WRITE) { stageExternalFiles(directory, check) }
+                    val archive =
                         operation.withLock {
-                            newDirectory().also { activeDirectories += it }
-                        }
-                    try {
-                        val externalFiles = operationResult(BackupError.WRITE) { stageExternalFiles(directory, check) }
-                        val archive =
-                            operation.withLock {
-                                operationResult(BackupError.WRITE) {
-                                    buildLocalArchive(directory, externalFiles, check)
-                                }
+                            operationResult(BackupError.WRITE) {
+                                buildLocalArchive(directory, externalFiles, check)
                             }
-                        operationResult(BackupError.WRITE) {
-                            providerIo.write(archive, destination, BackupFormat.MAX_TOTAL, check)
                         }
-                    } finally {
-                        withContext(NonCancellable) {
-                            operation.withLock {
-                                activeDirectories -= directory
-                                directory.deleteRecursively()
-                            }
+                    operationResult(BackupError.WRITE) {
+                        providerIo.write(archive, destination, BackupFormat.MAX_TOTAL, check)
+                        onWritten()
+                    }
+                } finally {
+                    withContext(NonCancellable) {
+                        operation.withLock {
+                            activeDirectories -= directory
+                            directory.deleteRecursively()
                         }
                     }
                 }
             }
+        }
 
         suspend fun prepare(
             source: Uri,
@@ -177,36 +180,44 @@ class BackupRepository
         }
 
         suspend fun restore(selectionId: UUID) {
-            withContext(ioDispatcher) {
-                operation.withLock {
-                    val directory = pending ?: throw BackupException(BackupError.RESTORE)
-                    BackupFormat.requireValid(directory.name == selectionId.toString(), BackupError.VALIDATION)
-                    pending = null
-                    if (latestSelectionId == selectionId) latestSelectionId = null
-                    try {
-                        operationResult(BackupError.RESTORE) {
-                            restoreValidated(directory)
-                        }
-                        // Korvattujen projektien keskeneräiset muistiinpanot eivät kuulu palautettuun dataan.
-                        runCatching {
-                            NotesDraftStorage.deleteOrphanedDrafts(context) { id ->
-                                val sql = database.openHelper.readableDatabase
-                                sql.query("SELECT 1 FROM counter_projects WHERE id = ?", arrayOf(id)).use {
-                                    it.moveToFirst()
+            var committed = false
+            try {
+                withContext(ioDispatcher) {
+                    operation.withLock {
+                        val directory = pending ?: throw BackupException(BackupError.RESTORE)
+                        BackupFormat.requireValid(directory.name == selectionId.toString(), BackupError.VALIDATION)
+                        pending = null
+                        if (latestSelectionId == selectionId) latestSelectionId = null
+                        try {
+                            operationResult(BackupError.RESTORE) {
+                                restoreValidated(directory) { committed = true }
+                            }
+                            // Korvattujen projektien keskeneräiset muistiinpanot eivät kuulu palautettuun dataan.
+                            runCatching {
+                                NotesDraftStorage.deleteOrphanedDrafts(context) { id ->
+                                    val sql = database.openHelper.readableDatabase
+                                    sql.query("SELECT 1 FROM counter_projects WHERE id = ?", arrayOf(id)).use {
+                                        it.moveToFirst()
+                                    }
                                 }
                             }
-                        }
-                    } finally {
-                        withContext(NonCancellable) {
-                            cleanup(directory)
-                            if (directory.exists()) scheduleCleanupRetry(directory)
+                        } finally {
+                            withContext(NonCancellable) {
+                                cleanup(directory)
+                                if (directory.exists()) scheduleCleanupRetry(directory)
+                            }
                         }
                     }
                 }
+            } catch (failure: CancellationException) {
+                if (!committed) throw failure
             }
         }
 
-        private suspend fun restoreValidated(directory: File) {
+        private suspend fun restoreValidated(
+            directory: File,
+            onCommitted: () -> Unit,
+        ) {
             val coroutine = currentCoroutineContext()
             val check = { coroutine.ensureActive() }
             val payload = File(directory, "payload")
@@ -255,6 +266,7 @@ class BackupRepository
                         } else {
                             replace(database)
                         }
+                        onCommitted()
                         refreshWidgets()
                     }
                 }

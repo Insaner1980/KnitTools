@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -49,6 +48,27 @@ class ExternalCameraCaptureTest {
     val timeout = Timeout.seconds(90)
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private var captureStarted = false
+
+    private fun dismissExternalCamera() {
+        check(captureStarted)
+        check(
+            instrumentation.uiAutomation.rootInActiveWindow
+                ?.packageName
+                ?.toString() == CAMERA_PACKAGE,
+        )
+        android.os.ParcelFileDescriptor
+            .AutoCloseInputStream(
+                instrumentation.uiAutomation.executeShellCommand("input keyevent BACK"),
+            ).use { it.readBytes() }
+        waitUntil("Camera dismissed") {
+            instrumentation.uiAutomation.rootInActiveWindow
+                ?.packageName
+                ?.toString() == app.packageName
+        }
+        captureStarted = false
+    }
+
     private val app: App = ApplicationProvider.getApplicationContext()
     private lateinit var repository: CounterRepository
     private var scenario: ActivityScenario<MainActivity>? = null
@@ -122,11 +142,11 @@ class ExternalCameraCaptureTest {
     fun cleanup() {
         try {
             try {
-                if (instrumentation.uiAutomation.rootInActiveWindow
+                if (captureStarted && instrumentation.uiAutomation.rootInActiveWindow
                         ?.packageName
                         ?.toString() == CAMERA_PACKAGE
                 ) {
-                    instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                    dismissExternalCamera()
                 }
             } finally {
                 try {
@@ -192,7 +212,7 @@ class ExternalCameraCaptureTest {
     private fun verifyCancellation(pattern: Boolean) {
         openCamera(pattern)
         assertEquals(1, captureFiles(pattern).size)
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        dismissExternalCamera()
         waitUntil("App resumed after cancellation") {
             instrumentation.uiAutomation.rootInActiveWindow
                 ?.packageName
@@ -206,9 +226,11 @@ class ExternalCameraCaptureTest {
     private fun openCamera(pattern: Boolean) {
         if (pattern) {
             clickText(R.string.project_content_add_pattern)
+            captureStarted = true
             clickText(R.string.pattern_picker_camera_scan)
         } else {
             clickText(R.string.project_content_photos)
+            captureStarted = true
             clickText(R.string.take_photo)
         }
         waitUntil("External camera opened without an app permission prompt") { findId("shutter_button") != null }
@@ -255,6 +277,7 @@ class ExternalCameraCaptureTest {
                 ?.packageName
                 ?.toString() == app.packageName
         }
+        captureStarted = false
         scenario?.onActivity { assertNotSame(previousActivity, it) }
     }
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -273,11 +272,24 @@ class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
             rule.onNodeWithText(text(R.string.cancel)).performClick()
             viewerText("Kaarroke").assertIsDisplayed()
             delete.performClick()
-            pressBack()
+            confirmation()
+            shell("input keyevent KEYCODE_BACK")
+            rule.waitUntil(5_000) {
+                rule.onAllNodesWithText(text(R.string.delete_photo_title)).fetchSemanticsNodes().isEmpty()
+            }
             viewerText("Kaarroke").assertIsDisplayed()
             delete.performClick()
             confirmation()
-            shell("input tap 25 410")
+            val title = rule.onNodeWithText(text(R.string.delete_photo_title)).fetchSemanticsNode()
+            val dialogTop =
+                title.layoutInfo.coordinates
+                    .localToScreen(androidx.compose.ui.geometry.Offset.Zero)
+                    .y
+            val window = rule.activity.window.decorView
+            val inset = android.graphics.Rect().also(window::getWindowVisibleDisplayFrame)
+            val outsideY = (inset.top + dialogTop.toInt()) / 2
+            check(outsideY > inset.top && outsideY < dialogTop - 48 * window.resources.displayMetrics.density)
+            shell("input tap ${inset.centerX()} $outsideY")
             rule.onNodeWithText(text(R.string.delete_photo_title)).assertDoesNotExist()
             viewerText("Kaarroke").assertIsDisplayed()
             rule.runOnIdle { assertTrue(deletedIds.isEmpty()) }
@@ -574,12 +586,11 @@ class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
             viewerText(count).assertIsDisplayed()
 
             rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
-            val scrollableCaption = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-            val captionScroll = rule.onNode(scrollableCaption and hasAnyAncestor(isDialog()), useUnmergedTree = true)
+            val captionScroll = viewerText(caption, unmerged = true)
             val range = captionScroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
             assertTrue(range.maxValue() > 0f)
             val bounds = captionScroll.fetchSemanticsNode().boundsInRoot
-            val layout = textLayout(viewerText(caption, unmerged = true))
+            val layout = textLayout(captionScroll)
             val completeLine =
                 (0 until layout.lineCount).any { kotlin.math.abs(layout.getLineBottom(it) - bounds.height) <= 1f }
             assertTrue("Incomplete caption line at ${bounds.height} px", completeLine)

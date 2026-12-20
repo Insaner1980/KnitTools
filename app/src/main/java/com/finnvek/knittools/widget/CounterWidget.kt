@@ -64,6 +64,7 @@ import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.ui.components.labelRes
 import com.finnvek.knittools.ui.theme.CounterWidgetDimens
+import com.finnvek.knittools.ui.theme.FontScaleThresholds
 import com.finnvek.knittools.ui.theme.LightSurface
 import com.finnvek.knittools.ui.theme.LightTextMuted
 import com.finnvek.knittools.ui.theme.LightTextPrimary
@@ -273,7 +274,7 @@ private fun SmallWidget(
     val stacked = LocalSize.current.height >= CounterWidget.STACKED_SMALL_SIZE.height
     WidgetCard(
         projectId = projectId,
-        horizontalPadding = CounterWidgetDimens.SmallHorizontalPadding,
+        horizontalPadding = if (stacked) CounterWidgetDimens.SmallHorizontalPadding else 0.dp,
         verticalPadding = 0.dp,
     ) {
         Row(
@@ -290,6 +291,15 @@ private fun SmallWidget(
                     )
                     WidgetCount(data = data, fontSize = CounterWidgetDimens.StackedCountSize)
                 }
+            } else if (data.count >= 100) {
+                WidgetCount(
+                    data = data,
+                    fontSize = CounterWidgetDimens.compactCountSize(data.count),
+                    modifier =
+                        GlanceModifier.defaultWeight().semantics {
+                            contentDescription = data.projectName + " " + data.count
+                        },
+                )
             } else {
                 Box(modifier = GlanceModifier.defaultWeight()) {
                     WidgetProjectName(
@@ -396,7 +406,7 @@ private fun mediumVerticalPadding(): Dp = minOf(widgetVerticalPadding(), Counter
 
 @androidx.compose.runtime.Composable
 private fun widgetVerticalPadding(): Dp =
-    if (LocalContext.current.resources.configuration.fontScale > LARGE_FONT_SCALE) {
+    if (LocalContext.current.resources.configuration.fontScale > FontScaleThresholds.COMPACT) {
         CounterWidgetDimens.LargeFontVerticalPadding
     } else {
         CounterWidgetDimens.VerticalPadding
@@ -628,5 +638,3 @@ private enum class WidgetCountAction {
     DECREMENT,
     INCREMENT,
 }
-
-private const val LARGE_FONT_SCALE = 1.3f

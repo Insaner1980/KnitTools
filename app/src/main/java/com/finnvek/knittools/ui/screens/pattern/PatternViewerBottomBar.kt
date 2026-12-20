@@ -117,7 +117,8 @@ internal fun PatternViewerBottomBar(
                     ""
                 }
             val countSample = mainCounterCountText(state.countSlot.copy(count = 99_999))
-            val pageSample = stringResource(R.string.pattern_page_indicator_compact, 999, 999)
+            val largestPage = maxOf(999, state.totalPages)
+            val pageSample = stringResource(R.string.pattern_page_indicator_compact, largestPage, largestPage)
 
             fun labelWidth(label: String) = textMeasurer.measure(label, style, maxLines = 1).size.width
 

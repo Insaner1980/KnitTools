@@ -58,9 +58,11 @@ object NeedleSizeData {
         val trimmed = query.trim().lowercase().replace(',', '.')
         if (trimmed.isEmpty()) return sizes
 
+        val decimalSize = if ('.' in trimmed) trimmed.toDoubleOrNull()?.toString() else null
         return sizes.filter { needle ->
             needle.metricMm.toString().startsWith(trimmed) ||
-                needle.us.lowercase() == trimmed ||
+                needle.metricMm.toString() == decimalSize ||
+                needle.us.lowercase() == (decimalSize ?: trimmed) ||
                 needle.ukCanadian.lowercase() == trimmed ||
                 needle.japanese.lowercase() == trimmed
         }

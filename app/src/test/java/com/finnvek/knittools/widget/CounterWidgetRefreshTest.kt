@@ -169,6 +169,7 @@ class CounterWidgetRefreshTest {
             coVerify(exactly = 1) { anyConstructed<CounterWidget>().update(context, second) }
             coEvery { anyConstructed<CounterWidget>().update(context, first) } returns Unit
             CounterWidgetState.refreshAll(context)
+            coVerify(exactly = 2) { anyConstructed<CounterWidget>().update(context, first) }
             coVerify(exactly = 2) { anyConstructed<CounterWidget>().update(context, second) }
         }
 

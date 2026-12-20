@@ -429,13 +429,30 @@ class MainCounterStepRoomTest {
                     }
                 val save = async { fixture.counterRepository(projectDao = pausedDao).updateProjectStepSize(id, 5) }
                 read.await()
+                val attempted = CompletableDeferred<Unit>()
+                val entered = CompletableDeferred<Unit>()
+                val contender =
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            attempted.complete(Unit)
+                            return fixture.transactionRunner.run {
+                                entered.complete(Unit)
+                                block()
+                            }
+                        }
+                    }
                 val widget =
                     async(start = CoroutineStart.UNDISPATCHED) {
-                        fixture.counterRepository().applyWidgetCountChange(id, increment = true)
+                        fixture.counterRepository(transactions = contender).applyWidgetCountChange(id, increment = true)
                     }
-                assertFalse(save.isCompleted)
-                assertFalse(widget.isCompleted)
-                release.complete(Unit)
+                try {
+                    kotlinx.coroutines.withTimeout(10_000) { attempted.await() }
+                    assertFalse(entered.isCompleted)
+                    assertFalse(save.isCompleted)
+                    assertFalse(widget.isCompleted)
+                } finally {
+                    release.complete(Unit)
+                }
 
                 assertTrue(save.await())
                 assertTrue(widget.await())

@@ -585,7 +585,7 @@ class PatternViewerSourceTest {
                 "fun launchExportDestination(",
             )
         val preflightIndex = request.indexOf("exporter.preflight(")
-        val destinationRequestIndex = request.indexOf("exportDestinationChannel.trySend(request.id)")
+        val destinationRequestIndex = request.indexOf("pendingDestination.value = request.id")
 
         assertTrue(preflightIndex >= 0)
         assertTrue(destinationRequestIndex > preflightIndex)

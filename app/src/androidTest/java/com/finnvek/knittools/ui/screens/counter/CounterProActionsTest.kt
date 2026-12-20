@@ -119,6 +119,7 @@ class CounterProActionsTest {
             }
         }
         compose.onNodeWithText(context.getString(R.string.shaping)).performClick()
+        compose.runOnIdle { assertEquals(1, requests) }
         compose.onNodeWithText(context.getString(R.string.repeat_section)).performClick()
         compose.runOnIdle { assertEquals(2, requests) }
     }

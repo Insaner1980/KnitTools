@@ -232,10 +232,11 @@ class ProjectDocumentMigration22Test {
 
         db.execSQL("PRAGMA foreign_keys = ON")
         db.execSQL("DELETE FROM saved_patterns WHERE id = 21")
-        assertNull(scalarNullableLong(db, "SELECT savedPatternId FROM project_documents WHERE projectId = 4"))
+        val migratedDocument = "FROM project_documents WHERE projectId = 4 AND documentKey = 'stable-project-key'"
+        assertNull(scalarNullableLong(db, "SELECT savedPatternId $migratedDocument"))
         assertEquals(
             "content://patterns/cardigan.pdf",
-            scalarString(db, "SELECT localPdfUri FROM project_documents WHERE projectId = 4"),
+            scalarString(db, "SELECT localPdfUri $migratedDocument"),
         )
 
         db.execSQL("DELETE FROM counter_projects WHERE id = 3")
@@ -371,7 +372,7 @@ class ProjectDocumentMigration22Test {
                 """
                 SELECT savedPatternId, documentKey, label, sortOrder, isPrimary, currentPage,
                     readingLineYFraction, readingLineFollowCurrentRow,
-                    verticalReadingGuideXFraction
+                verticalReadingGuideXFraction, readingLineEnabled, verticalReadingGuideEnabled, rowMapping
                 FROM project_documents WHERE projectId = ?
                 """.trimIndent(),
                 arrayOf(projectId),
@@ -390,6 +391,9 @@ class ProjectDocumentMigration22Test {
                 assertEquals(readingLineY, cursor.getFloat(6), 0.0001f)
                 assertEquals(if (follow) 1 else 0, cursor.getInt(7))
                 assertEquals(verticalX, cursor.getFloat(8), 0.0001f)
+                assertEquals(if (projectId == 3L) 1 else 0, cursor.getInt(9))
+                assertEquals(if (projectId == 3L) 1 else 0, cursor.getInt(10))
+                if (projectId == 3L) assertEquals("1:0:0.25", cursor.getString(11))
                 assertFalse(cursor.moveToNext())
             }
     }
@@ -409,25 +413,32 @@ class ProjectDocumentMigration22Test {
                 """.trimIndent(),
             )
         }
-        val duplicateCases =
-            listOf(
-                "4, NULL, 'stable-project-key', 'Key duplicate', 'content://key.pdf'",
-                "4, NULL, 'uri-duplicate', 'URI duplicate', 'content://patterns/cardigan.pdf'",
+
+        fun insertSecondary(
+            values: String,
+            order: Int,
+        ) {
+            db.execSQL(
+                """
+                INSERT INTO project_documents (
+                    projectId, savedPatternId, documentKey, label, localPdfUri, sortOrder,
+                    isPrimary, currentPage, rowMapping, readingLineEnabled,
+                    readingLineYFraction, readingLineFollowCurrentRow,
+                    verticalReadingGuideEnabled, verticalReadingGuideXFraction,
+                    createdAt, updatedAt
+                ) VALUES ($values, $order, 0, 0, NULL, 0, 0.5, 1, 0, 0.5, 1000, 1000)
+                """.trimIndent(),
             )
-        duplicateCases.forEachIndexed { index, values ->
-            assertSqliteFailure {
-                db.execSQL(
-                    """
-                    INSERT INTO project_documents (
-                        projectId, savedPatternId, documentKey, label, localPdfUri, sortOrder,
-                        isPrimary, currentPage, rowMapping, readingLineEnabled,
-                        readingLineYFraction, readingLineFollowCurrentRow,
-                        verticalReadingGuideEnabled, verticalReadingGuideXFraction,
-                        createdAt, updatedAt
-                    ) VALUES ($values, ${index + 1}, 0, 0, NULL, 0, 0.5, 1, 0, 0.5, 1000, 1000)
-                    """.trimIndent(),
-                )
-            }
+        }
+        insertSecondary("4, NULL, 'secondary-key', 'Other', 'content://other.pdf'", 1)
+        assertSqliteFailure {
+            insertSecondary(
+                "4, NULL, 'stable-project-key', 'Key duplicate', 'content://key.pdf'",
+                2,
+            )
+        }
+        assertSqliteFailure {
+            insertSecondary("4, NULL, 'uri-duplicate', 'URI duplicate', 'content://patterns/cardigan.pdf'", 3)
         }
     }
 

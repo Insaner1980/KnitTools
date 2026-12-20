@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.finnvek.knittools.R
 
@@ -231,3 +232,17 @@ val Typography.proMarkerLabel: TextStyle
 // suureksi tekstiksi ja voi käyttää samaa primary-oranssia kuin palkki ja painike (3:1 riittää).
 val Typography.projectHeroCount: TextStyle
     get() = titleLarge.copy(fontWeight = FontWeight.Bold)
+
+val Typography.emphasizedBody: TextStyle
+    get() = bodyLarge.copy(fontWeight = FontWeight.Medium)
+
+val Typography.photoCount: TextStyle
+    get() = bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+
+val Typography.selectedMenuLabel: TextStyle
+    get() = bodyMedium.copy(fontWeight = FontWeight.Bold)
+
+val Typography.counterTileLabel: TextStyle
+    get() = labelLarge.copy(fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified)
+
+fun TextStyle.scaledHeroRun(scale: Float): TextStyle = copy(fontSize = (fontSize.value * scale).sp)

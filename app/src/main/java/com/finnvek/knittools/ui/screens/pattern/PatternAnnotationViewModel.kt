@@ -62,21 +62,20 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -223,8 +222,8 @@ class PatternAnnotationViewModel
         private val layerReadFailed = MutableStateFlow(false)
         private val annotationReadFailed = MutableStateFlow(false)
         private val interaction = MutableStateFlow(PatternAnnotationInteractionState())
-        private val exportDestinationChannel = Channel<String>(Channel.BUFFERED)
-        val exportDestinationRequests: Flow<String> = exportDestinationChannel.receiveAsFlow()
+        private val pendingDestination = MutableStateFlow<String?>(null)
+        val exportDestinationRequests: Flow<String> = pendingDestination.filterNotNull()
         private var exportContext: PatternPdfExportContext? = null
         private var exportGeneration = 0L
         private var exportSelection: AnnotationLayerSelection? = null
@@ -272,10 +271,11 @@ class PatternAnnotationViewModel
                         observePage(selection.masterLayer, page, failedLayers),
                         observePage(selection.projectLayer, page, failedLayers),
                     ) { master, project ->
-                        PageAnnotations(page = page, selection = selection, master = master, project = project)
-                    }.catch { failure ->
-                        if (failure !is PatternAnnotationPageLimitException) throw failure
-                        emit(PageAnnotations(page = page, selection = selection, limitExceeded = true))
+                        if (master == null || project == null) {
+                            PageAnnotations(page = page, selection = selection, limitExceeded = true)
+                        } else {
+                            PageAnnotations(page = page, selection = selection, master = master, project = project)
+                        }
                     }.onEach {
                         if (failedLayers.isEmpty()) annotationReadFailed.value = false
                     }.onStart { emit(PageAnnotations()) }
@@ -466,6 +466,7 @@ class PatternAnnotationViewModel
                 }
 
         private fun discardHiddenLayerDraft() {
+            eraseHits.clear()
             interaction.update { it.copy(draftStroke = null, selectedAnnotationId = null, textEdit = null) }
         }
 
@@ -996,7 +997,7 @@ class PatternAnnotationViewModel
                         if (isCurrentExport(request)) {
                             exportPhase = PatternPdfExportPhase.READY
                             interaction.update { it.copy(isExporting = false) }
-                            exportDestinationChannel.trySend(request.id)
+                            pendingDestination.value = request.id
                         }
                     }.onFailure { handleExportFailure(request, it) }
                 }
@@ -1016,6 +1017,7 @@ class PatternAnnotationViewModel
                 return false
             }
             exportPhase = PatternPdfExportPhase.DESTINATION
+            pendingDestination.value = null
             return true
         }
 
@@ -1150,6 +1152,7 @@ class PatternAnnotationViewModel
 
         private fun invalidateExport() {
             exportGeneration++
+            pendingDestination.value = null
             exportRequest = null
             exportJob?.cancel()
             exportJob = null
@@ -1493,13 +1496,20 @@ class PatternAnnotationViewModel
             layer: PatternAnnotationLayer?,
             page: Int,
             failedLayers: MutableSet<Long>,
-        ): Flow<List<PatternAnnotation>> {
+        ): Flow<List<PatternAnnotation>?> {
             if (layer == null) return flowOf(emptyList())
             return annotationRepository
                 .observePage(layer.id, page) {
                     failedLayers += layer.id
                     annotationReadFailed.value = true
                 }.onEach { failedLayers -= layer.id }
+                .retryWhen<List<PatternAnnotation>?> { failure, _ ->
+                    if (failure !is PatternAnnotationPageLimitException) return@retryWhen false
+                    failedLayers -= layer.id
+                    emit(null)
+                    annotationRepository.awaitReadablePage(layer.id, page)
+                    true
+                }
         }
 
         private fun <T> Flow<T>.withReadRecovery(readFailed: MutableStateFlow<Boolean>): Flow<T> =

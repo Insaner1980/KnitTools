@@ -73,6 +73,16 @@ class TrialManagerTest {
     }
 
     @Test
+    fun sameBootUsesElapsedTimeEvenWhenWallTimeAdvancesFaster() {
+        val state =
+            evaluate(
+                now = snapshot(wallClockMillis = baseTime + 3 * day, elapsedRealtimeMillis = baseElapsed + hour),
+                storedTiming = anchors(),
+            ).state
+        assertEquals(hour, state.elapsedDurationMillis)
+    }
+
+    @Test
     fun `normal forward progress uses elapsed realtime and preserves day presentation`() {
         val dayThree =
             evaluate(

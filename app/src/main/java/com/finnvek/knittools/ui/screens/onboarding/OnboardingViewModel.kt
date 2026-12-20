@@ -105,6 +105,7 @@ class OnboardingViewModel
         val welcomeUsageAllowed = preferences.privacyChoices.map { it?.usage == true }
 
         private val writes = Mutex()
+        private var demoUseSaved = false
 
         init {
             load()
@@ -132,6 +133,7 @@ class OnboardingViewModel
             viewModelScope.launch {
                 try {
                     val loaded = loadDraft()
+                    demoUseSaved = loaded?.hasDemoUse() == true
                     _state.value = OnboardingUiState(required = loaded != null && !loaded.completed, draft = loaded)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -186,10 +188,14 @@ class OnboardingViewModel
             val before = current.draft ?: return
             val draft = transform(before)
             if (draft == before) return
-            val demoConsent = demoUseConsent(before, draft)
+            val demoConsent =
+                privacyChoices.value?.takeIf {
+                    it.usage == true && before.step == OnboardingStep.Counter && draft.demoCount != before.demoCount
+                }
             _state.update { it.copy(draft = draft, messageRes = null) }
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 writes.withLock {
+                    val firstDemoChange = !demoUseSaved
                     try {
                         persist(draft)
                     } catch (cancelled: CancellationException) {
@@ -200,20 +206,13 @@ class OnboardingViewModel
                         }
                         return@launch
                     }
+                    if (firstDemoChange && demoUseSaved) demoConsent?.let(::trackDemoUse)
                 }
-                demoConsent?.let(::trackDemoUse)
             }
         }
 
-        private fun demoUseConsent(
-            before: OnboardingDraft,
-            after: OnboardingDraft,
-        ): PrivacyChoices? {
-            val firstDemoChange =
-                before.step == OnboardingStep.Counter && before.demoIncrements == 0 &&
-                    before.demoHistory.isEmpty() && before.demoCount == 0 && after.demoCount != before.demoCount
-            return privacyChoices.value?.takeIf { firstDemoChange && it.usage == true }
-        }
+        private fun OnboardingDraft.hasDemoUse(): Boolean =
+            demoIncrements > 0 || demoHistory.isNotEmpty() || demoCount != 0
 
         private fun trackDemoUse(consent: PrivacyChoices) {
             viewModelScope.launch {
@@ -466,6 +465,7 @@ class OnboardingViewModel
 
         private suspend fun persist(draft: OnboardingDraft) {
             check(stateRepository.saveDraft(draft)) { "Onboarding draft persistence failed" }
+            demoUseSaved = draft.hasDemoUse()
         }
 
         private fun operate(

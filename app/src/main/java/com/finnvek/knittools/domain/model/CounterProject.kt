@@ -5,7 +5,7 @@ data class CounterProject(
     val name: String = "",
     val count: Int = 0,
     val craftType: CraftType = CraftType.KNITTING,
-    val mainCounterLabelType: MainCounterLabelType = MainCounterLabelType.ROWS,
+    val mainCounterLabelType: MainCounterLabelType = craftType.defaultMainCounterLabelType(),
     val mainCounterCustomLabel: String? = null,
     val readingLineEnabled: Boolean = false,
     val readingLineYFraction: Float = DEFAULT_READING_LINE_Y_FRACTION,

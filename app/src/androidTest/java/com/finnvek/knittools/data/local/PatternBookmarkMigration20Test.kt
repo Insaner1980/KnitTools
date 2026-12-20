@@ -87,7 +87,7 @@ class PatternBookmarkMigration20Test {
                 assertEquals("content://knittools/pattern.pdf", cursor.getString(0))
                 assertEquals("Imported photos", cursor.getString(1))
                 assertEquals(3, cursor.getInt(2))
-                assertTrue(cursor.getString(3).contains("\"row\":12"))
+                assertEquals("""[{"row":12,"page":3,"yPosition":0.4}]""", cursor.getString(3))
                 assertEquals(1, cursor.getInt(4))
                 assertEquals(0.4f, cursor.getFloat(5), 0.0001f)
                 assertEquals(1, cursor.getInt(6))

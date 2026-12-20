@@ -3,8 +3,10 @@ package com.finnvek.knittools.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -49,6 +51,7 @@ fun CounterImageButton(
     Box(
         modifier =
             modifier
+                .counterButtonFocus(interactionSource)
                 .semantics {
                     this.contentDescription = contentDescription
                 }.clickable(
@@ -89,6 +92,7 @@ fun LabeledCounterImageButton(
         shadowElevation = CounterDimens.LabeledImageButtonElevation,
         modifier =
             modifier
+                .counterButtonFocus(interactionSource)
                 // clickable ennen tyhjennystä: muuten clearAndSetSemantics pyyhkii myös klikkaustoiminnon,
                 // eikä ruudunlukija, Switch Access tai Voice Access voi aktivoida pilleriä.
                 .clickable(
@@ -108,7 +112,7 @@ fun LabeledCounterImageButton(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.knitToolsColors.primaryReadable,
                 modifier =
-                    Modifier.padding(
+                    Modifier.weight(1f, fill = false).padding(
                         start = CounterDimens.LabeledImageButtonTextStart,
                         end = CounterDimens.LabeledImageButtonTextEnd,
                     ),
@@ -153,4 +157,14 @@ private fun PressableButtonImage(
                     alpha = if (enabled) 1f else 0.62f
                 },
     )
+}
+
+@Composable
+internal fun Modifier.counterButtonFocus(interactionSource: MutableInteractionSource): Modifier {
+    val focused by interactionSource.collectIsFocusedAsState()
+    return if (focused) {
+        border(CounterDimens.ButtonFocusWidth, MaterialTheme.knitToolsColors.primaryReadable, CircleShape)
+    } else {
+        this
+    }
 }

@@ -331,16 +331,18 @@ private fun ProjectYarnNotesSection(
         text = stringResource(R.string.project_yarn_notes_title),
     )
     notes.forEach { note ->
-        ProjectYarnNoteRow(
-            note = note,
-            proState = proState,
-            proAccessReady = proAccessReady,
-            onDeleteProjectYarnNote = onDeleteProjectYarnNote,
-            onEditProjectYarnNote = onEditProjectYarnNote,
-            onSaveProjectYarnNoteToMyYarn = onSaveProjectYarnNoteToMyYarn,
-        ) {
-            usageItems.firstOrNull { it.source.projectYarnNoteId == note.id }?.let { item ->
-                YarnUsageRow(item, onUsage, requestFocus = focusKey == item.key, inCard = true)
+        key(note.id) {
+            ProjectYarnNoteRow(
+                note = note,
+                proState = proState,
+                proAccessReady = proAccessReady,
+                onDeleteProjectYarnNote = onDeleteProjectYarnNote,
+                onEditProjectYarnNote = onEditProjectYarnNote,
+                onSaveProjectYarnNoteToMyYarn = onSaveProjectYarnNoteToMyYarn,
+            ) {
+                usageItems.firstOrNull { it.source.projectYarnNoteId == note.id }?.let { item ->
+                    YarnUsageRow(item, onUsage, requestFocus = focusKey == item.key, inCard = true)
+                }
             }
         }
     }

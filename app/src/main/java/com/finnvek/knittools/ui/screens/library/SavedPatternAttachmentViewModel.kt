@@ -27,8 +27,14 @@ internal class SavedPatternAttachmentViewModel(
         if (_state.value.inFlight || _state.value.result != null) return
         savedStateHandle["attachmentProjectId"] = projectId
         _state.value = SavedPatternAttachmentState(projectId = projectId, inFlight = true)
-        startAttachment(expectedExistingId) { result ->
-            _state.value = SavedPatternAttachmentState(projectId = projectId, result = result)
+        var started = false
+        try {
+            startAttachment(expectedExistingId) { result ->
+                _state.value = SavedPatternAttachmentState(projectId = projectId, result = result)
+            }
+            started = true
+        } finally {
+            if (!started) _state.value = SavedPatternAttachmentState(projectId = projectId)
         }
     }
 

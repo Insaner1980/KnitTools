@@ -1,0 +1,15 @@
+appId: com.finnvek.knittools
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Skip|New Project"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "New Project"
+    timeout: 30000

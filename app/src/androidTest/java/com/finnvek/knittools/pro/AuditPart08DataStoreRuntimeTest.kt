@@ -10,7 +10,6 @@ import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.time.AndroidSessionTimeSource
 import com.finnvek.knittools.data.time.SessionTimeSource
 import com.finnvek.knittools.domain.model.SessionTimeSnapshot
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -84,20 +83,21 @@ class AuditPart08DataStoreRuntimeTest {
                         return sample
                     }
                 }
-            val manager = TrialManager(store, Dispatchers.IO, clock)
+            val manager = TrialManager(store, Dispatchers.IO, clock, CoroutineScope(Dispatchers.IO + storeJob))
             val first = async(Dispatchers.IO) { manager.startTrial() }
             try {
                 assertTrue(firstEntered.await(10, TimeUnit.SECONDS))
-                val competingStarted = CompletableDeferred<Unit>()
                 val second =
-                    async(Dispatchers.IO) {
-                        competingStarted.complete(Unit)
+                    async(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
                         manager.startTrial()
                     }
-                competingStarted.await()
-                val refresh = async(Dispatchers.IO) { manager.initialize() }
-                // A clock read inside the first transform prevents a later transform sampling ahead of it.
-                assertFalse(secondEntered.await(500, TimeUnit.MILLISECONDS))
+                val refresh =
+                    async(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                        manager.initialize()
+                    }
+                assertFalse(second.isCompleted)
+                assertFalse(refresh.isCompleted)
+                assertEquals(1L, secondEntered.count)
                 releaseFirst.countDown()
                 val results = withTimeout(10_000) { awaitAll(first, second) }
                 withTimeout(10_000) { refresh.await() }

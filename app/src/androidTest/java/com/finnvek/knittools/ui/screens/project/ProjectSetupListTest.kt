@@ -179,10 +179,13 @@ class ProjectSetupListTest {
         compose.runOnIdle { visit.value = ProjectSetupVisit(7L, 3L) }
         title().assertDoesNotExist()
         compose.runOnIdle {
+            showSection.value = false
             visit.value = ProjectSetupVisit(7L, 1L)
             celebratedVisit.value = null
         }
+        compose.runOnIdle { showSection.value = true }
         title().assertDoesNotExist()
+        assertEquals(1, celebrations.get())
     }
 
     @Test

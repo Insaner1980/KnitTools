@@ -5,6 +5,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.BillingManager
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.BillingUserMessage
+import com.finnvek.knittools.billing.RestorePurchasesResult
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.TrialManager
@@ -120,6 +121,25 @@ class TrialJourneyStartViewModelTest {
                 assertFalse("Unexpected journey for $result", coordinator.pending.value)
                 assertFalse(viewModel.isStartingTrial.value)
             }
+        }
+
+    @Test
+    fun lateRestoreCannotHideANewerPriceWarning() =
+        runTest {
+            val messages = MutableSharedFlow<BillingUserMessage>(extraBufferCapacity = 1)
+            val result = CompletableDeferred<RestorePurchasesResult>()
+            every { billing.purchaseMessages } returns messages
+            coEvery { billing.restorePurchasesWithResult() } coAnswers { result.await() }
+            val model = ProUpgradeViewModel(manager, billing, coordinator)
+            store.put("upgrade", model)
+            model.restorePurchases()
+            runCurrent()
+            messages.emit(BillingUserMessage.PRICE_CHANGED_REVIEW)
+            runCurrent()
+            result.complete(RestorePurchasesResult.NOT_FOUND)
+            runCurrent()
+            assertEquals(R.string.pro_price_changed_review, model.statusMessageRes.value)
+            assertEquals(false, model.isRestoring.value)
         }
 
     @Test

@@ -94,7 +94,7 @@ class BackupViewModelTest {
             val model = BackupViewModel(repository, onboarding, analytics)
             store.put("backup", model)
             val write = CompletableDeferred<Unit>()
-            coEvery { repository.export(uri) } coAnswers { write.await() }
+            coEvery { repository.export(uri, any()) } coAnswers { write.await() }
             model.export(uri)
             runCurrent()
             verify(exactly = 1) { analytics.track(UsageEvent.BACKUP_EXPORT_STARTED) }
@@ -103,7 +103,7 @@ class BackupViewModelTest {
             runCurrent()
             verify(exactly = 1) { analytics.track(UsageEvent.BACKUP_EXPORT_SUCCEEDED) }
 
-            coEvery { repository.export(uri) } throws BackupException(BackupError.WRITE)
+            coEvery { repository.export(uri, any()) } throws BackupException(BackupError.WRITE)
             model.export(uri)
             runCurrent()
             verify(exactly = 1) { analytics.track(UsageEvent.BACKUP_EXPORT_FAILED, UsageDetail.ERROR_WRITE) }
@@ -151,7 +151,7 @@ class BackupViewModelTest {
         runTest(dispatcher) {
             val cleanup = CompletableDeferred<Unit>()
             var cancelled = false
-            coEvery { repository.export(uri) } coAnswers {
+            coEvery { repository.export(uri, any()) } coAnswers {
                 try {
                     awaitCancellation()
                 } finally {
@@ -185,6 +185,25 @@ class BackupViewModelTest {
             coVerify(exactly = 1) { repository.cancelPreview(any()) }
         }
 
+    @Test fun cancellationAfterConfirmedWriteRetainsSuccess() =
+        runTest(dispatcher) {
+            val analytics = mockk<UsageAnalytics>(relaxed = true)
+            coEvery { repository.export(uri, any()) } coAnswers {
+                secondArg<() -> Unit>().invoke()
+                awaitCancellation()
+            }
+            val model = BackupViewModel(repository, onboarding, analytics)
+            store.put("backup", model)
+            model.export(uri)
+            runCurrent()
+            model.cancel()
+            runCurrent()
+            assertEquals(BackupPhase.EXPORTED, model.state.value.phase)
+            coVerify(exactly = 1) { onboarding.markBackupCreated() }
+            verify(exactly = 1) { analytics.track(UsageEvent.BACKUP_EXPORT_SUCCEEDED) }
+            verify(exactly = 0) { analytics.track(UsageEvent.BACKUP_EXPORT_CANCELLED) }
+        }
+
     @Test fun cancelledExportCannotPublishLateSuccess() = cancelledExportCompletion(fail = false)
 
     @Test fun cancelledExportCannotPublishLateFailure() = cancelledExportCompletion(fail = true)
@@ -193,7 +212,7 @@ class BackupViewModelTest {
         runTest(dispatcher) {
             val operationCleanup = CompletableDeferred<Unit>()
             val previewCleanup = CompletableDeferred<Unit>()
-            coEvery { repository.export(uri) } coAnswers {
+            coEvery { repository.export(uri, any()) } coAnswers {
                 try {
                     awaitCancellation()
                 } catch (_: CancellationException) {
@@ -216,7 +235,7 @@ class BackupViewModelTest {
                 runCurrent()
                 assertEquals(BackupUiState(BackupPhase.EXPORTING), viewModel.state.value)
                 assertFalse(viewModel.select())
-                coVerify(exactly = 1) { repository.export(uri) }
+                coVerify(exactly = 1) { repository.export(uri, any()) }
                 coVerify(exactly = 0) { repository.cancelPreview(any()) }
 
                 operationCleanup.complete(Unit)
@@ -233,12 +252,12 @@ class BackupViewModelTest {
                 assertEquals(cancelled, viewModel.state.value)
                 coVerify(exactly = 1) { repository.cancelPreview(any()) }
 
-                coEvery { repository.export(uri) } returns Unit
+                coEvery { repository.export(uri, any()) } returns Unit
                 assertTrue(viewModel.select())
                 viewModel.export(uri)
                 runCurrent()
                 assertEquals(BackupUiState(BackupPhase.EXPORTED), viewModel.state.value)
-                coVerify(exactly = 2) { repository.export(uri) }
+                coVerify(exactly = 2) { repository.export(uri, any()) }
                 coVerify(exactly = 0) { repository.prepare(any(), any()) }
                 coVerify(exactly = 0) { repository.restore(any()) }
             } finally {
@@ -260,7 +279,7 @@ class BackupViewModelTest {
             if (export) viewModel.export(null) else viewModel.prepare(null)
             runCurrent()
             assertEquals(BackupUiState(), viewModel.state.value)
-            coVerify(exactly = 0) { repository.export(any()) }
+            coVerify(exactly = 0) { repository.export(any(), any()) }
             coVerify(exactly = 0) { repository.prepare(any(), any()) }
             coVerify(exactly = 0) { repository.restore(any()) }
             coVerify(exactly = 0) { repository.cancelPreview(any()) }
@@ -311,7 +330,7 @@ class BackupViewModelTest {
             viewModel.export(uri)
             runCurrent()
             coVerify(exactly = 0) { repository.restore(any()) }
-            coVerify(exactly = 0) { repository.export(any()) }
+            coVerify(exactly = 0) { repository.export(any(), any()) }
             coVerify(exactly = 1) { repository.prepare(uri, any()) }
             cleanup.complete(Unit)
             runCurrent()
@@ -335,7 +354,7 @@ class BackupViewModelTest {
 
     @Test fun writeFailureStillRequiresDeliberateRetryAndCanSucceed() =
         runTest(dispatcher) {
-            coEvery { repository.export(uri) } throws BackupException(BackupError.WRITE)
+            coEvery { repository.export(uri, any()) } throws BackupException(BackupError.WRITE)
             val viewModel = BackupViewModel(repository, onboarding)
             store.put("backup", viewModel)
             viewModel.export(uri)
@@ -345,8 +364,8 @@ class BackupViewModelTest {
             viewModel.cancel()
             runCurrent()
             assertEquals(BackupUiState(error = BackupError.WRITE), viewModel.state.value)
-            coVerify(exactly = 1) { repository.export(uri) }
-            coEvery { repository.export(uri) } returns Unit
+            coVerify(exactly = 1) { repository.export(uri, any()) }
+            coEvery { repository.export(uri, any()) } returns Unit
             assertTrue(viewModel.select())
             viewModel.export(uri)
             runCurrent()

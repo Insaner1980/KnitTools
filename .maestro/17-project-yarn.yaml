@@ -1,8 +1,7 @@
 appId: com.finnvek.knittools
 name: Project yarn usage and persistence
 ---
-- launchApp:
-    clearState: true
+- runFlow: fixtures/launch-main.yaml
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"

@@ -152,6 +152,9 @@ class PatternPdfExporter private constructor(
         onProgress: (PatternPdfExportProgress) -> Unit,
     ) {
         val annotationsByPage = annotations.groupBy(PatternAnnotation::page)
+        if (annotationsByPage.keys.any { it !in plan.pages.indices }) {
+            throw PatternPdfExportLimitException(PatternPdfExportLimitReason.ANNOTATIONS)
+        }
         val document = PdfDocument()
         try {
             plan.pages.forEachIndexed { pageIndex, pagePlan ->

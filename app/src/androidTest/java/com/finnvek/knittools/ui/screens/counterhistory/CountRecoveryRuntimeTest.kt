@@ -771,7 +771,10 @@ class CountRecoveryRuntimeTest {
             val archivedTarget = current()
             assertEquals(0, archivedTarget.photoReading)
             val pending =
-                repository.completeProjectWithSessionChoice(id, null) as ProjectCompletionResult.NeedsActiveSessionChoice
+                repository.completeProjectWithSessionChoice(
+                    projectId = id,
+                    choice = null,
+                ) as ProjectCompletionResult.NeedsActiveSessionChoice
             val completion =
                 repository.completeProjectWithSessionChoice(
                     projectId = id,

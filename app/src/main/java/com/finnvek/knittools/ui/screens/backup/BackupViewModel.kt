@@ -70,17 +70,7 @@ class BackupViewModel
 
         fun selectionFailed(error: BackupError) {
             if (state.value.phase == BackupPhase.SELECTING) {
-                analytics.track(
-                    if (error ==
-                        BackupError.WRITE
-                    ) {
-                        UsageEvent.BACKUP_EXPORT_FAILED
-                    } else {
-                        UsageEvent.BACKUP_RESTORE_FAILED
-                    },
-                    backupErrorDetail(error),
-                )
-                mutableState.value = BackupUiState(error = error)
+                reportFailure(error, exporting = error == BackupError.WRITE)
             }
         }
 
@@ -199,19 +189,18 @@ class BackupViewModel
                         mutableState.value = BackupUiState()
                     } catch (failure: BackupException) {
                         currentCoroutineContext().ensureActive()
-                        analytics.track(
-                            if (phase ==
-                                BackupPhase.EXPORTING
-                            ) {
-                                UsageEvent.BACKUP_EXPORT_FAILED
-                            } else {
-                                UsageEvent.BACKUP_RESTORE_FAILED
-                            },
-                            backupErrorDetail(failure.error),
-                        )
-                        mutableState.value = BackupUiState(error = failure.error)
+                        reportFailure(failure.error, exporting = phase == BackupPhase.EXPORTING)
                     }
                 }
+        }
+
+        private fun reportFailure(
+            error: BackupError,
+            exporting: Boolean,
+        ) {
+            val event = if (exporting) UsageEvent.BACKUP_EXPORT_FAILED else UsageEvent.BACKUP_RESTORE_FAILED
+            analytics.track(event, backupErrorDetail(error))
+            mutableState.value = BackupUiState(error = error)
         }
 
         private suspend fun recordSuccess(phase: BackupPhase) {

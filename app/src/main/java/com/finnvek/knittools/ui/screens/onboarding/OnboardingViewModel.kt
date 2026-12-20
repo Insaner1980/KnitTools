@@ -194,25 +194,27 @@ class OnboardingViewModel
                 }
             _state.update { it.copy(draft = draft, messageRes = null) }
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                writes.withLock {
-                    val firstDemoChange = !demoUseSaved
-                    try {
-                        persist(draft)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        _state.update { state ->
-                            if (state.draft === draft) state.copy(messageRes = R.string.journey_save_failed) else state
-                        }
-                        return@launch
-                    }
-                    if (firstDemoChange && demoUseSaved) demoConsent?.let(::trackDemoUse)
-                }
+                writes.withLock { saveEdit(draft, demoConsent) }
             }
         }
 
-        private fun OnboardingDraft.hasDemoUse(): Boolean =
-            demoIncrements > 0 || demoHistory.isNotEmpty() || demoCount != 0
+        private suspend fun saveEdit(
+            draft: OnboardingDraft,
+            demoConsent: PrivacyChoices?,
+        ) {
+            val firstDemoChange = !demoUseSaved
+            try {
+                persist(draft)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { state ->
+                    if (state.draft === draft) state.copy(messageRes = R.string.journey_save_failed) else state
+                }
+                return
+            }
+            if (firstDemoChange && demoUseSaved) demoConsent?.let(::trackDemoUse)
+        }
 
         private fun trackDemoUse(consent: PrivacyChoices) {
             viewModelScope.launch {
@@ -495,6 +497,8 @@ class OnboardingViewModel
             }
         }
     }
+
+private fun OnboardingDraft.hasDemoUse(): Boolean = demoIncrements > 0 || demoHistory.isNotEmpty() || demoCount != 0
 
 internal fun OnboardingStep.analyticsDetail(): UsageDetail =
     when (this) {

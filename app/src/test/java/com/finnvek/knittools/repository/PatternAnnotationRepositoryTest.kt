@@ -1,5 +1,6 @@
 package com.finnvek.knittools.repository
 
+import com.finnvek.knittools.data.local.PatternAnnotationDao
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES
@@ -8,14 +9,46 @@ import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
+import com.finnvek.knittools.domain.model.PatternAnnotationPageLimitException
 import com.finnvek.knittools.domain.model.ShapePayload
 import com.finnvek.knittools.domain.model.TextBoxPayload
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PatternAnnotationRepositoryTest {
+    @Test
+    fun `wait for a readable page retries an oversized page only until it becomes readable`() =
+        runTest {
+            val dao = mockk<PatternAnnotationDao>()
+            every { dao.observePageChanges(7L, 3) } returns flowOf(true, false, true)
+            coEvery { dao.getPageBounded(7L, 3) } throws PatternAnnotationPageLimitException() andThen emptyList()
+
+            PatternAnnotationRepository(dao).awaitReadablePage(7L, 3)
+
+            coVerify(exactly = 2) { dao.getPageBounded(7L, 3) }
+        }
+
+    @Test
+    fun `wait for a readable page propagates unrelated read failures`() =
+        runTest {
+            val dao = mockk<PatternAnnotationDao>()
+            val failure = IllegalStateException("Database unavailable")
+            every { dao.observePageChanges(7L, 3) } returns flowOf(true)
+            coEvery { dao.getPageBounded(7L, 3) } throws failure
+
+            val result = runCatching { PatternAnnotationRepository(dao).awaitReadablePage(7L, 3) }
+
+            assertSame(failure, result.exceptionOrNull())
+        }
+
     @Test
     fun `text update advances stored timestamp or rejects overflow before writing`() =
         runTest {

@@ -1916,29 +1916,38 @@ class CounterViewModel
             _uiState.update { it.copy(targetRows = target) }
             launchProjectContentMutation {
                 targetRowsSaveMutex.withLock {
-                    val saved =
-                        tryProjectWrite {
-                            repository.setTargetRows(projectId, target)
-                            analytics.track(
-                                UsageEvent.COUNTER_TARGET_CHANGED,
-                                if (target != null) UsageDetail.ENABLED else UsageDetail.DISABLED,
-                            )
-                            true
-                        }
-                    val readVersion = counterStateVersion
-                    val persisted = repository.getProject(projectId) ?: return@withLock false
-                    if (requestVersion != targetRowsRequestVersion ||
-                        selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId
-                    ) {
-                        return@withLock saved
-                    }
-                    _uiState.update { state ->
-                        if (state.targetRows == target) state.copy(targetRows = persisted.targetRows) else state
-                    }
-                    if (saved && readVersion == counterStateVersion) syncWidget(persisted)
-                    saved
+                    persistTargetRows(projectId, target, selectionVersion, requestVersion)
                 }
             }
+        }
+
+        private suspend fun persistTargetRows(
+            projectId: Long,
+            target: Int?,
+            selectionVersion: Long,
+            requestVersion: Long,
+        ): Boolean {
+            val saved =
+                tryProjectWrite {
+                    repository.setTargetRows(projectId, target)
+                    analytics.track(
+                        UsageEvent.COUNTER_TARGET_CHANGED,
+                        if (target != null) UsageDetail.ENABLED else UsageDetail.DISABLED,
+                    )
+                    true
+                }
+            val readVersion = counterStateVersion
+            val persisted = repository.getProject(projectId) ?: return false
+            if (requestVersion != targetRowsRequestVersion ||
+                selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId
+            ) {
+                return saved
+            }
+            _uiState.update { state ->
+                if (state.targetRows == target) state.copy(targetRows = persisted.targetRows) else state
+            }
+            if (saved && readVersion == counterStateVersion) syncWidget(persisted)
+            return saved
         }
 
         fun deleteProject(id: Long) {

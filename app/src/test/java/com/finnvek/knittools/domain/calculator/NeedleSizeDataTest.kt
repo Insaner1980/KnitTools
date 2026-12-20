@@ -48,6 +48,7 @@ class NeedleSizeDataTest {
         assertTrue(results.any { it.metricMm == 2.5 })
         assertEquals(results, NeedleSizeData.search("2,50"))
         assertEquals(results, NeedleSizeData.search("2.50"))
+        assertTrue(NeedleSizeData.search("2,5,0").isEmpty())
     }
 
     @Test

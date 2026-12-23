@@ -408,7 +408,6 @@ class CounterViewModel
         private val _stepFeedback = MutableSharedFlow<MainCounterStepFeedback>(extraBufferCapacity = 1)
         val stepFeedback: SharedFlow<MainCounterStepFeedback> = _stepFeedback.asSharedFlow()
         private val stepSizeSaveMutex = Mutex()
-        private val stitchSaveMutex = Mutex()
         private var stitchActionVersion = 0L
 
         // Rajat huomioivat askeleet ajetaan napautusjärjestyksessä.
@@ -3795,25 +3794,24 @@ class CounterViewModel
             val actionVersion = ++stitchActionVersion
             val mainActionVersion = counterActionVersion
             launchProjectContentMutation {
-                stitchSaveMutex.withLock {
-                    val saved = tryProjectWrite(operation)
-                    val readVersion = projectObservationVersion
-                    val persisted = repository.getProject(projectId) ?: return@withLock false
-                    val writeIsCurrent =
-                        actionVersion == stitchActionVersion &&
-                            mainActionVersion == counterActionVersion &&
-                            readVersion == projectObservationVersion
-                    if (writeIsCurrent) {
-                        updateSelectedProjectState(projectId, selectionVersion) {
-                            it.copy(
-                                stitchCount = persisted.stitchCount,
-                                currentStitch = persisted.currentStitch,
-                                stitchTrackingEnabled = persisted.stitchTrackingEnabled,
-                            )
-                        }
+                // Row changes reset the stitch, so both writes must follow tap order.
+                val saved = counterWriteMutex.withLock { tryProjectWrite(operation) }
+                val readVersion = projectObservationVersion
+                val persisted = repository.getProject(projectId) ?: return@launchProjectContentMutation false
+                val writeIsCurrent =
+                    actionVersion == stitchActionVersion &&
+                        mainActionVersion == counterActionVersion &&
+                        readVersion == projectObservationVersion
+                if (writeIsCurrent) {
+                    updateSelectedProjectState(projectId, selectionVersion) {
+                        it.copy(
+                            stitchCount = persisted.stitchCount,
+                            currentStitch = persisted.currentStitch,
+                            stitchTrackingEnabled = persisted.stitchTrackingEnabled,
+                        )
                     }
-                    saved
                 }
+                saved
             }
         }
 

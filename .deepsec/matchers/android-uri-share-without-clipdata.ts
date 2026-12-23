@@ -140,7 +140,10 @@ function hasBulkStream(code: string, directOnly: boolean): boolean {
   for (const call of code.matchAll(calls)) {
     const start = call.index + call[0].length;
     const end = blockEnd(code, start, "(", ")");
-    if (/\bIntent\.EXTRA_STREAM\b/.test(code.slice(start, end))) return true;
+    const payload = code.slice(start, end);
+    if (/\bput\w*\s*\(\s*Intent\.EXTRA_STREAM\s*,/.test(payload) ||
+        /\bIntent\.EXTRA_STREAM\s+to\b/.test(payload) ||
+        /\[\s*Intent\.EXTRA_STREAM\s*\]\s*=(?!=)/.test(payload)) return true;
   }
   return false;
 }

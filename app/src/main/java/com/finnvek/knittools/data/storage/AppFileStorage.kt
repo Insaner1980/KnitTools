@@ -87,6 +87,7 @@ object AppFileStorage {
         uri: Uri,
     ): Boolean = resolveAppOwnedFile(context, uri) != null
 
+    // Reject incoming links to our own provider, including shared exports forwarded by another app.
     internal fun isInternalUri(
         context: Context,
         uri: Uri,

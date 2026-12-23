@@ -43,6 +43,44 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `stitch tap waits for a delayed row write`() = verifyDelayedRowWrite(undo = false)
+
+    @Test
+    fun `stitch tap waits for a delayed undo write`() = verifyDelayedRowWrite(undo = true)
+
+    private fun verifyDelayedRowWrite(undo: Boolean) =
+        runTest {
+            var stored = observedProject.value.copy(count = 4, stitchCount = 10, stitchTrackingEnabled = true)
+            observedProject.value = stored
+            every { repository.getActiveProjects() } returns flowOf(listOf(stored))
+            every { repository.observeCanUndo(7L) } returns flowOf(true)
+            val vm = viewModel()
+            advanceUntilIdle()
+            val releaseRow = CompletableDeferred<Unit>()
+            coEvery { repository.applyMainCounterChange(7L, any(), any()) } coAnswers {
+                releaseRow.await()
+                stored = stored.copy(count = if (undo) 3 else 5, currentStitch = 0)
+                true
+            }
+            coEvery { repository.applyStitchChange(7L, true) } coAnswers {
+                stored = stored.copy(currentStitch = stored.currentStitch + 1)
+                true
+            }
+            coEvery { repository.getProject(7L) } coAnswers { stored }
+
+            if (undo) vm.undo() else vm.increment()
+            advanceUntilIdle()
+            vm.incrementStitch()
+            advanceUntilIdle()
+            releaseRow.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(if (undo) 3 else 5, stored.count)
+            assertEquals(stored.currentStitch, vm.uiState.value.currentStitch)
+            assertEquals(1, stored.currentStitch)
+        }
+
+    @Test
     fun `delayed row read preserves a later stitch increment`() = verifyLateRowRead(undo = false)
 
     @Test

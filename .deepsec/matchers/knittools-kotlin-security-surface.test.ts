@@ -871,6 +871,9 @@ test("stream payloads in bulk extras belong to the receiving intent", () => {
     assert.equal(match(method + "(Bundle().apply { putParcelable((Intent.EXTRA_STREAM), uri) })").length, 1);
     assert.equal(match(method + "(bundleOf(((Intent.EXTRA_STREAM)) to uri))").length, 1);
     assert.equal(match(method + "(bundleOf(run { Intent.EXTRA_STREAM to uri }))").length, 1);
+    assert.deepEqual(match(method + "(Bundle().apply { val unused = Intent.EXTRA_STREAM to uri })"), []);
+    assert.deepEqual(match(method + "(bundleOf(run { val unused = Intent.EXTRA_STREAM to uri; Intent.EXTRA_TEXT to text }))"), []);
+    assert.equal(match(method + "(run { val entry = Intent.EXTRA_STREAM to uri; bundleOf(entry) })").length, 1);
     assert.equal(match(method + "(bundleOf(run { val file = uri; (Intent.EXTRA_STREAM) to file }))").length, 1);
     assert.equal(match(method + "(Bundle().apply { this[(Intent.EXTRA_STREAM)] = uri })").length, 1);
     assert.deepEqual(match(method + "(Bundle().apply { putString(Intent.EXTRA_TEXT, (Intent.EXTRA_STREAM)) })"), []);

@@ -145,13 +145,15 @@ function hasBulkStream(code: string, directOnly: boolean): boolean {
       let before = payload.slice(0, key.index).trimEnd();
       let after = payload.slice(key.index + key[0].length).trimStart();
       while (before.endsWith("(") && after.startsWith(")")) {
-        // A function call returns its own key. Only unwrap grouping parentheses.
         if (/[\w\]`]\s*\($/.test(before)) break;
         before = before.slice(0, -1).trimEnd();
         after = after.slice(1).trimStart();
       }
       if (/\bput\w*\s*\($/.test(before) && after.startsWith(",")) return true;
-      if (/^to\b/.test(after)) return true;
+      if (/^to\b/.test(after)) {
+        const local = /\b(?:val|var)\s+(\w+)\s*(?::[^;={}]+)?=\s*\(*\s*$/.exec(before);
+        if (!local || after.split(/\W+/).includes(local[1])) return true;
+      }
       if (before.endsWith("[") && /^\]\s*=(?!=)/.test(after)) return true;
     }
   }

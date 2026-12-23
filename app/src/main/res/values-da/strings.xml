@@ -411,6 +411,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptisk feedback</string>
     <string name="keep_screen_awake">Hold skærmen tændt</string>
     <string name="use_imperial_units">Brug imperiale enheder</string>
@@ -851,9 +853,13 @@
     <string name="pattern_annotation_export_pdf">Eksportér annoteret PDF</string>
     <string name="pattern_annotation_export_progress">Eksporterer %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF-eksporten mislykkedes. Den oprindelige PDF blev ikke ændret.</string>
+    <string name="pattern_annotation_export_download">Gem i Downloads</string>
+    <string name="pattern_annotation_export_share">Del eller gem i en anden app</string>
+    <string name="pattern_annotation_export_saved">PDF gemt i Downloads</string>
     <string name="pattern_annotation_export_default_name">mønster</string>
     <string name="pattern_annotation_export_filename">%1$s-med-noter.pdf</string>
     <string name="pattern_annotation_edit_text">Rediger tekst</string>
+    <string name="pattern_annotation_text_conflict">Teksten blev ændret et andet sted. Luk og åbn editoren igen for at se den nyeste version.</string>
     <string name="pattern_annotation_write_failed">Teksten kunne ikke gemmes. Markeringen kan være ændret. Luk editoren, og prøv igen.</string>
     <string name="pattern_annotation_command_failed">En ændring af en markering blev ikke gemt. Luk beskeden, og prøv handlingen igen med markeringsværktøjerne.</string>
 

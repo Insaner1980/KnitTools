@@ -365,6 +365,7 @@ class BackupPostCommitCancellationTest {
             destination: Uri,
             maxBytes: Long,
             check: () -> Unit,
+            onFirstWrite: () -> Unit,
         ) {
             check()
             source.copyTo(File(requireNotNull(destination.path)), overwrite = true)

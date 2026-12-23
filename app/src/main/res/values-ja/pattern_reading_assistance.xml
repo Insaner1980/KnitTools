@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pattern_bookmarks">しおり</string>
+    <string name="pattern_bookmark_add_here">しおりを追加</string>
+    <string name="pattern_bookmark_add_title">しおりを追加</string>
+    <string name="pattern_bookmark_name">しおりの名前</string>
+    <string name="pattern_bookmark_rename">しおりの名前を変更</string>
+    <string name="pattern_bookmark_rename_title">しおりの名前を変更</string>
+    <string name="pattern_bookmark_delete_title">しおりを削除しますか？</string>
+    <string name="pattern_bookmark_delete_message">「%1$s」を削除します。</string>
+    <string name="pattern_bookmark_empty">しおりはまだありません。</string>
+    <string name="pattern_bookmark_loading">しおりを読み込み中…</string>
+    <string name="pattern_bookmark_previous">前のしおり</string>
+    <string name="pattern_bookmark_next">次のしおり</string>
+    <string name="pattern_bookmark_accessibility_description">%2$dページのしおり「%1$s」に移動</string>
+    <string name="pattern_bookmark_action_accessibility_description">%1$s：%2$s</string>
+    <string name="pattern_bookmark_name_required">しおりの名前を入力してください。</string>
+    <!-- Raja on aina PATTERN_BOOKMARK_NAME_MAX_LENGTH (50), ei vaihtuva määrä. -->
+    <string name="pattern_bookmark_name_limit" tools:ignore="PluralsCandidate">%1$d文字まで</string>
+    <string name="pattern_bookmark_name_too_long">50文字までです。</string>
+    <string name="pattern_bookmark_invalid_location">しおりの位置が正しくありません。</string>
+    <string name="pattern_bookmark_stale_document">このしおりはもうこの編み図に属していません。</string>
+    <string name="pattern_bookmark_not_found">このしおりはもうありません。</string>
+    <string name="pattern_bookmark_save_failed">しおりを保存できませんでした。</string>
+    <string name="pattern_bookmark_rename_failed">しおりの名前を変更できませんでした。</string>
+    <string name="pattern_bookmark_delete_failed">しおりを削除できませんでした。</string>
+    <string name="pattern_horizontal_reading_line">横ガイド</string>
+    <string name="pattern_show_vertical_guide">縦ガイドを表示</string>
+    <string name="pattern_hide_vertical_guide">縦ガイドを非表示</string>
+    <string name="pattern_center_vertical_guide">縦ガイドを中央に移動</string>
+    <string name="pattern_vertical_guide_description">縦ガイド</string>
+    <string name="pattern_follow_current_row_on">メインカウンターに追従</string>
+    <string name="pattern_follow_current_row_off">カウンターへの追従を停止</string>
+    <string name="pattern_follow_resumed">追従を再開しました。</string>
+    <string name="pattern_follow_resumed_uncalibrated">現在の位置から追従を再開しました。</string>
+    <string name="pattern_set_row_marker_here">ここに%1$sの目印をつける</string>
+    <!-- Kerros- ja sivunumerot ovat sijainteja, eivät määriä. -->
+    <string name="pattern_follow_page_announcement" tools:ignore="PluralsCandidate">カウント%1$dで、横ガイドが全%3$dページ中の%2$dページに移動しました。</string>
+    <string name="pattern_bookmark_jump_announcement">%1$s、%2$dページ目（全%3$dページ）。</string>
+    <!-- Kirjanmerkki avattu ja seuranta keskeytyi. %1$s on nimi, %2$d sivu ja %3$d sivumäärä. -->
+    <string name="pattern_bookmark_jump_paused">%1$s、%2$dページ目（全%3$dページ）。追従は一時停止中です。</string>
+    <string name="pattern_reading_line_move_up">横ガイドを上に移動</string>
+    <string name="pattern_reading_line_move_down">横ガイドを下に移動</string>
+    <string name="pattern_vertical_guide_move_left">縦ガイドを左に移動</string>
+    <string name="pattern_vertical_guide_move_right">縦ガイドを右に移動</string>
+    <string name="pattern_reading_line_position_state">上から%1$d%%</string>
+    <string name="pattern_vertical_guide_position_state">左から%1$d%%</string>
+    <string name="pattern_row_following_inactive">追従オフ</string>
+    <string name="pattern_row_following_active">メインカウンターに追従中です。</string>
+    <string name="pattern_guide_enabled_state">オン</string>
+    <string name="pattern_guide_disabled_state">オフ</string>
+    <string name="pattern_reading_line_following_state">上から%1$d%%。メインカウンターに追従中です。</string>
+    <string name="pattern_reading_line_manual_state">上から%1$d%%。追従はオフです。</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">上から%1$d%%。追従は一時停止中です。</string>
+    <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
+    <string name="pattern_follow_explanation">メインカウンターの値を変えると、編み図の横ガイドが移動します。</string>
+    <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
+    <string name="pattern_calibrate_explanation">編み図でカウンターの値がわかる2か所に、横ガイドを順に合わせます。</string>
+    <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
+    <string name="pattern_following_line_hidden">追従オン、横ガイドは非表示</string>
+    <!-- Seuranta keskeytyi PDF:n lukutoiminnon vuoksi. -->
+    <string name="pattern_row_following_paused">追従を一時停止中</string>
+    <!-- Jatkaa lukutoiminnon vuoksi keskeytynyttä lukuviivan seurantaa. -->
+    <string name="pattern_follow_resume">追従を再開</string>
+    <!-- Palaute, kun käsin siirretty lukuviiva keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_move">横ガイドを動かしたため、追従を一時停止しました。</string>
+    <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_page">ページを変更したため、追従を一時停止しました。</string>
+    <!-- Kohdistuksen otsikko kierroslaskurille. -->
+    <string name="pattern_align_rounds">2つの周の位置を合わせる</string>
+    <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
+    <string name="pattern_align_counts">2つのカウントの位置を合わせる</string>
+    <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
+    <string name="pattern_calibration_next">次へ</string>
+    <!-- Kohdistus tallentui ja näkyvä lukuviiva seuraa päälaskuria. -->
+    <string name="pattern_calibration_saved_following">位置合わせを保存しました。追従はオンです。</string>
+    <!-- Kohdistus tallentui, mutta lukuviiva on piilossa. -->
+    <string name="pattern_calibration_saved_hidden">位置合わせを保存しました。横ガイドは非表示です。</string>
+    <!-- Kohdistus tallentui ja aiemmin käytössä ollut seuranta on keskeytynyt. -->
+    <string name="pattern_calibration_saved_paused">位置合わせを保存しました。追従は一時停止中です。</string>
+    <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
+    <string name="pattern_calibration_saved_inactive">位置合わせを保存しました。追従はオフです。</string>
+    <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
+    <string name="pattern_calibration_step_first">手順1。編み図で段番号がわかる段に横ガイドを合わせ、番号を入力します。メインカウンターは変わりません。</string>
+    <string name="pattern_calibration_step_last">手順2。番号がわかる別の段に横ガイドを合わせ、番号を入力します。</string>
+    <string name="pattern_calibration_step_first_round">手順1。編み図で段番号がわかる段に横ガイドを合わせ、番号を入力します。メインカウンターは変わりません。</string>
+    <string name="pattern_calibration_step_last_round">手順2。番号がわかる別の段に横ガイドを合わせ、番号を入力します。</string>
+    <string name="pattern_calibration_step_first_position">手順1。編み図で番号がわかる位置に横ガイドを合わせ、番号を入力します。メインカウンターは変わりません。</string>
+    <string name="pattern_calibration_step_last_position">手順2。番号がわかる別の位置に横ガイドを合わせ、番号を入力します。</string>
+    <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
+    <string name="pattern_calibration_same_row_position">保存する前に横ガイドを別の段に移動してください。</string>
+    <string name="pattern_calibration_same_round_position">保存する前に横ガイドを別の段に移動してください。</string>
+    <string name="pattern_calibration_same_position">保存する前に横ガイドを別の位置に移動してください。</string>
+
+    <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_first">手順1</string>
+    <!-- Vaakakohdistuksen toisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_second">手順2</string>
+    <!-- Avaa kohdistuksessa numerokentän ja näppäimistön. -->
+    <string name="pattern_calibration_enter_number">番号を入力</string>
+    <!-- Avaa säilyneen toisen kohdistusluvun muokattavaksi. -->
+    <string name="pattern_calibration_edit_number">番号を編集</string>
+    <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_row">2か所目の段番号 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_round">2か所目の段番号 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_repeat">2か所目の繰り返し回数 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_custom">2か所目の値（%1$s）%2$s</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_row">段番号がわかる段に線を合わせます。</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_other_row">番号がわかる別の段に線を合わせます。</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
+    <string name="pattern_calibration_position_round">段番号がわかる段に線を合わせます。</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
+    <string name="pattern_calibration_position_other_round">番号がわかる別の段に線を合わせます。</string>
+    <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_point">番号がわかる位置に線を合わせます。</string>
+    <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_other_point">番号がわかる別の位置に線を合わせます。</string>
+    <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
+    <string name="pattern_calibration_counter_unchanged">メインカウンターの値は変わりません。</string>
+</resources>

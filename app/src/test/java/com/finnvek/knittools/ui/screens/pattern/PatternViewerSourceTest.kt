@@ -576,7 +576,7 @@ class PatternViewerSourceTest {
     }
 
     @Test
-    fun `annotated export preflights before opening SAF destination`() {
+    fun `annotated export preflights before showing the output choices`() {
         val viewer = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
         val viewModel = ProjectSourceFiles.read(PATTERN_ANNOTATION_VIEW_MODEL)
         val request =
@@ -605,40 +605,33 @@ class PatternViewerSourceTest {
                 "onExportAnnotations = { exportContext?.let(annotationViewModel::requestAnnotatedPdfExport) }",
             ),
         )
-        assertTrue(viewer.contains("CollectWithLifecycleEffect({ exportRequests }) { requestId ->"))
+        assertTrue(viewer.contains("exportRequests.collectAsStateWithLifecycle()"))
         assertTrue(viewer.contains("annotationActions.onLaunchExportDestination(requestId, state.exportContext)"))
-        assertTrue(viewer.contains("exportLauncher.launch(exportFilename)"))
-        assertTrue(viewer.contains("pendingExportRequestId by rememberSaveable"))
+        assertTrue(
+            viewer.contains(
+                "annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)",
+            ),
+        )
     }
 
     @Test
-    fun `shared SAF callback captures request registration identity and consumes nullable destination`() {
+    fun `both viewers share only a completed PDF with a read only URI grant`() {
         val viewer = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN)
-        val callback = viewer.blockBetween("key(requestId) {", "val viewportFocusRequester")
-        assertTrue(callback.contains("rememberLauncherForActivityResult("))
-        assertTrue(callback.contains("ActivityResultContracts.CreateDocument(\"application/pdf\")"))
-        assertTrue(callback.contains("if (pendingExportRequestId == requestId) pendingExportRequestId = null"))
-        assertTrue(callback.contains("destination == null || destination.isWritableExportDocument(context)"))
-        assertTrue(callback.contains("annotationActions.onRejectExportDestination(requestId)"))
-        assertTrue(
-            callback.contains("annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)"),
-        )
-        assertFalse(callback.contains("val requestId = pendingExportRequestId"))
-        assertFalse(callback.contains("destination != null"))
-        assertFalse(viewer.contains("pendingExportSource"))
+        assertFalse(viewer.contains("ActivityResultContracts.CreateDocument"))
+        assertTrue(viewer.contains("annotationActions.consumeExportResult(result)"))
+        assertTrue(viewer.contains("context.startActivity(patternPdfChooser(context, result))"))
+        val sheet = ProjectSourceFiles.read(PATTERN_VIEWER_SCREEN.replace("PatternViewerScreen", "PatternExportSheet"))
+        assertTrue(sheet.contains("Intent(Intent.ACTION_SEND)"))
+        assertTrue(sheet.contains("putExtra(Intent.EXTRA_STREAM, uri)"))
+        assertTrue(sheet.contains("clipData = ClipData.newRawUri(null, uri)"))
+        assertTrue(sheet.contains("addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)"))
+        assertFalse(sheet.contains("FLAG_GRANT_WRITE_URI_PERMISSION"))
         assertTrue(viewer.contains("SideEffect { annotationActions.onExportContextChanged(state.exportContext) }"))
-        val disposal = viewer.blockBetween("DisposableEffect(exportRequests, activity)", "var pendingExportRequestId")
-        assertTrue(disposal.contains("onDispose {"))
         assertTrue(
-            disposal.contains(
+            viewer.contains(
                 "if (activity?.isChangingConfigurations != true) annotationActions.onExportContextChanged(null)",
             ),
         )
-        assertTrue(callback.contains("destinationLaunched by rememberSaveable"))
-        assertTrue(callback.contains("if (requestId != null && !destinationLaunched)"))
-        val launchedIndex = callback.indexOf("destinationLaunched = true")
-        assertTrue(launchedIndex >= 0)
-        assertTrue(callback.indexOf("exportLauncher.launch(exportFilename)") > launchedIndex)
         assertTrue(viewer.contains("owner = PatternAnnotationOwner.Project(document.projectId, document.documentKey)"))
         assertTrue(viewer.contains("projectDocumentId = document.id"))
         assertTrue(viewer.contains("PatternPdfExportContext(it.toUri(), annotationState.owner)"))

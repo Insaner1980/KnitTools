@@ -411,6 +411,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptinen palaute</string>
     <string name="keep_screen_awake">Pidä näyttö hereillä</string>
     <string name="use_imperial_units">Käytä imperiaalisia mittayksiköitä</string>
@@ -1135,9 +1137,13 @@
     <string name="pattern_annotation_export_pdf">Vie merkitty PDF</string>
     <string name="pattern_annotation_export_progress">Viedään %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF-vienti epäonnistui. Alkuperäistä PDF-tiedostoa ei muutettu.</string>
+    <string name="pattern_annotation_export_download">Tallenna Lataukset-kansioon</string>
+    <string name="pattern_annotation_export_share">Jaa tai tallenna toiseen sovellukseen</string>
+    <string name="pattern_annotation_export_saved">PDF tallennettu Lataukset-kansioon</string>
     <string name="pattern_annotation_export_default_name">ohje</string>
     <string name="pattern_annotation_export_filename">%1$s-merkinnöillä.pdf</string>
     <string name="pattern_annotation_edit_text">Muokkaa tekstiä</string>
+    <string name="pattern_annotation_text_conflict">Teksti muuttui muualla. Näet uusimman version, kun suljet muokkaimen ja avaat sen uudelleen.</string>
     <string name="pattern_annotation_write_failed">Tekstiä ei voitu tallentaa. Merkintä on saattanut muuttua. Sulje muokkain ja yritä uudelleen.</string>
     <string name="pattern_annotation_command_failed">Merkinnän muutosta ei tallennettu. Sulje tämä ilmoitus ja yritä toimintoa uudelleen merkintätyökaluilla.</string>
 

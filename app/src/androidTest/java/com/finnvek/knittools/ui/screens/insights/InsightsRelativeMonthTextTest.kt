@@ -51,7 +51,7 @@ class InsightsRelativeMonthTextTest {
                         )
                     Column {
                         InsightsProjectRow(project, today, onClick = {})
-                        InsightsLastWorkedNote(project, today)
+                        InsightsLastWorkedNote(project, today, showProgress = false)
                     }
                 }
             }

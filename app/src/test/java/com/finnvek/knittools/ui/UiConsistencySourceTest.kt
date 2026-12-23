@@ -583,7 +583,7 @@ class UiConsistencySourceTest {
         /** Varsinainen kutsu, ei esim. `SheetTitleText(` tai `.SheetTitle(`. */
         val titleCall = Regex("""(?<![\w.])(SheetTitle|FormSheet)\(""")
 
-        val sheetCall = Regex("""(?<![\w.])ModalBottomSheet\(""")
+        val sheetCall = Regex("""(?<![\w.])ModalBottomSheet\s*\(""")
         val markerCall = Regex("""(?<![\w.])(?<!fun )ProMarker\(""")
     }
 }

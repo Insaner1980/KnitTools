@@ -408,12 +408,14 @@ class TrialNoticeRestorationTest {
         waitRootReady()
         recreate()
         waitRootReady()
+        awaitNoticeCheck()
         assertNoNotice()
 
         checkNotNull(scenario).close()
         scenario = null
         launch()
         waitRootReady()
+        awaitNoticeCheck()
         assertNoNotice()
         assertFalse(runBlocking { trialManager.claimTrialThreeDayNotice() })
     }
@@ -519,6 +521,15 @@ class TrialNoticeRestorationTest {
             findTrialText(root, text(R.string.trial_ended_screen_title), includeContentDescription = true),
         )
         assertEquals(null, findTrialText(root, text(R.string.trial_three_days_left), includeContentDescription = true))
+    }
+
+    private fun awaitNoticeCheck() {
+        waitForTrialUi("Trial notice decision for this resume") {
+            var complete = false
+            checkNotNull(scenario).onActivity { complete = it.trialNoticeCheckComplete }
+            complete
+        }
+        instrumentation.waitForIdleSync()
     }
 
     private fun waitRootReady() {

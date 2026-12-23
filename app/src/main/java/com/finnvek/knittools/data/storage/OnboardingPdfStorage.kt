@@ -1,7 +1,6 @@
 package com.finnvek.knittools.data.storage
 
 import android.content.Context
-import android.content.Intent
 import androidx.core.net.toUri
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.PROJECT_DOCUMENT_LABEL_MAX_LENGTH
@@ -27,26 +26,10 @@ class OnboardingPdfStorage
                     withContext(ioDispatcher) {
                         val uri = source.toUri()
                         if (uri.scheme != "content") return@withContext null
-                        val resolver = context.contentResolver
-                        val acquiredGrant =
-                            runCatching {
-                                val hadGrant =
-                                    resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
-                                resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                !hadGrant
-                            }.getOrDefault(false)
-                        try {
-                            val name = documents.readSharedPdfDisplayName(context, uri) ?: "pattern.pdf"
-                            val copied = documents.copyPdfToInternal(context, 0L, uri, name) ?: return@withContext null
-                            undeliveredUri = copied
-                            copied to name.trim().takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
-                        } finally {
-                            if (acquiredGrant) {
-                                runCatching {
-                                    resolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                            }
-                        }
+                        val name = documents.readSharedPdfDisplayName(context, uri) ?: "pattern.pdf"
+                        val copied = documents.copyPdfToInternal(context, 0L, uri, name) ?: return@withContext null
+                        undeliveredUri = copied
+                        copied to name.trim().takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
                     }
                 undeliveredUri = null
                 return result

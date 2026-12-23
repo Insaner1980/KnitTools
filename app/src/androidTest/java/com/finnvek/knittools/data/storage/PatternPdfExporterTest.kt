@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import android.content.res.AssetFileDescriptor
 import android.database.MatrixCursor
 import android.graphics.Color
@@ -12,13 +13,16 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import com.finnvek.knittools.domain.model.NormalizedPatternBounds
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.TextBoxPayload
+import com.finnvek.knittools.ui.screens.pattern.patternPdfChooser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -62,11 +66,10 @@ class PatternPdfExporterTest {
             val destination = File(context.cacheDir, "annotated-multi.pdf")
             val progress = mutableListOf<PatternPdfExportProgress>()
 
-            exporter.export(
-                sourceUri = source.toUri(),
-                destinationUri = destination.toUri(),
+            exportShareForTest(
+                source = source,
+                output = destination,
                 annotations = listOf(unicodeTextAnnotation()),
-                trackerHighlights = emptyMap(),
                 style = renderStyle(),
                 onProgress = progress::add,
             )
@@ -103,13 +106,14 @@ class PatternPdfExporterTest {
     fun cancellationCleansTemporaryFile() =
         runBlocking {
             val source = createPdf("source-cancel.pdf", pageCount = 2)
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-cancel.pdf")
 
             val failure =
                 runCatching {
                     exporter.export(
                         sourceUri = source.toUri(),
-                        destinationUri = destination.toUri(),
+                        destination = PatternPdfDestination(destination.name, share = true),
                         annotations = emptyList(),
                         trackerHighlights = emptyMap(),
                         style = renderStyle(),
@@ -120,11 +124,12 @@ class PatternPdfExporterTest {
 
             assertTrue(failure is CancellationException)
             assertFalse(destination.exists())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
     @Test
-    fun failedExportDeletesOnlyEmptyMediaStoreDestination() =
+    fun failedExportNeverTouchesExistingMediaStoreEntries() =
         runBlocking {
             val source = createPdf("source-render-failure.pdf", pageCount = 1)
             val resolver = context.contentResolver
@@ -147,7 +152,11 @@ class PatternPdfExporterTest {
                             runCatching {
                                 exporter.export(
                                     sourceUri = input.toUri(),
-                                    destinationUri = destination,
+                                    destination =
+                                        PatternPdfDestination(
+                                            values.getAsString(MediaStore.Downloads.DISPLAY_NAME),
+                                            share = false,
+                                        ),
                                     annotations = emptyList(),
                                     trackerHighlights = emptyMap(),
                                     style = renderStyle(),
@@ -158,7 +167,7 @@ class PatternPdfExporterTest {
                         assertTrue("Expected an export failure for ${input.name}", failure is IOException)
                         val cursor = requireNotNull(resolver.query(destination, null, null, null, null))
                         val exists = cursor.use { it.moveToFirst() }
-                        assertEquals("Destination after failure for ${input.name}", original.isNotEmpty(), exists)
+                        assertTrue("Existing item must survive failed export", exists)
                         if (exists) {
                             val actual = requireNotNull(resolver.openInputStream(destination)).use { it.readBytes() }
                             assertArrayEquals(original, actual)
@@ -172,16 +181,40 @@ class PatternPdfExporterTest {
         }
 
     @Test
+    fun cancelledPreparationRemovesAnOwnedEmptyMediaStoreItem() =
+        runBlocking {
+            val resolver = context.contentResolver
+            val values =
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, "knittools-cancel-${UUID.randomUUID()}.pdf")
+                    put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                }
+            val uri = requireNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+            try {
+                requireNotNull(resolver.openOutputStream(uri)).close()
+                val failure =
+                    runCatching {
+                        IncompleteDestination.writeWithCleanup(context, uri) { throw CancellationException("cancel") }
+                    }.exceptionOrNull()
+                assertTrue(failure is CancellationException)
+                requireNotNull(resolver.query(uri, null, null, null, null)).use { assertFalse(it.moveToFirst()) }
+            } finally {
+                resolver.delete(uri, null, null)
+            }
+        }
+
+    @Test
     fun failureBeforeCopyPreservesDestinationThatIsNoLongerEmpty() =
         runBlocking {
             val source = createPdf("source-render-failure.pdf", pageCount = 1)
-            val destination = fixture.newFile("destination-changed-during-render.pdf")
+            val shareDirectory = File(context.cacheDir, "shared_pattern_pdfs").apply { mkdirs() }
+            val destination = File(shareDirectory, "existing.pdf").apply { createNewFile() }
 
             val failure =
                 runCatching {
                     exporter.export(
                         sourceUri = source.toUri(),
-                        destinationUri = destination.toUri(),
+                        destination = PatternPdfDestination(destination.name, share = true),
                         annotations = emptyList(),
                         trackerHighlights = emptyMap(),
                         style = renderStyle(),
@@ -192,6 +225,7 @@ class PatternPdfExporterTest {
                 }.exceptionOrNull()
 
             assertEquals("Synthetic render failure", failure?.message)
+            assertEquals(listOf(destination), shareDirectory.listFiles()?.toList())
             assertTrue(destination.isFile)
             assertArrayEquals(SENTINEL, destination.readBytes())
             assertTempDirectoryEmpty()
@@ -201,25 +235,28 @@ class PatternPdfExporterTest {
     fun destinationWriteFailureCleansTemporaryFile() =
         runBlocking {
             val source = createPdf("source-error.pdf", pageCount = 1)
-
+            val blocked = File(context.cacheDir, "shared_pattern_pdfs")
+            blocked.writeText("blocked")
             val failure =
                 runCatching {
                     exporter.export(
-                        sourceUri = source.toUri(),
-                        destinationUri = "content://invalid/export.pdf".toUri(),
-                        annotations = emptyList(),
-                        trackerHighlights = emptyMap(),
-                        style = renderStyle(),
-                        onProgress = {},
-                    )
+                        source.toUri(),
+                        PatternPdfDestination("failed.pdf", share = true),
+                        emptyList(),
+                        emptyMap(),
+                        renderStyle(),
+                    ) {}
                 }.exceptionOrNull()
-
-            assertTrue(failure != null)
+            assertTrue(failure is IOException)
             assertTempDirectoryEmpty()
         }
 
     @Test
     fun partialDestinationIsDeletedWhenProviderWriteFails() = verifyPartialDestinationCleanup(allowDelete = true)
+
+    @Test
+    fun unknownProviderSizeUsesTheDescriptorToCleanUpAPartialWrite() =
+        verifyPartialDestinationCleanup(allowDelete = true, unknownSize = true)
 
     @Test
     fun providerRefusalPreservesTheCopyFailureAndReportsCleanupFailure() =
@@ -232,27 +269,23 @@ class PatternPdfExporterTest {
     private fun verifyPartialDestinationCleanup(
         allowDelete: Boolean,
         original: ByteArray = byteArrayOf(),
+        unknownSize: Boolean = false,
     ) = runBlocking {
         val source = createPdf("source-copy-error.pdf", pageCount = 1)
         val partial = fixture.newFile("partial.pdf").apply { writeBytes(original) }
-        val provider = FailingWriteProvider(source, partial, allowDelete)
+        val provider = FailingWriteProvider(source, partial, allowDelete, unknownSize)
         val resolver = ContentResolver.wrap(provider)
         val wrappedContext =
             object : ContextWrapper(context) {
                 override fun getContentResolver(): ContentResolver = resolver
             }
-        val pdfExporter = PatternPdfExporter.createForTest(wrappedContext, Dispatchers.IO)
-
         val failure =
             runCatching {
-                pdfExporter.export(
-                    sourceUri = "content://knittools.test/${source.name}".toUri(),
-                    destinationUri = "content://knittools.test/partial.pdf".toUri(),
-                    annotations = emptyList(),
-                    trackerHighlights = emptyMap(),
-                    style = renderStyle(),
-                    onProgress = {},
-                )
+                val uri = "content://knittools.test/partial.pdf".toUri()
+                IncompleteDestination.writeWithCleanup(wrappedContext, uri) {
+                    val providerIo = ContentResolverBackupProviderIo(wrappedContext, useAssetForWrite = true)
+                    it.copy(providerIo, source, source.length())
+                }
             }.exceptionOrNull()
 
         assertEquals("Synthetic destination write failure", failure?.message)
@@ -281,6 +314,7 @@ class PatternPdfExporterTest {
                     "source-too-many-pages.pdf",
                     pageCount = DEFAULT_PATTERN_PDF_EXPORT_LIMITS.maxPageCount + 1,
                 )
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-page-limit.pdf").apply { writeBytes(SENTINEL) }
             val progress = mutableListOf<PatternPdfExportProgress>()
 
@@ -289,6 +323,7 @@ class PatternPdfExporterTest {
             assertLimitReason(PatternPdfExportLimitReason.PAGE_COUNT, failure)
             assertTrue(progress.isEmpty())
             assertArrayEquals(SENTINEL, destination.readBytes())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
@@ -296,6 +331,7 @@ class PatternPdfExporterTest {
     fun directExporterRejectsAnnotationLimitBeforeDestinationWrite() =
         runBlocking {
             val source = createPdf("source-annotation-limit.pdf", pageCount = 1)
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-annotation-limit.pdf").apply { writeBytes(SENTINEL) }
             val annotations =
                 List(PATTERN_PDF_EXPORT_MAX_ANNOTATIONS + 1) { index ->
@@ -306,7 +342,7 @@ class PatternPdfExporterTest {
                 runCatching {
                     exporter.export(
                         sourceUri = source.toUri(),
-                        destinationUri = destination.toUri(),
+                        destination = PatternPdfDestination(destination.name, share = true),
                         annotations = annotations,
                         trackerHighlights = emptyMap(),
                         style = renderStyle(),
@@ -316,6 +352,7 @@ class PatternPdfExporterTest {
 
             assertLimitReason(PatternPdfExportLimitReason.ANNOTATIONS, failure)
             assertArrayEquals(SENTINEL, destination.readBytes())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
@@ -332,6 +369,7 @@ class PatternPdfExporterTest {
                     cacheSpaceProvider = { requiredBytes - 1L },
                 )
             val source = createPdf("source-low-cache.pdf", pageCount = 1)
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-low-cache.pdf").apply { writeBytes(SENTINEL) }
             val progress = mutableListOf<PatternPdfExportProgress>()
 
@@ -340,6 +378,7 @@ class PatternPdfExporterTest {
             assertLimitReason(PatternPdfExportLimitReason.CACHE_SPACE, failure)
             assertTrue(progress.isEmpty())
             assertArrayEquals(SENTINEL, destination.readBytes())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
@@ -356,13 +395,14 @@ class PatternPdfExporterTest {
                 )
             val source = createPdf("source-storage-drop.pdf", pageCount = 1)
             val original = source.readBytes()
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-storage-drop.pdf").apply { writeBytes(SENTINEL) }
 
             val failure =
                 runCatching {
                     exporter.export(
                         sourceUri = source.toUri(),
-                        destinationUri = destination.toUri(),
+                        destination = PatternPdfDestination(destination.name, share = true),
                         annotations = emptyList(),
                         trackerHighlights = emptyMap(),
                         style = renderStyle(),
@@ -373,6 +413,7 @@ class PatternPdfExporterTest {
             assertLimitReason(PatternPdfExportLimitReason.CACHE_SPACE, failure)
             assertArrayEquals(SENTINEL, destination.readBytes())
             assertArrayEquals(original, source.readBytes())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
@@ -391,13 +432,14 @@ class PatternPdfExporterTest {
                     cacheSpaceProvider = { Long.MAX_VALUE },
                 )
             val source = createPdf("source-output-cap.pdf", pageCount = 1)
+            val sharedBefore = sharedFiles()
             val destination = File(context.cacheDir, "annotated-output-cap.pdf").apply { writeBytes(SENTINEL) }
 
             val failure =
                 runCatching {
                     cappedExporter.export(
                         sourceUri = source.toUri(),
-                        destinationUri = destination.toUri(),
+                        destination = PatternPdfDestination(destination.name, share = true),
                         annotations = emptyList(),
                         trackerHighlights = emptyMap(),
                         style = renderStyle(),
@@ -407,42 +449,76 @@ class PatternPdfExporterTest {
 
             assertLimitReason(PatternPdfExportLimitReason.OUTPUT_BYTES, failure)
             assertArrayEquals(SENTINEL, destination.readBytes())
+            assertEquals(sharedBefore, sharedFiles())
             assertTempDirectoryEmpty()
         }
 
     @Test
-    fun exportCannotOverwriteItsSource() =
+    fun downloadWithSourceNamePublishesACompleteNewFileAndPreservesSource() =
         runBlocking {
             val source = createPdf("source-alias.pdf", pageCount = 2)
             val original = source.readBytes()
-            val failure = exportEmptyPdfFailure(exporter, source, source, mutableListOf())
-            assertArrayEquals("The source PDF must stay byte-identical", original, source.readBytes())
-            assertTrue("An aliased destination must be rejected", failure != null)
-            assertTempDirectoryEmpty()
+            val resolver = context.contentResolver
+            val uri =
+                exporter.export(
+                    source.toUri(),
+                    PatternPdfDestination(source.name, share = false),
+                    emptyList(),
+                    emptyMap(),
+                    renderStyle(),
+                ) {}
+            try {
+                assertEquals(MediaStore.AUTHORITY, uri.authority)
+                val columns = arrayOf(MediaStore.Downloads.IS_PENDING, MediaStore.Downloads.SIZE)
+                requireNotNull(resolver.query(uri, columns, null, null, null)).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(0, it.getInt(0))
+                    assertTrue(it.getLong(1) > 0L)
+                }
+                PdfPageRenderer(context, uri).use { assertEquals(2, it.pageCount) }
+                assertArrayEquals(original, source.readBytes())
+                assertTempDirectoryEmpty()
+            } finally {
+                resolver.delete(uri, null, null)
+            }
         }
 
     @Test
-    fun exportCannotOverwriteSourceThroughFileProviderAlias() =
+    fun sharedCopyIsDistinctFromSourceAndReceivesOnlyAReadGrant() =
         runBlocking {
-            val captures = File(context.filesDir, "pattern_captures").apply { mkdirs() }
+            val app = ApplicationProvider.getApplicationContext<Context>()
+            val captures = File(app.filesDir, "pattern_captures").apply { mkdirs() }
             val source = File.createTempFile("export-alias-", ".pdf", captures)
             try {
                 createPdf("alias-input.pdf", 1).copyTo(source, overwrite = true)
                 val before = source.readBytes()
-                val failure =
-                    runCatching {
-                        exporter.export(
-                            source.toUri(),
-                            AppFileStorage.fileProviderUri(context, source),
-                            emptyList(),
-                            emptyMap(),
-                            renderStyle(),
-                        ) {
-                        }
-                    }.exceptionOrNull()
-                assertArrayEquals(before, source.readBytes())
-                assertTrue(failure != null)
-                assertTempDirectoryEmpty()
+                val alias = AppFileStorage.fileProviderUri(app, source)
+                val uri =
+                    PatternPdfExporter(app, Dispatchers.IO).export(
+                        alias,
+                        PatternPdfDestination(source.name, share = true),
+                        emptyList(),
+                        emptyMap(),
+                        renderStyle(),
+                    ) {}
+                try {
+                    assertTrue(alias != uri)
+                    assertEquals("shared_pattern_pdfs", uri.pathSegments.first())
+                    assertArrayEquals(before, source.readBytes())
+                    val chooser = patternPdfChooser(app, uri)
+                    val send =
+                        requireNotNull(
+                            IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java),
+                        )
+                    assertEquals(Intent.ACTION_SEND, send.action)
+                    assertEquals("application/pdf", send.type)
+                    assertEquals(uri, send.clipData?.getItemAt(0)?.uri)
+                    assertEquals(uri, IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
+                    assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, send.flags)
+                    assertTrue(requireNotNull(app.contentResolver.openInputStream(uri)).use { it.read() } >= 0)
+                } finally {
+                    app.contentResolver.delete(uri, null, null)
+                }
             } finally {
                 source.delete()
             }
@@ -452,6 +528,7 @@ class PatternPdfExporterTest {
         private val source: File,
         private val partial: File,
         private val allowDelete: Boolean,
+        private val unknownSize: Boolean,
     ) : PdfTestContentProvider() {
         var deleteAttemptedAfterWrite = false
             private set
@@ -464,37 +541,44 @@ class PatternPdfExporterTest {
             sortOrder: String?,
         ): MatrixCursor? {
             if (!partial.exists()) return null
-            return MatrixCursor(arrayOf(OpenableColumns.SIZE)).apply { addRow(arrayOf(partial.length())) }
+            return MatrixCursor(arrayOf(OpenableColumns.SIZE)).apply {
+                addRow(arrayOf(if (unknownSize) null else partial.length()))
+            }
         }
 
         override fun openFile(
             uri: Uri,
             mode: String,
         ): ParcelFileDescriptor {
-            check(uri.lastPathSegment == source.name && mode == "r")
-            return ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY)
+            check(mode == "r")
+            val file = if (uri.lastPathSegment == source.name) source else partial
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         }
 
         override fun openAssetFile(
             uri: Uri,
             mode: String,
         ): AssetFileDescriptor =
-            object : AssetFileDescriptor(
-                ParcelFileDescriptor.open(partial, ParcelFileDescriptor.MODE_WRITE_ONLY),
-                0L,
-                UNKNOWN_LENGTH,
-            ) {
-                override fun createOutputStream() =
-                    object : ParcelFileDescriptor.AutoCloseOutputStream(parcelFileDescriptor) {
-                        override fun write(
-                            buffer: ByteArray,
-                            offset: Int,
-                            count: Int,
-                        ) {
-                            super.write(buffer, offset, 1)
-                            throw IOException("Synthetic destination write failure")
+            if (mode == "r") {
+                AssetFileDescriptor(openFile(uri, mode), 0L, source.length())
+            } else {
+                object : AssetFileDescriptor(
+                    ParcelFileDescriptor.open(partial, ParcelFileDescriptor.MODE_WRITE_ONLY),
+                    0L,
+                    UNKNOWN_LENGTH,
+                ) {
+                    override fun createOutputStream() =
+                        object : ParcelFileDescriptor.AutoCloseOutputStream(parcelFileDescriptor) {
+                            override fun write(
+                                buffer: ByteArray,
+                                offset: Int,
+                                count: Int,
+                            ) {
+                                super.write(buffer, offset, 1)
+                                throw IOException("Synthetic destination write failure")
+                            }
                         }
-                    }
+                }
             }
 
         override fun delete(
@@ -516,7 +600,7 @@ class PatternPdfExporterTest {
         runCatching {
             pdfExporter.export(
                 sourceUri = source.toUri(),
-                destinationUri = destination.toUri(),
+                destination = PatternPdfDestination(destination.name, share = true),
                 annotations = emptyList(),
                 trackerHighlights = emptyMap(),
                 style = renderStyle(),
@@ -572,6 +656,11 @@ class PatternPdfExporterTest {
             minimumPressureScale = 0.15f,
         )
 
+    private fun sharedFiles(): Set<String> {
+        val directory = File(context.cacheDir, "shared_pattern_pdfs")
+        return if (directory.exists()) checkNotNull(directory.list()).toSet() else emptySet()
+    }
+
     private fun exportTempDirectory(): File = File(context.cacheDir, "pattern_exports")
 
     private fun assertTempDirectoryEmpty() {
@@ -588,5 +677,28 @@ class PatternPdfExporterTest {
 
     private companion object {
         val SENTINEL = byteArrayOf(1, 2, 3, 4)
+    }
+}
+
+internal suspend fun exportShareForTest(
+    source: File,
+    output: File,
+    annotations: List<PatternAnnotation>,
+    style: PatternAnnotationRenderStyle,
+    onProgress: (PatternPdfExportProgress) -> Unit = {},
+) {
+    val app = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = PatternPdfExporter.createForTest(app, Dispatchers.IO, cacheSpaceProvider = { Long.MAX_VALUE })
+    val target = PatternPdfDestination(output.name, share = true)
+    val temp = File(app.cacheDir, "pattern_exports")
+    val before = temp.listFiles().orEmpty().toSet()
+    val uri = exporter.export(source.toUri(), target, annotations, emptyMap(), style, onProgress)
+    try {
+        assertTrue(temp.listFiles().orEmpty().all { it in before })
+        requireNotNull(app.contentResolver.openInputStream(uri)).use { input ->
+            output.outputStream().use { input.copyTo(it) }
+        }
+    } finally {
+        app.contentResolver.delete(uri, null, null)
     }
 }

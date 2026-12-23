@@ -83,6 +83,8 @@ class ProjectLocalizationSourceTest {
                 "values-it",
                 "values-nb",
                 "values-nl",
+                "values-ja",
+                "values-ko",
                 "values-pt",
                 "values-pt-rBR",
                 "values-sv",

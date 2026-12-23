@@ -90,6 +90,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
@@ -625,6 +626,7 @@ class CounterRepository
         suspend fun applyMainCounterChange(
             id: Long,
             change: MainCounterChange,
+            stepAtTap: Int? = null,
         ): Boolean =
             transactionRunner.run {
                 val storedProject = dao.getProject(id) ?: return@run false
@@ -641,8 +643,9 @@ class CounterRepository
                     if (change == MainCounterChange.Undo) {
                         undoMainCounterChange(id, project, undoHistory)
                     } else {
-                        val before = CounterState(project.count, project.stepSize)
-                        applyHistoryTrackedMainCounterChange(id, project, change.applyTo(before), change.historyAction)
+                        val before = CounterState(project.count, stepAtTap ?: project.stepSize)
+                        val after = change.applyTo(before).copy(stepSize = project.stepSize)
+                        applyHistoryTrackedMainCounterChange(id, project, after, change.historyAction)
                     }
                 }
             }
@@ -670,7 +673,7 @@ class CounterRepository
                         )
                     }
                 }
-            if (changed) refreshCorrectionWidgets()
+            if (changed) refreshWidgetsAfterCommit()
             return changed
         }
 
@@ -695,17 +698,17 @@ class CounterRepository
                         undoMainCounterChange(projectId, project, history)
                     }
                 }
-            if (changed) refreshCorrectionWidgets()
+            if (changed) refreshWidgetsAfterCommit()
             return changed
         }
 
-        private suspend fun refreshCorrectionWidgets() {
+        private suspend fun refreshWidgetsAfterCommit() {
             try {
                 withContext(NonCancellable) { CounterWidgetState.refreshAll(context) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                // A widget refresh cannot roll back a committed counter write.
+                // A widget refresh cannot roll back a committed write.
             }
         }
 
@@ -925,17 +928,27 @@ class CounterRepository
             currentPatternPage: Int,
             patternRowMapping: String?,
             makeLabelUnique: Boolean = false,
+            fallbackPatternUri: String? = null,
         ): ProjectDocumentMutationResult {
             val result =
                 fileReferenceCoordinator.withReferenceLock {
-                    val preflightFailure = projectDocumentRepository.preflightImportedPdf(patternUri, patternName)
+                    val primaryFailure = projectDocumentRepository.preflightImportedPdf(patternUri, patternName)
+                    val attachmentUri =
+                        fallbackPatternUri?.takeIf { primaryFailure == ProjectDocumentMutationResult.PdfUnavailable }
+                            ?: patternUri
+                    val preflightFailure =
+                        if (attachmentUri != patternUri) {
+                            projectDocumentRepository.preflightImportedPdf(attachmentUri, patternName)
+                        } else {
+                            primaryFailure
+                        }
                     preflightFailure ?: try {
                         transactionRunner.run {
                             val project = dao.getProject(id)
                             val added =
                                 projectDocumentRepository.addImportedPdfInCurrentTransaction(
                                     id,
-                                    patternUri,
+                                    attachmentUri,
                                     patternName,
                                     makeLabelUnique = makeLabelUnique,
                                 )
@@ -1990,6 +2003,8 @@ class CounterRepository
                         totalSessionMinutes = sessionDao.getTotalMinutes(projectId),
                     ),
                 )
+            }.also { result ->
+                if (result is ProjectCompletionResult.CompletedNow) refreshWidgetsAfterCommit()
             }
 
         private suspend fun finalizeActiveSessionForCompletion(
@@ -2048,31 +2063,43 @@ class CounterRepository
                 }
             if (conflict != null) return conflict
 
-            val (result, cleanup) =
-                fileReferenceCoordinator.withReferenceLock {
-                    val cleanup =
-                        captureProjectCleanup(id)
-                            ?: return@withReferenceLock ProjectDeletionResult.ProjectUnavailable to null
-                    val result =
+            var cleanup: ProjectFileCleanup? = null
+            val result =
+                try {
+                    fileReferenceCoordinator.withReferenceLock {
+                        cleanup =
+                            captureProjectCleanup(id)
+                                ?: return@withReferenceLock ProjectDeletionResult.ProjectUnavailable
                         transactionRunner.run {
-                            val project = dao.getProject(id) ?: return@run ProjectDeletionResult.ProjectUnavailable
-                            val active = sessionDao.getActiveSession()
-                            if (active?.projectId == project.id) {
-                                if (!discardActiveSession || !active.matchesDecision(expectedSession)) {
-                                    return@run ProjectDeletionResult.NeedsActiveSessionDiscard(active.toDomain())
-                                }
-                                sessionDao.deleteActiveSession(active.sessionToken)
-                            }
-                            yarnCardRepository.clearLinkedProject(id)
-                            dao.delete(id)
-                            ProjectDeletionResult.Deleted
+                            deleteProjectInCurrentTransaction(id, discardActiveSession, expectedSession)
                         }
-                    result to cleanup
+                    }
+                } catch (cancelled: CancellationException) {
+                    cleanup?.let { finishProjectDeletion(it, verifyDeletion = true) }
+                    throw cancelled
                 }
             if (result == ProjectDeletionResult.Deleted) {
                 cleanup?.let { finishProjectDeletion(it) }
             }
             return result
+        }
+
+        private suspend fun deleteProjectInCurrentTransaction(
+            id: Long,
+            discardActiveSession: Boolean,
+            expectedSession: ActiveWorkSession?,
+        ): ProjectDeletionResult {
+            val project = dao.getProject(id) ?: return ProjectDeletionResult.ProjectUnavailable
+            val active = sessionDao.getActiveSession()
+            if (active?.projectId == project.id) {
+                if (!discardActiveSession || !active.matchesDecision(expectedSession)) {
+                    return ProjectDeletionResult.NeedsActiveSessionDiscard(active.toDomain())
+                }
+                sessionDao.deleteActiveSession(active.sessionToken)
+            }
+            yarnCardRepository.clearLinkedProject(id)
+            dao.delete(id)
+            return ProjectDeletionResult.Deleted
         }
 
         private fun ActiveSessionEntity.matchesDecision(expected: ActiveWorkSession?): Boolean =
@@ -2090,8 +2117,18 @@ class CounterRepository
             return ProjectFileCleanup(projectId = id, patternUris = patternUris)
         }
 
-        private suspend fun finishProjectDeletion(cleanup: ProjectFileCleanup) {
+        private suspend fun finishProjectDeletion(
+            cleanup: ProjectFileCleanup,
+            verifyDeletion: Boolean = false,
+        ) {
             withContext(NonCancellable) {
+                if (verifyDeletion) {
+                    val deleted =
+                        withContext(ioDispatcher) {
+                            runCatching { dao.getProject(cleanup.projectId) == null }.getOrDefault(false)
+                        }
+                    if (!deleted) return@withContext
+                }
                 try {
                     CounterWidgetState.refreshAll(context)
                 } catch (_: Exception) {
@@ -2100,7 +2137,9 @@ class CounterRepository
                 withContext(ioDispatcher) {
                     runCatching { photoStorage.deleteProjectPhotos(context, cleanup.projectId) }
                     runCatching { patternDocumentStorage.deleteProjectCaptureImages(context, cleanup.projectId) }
-                    runCatching { NotesDraftStorage.deleteProjectDrafts(context, cleanup.projectId) }
+                    NotesDraftStorage.publicationLock.withLock {
+                        runCatching { NotesDraftStorage.deleteProjectDrafts(context, cleanup.projectId) }
+                    }
                 }
                 cleanup.patternUris.forEach { patternUri ->
                     runCatching { savedPatternRepository.deleteLocalPatternFileIfUnused(patternUri) }

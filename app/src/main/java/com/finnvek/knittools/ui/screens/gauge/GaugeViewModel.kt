@@ -179,16 +179,31 @@ class GaugeViewModel
             mutableState.update { it.copy(fields = it.fields + (field to input.copy(touched = true, error = error))) }
         }
 
+        private fun GaugeUiState.visibleBasisFields(): List<GaugeField> =
+            buildList {
+                val measuring = task == GaugeTask.MEASURE
+                val calculating = task == GaugeTask.CALCULATE
+                if (!calculating || axis == GaugeAxis.STITCHES) {
+                    val swatch = measuring || (useSwatch && !manualStitchGauge)
+                    add(if (swatch) GaugeField.SWATCH_WIDTH else GaugeField.ACTUAL_STITCHES)
+                }
+                if (!calculating || axis == GaugeAxis.ROWS) {
+                    val swatch = measuring || (useSwatch && !manualRowGauge)
+                    add(if (swatch) GaugeField.SWATCH_HEIGHT else GaugeField.ACTUAL_ROWS)
+                }
+                if (task == GaugeTask.ADJUST) {
+                    add(GaugeField.PATTERN_STITCHES)
+                    add(GaugeField.PATTERN_ROWS)
+                }
+                if (calculating && operation == GaugeOperation.COUNT_FOR_SIZE) {
+                    add(if (axis == GaugeAxis.STITCHES) GaugeField.TARGET_WIDTH else GaugeField.TARGET_HEIGHT)
+                }
+            }
+
         private fun switchBasis(basis: GaugeBasis) {
             if (basis == state.value.basis) return
             val fields = GaugeField.entries.filter { it.isLength || it.isGauge }
-            val visibleFields =
-                if (state.value.task == GaugeTask.MEASURE) {
-                    listOf(GaugeField.SWATCH_WIDTH, GaugeField.SWATCH_HEIGHT)
-                } else {
-                    fields
-                }
-            if (!canConvert(visibleFields)) return
+            if (!canConvert(state.value.visibleBasisFields())) return
             val conversionFailed =
                 fields.any { field ->
                     state.value.fields[field]?.canonicalValue?.let {

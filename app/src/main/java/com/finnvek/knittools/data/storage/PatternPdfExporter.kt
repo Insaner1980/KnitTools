@@ -3,13 +3,11 @@ package com.finnvek.knittools.data.storage
 import android.content.Context
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
-import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.ChartTrackerHighlight
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -50,80 +48,33 @@ class PatternPdfExporter private constructor(
     ): PatternPdfExportPlan =
         withContext(ioDispatcher) {
             validateInputs(annotations, trackerHighlights)
-            PdfPageRenderer(context, sourceUri).use(::planDocument)
+            PdfPageRenderer.open(context, sourceUri).use(::planDocument)
         }
 
-    suspend fun export(
+    internal suspend fun export(
         sourceUri: Uri,
-        destinationUri: Uri,
+        destination: PatternPdfDestination,
         annotations: List<PatternAnnotation>,
         trackerHighlights: Map<Long, ChartTrackerHighlight>,
         style: PatternAnnotationRenderStyle,
         onProgress: (PatternPdfExportProgress) -> Unit,
-    ) = writeDestinationOnIo(sourceUri, destinationUri) {
-        validateInputs(annotations, trackerHighlights)
-        val exportDirectory = File(context.cacheDir, EXPORT_TEMP_DIRECTORY).apply { mkdirs() }
-        if (!exportDirectory.isDirectory) throw IOException("Pattern PDF export cache is unavailable")
-        val tempFile = File.createTempFile(EXPORT_TEMP_PREFIX, EXPORT_TEMP_SUFFIX, exportDirectory)
-        try {
-            PdfPageRenderer(context, sourceUri).use { renderer ->
-                val plan = planDocument(renderer)
-                renderToTempFile(renderer, plan, tempFile, annotations, trackerHighlights, style, onProgress)
-            }
-            coroutineContext.ensureActive()
-            copyToDestination(tempFile, destinationUri)
-        } finally {
-            if (tempFile.exists() && !tempFile.delete()) tempFile.deleteOnExit()
-        }
-    }
-
-    private suspend fun writeDestinationOnIo(
-        sourceUri: Uri,
-        destinationUri: Uri,
-        write: suspend () -> Unit,
-    ) {
-        var startedOnIo = false
-        try {
-            withContext(ioDispatcher) {
-                startedOnIo = true
-                requireDifferentDestination(sourceUri, destinationUri)
-                val initiallyEmpty = IncompleteDestination.isEmpty(context, destinationUri)
-                runCatching { write() }
-                    .onFailure { failure ->
-                        if (initiallyEmpty && failure is Exception) removeEmptyDestination(sourceUri, destinationUri)
-                    }.getOrThrow()
-            }
-        } finally {
-            if (!startedOnIo) removeEmptyDestination(sourceUri, destinationUri)
-        }
-    }
-
-    internal suspend fun removeEmptyDestination(
-        sourceUri: Uri,
-        destinationUri: Uri,
-    ) = withContext(NonCancellable) {
+    ): Uri =
         withContext(ioDispatcher) {
-            if (runCatching { requireDifferentDestination(sourceUri, destinationUri) }.isSuccess &&
-                IncompleteDestination.isEmpty(context, destinationUri)
-            ) {
-                IncompleteDestination.deleteQuietly(context, destinationUri)
+            validateInputs(annotations, trackerHighlights)
+            val exportDirectory = File(context.cacheDir, EXPORT_TEMP_DIRECTORY).apply { mkdirs() }
+            if (!exportDirectory.isDirectory) throw IOException("Pattern PDF export cache is unavailable")
+            val tempFile = createExportFile(exportDirectory)
+            try {
+                PdfPageRenderer.open(context, sourceUri).use { renderer ->
+                    val plan = planDocument(renderer)
+                    renderToTempFile(renderer, plan, tempFile, annotations, trackerHighlights, style, onProgress)
+                }
+                coroutineContext.ensureActive()
+                destination.publish(context, tempFile, limits)
+            } finally {
+                if (tempFile.exists() && !tempFile.delete()) tempFile.deleteOnExit()
             }
         }
-    }
-
-    private fun requireDifferentDestination(
-        source: Uri,
-        destination: Uri,
-    ) {
-        fun localFile(uri: Uri): File? =
-            AppFileStorage.resolveAppOwnedFile(context, uri)
-                ?: uri.path?.takeIf { uri.scheme == "file" }?.let(::File)
-        val sourceFile = localFile(source)?.canonicalFile
-        val destinationFile = localFile(destination)?.canonicalFile
-        if (source == destination || (sourceFile != null && sourceFile == destinationFile)) {
-            throw IOException("Pattern PDF destination must not overwrite its source")
-        }
-    }
 
     private fun validateInputs(
         annotations: List<PatternAnnotation>,
@@ -240,20 +191,35 @@ class PatternPdfExporter private constructor(
         }
     }
 
-    private suspend fun copyToDestination(
-        tempFile: File,
-        destinationUri: Uri,
-    ) {
-        IncompleteDestination.writeWithCleanup(context, destinationUri) {
-            ContentResolverBackupProviderIo(context, useAssetForWrite = true)
-                .write(tempFile, destinationUri, limits.maxTemporaryOutputBytes)
-        }
-    }
-
     internal companion object {
         private const val EXPORT_TEMP_DIRECTORY = "pattern_exports"
         private const val EXPORT_TEMP_PREFIX = "annotated-pattern-"
         private const val EXPORT_TEMP_SUFFIX = ".tmp"
+
+        private var cacheChecked = false
+
+        @Synchronized
+        internal fun pruneAbandonedExports(context: Context) {
+            pruneExportDirectory(File(context.cacheDir, EXPORT_TEMP_DIRECTORY))
+            PatternPdfDestination.pruneShares(context.cacheDir)
+        }
+
+        private fun pruneExportDirectory(directory: File) {
+            if (cacheChecked) return
+            directory
+                .listFiles()
+                .orEmpty()
+                .filter {
+                    it.isFile && it.name.startsWith(EXPORT_TEMP_PREFIX) && it.name.endsWith(EXPORT_TEMP_SUFFIX)
+                }.forEach { it.delete() }
+            cacheChecked = true
+        }
+
+        @Synchronized
+        private fun createExportFile(directory: File): File {
+            pruneExportDirectory(directory)
+            return File.createTempFile(EXPORT_TEMP_PREFIX, EXPORT_TEMP_SUFFIX, directory)
+        }
 
         fun createForTest(
             context: Context,

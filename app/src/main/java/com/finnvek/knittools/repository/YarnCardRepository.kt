@@ -28,7 +28,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -173,9 +172,7 @@ class YarnCardRepository
                 val copiedPhotoUri =
                     try {
                         withContext(ioDispatcher) {
-                            runInterruptible {
-                                yarnPhotoStorage.copyPhoto(context, id, sourceUri).also { unpublishedPhotoUri = it }
-                            }
+                            yarnPhotoStorage.copyPhoto(context, id, sourceUri).also { unpublishedPhotoUri = it }
                         }
                     } catch (failure: CancellationException) {
                         unpublishedPhotoUri?.let { deleteAppOwnedPhoto(it) }

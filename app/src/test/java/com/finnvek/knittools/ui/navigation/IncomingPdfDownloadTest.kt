@@ -51,7 +51,7 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
             coEvery { storage.copyPdfToInternal(context, 0L, cacheUri, "download.pdf") } coAnswers {
                 awaitCancellation()
             }
-            val model = viewModel(handle(stagedUri), downloader)
+            val model = viewModel(SavedStateHandle(), downloader)
 
             model.receiveDownload(download)
             runCurrent()
@@ -60,7 +60,7 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
             advanceUntilIdle()
 
             assertFalse(cacheFile.exists())
-            assertEquals(stagedUri, model.pending.value?.localUri)
+            assertNull(model.pending.value)
         }
 
     @Test
@@ -111,24 +111,20 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
             "Retry.pdf"
         val savedState = handle(stagedUri)
         val model = viewModel(savedState, downloader)
-        val originalPending = IncomingPdf(stagedUri, "A")
         val outcomes = mutableListOf<IncomingPdfOutcome>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.outcomes.collect { outcomes.add(it) } }
 
+        assertPendingDownloadRejected(model, download, downloader, savedState, outcomes)
+        model.discard(stagedUri)
+        advanceUntilIdle()
         model.receiveDownload(download)
         advanceUntilIdle()
-
-        val failureOutcomes = listOf(IncomingPdfOutcome.Downloading, IncomingPdfOutcome.OpenFailed)
+        val failureOutcomes =
+            listOf(IncomingPdfOutcome.OpenFailed, IncomingPdfOutcome.Downloading, IncomingPdfOutcome.OpenFailed)
         assertEquals(failureOutcomes, outcomes)
-        assertEquals(originalPending, model.pending.value)
-        assertEquals(stagedUri, savedState.get<String>("incoming_pdf_local_uri"))
-        assertEquals("A", savedState.get<String>("incoming_pdf_name"))
-        assertEquals("PDF", File(URI(stagedUri)).readText())
-        assertFalse(model.busy.value)
+        assertNull(model.pending.value)
         coVerify(exactly = 1) { downloader.download(download) }
         coVerify(exactly = 0) { storage.copyPdfToInternal(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { savedPatternRepository.saveImportedPatternIfMissing(any(), any()) }
-        coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(any()) }
 
         val cacheFile = temporaryFolder.newFile("retry-download.pdf")
         val cacheUri = mockk<Uri>()
@@ -144,11 +140,11 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
 
         val retryOutcomes = failureOutcomes + IncomingPdfOutcome.Downloading
         assertEquals(retryOutcomes, outcomes)
-        assertEquals(originalPending, model.pending.value)
+        assertNull(model.pending.value)
         coVerify(exactly = 2) { downloader.download(download) }
         coVerify(exactly = 1) { storage.copyPdfToInternal(context, 0L, cacheUri, "Retry.pdf") }
         coVerify(exactly = 0) { savedPatternRepository.saveImportedPatternIfMissing(any(), any()) }
-        coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(any()) }
+        coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
 
         validatedCopy.complete(retryUri)
         advanceUntilIdle()
@@ -164,6 +160,28 @@ class IncomingPdfDownloadTest : IncomingPdfTestFixture() {
         coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
 
         assertRetriedDownloadSavedOnce(model, savedState, retryUri, retryOutcomes, outcomes)
+    }
+
+    private fun TestScope.assertPendingDownloadRejected(
+        model: IncomingPdfViewModel,
+        download: WebPdfDownload,
+        downloader: WebPdfDownloader,
+        savedState: SavedStateHandle,
+        outcomes: List<IncomingPdfOutcome>,
+    ) {
+        model.receiveDownload(download)
+        advanceUntilIdle()
+
+        assertEquals(listOf(IncomingPdfOutcome.OpenFailed), outcomes)
+        assertEquals(IncomingPdf(stagedUri, "A"), model.pending.value)
+        assertEquals(stagedUri, savedState.get<String>("incoming_pdf_local_uri"))
+        assertEquals("A", savedState.get<String>("incoming_pdf_name"))
+        assertEquals("PDF", File(URI(stagedUri)).readText())
+        assertFalse(model.busy.value)
+        coVerify(exactly = 0) { downloader.download(download) }
+        coVerify(exactly = 0) { storage.copyPdfToInternal(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { savedPatternRepository.saveImportedPatternIfMissing(any(), any()) }
+        coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(any()) }
     }
 
     private fun TestScope.assertRetriedDownloadSavedOnce(

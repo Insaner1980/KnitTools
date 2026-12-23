@@ -287,6 +287,37 @@ class ProjectDocumentRepositoryTest {
         }
 
     @Test
+    fun `cancelled removal cleans the PDF only when the document was committed as removed`() =
+        runTest {
+            val removed = document(id = 10L, primary = true, uri = URI_A)
+            var storedDocument: ProjectDocumentEntity? = removed
+            coEvery { documentDao.getById(10L) } answers { storedDocument }
+            coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(removed)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns null
+            var commit = false
+            val transactions =
+                object : DatabaseTransactionRunner {
+                    override suspend fun <T> run(block: suspend () -> T): T {
+                        block()
+                        if (commit) storedDocument = null
+                        throw CancellationException("Synthetic cancellation after the transaction body")
+                    }
+                }
+            val repository = createRepository(transactions)
+            for (committed in listOf(false, true)) {
+                commit = committed
+                try {
+                    repository.remove(PROJECT_ID, 10L)
+                    fail("CancellationException expected")
+                } catch (_: CancellationException) {
+                    coVerify(exactly = if (committed) 1 else 0) {
+                        savedPatternRepository.deleteLocalPatternFileIfUnused(URI_A)
+                    }
+                }
+            }
+        }
+
+    @Test
     fun `invalid rename and boundary reorder fail without writes`() =
         runTest {
             coEvery { documentDao.getForProject(PROJECT_ID) } returns

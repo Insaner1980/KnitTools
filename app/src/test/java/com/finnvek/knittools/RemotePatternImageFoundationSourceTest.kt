@@ -103,6 +103,7 @@ class RemotePatternImageFoundationSourceTest {
             listOf(
                 ProviderRoot("files-path", "progress_photos", "progress_photos/"),
                 ProviderRoot("files-path", "pattern_captures", "pattern_captures/"),
+                ProviderRoot("cache-path", "shared_pattern_pdfs", "shared_pattern_pdfs/"),
             ),
             roots,
         )

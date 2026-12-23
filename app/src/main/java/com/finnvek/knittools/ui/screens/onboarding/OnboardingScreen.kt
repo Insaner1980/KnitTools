@@ -102,6 +102,7 @@ data class OnboardingActions(
     val skip: () -> Unit = {},
     val create: () -> Unit = {},
     val selectPdf: () -> Unit = {},
+    val cancelPdfCopy: (() -> Unit)? = null,
     val removePdf: () -> Unit = {},
     val startTrial: () -> Unit = {},
     val finish: () -> Unit = {},
@@ -208,6 +209,7 @@ fun OnboardingRoute(
                     previous = viewModel::previous,
                     skip = viewModel::skip,
                     create = viewModel::createProject,
+                    cancelPdfCopy = state.cancelPdfCopy,
                     selectPdf = {
                         if (pendingPdfDraftId == null && draft.step == OnboardingStep.Project) {
                             pendingPdfDraftId = draft.id
@@ -425,7 +427,10 @@ private fun JourneyBackHandler(
     actions: OnboardingActions,
 ) {
     BackHandler(enabled = busy || step != OnboardingStep.Welcome) {
-        if (busy) return@BackHandler
+        if (busy) {
+            actions.cancelPdfCopy?.invoke()
+            return@BackHandler
+        }
         when (step) {
             OnboardingStep.Price -> actions.finish()
             OnboardingStep.Ready -> actions.next()

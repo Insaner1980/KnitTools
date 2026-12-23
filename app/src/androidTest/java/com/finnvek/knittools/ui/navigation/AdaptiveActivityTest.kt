@@ -33,6 +33,7 @@ import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
@@ -44,6 +45,11 @@ import kotlin.math.roundToInt
 
 /** Opt-in emulator display resizing; restores the existing override even on failure. */
 class AdaptiveActivityTest {
+    @After
+    fun resetPolicy() {
+        if (ProPolicyTestControl.isActive) ProPolicyTestControl.reset()
+    }
+
     // Compose test synchronization cannot advance a frame behind the production splash pre-draw gate.
     @get:Rule(order = 0)
     val splash = TestContentSplashRule()

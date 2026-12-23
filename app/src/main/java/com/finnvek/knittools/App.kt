@@ -15,6 +15,7 @@ import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.remote.PatternThumbnailNetwork
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
+import com.finnvek.knittools.data.storage.PatternPdfExporter
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.pro.ProFeature
@@ -140,6 +141,7 @@ class App :
             } catch (_: Exception) {
                 // Kaavakuvien best-effort-siivous ei saa kaataa sovellusta.
             }
+            runCatching { PatternPdfExporter.pruneAbandonedExports(this@App) }
         }
         DemoDataSeeder.seedIfNeeded(
             applicationScope,

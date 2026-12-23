@@ -14,7 +14,13 @@ object AppFileStorage {
     fun fileProviderUri(
         context: Context,
         file: File,
-    ): Uri = FileProvider.getUriForFile(context, fileProviderAuthority(context), file)
+        displayName: String? = null,
+    ): Uri =
+        if (displayName == null) {
+            FileProvider.getUriForFile(context, fileProviderAuthority(context), file)
+        } else {
+            FileProvider.getUriForFile(context, fileProviderAuthority(context), file, displayName)
+        }
 
     fun shareUriForAppOwnedFile(
         context: Context,

@@ -50,12 +50,7 @@ class OnboardingResourcesSourceTest {
                 if (resource.tagName == "plurals") {
                     val items = resource.getElementsByTagName("item")
                     val quantities = List(items.length) { (items.item(it) as Element).getAttribute("quantity") }
-                    val expected =
-                        if (file.parent.fileName.toString() in manyQuantityDirectories) {
-                            setOf("one", "many", "other")
-                        } else {
-                            setOf("one", "other")
-                        }
+                    val expected = ProjectSourceFiles.expectedPluralQuantities(file.parent.fileName.toString())
                     assertEquals("Plural quantities differ in $file/$key", expected, quantities.toSet())
                     assertEquals("Duplicate plural quantity in $file/$key", quantities.size, quantities.toSet().size)
                 }
@@ -171,8 +166,7 @@ class OnboardingResourcesSourceTest {
 
     private companion object {
         val baseFile = ProjectSourceFiles.file("app/src/main/res/values/strings_onboarding.xml")
-        val manyQuantityDirectories = setOf("values-fr", "values-es", "values-it", "values-pt", "values-pt-rBR")
-        val placeholder = Regex("%(?:\\d+\\$)?[a-zA-Z]")
+        val placeholder = Regex("""%(?:\d+[$])?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z]""")
         val forbiddenSeparator = Regex("[\\u00b7\\u2022]| \\| |\\\\u(?:00[bB]7|2022)")
         val titleWord = Regex("[A-Za-z][A-Za-z']*")
     }

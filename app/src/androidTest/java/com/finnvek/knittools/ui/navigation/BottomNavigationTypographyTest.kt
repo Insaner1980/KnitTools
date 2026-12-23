@@ -120,7 +120,7 @@ class BottomNavigationTypographyTest {
                 }
             }
         }
-        val languages = listOf("en", "da", "de", "es", "fi", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv")
+        val languages = listOf("en", "da", "de", "es", "fi", "fr", "it", "ja", "ko", "nb", "nl", "pt", "pt-BR", "sv")
         for (darkTheme in listOf(false, true)) {
             for (language in languages) {
                 val localized = base.localizedTestContext(language)

@@ -53,10 +53,11 @@ class SkeinCountTextTest(
                 plural,
                 plural,
             )
+        val compactUnit = languageTag == "ja" || languageTag == "ko"
         val expectedCategories =
             listOf(
                 if (zeroUsesOne) "one" else "other",
-                "one",
+                if (compactUnit) "other" else "one",
                 "other",
                 "other",
                 if (supportsMany) "many" else "other",
@@ -64,7 +65,10 @@ class SkeinCountTextTest(
                 "other",
                 "other",
             )
-        val expectedTexts = quantities.zip(expectedWords) { quantity, word -> "$quantity $word" }
+        val expectedTexts =
+            quantities.zip(expectedWords) { quantity, word ->
+                if (compactUnit) "$quantity$word" else "$quantity $word"
+            }
 
         quantities.forEachIndexed { index, quantity ->
             assertEquals(
@@ -108,6 +112,8 @@ class SkeinCountTextTest(
                 arrayOf("pt-BR", "novelo", "novelos", "novelos", true, true),
                 arrayOf("pt-PT", "novelo", "novelos", "novelos", false, true),
                 arrayOf("it", "gomitolo", "gomitoli", "gomitoli", false, true),
+                arrayOf("ja", "玉", "玉", "玉", false, false),
+                arrayOf("ko", "볼", "볼", "볼", false, false),
                 arrayOf("nb", "nøste", "nøster", "nøster", false, false),
                 arrayOf("da", "nøgle", "nøgler", "nøgler", false, false),
                 arrayOf("nl", "streng", "strengen", "strengen", false, false),

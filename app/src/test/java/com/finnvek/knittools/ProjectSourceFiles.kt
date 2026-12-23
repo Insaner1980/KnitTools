@@ -13,6 +13,13 @@ import java.nio.file.Path
 import javax.xml.parsers.DocumentBuilderFactory
 
 internal object ProjectSourceFiles {
+    fun expectedPluralQuantities(directory: String): Set<String> =
+        when (directory) {
+            "values-ja", "values-ko" -> setOf("other")
+            "values-fr", "values-es", "values-it", "values-pt", "values-pt-rBR" -> setOf("one", "many", "other")
+            else -> setOf("one", "other")
+        }
+
     // French and Portuguese use "one" for both zero and one.
     fun reminderIntervalUsesQuantityInSingular(
         name: String,

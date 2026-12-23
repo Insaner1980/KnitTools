@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ internal fun KnitToolsNavigationRail(navControllerProvider: @Composable () -> Na
                 label = {
                     Text(
                         stringResource(destination.labelRes).localizedUppercase(),
+                        modifier = Modifier.widthIn(max = NavigationRailLabelMaxWidth),
                         style = labelStyle,
                         fontSize = labelFontSize,
                         maxLines = 1,

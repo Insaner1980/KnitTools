@@ -16,6 +16,25 @@ class CounterStringResourcesSourceTest {
     }
 
     @Test
+    fun `Japanese and Korean cards show completed counts and reserve ordinals for the next row`() {
+        for ((language, row, round) in listOf(Triple("ja", "段", "周"), Triple("ko", "단", "바퀴"))) {
+            val strings = ProjectSourceFiles.textResources("values-$language")
+
+            fun format(
+                key: String,
+                vararg counts: Int,
+            ) = String.format(java.util.Locale.ROOT, strings.getValue(key).textContent, *counts.toTypedArray())
+
+            assertEquals("0$row", format("current_row_short", 0))
+            assertEquals("0$round", format("current_round_short", 0))
+            assertEquals("2$row / 5$row", format("counter_value_of_target_format", 2, 5))
+            assertEquals("2$round / 5$round", format("counter_round_value_of_target_format", 2, 5))
+            assertEquals(if (language == "ja") "次は3段目" else "다음은 3단째", format("project_start_count_next_rows", 3))
+            assertEquals(if (language == "ja") "次は3周目" else "다음은 3바퀴째", format("project_start_count_next_rounds", 3))
+        }
+    }
+
+    @Test
     fun `Finnish rounds target format uses kierros`() {
         val source = ProjectSourceFiles.read("app/src/main/res/values-fi/strings.xml")
         val format = counterString(source, "counter_round_value_of_target_format")
@@ -120,7 +139,7 @@ class CounterStringResourcesSourceTest {
     @Test
     fun `repeat section progress format keeps placeholders in order in every locale`() {
         val stringFiles = ProjectSourceFiles.localizedStringFiles()
-        assertEquals("Expected repeat section progress copy in all 12 string files", 12, stringFiles.size)
+        assertEquals("Expected repeat section progress copy in all 14 string files", 14, stringFiles.size)
 
         stringFiles.forEach { stringsFile ->
             val format = counterString(ProjectSourceFiles.read(stringsFile), "repeat_section_progress_format")

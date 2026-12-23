@@ -771,7 +771,7 @@ Compose:
     active: true
   DefaultsVisibility:
     active: true
-  ModifierComposable:
+  ModifierComposed:
     active: true
   ModifierMissing:
     # Top-level screen-funktiot eivät tarvitse modifier-parametria

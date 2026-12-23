@@ -1,10 +1,13 @@
 package com.finnvek.knittools.repository
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.AssetFileDescriptor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,6 +15,7 @@ import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.YarnCardDao
 import com.finnvek.knittools.data.local.YarnCardEntity
+import com.finnvek.knittools.data.storage.PdfTestContentProvider
 import com.finnvek.knittools.data.storage.writeTestBitmap
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -78,17 +82,24 @@ class YarnCardPhotoReplacementRuntimeTest {
         )
 
     @Test
-    fun validJpegReplacementPublishesDecodedCopyAndRemovesOldPhoto() =
+    fun validJpegReplacementPublishesDecodedCopyAndRemovesOldPhoto() = verifyJpegReplacement(useProvider = false)
+
+    @Test
+    fun contentProviderPhotoReplacementPublishesTheSameBytes() = verifyJpegReplacement(useProvider = true)
+
+    private fun verifyJpegReplacement(useProvider: Boolean) =
         runBlocking {
             val source = File(root, "source.jpg")
             writeTestBitmap(source, 6, Bitmap.CompressFormat.JPEG, 90)
+            if (useProvider) context = photoProviderContext(source)
             val sourceBytes = source.readBytes()
             val oldPhoto = File(root, "yarn_photos/1/old.jpg").apply { requireNotNull(parentFile).mkdirs() }
             val oldCard = seedExistingPhoto(oldPhoto)
             val dao = database.yarnCardDao()
             val repository = repository(dao)
 
-            assertTrue(repository.updatePhotoUri(1, Uri.fromFile(source)))
+            val sourceUri = if (useProvider) Uri.parse("content://yarn-photo-test/source.jpg") else Uri.fromFile(source)
+            assertTrue(repository.updatePhotoUri(1, sourceUri))
 
             val updatedCard = requireNotNull(dao.getCard(1))
             assertTrue(updatedCard.photoUri != oldCard.photoUri)
@@ -108,6 +119,28 @@ class YarnCardPhotoReplacementRuntimeTest {
             assertFalse(oldPhoto.exists())
             assertArrayEquals(sourceBytes, source.readBytes())
             assertEquals(setOf(source, copiedPhoto), root.walkTopDown().filter { it.isFile }.toSet())
+        }
+
+    private fun photoProviderContext(source: File): Context =
+        object : ContextWrapper(context) {
+            private val resolver =
+                ContentResolver.wrap(
+                    object : PdfTestContentProvider() {
+                        override fun getType(uri: Uri) = "image/jpeg"
+
+                        override fun openAssetFile(
+                            uri: Uri,
+                            mode: String,
+                        ): AssetFileDescriptor =
+                            AssetFileDescriptor(
+                                ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY),
+                                0L,
+                                source.length(),
+                            )
+                    },
+                )
+
+            override fun getContentResolver(): ContentResolver = resolver
         }
 
     private fun verifyRejectedReplacement(

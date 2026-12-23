@@ -79,7 +79,7 @@ import kotlinx.coroutines.flow.emptyFlow
 data class PhotoGalleryActions(
     val authorizePhotoCreation: (Long) -> Boolean,
     val cancelPhotoCreation: () -> Unit,
-    val createPhotoCaptureTarget: (Long, (PhotoCaptureTarget?) -> Unit) -> Unit,
+    val createPhotoCaptureTarget: (Long, () -> Unit, (PhotoCaptureTarget?) -> Unit) -> Unit,
     val deletePendingPhotoFile: (String?) -> Unit,
     val savePhoto: (Uri, Long?) -> Boolean,
     val deletePhoto: (ProgressPhoto) -> Unit,
@@ -180,7 +180,7 @@ fun PhotoGalleryScreen(
         val ownerProjectId = projectId ?: return
         if (canCreatePhoto && actions.authorizePhotoCreation(ownerProjectId)) {
             startCameraCapture(ownerProjectId)
-        } else if (photoAccess != ProActionAccess.Unknown) {
+        } else if (photoAccess == ProActionAccess.Locked && currentProjectId == ownerProjectId) {
             pendingProProjectId = ownerProjectId
         }
     }
@@ -311,7 +311,7 @@ private fun requestCameraCaptureTarget(
             onCaptureTargetReady(null)
             return
         }
-    actions.createPhotoCaptureTarget(id) { captureTarget ->
+    actions.createPhotoCaptureTarget(id, { onCaptureTargetReady(null) }) { captureTarget ->
         if (captureTarget == null) {
             actions.cancelPhotoCreation()
         }

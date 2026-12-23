@@ -330,22 +330,23 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
             val newerUri = "file:///newer.pdf"
             coEvery { storage.copyPdfToInternal(context, 0L, older, "Older.pdf") } coAnswers { olderCopy.await() }
             coEvery { storage.copyPdfToInternal(context, 0L, newer, "Newer.pdf") } returns newerUri
-            val model = viewModel(handle(stagedUri))
+            val model = viewModel(SavedStateHandle())
 
             model.receive(older)
             runCurrent()
             model.receive(newer)
             runCurrent()
-            assertEquals(stagedUri, model.pending.value?.localUri)
+            assertNull(model.pending.value)
             coVerify(exactly = 0) { storage.copyPdfToInternal(context, 0L, newer, "Newer.pdf") }
-
             olderCopy.complete(olderUri)
             advanceUntilIdle()
+            assertEquals(olderUri, model.pending.value?.localUri)
 
+            model.receive(newer)
+            advanceUntilIdle()
             assertEquals(olderUri, model.pending.value?.localUri)
             coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(olderUri) }
-            coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(newerUri) }
-            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(newerUri) }
         }
 
     @Test
@@ -396,6 +397,8 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
                     { model.discard(expectedPdfUri = shownUri) },
                 )
 
+            model.discard(shownUri)
+            advanceUntilIdle()
             receiveNewPdf(model)
             advanceUntilIdle()
             val replacement = requireNotNull(model.pending.value)
@@ -740,6 +743,55 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+class IncomingPdfIdentityTest : IncomingPdfTestFixture() {
+    @Test
+    fun unknownProviderTypeStillRequiresSuccessfulPdfValidation() =
+        runTest {
+            val source =
+                mockk<Uri> {
+                    every { scheme } returns ContentResolver.SCHEME_CONTENT
+                    every { authority } returns "unavailable.metadata"
+                    every { lastPathSegment } returns "Chart.pdf"
+                }
+            val resolver = context.contentResolver
+            every { resolver.getType(source) } returns null
+            coEvery { storage.copyPdfToInternal(context, 0L, source, "Chart.pdf") } returns null
+            val model = viewModel(SavedStateHandle())
+            assertTrue(model.receiveFromIntent(pdfIntent(Intent.ACTION_VIEW, null, source), resolver, dispatcher))
+            advanceUntilIdle()
+            coVerify(exactly = 1) { storage.copyPdfToInternal(context, 0L, source, "Chart.pdf") }
+            assertNull(model.pending.value)
+        }
+
+    @Test
+    fun sharedCopyReusesTheExistingDocumentIdentity() =
+        runTest {
+            val model = viewModel(handle(stagedUri))
+            val saved = "file:///saved.pdf"
+            coEvery { savedPatternRepository.findReusableImportedPatternUrl(stagedUri, any(), 7L) } returns saved
+            coEvery {
+                counterRepository.attachPattern(
+                    7L,
+                    saved,
+                    any(),
+                    0,
+                    null,
+                    fallbackPatternUri = stagedUri,
+                )
+            } returns
+                mockk<ProjectDocumentMutationResult.Added>()
+            model.attachToProject(7L, "New name")
+            advanceUntilIdle()
+            assertNull(model.pending.value)
+            coVerify(
+                exactly = 1,
+            ) { counterRepository.attachPattern(7L, saved, any(), 0, null, fallbackPatternUri = stagedUri) }
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
+            coVerify(exactly = 0) { savedPatternRepository.deleteLocalPatternFileIfUnused(saved) }
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 abstract class IncomingPdfTestFixture {
     protected fun verifyNoProjectPublication() {
         coVerify(exactly = 0) { counterRepository.attachPattern(any(), any(), any(), any(), any()) }
@@ -766,6 +818,7 @@ abstract class IncomingPdfTestFixture {
         coEvery { storage.readSharedPdfDisplayName(any(), any()) } returns null
         counterRepository = mockk()
         savedPatternRepository = mockk(relaxed = true)
+        coEvery { savedPatternRepository.findReusableImportedPatternUrl(any(), any(), any()) } returns null
         proManager = mockk(relaxed = true)
         every { proManager.initialControlsReady } returns MutableStateFlow(true)
         val resolver = mockk<ContentResolver>()

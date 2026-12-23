@@ -53,7 +53,9 @@ class SessionStopTitleTest {
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(title).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
 
-        val breaks = layouts.single().linesEndingInsideWords(Locale.forLanguageTag("fi"))
+        val layout = layouts.single()
+        assertEquals(2f, layout.layoutInput.density.fontScale, 0.01f)
+        val breaks = layout.linesEndingInsideWords(Locale.forLanguageTag("fi"))
         assertTrue("Title wraps inside a word: $breaks", breaks.isEmpty())
     }
 }

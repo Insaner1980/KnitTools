@@ -43,7 +43,7 @@ switch ($Case) {
 }
 $arguments = @('-PlanOnly', '-Label', 'value with spaces', '-AllowExternalUpload')
 if ($Name -eq 'ad') {
-    & $wrapper -ResolveOnly -NoBuild -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces')
+    & $wrapper -ResolveOnly -NoBuild -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces') -d -t
 } else {
     & $wrapper @arguments
 }
@@ -69,11 +69,11 @@ exit $LASTEXITCODE
                     $source = Get-Content -LiteralPath (Join-Path $project "tools\$name.ps1") -Raw
                     if ($name -eq 'ad') {
                         if ($record.Serial -cne 'serial with spaces') { throw "$name/$case lost the selected device" }
-                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', 'True', '-NoBuild:', 'True', '-ApkPath', 'app path\sample.apk')
+                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', 'True', '-NoBuild:', 'True', '-ApkPath', 'app path\sample.apk', '-AdbArgs', '-d -t')
                     } else {
                         $command = [regex]::Match($source, '\$ProjectCheckCommand = "([^"]+)"').Groups[1].Value
                         $expected = @('-ProjectCheckCommand', $command)
-                        if ($name -in @('sc', 'os')) { $expected += @('-Root', $project) }
+                        $expected += @('-Root', $project)
                         $expected += @('-PlanOnly', '-Label', 'value with spaces', '-AllowExternalUpload')
                     }
                     if (($record.Arguments -join '|') -ne ($expected -join '|')) { throw "$name/$case arguments: $($record.Arguments -join '|'); expected: $($expected -join '|')" }

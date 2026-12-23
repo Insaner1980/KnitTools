@@ -44,6 +44,7 @@ class StartupReadinessTest {
     private val app = ApplicationProvider.getApplicationContext<App>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val completions = AtomicInteger()
+    private val surfaceAtCompletion = AtomicReference<Boolean>()
     private val appearanceAtCompletion = AtomicReference<Pair<String, Boolean>>()
     private val launchedActivity = AtomicReference<MainActivity?>()
     private val listener =
@@ -60,6 +61,7 @@ class StartupReadinessTest {
                             activity.window.decorView,
                         ).isAppearanceLightStatusBars
                     appearanceAtCompletion.set(locale to lightStatusBars)
+                    surfaceAtCompletion.set(activity.startupSurfaceReady)
                     completions.incrementAndGet()
                 }
             }
@@ -357,6 +359,7 @@ class StartupReadinessTest {
             android.os.SystemClock.sleep(20)
         }
         assertEquals(1, completions.get())
+        assertEquals(true, surfaceAtCompletion.get())
         instrumentation.runOnMainSync { assertTrue(activity.fullyDrawnReporter.isFullyDrawnReported) }
     }
 

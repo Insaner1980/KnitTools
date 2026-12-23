@@ -84,7 +84,6 @@ class BillingManager
         private var purchaseHostPaused = false
         private var purchaseHostReturned = false
         private var refreshOwnershipAfterQuery = false
-        private var purchaseFlowDisconnected = false
         private var checkoutRetryJob: Job? = null
         private var checkoutRetryCount = 0
         private var purchaseQueryGeneration = 0L
@@ -109,11 +108,7 @@ class BillingManager
             get() = _isProPurchased.value || _purchaseFlowInFlight.value || alreadyOwnedRecoveryJob?.isActive == true
 
         private val checkoutRetriesExhausted: Boolean
-            get() = returnedDisconnectedPurchaseFlow != null && checkoutRetryCount >= CHECKOUT_MAX_RETRIES
-
-        private val returnedDisconnectedPurchaseFlow: Long?
-            get() =
-                returnedPurchaseFlow.takeIf { purchaseFlowDisconnected }
+            get() = returnedPurchaseFlow != null && checkoutRetryCount >= CHECKOUT_MAX_RETRIES
 
         private val returnedPurchaseFlow: Long?
             get() = purchaseFlowGeneration.takeIf { purchaseHostReturned && !purchaseHostPaused }
@@ -189,7 +184,6 @@ class BillingManager
             override fun onBillingServiceDisconnected() {
                 if (billingClient !== client) return
                 disconnectGeneration++
-                purchaseFlowDisconnected = _purchaseFlowInFlight.value
                 // Automatic reconnection does not rerun onBillingSetupFinished.
                 // Keep the offer until the next query refreshes or invalidates it.
                 if (productQueryJob?.isActive == true) {
@@ -197,7 +191,7 @@ class BillingManager
                 } else {
                     retryProductDetails()
                 }
-                if (returnedDisconnectedPurchaseFlow != null) refreshPurchaseOwnership()
+                if (returnedPurchaseFlow != null) refreshPurchaseOwnership()
             }
         }
 
@@ -252,16 +246,22 @@ class BillingManager
                 return
             }
 
-            val flowParams = billingFlowParams(details, offer.offerToken)
             purchaseFlowGeneration++
             _purchaseFlowInFlight.value = true
             val result =
-                billingClient?.launchBillingFlow(activity, flowParams)
-                    ?: run {
-                        finishPurchaseFlow()
-                        _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_FAILED)
-                        return
-                    }
+                try {
+                    billingClient?.launchBillingFlow(activity, billingFlowParams(details, offer.offerToken))
+                } catch (cancelled: CancellationException) {
+                    finishPurchaseFlow()
+                    throw cancelled
+                } catch (_: RuntimeException) {
+                    null
+                }
+            if (result == null) {
+                finishPurchaseFlow()
+                _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_FAILED)
+                return
+            }
             applyPurchaseFlowResult(result)
         }
 
@@ -284,7 +284,7 @@ class BillingManager
         private fun refreshPurchaseOwnership() {
             if (!_purchaseStateReady.value &&
                 !_purchaseQueryFailed.value &&
-                returnedDisconnectedPurchaseFlow == null
+                returnedPurchaseFlow == null
             ) {
                 return
             }
@@ -448,7 +448,6 @@ class BillingManager
             checkoutRetryJob = null
             checkoutRetryCount = 0
             purchaseHostReturned = false
-            purchaseFlowDisconnected = false
             _purchaseFlowInFlight.value = false
         }
 
@@ -547,14 +546,14 @@ class BillingManager
             val returnedCheckout = returnedPurchaseFlow ?: return
             if (queriedCheckout != returnedCheckout || (!hasPurchase && queriedDisconnect != disconnectGeneration)) {
                 refreshPurchaseOwnership()
-            } else if (hasPurchase || purchaseFlowDisconnected) {
+            } else {
                 finishPurchaseFlow()
             }
         }
 
         private fun onPurchaseQueryFailed() {
             _purchaseQueryFailed.value = !_purchaseStateReady.value
-            val checkout = returnedDisconnectedPurchaseFlow ?: return
+            val checkout = returnedPurchaseFlow ?: return
             if (checkoutRetryJob?.isActive == true) return
             if (checkoutRetryCount >= CHECKOUT_MAX_RETRIES) {
                 _purchaseMessages.tryEmit(BillingUserMessage.PURCHASE_UNAVAILABLE)
@@ -565,7 +564,7 @@ class BillingManager
                 scope.launch {
                     delay(CONNECTION_RETRY_DELAY_MS * checkoutRetryCount)
                     checkoutRetryJob = null
-                    if (checkout == returnedDisconnectedPurchaseFlow && inFlightPurchaseQueryGeneration == null) {
+                    if (checkout == returnedPurchaseFlow && inFlightPurchaseQueryGeneration == null) {
                         queryPurchases()
                     }
                 }

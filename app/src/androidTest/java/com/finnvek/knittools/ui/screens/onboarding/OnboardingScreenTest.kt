@@ -358,6 +358,6 @@ class OnboardingScreenTest(
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun languages() = listOf("en", "da", "de", "es", "fi", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv")
+        fun languages() = listOf("en", "da", "de", "es", "fi", "fr", "it", "ja", "ko", "nb", "nl", "pt", "pt-BR", "sv")
     }
 }

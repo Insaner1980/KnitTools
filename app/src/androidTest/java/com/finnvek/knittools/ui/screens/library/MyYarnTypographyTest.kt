@@ -229,7 +229,7 @@ class MyYarnTypographyTest {
         val yarn = cards.last().copy(dyeLot = "068537", linkedProjectId = null)
         val name = "${yarn.brand} ${yarn.yarnName}"
         mount(listOf(yarn))
-        val languages = listOf("fr", "en", "da", "de", "es", "fi", "it", "nb", "nl", "pt", "pt-BR", "sv")
+        val languages = listOf("fr", "en", "da", "de", "es", "fi", "it", "ja", "ko", "nb", "nl", "pt", "pt-BR", "sv")
         for (locale in languages) {
             rule.runOnIdle {
                 language.value = locale

@@ -419,6 +419,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Retour haptique</string>
     <string name="keep_screen_awake">Garder l’écran allumé</string>
     <string name="use_imperial_units">Utiliser les unités impériales</string>
@@ -872,9 +874,13 @@
     <string name="pattern_annotation_export_pdf">Exporter le PDF annoté</string>
     <string name="pattern_annotation_export_progress">Exportation %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">L’exportation du PDF a échoué. Le PDF d’origine n’a pas été modifié.</string>
+    <string name="pattern_annotation_export_download">Enregistrer dans Téléchargements</string>
+    <string name="pattern_annotation_export_share">Partager ou enregistrer dans une autre application</string>
+    <string name="pattern_annotation_export_saved">PDF enregistré dans Téléchargements</string>
     <string name="pattern_annotation_export_default_name">patron</string>
     <string name="pattern_annotation_export_filename">%1$s-annoté.pdf</string>
     <string name="pattern_annotation_edit_text">Modifier le texte</string>
+    <string name="pattern_annotation_text_conflict">Le texte a été modifié ailleurs. Fermez puis rouvrez l’éditeur pour voir la dernière version.</string>
     <string name="pattern_annotation_write_failed">Impossible d’enregistrer le texte. L’annotation a peut-être changé. Fermez l’éditeur et réessayez.</string>
     <string name="pattern_annotation_command_failed">Une modification d’annotation n’a pas été enregistrée. Fermez ce message, puis réessayez avec les outils d’annotation.</string>
 

@@ -14,7 +14,7 @@ internal fun eligibleRavelryPageOrNull(url: String?): String? =
     url
         ?.let(::parseRavelryHttpsUri)
         ?.takeIf { it.rawUserInfo == null && !isRavelryPurchaseUrl(it.host, it.path) }
-        ?.toString()
+        ?.let { url.trim() }
 
 private const val MAX_RESTORABLE_URL_LENGTH = 2048
 
@@ -27,7 +27,7 @@ internal fun ravelryPageUrlOrNull(url: String): String? =
         }?.toString()
 
 private fun parseRavelryHttpsUri(url: String): URI? {
-    val parsedUri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+    val parsedUri = browserUri(url) ?: return null
     if (!parsedUri.scheme.equals(RAVELRY_SCHEME, ignoreCase = true)) return null
     return parsedUri.takeIf { isRavelryHost(it.host) }
 }
@@ -78,6 +78,11 @@ internal val PAYMENT_DOCUMENT_GUARD =
 
 /** Shared links and committed documents may bypass the navigation filter. */
 internal fun isRavelryPurchasePage(url: String): Boolean {
+    val uri = browserUri(url) ?: return false
+    return uri.scheme.equals(RAVELRY_SCHEME, ignoreCase = true) && isRavelryPurchaseUrl(uri.host, uri.path)
+}
+
+private fun browserUri(url: String): URI? {
     val encoded =
         URI_UNESCAPED_BROWSER_CHARACTERS.replace(url.trim()) { match ->
             "%" +
@@ -86,8 +91,7 @@ internal fun isRavelryPurchasePage(url: String): Boolean {
                     .toString(16)
                     .uppercase(Locale.ROOT)
         }
-    val uri = runCatching { URI(encoded) }.getOrNull() ?: return false
-    return uri.scheme.equals(RAVELRY_SCHEME, ignoreCase = true) && isRavelryPurchaseUrl(uri.host, uri.path)
+    return runCatching { URI(encoded) }.getOrNull()
 }
 
 private val URI_UNESCAPED_BROWSER_CHARACTERS = Regex("[|^{}`]")

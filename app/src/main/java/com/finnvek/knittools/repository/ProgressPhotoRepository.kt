@@ -136,47 +136,47 @@ class ProgressPhotoRepository
             rowNumber: Int,
             note: String? = null,
         ): Long =
-            withContext(ioDispatcher) {
-                val (targetUri, saved) =
-                    try {
-                        val (file, _) = storage.createPhotoFile(context, projectId)
-                        val uri = Uri.fromFile(file).toString()
+            try {
+                withContext(ioDispatcher) {
+                    val (file, _) = storage.createPhotoFile(context, projectId)
+                    val targetUri = Uri.fromFile(file).toString()
+                    val saved =
                         try {
-                            uri to storage.compressAndSave(context, sourceUri, file)
-                        } catch (throwable: IOException) {
-                            runCatching { storage.deletePhoto(context, projectId, uri) }
-                            throw throwable
+                            storage.compressAndSave(context, sourceUri, file)
+                        } catch (failure: IOException) {
+                            runCatching { storage.deletePhoto(context, projectId, targetUri) }
+                            throw failure
                         }
-                    } finally {
-                        storage.deleteTemporarySource(context, sourceUri)
+                    if (!saved) {
+                        runCatching { storage.deletePhoto(context, projectId, targetUri) }
+                        return@withContext 0L
                     }
-                if (!saved) {
-                    runCatching { storage.deletePhoto(context, projectId, targetUri) }
-                    return@withContext 0L
-                }
-                runCatching {
-                    dao.insert(
-                        ProgressPhotoEntity(
-                            projectId = projectId,
-                            photoUri = targetUri,
-                            rowNumber = rowNumber,
-                            note = note?.takeWithoutSplittingSurrogatePair(100),
-                        ),
-                    )
-                }.fold(
-                    onSuccess = { it },
-                    onFailure = { failure ->
-                        withContext(NonCancellable) {
-                            val mayBePublished =
-                                runCatching { dao.getAllPhotosOnce().any { it.photoUri == targetUri } }
-                                    .getOrDefault(true)
-                            if (!mayBePublished) {
-                                runCatching { storage.deletePhoto(context, projectId, targetUri) }
+                    runCatching {
+                        dao.insert(
+                            ProgressPhotoEntity(
+                                projectId = projectId,
+                                photoUri = targetUri,
+                                rowNumber = rowNumber,
+                                note = note?.takeWithoutSplittingSurrogatePair(100),
+                            ),
+                        )
+                    }.fold(
+                        onSuccess = { it },
+                        onFailure = { failure ->
+                            withContext(NonCancellable) {
+                                val mayBePublished =
+                                    runCatching { dao.getAllPhotosOnce().any { it.photoUri == targetUri } }
+                                        .getOrDefault(true)
+                                if (!mayBePublished) {
+                                    runCatching { storage.deletePhoto(context, projectId, targetUri) }
+                                }
                             }
-                        }
-                        throw failure
-                    },
-                )
+                            throw failure
+                        },
+                    )
+                }
+            } finally {
+                withContext(NonCancellable + ioDispatcher) { storage.deleteTemporarySource(context, sourceUri) }
             }
 
         suspend fun updatePhotoNote(

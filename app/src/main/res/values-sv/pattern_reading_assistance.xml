@@ -82,13 +82,13 @@
     <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
     <string name="pattern_calibration_step_first">Steg 1. Flytta läslinjen till ett känt varv i diagrammet och ange varvnumret. Huvudräknaren ändras inte.</string>
     <string name="pattern_calibration_step_last">Steg 2. Flytta läslinjen till ett annat känt varv och ange varvnumret.</string>
-    <string name="pattern_calibration_step_first_round">Steg 1. Flytta läslinjen till ett känt virkat varv och ange varvnumret. Huvudräknaren ändras inte.</string>
-    <string name="pattern_calibration_step_last_round">Steg 2. Flytta läslinjen till ett annat känt virkat varv och ange varvnumret.</string>
+    <string name="pattern_calibration_step_first_round">Steg 1. Flytta läslinjen till ett känt varv och ange varvnumret. Huvudräknaren ändras inte.</string>
+    <string name="pattern_calibration_step_last_round">Steg 2. Flytta läslinjen till ett annat känt varv och ange varvnumret.</string>
     <string name="pattern_calibration_step_first_position">Steg 1. Flytta läslinjen till ett känt ställe i diagrammet och ange dess nummer. Huvudräknaren ändras inte.</string>
     <string name="pattern_calibration_step_last_position">Steg 2. Flytta läslinjen till ett annat känt ställe och ange dess nummer.</string>
     <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
     <string name="pattern_calibration_same_row_position">Flytta läslinjen till ett annat varv innan du sparar.</string>
-    <string name="pattern_calibration_same_round_position">Flytta läslinjen till ett annat virkat varv innan du sparar.</string>
+    <string name="pattern_calibration_same_round_position">Flytta läslinjen till ett annat varv innan du sparar.</string>
     <string name="pattern_calibration_same_position">Flytta läslinjen till ett annat ställe innan du sparar.</string>
 
     <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
@@ -102,7 +102,7 @@
     <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_row">Andra varvets nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
-    <string name="pattern_calibration_retained_round">Andra virkvarvets nummer %1$s</string>
+    <string name="pattern_calibration_retained_round">Andra varvets nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_repeat">Andra upprepningens nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->

@@ -63,6 +63,19 @@ class NotesDraftStorageTest {
         }
 
     @Test
+    fun finalDraftIsDiscoverableWithoutThePreviousEditorState() =
+        runTest(dispatcher) {
+            val storage = NotesDraftStorage(context, dispatcher)
+            assertTrue(storage.write(1, id, NotesDraft("Active", "Base")))
+            assertNull(storage.findRecoverable(1))
+            assertTrue(storage.write(1, id, NotesDraft("Final", "Base", recoverable = true)))
+            assertEquals(id, NotesDraftStorage(context, dispatcher).findRecoverable(1))
+            assertNull(storage.findRecoverable(2))
+            storage.delete(1, id)
+            assertNull(storage.findRecoverable(1))
+        }
+
+    @Test
     fun `failed replacement keeps the last committed draft`() =
         runTest(dispatcher) {
             val storage = NotesDraftStorage(context, dispatcher)

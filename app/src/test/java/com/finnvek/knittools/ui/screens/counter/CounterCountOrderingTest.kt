@@ -27,7 +27,7 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             val read = CompletableDeferred<Unit>()
             val release = CompletableDeferred<Unit>()
             val published = captureWidgetUpdates()
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns true
             coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Undo) } returns true
             coEvery { repository.getProject(7L) } coAnswers {
                 val old = observedProject.value.copy(count = 1)
@@ -58,7 +58,7 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             advanceUntilIdle()
             val release = CompletableDeferred<Unit>()
             var reads = 0
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns true
             coEvery { repository.getProject(7L) } coAnswers {
                 val count = ++reads
                 if (count == 1) release.await()
@@ -83,7 +83,7 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             advanceUntilIdle()
             val release = CompletableDeferred<Unit>()
             var writes = 0
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } coAnswers {
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } coAnswers {
                 writes++
                 release.await()
                 observedProject.value = observedProject.value.copy(count = writes)
@@ -103,7 +103,7 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             release.complete(Unit)
             advanceUntilIdle()
             assertEquals(2, model.uiState.value.counter.count)
-            coVerify(exactly = 2) { repository.applyMainCounterChange(7L, MainCounterChange.Increment) }
+            coVerify(exactly = 2) { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) }
         }
 
     @Test
@@ -114,7 +114,7 @@ class CounterCountOrderingTest : CounterViewModelFixture() {
             val first = CompletableDeferred<Unit>()
             val second = CompletableDeferred<Unit>()
             var writes = 0
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } coAnswers {
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } coAnswers {
                 val count = ++writes
                 if (count == 1) first.await() else second.await()
                 true

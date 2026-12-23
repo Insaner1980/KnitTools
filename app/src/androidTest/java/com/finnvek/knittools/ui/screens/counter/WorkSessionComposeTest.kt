@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
+import com.finnvek.knittools.ui.assertDialogLayout
 import com.finnvek.knittools.ui.components.workSessionDurationText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -82,6 +83,7 @@ class WorkSessionComposeTest {
             }
         }
 
+        composeRule.onNodeWithText(text(R.string.work_session_stop_summary_title)).assertDialogLayout(2f)
         assertButtonsDoNotOverlap(
             text(R.string.work_session_save),
             text(R.string.work_session_discard),
@@ -170,6 +172,7 @@ class WorkSessionComposeTest {
             }
         }
 
+        composeRule.onNodeWithText(text(R.string.work_session_recovery_title)).assertDialogLayout(2f)
         assertButtonsDoNotOverlap(
             text(R.string.work_session_add_and_continue),
             text(R.string.work_session_edit_duration),

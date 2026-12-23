@@ -515,6 +515,8 @@ class CounterWorkspaceSourceTest {
                 "app/src/main/res/values-it/strings.xml",
                 "app/src/main/res/values-nb/strings.xml",
                 "app/src/main/res/values-nl/strings.xml",
+                "app/src/main/res/values-ja/strings.xml",
+                "app/src/main/res/values-ko/strings.xml",
                 "app/src/main/res/values-pt/strings.xml",
                 "app/src/main/res/values-pt-rBR/strings.xml",
                 "app/src/main/res/values-sv/strings.xml",

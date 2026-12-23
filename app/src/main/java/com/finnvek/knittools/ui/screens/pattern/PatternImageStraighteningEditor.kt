@@ -293,7 +293,8 @@ private fun PatternRotationSlider(
         thumb = { Box(Modifier.size(18.dp).background(accent, MaterialTheme.shapes.extraLarge)) },
         track = { state ->
             Canvas(Modifier.fillMaxWidth().height(22.dp)) {
-                val thumb = center.x * (1f + state.value / MAX_FINE)
+                val direction = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+                val thumb = center.x * (1f + direction * state.value / MAX_FINE)
                 val stroke = 3.dp.toPx()
                 val trackColor = outline.copy(alpha = 0.65f)
                 drawLine(trackColor, Offset(0f, center.y), Offset(size.width, center.y), stroke, StrokeCap.Round)

@@ -17,6 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -92,6 +93,36 @@ class BackupFilesTest {
         assertEquals(1, File(payload, "files").listFiles()?.size)
         assertFalse(File(payload, "file-copy.tmp").exists())
         assertTrue(photo.exists())
+    }
+
+    @Test fun roundTripPreservesSharedPdfAndIndependentCopyWithIdenticalBytes() {
+        val directory = File(files, "pattern_pdfs/1").apply { mkdirs() }
+        val first = File(directory, "first.pdf").apply { writeText("pattern bytes") }
+        val second = first.copyTo(File(directory, "second.pdf"))
+        val exporter = BackupFiles(context, payload)
+
+        fun export(
+            table: String,
+            file: File,
+        ) = mutableMapOf<String, JsonElement>("localPdfUri" to JsonPrimitive(file.toURI().toString())).also {
+            exporter.export(table, it) {}
+        }
+
+        val library = export("saved_patterns", first)
+        val linked = export("project_documents", first)
+        val separate = export("project_documents", second)
+        val restore = BackupRestoreFiles(context, payload, dataVersion = exporter.dataVersion)
+        restore.rebase("saved_patterns", library)
+        restore.rebase("project_documents", linked)
+        restore.rebase("project_documents", separate)
+        restore.publish {}
+
+        assertEquals(library, linked)
+        assertNotEquals(linked, separate)
+        for (row in listOf(linked, separate)) {
+            val restored = File(URI(row.getValue("localPdfUri").jsonPrimitive.content))
+            assertEquals(first.readText(), restored.readText())
+        }
     }
 
     @Test fun absentMetadataIsPreservedAndNonDurableSourcesAreRejected() {

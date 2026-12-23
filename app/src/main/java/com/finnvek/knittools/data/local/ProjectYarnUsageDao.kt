@@ -19,6 +19,29 @@ interface ProjectYarnUsageDao {
     @Query("SELECT id FROM counter_projects WHERE id = :projectId")
     suspend fun getProject(projectId: Long): ProjectYarnUsageRelations?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM counter_projects WHERE id = :projectId)")
+    suspend fun projectExists(projectId: Long): Boolean
+
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM project_yarn_notes WHERE projectId = :projectId
+        AND (id = :noteId OR (:noteId IS NULL AND savedYarnCardId = :cardId))
+        ORDER BY createdAt DESC, id DESC LIMIT 1
+        """,
+    )
+    suspend fun getSourceNote(
+        projectId: Long,
+        noteId: Long?,
+        cardId: Long?,
+    ): ResolvedUsageNote?
+
+    @Query("SELECT * FROM yarn_cards WHERE id = :cardId AND linkedProjectId = :projectId")
+    suspend fun getLinkedCard(
+        projectId: Long,
+        cardId: Long,
+    ): YarnCardEntity?
+
     @Query("SELECT * FROM project_yarn_usage WHERE id = :id")
     suspend fun getById(id: Long): ProjectYarnUsageEntity?
 

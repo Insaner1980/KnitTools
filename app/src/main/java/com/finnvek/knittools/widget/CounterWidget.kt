@@ -22,10 +22,12 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalGlanceId
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionSendBroadcast
@@ -599,11 +601,12 @@ private fun WidgetCountButton(
     imageInset: Dp = 0.dp,
 ) {
     val context = LocalContext.current
+    val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(LocalGlanceId.current)
     val onClick =
         actionSendBroadcast(
             when (action) {
-                WidgetCountAction.DECREMENT -> CounterWidgetActions.decrementIntent(context, projectId)
-                WidgetCountAction.INCREMENT -> CounterWidgetActions.incrementIntent(context, projectId)
+                WidgetCountAction.DECREMENT -> CounterWidgetActions.decrementIntent(context, projectId, appWidgetId)
+                WidgetCountAction.INCREMENT -> CounterWidgetActions.incrementIntent(context, projectId, appWidgetId)
             },
         )
     val actionDescription =

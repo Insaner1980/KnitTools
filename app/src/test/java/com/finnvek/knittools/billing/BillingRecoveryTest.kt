@@ -274,130 +274,6 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         }
 
     @Test
-    fun `disconnected checkout unlocks only after host return and ownership reconciliation`() =
-        runTest(dispatcher) {
-            val activity = startCheckout()
-            billing.onPurchaseHostPaused()
-            connection.onBillingServiceDisconnected()
-            billing.restorePurchasesWithResult()
-            assertTrue(billing.purchaseFlowInFlight.value)
-
-            val resumedOwnership = CompletableDeferred<PurchasesResult>()
-            coEvery { client.queryPurchasesAsync(any()) } coAnswers { resumedOwnership.await() }
-            billing.refreshPurchasesOnResume()
-            runCurrent()
-            assertTrue(billing.purchaseFlowInFlight.value)
-            resumedOwnership.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
-            runCurrent()
-            assertTrue(billing.purchaseFlowInFlight.value)
-            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
-            advanceUntilIdle()
-
-            assertFalse(billing.purchaseFlowInFlight.value)
-            billing.retryProductDetails()
-            runCurrent()
-            billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
-            verify(exactly = 2) { client.launchBillingFlow(activity, any()) }
-        }
-
-    @Test
-    fun emptyOwnershipBeforeDisconnectCannotClearReturnedCheckout() =
-        runTest(dispatcher) {
-            startCheckout()
-            billing.onPurchaseHostPaused()
-            val oldQuery = CompletableDeferred<PurchasesResult>()
-            val freshQuery = CompletableDeferred<PurchasesResult>()
-            coEvery { client.queryPurchasesAsync(any()) } coAnswers { oldQuery.await() }
-            billing.refreshPurchasesOnResume()
-            runCurrent()
-            connection.onBillingServiceDisconnected()
-            coEvery { client.queryPurchasesAsync(any()) } coAnswers { freshQuery.await() }
-            oldQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
-            runCurrent()
-            assertTrue(billing.purchaseFlowInFlight.value)
-            freshQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
-            runCurrent()
-            assertFalse(billing.purchaseFlowInFlight.value)
-        }
-
-    @Test
-    fun `owned purchase after host return finishes a connected checkout`() =
-        runTest(dispatcher) {
-            startCheckout()
-            billing.onPurchaseHostPaused()
-            coEvery { client.queryPurchasesAsync(any()) } returns
-                purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
-
-            billing.refreshPurchasesOnResume()
-            runCurrent()
-
-            assertTrue(billing.isProPurchased.value)
-            assertFalse(billing.purchaseFlowInFlight.value)
-        }
-
-    @Test
-    fun `failed query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(false)
-
-    @Test
-    fun `cancelled query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(true)
-
-    private fun checkInterruptedQuery(cancel: Boolean) =
-        runTest(dispatcher) {
-            startCheckout()
-            billing.onPurchaseHostPaused()
-            connection.onBillingServiceDisconnected()
-            val response = CompletableDeferred<PurchasesResult>()
-            coEvery { client.queryPurchasesAsync(any()) } coAnswers { response.await() }
-            val restore = async { billing.restorePurchasesWithResult() }
-            runCurrent()
-            billing.refreshPurchasesOnResume()
-            runCurrent()
-            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
-            if (cancel) {
-                restore.cancelAndJoin()
-            } else {
-                response.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
-                assertEquals(RestorePurchasesResult.FAILED, restore.await())
-            }
-            assertTrue(billing.purchaseFlowInFlight.value)
-            advanceUntilIdle()
-            assertFalse(billing.purchaseFlowInFlight.value)
-        }
-
-    private fun TestScope.startCheckout(): Activity {
-        mockkStatic(TextUtils::class)
-        every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
-        val activity = mockk<Activity>()
-        val ok = result(BillingClient.BillingResponseCode.OK)
-        every { client.launchBillingFlow(activity, any()) } returns ok
-        val offer =
-            mockk<ProductDetails.OneTimePurchaseOfferDetails>(relaxed = true) {
-                every { offerId } returns null
-                every { formattedPrice } returns "EUR 9.99"
-                every { priceAmountMicros } returns 9_990_000L
-                every { priceCurrencyCode } returns "EUR"
-                every { validTimeWindow } returns null
-                every { limitedQuantityInfo } returns null
-                every { fullPriceMicros } returns null
-                every { rentalDetails } returns null
-                every { preorderDetails } returns null
-            }
-        val product =
-            mockk<ProductDetails>(relaxed = true) {
-                every { productId } returns BillingManager.PRODUCT_ID
-                every { productType } returns BillingClient.ProductType.INAPP
-                every { oneTimePurchaseOfferDetailsList } returns listOf(offer)
-            }
-        coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
-        coEvery { client.queryProductDetails(any()) } returns ProductDetailsResult(ok, listOf(product))
-        connection.onBillingSetupFinished(ok)
-        runCurrent()
-        billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
-        assertTrue(billing.purchaseFlowInFlight.value)
-        return activity
-    }
-
-    @Test
     fun `cancelling the latest restore exposes recovery for unresolved initial ownership`() =
         runTest(dispatcher) {
             val initial = deferInitialQuery()
@@ -857,6 +733,176 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         coEvery { client.queryPurchasesAsync(any()) } coAnswers { initial.await() }
         connection.onBillingSetupFinished(result(BillingClient.BillingResponseCode.OK))
         return initial
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BillingCheckoutRecoveryTest : BillingRecoveryFixture() {
+    @Test
+    fun `return without callback retries a failed query and releases an empty connected checkout`() =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            coEvery { client.queryPurchasesAsync(any()) } returnsMany
+                listOf(
+                    purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE),
+                    purchases(BillingClient.BillingResponseCode.OK),
+                )
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            advanceUntilIdle()
+            assertFalse(billing.purchaseFlowInFlight.value)
+            assertFalse(billing.isProPurchased.value)
+        }
+
+    @Test
+    fun `disconnected checkout unlocks only after host return and ownership reconciliation`() =
+        runTest(dispatcher) {
+            val activity = startCheckout()
+            billing.onPurchaseHostPaused()
+            connection.onBillingServiceDisconnected()
+            billing.restorePurchasesWithResult()
+            assertTrue(billing.purchaseFlowInFlight.value)
+
+            val resumedOwnership = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { resumedOwnership.await() }
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            resumedOwnership.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
+            runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+            advanceUntilIdle()
+
+            assertFalse(billing.purchaseFlowInFlight.value)
+            billing.retryProductDetails()
+            runCurrent()
+            billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
+            verify(exactly = 2) { client.launchBillingFlow(activity, any()) }
+        }
+
+    @Test
+    fun emptyOwnershipBeforeDisconnectCannotClearReturnedCheckout() =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            val oldQuery = CompletableDeferred<PurchasesResult>()
+            val freshQuery = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { oldQuery.await() }
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            connection.onBillingServiceDisconnected()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { freshQuery.await() }
+            oldQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
+            runCurrent()
+            assertTrue(billing.purchaseFlowInFlight.value)
+            freshQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
+            runCurrent()
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    @Test
+    fun `owned purchase after host return finishes a connected checkout`() =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            coEvery { client.queryPurchasesAsync(any()) } returns
+                purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
+
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+
+            assertTrue(billing.isProPurchased.value)
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    @Test
+    fun `failed query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(false)
+
+    @Test
+    fun `cancelled query started before return cannot strand disconnected checkout`() = checkInterruptedQuery(true)
+
+    private fun checkInterruptedQuery(cancel: Boolean) =
+        runTest(dispatcher) {
+            startCheckout()
+            billing.onPurchaseHostPaused()
+            connection.onBillingServiceDisconnected()
+            val response = CompletableDeferred<PurchasesResult>()
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { response.await() }
+            val restore = async { billing.restorePurchasesWithResult() }
+            runCurrent()
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+            if (cancel) {
+                restore.cancelAndJoin()
+            } else {
+                response.complete(purchases(BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE))
+                assertEquals(RestorePurchasesResult.FAILED, restore.await())
+            }
+            assertTrue(billing.purchaseFlowInFlight.value)
+            advanceUntilIdle()
+            assertFalse(billing.purchaseFlowInFlight.value)
+        }
+
+    @Test
+    fun `failed checkout launch releases the purchase guard for an explicit retry`() =
+        runTest(dispatcher) {
+            val activity = prepareCheckout()
+            val quote = billing.selectedOffer.value
+            every { client.launchBillingFlow(activity, any()) } throws IllegalStateException("Cannot launch")
+            val message = async { billing.purchaseMessages.first() }
+            runCurrent()
+            billing.launchPurchaseFlow(activity, quote)
+            assertEquals(BillingUserMessage.PURCHASE_FAILED, message.await())
+            assertFalse(billing.purchaseFlowInFlight.value)
+            assertFalse(billing.isProPurchased.value)
+            verify(exactly = 1) { client.launchBillingFlow(activity, any()) }
+
+            every { client.launchBillingFlow(activity, any()) } returns result(BillingClient.BillingResponseCode.OK)
+            billing.launchPurchaseFlow(activity, quote)
+            assertTrue(billing.purchaseFlowInFlight.value)
+            verify(exactly = 2) { client.launchBillingFlow(activity, any()) }
+        }
+
+    private fun TestScope.startCheckout(): Activity {
+        val activity = prepareCheckout()
+        billing.launchPurchaseFlow(activity, billing.selectedOffer.value)
+        assertTrue(billing.purchaseFlowInFlight.value)
+        return activity
+    }
+
+    private fun TestScope.prepareCheckout(): Activity {
+        mockkStatic(TextUtils::class)
+        every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
+        val activity = mockk<Activity>()
+        val ok = result(BillingClient.BillingResponseCode.OK)
+        every { client.launchBillingFlow(activity, any()) } returns ok
+        val offer =
+            mockk<ProductDetails.OneTimePurchaseOfferDetails>(relaxed = true) {
+                every { offerId } returns null
+                every { formattedPrice } returns "EUR 9.99"
+                every { priceAmountMicros } returns 9_990_000L
+                every { priceCurrencyCode } returns "EUR"
+                every { validTimeWindow } returns null
+                every { limitedQuantityInfo } returns null
+                every { fullPriceMicros } returns null
+                every { rentalDetails } returns null
+                every { preorderDetails } returns null
+            }
+        val product =
+            mockk<ProductDetails>(relaxed = true) {
+                every { productId } returns BillingManager.PRODUCT_ID
+                every { productType } returns BillingClient.ProductType.INAPP
+                every { oneTimePurchaseOfferDetailsList } returns listOf(offer)
+            }
+        coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
+        coEvery { client.queryProductDetails(any()) } returns ProductDetailsResult(ok, listOf(product))
+        connection.onBillingSetupFinished(ok)
+        runCurrent()
+        return activity
     }
 }
 

@@ -12,7 +12,7 @@ export const sensitiveAndroidLog: MatcherPlugin = {
   filePatterns: ["app/src/main/java/**/*.kt"],
   match(content, filePath): CandidateMatch[] {
     if (isTestFile(filePath)) return [];
-    const logCallRegex = /\b(?:Log|android\.util\.Log)\.(?:v|d|i|w|e)\s*\(/g;
+    const logCallRegex = /\b(?:Log|android\.util\.Log)\.(?:v|d|i|w|e|wtf|println)\s*\(/g;
     const sensitiveRegex = new RegExp(sensitiveWords, "i");
 
     const code = kotlinStructuralCode(content);

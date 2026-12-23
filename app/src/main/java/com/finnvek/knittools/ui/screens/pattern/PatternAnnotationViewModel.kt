@@ -13,6 +13,7 @@ import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_TRACKER_CELLS
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
+import com.finnvek.knittools.data.storage.PatternPdfDestination
 import com.finnvek.knittools.data.storage.PatternPdfExportBudget
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitException
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitReason
@@ -59,7 +60,6 @@ import com.finnvek.knittools.repository.retryOnRepositoryReadFailure
 import com.finnvek.knittools.ui.theme.PatternAnnotationTokens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -80,7 +80,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
 
@@ -223,7 +222,12 @@ class PatternAnnotationViewModel
         private val annotationReadFailed = MutableStateFlow(false)
         private val interaction = MutableStateFlow(PatternAnnotationInteractionState())
         private val pendingDestination = MutableStateFlow<String?>(null)
-        val exportDestinationRequests: Flow<String> = pendingDestination.filterNotNull()
+        val exportDestinationRequests: StateFlow<String?> = pendingDestination
+        private val pendingResult = MutableStateFlow<Uri?>(null)
+        internal val exportResults: Flow<Uri> = pendingResult.filterNotNull()
+
+        internal fun consumeExportResult(result: Uri): Boolean = pendingResult.compareAndSet(result, null)
+
         private var exportContext: PatternPdfExportContext? = null
         private var exportGeneration = 0L
         private var exportSelection: AnnotationLayerSelection? = null
@@ -1021,93 +1025,54 @@ class PatternAnnotationViewModel
             return true
         }
 
-        fun rejectExportDestination(requestId: String) {
-            val request = exportRequest ?: return
-            if (
-                request.id == requestId &&
-                exportPhase == PatternPdfExportPhase.DESTINATION &&
-                isCurrentExport(request)
-            ) {
-                handleExportFailure(request, IllegalArgumentException("Invalid export destination"))
-            }
-        }
-
-        fun exportAnnotatedPdf(
+        internal fun exportAnnotatedPdf(
             requestId: String,
             context: PatternPdfExportContext?,
-            destinationUri: Uri?,
+            destination: PatternPdfDestination?,
             style: PatternAnnotationRenderStyle,
         ) {
             val exporter = pdfExporter ?: return
             val request = exportRequest
             if (request == null || request.id != requestId || !isCurrentExport(request) || context != request.context) {
-                cleanUpStaleDestination(exporter, context, destinationUri)
                 if (request?.id == requestId) invalidateExport()
                 return
             }
             if (exportPhase != PatternPdfExportPhase.DESTINATION && exportPhase != PatternPdfExportPhase.READY) return
-            if (destinationUri == null) {
+            if (destination == null) {
                 analytics.track(UsageEvent.ANNOTATED_PDF_EXPORT_CANCELLED)
                 invalidateExport()
                 return
             }
             if (exportPhase != PatternPdfExportPhase.DESTINATION) return
-            if (!activeExportDestinations.add(destinationUri)) {
-                handleExportFailure(request, IllegalStateException("Export destination is still in use"))
-                return
-            }
             analytics.track(UsageEvent.ANNOTATED_PDF_EXPORT_STARTED)
             exportPhase = PatternPdfExportPhase.EXPORTING
             markExportStarted()
             exportJob =
-                viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                    var handedToExporter = false
+                viewModelScope.launch {
                     runCatching {
                         val annotations = loadExportAnnotations(request.layerIds)
                         coroutineContext.ensureActive()
                         if (!isCurrentExport(request)) throw CancellationException("PDF export context changed")
                         val trackerHighlights = resolveExportTrackerHighlights(annotations, counterContext.value)
-                        handedToExporter = true
                         exporter.export(
                             sourceUri = request.context.sourceUri,
-                            destinationUri = destinationUri,
+                            destination = destination,
                             annotations = annotations,
                             trackerHighlights = trackerHighlights,
                             style = style,
                         ) { progress ->
                             updateExportProgress(request, progress)
                         }
-                        coroutineContext.ensureActive()
-                    }.onSuccess {
-                        completeAnnotatedPdfExport(request)
-                    }.onFailure {
-                        if (!handedToExporter) {
-                            exporter.removeEmptyDestination(request.context.sourceUri, destinationUri)
+                    }.onSuccess { uri ->
+                        if (isCurrentExport(request)) {
+                            completeAnnotatedPdfExport(uri.takeIf { destination.share })
                         }
-                        handleExportFailure(request, it)
-                    }
+                    }.onFailure { handleExportFailure(request, it) }
                 }
-            exportJob?.invokeOnCompletion { activeExportDestinations.remove(destinationUri) }
         }
 
-        private fun cleanUpStaleDestination(
-            exporter: PatternPdfExporter,
-            context: PatternPdfExportContext?,
-            destinationUri: Uri?,
-        ) {
-            if (context != null && destinationUri != null && activeExportDestinations.add(destinationUri)) {
-                viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                    try {
-                        exporter.removeEmptyDestination(context.sourceUri, destinationUri)
-                    } finally {
-                        activeExportDestinations.remove(destinationUri)
-                    }
-                }
-            }
-        }
-
-        private fun completeAnnotatedPdfExport(request: PatternPdfExportRequest) {
-            if (!isCurrentExport(request)) return
+        private fun completeAnnotatedPdfExport(result: Uri?) {
+            pendingResult.value = result
             analytics.track(UsageEvent.ANNOTATED_PDF_EXPORT_SUCCEEDED)
             exportRequest = null
             interaction.update { it.copy(isExporting = false) }
@@ -1153,6 +1118,7 @@ class PatternAnnotationViewModel
         private fun invalidateExport() {
             exportGeneration++
             pendingDestination.value = null
+            pendingResult.value = null
             exportRequest = null
             exportJob?.cancel()
             exportJob = null
@@ -1204,7 +1170,12 @@ class PatternAnnotationViewModel
             )
             if (isCurrentExport(request)) {
                 exportRequest = null
-                interaction.update { it.copy(isExporting = false, exportFailed = failure !is CancellationException) }
+                interaction.update {
+                    it.copy(
+                        isExporting = false,
+                        exportFailed = failure !is CancellationException || failure.suppressed.isNotEmpty(),
+                    )
+                }
             }
             if (failure is CancellationException) throw failure
         }
@@ -1517,8 +1488,6 @@ class PatternAnnotationViewModel
                 .onEach { readFailed.value = false }
 
         companion object {
-            private val activeExportDestinations = ConcurrentHashMap.newKeySet<Uri>()
-
             const val PROJECT_ID_KEY = "projectId"
             const val SAVED_PATTERN_ID_KEY = "savedPatternId"
         }

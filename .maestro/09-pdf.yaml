@@ -2,7 +2,6 @@ appId: com.finnvek.knittools
 name: PDF import bookmarks annotations and export
 ---
 - runFlow: fixtures/launch-main.yaml
-- evalScript: ${output.exportName = 'Maestro-export-' + Date.now()}
 - tapOn: "New Project"
 - tapOn:
     text: "Project name"
@@ -61,27 +60,9 @@ name: PDF import bookmarks annotations and export
 - tapOn: "Done"
 - tapOn: "More options"
 - tapOn: "Export annotated PDF"
-- tapOn: "Show roots"
-- tapOn:
-    text: "Downloads"
-    enabled: true
-- tapOn:
-    id: "android:id/title"
-    text: '.*-annotated\.pdf'
-- longPressOn:
-    id: "android:id/title"
-    focused: true
-- runFlow:
-    when:
-      visible: "Select all"
-    commands:
-      - tapOn: "Select all"
-- eraseText: 1
-- inputText: ${output.exportName + '.pdf'}
-- hideKeyboard
-- tapOn: "Save"
+- tapOn: "Save to Downloads"
 - extendedWaitUntil:
-    notVisible: "Exporting .*"
+    visible: "PDF saved to Downloads"
     timeout: 30000
 - assertVisible: "Page 2 of 2"
 - assertNotVisible: "PDF export failed.*"
@@ -110,6 +91,6 @@ name: PDF import bookmarks annotations and export
 - tapOn:
     text: "Downloads"
     enabled: true
-- tapOn: ${output.exportName + '.pdf'}
-- assertVisible: ${output.exportName}
+- tapOn: 'maestro-pattern-annotated\.pdf'
+- assertVisible: "maestro-pattern-annotated"
 - assertVisible: "Page 1 of 2"

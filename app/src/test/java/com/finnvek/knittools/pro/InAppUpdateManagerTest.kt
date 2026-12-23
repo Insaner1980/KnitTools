@@ -259,6 +259,7 @@ class InAppUpdateManagerTest {
         manager.checkDownloadedOnResume()
         manager.completeUpdate(1L)
         manager.checkDownloadedOnResume()
+        assertEquals(0L, manager.downloadedUpdatePromptId.value)
         manager.completeUpdate(1L)
 
         verify(exactly = 1) { appUpdateManager.completeUpdate() }

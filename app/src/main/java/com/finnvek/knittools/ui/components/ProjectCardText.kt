@@ -2,10 +2,13 @@ package com.finnvek.knittools.ui.components
 
 import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.stringResource
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.DurationDisplayFormatter
 import com.finnvek.knittools.domain.calculator.formatIntegerForDisplay
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun projectListTargetStatusText(status: MainCounterTargetStatus): String =
@@ -53,7 +56,12 @@ internal fun projectTimestampText(
     timestamp: Long,
     isCompleted: Boolean,
 ): String {
-    val now = System.currentTimeMillis()
+    val now by produceState(System.currentTimeMillis(), timestamp) {
+        while (true) {
+            value = System.currentTimeMillis()
+            delay(DateUtils.MINUTE_IN_MILLIS)
+        }
+    }
     val relativeTime =
         if (now - timestamp in 0 until DateUtils.MINUTE_IN_MILLIS) {
             stringResource(R.string.just_now)

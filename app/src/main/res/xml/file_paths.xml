@@ -2,4 +2,5 @@
 <paths>
     <files-path name="progress_photos" path="progress_photos/" />
     <files-path name="pattern_captures" path="pattern_captures/" />
+    <cache-path name="shared_pattern_pdfs" path="shared_pattern_pdfs/" />
 </paths>

@@ -188,39 +188,44 @@ class IncomingPdfViewModel
             val isPdf =
                 download.mimeType.equals(PDF_MIME_TYPE, ignoreCase = true) ||
                     fileName.endsWith(".pdf", ignoreCase = true)
+            if (isPdf && (mutablePending.value != null || !incomingReceiveActive.compareAndSet(false, true))) {
+                postOutcome(IncomingPdfOutcome.OpenFailed)
+                return
+            }
             val requestVersion =
                 if (isPdf) {
                     ++incomingRequestVersion
                 } else {
                     incomingRequestVersion
                 }
-            viewModelScope.launch {
-                if (!isPdf) {
-                    postOutcome(IncomingPdfOutcome.NotPdf)
-                    return@launch
-                }
-                analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_RAVELRY)
-                postOutcome(IncomingPdfOutcome.Downloading)
-                val file =
+            viewModelScope
+                .launch {
+                    if (!isPdf) {
+                        postOutcome(IncomingPdfOutcome.NotPdf)
+                        return@launch
+                    }
+                    analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_RAVELRY)
+                    postOutcome(IncomingPdfOutcome.Downloading)
+                    val file =
+                        try {
+                            webPdfDownloader.download(download)
+                        } catch (cancellation: CancellationException) {
+                            throw cancellation
+                        } catch (_: Exception) {
+                            null
+                        }
+                    if (file == null) {
+                        postReadFailure(requestVersion, UsageDetail.SOURCE_RAVELRY)
+                        return@launch
+                    }
                     try {
-                        webPdfDownloader.download(download)
-                    } catch (cancellation: CancellationException) {
-                        throw cancellation
-                    } catch (_: Exception) {
-                        null
+                        if (requestVersion == incomingRequestVersion) {
+                            receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
+                        }
+                    } finally {
+                        withContext(NonCancellable + ioDispatcher) { file.delete() }
                     }
-                if (file == null) {
-                    postReadFailure(requestVersion, UsageDetail.SOURCE_RAVELRY)
-                    return@launch
-                }
-                try {
-                    if (requestVersion == incomingRequestVersion) {
-                        receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
-                    }
-                } finally {
-                    withContext(NonCancellable + ioDispatcher) { file.delete() }
-                }
-            }
+                }.invokeOnCompletion { if (isPdf) incomingReceiveActive.set(false) }
         }
 
         private fun finishReceiving() {
@@ -261,7 +266,11 @@ class IncomingPdfViewModel
                         deleteUnusedCopy(pdf)
                         return@withLock
                     }
-                    deleteUnusedCopy(mutablePending.value)
+                    if (mutablePending.value != null) {
+                        deleteUnusedCopy(pdf)
+                        postOutcome(IncomingPdfOutcome.OpenFailed)
+                        return@withLock
+                    }
                     setPending(pdf)
                     lastAcceptedRequestVersion = requestVersion
                 }
@@ -355,16 +364,20 @@ class IncomingPdfViewModel
             projectId: Long,
             name: String,
         ) {
+            val label = documentLabel(pdf, name)
+            val reusable = savedPatternRepository.findReusableImportedPatternUrl(pdf.localUri, label, projectId)
             val result =
                 counterRepository.attachPattern(
                     id = projectId,
-                    patternUri = pdf.localUri,
-                    patternName = documentLabel(pdf, name),
+                    patternUri = reusable ?: pdf.localUri,
+                    fallbackPatternUri = if (reusable != null) pdf.localUri else null,
+                    patternName = label,
                     currentPatternPage = 0,
                     patternRowMapping = null,
                 )
             when (result) {
                 is ProjectDocumentMutationResult.Added -> {
+                    if (reusable != null) deleteUnusedCopy(pdf)
                     analytics.track(UsageEvent.PDF_IMPORT_SUCCEEDED, pdf.source)
                     setPending(null)
                     postOutcome(IncomingPdfOutcome.OpenProject(projectId))

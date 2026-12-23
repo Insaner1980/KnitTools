@@ -19,6 +19,21 @@ import java.util.concurrent.TimeUnit
 
 class BackupProviderDeadlineTest {
     @Test
+    fun documentProviderReservationsLeaveBackupTransfersAvailable() {
+        val documents = ProviderAdmission()
+        val backups = ProviderAdmission()
+
+        assertNull(documents.tryAcquire("first.provider"))
+        assertTrue(documents.tryAcquire("first.provider") is IOException)
+        assertNull(documents.tryAcquire("second.provider"))
+        assertTrue(documents.tryAcquire("third.provider") is IOException)
+        assertNull(backups.tryAcquire("first.provider"))
+
+        documents.release("first.provider")
+        assertNull(documents.tryAcquire("third.provider"))
+    }
+
+    @Test
     fun stalledOptionalMetadataReturnsAndDoesNotBlockDestinationCleanup() =
         runBlocking {
             val releaseLookup = CountDownLatch(1)

@@ -91,7 +91,7 @@ class PatternCloudImportSourceTest {
         text: String,
         key: String,
     ): String? {
-        val pattern = Regex("""<string\s+name="$key"[^>]*>(.*?)</string>""")
+        val pattern = Regex("""<string\s+name="$key"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
         return pattern.find(text)?.groupValues?.get(1)
     }
 

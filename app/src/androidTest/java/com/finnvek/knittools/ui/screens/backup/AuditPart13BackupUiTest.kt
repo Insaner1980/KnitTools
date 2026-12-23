@@ -30,6 +30,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.backup.BackupError
 import com.finnvek.knittools.data.backup.BackupPreview
+import com.finnvek.knittools.ui.assertDialogLayout
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -103,7 +104,7 @@ class AuditPart13BackupUiTest {
                 }
             }
         }
-        for (locale in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "nb", "da", "nl")) {
+        for (locale in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "ja", "ko", "nb", "da", "nl")) {
             for (night in listOf(false, true)) {
                 val config =
                     Configuration(
@@ -130,7 +131,9 @@ class AuditPart13BackupUiTest {
                     .assertHeightIsAtLeast(48.dp)
                     .performClick()
                 assertEquals(before, confirmed)
-                compose.onNodeWithText(label(R.string.backup_confirm_message)).assertIsDisplayed()
+                val message = compose.onNodeWithText(label(R.string.backup_confirm_message))
+                if (width == 320 || fontScale == 2f) message.assertDialogLayout(fontScale, width.dp)
+                message.assertIsDisplayed()
                 compose.onNodeWithText(label(R.string.backup_replace)).assertIsDisplayed().performClick()
                 compose.runOnIdle { assertEquals(before + 1, confirmed) }
                 compose.runOnIdle { state.value = BackupUiState(error = BackupError.CORRUPT) }

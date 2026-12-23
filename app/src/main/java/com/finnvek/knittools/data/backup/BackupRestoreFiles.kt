@@ -5,6 +5,8 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.core.net.toUri
 import com.finnvek.knittools.data.storage.AppFileStorage
+import com.finnvek.knittools.data.storage.PdfPageRenderer
+import com.finnvek.knittools.data.storage.validatePhoto
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonElement
@@ -79,6 +81,29 @@ internal class BackupRestoreFiles(
         row[column] = JsonPrimitive(file.toUri().toString())
     }
 
+    fun validateMedia(check: () -> Unit) {
+        val checked = mutableSetOf<Pair<File, Boolean>>()
+        copies.forEach { (target, source) ->
+            check()
+            val pdf = target.extension == "pdf"
+            if (!checked.add(source to pdf)) return@forEach
+            val readable =
+                try {
+                    if (pdf) {
+                        PdfPageRenderer(context, source.toUri()).use { renderer ->
+                            renderer.renderPage(0, PREVIEW_SIZE, PREVIEW_SIZE).recycle()
+                        }
+                    } else {
+                        validatePhoto(source)
+                    }
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            BackupFormat.requireValid(readable, BackupError.VALIDATION)
+        }
+    }
+
     fun journal(oldUris: Set<String>): File {
         val oldFiles = oldUris.mapNotNull { AppFileStorage.resolveAppOwnedFile(context, it.toUri()) }
         val paths = (oldFiles + copies.keys).map { it.canonicalPath }.distinct()
@@ -134,6 +159,7 @@ internal class BackupRestoreFiles(
     }
 
     companion object {
+        private const val PREVIEW_SIZE = 128
         const val JOURNAL = "restore-files.json"
 
         fun cleanup(

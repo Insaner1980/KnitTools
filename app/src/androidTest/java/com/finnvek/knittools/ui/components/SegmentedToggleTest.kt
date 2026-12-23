@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.components
 
 import android.graphics.Bitmap
+import android.icu.text.BreakIterator
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -39,6 +40,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.util.Locale
 
 class SegmentedToggleTest {
     @get:Rule
@@ -213,11 +215,12 @@ class SegmentedToggleTest {
             }
         }
         val minimumTarget = with(composeRule.density) { ComponentDimens.SegmentedItemMinHeight.toPx() }
-        val locales = listOf("en", "da", "de", "es", "fi", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv")
+        val locales = listOf("en", "da", "de", "es", "fi", "fr", "it", "ja", "ko", "nb", "nl", "pt", "pt-BR", "sv")
         val issues = mutableListOf<String>()
         val arguments = InstrumentationRegistry.getArguments()
         for ((languageIndex, locale) in locales.withIndex()) {
             val resources = context.localizedTestContext(locale)
+            val lineBreaks = BreakIterator.getLineInstance(Locale.forLanguageTag(locale))
             for (group in sections) {
                 val isEvidence =
                     (locale == "fr" && group.name == "yarn-status") ||
@@ -230,7 +233,8 @@ class SegmentedToggleTest {
                 composeRule.runOnIdle { fixture = Fixture(options, group.inset, dark) }
                 for ((index, title) in options.withIndex()) {
                     try {
-                        checkOption(index, title, minimumTarget)
+                        lineBreaks.setText(title)
+                        checkOption(index, title, minimumTarget, lineBreaks)
                     } catch (failure: AssertionError) {
                         issues += "$locale / ${group.name} / $title: ${failure.message}"
                     }
@@ -252,6 +256,7 @@ class SegmentedToggleTest {
         index: Int,
         title: String,
         minimumTarget: Float,
+        lineBreaks: BreakIterator,
     ) {
         val optionTag = "${PREFIX}_option_$index"
         val option = composeRule.onNodeWithTag(optionTag).assertIsDisplayed()
@@ -288,10 +293,10 @@ class SegmentedToggleTest {
                     "Line $line crosses its label",
                     text.getLineLeft(line) >= -1f && text.getLineRight(line) <= text.size.width + 1,
                 )
-                val end = text.getLineEnd(line, visibleEnd = true)
+                val end = text.getLineEnd(line)
                 assertTrue(
-                    "Word breaks at offset $end (selected=$selected)",
-                    words.findAll(title).none { end in (it.range.first + 1)..it.range.last },
+                    "Invalid line break at offset $end (selected=$selected)",
+                    lineBreaks.isBoundary(end),
                 )
             }
         }
@@ -330,6 +335,5 @@ class SegmentedToggleTest {
 
         // ScrollableFormDialog uses 83% of the window, then applies 24 dp per side.
         val dialogInset = (360.dp - 360.dp * 0.83f) / 2 + 24.dp
-        val words = Regex("""[\p{L}\p{M}\p{N}]+(?:['\u2019][\p{L}\p{M}]+)*""")
     }
 }

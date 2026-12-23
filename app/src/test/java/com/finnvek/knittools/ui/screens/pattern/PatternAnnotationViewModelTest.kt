@@ -11,6 +11,7 @@ import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
+import com.finnvek.knittools.data.storage.PatternPdfDestination
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitException
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitReason
 import com.finnvek.knittools.data.storage.PatternPdfExportProgress
@@ -47,7 +48,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -57,6 +57,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -1437,7 +1439,7 @@ class PatternAnnotationDocumentSelectionTest {
             route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
             val exporter = mockk<PatternPdfExporter>(relaxed = true)
             val sourceUri = mockk<Uri>()
-            val destinationUri = mockk<Uri>()
+            val destinationUri = PatternPdfDestination("pattern.pdf", share = false)
             val style = mockk<PatternAnnotationRenderStyle>()
             val allAnnotations = listOf(31L, 32L, 41L, 42L).map { annotation(layerId = it, page = 0) }
             coEvery { route.layerRepository.getOrCreateMasterLayer(13L, secondaryKey) } returns
@@ -1461,7 +1463,7 @@ class PatternAnnotationDocumentSelectionTest {
             coVerify(exactly = 1) {
                 exporter.export(
                     sourceUri = sourceUri,
-                    destinationUri = destinationUri,
+                    destination = destinationUri,
                     annotations = allAnnotations.filter { it.layerId == 32L || it.layerId == 42L },
                     trackerHighlights = emptyMap(),
                     style = style,
@@ -1556,7 +1558,7 @@ class PatternAnnotationDocumentSelectionTest {
             coVerify(exactly = 1) {
                 fixture.exporter.export(
                     sourceUri = fixture.sourceUri,
-                    destinationUri = fixture.destinationUri,
+                    destination = fixture.destinationUri,
                     annotations = trackers,
                     trackerHighlights =
                         match { highlights ->
@@ -1620,7 +1622,8 @@ class PatternAnnotationDocumentSelectionTest {
         }
 
     @Test
-    fun `failed preflight does not request SAF destination`() = runTest { verifyPreflightDestination(fails = true) }
+    fun `failed preflight does not request an export destination`() =
+        runTest { verifyPreflightDestination(fails = true) }
 
     @Test
     fun `successful preflight emits a destination request`() = runTest { verifyPreflightDestination(fails = false) }
@@ -1648,7 +1651,7 @@ class PatternAnnotationDocumentSelectionTest {
         val viewModel = route.viewModel(pdfExporter = exporter)
         advanceUntilIdle()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.exportDestinationRequests.collect { destinationRequests += it }
+            viewModel.exportDestinationRequests.filterNotNull().collect { destinationRequests += it }
         }
 
         val context = PatternPdfExportContext(sourceUri, route.projectOwner, 51L)
@@ -2305,6 +2308,7 @@ class PatternAnnotationTextReadTest {
             coEvery { exporter.export(any(), any(), any(), any(), any(), any()) } coAnswers {
                 progress = arg(5)
                 finishExport.await()
+                mockk<Uri>()
             }
             coEvery {
                 fixture.route.annotationRepository.getForLayersForExport(any(), any(), any())
@@ -2315,7 +2319,8 @@ class PatternAnnotationTextReadTest {
             val text = fixture.rows.value.single()
             val point = NormalizedPatternPoint(0.3f, 0.3f)
             fixture.vm.selectAnnotationAt(point)
-            exportToDestination(fixture.vm, mockk(), mockk(), mockk())
+            val target = PatternPdfDestination("pattern.pdf", share = false)
+            exportToDestination(fixture.vm, mockk(), target, mockk())
             runCurrent()
 
             val read = CompletableDeferred<PatternAnnotation>()
@@ -2598,14 +2603,18 @@ class PatternAnnotationExportOwnershipTest {
             val delivered = mutableListOf<String>()
             val collector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    fixture.vm.exportDestinationRequests.collect { delivered += it }
+                    fixture.vm.exportDestinationRequests
+                        .filterNotNull()
+                        .collect { delivered += it }
                 }
             assertEquals(listOf(request), delivered)
             assertTrue(fixture.vm.launchExportDestination(request, fixture.context))
             assertFalse(fixture.vm.launchExportDestination(request, fixture.context))
             collector.cancel()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                fixture.vm.exportDestinationRequests.collect { delivered += it }
+                fixture.vm.exportDestinationRequests
+                    .filterNotNull()
+                    .collect { delivered += it }
             }
             runCurrent()
             assertEquals(listOf(request), delivered)
@@ -2627,19 +2636,20 @@ class PatternAnnotationExportOwnershipTest {
         }
 
     @Test
-    fun `a rejected picker destination fails only its current request`() =
+    fun `a finished share is delivered once and is cleared on document change`() =
         runTest {
             val fixture = ExportFixture(this)
-            val request = fixture.ready()
-            fixture.vm.rejectExportDestination("stale")
-            assertFalse(fixture.vm.uiState.value.exportFailed)
-            fixture.vm.rejectExportDestination(request)
+            fixture.deliver(fixture.ready(), PatternPdfDestination("my.pdf", share = true))
             runCurrent()
+            val result = fixture.vm.exportResults.first()
+            assertTrue(fixture.vm.consumeExportResult(result))
+            assertFalse(fixture.vm.consumeExportResult(result))
 
-            assertTrue(fixture.vm.uiState.value.exportFailed)
-            assertFalse(fixture.vm.uiState.value.isExporting)
-            assertTrue(fixture.exports.isEmpty())
-            coVerify(exactly = 0) { fixture.exporter.removeEmptyDestination(any(), any()) }
+            fixture.deliver(fixture.ready(), PatternPdfDestination("other.pdf", share = true))
+            runCurrent()
+            val download = fixture.vm.exportResults.first()
+            fixture.switchToB()
+            assertFalse(fixture.vm.consumeExportResult(download))
         }
 
     @Test
@@ -2696,7 +2706,7 @@ class PatternAnnotationExportOwnershipTest {
         }
 
     @Test
-    fun `recreated viewer rebinds the same context and completes its existing picker request once`() =
+    fun `recreated viewer rebinds the same context and completes its existing destination request once`() =
         runTest {
             val fixture = ExportFixture(this)
             val request = fixture.ready()
@@ -2929,7 +2939,7 @@ class PatternAnnotationExportOwnershipTest {
             freshGate.await()
         }
         val fresh = fixture.ready()
-        fixture.deliver(fresh, destination = mockk())
+        fixture.deliver(fresh, destination = PatternPdfDestination("fresh.pdf", share = false))
         runCurrent()
         fixture.deliver(old, destination = null)
         oldGate.complete(Unit)
@@ -2953,7 +2963,7 @@ class PatternAnnotationExportOwnershipTest {
             runCurrent()
             fixture.switchToB()
             fixture.onExport = { throw IOException("current failure") }
-            fixture.deliver(fixture.ready(), destination = mockk())
+            fixture.deliver(fixture.ready(), destination = PatternPdfDestination("fresh.pdf", share = false))
             runCurrent()
             assertTrue(fixture.vm.uiState.value.exportFailed)
             gate.complete(Unit)
@@ -3115,7 +3125,7 @@ class PatternAnnotationExportDestinationTest {
     }
 
     @Test
-    fun `context invalidated during immediate annotation read cleans the accepted destination`() =
+    fun `context invalidated during immediate annotation read creates no destination`() =
         runTest {
             val fixture = ExportFixture(this)
             val request = fixture.ready()
@@ -3127,46 +3137,42 @@ class PatternAnnotationExportDestinationTest {
             fixture.deliver(request)
             runCurrent()
 
-            coVerify(exactly = 1) { fixture.exporter.removeEmptyDestination(fixture.source, fixture.destination) }
+            coVerify(exactly = 0) { fixture.exporter.export(any(), any(), any(), any(), any(), any()) }
             assertTrue(fixture.exports.isEmpty())
             assertFalse(fixture.vm.uiState.value.exportFailed)
         }
 
     @Test
-    fun `failed annotation read after destination selection removes only an empty destination`() =
+    fun `failed annotation read creates no output`() =
         runTest { verifyDestinationAfterReadFailure(IOException("annotation read failed")) }
 
     @Test
-    fun `cancelled annotation read after destination selection removes only an empty destination`() =
+    fun `cancelled annotation read creates no output`() =
         runTest { verifyDestinationAfterReadFailure(CancellationException("annotation read cancelled")) }
 
     @Test
-    fun `cancellation before exporter IO starts removes only the distinct empty destination`() =
+    fun `cancellation before exporter IO starts creates no public or private output`() =
         runTest {
             val exporter = realExporter()
-            val source = temporaryFolder.newFile("source.pdf")
-            val existing = temporaryFolder.newFile("existing.pdf").apply { writeText("Existing PDF") }
-            val empty = temporaryFolder.newFile("new.pdf")
+            val source = temporaryFolder.newFile("source.pdf").apply { writeText("Original PDF") }
             val sourceUri = fileUri(source)
             val style = mockk<PatternAnnotationRenderStyle>()
-
-            for (target in listOf(existing, source, empty)) {
+            for (share in listOf(false, true)) {
                 val job =
                     launch(start = CoroutineStart.UNDISPATCHED) {
-                        exporter.export(sourceUri, fileUri(target), emptyList(), emptyMap(), style) {}
+                        val output = PatternPdfDestination(source.name, share)
+                        exporter.export(sourceUri, output, emptyList(), emptyMap(), style) {}
                     }
                 job.cancel()
                 job.join()
                 assertTrue(job.isCancelled)
+                assertEquals("Original PDF", source.readText())
+                assertEquals(listOf(source), temporaryFolder.root.listFiles()?.toList())
             }
-
-            assertTrue(source.isFile)
-            assertEquals("Existing PDF", existing.readText())
-            assertFalse(empty.exists())
         }
 
     @Test
-    fun `same destination stays reserved until cancelled export cleanup finishes`() =
+    fun `cancelled export cleanup cannot consume a new export with the same display name`() =
         runTest {
             val fixture = ExportFixture(this)
             val cleanup = CompletableDeferred<Unit>()
@@ -3175,16 +3181,13 @@ class PatternAnnotationExportDestinationTest {
             runCurrent()
             fixture.switchToB()
             fixture.onExport = {}
-            fixture.deliver(fixture.ready())
+            fixture.deliver(fixture.ready(), PatternPdfDestination("name.pdf", share = true))
             runCurrent()
-            assertEquals(1, fixture.exports.size)
-            assertTrue(fixture.vm.uiState.value.exportFailed)
-            coVerify(exactly = 0) { fixture.exporter.removeEmptyDestination(any(), any()) }
+            val fresh = fixture.vm.exportResults.first()
             cleanup.complete(Unit)
             runCurrent()
-            fixture.deliver(fixture.ready())
-            runCurrent()
             assertEquals(2, fixture.exports.size)
+            assertTrue(fixture.vm.consumeExportResult(fresh))
             assertFalse(fixture.vm.uiState.value.exportFailed)
         }
 
@@ -3198,28 +3201,17 @@ class PatternAnnotationExportDestinationTest {
     }
 
     private fun TestScope.verifyDestinationAfterReadFailure(failure: Exception) {
-        val exporter = spyk(realExporter())
-        val fixture = ExportFixture(this, exporter = exporter)
-        val source = temporaryFolder.newFile("source.pdf").apply { writeText("Original PDF") }
-        every { fixture.source.scheme } returns "file"
-        every { fixture.source.path } returns source.absolutePath
-        val existing = temporaryFolder.newFile("existing.pdf").apply { writeText("Existing PDF") }
-        val empty = temporaryFolder.newFile("new.pdf")
-        val annotations = fixture.route.annotationRepository
-
-        for (target in listOf(existing, empty)) {
+        val fixture = ExportFixture(this)
+        for (share in listOf(false, true)) {
+            val annotations = fixture.route.annotationRepository
             coEvery { annotations.getForLayersForExport(any(), any(), any()) } returns emptyList()
             val request = fixture.ready()
             coEvery { annotations.getForLayersForExport(any(), any(), any()) } throws failure
-            fixture.deliver(request, destination = fileUri(target))
+            fixture.deliver(request, PatternPdfDestination("name.pdf", share))
             runCurrent()
             assertTrue(fixture.exports.isEmpty())
             assertEquals(failure !is CancellationException, fixture.vm.uiState.value.exportFailed)
         }
-
-        assertEquals("Original PDF", source.readText())
-        assertEquals("Existing PDF", existing.readText())
-        assertFalse("The picker-created file remained empty after export stopped", empty.exists())
     }
 
     private fun fileUri(file: File): Uri =
@@ -3239,7 +3231,7 @@ private class ExportFixture(
     val route = projectRoute()
     val analytics = mockk<UsageAnalytics>(relaxed = true)
     val source = mockk<Uri>()
-    val destination = mockk<Uri>()
+    val destination = PatternPdfDestination("name.pdf", share = false)
     val style = mockk<PatternAnnotationRenderStyle>()
     var context =
         PatternPdfExportContext(
@@ -3279,6 +3271,7 @@ private class ExportFixture(
         coEvery { exporter.export(any(), any(), any(), any(), any(), any()) } coAnswers {
             exports += ExportCall(firstArg(), thirdArg())
             onExport(arg(5))
+            mockk<Uri>()
         }
         vm =
             if (library) {
@@ -3295,7 +3288,7 @@ private class ExportFixture(
                 route.viewModel(exporter, analytics)
             }
         scope.backgroundScope.launch(UnconfinedTestDispatcher(scope.testScheduler)) {
-            vm.exportDestinationRequests.collect { requests += it }
+            vm.exportDestinationRequests.filterNotNull().collect { requests += it }
         }
         scope.runCurrent()
         vm.setExportContext(context)
@@ -3313,7 +3306,7 @@ private class ExportFixture(
 
     fun deliver(
         id: String,
-        destination: Uri? = this.destination,
+        destination: PatternPdfDestination? = this.destination,
     ) = vm.exportAnnotatedPdf(id, context, destination, style)
 
     fun switchToB(
@@ -3387,7 +3380,7 @@ private class ProjectRoute(
 private fun TestScope.exportToDestination(
     viewModel: PatternAnnotationViewModel,
     sourceUri: Uri,
-    destinationUri: Uri,
+    destinationUri: PatternPdfDestination,
     style: PatternAnnotationRenderStyle,
     documentId: Long = 51L,
 ) {
@@ -3396,7 +3389,7 @@ private fun TestScope.exportToDestination(
     val requests = mutableListOf<String>()
     val collector =
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.exportDestinationRequests.collect { requests += it }
+            viewModel.exportDestinationRequests.filterNotNull().collect { requests += it }
         }
     viewModel.setExportContext(context)
     viewModel.requestAnnotatedPdfExport(context)
@@ -3410,7 +3403,7 @@ private data class PdfExportFixture(
     val route: ProjectRoute = projectRoute(),
     val exporter: PatternPdfExporter = mockk(relaxed = true),
     val sourceUri: Uri = mockk(),
-    val destinationUri: Uri = mockk(),
+    val destinationUri: PatternPdfDestination = PatternPdfDestination("target.pdf", share = false),
     val style: PatternAnnotationRenderStyle = mockk(),
 )
 

@@ -368,7 +368,11 @@ private fun LazyListScope.projectBreakdownSection(
         // Suodatettuna listaosio jää pois, mutta "viimeksi" on ainoa tieto jota
         // hero, tilastot tai kaavio eivät kerro.
         insightsItem("last-worked") {
-            InsightsLastWorkedNote(project = uiState.timePerProject.first(), today = uiState.rangeEnd)
+            InsightsLastWorkedNote(
+                project = uiState.timePerProject.first(),
+                today = uiState.rangeEnd,
+                showProgress = !uiState.rowMetricsAvailable || uiState.totalRows <= 0,
+            )
         }
     } else {
         insightsItem("projects-heading") {

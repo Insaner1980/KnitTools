@@ -95,10 +95,13 @@ abstract class NotesEditorTestFixture {
 
     protected fun createEditor(
         savedStateHandle: SavedStateHandle = SavedStateHandle(mapOf("projectId" to 1L)),
-        draftStorage: NotesDraftStorage = mockk(),
-    ): NotesEditorViewModel =
-        NotesEditorViewModel(repository, proManager, applicationScope, savedStateHandle, draftStorage)
+        draftStorage: NotesDraftStorage = mockk(relaxed = true),
+        recoverableId: UUID? = null,
+    ): NotesEditorViewModel {
+        coEvery { draftStorage.findRecoverable(1L) } returns recoverableId
+        return NotesEditorViewModel(repository, proManager, applicationScope, savedStateHandle, draftStorage)
             .also(editors::add)
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -614,7 +617,8 @@ class NotesEditorSaveRecoveryTest : NotesEditorTestFixture() {
             val fileId = UUID.fromString(requireNotNull(handle.get<String>("notesDraftFileId")))
             assertEquals(notes, files[fileId]?.notes)
             assertEquals("Base", files[fileId]?.baseNotes)
-            coVerify(exactly = 1) { repository.getProject(1L) }
+            // Both the draft cleanup check and the shutdown reconciliation can fail independently.
+            coVerify(exactly = 2) { repository.getProject(1L) }
             val external = "Base external"
             every { repository.observeProject(1L) } returns flowOf(project.copy(notes = external))
             coEvery { repository.saveProjectNotes(1L, "Base", notes, false) } answers {
@@ -1045,15 +1049,15 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
 
     @Test
     fun `failed final save restores a reconciled draft that grew too large for saved state`() =
-        verifyRestoredCorrection("Base" + " external".repeat(2_000), expectFile = true)
+        verifyRestoredCorrection("Base" + " external".repeat(2_000))
 
     @Test
     fun `failed final save restores a reconciled draft that still fits inline`() =
-        verifyRestoredCorrection("Base external", expectFile = false)
+        verifyRestoredCorrection("Base external")
 
     @Test
     fun `failed file and database writes restore the correction against the stored note`() =
-        verifyRestoredCorrection("Base" + " external".repeat(2_000), expectFile = true, fileWriteSucceeds = false)
+        verifyRestoredCorrection("Base" + " external".repeat(2_000), fileWriteSucceeds = false)
 
     @Test
     fun `a recovery patch applies only to the matching note and recognizes an already saved result`() {
@@ -1101,7 +1105,6 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
 
     private fun verifyRestoredCorrection(
         external: String,
-        expectFile: Boolean,
         fileWriteSucceeds: Boolean = true,
     ) = runTest {
         val project = CounterProject(id = 1L, name = "Test", notes = "Base", notesCreated = true)
@@ -1137,13 +1140,10 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { repository.saveProjectNotes(1L, stored, corrected, false) }
-        val fileId = handle.get<String>("notesDraftFileId")
-        assertEquals(expectFile, fileId != null)
-        if (fileId == null) {
-            assertEquals(corrected, handle.get<String>("notesDraft"))
-            assertEquals(stored, handle.get<String>("notesDraftBase"))
-        } else if (fileWriteSucceeds) {
+        val fileId = requireNotNull(handle.get<String>("notesDraftFileId"))
+        if (fileWriteSucceeds) {
             val persisted = files.getValue(UUID.fromString(fileId))
+            assertTrue(persisted.recoverable)
             assertEquals(corrected, persisted.notes)
             assertEquals(stored, persisted.baseNotes)
             assertNull(handle.get<String>("notesDraft"))
@@ -1154,8 +1154,9 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
         every { repository.observeProject(1L) } returns flowOf(project.copy(notes = stored))
         coEvery { repository.saveProjectNotes(1L, stored, corrected, false) } returns
             ProjectNotesSaveResult.Saved(project.copy(notes = corrected))
-        val restoredHandle = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
-        val restored = createEditor(restoredHandle, storage)
+        val snapshot = if (fileWriteSucceeds) setOf("projectId") else handle.keys()
+        val restoredHandle = SavedStateHandle(snapshot.associateWith { handle.get<Any>(it) })
+        val restored = createEditor(restoredHandle, storage, files.keys.singleOrNull())
         runCurrent()
         assertEquals(corrected, restored.uiState.value.notes)
         advanceUntilIdle()

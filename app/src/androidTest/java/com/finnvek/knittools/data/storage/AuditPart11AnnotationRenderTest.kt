@@ -11,7 +11,6 @@ import com.finnvek.knittools.domain.model.FreehandPayload
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -36,11 +35,9 @@ class AuditPart11AnnotationRenderTest {
                 val pen = stroke(1, PatternAnnotationKind.FREEHAND, 0.25f, Color.BLACK)
                 val highlighter = stroke(2, PatternAnnotationKind.HIGHLIGHTER, 0.5f, Color.YELLOW)
                 val erased = stroke(3, PatternAnnotationKind.FREEHAND, 0.75f, Color.RED)
-                val exporter =
-                    PatternPdfExporter.createForTest(context, Dispatchers.IO, cacheSpaceProvider = { Long.MAX_VALUE })
                 for (annotations in listOf(listOf(pen, highlighter, erased), listOf(pen, highlighter))) {
                     val destination = File(directory, "export-${annotations.size}.pdf")
-                    exporter.export(source.toUri(), destination.toUri(), annotations, emptyMap(), style()) {}
+                    exportShareForTest(source, destination, annotations, style())
                     PdfPageRenderer(context, destination.toUri()).use { renderer ->
                         val exported = renderer.renderPage(0, targetWidth = 600, maxBitmapDimension = 800)
                         val canvasBitmap = Bitmap.createBitmap(600, 800, Bitmap.Config.ARGB_8888)

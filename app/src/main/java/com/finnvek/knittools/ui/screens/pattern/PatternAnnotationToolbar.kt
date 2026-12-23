@@ -370,7 +370,7 @@ private fun PatternTextEditorDialog(
                     enabled = !isSaving,
                 )
                 if (textConflict) {
-                    Text(stringResource(R.string.pattern_annotation_write_failed))
+                    Text(stringResource(R.string.pattern_annotation_text_conflict))
                 } else if (writeFailed) {
                     Text(stringResource(writeFailureRes))
                 }

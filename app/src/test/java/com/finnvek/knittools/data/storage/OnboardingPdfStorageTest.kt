@@ -25,7 +25,8 @@ class OnboardingPdfStorageTest {
     @Test fun metadataFailureStillCopiesTheReadablePdfWithFallbackName() =
         runTest {
             assertCopiesWithFallbackName()
-            verify(exactly = 1) { resolver.releasePersistableUriPermission(uri, any()) }
+            verify(exactly = 0) { resolver.takePersistableUriPermission(uri, any()) }
+            verify(exactly = 0) { resolver.releasePersistableUriPermission(uri, any()) }
         }
 
     private val context = mockk<Context>()
@@ -66,7 +67,7 @@ class OnboardingPdfStorageTest {
         assertEquals("file:///copy.pdf" to "pattern.pdf", storage.copy("content://provider/pattern"))
     }
 
-    @Test fun `acquired grant is released when copy is cancelled`() =
+    @Test fun `cancelled copy leaves temporary picker permissions untouched`() =
         runTest {
             coEvery { documents.copyPdfToInternal(any(), any(), any(), any()) } throws
                 CancellationException("cancelled")
@@ -74,7 +75,8 @@ class OnboardingPdfStorageTest {
             assertTrue(
                 runCatching { storage.copy("content://provider/pattern") }.exceptionOrNull() is CancellationException,
             )
-            verify(exactly = 1) { resolver.releasePersistableUriPermission(uri, any()) }
+            verify(exactly = 0) { resolver.takePersistableUriPermission(uri, any()) }
+            verify(exactly = 0) { resolver.releasePersistableUriPermission(uri, any()) }
         }
 
     @Test fun `a provider cleanup failure does not discard a successful private copy`() =

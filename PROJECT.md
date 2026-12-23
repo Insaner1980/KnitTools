@@ -566,7 +566,7 @@ A failed freehand write retains a retryable stroke with its original edit contex
 
 **Editing existing text.** Selecting an editable text-box annotation exposes **Edit text**, which reuses the text editor with its existing content. Save updates that same annotation; Cancel leaves persisted content unchanged. The project overlay is editable, while a reusable Library master remains read-only inside a project. The master can be edited in its owning Library viewer. Blank text cannot be saved; repository validation also enforces the versioned payload and page budgets. Successful changes participate in the existing Undo/Redo history. The editor stays bound to its original target rather than following a later selection; see [the editing contract](#editing-existing-text-annotations) for stale-context and concurrent-write handling. This changes app-owned text-box annotations, not the PDF's original embedded text.
 
-**Export.** Marked PDF export uses SAF `CreateDocument(application/pdf)`. It renders bounded pages to a complete cache PDF before copying to the selected destination. It preserves the source, reports progress and cleans the temporary file. The output is rasterized, so searchable text, vectors and links from the source PDF are lost. Reading guides and bookmarks are omitted. [Export budgets and failure behavior](#annotated-export-budgets-and-failure-behavior)
+**Export.** Marked PDF export uses MediaStore Downloads or Android sharing. It renders a complete PDF privately before creating a pending download or handing a read-only URI to another app. It preserves the source, reports progress and cleans the temporary file. The output is rasterized, so searchable text, vectors and links from the source PDF are lost. Reading guides and bookmarks are omitted. [Export budgets and failure behavior](#annotated-export-budgets-and-failure-behavior)
 
 **Camera/gallery.** Photo-to-PDF creation uses photo/PDF wording, not a document scanner claim. Camera captures and Photo Picker images are immediately copied into a private session, ordered in a restorable ViewModel draft, bounded/decoded, and converted page by page. Limits: 20 pages, 25 MiB/image, 200 MiB/session, 1,800-pixel long edge, 32 MiB reserve. Animated images are rejected; transparency is flattened onto white. Camera and gallery photo-to-PDF entry points are gated by `PATTERN_CAMERA_SCAN`; document import/reading is separate. Gallery's narrow/large-font provider fallback is described under storage/accessibility.
 
@@ -632,15 +632,15 @@ Sources: [PatternAnnotationToolbar.kt](app/src/main/java/com/finnvek/knittools/u
 
 The exporter uses a source-side ceiling of 14,400 pixels, maximum 100 pages, rendered bitmap side 1,800, at most 3.24 million pixels/page and 48.6 million total. Annotation export caps include 2,000 annotations, 16 MiB payload, 250,000 work units, and 20,000 tracker work units. The temporary PDF is capped at 200 MiB, with 32 MiB reserve (232 MiB combined admission requirement).
 
-Marked export renders one bitmap at a time. Android `PdfDocument` retains its page representation until writing. The following boundaries apply once the user selects a destination. [PatternPdfExporter.kt](app/src/main/java/com/finnvek/knittools/data/storage/PatternPdfExporter.kt) and [IncompleteDestination.kt](app/src/main/java/com/finnvek/knittools/data/storage/IncompleteDestination.kt)
+Marked export renders one bitmap at a time. Android `PdfDocument` retains its page representation until writing. [PatternPdfExporter.kt](app/src/main/java/com/finnvek/knittools/data/storage/PatternPdfExporter.kt) renders privately. [PatternPdfDestination.kt](app/src/main/java/com/finnvek/knittools/data/storage/PatternPdfDestination.kt) accepts a display name and an output choice. It never opens a caller-supplied destination URI.
 
 | Point of failure | Destination handling |
 | --- | --- |
-| The annotation read fails, the owner changes, or cancellation precedes exporter IO | The ViewModel or exporter attempts to remove a distinct, verifiably empty destination. A pre-existing nonempty file or one of unknown size is preserved at this stage. |
-| Rendering or validation fails before copying | The exporter cleans its private temporary file. An initially empty output is eligible for best-effort removal. |
-| Copying fails after the destination stream opens | Immediately before opening the stream in truncate mode, the exporter checks the destination size. Only a confirmed empty destination is eligible for deletion on failure. A nonempty or unknown-size destination keeps its entry, but its previous bytes may already have been truncated or partly overwritten. A provider may also refuse deletion of a new partial file. |
+| Reading, rendering or validation fails | No public entry is created. The private temporary file is cleaned up. |
+| Copying to Downloads fails | Only a newly inserted pending row is used on the selected mounted volume. The exporter checks remaining bytes against free space on the destination descriptor and preserves the 32 MiB reserve. It stays pending until the closed file size matches the completed PDF. On failure the app attempts to delete only its pending row. Publication queues confirmation independently of the reader lifecycle. |
+| The user cancels sharing or the receiver fails | The receiving app controls upload. Only the completed copy is shared with temporary read permission. The app prunes share copies older than one day at startup and on later shares to allow delayed reads. |
 
-Before export, the destination is rejected if it is the same URI or a recognizable canonical local/app-owned file alias of the source, including supported FileProvider aliases. This prevents the output copy from truncating its own input. Unknown aliasing inside a third-party provider remains outside that proof. Export is rasterized page by page, so it is not a lossless editable-vector PDF round trip.
+Export is rasterized page by page, so it is not a lossless editable-vector PDF round trip.
 
 ### Import and cleanup decision points
 
@@ -2076,11 +2076,12 @@ Deleting a project cascades its history, sessions/active session, reminders, pho
 | `files/progress_photos/<projectId>` | Durable project progress images |
 | `files/yarn_photos/<cardId>` | Durable private yarn-card images |
 | `cache/pattern_exports` | Temporary annotated export PDFs |
+| `cache/shared_pattern_pdfs` | Finished PDFs available for deferred reading by selected share targets |
 | `cache/web_pdf_downloads` | Temporary HTTPS website download files before private import |
 | `noBackupFilesDir/manual-backup/<UUID>` | Validated export/preview/restore staging and recovery files |
 | `noBackupFilesDir/notes-draft-<projectId>-<UUID>.json` | Large draft and merge base used for editor recovery. Manual backup reads committed Room notes |
 
-Only pattern-capture and progress-photo paths are FileProvider-exposed. Yarn photos and pattern PDFs are not broad share roots. Historical `patterns/...` and yarn FileProvider URIs remain internally resolvable for read/cleanup compatibility without restoring those roots to exported provider paths. [file_paths.xml](app/src/main/res/xml/file_paths.xml) and manifest authority must remain aligned with the helper.
+FileProvider exposes pattern captures, progress photos and the dedicated cache/shared_pattern_pdfs directory for completed exports. Yarn photos and pattern PDFs are not broad share roots. Historical `patterns/...` and yarn FileProvider URIs remain internally resolvable for read/cleanup compatibility without restoring those roots to exported provider paths. [file_paths.xml](app/src/main/res/xml/file_paths.xml) and manifest authority must remain aligned with the helper.
 
 Pattern import uses SAF `OpenDocument(application/pdf)` and persistable URI grants where available, then creates a unique private copy, validates at least one PDF page, reserves disk space, and cleans failed/cancelled copies. Website download and private PDF import independently enforce 100 MiB ceilings. The private copy also requires the 32 MiB space reserve. Image-to-PDF and backup use their own budgets. Copied labels/filenames are cleaned by `PatternDisplayNames` and bounded filename logic (180-character PDF filename limit).
 

@@ -916,6 +916,49 @@ class BackupRepositoryTest {
             assertFalse(File(directory, "live.db.recovered-1").exists())
         }
 
+    @Test fun retryCannotCommitWhilePreviousRecoveryStillNeedsDirectorySync() =
+        runBlocking {
+            seed()
+            val archive = File(directory, "good.knittools-backup")
+            repository.export(archive.toUri())
+            db.close()
+            val file = File(directory, "live.db")
+            file.writeBytes(ByteArray(4096) { 0x5a })
+            val published = File(directory, "live.db.recovered-1")
+            val allowSync =
+                java.util.concurrent.atomic
+                    .AtomicBoolean(false)
+            db =
+                Room
+                    .databaseBuilder(context, KnitToolsDatabase::class.java, file.path)
+                    .openHelperFactory { configuration ->
+                        RecoverableOpenHelper(
+                            configuration,
+                            syncDirectory = {
+                                if (published.isFile && !allowSync.get()) throw ErrnoException("fsync", OsConstants.EIO)
+                                Os.fsync(it)
+                            },
+                            renameFile = { from, to ->
+                                if (from == published.path) throw ErrnoException("rename", OsConstants.EIO)
+                                Os.rename(from, to)
+                            },
+                        )
+                    }.build()
+            repository = createRepository(ContentResolverBackupProviderIo(context))
+            assertTrue(runCatching { db.openHelper.writableDatabase }.isFailure)
+            prepare(archive.toUri())
+            expectBackupFailure(BackupError.RESTORE) { repository.restore(selectionId) }
+            assertTrue(published.isFile)
+            val recoveredId = number("SELECT MIN(id) FROM counter_projects")
+            prepare(archive.toUri())
+            expectBackupFailure(BackupError.RESTORE) { repository.restore(selectionId) }
+            assertEquals(recoveredId, number("SELECT MIN(id) FROM counter_projects"))
+            allowSync.set(true)
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertTrue(number("SELECT COUNT(*) FROM counter_projects") > 0L)
+        }
+
     @Test fun recoveredDatabaseKeepsPredecessorAttachmentsAcrossRestartsAndJournalCleanup() =
         runBlocking {
             seed()
@@ -1439,6 +1482,11 @@ class BackupRepositoryTest {
                         assertTrue(pdfBytes.getValue(oldUri).contentEquals(file.readBytes()))
                         expected["localPdfUri"] = newUri
                     }
+                    if (table in setOf("pattern_annotations", "saved_patterns") && old["updatedAt"] == Long.MAX_VALUE) {
+                        val revision = actual.getValue("updatedAt") as Long
+                        assertTrue(revision in 1..System.currentTimeMillis())
+                        expected["updatedAt"] = revision
+                    }
                     assertEquals(table, expected, actual)
                 }
             }
@@ -1468,7 +1516,7 @@ class BackupRepositoryTest {
             rewriteTableValue(
                 archive,
                 "counter_projects",
-                "notes",
+                "name",
                 oversized,
             )
 
@@ -1483,7 +1531,7 @@ class BackupRepositoryTest {
             rewriteTableValue(
                 staged,
                 "counter_projects",
-                "notes",
+                "name",
                 oversized,
             )
 
@@ -1638,21 +1686,29 @@ class BackupRepositoryTest {
             )
         }
 
-    @Test fun exportRefusesContentThatTheRestoreBudgetWouldReject() =
+    @Test fun longNotesSurviveExportAndRestoreWithoutTruncation() =
         runBlocking {
             seed()
-            val oversized = "x".repeat(BackupLimits.MAX_FIELD_CHARACTERS + 1)
-            db.openHelper.writableDatabase.execSQL(
-                "UPDATE counter_projects SET notes = ?",
-                arrayOf(oversized),
-            )
-            val archive = File(directory, "rejected-export")
-            assertTrue(archive.createNewFile())
+            val longNote = "x".repeat(BackupLimits.MAX_FIELD_CHARACTERS + 1)
+            db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET notes = ?", arrayOf(longNote))
+            restoreAndReopenDatabase("long-note.knittools-backup")
+            assertEquals(longNote, text("SELECT notes FROM counter_projects"))
+        }
 
-            expectBackupFailure { repository.export(archive.toUri()) }
-
-            assertEquals(oversized.length.toLong(), number("SELECT LENGTH(notes) FROM counter_projects"))
-            assertFalse(archive.exists())
+    @Test fun unreadableMediaCannotBeExportedAsRestorable() =
+        runBlocking {
+            seed()
+            listOf("patterns/legacy.pdf", "progress_photos/1/photo.jpg").forEach { path ->
+                val media = File(context.filesDir, path)
+                val bytes = media.readBytes()
+                media.writeText("damaged")
+                val archive = File(directory, "rejected-export")
+                assertTrue(archive.createNewFile())
+                expectBackupFailure { repository.export(archive.toUri()) }
+                assertEquals("damaged", media.readText())
+                assertFalse(archive.exists())
+                media.writeBytes(bytes)
+            }
         }
 
     @Test fun sessionHistoryRoundTripsAtOldAndNativeLimits() =
@@ -2483,6 +2539,7 @@ class BackupRepositoryTest {
             destination: Uri,
             maxBytes: Long,
             check: () -> Unit,
+            onFirstWrite: () -> Unit,
         ) = error("Unexpected write")
     }
 
@@ -2504,6 +2561,7 @@ class BackupRepositoryTest {
             destination: Uri,
             maxBytes: Long,
             check: () -> Unit,
+            onFirstWrite: () -> Unit,
         ) = error("Unexpected write")
     }
 
@@ -2520,6 +2578,7 @@ class BackupRepositoryTest {
             destination: Uri,
             maxBytes: Long,
             check: () -> Unit,
+            onFirstWrite: () -> Unit,
         ) = throw IOException("provider unavailable")
     }
 

@@ -45,6 +45,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.data.storage.writeOnePagePdf
 import com.finnvek.knittools.domain.model.PatternBookmark
+import com.finnvek.knittools.ui.assertDialogLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -263,6 +264,7 @@ class PatternReadingAssistanceComposeTest {
             }
         }
 
+        composeRule.onNodeWithText(longName).assertDialogLayout(2f, 320.dp)
         composeRule.onNodeWithText(longName).assertIsDisplayed()
         composeRule.onNodeWithText(resources.getString(R.string.pattern_page_indicator, 10, 10)).assertIsDisplayed()
         composeRule
@@ -437,6 +439,7 @@ class PatternReadingAssistanceComposeTest {
             for (dy in 20..120 step 20) moveTo(center + Offset(0f, dy.toFloat()))
         }
         composeRule.waitUntil(5_000) { composedHorizontalPreview > 0.5f }
+        val expectedHorizontal = composeRule.runOnIdle { composedHorizontalPreview }
         horizontalGuide.performTouchInput { up() }
         val verticalGuide = composeRule.onNodeWithContentDescription(verticalDescription)
         verticalGuide.performTouchInput {
@@ -444,14 +447,17 @@ class PatternReadingAssistanceComposeTest {
             for (dx in 20..120 step 20) moveTo(center + Offset(dx.toFloat(), 0f))
         }
         composeRule.waitUntil(5_000) { composedVerticalPreview > 0.5f }
+        val expectedVertical = composeRule.runOnIdle { composedVerticalPreview }
         verticalGuide.performTouchInput { up() }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             horizontalCommit != null && verticalCommit != null
         }
         composeRule.runOnIdle {
-            assertTrue(horizontalCommit!! > 0.5f)
-            assertTrue(verticalCommit!! > 0.5f)
+            assertTrue(requireNotNull(horizontalCommit) > 0.5f)
+            assertTrue(requireNotNull(verticalCommit) > 0.5f)
+            assertEquals(expectedHorizontal, requireNotNull(horizontalCommit), 0.0001f)
+            assertEquals(expectedVertical, requireNotNull(verticalCommit), 0.0001f)
         }
     }
 

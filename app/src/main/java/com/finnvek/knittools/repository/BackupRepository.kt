@@ -81,7 +81,7 @@ class BackupRepository
         ) = withContext(ioDispatcher) {
             val coroutine = currentCoroutineContext()
             val check = { coroutine.ensureActive() }
-            IncompleteDestination.writeWithCleanup(context, destination) {
+            IncompleteDestination.writeWithCleanup(context, destination) { transfer ->
                 val directory =
                     operation.withLock {
                         newDirectory().also { activeDirectories += it }
@@ -95,7 +95,7 @@ class BackupRepository
                             }
                         }
                     operationResult(BackupError.WRITE) {
-                        providerIo.write(archive, destination, BackupFormat.MAX_TOTAL, check)
+                        transfer.copy(providerIo, archive, BackupFormat.MAX_TOTAL, check)
                         onWritten()
                     }
                 } finally {
@@ -193,14 +193,7 @@ class BackupRepository
                                 restoreValidated(directory) { committed = true }
                             }
                             // Korvattujen projektien keskeneräiset muistiinpanot eivät kuulu palautettuun dataan.
-                            runCatching {
-                                NotesDraftStorage.deleteOrphanedDrafts(context) { id ->
-                                    val sql = database.openHelper.readableDatabase
-                                    sql.query("SELECT 1 FROM counter_projects WHERE id = ?", arrayOf(id)).use {
-                                        it.moveToFirst()
-                                    }
-                                }
-                            }
+                            database.pruneOrphanedDrafts(context)
                         } finally {
                             withContext(NonCancellable) {
                                 cleanup(directory)
@@ -264,6 +257,7 @@ class BackupRepository
                             }
                             recovery.install(staged, check)
                         } else {
+                            recovery?.confirmPublication()
                             replace(database)
                         }
                         onCommitted()
@@ -401,6 +395,7 @@ class BackupRepository
         suspend fun recoverInterruptedOperations(): Boolean =
             withContext(ioDispatcher) {
                 operation.withLock {
+                    database.pruneOrphanedDrafts(context)
                     val directories = root.listFiles()?.filter(File::isDirectory) ?: return@withLock false
                     directories
                         .filter { it != pending && it !in activeDirectories }
@@ -526,6 +521,7 @@ class BackupRepository
                         preflightFiles.rebase(table, row)
                     }
                     BackupFormat.requireValid(preflightFiles.archivePaths == entries, BackupError.VALIDATION)
+                    preflightFiles.validateMedia(check)
                     BackupTables.import(
                         sql,
                         payload,
@@ -619,6 +615,7 @@ class BackupRepository
                         if (BackupRestoreFiles.cleanup(context, payload, emptySet())) directory.deleteRecursively()
                         return@withContentLocks
                     }
+                    (database.openHelper as? RecoverableOpenHelper)?.confirmPublication()
                     // WAL NORMAL can lose a recent commit after a power loss.
                     // Keep the journal and both file sets if SQLite cannot complete the checkpoint.
                     val checkpointed =
@@ -666,6 +663,17 @@ class BackupRepository
             pending = null
         }
     }
+
+private fun KnitToolsDatabase.pruneOrphanedDrafts(context: Context) {
+    runCatching {
+        NotesDraftStorage.deleteOrphanedDrafts(context) { id ->
+            val sql = openHelper.readableDatabase
+            sql.query("SELECT 1 FROM counter_projects WHERE id = ?", arrayOf(id)).use {
+                it.moveToFirst()
+            }
+        }
+    }
+}
 
 private fun KnitToolsDatabase.preservedAttachmentUris(
     context: Context,

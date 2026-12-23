@@ -157,7 +157,7 @@ function Run-ReleaseSurface {
     if (Test-Path -LiteralPath (Join-Path $Fixture $builtPath) -PathType Leaf) {
         $builtArgs = @('-BuiltManifestRelativePath', $builtPath)
     }
-    $output = & $pwsh -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -RepoRoot $Fixture @builtArgs 2>&1
+    $output = & $pwsh -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -RepoRoot ($Fixture + [IO.Path]::DirectorySeparatorChar) @builtArgs 2>&1
 
     [pscustomobject]@{
         ExitCode = $LASTEXITCODE
@@ -308,7 +308,7 @@ try {
         Test-Mutation -Name 'inline-debug-sentry' -ExpectedStatus 'PASS' -ExpectedCheck 'sentry-boundary' -PassMessage 'inline debug dependency is allowed' -Mutate {
             param($fixture)
             $path = Join-Path $fixture 'app/build.gradle.kts'
-            Add-Content -LiteralPath $path -Value 'dependencies { implementation(libs.androidx.core.ktx); debugImplementation(libs.sentry.android.core) }'
+            Add-Content -LiteralPath $path -Value 'dependencies { implementation(libs.androidx.core.ktx); debugImplementation(libs.sentry.android.core); add("debugImplementation", libs.sentry.android.core) }'
         }
         Test-Mutation -Name 'release-file-provider-metadata' -ExpectedStatus 'FAIL' -ExpectedCheck 'file-provider-roots' -PassMessage 'release metadata cannot override FileProvider paths' -Mutate {
             param($fixture)
@@ -404,6 +404,30 @@ try {
         Test-Mutation -Name "direct-sentry-plugin" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "direct Sentry plugin is detected" -Mutate {
             param($fixture)
             Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'plugins { id("io.sentry.android.gradle") }'
+        }
+        Test-Mutation -Name "removed-required-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "Required INTERNET permission cannot be a removal marker" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+            $text = Get-Content -Raw -LiteralPath $path
+            Set-FileText $path ($text.Replace('android:name="android.permission.INTERNET"', 'android:name="android.permission.INTERNET" tools:node="remove"'))
+        }
+        Test-Mutation -Name "mixed-firebase-coordinates" -ExpectedStatus "FAIL" -ExpectedCheck "forbidden-dependencies" -PassMessage "Crashlytics cannot mask Auth on the same line" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/build.gradle.kts"
+            Add-Content -LiteralPath $path -Value 'implementation("com.google.firebase:firebase-crashlytics"); implementation("com.google.firebase:firebase-auth")'
+        }
+        Test-Mutation -Name "mixed-firebase-groups" -ExpectedStatus "FAIL" -ExpectedCheck "forbidden-dependencies" -PassMessage "A second Firebase group is checked independently" -Mutate {
+            param($fixture)
+            $path = Join-Path $fixture "app/build.gradle.kts"
+            Add-Content -LiteralPath $path -Value 'implementation(group = "com.google.firebase", name = "firebase-crashlytics"); implementation(group = "com.google.firebase", name = "firebase-functions")'
+        }
+        Test-Mutation -Name "versioned-crashlytics" -ExpectedStatus "PASS" -ExpectedCheck "forbidden-dependencies" -PassMessage "Crashlytics coordinates may include a version" -Mutate {
+            param($fixture)
+            Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'implementation("com.google.firebase:firebase-crashlytics:1.0")'
+        }
+        Test-Mutation -Name "added-release-sentry" -ExpectedStatus "FAIL" -ExpectedCheck "sentry-boundary" -PassMessage "add cannot bypass release checks" -Mutate {
+            param($fixture)
+            Add-Content -LiteralPath (Join-Path $fixture "app/build.gradle.kts") -Value 'add("releaseImplementation", libs.sentry.android.core)'
         }
         Test-Mutation -Name "capped-required-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "Required INTERNET permission cannot have an SDK cap" -Mutate {
             param($fixture)
@@ -957,12 +981,12 @@ try {
 
         Test-Mutation -Name "locale-configuration-qualifiers" -ExpectedStatus "PASS" -ExpectedCheck "locale-parity" -PassMessage "car mode is excluded and language tags omit their configuration qualifiers" -Mutate {
             param($fixture)
-            foreach ($directory in @("values-car", "values-b+sr+Latn-night", "values-fil")) {
+            foreach ($directory in @("values-car", "values-b+sr+Latn-night", "values-fil", "values-mcc310-mnc001-night", "values-mcc310-pl")) {
                 New-Item -ItemType Directory -Path (Join-Path $fixture "app/src/main/res/$directory") | Out-Null
             }
             $path = Join-Path $fixture "app/src/main/res/xml/locales_config.xml"
             $text = Get-Content -Raw -LiteralPath $path
-            Set-FileText $path ($text.Replace("</locale-config>", '<locale android:name="sr-Latn" /><locale android:name="fil" /></locale-config>'))
+            Set-FileText $path ($text.Replace("</locale-config>", '<locale android:name="sr-Latn" /><locale android:name="fil" /><locale android:name="pl" /></locale-config>'))
         }
 
         Test-Mutation `

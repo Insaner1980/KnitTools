@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.navigation
 
 import android.graphics.Bitmap
-import android.view.inspector.WindowInspector
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -930,15 +929,8 @@ class AdaptiveCounterTest : AdaptiveRouteTestFixture() {
         rule.waitUntil(10_000) {
             val action = text(resource).fetchSemanticsNode()
             rule.runOnIdle {
-                val view =
-                    WindowInspector.getGlobalWindowViews().lastOrNull { it.isAttachedToWindow && it.hasWindowFocus() }
-                        ?: return@runOnIdle false
-                val insets = ViewCompat.getRootWindowInsets(view) ?: return@runOnIdle false
-                val ime = WindowInsetsCompat.Type.ime()
-                val imeBottom = insets.getInsets(ime).bottom
-                val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-                insets.isVisible(ime) && imeBottom > 0 &&
-                    action.boundsInWindow.bottom <= bounds.height() - imeBottom + 1
+                val keyboardTop = focusedKeyboardTop() ?: return@runOnIdle false
+                action.boundsInWindow.bottom <= keyboardTop + 1
             }
         }
         text(resource).assertIsDisplayed()

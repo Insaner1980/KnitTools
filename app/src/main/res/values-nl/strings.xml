@@ -411,6 +411,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptische feedback</string>
     <string name="keep_screen_awake">Scherm actief houden</string>
     <string name="use_imperial_units">Imperiale eenheden gebruiken</string>
@@ -851,9 +853,13 @@
     <string name="pattern_annotation_export_pdf">PDF met annotaties exporteren</string>
     <string name="pattern_annotation_export_progress">Exporteren %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF-export mislukt. De oorspronkelijke PDF is niet gewijzigd.</string>
+    <string name="pattern_annotation_export_download">Opslaan in Downloads</string>
+    <string name="pattern_annotation_export_share">Delen of opslaan in een andere app</string>
+    <string name="pattern_annotation_export_saved">Pdf opgeslagen in Downloads</string>
     <string name="pattern_annotation_export_default_name">patroon</string>
     <string name="pattern_annotation_export_filename">%1$s-geannoteerd.pdf</string>
     <string name="pattern_annotation_edit_text">Tekst bewerken</string>
+    <string name="pattern_annotation_text_conflict">De tekst is ergens anders gewijzigd. Sluit de editor en open deze opnieuw om de nieuwste versie te zien.</string>
     <string name="pattern_annotation_write_failed">De tekst kon niet worden opgeslagen. De aantekening is mogelijk gewijzigd. Sluit de editor en probeer het opnieuw.</string>
     <string name="pattern_annotation_command_failed">Een wijziging aan een aantekening is niet opgeslagen. Sluit dit bericht en probeer de actie opnieuw met de markeergereedschappen.</string>
 

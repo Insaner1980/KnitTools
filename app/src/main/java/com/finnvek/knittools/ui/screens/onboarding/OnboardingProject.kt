@@ -118,7 +118,11 @@ internal fun JourneyProject(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (draft.pdfUri == null) {
+        if (actions.cancelPdfCopy != null) {
+            TextButton(onClick = actions.cancelPdfCopy, contentPadding = ComponentDimens.FlushTextButtonPadding) {
+                Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
+            }
+        } else if (draft.pdfUri == null) {
             TextButton(
                 onClick = actions.selectPdf,
                 enabled = !busy,

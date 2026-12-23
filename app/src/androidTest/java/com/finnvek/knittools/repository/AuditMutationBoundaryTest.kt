@@ -646,7 +646,10 @@ class AuditMutationBoundaryTest(
         assertEquals(20, database.counterProjectDao().getProject(2)!!.count)
         for (original in originalDocuments) {
             val current = database.projectDocumentDao().getById(original.id)
-            if (operation == 979) assertNotNull("Missing document ${original.id}", current)
+            val removedByCompetitor = prompt == 1003 && original.id == originalDocuments.first().id
+            if (operation in listOf(979, 999, 1003, 1007) && !removedByCompetitor) {
+                assertNotNull("Missing document ${original.id}", current)
+            }
             if (current == null) continue
             if (operation == 999 && original.id != documentId) {
                 assertEquals("Only the selected document can be renamed", original.label, current.label)

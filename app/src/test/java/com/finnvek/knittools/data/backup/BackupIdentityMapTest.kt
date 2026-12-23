@@ -46,19 +46,20 @@ internal fun backupCursor(rows: List<List<Any?>>): Cursor {
 class BackupIdentityMapTest {
     @Test fun linkedUndoDeltasRemapCounterIdsAndDropDeletedCounters() {
         val identities = BackupIdentityMap(database(), database())
-        val row =
-            mutableMapOf<String, JsonElement>(
-                "linkedCounterDeltasJson" to JsonPrimitive(LinkedCounterDeltas.encode(mapOf(1L to -2, 999L to 3))),
-                "sessionUndoJson" to JsonPrimitive("old-session-snapshot"),
-            )
+        for ((photoId, expectedId) in listOf(null to null, 2L to 52L, 999L to null)) {
+            val deltas = LinkedCounterDeltas.encode(mapOf(1L to -2, 999L to 3), photoId)
+            val row =
+                mutableMapOf<String, JsonElement>(
+                    "linkedCounterDeltasJson" to JsonPrimitive(deltas),
+                    "sessionUndoJson" to JsonPrimitive("old-session-snapshot"),
+                )
 
-        identities.apply("counter_history", row)
-        assertEquals(JsonNull, row["sessionUndoJson"])
-
-        assertEquals(
-            mapOf(51L to -2),
-            LinkedCounterDeltas.decode(row.getValue("linkedCounterDeltasJson").jsonPrimitive.content),
-        )
+            identities.apply("counter_history", row)
+            assertEquals(JsonNull, row["sessionUndoJson"])
+            val restored = row.getValue("linkedCounterDeltasJson").jsonPrimitive.content
+            assertEquals(mapOf(51L to -2), LinkedCounterDeltas.decode(restored))
+            assertEquals(expectedId, LinkedCounterDeltas.decodeSnapshot(restored).photoId)
+        }
     }
 
     private fun database(maximum: Long = 40): SupportSQLiteDatabase =
@@ -88,6 +89,27 @@ class BackupIdentityMapTest {
             }
             every { query(any<String>(), any<Array<Any?>>()) } answers { backupCursor(listOf(listOf(50L))) }
         }
+
+    @Test fun editableRowsGetUsableRevisionsWithoutChangingOrdinaryTimestamps() {
+        val identities = BackupIdentityMap(database(), database())
+        for (table in listOf("saved_patterns", "pattern_annotations", "project_yarn_usage")) {
+            for (timestamp in listOf(42L, Long.MAX_VALUE - 1, Long.MAX_VALUE)) {
+                val row =
+                    mutableMapOf<String, JsonElement>(
+                        "id" to JsonPrimitive(1),
+                        "updatedAt" to JsonPrimitive(timestamp),
+                    )
+                identities.apply(table, row)
+                val restored =
+                    row
+                        .getValue("updatedAt")
+                        .jsonPrimitive.content
+                        .toLong()
+                if (timestamp == 42L) assertEquals(timestamp, restored)
+                assertTrue(restored in 1..System.currentTimeMillis())
+            }
+        }
+    }
 
     @Test fun remapsIdentitiesLinksAndRetainedChartCounterIdsAboveDestinationSequence() {
         val source = database()

@@ -170,6 +170,7 @@ class MainActivity : AppCompatActivity() {
 
     private val counterLaunchValidation: CounterLaunchValidation by viewModels()
     private var counterLaunchRequest by mutableStateOf<CounterLaunchRequest?>(null)
+    private var consumedProAction: String? = null
     private var openProUpgradeRequest by mutableStateOf(false)
     private var openWidgetProPromptRequest by mutableStateOf(false)
     private var consumedCounterLaunchRequestId: String? = null
@@ -187,6 +188,12 @@ class MainActivity : AppCompatActivity() {
     private var showTrialThreeDayNotice by mutableStateOf(false)
     private var trialNoticeResumeGeneration by mutableLongStateOf(0L)
     private var trialNoticeResolved by mutableStateOf(false)
+    private var completedNoticeGeneration = -1L
+    internal val trialNoticeCheckComplete: Boolean
+        get() = completedNoticeGeneration == trialNoticeResumeGeneration
+
+    internal var startupSurfaceReady = false
+        private set
 
     @Inject
     lateinit var analytics: PostHogAnalytics
@@ -291,6 +298,7 @@ class MainActivity : AppCompatActivity() {
         var destinationReady by remember { mutableStateOf(false) }
         var onboardingVisible by remember { mutableStateOf(true) }
         var pdfSurfaceReady by remember { mutableStateOf(false) }
+        val surfaceReady = if (incomingPdf != null) pdfSurfaceReady else destinationReady
         val startupReady =
             languageReady &&
                 prefs != null &&
@@ -302,7 +310,7 @@ class MainActivity : AppCompatActivity() {
                 !openWidgetProPromptRequest &&
                 (patternShareImportRequest == null || incomingPdf != null) &&
                 !receivingPdf &&
-                if (incomingPdf != null) pdfSurfaceReady else destinationReady
+                surfaceReady
         // Register before either asynchronous language/theme early return. This does not hold the splash.
         val currentStartupReady by rememberUpdatedState(startupReady)
         ReportDrawnWhen { currentStartupReady }
@@ -310,6 +318,7 @@ class MainActivity : AppCompatActivity() {
         val isDarkTheme = prefs.resolveStartupDarkTheme(isSystemInDarkTheme()) ?: return
 
         SideEffect {
+            startupSurfaceReady = surfaceReady
             applyEdgeToEdgeIfNeeded(isDarkTheme)
             startupThemeLoaded = true
         }
@@ -393,7 +402,8 @@ class MainActivity : AppCompatActivity() {
                         }
                         if (noticeCanClaim && checkedResumeGeneration != trialNoticeResumeGeneration) {
                             // Tarkistus kuuluu käynnistykseen tai paluuseen, ei kesken käytön vaihtuvalle päivälle.
-                            checkedResumeGeneration = trialNoticeResumeGeneration
+                            val generation = trialNoticeResumeGeneration
+                            checkedResumeGeneration = generation
                             lifecycleScope.launch {
                                 when (proState.status) {
                                     ProStatus.TRIAL_EXPIRED -> {
@@ -412,6 +422,7 @@ class MainActivity : AppCompatActivity() {
                                         Unit
                                     }
                                 }
+                                completedNoticeGeneration = maxOf(completedNoticeGeneration, generation)
                             }
                         }
                     }
@@ -513,21 +524,27 @@ class MainActivity : AppCompatActivity() {
                     consumedCounterLaunchRequestId = requestId
                     counterLaunchRequest = null
                     counterLaunchValidation.clear()
-                    clearCounterLaunchIntent()
+                    intent.clearCounterLaunchIntent()
                 }
             },
             isCurrentExternalCounterLaunch = { requestId -> counterLaunchRequest?.requestId == requestId },
             onProUpgradeLaunchHandled = {
                 openProUpgradeRequest = false
-                clearProUpgradeLaunchIntent()
+                consumeProAction(ACTION_OPEN_PRO_UPGRADE)
             },
             onWidgetProPromptLaunchHandled = {
                 openWidgetProPromptRequest = false
-                clearWidgetProPromptLaunchIntent()
+                consumeProAction(ACTION_OPEN_WIDGET_PRO_PROMPT)
             },
             onPatternShareImportHandled = patternShareCoordinator::acknowledge,
             onTrialJourneyHandled = trialJourneyCoordinator::consume,
         )
+
+    private fun consumeProAction(action: String) {
+        if (intent?.action != action) return
+        consumedProAction = action
+        intent?.action = Intent.ACTION_MAIN
+    }
 
     private fun startLaunchRequestInitialization(savedInstanceState: Bundle?) {
         launchRequestJob?.cancel()
@@ -539,14 +556,17 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun initializeLaunchRequests(savedInstanceState: Bundle?) {
         launchRequestsReady = false
+        consumedProAction = savedInstanceState?.getString(STATE_CONSUMED_PRO_ACTION)
         consumedPatternShareIntent = savedInstanceState?.getBoolean(STATE_PATTERN_SHARE_INTENT_CONSUMED) == true
         if (consumedPatternShareIntent) clearPatternShareIntent()
         incomingPdfViewModel.pdfIntentConsumed =
             incomingPdfViewModel.pdfIntentConsumed ||
             savedInstanceState?.getBoolean(STATE_PDF_INTENT_CONSUMED) == true
         restoreCounterLaunchRequest(savedInstanceState)
-        openProUpgradeRequest = intent?.action == ACTION_OPEN_PRO_UPGRADE
-        openWidgetProPromptRequest = intent?.action == ACTION_OPEN_WIDGET_PRO_PROMPT
+        if (intent?.action != consumedProAction) {
+            openProUpgradeRequest = intent?.action == ACTION_OPEN_PRO_UPGRADE
+            openWidgetProPromptRequest = intent?.action == ACTION_OPEN_WIDGET_PRO_PROMPT
+        }
         val restoredPdf = incomingPdfViewModel.restoreInterruptedReceive(intent)
         val isTextShare = handlePatternShareIntentIfNeeded(intent)
         val isShareImport =
@@ -594,17 +614,7 @@ class MainActivity : AppCompatActivity() {
     private fun applyEdgeToEdgeIfNeeded(isDarkTheme: Boolean) {
         if (edgeToEdgeDarkTheme == isDarkTheme) return
         edgeToEdgeDarkTheme = isDarkTheme
-        val transparent = Color.TRANSPARENT
-        val systemBarStyle =
-            SystemBarStyle.auto(
-                lightScrim = transparent,
-                darkScrim = transparent,
-                detectDarkMode = { isDarkTheme },
-            )
-        enableEdgeToEdge(
-            statusBarStyle = systemBarStyle,
-            navigationBarStyle = systemBarStyle,
-        )
+        applySystemBarStyle(isDarkTheme)
     }
 
     override fun onResume() {
@@ -640,6 +650,7 @@ class MainActivity : AppCompatActivity() {
         outState.putBoolean(STATE_TRIAL_JOURNEY_PENDING, trialJourneyCoordinator.pending.value)
         outState.putBoolean(STATE_TRIAL_JOURNEY_ONBOARDING, trialJourneyCoordinator.fromOnboarding.value)
         outState.putBoolean(STATE_SUPPRESS_PASSIVE_TRIAL_NOTICE, suppressPassiveTrialNotice)
+        outState.putString(STATE_CONSUMED_PRO_ACTION, consumedProAction)
         outState.putBoolean(STATE_PATTERN_SHARE_INTENT_CONSUMED, consumedPatternShareIntent)
         // Retry an interrupted copy after process restoration; retained ViewModels already suppress rotation replays.
         outState.putBoolean(
@@ -672,6 +683,7 @@ class MainActivity : AppCompatActivity() {
         counterLaunchRequest = null
         counterLaunchValidation.clear()
         setIntent(intent)
+        consumedProAction = null
         launchRequestsReady = false
         openProUpgradeRequest = intent.action == ACTION_OPEN_PRO_UPGRADE
         openWidgetProPromptRequest = intent.action == ACTION_OPEN_WIDGET_PRO_PROMPT
@@ -732,24 +744,6 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    private fun clearCounterLaunchIntent() {
-        intent?.removeExtra(EXTRA_OPEN_COUNTER)
-        intent?.removeExtra(EXTRA_PROJECT_ID)
-        intent?.removeExtra(EXTRA_COUNTER_LAUNCH_ID)
-    }
-
-    private fun clearProUpgradeLaunchIntent() {
-        intent
-            ?.takeIf { it.action == ACTION_OPEN_PRO_UPGRADE }
-            ?.setAction(Intent.ACTION_MAIN)
-    }
-
-    private fun clearWidgetProPromptLaunchIntent() {
-        intent
-            ?.takeIf { it.action == ACTION_OPEN_WIDGET_PRO_PROMPT }
-            ?.setAction(Intent.ACTION_MAIN)
-    }
-
     private fun clearPatternShareIntent(sourceIntent: Intent? = intent) {
         sourceIntent
             ?.takeIf { it.action == Intent.ACTION_SEND && it.type == MIME_TYPE_TEXT_PLAIN }
@@ -763,6 +757,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val STATE_CONSUMED_PRO_ACTION = "consumed_pro_action"
         private const val STATE_TRIAL_ENDED_NOTICE_PENDING = "trial_ended_notice_pending"
         private const val STATE_TRIAL_THREE_DAY_NOTICE_PENDING = "trial_three_day_notice_pending"
         private const val STATE_TRIAL_JOURNEY_PENDING = "trial_journey_pending"
@@ -798,6 +793,26 @@ class MainActivity : AppCompatActivity() {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
     }
+}
+
+private fun AppCompatActivity.applySystemBarStyle(isDarkTheme: Boolean) {
+    val transparent = Color.TRANSPARENT
+    val systemBarStyle =
+        SystemBarStyle.auto(
+            lightScrim = transparent,
+            darkScrim = transparent,
+            detectDarkMode = { isDarkTheme },
+        )
+    enableEdgeToEdge(
+        statusBarStyle = systemBarStyle,
+        navigationBarStyle = systemBarStyle,
+    )
+}
+
+private fun Intent?.clearCounterLaunchIntent() {
+    this?.removeExtra(EXTRA_OPEN_COUNTER)
+    this?.removeExtra(EXTRA_PROJECT_ID)
+    this?.removeExtra(EXTRA_COUNTER_LAUNCH_ID)
 }
 
 private const val SPLASH_EXIT_DURATION_MILLIS = 760L

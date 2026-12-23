@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.finnvek.knittools.R
@@ -136,6 +137,14 @@ val AppTypography =
                 fontSize = 11.sp,
                 letterSpacing = 1.5.sp,
             ),
+    )
+
+private val phraseBreak = LineBreak.Simple.copy(wordBreak = LineBreak.WordBreak.Phrase)
+
+internal val PhraseTypography =
+    AppTypography.copy(
+        bodyLarge = AppTypography.bodyLarge.copy(lineBreak = phraseBreak),
+        bodyMedium = AppTypography.bodyMedium.copy(lineBreak = phraseBreak),
     )
 
 val Typography.counterExtraName: TextStyle

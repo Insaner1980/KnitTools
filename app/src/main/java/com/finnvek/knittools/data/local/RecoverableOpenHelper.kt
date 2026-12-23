@@ -22,6 +22,19 @@ internal class RecoverableOpenHelper(
     private var helper: SupportSQLiteOpenHelper? = null
     private var walEnabled = false
     private var opened = false
+    private var publicationPending = false
+
+    @Synchronized
+    fun confirmPublication() {
+        if (!publicationPending) return
+        val directory = Os.open(checkNotNull(path(generation).parent), OsConstants.O_RDONLY, 0)
+        try {
+            syncDirectory(directory)
+            publicationPending = false
+        } finally {
+            Os.close(directory)
+        }
+    }
 
     @Volatile
     private var initialFailure: Exception? = null
@@ -110,8 +123,7 @@ internal class RecoverableOpenHelper(
                         failure.addSuppressed(rollbackFailure)
                     }
                     if (!next.isFile) throw failure
-                    // The published generation is the file that the next process will open too.
-                    Log.w("RecoverableOpenHelper", "Could not sync or roll back the published recovery database")
+                    publicationPending = true
                 }
             } finally {
                 if (!next.exists() && !inventory.delete() && inventory.exists()) {
@@ -121,6 +133,7 @@ internal class RecoverableOpenHelper(
             generation++
             helper = null
             initialFailure = null
+            // A failed rollback leaves the new database live. Retry the pending sync before cleanup.
         } finally {
             Os.close(directory)
         }

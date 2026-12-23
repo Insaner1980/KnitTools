@@ -421,6 +421,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptic feedback</string>
     <string name="keep_screen_awake">Keep screen awake</string>
     <string name="use_imperial_units">Use imperial units</string>
@@ -1087,6 +1089,9 @@
     <string name="pattern_annotation_export_pdf">Export annotated PDF</string>
     <string name="pattern_annotation_export_progress">Exporting %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF export failed. The original PDF was not changed.</string>
+    <string name="pattern_annotation_export_download">Save to Downloads</string>
+    <string name="pattern_annotation_export_share">Share or save to another app</string>
+    <string name="pattern_annotation_export_saved">PDF saved to Downloads</string>
     <string name="pattern_annotation_export_default_name">pattern</string>
     <string name="pattern_annotation_export_filename">%1$s-annotated.pdf</string>
     <string name="pro_start_free_trial">Start free trial</string>
@@ -1536,6 +1541,7 @@
     <string name="counter_step_multiplier">×%1$d</string>
     <string name="counter_step_delta">%1$+d</string>
     <string name="pattern_annotation_edit_text">Edit text</string>
+    <string name="pattern_annotation_text_conflict">The text changed elsewhere. Close and reopen the editor to see the latest version.</string>
     <string name="pattern_annotation_write_failed">Could not save the text. The annotation may have changed. Close the editor and try again.</string>
     <string name="project_yarn_edit_title">Edit project yarn</string>
     <string name="project_yarn_edit_conflict">This yarn note changed while you were editing. Close and reopen it to review the latest version.</string>

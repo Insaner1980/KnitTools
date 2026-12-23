@@ -10,10 +10,10 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class MeasurementsLocalizationTest {
     @Test
-    fun `all twelve locales have measurement strings with matching placeholders`() {
+    fun `all fourteen locales have measurement strings with matching placeholders`() {
         val resources = localizedResources()
         val base = measurementStrings(resources.getValue("values"))
-        assertEquals(12, resources.size)
+        assertEquals(14, resources.size)
         assertTrue("Measurement strings must exist in the base resources", "measurement_title" in base)
 
         resources.forEach { (locale, document) ->
@@ -51,12 +51,7 @@ class MeasurementsLocalizationTest {
                     (0 until items.length)
                         .map { items.item(it) as Element }
                         .associate { it.getAttribute("quantity") to it.textContent }
-                val requiredQuantities =
-                    if (locale in setOf("values-fr", "values-es", "values-pt", "values-pt-rBR", "values-it")) {
-                        setOf("one", "many", "other")
-                    } else {
-                        setOf("one", "other")
-                    }
+                val requiredQuantities = ProjectSourceFiles.expectedPluralQuantities(locale)
                 assertEquals("$locale plural quantities are incomplete", requiredQuantities, quantities.keys)
                 quantities.values.forEach { value ->
                     assertEquals("$locale count plural must format its integer", listOf("%1\$d"), placeholders(value))

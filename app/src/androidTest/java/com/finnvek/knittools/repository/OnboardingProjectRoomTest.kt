@@ -15,7 +15,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -70,9 +69,8 @@ class OnboardingProjectRoomTest {
                     }
                 assertTrue(failed.isFailure)
                 val recovered = fixture.counterRepository()
-                val id = recovered.findOnboardingProject(draft.id)
-                assertNotNull(id)
-                assertEquals(ProjectCreationResult.Created(id!!), recovered.createOnboardingProject(draft, false))
+                val id = requireNotNull(recovered.findOnboardingProject(draft.id))
+                assertEquals(ProjectCreationResult.Created(id), recovered.createOnboardingProject(draft, false))
                 assertEquals(1, recovered.getProjectCount())
             } finally {
                 database.close()

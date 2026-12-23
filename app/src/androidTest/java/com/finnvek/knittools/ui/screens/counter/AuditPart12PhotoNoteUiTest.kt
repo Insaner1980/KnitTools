@@ -135,7 +135,14 @@ class AuditPart12PhotoNoteUiTest(
                             onBack = {},
                             onSeePro = {},
                             actions =
-                                PhotoGalleryActions({ false }, {}, { _, _ -> }, {}, { _, _ -> false }, {}, { id, note ->
+                                PhotoGalleryActions(
+                                    authorizePhotoCreation = { false },
+                                    cancelPhotoCreation = {},
+                                    createPhotoCaptureTarget = { _, _, _ -> },
+                                    deletePendingPhotoFile = {},
+                                    savePhoto = { _, _ -> false },
+                                    deletePhoto = {},
+                                ) { id, note ->
                                     runBlocking {
                                         repository.updatePhotoNote(id, note)
                                         photo =
@@ -145,7 +152,7 @@ class AuditPart12PhotoNoteUiTest(
                                                 .single()
                                                 .toDomain()
                                     }
-                                }),
+                                },
                         )
                     }
                 }

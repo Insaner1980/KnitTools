@@ -24,6 +24,8 @@ class AppLanguageTest {
         assertEquals(AppLanguage.NORWEGIAN, AppLanguage.fromLanguageTag("nb"))
         assertEquals(AppLanguage.DANISH, AppLanguage.fromLanguageTag("da"))
         assertEquals(AppLanguage.DUTCH, AppLanguage.fromLanguageTag("nl"))
+        assertEquals(AppLanguage.JAPANESE, AppLanguage.fromLanguageTag("ja"))
+        assertEquals(AppLanguage.KOREAN, AppLanguage.fromLanguageTag("ko"))
     }
 
     @Test
@@ -33,6 +35,8 @@ class AppLanguageTest {
         assertEquals(AppLanguage.NORWEGIAN, AppLanguage.fromLanguageTag("nb-NO"))
         assertEquals(AppLanguage.ENGLISH, AppLanguage.fromLanguageTag("en-US"))
         assertEquals(AppLanguage.FRENCH, AppLanguage.fromLanguageTag("fr-CA"))
+        assertEquals(AppLanguage.JAPANESE, AppLanguage.fromLanguageTag("ja-JP"))
+        assertEquals(AppLanguage.KOREAN, AppLanguage.fromLanguageTag("ko-KR"))
     }
 
     @Test
@@ -53,7 +57,7 @@ class AppLanguageTest {
         assertEquals("pt-BR", AppLanguage.BRAZILIAN_PORTUGUESE.value)
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromValue(null))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromValue("unknown"))
-        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromLanguageTag("ja-JP"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromLanguageTag("zh-CN"))
     }
 
     @Test

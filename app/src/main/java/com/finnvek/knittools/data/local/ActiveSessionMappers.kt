@@ -5,6 +5,7 @@ import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
 import com.finnvek.knittools.domain.model.ActiveSessionTimingAnchors
 import com.finnvek.knittools.domain.model.ActiveWorkSession
 import com.finnvek.knittools.domain.model.MainCounterLabelType
+import com.finnvek.knittools.domain.model.sanitizeMainCounterCustomLabel
 
 internal fun MainCounterLabelSlot.encodeSessionUnit(): String? =
     if (labelType ==
@@ -18,9 +19,9 @@ internal fun MainCounterLabelSlot.encodeSessionUnit(): String? =
 internal fun String?.toSessionLabel(): MainCounterLabelSlot? {
     if (this == null) return null
     if (startsWith("CUSTOM:")) {
-        return removePrefix(
-            "CUSTOM:",
-        ).takeIf { it.isNotBlank() }?.let { MainCounterLabelSlot(MainCounterLabelType.CUSTOM, it) }
+        return sanitizeMainCounterCustomLabel(removePrefix("CUSTOM:"))?.let {
+            MainCounterLabelSlot(MainCounterLabelType.CUSTOM, it)
+        }
     }
     return MainCounterLabelType.entries
         .find { it != MainCounterLabelType.CUSTOM && it.persistedValue == this }

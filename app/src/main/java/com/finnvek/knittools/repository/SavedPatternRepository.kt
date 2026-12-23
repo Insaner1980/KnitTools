@@ -13,6 +13,7 @@ import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.di.IoDispatcher
+import com.finnvek.knittools.domain.model.PatternAnnotationDocumentKey
 import com.finnvek.knittools.domain.model.PatternAvailability
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
@@ -79,7 +80,7 @@ class SavedPatternRepository
             val uri = pattern.localPdfUri?.takeIf(String::isNotBlank)?.toUri() ?: return false
             return withContext(ioDispatcher) {
                 try {
-                    PdfPageRenderer(context, uri).use { it.pageCount > 0 }
+                    PdfPageRenderer.open(context, uri).use { it.pageCount > 0 }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (_: Exception) {
@@ -211,6 +212,7 @@ class SavedPatternRepository
         suspend fun findReusableImportedPatternUrl(
             candidatePatternUrl: String,
             name: String,
+            projectId: Long? = null,
         ): String? {
             val candidateFile =
                 withContext(ioDispatcher) {
@@ -219,14 +221,22 @@ class SavedPatternRepository
                         ?.takeIf(File::exists)
                 }
                     ?: return null
+            val priority =
+                projectId
+                    ?.let { projectDocumentDao?.preferredImportKeys(it) }
+                    .orEmpty()
+                    .withIndex()
+                    .associate { it.value to it.index }
             val candidates =
                 dao
                     .getImportedPatternsOnce()
                     .filter { pattern ->
-                        pattern.name == name &&
-                            pattern.patternUrl != candidatePatternUrl &&
-                            pattern.patternUrl.isNotBlank()
-                    }
+                        pattern.patternUrl != candidatePatternUrl && pattern.patternUrl.isNotBlank()
+                    }.sortedWith(
+                        compareBy<SavedPatternEntity> {
+                            priority[PatternAnnotationDocumentKey.savedPattern(it.id)] ?: Int.MAX_VALUE
+                        }.thenByDescending { it.name == name },
+                    )
 
             return withContext(ioDispatcher) {
                 val reusablePattern =

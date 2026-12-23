@@ -326,7 +326,8 @@ class ProjectYarnUsageScreenTest {
 
     @Test
     fun committedSaveDoesNotReopenAfterActivityRecreation() {
-        val model = render()
+        val model = render(handle = activityHandle())
+        lateinit var restored: ProjectYarnUsageViewModel
         openNote()
         edit(YarnUsageField.USED, "350")
         field(YarnUsageField.USED).performImeAction()
@@ -336,14 +337,15 @@ class ProjectYarnUsageScreenTest {
             composeRule.onNodeWithTag("yarn_usage_save").performClick()
             composeRule.waitUntil(10_000) { model.editor.value.completed || model.editor.value.draft == null }
             composeRule.activityRule.scenario.recreate()
+            restored = createModel(activityHandle())
             composeRule.runOnUiThread {
-                composeRule.activity.setContent { TestSurface(model, Locale.US, false, false) }
+                composeRule.activity.setContent { TestSurface(restored, Locale.US, false, false) }
             }
         } finally {
             composeRule.mainClock.autoAdvance = true
         }
         waitForManagement()
-        assertNull(model.editor.value.draft)
+        assertNull(restored.editor.value.draft)
         assertEquals(350.0, currentUsage().amounts.usedMeters)
         composeRule.onAllNodesWithText("Used: 350 m").assertCountEquals(1)
     }

@@ -30,7 +30,7 @@ class DispatcherDisciplineSourceTest {
                 .substringAfter("suspend fun isLocalPdfAvailable(")
                 .substringBefore("suspend fun save(")
         assertTrue(availabilityCheck.contains("return withContext(ioDispatcher)"))
-        assertTrue(availabilityCheck.contains("PdfPageRenderer(context, uri)"))
+        assertTrue(availabilityCheck.contains("PdfPageRenderer.open(context, uri)"))
     }
 
     @Test

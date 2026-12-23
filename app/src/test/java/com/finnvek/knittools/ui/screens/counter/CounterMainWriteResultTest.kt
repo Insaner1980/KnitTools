@@ -435,7 +435,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
     fun `rejected count restores authoritative row instead of publishing optimistic value`() =
         runTest {
             val published = captureWidgetUpdates()
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns false
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns false
             coEvery { repository.getProject(7L) } returns observedProject.value
             val viewModel = viewModel()
             val errors = incrementAndCollectErrors(viewModel)
@@ -448,7 +448,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
     @Test
     fun `count persistence exception restores visible count and reports failure`() =
         runTest {
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } throws
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } throws
                 IOException("synthetic write failure")
             coEvery { repository.getProject(7L) } returns observedProject.value
             val viewModel = viewModel()
@@ -487,7 +487,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
     fun `successful count publishes the committed count after a competing writer`() =
         runTest {
             val published = captureWidgetUpdates()
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns true
             coEvery { repository.getProject(7L) } returns observedProject.value.copy(count = 6)
             val viewModel = viewModel()
             advanceUntilIdle()
@@ -524,7 +524,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
             val viewModel = viewModel()
             advanceUntilIdle()
             val errors = collectErrors(viewModel.projectContentErrors)
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns true
             coEvery { repository.getProject(7L) } throws IOException("synthetic follow-up read failure")
 
             viewModel.increment()
@@ -568,6 +568,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             viewModel.undo()
             advanceUntilIdle()
+            coVerify(exactly = 1) { repository.applyMainCounterChange(7L, MainCounterChange.Undo) }
             observedProject.value = observedProject.value.copy(count = 1)
             advanceUntilIdle()
 
@@ -580,7 +581,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
         runTest {
             val viewModel = viewModel()
             advanceUntilIdle()
-            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } returns true
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } returns true
             coEvery { repository.getProject(7L) } returns observedProject.value.copy(count = 1)
             coEvery { CounterWidgetState.syncAll(any(), any()) } throws IOException("synthetic widget failure")
             val errors = collectErrors(viewModel.projectContentErrors)
@@ -590,7 +591,7 @@ class CounterMainWriteResultTest : CounterViewModelFixture() {
 
             assertEquals(1, viewModel.uiState.value.counter.count)
             assertTrue(errors.isEmpty())
-            coVerify(exactly = 1) { repository.applyMainCounterChange(7L, MainCounterChange.Increment) }
+            coVerify(exactly = 1) { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) }
         }
 
     @Test

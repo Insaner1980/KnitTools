@@ -20,6 +20,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
@@ -31,6 +32,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
+
+internal const val PDF_COPY_TIMEOUT_MILLIS = 120_000L
 
 private const val PATTERN_CAPTURE_ROOT = "pattern_captures"
 internal const val PATTERN_PDF_IMPORT_MAX_BYTES = 100L * 1024L * 1024L
@@ -210,7 +213,7 @@ class PatternDocumentStorage
                     }
                 } else {
                     stagedFile.parentFile?.mkdirs()
-                    ContentResolverBackupProviderIo(context).readTo(
+                    ContentResolverBackupProviderIo.forDocumentImport(context).readTo(
                         sourceUri,
                         maxBytes,
                         { PatternImageStagingFiles.openSpaceCheckedOutput(stagedFile) },
@@ -401,6 +404,15 @@ class PatternDocumentStorage
                 unsupportedImage(failure)
             } catch (failure: IllegalArgumentException) {
                 unsupportedImage(failure)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: IllegalStateException) {
+                stageFailure(PatternImageStageFailure.UNREADABLE, failure)
+            } catch (failure: SecurityException) {
+                stageFailure(PatternImageStageFailure.UNREADABLE, failure)
+            } catch (failure: OutOfMemoryError) {
+                // Kuvan purku voi epäonnistua myös rajatulla kuvakoolla.
+                stageFailure(PatternImageStageFailure.UNREADABLE, failure)
             }
         }
 
@@ -479,7 +491,7 @@ class PatternDocumentStorage
             uri: Uri,
         ): String? {
             val signal = CancellationSignal()
-            return ContentResolverBackupProviderIo.readOptionalMetadata(signal::cancel) {
+            return ContentResolverBackupProviderIo.readDocumentMetadata(uri, signal::cancel) {
                 context.contentResolver.displayNameOrNull(uri, signal)
             }
         }
@@ -493,8 +505,7 @@ class PatternDocumentStorage
             val copyContext = coroutineContext
             when (sourceUri.scheme) {
                 ContentResolver.SCHEME_CONTENT -> {
-                    val provider = ContentResolverBackupProviderIo(context)
-                    provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }
+                    copyProviderPdf(context, sourceUri, targetFile, maxCopyBytes)
                 }
 
                 ContentResolver.SCHEME_FILE -> {
@@ -543,6 +554,19 @@ class PatternDocumentStorage
             const val STALE_CAPTURE_MAX_AGE_MILLIS = 7L * 24L * 60L * 60L * 1000L
         }
     }
+
+private suspend fun copyProviderPdf(
+    context: Context,
+    sourceUri: Uri,
+    targetFile: File,
+    maxCopyBytes: Long,
+) {
+    val provider = ContentResolverBackupProviderIo.forDocumentImport(context)
+    withTimeoutOrNull(PDF_COPY_TIMEOUT_MILLIS) {
+        val copyContext = coroutineContext
+        provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }
+    } ?: throw IOException("PDF copy timed out")
+}
 
 private fun stageFailure(
     reason: PatternImageStageFailure,

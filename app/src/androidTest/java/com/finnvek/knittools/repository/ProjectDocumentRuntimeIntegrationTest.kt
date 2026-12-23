@@ -252,6 +252,30 @@ class ProjectDocumentRuntimeIntegrationTest {
         }
 
     @Test
+    fun sharedPdfPrefersTheProjectsCopyEvenAfterDetachingIt() =
+        runTest {
+            val project = database.counterProjectDao().insert(CounterProjectEntity(name = "Scarf"))
+            val original = createPdf("marked.pdf", Color.GREEN)
+
+            fun copyUri(name: String): String =
+                Uri.fromFile(original.copyTo(File(original.parentFile, name))).toString()
+
+            val marked = Uri.fromFile(original).toString()
+            val duplicate = copyUri("plain.pdf")
+            val incoming = copyUri("share.pdf")
+            val saved = requireNotNull(savedPatternRepository.saveImportedPatternIfMissing(marked, "Marked"))
+            val other = requireNotNull(savedPatternRepository.saveImportedPatternIfMissing(duplicate, "Plain"))
+            assertTrue(saved != other)
+            val added = repository.addSavedPattern(project, saved) as ProjectDocumentMutationResult.Added
+            val key = added.document.documentKey
+            database.patternBookmarkDao().insert(bookmark(project, key, "Body"))
+            assertEquals(marked, savedPatternRepository.findReusableImportedPatternUrl(incoming, "Plain", project))
+            assertTrue(repository.remove(project, added.document.id) is ProjectDocumentMutationResult.Removed)
+            assertEquals(marked, savedPatternRepository.findReusableImportedPatternUrl(incoming, "Plain", project))
+            assertEquals(duplicate, savedPatternRepository.findReusableImportedPatternUrl(incoming, "Plain"))
+        }
+
+    @Test
     fun reattachingAnUnlinkedMigratedPdfReusesItsProjectLayerAndBookmark() =
         runTest {
             val projects = database.counterProjectDao()

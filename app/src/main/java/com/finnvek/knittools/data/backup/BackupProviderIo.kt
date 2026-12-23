@@ -51,6 +51,7 @@ internal interface BackupProviderIo {
         destination: Uri,
         maxBytes: Long,
         check: () -> Unit = {},
+        onFirstWrite: () -> Unit = {},
     )
 }
 
@@ -70,6 +71,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
     private val workerExecutor: ExecutorService = worker,
     private val watchdogExecutor: ScheduledExecutorService = watchdog,
     private val descriptorCloserExecutor: ExecutorService = descriptorCloser,
+    private val transferAdmission: ProviderAdmission = backupTransfers,
 ) : BackupProviderIo {
     @Inject
     constructor(
@@ -122,12 +124,15 @@ internal class ContentResolverBackupProviderIo internal constructor(
         destination: Uri,
         maxBytes: Long,
         check: () -> Unit,
+        onFirstWrite: () -> Unit,
     ) {
         if (destination.scheme == "file" && destination.path?.let(::File)?.canonicalFile == source.canonicalFile) {
             throw IOException("Backup destination must not overwrite its source archive")
         }
         BackupFormat.requireValid(source.length() <= maxBytes)
         transfer(destination, "wt", { FileInputStream(source) }) { handle, deadline, input ->
+            // Opening with wt may already have truncated an existing document.
+            onFirstWrite()
             val output = deadline.call { handle.outputStream() }
             copyToProvider(input, output, maxBytes, deadline, check)
             deadline.call { output.flush() }
@@ -145,22 +150,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         caller.ensureActive()
         val request = endpoint.request(uri, mode)
         val provider = uri.authority.orEmpty()
-        val admissionError =
-            when {
-                !transferSlots.tryAcquire() -> {
-                    IOException("Provider transfers are busy")
-                }
-
-                !activeProviders.add(provider) -> {
-                    transferSlots.release()
-                    IOException("A previous provider operation is still running")
-                }
-
-                else -> {
-                    null
-                }
-            }
-        if (admissionError != null) throw admissionError
+        transferAdmission.tryAcquire(provider)?.let { throw it }
         val completion = CompletableDeferred<Result<Unit>>()
         val deadline =
             ProviderDeadline(
@@ -169,8 +159,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 watchdogExecutor,
                 descriptorCloserExecutor,
                 onFinished = {
-                    activeProviders.remove(provider)
-                    transferSlots.release()
+                    transferAdmission.release(provider)
                 },
                 closeDescriptor = request::closeDescriptor,
             ) { failure -> completion.complete(Result.failure(failure)) }
@@ -272,8 +261,10 @@ internal class ContentResolverBackupProviderIo internal constructor(
             val count = input.read(buffer)
             if (count < 0) return
             BackupFormat.requireValid(total <= maxBytes && count.toLong() <= maxBytes - total)
+            deadline.call {
+                output.write(buffer, 0, count)
+            }
             total += count
-            deadline.call { output.write(buffer, 0, count) }
         }
     }
 
@@ -283,8 +274,9 @@ internal class ContentResolverBackupProviderIo internal constructor(
         private const val METADATA_TIMEOUT_MILLIS = 2_000L
         private val metadataActive = AtomicBoolean()
         private val cleanupActive = AtomicBoolean()
-        private val transferSlots = Semaphore(2)
-        private val activeProviders = ConcurrentHashMap.newKeySet<String>()
+        private val backupTransfers = ProviderAdmission()
+        private val documentTransfers = ProviderAdmission()
+        private val documentMetadata = ProviderAdmission()
         private val threadNumber = AtomicInteger()
         private val threadFactory =
             ThreadFactory { task ->
@@ -302,6 +294,24 @@ internal class ContentResolverBackupProviderIo internal constructor(
             lookup: () -> T?,
         ): T? = runBoundedProviderCall(metadataActive, cancelQuery, lookup)
 
+        internal fun forDocumentImport(context: Context): ContentResolverBackupProviderIo =
+            ContentResolverBackupProviderIo(
+                AndroidBackupProviderEndpoint(context.contentResolver, useAssetForWrite = false),
+                NO_PROGRESS_TIMEOUT_MILLIS,
+                transferAdmission = documentTransfers,
+            )
+
+        internal suspend fun <T> readDocumentMetadata(
+            uri: Uri,
+            cancelQuery: () -> Unit,
+            lookup: () -> T?,
+        ): T? {
+            currentCoroutineContext().ensureActive()
+            val provider = uri.authority.orEmpty()
+            if (documentMetadata.tryAcquire(provider) != null) return null
+            return runBoundedProviderCall(cancelQuery, lookup) { documentMetadata.release(provider) }
+        }
+
         internal suspend fun <T> runProviderCleanup(cleanup: () -> T): T? =
             runBoundedProviderCall(cleanupActive, {}, cleanup)
 
@@ -310,9 +320,17 @@ internal class ContentResolverBackupProviderIo internal constructor(
             cancel: () -> Unit,
             operation: () -> T?,
         ): T? {
-            val caller = currentCoroutineContext()
-            caller.ensureActive()
+            currentCoroutineContext().ensureActive()
             if (!active.compareAndSet(false, true)) return null
+            return runBoundedProviderCall(cancel, operation) { active.set(false) }
+        }
+
+        private suspend fun <T> runBoundedProviderCall(
+            cancel: () -> Unit,
+            operation: () -> T?,
+            release: () -> Unit,
+        ): T? {
+            val caller = currentCoroutineContext()
             val completion = CompletableDeferred<Result<T?>>()
             val deadline =
                 ProviderDeadline(
@@ -320,7 +338,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
                     METADATA_TIMEOUT_MILLIS,
                     watchdog,
                     descriptorCloser,
-                    onFinished = { active.set(false) },
+                    onFinished = release,
                 ) { failure -> completion.complete(Result.failure(failure)) }
             try {
                 worker.execute {
@@ -350,6 +368,23 @@ internal class ContentResolverBackupProviderIo internal constructor(
                 null
             }
         }
+    }
+}
+
+internal class ProviderAdmission {
+    private val slots = Semaphore(2)
+    private val active = ConcurrentHashMap.newKeySet<String>()
+
+    fun tryAcquire(provider: String): IOException? {
+        if (!slots.tryAcquire()) return IOException("Provider transfers are busy")
+        if (active.add(provider)) return null
+        slots.release()
+        return IOException("A previous provider operation is still running")
+    }
+
+    fun release(provider: String) {
+        active.remove(provider)
+        slots.release()
     }
 }
 

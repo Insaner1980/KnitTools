@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +49,8 @@ import com.finnvek.knittools.ui.components.CrossStitchGlyph
 import com.finnvek.knittools.ui.components.ProjectFilterOption
 import com.finnvek.knittools.ui.components.ProjectFilterPill
 import com.finnvek.knittools.ui.components.cardContainerColor
+import com.finnvek.knittools.ui.layout.ContentWidthPolicy
+import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.screens.counter.PhotoViewer
 import com.finnvek.knittools.ui.screens.counter.ProgressPhotoGrid
 
@@ -138,6 +141,7 @@ fun AllPhotosScreen(
     }
 
     Scaffold(
+        modifier = Modifier.fillMaxSize().wrapContentWidth().contentWidth(ContentWidthPolicy.ListDetail),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             LibraryTopBar(

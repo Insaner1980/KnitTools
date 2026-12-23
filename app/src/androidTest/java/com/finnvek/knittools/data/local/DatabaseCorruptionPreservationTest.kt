@@ -184,6 +184,7 @@ class DatabaseCorruptionPreservationTest {
                 assertTrue(helper.failedInitialOpen)
 
                 helper.install(staged) {}
+                assertThrows(ErrnoException::class.java) { helper.confirmPublication() }
 
                 assertTrue(rollbackAttempted)
                 assertFalse(helper.failedInitialOpen)

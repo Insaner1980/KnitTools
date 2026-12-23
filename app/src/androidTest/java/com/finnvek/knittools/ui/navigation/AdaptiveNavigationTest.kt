@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.navigation
 
 import android.graphics.Rect
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -136,6 +137,23 @@ class AdaptiveNavigationTest {
             }
         }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun bottomBarHidesWhileTypingAndReturnsWithDraftIntact() {
+        rule.runOnUiThread { rule.activity.enableEdgeToEdge() }
+        launchShell()
+        rule.runOnIdle { nav.navigate("adaptive-project-detail") }
+        val bar = rule.onNodeWithTag("navigation-bottom-bar")
+        val draft = rule.onNodeWithTag("draft")
+        bar.assertIsDisplayed()
+        draft.performClick().performTextInput("Knitting")
+        rule.awaitKeyboard(true)
+        bar.assertDoesNotExist()
+        Espresso.closeSoftKeyboard()
+        rule.awaitKeyboard(false)
+        bar.assertIsDisplayed()
+        draft.assertTextContains("Knitting")
     }
 
     @Test

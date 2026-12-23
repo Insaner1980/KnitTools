@@ -23,6 +23,8 @@ import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -2031,7 +2033,17 @@ class AuditPart08RuntimeMatrixTest {
         tap("tool_gauge_converter")
         tap("measurement_convert")
         edit("10")
-        hideKeyboard()
+        await {
+            var keyboardVisible = false
+            checkNotNull(scenario).onActivity { activity ->
+                keyboardVisible =
+                    ViewCompat
+                        .getRootWindowInsets(activity.window.decorView)
+                        ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            }
+            keyboardVisible
+        }
+        back()
         seek(s("measurement_copy"))
         seeSelectedToolsTab()
         captureRound2("06-18-convert-measurements-result")

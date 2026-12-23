@@ -87,6 +87,12 @@ internal class BackupIdentityMap(
                     ),
                 )
         }
+        if (table == "pattern_annotations" || table == "saved_patterns" || table == "project_yarn_usage") {
+            val revision = row["updatedAt"]?.jsonPrimitive?.long
+            if (revision != null && revision > Long.MAX_VALUE - Int.MAX_VALUE) {
+                row["updatedAt"] = JsonPrimitive(System.currentTimeMillis())
+            }
+        }
         rebaseDocumentKey(row)
         rebaseAnnotationCounter(table, row)
         if (table == "counter_history") {

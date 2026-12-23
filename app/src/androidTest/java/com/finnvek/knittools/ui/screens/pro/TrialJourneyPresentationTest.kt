@@ -166,7 +166,7 @@ class TrialJourneyPresentationTest {
         advance(100)
         compose.onNodeWithText("Visible").assertExists()
         compose.runOnIdle { presentation.value = presentation.value.copy(facts = null) }
-        restoration.emulateSavedInstanceStateRestore()
+        restoreJourney(restoration)
         advance(100)
         compose.onNodeWithText("Hidden").assertExists()
         compose.runOnIdle { presentation.value = presentation.value.copy(facts = facts()) }
@@ -218,7 +218,7 @@ class TrialJourneyPresentationTest {
         }
         advance(5_000)
         compose.onNodeWithText("Hidden").assertExists()
-        restoration.emulateSavedInstanceStateRestore()
+        restoreJourney(restoration)
         advance(100)
         compose.runOnIdle {
             assertEquals("insights", deferredEntry.value)
@@ -226,7 +226,7 @@ class TrialJourneyPresentationTest {
         }
         advance(5_000)
         compose.onNodeWithText("Hidden").assertExists()
-        restoration.emulateSavedInstanceStateRestore()
+        restoreJourney(restoration)
         advance(5_000)
         compose.onNodeWithText("Hidden").assertExists()
         compose.runOnIdle { entryId.value = null }
@@ -372,6 +372,16 @@ class TrialJourneyPresentationTest {
         compose.onNodeWithText("No summary").assertExists()
         compose.runOnIdle { currentFacts.value = null }
         compose.onNodeWithText("No summary").assertExists()
+    }
+
+    private fun restoreJourney(restoration: StateRestorationTester) {
+        val previous = compose.mainClock.autoAdvance
+        try {
+            compose.mainClock.autoAdvance = true
+            restoration.emulateSavedInstanceStateRestore()
+        } finally {
+            compose.mainClock.autoAdvance = previous
+        }
     }
 
     private fun advance(millis: Long) {

@@ -1,11 +1,14 @@
 package com.finnvek.knittools.ui.layout
 
+import android.view.View
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +17,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -28,8 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 /** Dropdowns own a popup window, so the route's content clipping cannot protect them. */
 @Composable
@@ -53,26 +59,27 @@ internal fun AdaptiveDropdownMenu(
     }
     if (!expanded) return
     val root = LocalView.current.rootView
-    val location = IntArray(2).also(root::getLocationOnScreen)
-    val activityLocation = IntArray(2)
-    LocalActivity.current
-        ?.window
-        ?.decorView
-        ?.getLocationOnScreen(activityLocation)
-    val origin = IntOffset(location[0] - activityLocation[0], location[1] - activityLocation[1])
-    val insets =
-        ViewCompat.getRootWindowInsets(root)?.getInsets(
-            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
-                WindowInsetsCompat.Type.ime(),
-        )
+    val activityRoot = LocalActivity.current?.window?.decorView
+    var bounds by remember(root, activityRoot) { mutableStateOf(root.boundsInActivity(activityRoot)) }
+    DisposableEffect(root, activityRoot) {
+        val listener =
+            View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                bounds = root.boundsInActivity(activityRoot)
+            }
+        root.addOnLayoutChangeListener(listener)
+        onDispose { root.removeOnLayoutChangeListener(listener) }
+    }
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val insets = WindowInsets.safeDrawing
     val available =
         IntRect(
-            origin.x + (insets?.left ?: 0),
-            origin.y + (insets?.top ?: 0),
-            origin.x + root.width - (insets?.right ?: 0),
-            origin.y + root.height - (insets?.bottom ?: 0),
+            bounds.left + insets.getLeft(density, direction),
+            bounds.top + insets.getTop(density),
+            bounds.right - insets.getRight(density, direction),
+            bounds.bottom - insets.getBottom(density),
         )
-    val pane = unobstructedWindowBounds(available, folds, LocalLayoutDirection.current).translate(-origin)
+    val pane = unobstructedWindowBounds(available, folds, direction).translate(-bounds.topLeft)
     Popup(
         popupPositionProvider = PaneMenuPositionProvider(pane),
         onDismissRequest = onDismissRequest,
@@ -95,6 +102,14 @@ internal fun AdaptiveDropdownMenu(
             )
         }
     }
+}
+
+private fun View.boundsInActivity(activityRoot: View?): IntRect {
+    val location = IntArray(2).also(::getLocationOnScreen)
+    val activityLocation = IntArray(2)
+    activityRoot?.getLocationOnScreen(activityLocation)
+    val origin = IntOffset(location[0] - activityLocation[0], location[1] - activityLocation[1])
+    return IntRect(origin, IntSize(width, height))
 }
 
 internal class PaneMenuPositionProvider(

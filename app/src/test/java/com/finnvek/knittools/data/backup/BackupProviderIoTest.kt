@@ -54,6 +54,19 @@ class BackupProviderIoTest {
             assertArrayEquals(byteArrayOf(), target.readBytes())
         }
 
+    @Test fun truncatedDestinationIsReportedEvenBeforeFirstByte() =
+        runBlocking {
+            val source = temporary.newFile().apply { writeText("archive") }
+            var opened = false
+            val io = providerIo(TestRequest(open = { TestHandle() }))
+            val failure =
+                runCatching {
+                    io.write(source, providerUri, 1024, check = { throw IOException("Stopped") }) { opened = true }
+                }.exceptionOrNull()
+            assertTrue(failure is IOException)
+            assertTrue(opened)
+        }
+
     @Test fun oversizedArchiveIsRejectedBeforeOpeningDestination() =
         runBlocking {
             val source = temporary.newFile().apply { writeText("archive") }

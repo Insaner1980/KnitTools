@@ -95,7 +95,7 @@ class ClosedTestingPresentationTest {
                         proAccessReady = true,
                         onBack = {},
                         onSeePro = {},
-                        actions = PhotoGalleryActions({ false }, {}, { _, _ -> }, {}, { _, _ -> false }, {}),
+                        actions = PhotoGalleryActions({ false }, {}, { _, _, _ -> }, {}, { _, _ -> false }, {}),
                     )
                 }
             }

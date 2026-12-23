@@ -4,14 +4,19 @@ import android.content.Context
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,36 +43,33 @@ class WebPdfDownloader
         @param:ApplicationContext private val context: Context,
         @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
+        private val active = AtomicBoolean()
+
         suspend fun download(download: WebPdfDownload): File? {
+            if (!active.compareAndSet(false, true)) return null
             val completedDownload = AtomicReference<File?>()
             var delivered = false
             try {
-                return withContext(ioDispatcher) {
-                    var url = download.url
-                    repeat(MAX_REDIRECTS + 1) {
-                        coroutineContext.ensureActive()
-                        if (!url.startsWith("https://", ignoreCase = true)) return@withContext null
-                        val connection = open(url, download)
-                        Closeable { connection.disconnect() }.use {
-                            when (connection.responseCode) {
-                                in HttpURLConnection.HTTP_MULT_CHOICE..HTTP_LAST_REDIRECT -> {
-                                    val location = connection.getHeaderField("Location") ?: return@withContext null
-                                    url = URL(URL(url), location).toString()
-                                }
-
-                                in HttpURLConnection.HTTP_OK until HttpURLConnection.HTTP_MULT_CHOICE -> {
-                                    return@withContext writeToTempFile(connection).also(completedDownload::set)
-                                }
-
-                                else -> {
-                                    return@withContext null
+                return withTimeoutOrNull(TOTAL_TIMEOUT_MILLIS) {
+                    withContext(ioDispatcher) {
+                        val current = AtomicReference<HttpURLConnection?>()
+                        val closer =
+                            launch(start = CoroutineStart.UNDISPATCHED) {
+                                try {
+                                    awaitCancellation()
+                                } finally {
+                                    current.getAndSet(null)?.disconnect()
                                 }
                             }
+                        try {
+                            transfer(download, current, completedDownload)
+                        } finally {
+                            closer.cancel()
                         }
                     }
-                    null
-                }.also { delivered = true }
+                }.also { delivered = it != null }
             } finally {
+                active.set(false)
                 val file = completedDownload.get()
                 if (!delivered && file != null) {
                     withContext(NonCancellable + ioDispatcher) {
@@ -75,6 +77,38 @@ class WebPdfDownloader
                     }
                 }
             }
+        }
+
+        private suspend fun transfer(
+            download: WebPdfDownload,
+            current: AtomicReference<HttpURLConnection?>,
+            completed: AtomicReference<File?>,
+        ): File? {
+            var url = download.url
+            repeat(MAX_REDIRECTS + 1) {
+                coroutineContext.ensureActive()
+                if (!url.startsWith("https://", ignoreCase = true)) return null
+                val connection = open(url, download)
+                current.set(connection)
+                Closeable { current.getAndSet(null)?.disconnect() }.use {
+                    coroutineContext.ensureActive()
+                    when (connection.responseCode) {
+                        in HttpURLConnection.HTTP_MULT_CHOICE..HTTP_LAST_REDIRECT -> {
+                            val location = connection.getHeaderField("Location") ?: return null
+                            url = URL(URL(url), location).toString()
+                        }
+
+                        in HttpURLConnection.HTTP_OK until HttpURLConnection.HTTP_MULT_CHOICE -> {
+                            return writeToTempFile(connection).also(completed::set)
+                        }
+
+                        else -> {
+                            return null
+                        }
+                    }
+                }
+            }
+            return null
         }
 
         private fun open(
@@ -119,6 +153,7 @@ class WebPdfDownloader
         private companion object {
             const val MAX_REDIRECTS = 5
             const val HTTP_LAST_REDIRECT = 399
+            const val TOTAL_TIMEOUT_MILLIS = 120_000L
             const val TIMEOUT_MILLIS = 30_000
             const val BUFFER_BYTES = 64 * 1024
 

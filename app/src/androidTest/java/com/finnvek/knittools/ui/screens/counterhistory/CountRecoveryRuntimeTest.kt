@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.icu.text.BreakIterator
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.format.DateFormat
@@ -1240,15 +1241,14 @@ class CountRecoveryRuntimeTest {
         assertFalse(detail, layout.multiParagraph.didExceedMaxLines)
         assertEquals(detail, text.trimEnd().length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
         if (singleLine) assertEquals(detail, 1, layout.lineCount)
+        val lineBreaks = BreakIterator.getLineInstance(locale()).apply { setText(text) }
         for (line in 0 until layout.lineCount) {
             assertFalse(detail, layout.isLineEllipsized(line))
             assertTrue(detail, layout.getLineLeft(line) - offset >= -1f)
             assertTrue(detail, layout.getLineRight(line) - offset <= bounds.width + 1f)
             assertTrue(detail, layout.getLineBottom(line) <= bounds.height + 1f)
-            val end = layout.getLineEnd(line, visibleEnd = true)
-            if (line < layout.lineCount - 1 && end in 1 until text.length) {
-                assertFalse(detail, text[end - 1].isLetter() && text[end].isLetter())
-            }
+            val lineEnd = layout.getLineEnd(line)
+            assertTrue("$detail, invalid line break at $lineEnd", lineBreaks.isBoundary(lineEnd))
         }
     }
 

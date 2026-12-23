@@ -41,6 +41,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
+import com.finnvek.knittools.ui.assertDialogLayout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -252,6 +253,7 @@ class ProjectDocumentsSheetTest {
             }
         }
 
+        composeRule.onNodeWithText("Documents").assertDialogLayout(2f, 320.dp)
         composeRule.onNodeWithText("Documents").assertIsDisplayed()
         composeRule.onNodeWithText("Add").assertIsDisplayed()
         composeRule

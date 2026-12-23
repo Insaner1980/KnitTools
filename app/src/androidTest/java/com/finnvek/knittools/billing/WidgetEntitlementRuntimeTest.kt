@@ -274,12 +274,12 @@ class WidgetEntitlementRuntimeTest {
         }
 
         suspend fun assertCountActionBlocked(expected: Int = 0) {
-            sendAction(CounterWidgetActions.incrementIntent(app, projectId))
+            sendAction(CounterWidgetActions.incrementIntent(app, projectId, widgetId))
             assertEquals(expected, repository.getProject(projectId)?.count)
         }
 
         suspend fun assertOldCountActionRejectedAfterSwitch() {
-            val staleAction = CounterWidgetActions.incrementIntent(app, projectId)
+            val staleAction = CounterWidgetActions.incrementIntent(app, projectId, widgetId)
             val created = repository.createProject("New active widget project", canCreateAdditionalProjects = true)
             check(created is ProjectCreationResult.Created)
             try {

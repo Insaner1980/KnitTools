@@ -19,6 +19,8 @@ enum class AppLanguage(
     NORWEGIAN("nb", "nb"),
     DANISH("da", "da"),
     DUTCH("nl", "nl"),
+    JAPANESE("ja", "ja"),
+    KOREAN("ko", "ko"),
     ;
 
     companion object {

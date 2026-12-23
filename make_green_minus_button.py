@@ -177,7 +177,7 @@ def reinhard_lab_transfer(src_rgb, src_opaque, ref_rgb, ref_opaque, strength):
 def save_palette_preview(ref_rgb, ref_opaque, path):
     """Tallentaa esikatselun referenssin vihreästä paletista (L-järjestyksessä)."""
     pix = ref_rgb[ref_opaque].astype(np.float32)
-    lab = cv2.cvtColor(pix.reshape(-1, 1, 3), cv2.COLOR_RGB2LAB).reshape(-1, 3)
+    lab = cv2.cvtColor(pix.reshape(-1, 1, 3) / 255.0, cv2.COLOR_RGB2LAB).reshape(-1, 3)
     order = np.argsort(lab[:, 0])               # tummasta vaaleaan
     pix_sorted = pix[order].astype(np.uint8)
     w = 512

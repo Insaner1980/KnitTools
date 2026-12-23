@@ -4,6 +4,7 @@ import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ProjectYarnNoteDao
 import com.finnvek.knittools.data.local.ProjectYarnUsageDao
 import com.finnvek.knittools.data.local.ProjectYarnUsageEntity
+import com.finnvek.knittools.data.local.ResolvedUsageNote
 import com.finnvek.knittools.data.local.YarnCardDao
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.YarnUsageCalculator
@@ -77,35 +78,26 @@ class ProjectYarnUsageRepository
         ): YarnUsageResult =
             mutate {
                 validate(amounts)?.let { return@mutate it }
-                val snapshot = dao.getProject(projectId) ?: return@mutate YarnUsageResult.ProjectMissing
-                val items = snapshot.items()
-                val item =
-                    items.firstOrNull { item ->
-                        (
-                            source.projectYarnNoteId == null ||
-                                source.projectYarnNoteId == item.source.projectYarnNoteId
-                        ) &&
-                            (source.yarnCardId == null || source.yarnCardId == item.source.yarnCardId) &&
-                            source != YarnUsageSource()
-                    } ?: return@mutate sourceError(source)
-                val existingUsage =
-                    item.usage ?: item.source.yarnCardId?.let { cardId ->
-                        items.firstNotNullOfOrNull { candidate ->
-                            candidate.usage?.takeIf { candidate.source.yarnCardId == cardId }
-                        }
-                    }
-                if (existingUsage != null) return@mutate YarnUsageResult.AlreadyExists(existingUsage)
-                if (source.projectYarnNoteId == null && snapshot.cards.none { it.id == source.yarnCardId }) {
-                    return@mutate YarnUsageResult.SourceNotOwnedByProject
-                }
-                val name = item.name.ifBlank { fallbackName.trim() }
+                if (!dao.projectExists(projectId)) return@mutate YarnUsageResult.ProjectMissing
+                val noteId = source.projectYarnNoteId
+                val note = dao.getSourceNote(projectId, noteId, source.yarnCardId)
+                if (!source.matches(note)) return@mutate sourceError(source)
+                val cardId = note?.card?.id ?: source.yarnCardId
+                existingUsage(
+                    projectId,
+                    cardId,
+                    note?.note?.id,
+                )?.let { return@mutate YarnUsageResult.AlreadyExists(it) }
+                val card = note?.card ?: cardId?.let { dao.getLinkedCard(projectId, it) }
+                if (noteId == null && card == null) return@mutate sourceError(source)
+                val name = (note?.note?.name ?: card?.usageName().orEmpty()).ifBlank { fallbackName.trim() }
                 if (name.isBlank()) return@mutate YarnUsageResult.SourceMissing
                 val now = System.currentTimeMillis()
                 val row =
                     ProjectYarnUsageEntity(
                         projectId = projectId,
-                        yarnCardId = item.source.yarnCardId,
-                        projectYarnNoteId = item.source.projectYarnNoteId,
+                        yarnCardId = cardId,
+                        projectYarnNoteId = note?.note?.id,
                         sourceNameSnapshot = name,
                         createdAt = now,
                         updatedAt = now,
@@ -145,10 +137,22 @@ class ProjectYarnUsageRepository
             id: Long,
             expectedUpdatedAt: Long,
         ): YarnUsageResult? {
-            if (dao.getProject(projectId) == null) return YarnUsageResult.ProjectMissing
+            if (!dao.projectExists(projectId)) return YarnUsageResult.ProjectMissing
             val row = dao.getById(id) ?: return YarnUsageResult.UsageMissing
             if (row.projectId != projectId) return YarnUsageResult.SourceNotOwnedByProject
             return YarnUsageResult.StaleAction.takeIf { row.updatedAt != expectedUpdatedAt }
+        }
+
+        private fun YarnUsageSource.matches(note: ResolvedUsageNote?): Boolean =
+            projectYarnNoteId == null || (note != null && (yarnCardId == null || yarnCardId == note.card?.id))
+
+        private suspend fun existingUsage(
+            projectId: Long,
+            cardId: Long?,
+            noteId: Long?,
+        ): ProjectYarnUsage? {
+            val rows = dao.getForSource(projectId, cardId, noteId)
+            return (rows.firstOrNull { it.projectYarnNoteId == noteId } ?: rows.firstOrNull())?.toDomain()
         }
 
         private suspend fun sourceError(source: YarnUsageSource): YarnUsageResult {

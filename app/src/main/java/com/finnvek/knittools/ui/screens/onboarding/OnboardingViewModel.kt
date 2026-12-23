@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,6 +57,7 @@ data class OnboardingUiState(
     val required: Boolean? = null,
     val draft: OnboardingDraft? = null,
     val busy: Boolean = false,
+    val cancelPdfCopy: (() -> Unit)? = null,
     val messageRes: Int? = null,
     val trialUnavailable: Boolean = false,
     val completionMessageRes: Int? = null,
@@ -330,7 +332,14 @@ class OnboardingViewModel
         ) = operate(step = OnboardingStep.Project, draftId = draftId) { draft ->
             analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_ONBOARDING)
             runCatching {
-                val copied: Pair<String, String>? = pdfStorage.copy(source)
+                val job = currentCoroutineContext().job
+                _state.update { it.copy(cancelPdfCopy = { job.cancel() }) }
+                val copied =
+                    try {
+                        pdfStorage.copy(source)
+                    } finally {
+                        _state.update { it.copy(cancelPdfCopy = null) }
+                    }
                 if (copied == null) {
                     analytics.track(UsageEvent.PDF_IMPORT_FAILED, UsageDetail.SOURCE_ONBOARDING)
                     _state.update { it.copy(messageRes = R.string.journey_pdf_failed) }

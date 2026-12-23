@@ -40,7 +40,7 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
                     true
                 }
             }
-            coEvery { repository.applyMainCounterChange(7L, any()) } returns true
+            coEvery { repository.applyMainCounterChange(7L, any(), 1) } returns true
             val model = viewModel()
             advanceUntilIdle()
             val preset = async { model.awaitStepSize(5) }
@@ -55,7 +55,7 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
             model.increment()
             runCurrent()
             coVerify(exactly = 2) {
-                repository.applyMainCounterChange(7L, MainCounterChange.Increment)
+                repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1)
             }
             release.complete(true)
             assertTrue(preset.await())
@@ -110,7 +110,7 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
             observedProject.value = observedProject.value.copy(count = 10)
             val model = viewModel()
             advanceUntilIdle()
-            coEvery { repository.applyMainCounterChange(7L, any()) } throws
+            coEvery { repository.applyMainCounterChange(7L, any(), 1) } throws
                 IllegalStateException("write failed")
             coEvery { repository.getProject(7L) } throws IllegalStateException("read failed")
 
@@ -163,7 +163,8 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
                 val readStarted = CompletableDeferred<Unit>()
                 val releaseRead = CompletableDeferred<Unit>()
                 val newerStep = staleProject.stepSize + 1
-                coEvery { repository.applyMainCounterChange(7L, change) } returns true
+                val step = if (change == MainCounterChange.Increment) staleProject.stepSize else null
+                coEvery { repository.applyMainCounterChange(7L, change, step) } returns true
                 coEvery { repository.getProject(7L) } coAnswers {
                     readStarted.complete(Unit)
                     releaseRead.await()

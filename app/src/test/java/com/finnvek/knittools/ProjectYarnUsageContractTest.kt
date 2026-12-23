@@ -21,7 +21,7 @@ class ProjectYarnUsageContractTest {
     }
 
     @Test
-    fun `usage resources cover twelve languages with matching placeholders and no decorative separators`() {
+    fun `usage resources cover fourteen languages with matching placeholders and no decorative separators`() {
         val resources =
             ProjectSourceFiles.localizedStringFiles().associate { path ->
                 val nodes =
@@ -38,9 +38,17 @@ class ProjectYarnUsageContractTest {
                         .associateBy { it.getAttribute("name") }
             }
         val base = resources.getValue("values")
-        assertEquals(12, resources.size)
+        assertEquals(14, resources.size)
         assertTrue(base.containsKey("yarn_usage_track"))
         val placeholders = Regex("%[0-9]+\\$[sdf]")
+
+        fun placeholdersIn(text: String) =
+            placeholders
+                .findAll(text)
+                .map(MatchResult::value)
+                .sorted()
+                .toList()
+
         resources.forEach { (locale, entries) ->
             assertEquals(locale, base.keys, entries.keys)
             entries.forEach { (name, node) ->
@@ -49,29 +57,21 @@ class ProjectYarnUsageContractTest {
                 if (node.tagName == "string") {
                     assertEquals(
                         "$locale $name",
-                        placeholders
-                            .findAll(base.getValue(name).textContent)
-                            .map { it.value }
-                            .sorted()
-                            .toList(),
-                        placeholders
-                            .findAll(node.textContent)
-                            .map { it.value }
-                            .sorted()
-                            .toList(),
+                        placeholdersIn(base.getValue(name).textContent),
+                        placeholdersIn(node.textContent),
                     )
                 } else {
                     val children = node.getElementsByTagName("item")
                     val quantities = (0 until children.length).map { children.item(it) as Element }
-                    assertTrue(quantities.map { it.getAttribute("quantity") }.containsAll(listOf("one", "other")))
-                    quantities.forEach {
+                    assertEquals(
+                        "$locale $name",
+                        ProjectSourceFiles.expectedPluralQuantities(locale),
+                        quantities.map { it.getAttribute("quantity") }.toSet(),
+                    )
+                    quantities.forEach { item ->
                         assertEquals(
                             listOf("%1\$s"),
-                            placeholders
-                                .findAll(it.textContent)
-                                .map { match ->
-                                    match.value
-                                }.toList(),
+                            placeholdersIn(item.textContent),
                         )
                     }
                 }
@@ -90,6 +90,8 @@ class ProjectYarnUsageContractTest {
                 "values-fi" to "seuranta",
                 "values-fr" to "suivi",
                 "values-it" to "monitoraggio",
+                "values-ja" to "使用量の記録",
+                "values-ko" to "사용량",
                 "values-nb" to "forbrukssporing",
                 "values-nl" to "Verbruik",
                 "values-pt" to "acompanhamento",
@@ -99,7 +101,12 @@ class ProjectYarnUsageContractTest {
         assertEquals(ProjectSourceFiles.configuredResourceDirectories(), usageNouns.keys)
         usageNouns.forEach { (locale, noun) ->
             val strings = ProjectSourceFiles.textResources(locale)
-            val word = Regex("(?<!\\p{L})${Regex.escape(noun)}(?!\\p{L})", RegexOption.IGNORE_CASE)
+            val word =
+                if (locale == "values-ja") {
+                    Regex("^${Regex.escape(noun)}を削除")
+                } else {
+                    Regex("(?<!\\p{L})${Regex.escape(noun)}(?!\\p{L})", RegexOption.IGNORE_CASE)
+                }
             listOf("yarn_usage_delete_title", "yarn_usage_delete").forEach { key ->
                 assertTrue(
                     "$locale $key must contain the word $noun",

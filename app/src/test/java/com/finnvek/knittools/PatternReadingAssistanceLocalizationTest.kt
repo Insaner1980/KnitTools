@@ -62,7 +62,7 @@ class PatternReadingAssistanceLocalizationTest {
                 "pattern_calibration_retained_repeat" to listOf("1"),
                 "pattern_calibration_retained_custom" to listOf("1", "2"),
             )
-        val placeholders = Regex("""%(\d+)[$]s""")
+        val placeholders = Regex("""%(?:\d+[$])?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z]""")
         localeDirectories.forEach { directory ->
             val resources = ProjectSourceFiles.textResources(directory)
             retainedResources.forEach { (key, arguments) ->
@@ -71,10 +71,10 @@ class PatternReadingAssistanceLocalizationTest {
                 val actual =
                     placeholders
                         .findAll(value)
-                        .map { it.groupValues[1] }
+                        .map { it.value }
                         .sorted()
                         .toList()
-                assertEquals("$directory $key", arguments, actual)
+                assertEquals("$directory $key", arguments.map { "%$it\$s" }, actual)
             }
         }
     }
@@ -116,6 +116,8 @@ class PatternReadingAssistanceLocalizationTest {
                 "values-nb",
                 "values-da",
                 "values-nl",
+                "values-ja",
+                "values-ko",
             )
     }
     // CPD-ON

@@ -5,7 +5,7 @@
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
     <string name="welcome_demo_try">Prova: tocca + quando finisci una riga.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
-    <string name="welcome_demo_after_first">La riga %1$d è salvata. Hai toccato per sbaglio? Annulla torna indietro.</string>
+    <string name="welcome_demo_after_first">La riga %1$d è salvata. Hai toccato per sbaglio? Tocca Annulla per tornare indietro.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
     <string name="welcome_demo_after_second">Tutto qui. KnitTools ricorda a che punto sei, così non devi farlo tu.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->

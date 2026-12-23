@@ -114,7 +114,7 @@ internal fun PatternImageImportSurface(
         }
     }
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 24.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 16.dp),
     ) {
         val compactFooter =
             maxWidth >= 480.dp && maxHeight < 360.dp &&

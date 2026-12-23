@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.screens.notes
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import com.finnvek.knittools.data.storage.NotesDraftStorage
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
@@ -9,6 +10,7 @@ import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.ProjectNotesSaveResult
 import com.finnvek.knittools.repository.mergeProjectNotes
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -48,6 +50,7 @@ class NotesAuditBoundaryTest(
     private val store = ViewModelStore()
     private val project = MutableStateFlow(CounterProject(id = 1, name = "Owner", notes = "Base", notesCreated = true))
     private val handle = SavedStateHandle(mapOf("projectId" to 1L))
+    private val drafts = mockk<NotesDraftStorage>(relaxUnitFun = true)
     private lateinit var model: NotesEditorViewModel
     private var beforeSave: CompletableDeferred<Unit>? = null
     private var afterSave: CompletableDeferred<Unit>? = null
@@ -80,7 +83,9 @@ class NotesAuditBoundaryTest(
         val pro = mockk<ProManager>()
         every { pro.proState } returns MutableStateFlow(ProState())
         every { pro.hasFeature(any()) } returns true
-        model = NotesEditorViewModel(repository, pro, applicationScope, handle, mockk())
+        coEvery { drafts.findRecoverable(1L) } returns null
+        coEvery { drafts.write(1L, any(), any()) } returns true
+        model = NotesEditorViewModel(repository, pro, applicationScope, handle, drafts)
         store.put("owner", model)
     }
 
@@ -250,7 +255,15 @@ class NotesAuditBoundaryTest(
         assertEquals(1, attempts)
         assertTrue(commits.isEmpty())
         assertEquals("Base", project.value.notes)
-        assertEquals("Draft", handle.get<String>("notesDraft"))
+        val fileId = requireNotNull(handle.get<String>("notesDraftFileId"))
+        coVerify(exactly = 1) {
+            drafts.write(
+                1L,
+                match { it.toString() == fileId },
+                match { it.recoverable && it.notes == "Draft" && it.baseNotes == "Base" },
+            )
+        }
+        assertNull(handle.get<String>("notesDraft"))
     }
 
     private fun TestScope.mergeOnceOnRepeatedClear() {

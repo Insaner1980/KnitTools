@@ -468,20 +468,29 @@ internal fun InsightsProjectRow(
 internal fun InsightsLastWorkedNote(
     project: ProjectTime,
     today: LocalDate,
+    showProgress: Boolean,
 ) {
-    Text(
-        text =
-            stringResource(
-                R.string.insights_last_worked_format,
-                relativeDayText(project.lastSessionDate, today),
-            ),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.knitToolsColors.onSurfaceMuted,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(top = InsightsDimens.SectionTopPadding),
-    )
+    Column {
+        if (showProgress && project.totalRows != 0L) {
+            Text(
+                text = LocalResources.current.mainCounterDeltaText(project.counterUnit, project.totalRows),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        Text(
+            text =
+                stringResource(
+                    R.string.insights_last_worked_format,
+                    relativeDayText(project.lastSessionDate, today),
+                ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.knitToolsColors.onSurfaceMuted,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = InsightsDimens.SectionTopPadding),
+        )
+    }
 }
 
 /**

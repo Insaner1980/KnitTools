@@ -52,6 +52,19 @@ class WebPdfDownloaderTest {
         }
 
     @Test
+    fun onlyOneDownloadCanOwnTheTemporaryFileBudget() =
+        runTest {
+            val connection = connection(ByteArrayInputStream(byteArrayOf(1)))
+            val downloader = downloader(connection, StandardTestDispatcher(testScheduler))
+            val first = async { downloader.download(download) }
+            val second = async { downloader.download(download) }
+            runCurrent()
+            assertTrue(first.await()?.exists() == true)
+            assertEquals(null, second.await())
+            verify(exactly = 1) { connection.disconnect() }
+        }
+
+    @Test
     fun `completed download preserves its temporary file`() =
         runTest {
             val bytes = byteArrayOf(1, 2, 3)

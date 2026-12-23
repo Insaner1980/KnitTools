@@ -1,7 +1,5 @@
 package com.finnvek.knittools.ui.navigation
 
-import android.os.SystemClock
-import android.view.inspector.WindowInspector
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,11 +29,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextRange
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso
 import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowMetricsCalculator
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import com.finnvek.knittools.R
@@ -444,34 +439,29 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
             }
             field.assertIsDisplayed()
             val bounds = field.fetchSemanticsNode().boundsInWindow
-            val window = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-            val imeBottom = checkNotNull(visibleImeInsets()).getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val keyboardTop = rule.runOnIdle { checkNotNull(focusedKeyboardTop()) }
             assertTrue(
                 "Editable field remains readable",
                 bounds.height >= 48 * rule.activity.resources.displayMetrics.density,
             )
-            assertTrue("Editable field above keyboard", bounds.bottom <= window.height() - imeBottom + 1)
+            assertTrue("Editable field above keyboard", bounds.bottom <= keyboardTop + 1)
         } finally {
             screenshot("field-${draft.substringBefore(' ')}")
         }
         text(confirm).apply { if (!isDisplayed()) performScrollTo() }
         try {
             rule.waitUntil(10_000) {
-                val insets = visibleImeInsets()
-                val window = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-                insets != null &&
+                val top = rule.runOnIdle { focusedKeyboardTop() }
+                top != null &&
                     text(confirm).isDisplayed() &&
-                    text(confirm).fetchSemanticsNode().boundsInWindow.bottom <=
-                    window.height() - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom + 1
+                    text(confirm).fetchSemanticsNode().boundsInWindow.bottom <= top + 1
             }
         } finally {
             screenshot("form-${draft.substringBefore(' ')}")
         }
         text(confirm).assertIsDisplayed()
         text(R.string.cancel).assertIsDisplayed()
-        val window = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-        val ime = checkNotNull(visibleImeInsets())
-        val keyboardTop = window.height() - ime.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val keyboardTop = rule.runOnIdle { checkNotNull(focusedKeyboardTop()) }
         for (action in listOf(confirm, R.string.cancel)) {
             val node = text(action).fetchSemanticsNode()
             val bounds = node.boundsInWindow
@@ -558,26 +548,7 @@ class AdaptiveScreenFamiliesTest : AdaptiveRouteTestFixture() {
 
     private fun text(resource: Int) = text(label(resource))
 
-    private fun waitForKeyboard(visible: Boolean) {
-        var imeBottom = -1
-        var lastInsetChange = SystemClock.uptimeMillis()
-        // Platform IME animation is not a Compose idling resource.
-        rule.waitUntil(10_000) {
-            val bottom = visibleImeInsets()?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
-            if (bottom != imeBottom) {
-                imeBottom = bottom
-                lastInsetChange = SystemClock.uptimeMillis()
-            }
-            (bottom > 0) == visible && SystemClock.uptimeMillis() - lastInsetChange >= 350
-        }
-    }
-
-    private fun visibleImeInsets() =
-        WindowInspector
-            .getGlobalWindowViews()
-            .filter { it.isAttachedToWindow && it.hasWindowFocus() }
-            .mapNotNull { ViewCompat.getRootWindowInsets(it) }
-            .firstOrNull { it.isVisible(WindowInsetsCompat.Type.ime()) }
+    private fun waitForKeyboard(visible: Boolean) = rule.awaitKeyboard(visible)
 
     private fun screenshot(name: String) {
         captureScreenshot(app, "adaptive-screens", name)

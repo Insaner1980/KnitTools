@@ -63,6 +63,10 @@ fun SegmentedToggle(
     enabled: Boolean = true,
     optionTrailingContent: @Composable (Int) -> Unit = {},
 ) {
+    val trailingItems =
+        remember(options.size, optionTrailingContent) {
+            List(options.size) { index -> movableContentOf { optionTrailingContent(index) } }
+        }
     val expandedLabels = LocalDensity.current.fontScale >= FontScaleThresholds.LARGE
     val inDialog = surface == SegmentedToggleSurface.Dialog
     val trackColor =
@@ -109,7 +113,7 @@ fun SegmentedToggle(
                         itemShape = itemShape,
                         itemTestTagPrefix = itemTestTagPrefix,
                         enabled = enabled,
-                        optionTrailingContent = optionTrailingContent,
+                        optionTrailingContent = { trailingItems[it]() },
                     )
                 } else {
                     SegmentedTogglePill(
@@ -120,7 +124,7 @@ fun SegmentedToggle(
                         itemShape = itemShape,
                         itemTestTagPrefix = itemTestTagPrefix,
                         enabled = enabled,
-                        optionTrailingContent = optionTrailingContent,
+                        optionTrailingContent = { trailingItems[it]() },
                     )
                 }
             }
@@ -294,7 +298,6 @@ private fun SegmentedToggleItem(
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-    // Sama merkkisisältö kahdessa asettelussa: movableContentOf säilyttää sen tilan haarasta riippumatta.
     val trailing = remember(trailingContent) { movableContentOf(trailingContent) }
     if (stackTrailing) {
         Column(

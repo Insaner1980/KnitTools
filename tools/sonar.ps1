@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 
-[CmdletBinding()]
+[CmdletBinding(PositionalBinding = $false)]
 param(
     [switch]$PlanOnly,
 
@@ -59,8 +59,9 @@ function Invoke-SonarCli {
         throw "SonarQube CLI ei löytynyt."
     }
 
+    $global:LASTEXITCODE = $null
     & $cliPath @Arguments
-    exit $(if ($null -ne $global:LASTEXITCODE) { [int]$global:LASTEXITCODE } else { 0 })
+    exit $(if ($null -ne $global:LASTEXITCODE) { [int]$global:LASTEXITCODE } else { 1 })
 }
 
 function Get-SonarProjectProperties {
@@ -138,6 +139,7 @@ if ([string]::IsNullOrWhiteSpace($projectKey)) {
 }
 
 $gradleArguments = @("sonar", "--console=plain")
+$gradleArguments += "-Dsonar.qualitygate.wait=true"
 $issueArguments = @("list", "issues", "--project", $projectKey, "--statuses", "OPEN,CONFIRMED", "--format", "json")
 if ($AnalysisBranch) {
     $gradleArguments += "-Dsonar.branch.name=$AnalysisBranch"

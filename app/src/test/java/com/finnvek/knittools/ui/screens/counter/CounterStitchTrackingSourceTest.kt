@@ -105,8 +105,12 @@ class CounterStitchTrackingSourceTest {
         val counterRepository = ProjectSourceFiles.read(COUNTER_REPOSITORY)
 
         assertTrue(widgetActions.contains("repository.applyWidgetCountChange"))
-        assertTrue(counterRepository.contains("transactionRunner.run"))
-        assertTrue(counterRepository.contains("dao.updateCurrentStitch(id, 0, updatedAt)"))
+        val widget =
+            counterRepository
+                .substringAfter("suspend fun applyWidgetCountChange(", "")
+                .substringBefore("\n        suspend fun ")
+        assertTrue(widget.contains("applyMainCounterChange("))
+        assertMainCounterReset(counterRepository)
     }
 
     @Test
@@ -118,11 +122,10 @@ class CounterStitchTrackingSourceTest {
         assertFalse(counterViewModel.contains("private fun persistCurrentStitchIfNeeded"))
         assertTrue(
             counterViewModel.contains(
-                "repository.applyMainCounterChange(projectId, change)",
+                "repository.applyMainCounterChange(projectId, change, stepSize)",
             ),
         )
-        assertTrue(counterRepository.contains("transactionRunner.run"))
-        assertTrue(counterRepository.contains("dao.updateCurrentStitch(id, 0, updatedAt)"))
+        assertMainCounterReset(counterRepository)
     }
 
     @Test
@@ -132,8 +135,11 @@ class CounterStitchTrackingSourceTest {
         val counterDao = ProjectSourceFiles.read(COUNTER_PROJECT_DAO)
 
         assertTrue(counterRepository.contains("suspend fun applyStitchChange("))
-        assertTrue(counterRepository.contains("transactionRunner.run"))
-        assertTrue(counterRepository.contains("dao.updateStitchState("))
+        val stitchChange = transaction(counterRepository, "applyStitchChange")
+        assertTrue(stitchChange.contains("dao.updateCurrentStitch(id, nextStitch,"))
+        for (operation in listOf("updateProjectStitchCount", "updateStitchTrackingEnabled")) {
+            assertTrue(transaction(counterRepository, operation).contains("dao.updateStitchState("))
+        }
         assertTrue(counterDao.contains("suspend fun updateStitchState("))
         assertTrue(counterViewModel.contains("changeStitch(increment = true)"))
         assertTrue(counterViewModel.contains("changeStitch(increment = false)"))
@@ -150,6 +156,27 @@ class CounterStitchTrackingSourceTest {
         assertTrue(counterScreen.contains("onClick = { parsedStitchCount?.let(onConfirm) }"))
         assertTrue(counterScreen.contains("onClick = { onConfirm(null) }"))
     }
+
+    private fun assertMainCounterReset(source: String) {
+        val main = transaction(source, "applyMainCounterChange")
+        for (operation in listOf("applyHistoryTrackedMainCounterChange", "undoMainCounterChange")) {
+            assertTrue(main.contains("$operation("))
+            val body = source.substringAfter("suspend fun $operation(", "").substringBefore("\n        }")
+            assertTrue(body.contains("resetCurrentStitchIfNeeded(id, project, updatedAt)"))
+        }
+        val reset = source.substringAfter("suspend fun resetCurrentStitchIfNeeded(", "").substringBefore("\n        }")
+        assertTrue(reset.contains("dao.updateCurrentStitch(id, 0, updatedAt)"))
+    }
+
+    private fun transaction(
+        source: String,
+        operation: String,
+    ): String =
+        source
+            .substringAfter("suspend fun $operation(", "")
+            .substringBefore("\n        suspend fun ")
+            .substringAfter("transactionRunner.run {", "")
+            .substringBefore("\n            }")
 
     private companion object {
         private const val COUNTER_HERO_LAYOUT =

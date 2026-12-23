@@ -546,6 +546,21 @@ class GaugeViewModelTest {
         }
 
     @Test
+    fun `calculating stitches ignores hidden pattern row and swatch errors`() {
+        val vm = model()
+        vm.onAction(GaugeAction.Task(GaugeTask.CALCULATE))
+        vm.edit(GaugeField.PATTERN_STITCHES, "invalid")
+        vm.edit(GaugeField.SWATCH_WIDTH, "invalid")
+        vm.onAction(GaugeAction.SwatchInput(false))
+        vm.edit(GaugeField.ACTUAL_ROWS, "invalid")
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_4_INCHES))
+        assertEquals(GaugeBasis.PER_4_INCHES, vm.state.value.basis)
+        vm.onAction(GaugeAction.Axis(GaugeAxis.ROWS))
+        vm.onAction(GaugeAction.Basis(GaugeBasis.PER_10_CM))
+        assertEquals(GaugeBasis.PER_4_INCHES, vm.state.value.basis)
+    }
+
+    @Test
     fun `Measure ignores invalid hidden inputs but checks its swatch dimensions`() {
         val vm = model()
         vm.edit(GaugeField.PATTERN_STITCHES, "invalid")

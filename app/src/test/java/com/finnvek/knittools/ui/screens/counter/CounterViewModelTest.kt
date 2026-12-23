@@ -260,6 +260,7 @@ class CounterViewModelTest : CounterViewModelFixture() {
             val viewModel = viewModel()
             advanceUntilIdle()
             val failure = IllegalStateException("database write failed")
+            coEvery { repository.updatePatternRowMappingIfUnchanged(7L, any(), 42L, any()) } returns false
             coEvery { repository.commitManualReadingLinePosition(7L, any(), 42L) } throws failure
             coEvery { repository.updateCurrentPatternPage(7L, any(), 42L) } throws failure
             coEvery { repository.updateReadingLineVisibility(7L, any(), 42L) } throws failure
@@ -267,6 +268,7 @@ class CounterViewModelTest : CounterViewModelFixture() {
             coEvery { repository.updateVerticalReadingGuide(7L, any(), any(), 42L) } throws failure
             val actions: List<() -> Unit> =
                 listOf(
+                    { viewModel.updatePatternRowMapping("rejected", 42L) },
                     { viewModel.commitManualReadingLinePosition(0.6f, 42L) },
                     { viewModel.updatePatternPage(2, 42L) },
                     { viewModel.setReadingLineEnabled(true, 42L) },
@@ -274,11 +276,13 @@ class CounterViewModelTest : CounterViewModelFixture() {
                     { viewModel.setVerticalReadingGuideEnabled(true, 42L) },
                     { viewModel.updateVerticalReadingGuideXFraction(0.6f, 42L) },
                 )
+            val before = viewModel.uiState.value
             actions.forEachIndexed { index, action ->
                 val error = async { viewModel.projectContentErrors.first() }
                 action()
                 advanceUntilIdle()
                 assertTrue("Missing content error for action $index", error.isCompleted)
+                assertEquals("Rejected reader change $index", before, viewModel.uiState.value)
                 error.await()
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import com.finnvek.knittools.ui.components.LocalUse24HourTime
 import com.finnvek.knittools.ui.components.observeUse24HourTime
 
@@ -310,7 +311,11 @@ fun KnitToolsTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = AppTypography,
+            typography =
+                when (LocalConfiguration.current.locales[0].language) {
+                    "ja", "ko" -> PhraseTypography
+                    else -> AppTypography
+                },
             shapes = AppShapes,
             content = content,
         )

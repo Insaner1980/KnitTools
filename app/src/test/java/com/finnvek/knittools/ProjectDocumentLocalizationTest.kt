@@ -7,8 +7,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class ProjectDocumentLocalizationTest {
     @Test
-    fun `all twelve locales contain every project document string`() {
-        assertEquals(12, localeDirectories.size)
+    fun `all fourteen locales contain every project document string`() {
+        assertEquals(14, localeDirectories.size)
         localeDirectories.forEach { directory ->
             val names = stringNames(directory)
             requiredNames.forEach { name ->
@@ -50,6 +50,8 @@ class ProjectDocumentLocalizationTest {
                 "values-nb",
                 "values-da",
                 "values-nl",
+                "values-ja",
+                "values-ko",
             )
         val requiredNames =
             setOf(

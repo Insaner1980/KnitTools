@@ -626,7 +626,7 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         val layouts = mutableListOf<TextLayoutResult>()
         hint.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val layout = layouts.single()
-        assertEquals(1, layout.lineCount)
+        assertEquals("$language: $label in ${layout.size}", 1, layout.lineCount)
         assertFalse(layout.isLineEllipsized(0))
         assertEquals(label.length, layout.getLineEnd(0, visibleEnd = true))
         assertTrue(
@@ -643,7 +643,7 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         val selection = rule.onNodeWithText(count).getUnclippedBoundsInRoot()
         val hintBounds = hint.getUnclippedBoundsInRoot()
         if (compact) {
-            assertEquals(selection.top, hintBounds.top)
+            assertEquals("$language: $count / $label", selection.top, hintBounds.top)
             assertTrue(selection.right < hintBounds.left)
         } else {
             assertEquals(selection.left, hintBounds.left)
@@ -654,7 +654,11 @@ class PatternImageReviewRuntimeTest : CounterActivityTestFixture() {
         val density = rule.activity.resources.displayMetrics.density
         for (page in pages().take(visibleCards)) {
             val thumbnail = rule.onNodeWithTag("pattern-image-preview-${page.id}").assertHeightIsEqualTo(138.dp)
-            assertTrue(thumbnail.getUnclippedBoundsInRoot().bottom + 12.dp <= list.bottom + 0.5.dp)
+            val bounds = thumbnail.getUnclippedBoundsInRoot()
+            assertTrue(
+                "$language: page ${page.id} at $bounds in list $list. Selection $count at $selection. Hint $hintBounds.",
+                bounds.bottom + 12.dp <= list.bottom + 0.5.dp,
+            )
         }
         for (id in listOf(R.string.pattern_image_add_more, R.string.pattern_image_create_pdf, R.string.cancel)) {
             val action = rule.onNodeWithText(text(id)).assertIsDisplayed().getUnclippedBoundsInRoot()

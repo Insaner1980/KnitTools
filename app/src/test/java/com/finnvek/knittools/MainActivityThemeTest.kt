@@ -10,6 +10,11 @@ import org.junit.Test
 
 class MainActivityThemeTest {
     @Test
+    fun `default theme follows the system`() {
+        assertEquals(ThemeMode.SYSTEM, AppPreferences().themeMode)
+    }
+
+    @Test
     fun `startup theme is unresolved until preferences load`() {
         val isDarkTheme = null.resolveStartupDarkTheme(systemInDarkTheme = true)
 

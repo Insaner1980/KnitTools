@@ -23,7 +23,6 @@ import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
-import com.finnvek.knittools.data.storage.displayNameOrNull
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.CounterLogic
@@ -409,7 +408,6 @@ class CounterViewModel
         private val _stepFeedback = MutableSharedFlow<MainCounterStepFeedback>(extraBufferCapacity = 1)
         val stepFeedback: SharedFlow<MainCounterStepFeedback> = _stepFeedback.asSharedFlow()
         private val stepSizeSaveMutex = Mutex()
-        private val stitchSaveMutex = Mutex()
         private var stitchActionVersion = 0L
 
         // Rajat huomioivat askeleet ajetaan napautusjärjestyksessä.
@@ -417,6 +415,7 @@ class CounterViewModel
         private val secondaryCountSaveMutex = Mutex()
         private var projectSelectionVersion = 0L
         private var counterStateVersion = 0L
+        private var projectObservationVersion = 0L
         private var counterActionVersion = 0L
         private val counterWriteMutex = Mutex()
         private val pendingCounterWrites = mutableMapOf<Long, Int>()
@@ -758,6 +757,7 @@ class CounterViewModel
                 }
             val countChanged = previousState.counter.count != effectiveProject.count
             lastConfirmedCounterProject = project
+            projectObservationVersion++
             counterStateVersion++
             _uiState.update { state ->
                 val observed =
@@ -2249,12 +2249,14 @@ class CounterViewModel
             val projectId = state.projectId ?: return
             val selectionVersion = projectSelectionVersion
             val actionVersion = ++counterActionVersion
+            val stitchVersion = stitchActionVersion
             launchProjectContentMutation {
-                val changed =
-                    counterWriteMutex.withLock { repository.applyMainCounterChange(projectId, MainCounterChange.Undo) }
-                if (!changed) return@launchProjectContentMutation true
-                updateSelectedProjectState(projectId, selectionVersion) { it.withCommittedCounterAction(actionVersion) }
-                inAppReviewManager.recordAction()
+                if (applyUndo(projectId)) {
+                    updateSelectedProjectState(projectId, selectionVersion) {
+                        it.withCommittedCounterAction(actionVersion)
+                    }
+                    inAppReviewManager.recordAction()
+                }
                 val readVersion = counterStateVersion
                 val updatedProject = loadProjectAfterCountChange(projectId) ?: return@launchProjectContentMutation true
                 val currentState = _uiState.value
@@ -2270,11 +2272,12 @@ class CounterViewModel
 
                 _uiState.update { latestState ->
                     if (latestState.projectId == projectId) {
+                        val stitch = latestState.reconciledStitch(stitchVersion, updatedProject.currentStitch)
                         latestState
                             .withCounterChange(
                                 latestState.counter.copy(count = updatedProject.count),
                                 resetStitch = false,
-                            ).copy(currentStitch = updatedProject.currentStitch)
+                            ).copy(currentStitch = stitch)
                     } else {
                         latestState
                     }
@@ -2286,6 +2289,18 @@ class CounterViewModel
                 true
             }
         }
+
+        private suspend fun applyUndo(projectId: Long): Boolean =
+            try {
+                counterWriteMutex.withLock {
+                    repository.applyMainCounterChange(projectId, MainCounterChange.Undo)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                projectContentErrorsChannel.send(Unit)
+                false
+            }
 
         fun reset() {
             val state = _uiState.value
@@ -2714,6 +2729,7 @@ class CounterViewModel
 
         fun createPhotoCaptureTarget(
             projectId: Long,
+            onDiscarded: () -> Unit = {},
             onCreated: (PhotoCaptureTarget?) -> Unit,
         ) {
             if (!canFinishProgressPhotoCreation(projectId) || !hasExternalResultOwner(projectId)) {
@@ -2737,6 +2753,7 @@ class CounterViewModel
                         if (failure is CancellationException) throw failure
                     }.getOrNull()
                 if (selectionVersion != projectSelectionVersion || _uiState.value.projectId != projectId) {
+                    onDiscarded()
                     discardUnclaimedPhotoTarget(target)
                     return@launch
                 }
@@ -2965,7 +2982,7 @@ class CounterViewModel
             if (restoredExternalResultState(projectId) == null) return ProjectDocumentMutationResult.StaleAction
             analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_FILE)
             val sourceUri = uri.toUri()
-            val sanitizedName = withContext(ioDispatcher) { resolvePatternName(sourceUri, name) }
+            val sanitizedName = resolvePatternName(sourceUri, name)
             val attachment =
                 preparePatternAttachment(
                     sourceUriString = uri,
@@ -2996,12 +3013,12 @@ class CounterViewModel
             return result
         }
 
-        private fun resolvePatternName(
+        private suspend fun resolvePatternName(
             uri: Uri,
             providedName: String,
         ): String {
             if (providedName.isNotBlank()) return providedName
-            return context.contentResolver.displayNameOrNull(uri)
+            return patternDocumentStorage.readSharedPdfDisplayName(context, uri)
                 ?: uri.lastPathSegment
                 ?: context.getString(R.string.pattern_pdf_fallback_name)
         }
@@ -3140,11 +3157,6 @@ class CounterViewModel
                 } catch (_: Exception) {
                     null
                 }
-            if (reusableUri != null && copiedUri != null) {
-                withContext(NonCancellable + ioDispatcher) {
-                    AppFileStorage.deleteIfAppOwned(context, copiedUri)
-                }
-            }
             val internalUri =
                 resolvePatternAttachmentUri(
                     sourceUriString = sourceUriString,
@@ -3226,8 +3238,16 @@ class CounterViewModel
                         patternName = patternName,
                         currentPatternPage = 0,
                         patternRowMapping = null,
+                        fallbackPatternUri = attachment.copiedUri.takeIf { attachment.reusableUri != null },
                     )
                 }
+            if (attachment.reusableUri != null) {
+                attachment.copiedUri?.let { copiedUri ->
+                    withContext(NonCancellable) {
+                        runCatching { savedPatternRepository.deleteLocalPatternFileIfUnused(copiedUri) }
+                    }
+                }
+            }
             val outcome = result.getOrNull()
             if (outcome != null && outcome != ProjectDocumentMutationResult.DuplicateDocumentKey) return outcome
             val committed =
@@ -3276,12 +3296,6 @@ class CounterViewModel
             val projectId = _uiState.value.projectId ?: return
             val sanitizedPage = page.coerceAtLeast(0)
             val selectionVersion = projectSelectionVersion
-            _uiState.update {
-                it.copy(
-                    currentPatternPage = sanitizedPage,
-                    readingLineFollowCurrentRow = false,
-                )
-            }
             launchProjectContentMutation {
                 val paused = repository.updateCurrentPatternPage(projectId, sanitizedPage, documentId)
                 if (paused && documentId != null && documentSelectionVersion != null &&
@@ -3305,7 +3319,6 @@ class CounterViewModel
             documentRowMapping: String? = null,
         ) {
             val projectId = _uiState.value.projectId ?: return
-            _uiState.update { it.copy(patternRowMapping = mapping) }
             launchProjectContentMutation {
                 if (documentId == null) {
                     repository.updatePatternRowMapping(projectId, mapping)
@@ -3321,7 +3334,6 @@ class CounterViewModel
             documentId: Long? = null,
         ) {
             val projectId = _uiState.value.projectId ?: return
-            _uiState.update { it.copy(readingLineEnabled = enabled) }
             launchProjectContentMutation {
                 repository.updateReadingLineVisibility(projectId, enabled, documentId)
                 analytics.track(
@@ -3341,12 +3353,6 @@ class CounterViewModel
             val projectId = _uiState.value.projectId ?: return
             val sanitizedYFraction = sanitizeReadingLineYFraction(yFraction)
             val selectionVersion = projectSelectionVersion
-            _uiState.update {
-                it.copy(
-                    readingLineYFraction = sanitizedYFraction,
-                    readingLineFollowCurrentRow = false,
-                )
-            }
             launchProjectContentMutation {
                 val paused = repository.commitManualReadingLinePosition(projectId, sanitizedYFraction, documentId)
                 if (paused && documentId != null && documentSelectionVersion != null &&
@@ -3372,7 +3378,6 @@ class CounterViewModel
         ) {
             val projectId = _uiState.value.projectId ?: return
             val selectionVersion = projectSelectionVersion
-            _uiState.update { it.copy(readingLineFollowCurrentRow = enabled) }
             launchProjectContentMutation {
                 val resolution =
                     repository
@@ -3408,7 +3413,6 @@ class CounterViewModel
         ) {
             val state = _uiState.value
             val projectId = state.projectId ?: return
-            _uiState.update { it.copy(verticalReadingGuideEnabled = enabled) }
             launchProjectContentMutation {
                 repository.updateVerticalReadingGuide(
                     id = projectId,
@@ -3432,7 +3436,6 @@ class CounterViewModel
             val state = _uiState.value
             val projectId = state.projectId ?: return
             val sanitizedXFraction = sanitizeReadingGuideFraction(xFraction)
-            _uiState.update { it.copy(verticalReadingGuideXFraction = sanitizedXFraction) }
             launchProjectContentMutation {
                 repository.updateVerticalReadingGuide(
                     id = projectId,
@@ -3539,6 +3542,7 @@ class CounterViewModel
 
         private fun persistCount(change: MainCounterChange) {
             val actionVersion = ++counterActionVersion
+            val stitchVersion = stitchActionVersion
             val state = _uiState.value
             val projectId = state.projectId ?: return
             val selectionVersion = projectSelectionVersion
@@ -3547,7 +3551,7 @@ class CounterViewModel
             viewModelScope.launch {
                 val changed =
                     try {
-                        counterWriteMutex.withLock { applyCountChange(projectId, change) }
+                        counterWriteMutex.withLock { applyCountChange(projectId, change, state.counter.stepSize) }
                     } finally {
                         finishPendingCounterWrite(selectionVersion)
                     }
@@ -3575,9 +3579,10 @@ class CounterViewModel
                 lastConfirmedCounterProject = confirmed
                 counterStateVersion++
                 _uiState.update {
+                    val stitch = it.reconciledStitch(stitchVersion, confirmed.currentStitch)
                     it
                         .withCounterChange(it.counter.copy(count = confirmed.count), resetStitch = false)
-                        .copy(currentStitch = confirmed.currentStitch)
+                        .copy(currentStitch = stitch)
                 }
                 syncRepeatSectionCounters(confirmed.count, _uiState.value.projectCounters, persist = false)
                 if (persisted != null &&
@@ -3588,6 +3593,11 @@ class CounterViewModel
                 }
             }
         }
+
+        private fun CounterUiState.reconciledStitch(
+            versionAtTap: Long,
+            persistedStitch: Int,
+        ): Int = if (versionAtTap == stitchActionVersion) persistedStitch else currentStitch
 
         private fun finishPendingCounterWrite(selectionVersion: Long) {
             val remaining = requireNotNull(pendingCounterWrites[selectionVersion]) - 1
@@ -3601,10 +3611,11 @@ class CounterViewModel
         private suspend fun applyCountChange(
             projectId: Long,
             change: MainCounterChange,
+            stepSize: Int,
         ): Boolean {
             val changed =
                 try {
-                    repository.applyMainCounterChange(projectId, change)
+                    repository.applyMainCounterChange(projectId, change, stepSize)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -3783,25 +3794,24 @@ class CounterViewModel
             val actionVersion = ++stitchActionVersion
             val mainActionVersion = counterActionVersion
             launchProjectContentMutation {
-                stitchSaveMutex.withLock {
-                    val saved = tryProjectWrite(operation)
-                    val readVersion = counterStateVersion
-                    val persisted = repository.getProject(projectId) ?: return@withLock false
-                    val writeIsCurrent =
-                        actionVersion == stitchActionVersion &&
-                            mainActionVersion == counterActionVersion &&
-                            readVersion == counterStateVersion
-                    if (writeIsCurrent) {
-                        updateSelectedProjectState(projectId, selectionVersion) {
-                            it.copy(
-                                stitchCount = persisted.stitchCount,
-                                currentStitch = persisted.currentStitch,
-                                stitchTrackingEnabled = persisted.stitchTrackingEnabled,
-                            )
-                        }
+                // Row changes reset the stitch, so both writes must follow tap order.
+                val saved = counterWriteMutex.withLock { tryProjectWrite(operation) }
+                val readVersion = projectObservationVersion
+                val persisted = repository.getProject(projectId) ?: return@launchProjectContentMutation false
+                val writeIsCurrent =
+                    actionVersion == stitchActionVersion &&
+                        mainActionVersion == counterActionVersion &&
+                        readVersion == projectObservationVersion
+                if (writeIsCurrent) {
+                    updateSelectedProjectState(projectId, selectionVersion) {
+                        it.copy(
+                            stitchCount = persisted.stitchCount,
+                            currentStitch = persisted.currentStitch,
+                            stitchTrackingEnabled = persisted.stitchTrackingEnabled,
+                        )
                     }
-                    saved
                 }
+                saved
             }
         }
 

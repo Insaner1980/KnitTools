@@ -9,13 +9,6 @@ import java.nio.file.Files
 import javax.xml.parsers.DocumentBuilderFactory
 
 class ProLocalizationSourceTest {
-    private fun expectedPluralQuantities(directory: String): Set<String> =
-        if (directory in setOf("values-fr", "values-es", "values-it", "values-pt", "values-pt-rBR")) {
-            setOf("one", "many", "other")
-        } else {
-            setOf("one", "other")
-        }
-
     @Test
     fun `active project policy resources cover configured locales quantities and distinct actions`() {
         val configuration =
@@ -89,7 +82,7 @@ class ProLocalizationSourceTest {
                 val original = base.getValue(key)
                 val translated = localized.getValue(key)
                 if (original.type == "plurals") {
-                    val expectedQuantities = expectedPluralQuantities(directory)
+                    val expectedQuantities = ProjectSourceFiles.expectedPluralQuantities(directory)
                     assertEquals(
                         "Quantities differ for $key in $directory",
                         expectedQuantities,
@@ -123,7 +116,7 @@ class ProLocalizationSourceTest {
             (0 until resources.length)
                 .mapNotNull { resources.item(it) as? Element }
                 .associateBy { it.getAttribute("name") }
-        val expectedQuantities = expectedPluralQuantities(directory)
+        val expectedQuantities = ProjectSourceFiles.expectedPluralQuantities(directory)
         val items = elements.getValue("onboarding_pro_active_projects").getElementsByTagName("item")
         val quantities = List(items.length) { (items.item(it) as Element).getAttribute("quantity") }.toSet()
         assertEquals(directory, expectedQuantities, quantities)
@@ -200,7 +193,7 @@ class ProLocalizationSourceTest {
     )
 
     private companion object {
-        val placeholderRegex = Regex("%\\d+\\$[ds]")
+        val placeholderRegex = Regex("""%(?:\d+[$])?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z]""")
         val escapedMiddleDot = Regex("""(?i)\\u00b7|&#0*183;|&#x0*b7;""")
         val requiredResourceNames =
             setOf(
@@ -234,6 +227,8 @@ class ProLocalizationSourceTest {
                 "values-it",
                 "values-nb",
                 "values-nl",
+                "values-ja",
+                "values-ko",
                 "values-pt",
                 "values-pt-rBR",
                 "values-sv",

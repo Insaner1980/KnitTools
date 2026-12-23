@@ -2,6 +2,7 @@ package com.finnvek.knittools.data.storage
 
 import android.content.ContentResolver
 import android.content.Context
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.storage.StorageManager
 import com.finnvek.knittools.ui.screens.pattern.PatternImageImportLimits
@@ -13,6 +14,7 @@ import io.mockk.mockkStatic
 import io.mockk.spyk
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +40,30 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatternDocumentStorageTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun `camera decoder failures are recoverable while cancellation propagates`() {
+        val storage = PatternDocumentStorage(Dispatchers.Unconfined)
+        val file = temporaryFolder.newFile("camera.jpg").apply { writeBytes(byteArrayOf(1)) }
+        val source = mockk<ImageDecoder.Source>()
+        mockkStatic(ImageDecoder::class)
+        try {
+            every { ImageDecoder.createSource(file) } returns source
+            for (cause in listOf(IllegalStateException(), SecurityException(), OutOfMemoryError())) {
+                every { ImageDecoder.decodeBitmap(source, any<ImageDecoder.OnHeaderDecodedListener>()) } throws cause
+                val failure =
+                    assertThrows(PatternImageStageException::class.java) { storage.inspectCameraCapture(file) }
+                assertEquals(PatternImageStageFailure.UNREADABLE, failure.reason)
+                assertSame(cause, failure.cause)
+            }
+            val cancelled = CancellationException()
+            every { ImageDecoder.decodeBitmap(source, any<ImageDecoder.OnHeaderDecodedListener>()) } throws cancelled
+            val propagated = assertThrows(CancellationException::class.java) { storage.inspectCameraCapture(file) }
+            assertSame(cancelled, propagated)
+        } finally {
+            unmockkStatic(ImageDecoder::class)
+        }
+    }
 
     @Test
     fun `copy enforces the smaller remaining session limit before the per-image limit`() =

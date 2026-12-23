@@ -541,7 +541,7 @@ class RepositoryTransactionBoundaryTest {
                     id = 5L,
                     photoUri = "",
                 )
-            every { storage.copyPhoto(context, 5L, sourceUri) } returns "file:///new-yarn-photo.jpg"
+            coEvery { storage.copyPhoto(context, 5L, sourceUri) } returns "file:///new-yarn-photo.jpg"
             coEvery { yarnDao.updatePhotoUri(5L, "file:///new-yarn-photo.jpg") } returns 1
             val repository =
                 YarnCardRepository(
@@ -556,7 +556,7 @@ class RepositoryTransactionBoundaryTest {
             val updated = repository.updatePhotoUri(5L, sourceUri)
 
             assertTrue(updated)
-            verify { storage.copyPhoto(context, 5L, sourceUri) }
+            coVerify { storage.copyPhoto(context, 5L, sourceUri) }
             coVerify { yarnDao.updatePhotoUri(5L, "file:///new-yarn-photo.jpg") }
             assertEquals(2, ioDispatcher.dispatchCount)
         }

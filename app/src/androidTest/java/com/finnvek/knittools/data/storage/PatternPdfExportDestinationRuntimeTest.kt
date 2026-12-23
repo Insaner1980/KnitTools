@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ProviderInfo
 import android.database.Cursor
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -15,7 +14,7 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.coroutines.Dispatchers
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
@@ -137,33 +136,15 @@ class PatternPdfExportDestinationRuntimeTest {
         val destinationBefore: ByteArray,
     ) {
         suspend fun export() {
-            PatternPdfExporter(context, Dispatchers.IO).export(
-                sourceUri = source.toUri(),
-                destinationUri = destinationUri,
-                annotations = emptyList(),
-                trackerHighlights = emptyMap(),
-                style =
-                    PatternAnnotationRenderStyle(
-                        referencePageSize = 1_000f,
-                        highlighterDefaultAlpha = 96,
-                        calloutBackgroundAlpha = 0.16f,
-                        calloutTextSize = 24f,
-                        calloutCornerRadius = 12f,
-                        chartGridArgb = Color.DKGRAY,
-                        chartGridWidth = 2f,
-                        arrowHeadMultiplier = 4f,
-                        arrowHeadAngle = 0.55f,
-                        minimumPressureScale = 0.15f,
-                    ),
-                onProgress = {},
-            )
+            IncompleteDestination.writeWithCleanup(context, destinationUri) {
+                it.copy(ContentResolverBackupProviderIo(context, useAssetForWrite = true), source, source.length())
+            }
         }
 
         fun assertSourceAndTempPreserved() {
             assertArrayEquals(sourceBefore, source.readBytes())
             val exportCache = File(context.cacheDir, "pattern_exports")
-            assertTrue(exportCache.isDirectory)
-            assertTrue(requireNotNull(exportCache.listFiles()).isEmpty())
+            assertTrue(exportCache.listFiles().isNullOrEmpty())
             assertEquals(
                 setOf(source, destination),
                 requireNotNull(source.parentFile).walkTopDown().filter(File::isFile).toSet(),

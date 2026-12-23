@@ -97,7 +97,7 @@ class OnboardingDraftTest {
             OnboardingDraft("draft", step = OnboardingStep.Counter, demoCount = 49)
                 .toggleNeed(OnboardingNeed.Yarn)
                 .toggleNeed(OnboardingNeed.Pattern)
-        val form = draft.next().copy(name = "My scarf", initialCount = "12", targetRows = "120")
+        val form = draft.next().next().copy(name = "My scarf", initialCount = "12", targetRows = "120")
         assertEquals(form, form.previous().next())
         assertEquals(listOf(OnboardingNeed.Yarn, OnboardingNeed.Pattern), form.needs)
         assertEquals(listOf(OnboardingNeed.Pattern), form.toggleNeed(OnboardingNeed.Yarn).needs)

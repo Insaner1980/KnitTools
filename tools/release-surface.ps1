@@ -22,7 +22,7 @@ Odotetut sopimusarvot, varmistettu nykyisista lahdetiedostoista:
   receiver .widget.CounterWidgetReceiver exported=true
   receiver .widget.CounterWidgetActions exported=false
   provider androidx.core.content.FileProvider exported=false
-- FileProvider rootit: files-path progress_photos -> progress_photos/ ja files-path pattern_captures -> pattern_captures/.
+- FileProvider rootit: files-path progress_photos -> progress_photos/, files-path pattern_captures -> pattern_captures/ ja cache-path shared_pattern_pdfs -> shared_pattern_pdfs/.
   yarn_photos, pattern_pdfs, broad files/cache/external roots ja external storage roots eivat kuulu jaettuun pintaan.
 - Release signing gate riippuu KNITTOOLS_* signing -ymparistomuuttujista.
 - Google Services -konfiguraatio on sallittu vain Firebase Crashlyticsia varten; Firebase Auth/Functions eivat kuulu Androidiin.
@@ -41,6 +41,9 @@ Odotetut sopimusarvot, varmistettu nykyisista lahdetiedostoista:
 #>
 
 $RepoRoot = (Resolve-Path -LiteralPath $RepoRoot).Path
+if ($RepoRoot.Length -gt [IO.Path]::GetPathRoot($RepoRoot).Length) {
+    $RepoRoot = $RepoRoot.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+}
 if ($BuiltManifestRelativePath -and
     ([IO.Path]::IsPathRooted($BuiltManifestRelativePath) -or
         -not (Test-Path -LiteralPath (Join-Path $RepoRoot $BuiltManifestRelativePath) -PathType Leaf))) {
@@ -313,15 +316,24 @@ function Test-ManifestPermissions {
 
     try {
         $xml = Read-XmlFile $relativePath
-        $permissionNodes = @($xml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23"))
+        $expected = @(
+            "android.permission.INTERNET",
+            "android.permission.VIBRATE"
+        )
+        $permissionNodes = @()
+        foreach ($node in $xml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23")) {
+            $permission = Get-AndroidAttribute -Node $node -Name "name"
+            $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
+            if ($operation -eq "removeAll" -or ($operation -eq "remove" -and $permission -cin $expected)) {
+                Add-Fail -Check $check -Message "main manifest removes required permissions" -RelativePath $relativePath
+                return
+            }
+            if ($operation -ne "remove") { $permissionNodes += $node }
+        }
         $actual = @(
             $permissionNodes |
                 ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" } |
                 Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-        )
-        $expected = @(
-            "android.permission.INTERNET",
-            "android.permission.VIBRATE"
         )
         $comparison = Compare-SetValues -Actual $actual -Expected $expected
 
@@ -643,6 +655,7 @@ function Test-FileProviderRoots {
             $expected = @{
                 "files-path|progress_photos|progress_photos/" = $true
                 "files-path|pattern_captures|pattern_captures/" = $true
+                "cache-path|shared_pattern_pdfs|shared_pattern_pdfs/" = $true
             }
             $actual = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
             foreach ($node in @($xml.DocumentElement.ChildNodes | Where-Object { $_.NodeType -eq [System.Xml.XmlNodeType]::Element })) {
@@ -796,9 +809,24 @@ function Test-FirebaseBoundary {
                 $tools = "http://schemas.android.com/tools"
                 $discoveryName = "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
                 $backendName = "backend:com.finnvek.knittools.analytics.PrivacyTransportBackendFactory"
+                foreach ($provider in $overlayApp.SelectNodes("provider")) {
+                    if ((Get-AndroidAttribute $provider "name") -ceq "com.google.firebase.provider.FirebaseInitProvider" -and
+                        $provider.GetAttribute("node", $tools) -notin @("remove", "removeAll")) {
+                        $problems += "release overlay must not restore FirebaseInitProvider"
+                        $firstPath = $overlayPath
+                    }
+                }
                 $services = @($overlayApp.SelectNodes("service"))
                 $removesDiscovery = @($services | Where-Object { $_.GetAttribute("node", $tools) -eq "removeAll" }).Count -gt 0
                 foreach ($service in $services | Where-Object { (Get-AndroidAttribute $_ "name") -ceq $discoveryName }) {
+                    foreach ($entry in $service.SelectNodes("meta-data")) {
+                        $entryName = Get-AndroidAttribute $entry "name"
+                        if ($entryName -cne $backendName -and $entry.GetAttribute("node", $tools) -notin @("remove", "removeAll") -and
+                            ($entryName -ceq "backend:com.google.android.datatransport.cct.CctBackendFactory" -or
+                                (Get-AndroidAttribute $entry "value") -cmatch '(?:^|,)\s*cct\s*(?:,|$)')) {
+                            $removesDiscovery = $true
+                        }
+                    }
                     $backend = $service.SelectNodes("meta-data") |
                         Where-Object { (Get-AndroidAttribute $_ "name") -ceq $backendName } | Select-Object -First 1
                     $replacesMetadata = $service.GetAttribute("node", $tools) -in @("replace", "mergeOnlyAttributes") -or
@@ -941,7 +969,8 @@ function Test-SentryBoundary {
 
         foreach ($file in $gradleFiles) {
             $code = (@(Get-CodeLines $file | ForEach-Object { $_.Text }) -join "`n")
-            $releaseCallPattern = '(?<![\w.])(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)\s*\([^;{}]*?\)'
+            $releaseConfiguration = '(?:implementation|api|releaseImplementation|runtimeOnly|releaseRuntimeOnly|compileOnly|releaseCompileOnly)'
+            $releaseCallPattern = '(?<![\w.])(?:' + $releaseConfiguration + '\s*\(|add\s*\(\s*["'']' + $releaseConfiguration + '["'']\s*,)[^;{}]*?\)'
             $pluginPattern = '\bid\s*(?:\(\s*|=\s*)["'']io\.sentry(?:\.[\w.-]+)?["'']|alias\s*\(\s*libs\.plugins\.sentry\b'
             foreach ($match in [regex]::Matches($code, "$releaseCallPattern|$pluginPattern")) {
                 $hasSentryAlias = [regex]::Matches($match.Value, '\blibs\.([\w.]+)') |
@@ -1058,7 +1087,10 @@ function Test-ForbiddenDependencies {
                     }
                 }
 
-                if ($line.Text -match 'com\.google\.firebase' -and $line.Text -notmatch 'firebase-(bom|crashlytics)"|com\.google\.firebase\.crashlytics"|^import com\.google\.firebase\.crashlytics\.buildtools\.gradle\.CrashlyticsExtension$') {
+                $remaining = $line.Text -creplace 'com\.google\.firebase:firebase-(?:bom|crashlytics)(?=[:"''])', ''
+                $remaining = $remaining -creplace 'group\s*[:=]\s*["'']com\.google\.firebase["'']\s*,\s*name\s*[:=]\s*["'']firebase-(?:bom|crashlytics)["'']', ''
+                $remaining = $remaining -creplace 'com\.google\.firebase\.crashlytics(?=["''])|^import com\.google\.firebase\.crashlytics\.buildtools\.gradle\.CrashlyticsExtension$', ''
+                if ($remaining -match 'com\.google\.firebase') {
                     $problems += "unapproved direct Firebase dependency found in $file"
                     if ($null -eq $firstLine) {
                         $firstPath = $file
@@ -1275,7 +1307,8 @@ function Test-KnownRavelrySecrets {
 
         $matches = @()
         foreach ($file in $textFiles) {
-            if (Test-TextFileContainsSecret -RelativePath $file -Secrets $secrets) {
+            if ((Test-TextFileContainsSecret -RelativePath $file -Secrets $secrets) -or
+                (Test-BinaryFileContainsSecret -RelativePath $file -Secrets $secrets)) {
                 $matches += $file
             }
         }
@@ -1628,6 +1661,7 @@ function Convert-ValuesDirectoryToLocale {
     }
 
     $qualifier = $DirectoryName.Substring("values-".Length)
+    $qualifier = $qualifier -replace '^mcc\d{3}(?:-|$)', '' -replace '^mnc\d{1,3}(?:-|$)', ''
     if ($qualifier -match '^([a-z]{2,3})(?:-r([A-Z]{2}))?(?:-|$)') {
         if ($Matches[1] -eq "car") { return $null }
         if ($Matches.ContainsKey(2)) {

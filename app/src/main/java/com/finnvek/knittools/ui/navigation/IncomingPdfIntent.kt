@@ -26,11 +26,11 @@ suspend fun IncomingPdfViewModel.receiveFromIntent(
     if (intent.action == Intent.ACTION_VIEW && intent.type == null) {
         val resolvedType =
             withContext(ioDispatcher) {
-                ContentResolverBackupProviderIo.readOptionalMetadata(cancelQuery = {}) {
+                ContentResolverBackupProviderIo.readDocumentMetadata(uri, cancelQuery = {}) {
                     contentResolver.getType(uri)
                 }
             }
-        if (resolvedType != MIME_TYPE_PDF) return false
+        if (resolvedType != null && resolvedType != MIME_TYPE_PDF) return false
     }
     consumePdfIntent(uri, intent)
     return true

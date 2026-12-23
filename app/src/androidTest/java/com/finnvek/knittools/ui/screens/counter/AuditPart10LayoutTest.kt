@@ -49,6 +49,7 @@ import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.domain.model.RowReminder
+import com.finnvek.knittools.ui.assertDialogLayout
 import com.finnvek.knittools.ui.components.ContinueProjectCard
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
@@ -245,6 +246,7 @@ class AuditPart10LayoutTest(
                 )
             }
         }
+        compose.onNodeWithText(context.getString(R.string.work_session_recovery_title)).assertDialogLayout(2f, 320.dp)
         for (id in listOf(
             R.string.work_session_add_and_continue,
             R.string.work_session_edit_duration,

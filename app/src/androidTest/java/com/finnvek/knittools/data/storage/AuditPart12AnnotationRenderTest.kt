@@ -10,7 +10,6 @@ import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotation
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.ShapePayload
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -31,12 +30,6 @@ class AuditPart12AnnotationRenderTest {
                 writeTestPdf(source)
                 val original = source.readBytes()
                 val style = PatternAnnotationRenderStyle(1000f, 96, 0.16f, 24f, 12f, Color.DKGRAY, 2f, 4f, 0.55f, 0.15f)
-                val exporter =
-                    PatternPdfExporter.createForTest(
-                        context,
-                        Dispatchers.IO,
-                        cacheSpaceProvider = { Long.MAX_VALUE },
-                    )
                 for (kind in listOf(
                     PatternAnnotationKind.LINE,
                     PatternAnnotationKind.ARROW,
@@ -59,7 +52,7 @@ class AuditPart12AnnotationRenderTest {
                                 ),
                         )
                     val output = File(directory, "$kind.pdf")
-                    exporter.export(source.toUri(), output.toUri(), listOf(annotation), emptyMap(), style) {}
+                    exportShareForTest(source, output, listOf(annotation), style)
                     PdfPageRenderer(context, output.toUri()).use { renderer ->
                         val raster = renderer.renderPage(0, 600, 800)
                         val screen = Bitmap.createBitmap(700, 900, Bitmap.Config.ARGB_8888)

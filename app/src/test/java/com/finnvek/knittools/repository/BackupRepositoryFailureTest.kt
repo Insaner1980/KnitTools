@@ -13,6 +13,7 @@ import com.finnvek.knittools.data.backup.BackupException
 import com.finnvek.knittools.data.backup.BackupFormat
 import com.finnvek.knittools.data.backup.BackupProviderIo
 import com.finnvek.knittools.data.backup.BackupTables
+import com.finnvek.knittools.data.backup.ProviderNoProgressException
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.storage.IncompleteDestination
@@ -147,10 +148,82 @@ class BackupRepositoryFailureTest {
             }
         }
 
+    @Test fun failedPreparationPreservesContentAddedByAnotherWriter() =
+        runTest {
+            val file = temporary.newFile()
+            val destination = mockk<Uri>()
+            every { destination.scheme } returns "file"
+            every { destination.path } returns file.path
+            val failure =
+                runCatching {
+                    IncompleteDestination.writeWithCleanup(mockk(), destination) {
+                        file.writeText("other content")
+                        throw IOException("preparation failed")
+                    }
+                }
+            assertTrue(failure.exceptionOrNull() is IOException)
+            assertEquals("other content", file.readText())
+        }
+
+    @Test fun stalledOpenOfExistingBackupReportsPossibleTruncationWithoutDeletingIt() =
+        runTest {
+            val file = temporary.newFile().apply { writeText("existing backup") }
+            val destination =
+                mockk<Uri> {
+                    every { scheme } returns "file"
+                    every { path } returns file.path
+                }
+            val provider = mockk<BackupProviderIo>()
+            val timeout = ProviderNoProgressException()
+            coEvery { provider.write(any(), any(), any(), any(), any()) } coAnswers {
+                file.writeText("")
+                throw timeout
+            }
+            val failure =
+                runCatching {
+                    IncompleteDestination.writeWithCleanup(mockk(), destination) {
+                        it.copy(provider, temporary.newFile(), 128L)
+                    }
+                }.exceptionOrNull()
+            assertTrue(failure === timeout)
+            assertEquals(
+                "Incomplete export may remain at the selected destination",
+                timeout.suppressed.single().message,
+            )
+            assertTrue(file.exists())
+        }
+
+    @Test fun unverifiedProviderDestinationIsNeverOpenedForWritingOrDeleted() =
+        runTest {
+            val destination =
+                mockk<Uri> {
+                    every { scheme } returns "content"
+                    every { authority } returns "export.test"
+                }
+            val resolver = mockk<ContentResolver>()
+            val context = mockk<Context> { every { contentResolver } returns resolver }
+            every { resolver.query(destination, any(), null, null, null, any()) } returns null
+            every { resolver.openFileDescriptor(destination, "r", any()) } returns null
+            val provider = mockk<BackupProviderIo>()
+            val source = temporary.newFile()
+            val failure =
+                runCatching {
+                    IncompleteDestination.writeWithCleanup(context, destination) { it.copy(provider, source, 128L) }
+                }.exceptionOrNull()
+            assertTrue(failure is IOException)
+            coVerify(exactly = 0) { provider.write(any(), any(), any(), any(), any()) }
+            verify(exactly = 0) { resolver.delete(destination, null, null) }
+        }
+
     @Test fun providerSizeMustBeAnIntegerBeforeZeroCanAuthorizeCleanup() =
         runTest {
-            val destination = mockk<Uri> { every { scheme } returns "content" }
+            val destination =
+                mockk<Uri> {
+                    every { scheme } returns "content"
+                    every { authority } returns "backup.test"
+                }
             val resolver = mockk<ContentResolver>()
+            every { resolver.openFileDescriptor(destination, "r", any()) } returns null
             val context = mockk<Context> { every { contentResolver } returns resolver }
             val cursor =
                 mockk<Cursor>(relaxed = true) {
@@ -424,6 +497,7 @@ class BackupRepositoryFailureTest {
             destination: Uri,
             maxBytes: Long,
             check: () -> Unit,
+            onFirstWrite: () -> Unit,
         ) = error("Unexpected write")
     }
 }

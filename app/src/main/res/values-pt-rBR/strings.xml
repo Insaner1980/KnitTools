@@ -419,6 +419,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Vibração ao tocar</string>
     <string name="keep_screen_awake">Manter a tela ativa</string>
     <string name="use_imperial_units">Usar unidades imperiais</string>
@@ -872,9 +874,13 @@
     <string name="pattern_annotation_export_pdf">Exportar PDF anotado</string>
     <string name="pattern_annotation_export_progress">Exportando %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">A exportação do PDF falhou. O PDF original não foi alterado.</string>
+    <string name="pattern_annotation_export_download">Salvar em Downloads</string>
+    <string name="pattern_annotation_export_share">Compartilhar ou salvar em outro app</string>
+    <string name="pattern_annotation_export_saved">PDF salvo em Downloads</string>
     <string name="pattern_annotation_export_default_name">receita</string>
     <string name="pattern_annotation_export_filename">%1$s-anotado.pdf</string>
     <string name="pattern_annotation_edit_text">Editar texto</string>
+    <string name="pattern_annotation_text_conflict">O texto foi alterado em outro lugar. Feche e abra o editor novamente para ver a versão mais recente.</string>
     <string name="pattern_annotation_write_failed">Não foi possível salvar o texto. A anotação pode ter sido alterada. Feche o editor e tente novamente.</string>
     <string name="pattern_annotation_command_failed">Uma alteração em uma anotação não foi salva. Feche esta mensagem e tente novamente com as ferramentas de anotação.</string>
 

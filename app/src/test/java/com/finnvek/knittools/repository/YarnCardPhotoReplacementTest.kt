@@ -51,7 +51,7 @@ class YarnCardPhotoReplacementTest {
                 coEvery { dao.getCard(5L) } returns YarnCardEntity(id = 5L, photoUri = "file:///old.jpg")
                 val storage = mockk<YarnPhotoStorage>()
                 lateinit var request: Job
-                every { storage.copyPhoto(context, 5L, sourceUri) } answers {
+                coEvery { storage.copyPhoto(context, 5L, sourceUri) } answers {
                     copy.writeText("new")
                     request.cancel()
                     copiedUri
@@ -114,7 +114,7 @@ class YarnCardPhotoReplacementTest {
             if (failReadback && committed.isCompleted) error("Synthetic readback failure")
             stored
         }
-        every { storage.copyPhoto(context, 5L, sourceUri) } returns copiedUri
+        coEvery { storage.copyPhoto(context, 5L, sourceUri) } returns copiedUri
         coEvery { yarnDao.updatePhotoUri(5L, copiedUri) } coAnswers {
             if (published) stored = stored.copy(photoUri = copiedUri)
             committed.complete(Unit)
@@ -177,7 +177,7 @@ class YarnCardPhotoReplacementTest {
                     id = 5L,
                     photoUri = "",
                 )
-            every { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
+            coEvery { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
             coEvery { yarnDao.updatePhotoUri(5L, copiedPhotoUri) } throws databaseFailure
             val repository =
                 YarnCardRepository(
@@ -259,7 +259,7 @@ class YarnCardPhotoReplacementTest {
             every { context.filesDir } returns filesDir
             val cards = MutableStateFlow(listOf(YarnCardEntity(id = 5L, photoUri = oldPhotoUri)))
             coEvery { yarnDao.getCard(5L) } answers { cards.value.single() }
-            every { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
+            coEvery { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
             coEvery { yarnDao.updatePhotoUri(5L, copiedPhotoUri) } coAnswers {
                 updateStarted.complete(Unit)
                 allowUpdate.await()

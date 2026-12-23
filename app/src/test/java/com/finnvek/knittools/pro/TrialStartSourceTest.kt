@@ -23,7 +23,10 @@ class TrialStartSourceTest {
             source
                 .substringAfter("suspend fun startTrial")
                 .substringBefore("suspend fun claimTrialEndNotice")
-        val cleanStartBody = source.substringAfter("private fun isCleanUnstartedState")
+        val cleanStartBody =
+            source
+                .substringAfter("private fun isCleanUnstartedState", "")
+                .substringBefore("private fun hasInvalidAnchorValues", "")
 
         assertEqualsOne(needle = "editPreferencesSafely", source = startBody)
         assertSnapshotInsideEdit(startBody)

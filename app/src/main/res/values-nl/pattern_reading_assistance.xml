@@ -82,8 +82,8 @@
     <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
     <string name="pattern_calibration_step_first">Stap 1. Zet de leeslijn op een toer waarvan je het nummer kent en voer dat in. De hoofdteller blijft gelijk.</string>
     <string name="pattern_calibration_step_last">Stap 2. Zet de leeslijn op een andere bekende toer en voer het nummer in.</string>
-    <string name="pattern_calibration_step_first_round">Stap 1. Zet de leeslijn op een haakronde waarvan je het nummer kent en voer dat in. De hoofdteller blijft gelijk.</string>
-    <string name="pattern_calibration_step_last_round">Stap 2. Zet de leeslijn op een andere bekende haakronde en voer het nummer in.</string>
+    <string name="pattern_calibration_step_first_round">Stap 1. Zet de leeslijn op een ronde waarvan je het nummer kent en voer dat in. De hoofdteller blijft gelijk.</string>
+    <string name="pattern_calibration_step_last_round">Stap 2. Zet de leeslijn op een andere bekende ronde en voer het nummer in.</string>
     <string name="pattern_calibration_step_first_position">Stap 1. Zet de leeslijn op een bekende plek in het schema en voer het nummer in. De hoofdteller blijft gelijk.</string>
     <string name="pattern_calibration_step_last_position">Stap 2. Zet de leeslijn op een andere bekende plek en voer het nummer in.</string>
     <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->

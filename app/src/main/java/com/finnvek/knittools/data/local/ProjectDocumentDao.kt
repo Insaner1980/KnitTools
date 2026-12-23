@@ -57,6 +57,21 @@ interface ProjectDocumentObservations {
 }
 
 interface ProjectDocumentQueries {
+    @Query(
+        """
+        SELECT documentKey FROM (
+            SELECT documentKey, 0 AS priority FROM project_documents WHERE projectId = :projectId
+            UNION ALL
+            SELECT documentKey, 1 FROM pattern_bookmarks WHERE projectId = :projectId
+            UNION ALL
+            SELECT documentKey, CASE WHEN EXISTS (
+                SELECT 1 FROM pattern_annotations WHERE layerId = layer.id
+            ) THEN 1 ELSE 2 END FROM pattern_annotation_layers AS layer WHERE projectId = :projectId
+        ) GROUP BY documentKey ORDER BY MIN(priority), documentKey
+        """,
+    )
+    suspend fun preferredImportKeys(projectId: Long): List<String>
+
     @Query("SELECT * FROM project_documents WHERE projectId = :projectId ORDER BY sortOrder, id")
     suspend fun getForProject(projectId: Long): List<ProjectDocumentEntity>
 

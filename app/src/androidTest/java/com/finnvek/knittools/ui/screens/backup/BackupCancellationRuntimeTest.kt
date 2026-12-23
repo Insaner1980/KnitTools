@@ -69,6 +69,7 @@ class BackupCancellationRuntimeTest {
                     destination: Uri,
                     maxBytes: Long,
                     check: () -> Unit,
+                    onFirstWrite: () -> Unit,
                 ) {
                     writes += 1
                     if (writes == 1) {

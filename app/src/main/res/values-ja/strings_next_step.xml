@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_step_title">次の作業</string>
+    <string name="next_step_description">次回どこから始めるかをメモしておきましょう。</string>
+    <string name="next_step_placeholder">次の作業を入力</string>
+    <string name="next_step_add">次の作業を追加</string>
+    <string name="next_step_edit">次の作業を編集</string>
+    <string name="next_step_complete">完了にする</string>
+    <string name="next_step_write_failed">次の作業を更新できませんでした。もう一度お試しください。プロジェクトが変更された場合は編集画面を開き直してください。</string>
+    <string name="next_step_too_long">次の作業が長すぎて保存できません。短くしてもう一度お試しください。</string>
+</resources>

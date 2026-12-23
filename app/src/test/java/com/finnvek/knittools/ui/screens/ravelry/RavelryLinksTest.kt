@@ -11,6 +11,8 @@ class RavelryLinksTest {
     fun `restoration accepts eligible pages but rejects checkout redirects credentials and oversized metadata`() {
         val page = "https://www.ravelry.com/patterns/library/cozy-hat"
         assertEquals(page, restorableRavelryPageOrNull(page))
+        val filtered = "$page?filters=a|b^{c}"
+        assertEquals(filtered, restorableRavelryPageOrNull(filtered))
         val subdomain = "https://forums.ravelry.com/topics/knitting"
         assertEquals(subdomain, eligibleRavelryPageOrNull(subdomain))
         assertEquals(subdomain, restorableRavelryPageOrNull(subdomain))

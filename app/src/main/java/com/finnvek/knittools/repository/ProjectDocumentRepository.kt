@@ -419,22 +419,37 @@ class ProjectDocumentRepository
             projectId: Long,
             documentId: Long,
         ): ProjectDocumentMutationResult {
-            val removedResult =
-                mutation {
-                    transactionRunner.run {
-                        removal.run(projectId, documentId)
+            var removedDuringTransaction: ProjectDocumentMutationResult.Removed? = null
+            val result =
+                try {
+                    mutation {
+                        transactionRunner.run {
+                            removal.run(projectId, documentId).also {
+                                removedDuringTransaction = it as? ProjectDocumentMutationResult.Removed
+                            }
+                        }
                     }
+                } catch (cancellation: CancellationException) {
+                    // The transaction may have committed before the caller received its result.
+                    removedDuringTransaction?.let { cleanUpRemovedDocument(it.document, verifyRemoval = true) }
+                    throw cancellation
                 }
-            if (removedResult is ProjectDocumentMutationResult.Removed) {
-                withContext(NonCancellable) {
-                    try {
-                        savedPatternRepository.deleteLocalPatternFileIfUnused(removedResult.document.localPdfUri)
-                    } catch (_: Exception) {
-                        // Cleanup failure must not change the committed removal result.
-                    }
+            if (result is ProjectDocumentMutationResult.Removed) cleanUpRemovedDocument(result.document)
+            return result
+        }
+
+        private suspend fun cleanUpRemovedDocument(
+            document: ProjectDocument,
+            verifyRemoval: Boolean = false,
+        ) {
+            withContext(NonCancellable) {
+                try {
+                    if (verifyRemoval && ownedDocument(document.projectId, document.id) != null) return@withContext
+                    savedPatternRepository.deleteLocalPatternFileIfUnused(document.localPdfUri)
+                } catch (_: Exception) {
+                    // Cleanup failure must not change the committed removal result.
                 }
             }
-            return removedResult
         }
 
         @Suppress("kotlin:S107") // Repository välittää yhden dokumenttitilan kentät atomisesti DAO:lle.

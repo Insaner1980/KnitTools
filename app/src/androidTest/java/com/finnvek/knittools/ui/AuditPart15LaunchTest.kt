@@ -37,6 +37,8 @@ class AuditPart15LaunchTest {
         check(app.packageName.endsWith(".activepolicytest") && ProPolicyTestControl.isActive)
         val store = trialTestDataStore(app)
         val previous = runBlocking(Dispatchers.IO) { store.data.first() }
+        val preferences = app.preferencesManager.get()
+        val previousLanguage = runBlocking { preferences.preferences.first().appLanguage }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val originalFlags = automation.serviceInfo.flags
         try {
@@ -47,7 +49,10 @@ class AuditPart15LaunchTest {
             verifyExplicitLaunches(app)
         } finally {
             try {
-                runBlocking(Dispatchers.IO) { store.updateData { previous } }
+                runBlocking(Dispatchers.IO) {
+                    store.updateData { previous }
+                    check(preferences.setAppLanguage(previousLanguage))
+                }
             } finally {
                 try {
                     ProPolicyTestControl.reset()

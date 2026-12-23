@@ -8,7 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class PatternStorageSourceTest {
     @Test
-    fun `FileProvider exposes only owned photo and capture directories`() {
+    fun `FileProvider exposes only owned photo and capture directories and finished PDF shares`() {
         val document =
             DocumentBuilderFactory
                 .newInstance()
@@ -23,6 +23,7 @@ class PatternStorageSourceTest {
             listOf(
                 Triple("files-path", "progress_photos", "progress_photos/"),
                 Triple("files-path", "pattern_captures", "pattern_captures/"),
+                Triple("cache-path", "shared_pattern_pdfs", "shared_pattern_pdfs/"),
             ),
             paths,
         )

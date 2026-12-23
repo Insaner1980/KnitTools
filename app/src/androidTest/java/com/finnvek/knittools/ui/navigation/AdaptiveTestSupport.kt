@@ -110,6 +110,15 @@ internal fun ComposeTestRule.insightsHeading() =
         useUnmergedTree = true,
     ).fetchSemanticsNodes().joinToString { it.config.getOrNull(SemanticsProperties.Text).toString() }
 
+internal fun focusedKeyboardTop(): Int? {
+    val view =
+        WindowInspector.getGlobalWindowViews().lastOrNull { it.isAttachedToWindow && it.hasWindowFocus() }
+            ?: return null
+    val insets = ViewCompat.getRootWindowInsets(view) ?: return null
+    val ime = WindowInsetsCompat.Type.ime()
+    return if (insets.isVisible(ime)) view.height - insets.getInsets(ime).bottom else null
+}
+
 internal fun ComposeTestRule.awaitKeyboard(visible: Boolean) {
     var lastBottom = -1
     var lastChange = SystemClock.uptimeMillis()

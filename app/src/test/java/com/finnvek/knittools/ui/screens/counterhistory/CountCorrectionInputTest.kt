@@ -13,7 +13,7 @@ import java.util.Locale
 class CountCorrectionInputTest {
     @Test
     fun absoluteInputPreservesMagnitudeAtBothBoundsAndAcrossThousandsSeparators() {
-        for (tag in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "nb", "da", "nl")) {
+        for (tag in listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "ja", "ko", "nb", "da", "nl")) {
             val locale = Locale.forLanguageTag(tag)
             val format = NumberFormat.getIntegerInstance(locale)
             for (count in listOf(0, 47, 1200, 2_000_000_006, Int.MAX_VALUE)) {

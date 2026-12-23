@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vertailun otsikko ja avauspainike laskurihistoriassa. -->
+    <string name="count_recovery_title">어디까지 떴는지 잊으셨나요?</string>
+    <!-- Päälaskurin ajantasainen lukema. -->
+    <string name="count_recovery_current">현재 카운트</string>
+    <!-- Paikka %1$s on laskurin lukeman positiivinen erotus kokonaislukuna. Lukeman historiallinen yksikkö ei ole tiedossa. -->
+    <string name="count_recovery_increase">촬영 후 카운트가 %1$s만큼 늘었어요.</string>
+    <!-- Projektin viimeisin saatavilla oleva edistymiskuva. -->
+    <string name="count_recovery_latest_photo">최근 진행 사진</string>
+    <!-- Näytetään, kun projektilla ei ole saatavilla olevaa kuvaa. -->
+    <string name="count_recovery_no_photo">이 프로젝트에는 볼 수 있는 진행 사진이 없어요.</string>
+    <!-- Kuvan avauspainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_open_photo">진행 사진 확대</string>
+    <!-- Vihje näkyy, kun kuva on avattavissa. -->
+    <string name="count_recovery_photo_hint">사진을 탭하면 크게 볼 수 있어요.</string>
+    <!-- Tiedosto löytyi, mutta kuvaa ei saatu ladattua. -->
+    <string name="count_recovery_image_unavailable">이 사진을 열지 못했어요.</string>
+    <!-- Vain kuvausajan jälkeen tallennettujen tapahtumien osio. -->
+    <string name="count_recovery_after">촬영 후</string>
+    <!-- Laskurihistoriasta ei löytynyt kuvaushetken jälkeisiä tapahtumia. -->
+    <string name="count_recovery_no_events">이 사진을 찍은 뒤 기록된 카운터 변경 사항이 없어요.</string>
+    <!-- Neulojaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_knitting">사진과 편물을 비교해 보세요. 사진을 찍은 뒤 대바늘로 얼마나 더 떴나요?</string>
+    <!-- Virkkaajaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_crochet">사진과 편물을 비교해 보세요. 사진을 찍은 뒤 코바늘로 얼마나 더 떴나요?</string>
+    <!-- Yksikötön vertailukysymys. -->
+    <string name="count_recovery_compare">사진과 편물을 비교해 보세요. 현재 카운트가 진행 상황과 맞나요?</string>
+    <!-- Kuvakatselimen sulkemispainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_close_photo">진행 사진 닫기</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">어디까지 떴는지 잊으셨나요? 사진과 함께 저장된 카운트를 확인하세요.</string>
+</resources>

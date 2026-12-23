@@ -26,11 +26,11 @@ name: Library reference and Insights navigation
 - assertVisible: "Basic Stitches"
 - tapOn: "Back"
 - tapOn: "INSIGHTS"
-- assertVisible: "Insights"
+- assertVisible: "No work sessions yet.*"
 - tapOn: "LIBRARY"
 - scrollUntilVisible:
     element:
       text: "Progress Photos"
     direction: UP
 - tapOn: "Progress Photos"
-- assertVisible: "Progress Photos"
+- assertVisible: "Photos you take in your projects are collected here.*"

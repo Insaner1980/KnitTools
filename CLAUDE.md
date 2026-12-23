@@ -24,7 +24,7 @@
 
 - Hilt for DI, Room for local DB, DataStore for preferences
 - ViewModels expose StateFlow, screens collect via collectAsStateWithLifecycle()
-- All user-visible strings use resources. Onboarding copy is in `res/values/strings_onboarding.xml`, with matching da, de, es, fi, fr, it, nb, nl, pt, pt-rBR and sv translations. Every key has a Finnish translator-context comment. Preserve placeholders and locale plural quantities; MissingTranslation suppression is not allowed. Add strings only with their consumers. `OnboardingResourcesSourceTest` enforces all configured locales.
+- All user-visible strings use resources. Onboarding copy is in `res/values/strings_onboarding.xml`, with matching da, de, es, fi, fr, it, ja, ko, nb, nl, pt, pt-rBR and sv translations. Every key has a Finnish translator-context comment. Preserve placeholders and locale plural quantities; MissingTranslation suppression is not allowed. Add strings only with their consumers. `OnboardingResourcesSourceTest` enforces all configured locales.
 
 - No hardcoded colors/dimensions — use theme tokens (`MaterialTheme.colorScheme.*` and `MaterialTheme.knitToolsColors.*`)
 - No inline `letterSpacing`, `fontSize`, or `fontWeight` overrides — use Type.kt roles. Exception: CounterScreen's main number (115sp Bold)

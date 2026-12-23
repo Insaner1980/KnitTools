@@ -358,7 +358,7 @@
     <string name="rows_in_pattern">Reihen in der Anleitung</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Gewünschte Breite</string>
+    <string name="desired_width">Gewünschte Breite ohne Randmaschen</string>
     <string name="stitch_gauge">Maschendichte</string>
     <string name="pattern_repeat_optional">Rapport (optional)</string>
     <string name="edge_stitches_optional">Randmaschen gesamt</string>
@@ -411,6 +411,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptisches Feedback</string>
     <string name="keep_screen_awake">Bildschirm aktiv halten</string>
     <string name="use_imperial_units">Imperiale Einheiten verwenden</string>
@@ -851,9 +853,13 @@
     <string name="pattern_annotation_export_pdf">PDF mit Anmerkungen exportieren</string>
     <string name="pattern_annotation_export_progress">Exportieren %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF-Export fehlgeschlagen. Die ursprüngliche PDF wurde nicht geändert.</string>
+    <string name="pattern_annotation_export_download">In Downloads speichern</string>
+    <string name="pattern_annotation_export_share">Teilen oder in einer anderen App speichern</string>
+    <string name="pattern_annotation_export_saved">PDF in Downloads gespeichert</string>
     <string name="pattern_annotation_export_default_name">Anleitung</string>
     <string name="pattern_annotation_export_filename">%1$s-mit-anmerkungen.pdf</string>
     <string name="pattern_annotation_edit_text">Text bearbeiten</string>
+    <string name="pattern_annotation_text_conflict">Der Text wurde an anderer Stelle geändert. Schließe den Editor und öffne ihn erneut, um die aktuelle Version zu sehen.</string>
     <string name="pattern_annotation_write_failed">Der Text konnte nicht gespeichert werden. Die Anmerkung wurde möglicherweise geändert. Schließe den Editor und versuche es erneut.</string>
     <string name="pattern_annotation_command_failed">Eine Änderung an einer Anmerkung wurde nicht gespeichert. Schließe diese Meldung und versuche die Aktion mit den Markierungswerkzeugen erneut.</string>
 

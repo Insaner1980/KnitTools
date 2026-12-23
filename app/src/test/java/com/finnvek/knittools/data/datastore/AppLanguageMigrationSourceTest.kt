@@ -10,8 +10,8 @@ class AppLanguageMigrationSourceTest {
         val source = ProjectSourceFiles.read(PREFERENCES_MANAGER)
         val syncBody =
             source
-                .substringAfter("suspend fun syncAppLanguageFromSystem()")
-                .substringBefore("private fun applyAppLanguage")
+                .substringAfter("suspend fun syncAppLanguageFromSystem()", "")
+                .substringBefore("private fun applyAppLanguage", "")
 
         assertTrue(syncBody.contains("prefs[KEY_APP_LANGUAGE_MIGRATED_TO_SYSTEM] != true"))
         assertTrue(syncBody.contains("return@editPreferencesSafely"))
@@ -22,12 +22,12 @@ class AppLanguageMigrationSourceTest {
         val source = ProjectSourceFiles.read(PREFERENCES_MANAGER)
         val applyBody =
             source
-                .substringAfter("private fun applyAppLanguage")
-                .substringBefore("private suspend fun migrateStoredLanguageToSystemIfNeeded")
+                .substringAfter("private fun applyAppLanguage", "")
+                .substringBefore("private suspend fun migrateStoredLanguageToSystemIfNeeded", "")
         val currentBody =
             source
-                .substringAfter("private fun currentAppLanguage")
-                .substringBefore("private companion object")
+                .substringAfter("private fun currentAppLanguageTags", "")
+                .substringBefore("private companion object", "")
 
         listOf(applyBody, currentBody).forEach { body ->
             assertTrue(body.contains("Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU"))

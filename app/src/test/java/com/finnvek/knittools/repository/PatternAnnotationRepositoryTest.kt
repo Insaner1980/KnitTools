@@ -98,7 +98,13 @@ class PatternAnnotationRepositoryTest {
                     { repository.deleteAnnotation(original.id) },
                 )
             writes.forEachIndexed { index, write ->
+                val inserted = dao.lastInserted
+                val updates = dao.updateWriteCount
+                val rows = dao.getPageBounded(original.layerId, original.page).toList()
                 val failure = runCatching { write() }.exceptionOrNull()
+                assertEquals(inserted, dao.lastInserted)
+                assertEquals(updates, dao.updateWriteCount)
+                assertEquals(rows, dao.getPageBounded(original.layerId, original.page))
                 assertTrue("Detached write $index must be rejected", failure is IllegalStateException)
             }
 

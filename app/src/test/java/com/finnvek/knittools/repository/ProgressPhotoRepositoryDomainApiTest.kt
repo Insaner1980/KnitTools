@@ -17,6 +17,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -316,6 +317,31 @@ class ProgressPhotoRepositoryDomainApiTest {
             assertEquals("a".repeat(99), dao.lastInserted?.note)
             assertEquals(42, dao.lastInserted?.rowNumber)
             assertEquals(targetUriString, dao.lastInserted?.photoUri)
+        }
+
+    @Test
+    fun `progress photo save cancelled before IO still cleans its source`() =
+        runTest {
+            val storage = mockk<ProgressPhotoStorage>(relaxed = true)
+            val sourceUri = mockk<Uri>()
+            val repository =
+                ProgressPhotoRepository(
+                    FakeProgressPhotoDao(),
+                    storage,
+                    context,
+                    StandardTestDispatcher(testScheduler),
+                    transactionRunner = ImmediateDatabaseTransactionRunner,
+                )
+
+            val save =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    repository.savePhoto(7L, sourceUri, rowNumber = 42)
+                }
+            save.cancel()
+            save.join()
+
+            verify(exactly = 0) { storage.createPhotoFile(context, 7L) }
+            verify(exactly = 1) { storage.deleteTemporarySource(context, sourceUri) }
         }
 
     @Test

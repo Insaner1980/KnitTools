@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Esimerkkikortin tunniste; esimerkki ei luo oikeaa projektia. -->
+    <string name="welcome_example_label">예시</string>
+    <!-- Esimerkkilaskurin käyttöohje. + tarkoittaa näkyvää lisäyspainiketta. -->
+    <string name="welcome_demo_try">한 단을 다 뜨면 +를 탭해 보세요.</string>
+    <!-- Ensimmäisen esimerkkinapautuksen palaute. %1$d on kerros; Undo viittaa Kumoa-toimintoon. -->
+    <string name="welcome_demo_after_first">%1$d단째를 저장했어요. 잘못 탭했다면 실행 취소로 되돌릴 수 있어요.</string>
+    <!-- Toisen esimerkkinapautuksen palaute; sovellus muistaa työn kohdan. -->
+    <string name="welcome_demo_after_second">이게 전부예요. 어디까지 떴는지는 KnitTools가 기억할게요.</string>
+    <!-- Esimerkin viimeisen laskurimuutoksen kumoava tekstipainike. -->
+    <string name="welcome_demo_undo">실행 취소</string>
+    <!-- Esimerkin saavutettavuuskuvaus. %1$d on kerros; lukulinja liikkuu esimerkin mukana. -->
+    <string name="welcome_demo_a11y">예시 카운터에 %1$d단이 표시돼요. 예시 도안의 가로 안내선도 함께 움직여요.</string>
+    <!-- Esimerkin pluspainikkeen saavutettavuuskuvaus. -->
+    <string name="welcome_plus_a11y">예시 카운터에 한 단 더하기</string>
+    <!-- Aloitustilan pääotsikko; tarkoittaa työn jatkamista aiemmasta kohdasta. Englanniksi Title Case. -->
+    <string name="welcome_screen_title">멈춘 곳부터 이어 뜨기</string>
+    <!-- Aloitustilan kuvaus laskurin, ohjeen lukukohdan ja projektitietojen säilymisestä. -->
+    <string name="welcome_body">KnitTools가 카운트, 도안에서 보던 위치, 프로젝트 정보를 함께 보관해요. 언제든 내려놓았다가 멈춘 곳에서 바로 이어 뜰 수 있어요.</string>
+    <!-- Aloituksen luottamusteksti; ei käyttäjätiliä eikä pilvitallennuslupausta. -->
+    <string name="welcome_trust">계정이 필요 없어요. 프로젝트는 이 휴대전화에 저장돼요.</string>
+    <!-- Toiminto siirtyy suoraan työkaluihin ilman projektin luontia. -->
+    <string name="welcome_tools_only">도구만 사용하기</string>
+    <!-- Aloitusesittelyn sulkemisen saavutettavuuskuvaus. -->
+    <string name="welcome_dismiss_a11y">소개 숨기기</string>
+    <!-- Tiiviin aloituksen neuleotsikko. Puikkoidiomi voidaan korvata luontevalla työn alla -ilmauksella. -->
+    <string name="start_compact_title_knitting">대바늘로 무엇을 뜨고 계세요?</string>
+    <!-- Tiiviin aloituksen virkkausotsikko. Koukkuidiomi voidaan korvata luontevalla työn alla -ilmauksella. -->
+    <string name="start_compact_title_crochet">코바늘로 무엇을 뜨고 계세요?</string>
+    <!-- Tiiviin aloituksen teksti nykyisen tai uuden projektin lisäämisestä. -->
+    <string name="start_compact_body">뜨던 작품을 추가하거나 새로 시작하세요.</string>
+    <!-- Neuleprojektin nimen esimerkki; säilytä luonnollinen kirjainkoko. -->
+    <string name="project_name_placeholder_knitting">줄무늬 양말</string>
+    <!-- Virkkausprojektin nimen esimerkki; säilytä luonnollinen kirjainkoko. -->
+    <string name="project_name_placeholder_crochet">그래니 스퀘어 담요</string>
+    <!-- Luontilomakkeen jo tehtyjen kerrosten kentän nimi. -->
+    <string name="project_start_count_label_rows">이미 뜬 단수</string>
+    <!-- Luontilomakkeen jo tehtyjen kierrosten kentän nimi. -->
+    <string name="project_start_count_label_rounds">이미 뜬 바퀴 수</string>
+    <!-- Luontilomakkeen jo tehtyjen toistojen kentän nimi. -->
+    <string name="project_start_count_label_repeats">완료한 반복 횟수</string>
+    <!-- Luontilomakkeen lukema käyttäjän nimeämälle laskuriyksikölle. -->
+    <string name="project_start_count_label_custom">현재까지의 카운트</string>
+    <!-- Aloituslukeman apuri: oletus on 0, jo aloitetussa työssä käyttäjä kirjoittaa kuinka pitkällä on. -->
+    <string name="project_start_count_help_new">이미 시작하셨나요? 어디까지 떴는지 입력하세요.</string>
+    <!-- Aloituslukeman seuraava kerros. %1$d on kerroksen numero. -->
+    <string name="project_start_count_next_rows">다음은 %1$d단째</string>
+    <!-- Aloituslukeman seuraava kierros. %1$d on kierroksen numero. -->
+    <string name="project_start_count_next_rounds">다음은 %1$d바퀴째</string>
+    <!-- Aloituslukeman seuraava toisto. %1$d on toiston numero. -->
+    <string name="project_start_count_next_repeats">다음은 반복 %1$d회째</string>
+    <!-- Aloituslukeman seuraava arvo. %1$d on luku, eikä yksikön nimeä arvata. -->
+    <string name="project_start_count_next_custom">다음은 %1$d</string>
+    <!-- Aloituslukeman validointivirhe. %1$s on muotoiltu sallittu yläraja. -->
+    <string name="project_start_count_error">0부터 %1$s까지의 숫자를 입력하세요.</string>
+    <!-- Projektin valinnaisen tavoitelukeman kentän nimi. -->
+    <string name="project_target_label">목표(선택)</string>
+    <!-- Tavoite näyttää jäljellä olevan määrän laskemisen aikana. -->
+    <string name="project_target_help">뜨면서 얼마나 남았는지 확인할 수 있어요.</string>
+    <!-- Tavoitteen validointivirhe. %1$s on muotoiltu sallittu yläraja. -->
+    <string name="project_target_error">1부터 %1$s까지의 숫자를 입력하세요.</string>
+    <!-- Projektin luontiesikatselun saavutettavuuskuvaus. %1$s on laskurin koko näyttöteksti. -->
+    <string name="project_create_preview_a11y">미리 보기 %1$s</string>
+    <!-- Kokeilun päättymismuistutuksen kuittaava painike. -->
+    <string name="trial_notice_acknowledge">확인</string>
+    <!-- Vihjeen toiminto avaa varmuuskopioinnin. -->
+    <string name="projects_backup_notice_action">백업하기</string>
+    <!-- Valmistelulistan ohjeen liittämistoiminto; pattern on ohje. -->
+    <string name="project_setup_pattern">도안 첨부</string>
+    <!-- Valmistelulistan ohje on liitetty. -->
+    <string name="project_setup_pattern_done">도안 첨부됨</string>
+    <!-- Valmistelulistan projektikohtaisen langan lisäämistoiminto. -->
+    <string name="project_setup_yarn">사용 중인 실 추가</string>
+    <!-- Valmistelulistan projektikohtainen lanka on lisätty. -->
+    <string name="project_setup_yarn_done">실 추가됨</string>
+    <!-- Valmistelulistan ensimmäinen työskentelyistunto on tallennettu. -->
+    <string name="project_setup_session_done">작업 세션 저장됨</string>
+    <!-- Valmistelulistan piilottava neutraali toiminto. -->
+    <string name="project_setup_hide">숨기기</string>
+    <!-- Sovelluksen sisäisen käyttöoppaan näyttöotsikko; englanniksi Title Case. -->
+    <string name="guide_screen_title">KnitTools 사용법</string>
+    <!-- Oppaan aloitusteksti; käyttäjä voi valita nykyiseen tekemiseensä sopivan aiheen. -->
+    <string name="guide_intro">지금 하려는 작업을 선택하세요. 언제든 여기로 돌아올 수 있어요.</string>
+    <!-- Asetusten linkki käyttöoppaaseen; sama nimi kuin oppaan näyttöotsikossa. -->
+    <string name="guide_entry_settings">KnitTools 사용법</string>
+    <!-- Projektisivun alareunan linkki projektityökalujen käyttöoppaaseen. -->
+    <string name="guide_entry_overview">프로젝트 도구 사용법</string>
+    <!-- Oppaan toiminto avaa olemassa olevan työkalun tai näkymän. -->
+    <string name="guide_try_it">해 보기</string>
+    <!-- Oppaan aiheen näyttöotsikko: projektin jatkaminen. Vain englanniksi Title Case. -->
+    <string name="guide_topic_continue_title">프로젝트 이어서 하기</string>
+    <!-- Oppaan aiheen lyhyt kuvaus: projektin jatkaminen. -->
+    <string name="guide_topic_continue_subtitle">카운터, 실행 취소와 프로젝트 화면</string>
+    <!-- Oppaan kohdan otsikko: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
+    <string name="guide_continue_count_title">뜨면서 세기</string>
+    <!-- Oppaan kohdan selitys: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
+    <string name="guide_continue_count_body">한 단을 마치면 +를 탭하세요. 큰 숫자를 탭해도 카운트가 올라가요. 빼기 버튼을 누르면 줄어들어요. 한 번에 바뀌는 수는 증감 단위에 따라 달라요.</string>
+    <!-- Oppaan kohdan otsikko: viimeisimpien laskurimuutosten kumoaminen. -->
+    <string name="guide_continue_undo_title">실수 되돌리기</string>
+    <!-- Oppaan kohdan selitys: viimeisimpien laskurimuutosten kumoaminen. -->
+    <string name="guide_continue_undo_body">실행 취소로 변경 사항을 하나씩 되돌릴 수 있어요. 카운터 메뉴에서 ‘카운터 기록’ → ‘어디까지 떴는지 잊으셨나요?’를 선택해 촬영 당시 카운트와 이후 변경 사항을 확인하세요. 카운트를 고치려면 ‘카운트 수정’을 선택하고, 저장하기 전에 연동 카운터도 확인하세요.</string>
+    <!-- Oppaan kohdan otsikko: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
+    <string name="guide_continue_step_title">여러 개씩 세기</string>
+    <!-- Oppaan kohdan selitys: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
+    <string name="guide_continue_step_body">버튼 사이의 ×1 링에서 한 번 탭할 때 더하거나 뺄 수를 프로젝트별로 1부터 99까지 설정할 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
+    <string name="guide_continue_project_page_title">프로젝트 화면과 카운터</string>
+    <!-- Oppaan kohdan selitys: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
+    <string name="guide_continue_project_page_body">프로젝트를 탭하면 도안, 실, 메모와 사진이 있는 프로젝트 화면이 열려요. ‘대바늘로 이어 뜨기’ 또는 ‘코바늘로 이어 뜨기’ 카드의 재생 버튼을 탭하면 카운터가 열려요.</string>
+    <!-- Oppaan kohdan otsikko: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
+    <string name="guide_continue_find_title">이어서 뜰 곳 기억하기</string>
+    <!-- Oppaan kohdan selitys: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
+    <string name="guide_continue_find_body">카운터에서 ‘다음 작업 추가’를 탭하고 이어서 뜰 곳을 적으세요. 이 프로젝트가 목록 맨 위에 있으면 카드에 메모가 표시되고 최근 진행 사진이 있으면 함께 보여요. 카운터에서 연필을 탭해 다음 작업을 수정하거나 완료로 표시하세요.</string>
+    <!-- Oppaan kohdan otsikko: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
+    <string name="guide_continue_widget_title">홈 화면에서 세기</string>
+    <!-- Oppaan kohdan selitys: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
+    <string name="guide_continue_widget_body">카운터 위젯을 추가하면 앱을 열지 않고도 셀 수 있어요.</string>
+    <!-- Oppaan aiheen näyttöotsikko: ohjeen seuraaminen. Vain englanniksi Title Case. -->
+    <string name="guide_topic_pattern_title">도안 보며 뜨기</string>
+    <!-- Oppaan aiheen lyhyt kuvaus: ohjeen seuraaminen. -->
+    <string name="guide_topic_pattern_subtitle">PDF, 웹 도안과 가로 안내선</string>
+    <!-- Oppaan kohdan otsikko: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
+    <string name="guide_pattern_attach_title">도안 첨부</string>
+    <!-- Oppaan kohdan selitys: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
+    <string name="guide_pattern_attach_body">휴대전화나 클라우드에서 PDF를 추가하거나 웹 도안 링크를 저장하세요.</string>
+    <!-- Oppaan kohdan otsikko: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
+    <string name="guide_pattern_documents_title">여러 문서</string>
+    <!-- Oppaan kohdan selitys: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
+    <string name="guide_pattern_documents_body">한 프로젝트에 PDF를 여러 개 첨부할 수 있어요. 각 PDF는 마지막으로 본 페이지를 따로 기억해요.</string>
+    <!-- Oppaan kohdan otsikko: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
+    <string name="guide_pattern_markup_title">읽기와 주석 달기</string>
+    <!-- Oppaan kohdan selitys: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
+    <string name="guide_pattern_markup_body">읽기 모드에서는 페이지가 화면 전체에 표시돼요. ‘주석 달기’에서는 펜, 형광펜, 텍스트와 차트 도구를 쓸 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
+    <string name="guide_pattern_reading_line_title">가로 안내선</string>
+    <!-- Oppaan kohdan selitys: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
+    <string name="guide_pattern_reading_line_body">프로젝트 PDF를 열고 가로 안내선 버튼을 탭하세요. 선을 표시하고 ‘기본 카운터 따라가기’를 선택하면 카운트에 따라 선이 움직여요. 위치가 어긋나면 차트에서 번호를 아는 두 곳에 선을 맞추세요. 손으로 선을 옮긴 뒤에는 ‘따라가기 재개’를 선택하세요.</string>
+    <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
+    <string name="guide_pattern_bookmarks_title">북마크</string>
+    <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
+    <string name="guide_pattern_bookmarks_body">자주 돌아가는 곳에 북마크를 추가하세요.</string>
+    <!-- Oppaan kohdan otsikko: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
+    <string name="guide_pattern_ravelry_title">Ravelry 도안</string>
+    <!-- Oppaan kohdan selitys: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
+    <string name="guide_pattern_ravelry_body">앱에서 Ravelry를 열고 Ravelry 페이지에서 로그인하면 보유한 PDF를 KnitTools로 바로 다운로드할 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
+    <string name="guide_pattern_camera_title">종이 도안</string>
+    <!-- Oppaan kohdan selitys: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
+    <string name="guide_pattern_camera_body">도안 페이지를 촬영하거나 갤러리에서 이미지를 선택하세요. 화살표로 순서를 바꾸고 ‘페이지 삭제’를 탭해 PDF에 넣지 않을 사진을 빼세요. 이미지를 탭하면 확대할 수 있어요. 페이지가 기울었다면 ‘기울기 보정’을 선택해 각도를 맞춘 뒤 ‘적용’을 탭하세요. 마지막으로 ‘도안 PDF 만들기’를 탭하세요.</string>
+    <!-- Oppaan aiheen näyttöotsikko: lankatietojen järjestäminen. Vain englanniksi Title Case. -->
+    <string name="guide_topic_yarn_title">실 정리하기</string>
+    <!-- Oppaan aiheen lyhyt kuvaus: lankatietojen järjestäminen. -->
+    <string name="guide_topic_yarn_subtitle">프로젝트 실, 수량과 내 실</string>
+    <!-- Oppaan kohdan otsikko: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
+    <string name="guide_yarn_project_title">이 프로젝트의 실</string>
+    <!-- Oppaan kohdan selitys: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
+    <string name="guide_yarn_project_body">프로젝트에 쓸 실과 예정량, 배정량, 사용량을 기록하세요.</string>
+    <!-- Oppaan kohdan otsikko: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
+    <string name="guide_yarn_remaining_title">남은 양의 의미</string>
+    <!-- Oppaan kohdan selitys: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
+    <string name="guide_yarn_remaining_body">남은 양은 이 프로젝트에 배정한 실 중 남아 있는 양이에요. 내 실의 수량은 자동으로 바뀌지 않아요.</string>
+    <!-- Oppaan kohdan otsikko: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
+    <string name="guide_yarn_my_yarn_title">내 실</string>
+    <!-- Oppaan kohdan selitys: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
+    <string name="guide_yarn_my_yarn_body">색상 번호, 염색 로트, 사진과 함께 실을 한 번 저장해 두면 원하는 프로젝트에 연결할 수 있어요.</string>
+    <!-- Oppaan aiheen näyttöotsikko: projektin yksityiskohdat. Vain englanniksi Title Case. -->
+    <string name="guide_topic_details_title">세부 사항 기록하기</string>
+    <!-- Oppaan aiheen lyhyt kuvaus: projektin yksityiskohdat. -->
+    <string name="guide_topic_details_subtitle">메모, 추가 카운터, 알림과 사진</string>
+    <!-- Oppaan kohdan otsikko: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
+    <string name="guide_details_notes_title">메모</string>
+    <!-- Oppaan kohdan selitys: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
+    <string name="guide_details_notes_body">바늘 호수, 변경 사항과 다음 작업을 적어 두세요.</string>
+    <!-- Oppaan kohdan otsikko: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
+    <string name="guide_details_counters_title">추가 카운터</string>
+    <!-- Oppaan kohdan selitys: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
+    <string name="guide_details_counters_body">기본 카운터와 함께 무늬 반복, 코 늘림과 줄임, 특정 구간의 단수도 셀 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
+    <string name="guide_details_reminders_title">단별 알림</string>
+    <!-- Oppaan kohdan selitys: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
+    <string name="guide_details_reminders_body">다음 코 줄임처럼 지정한 단에 도달하면 앱에서 알려 줘요. 알림은 KnitTools 안에만 표시되고 휴대전화 알림으로 오지 않아요.</string>
+    <!-- Oppaan kohdan otsikko: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
+    <string name="guide_details_photos_title">진행 사진</string>
+    <!-- Oppaan kohdan selitys: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
+    <string name="guide_details_photos_body">진행 사진을 찍고 원하면 이름을 붙이세요. 최신 사진이 프로젝트 이미지가 돼요. 사진 옆에 날짜와 촬영 당시 카운트가 표시돼요. 0은 표시되지 않아요. 갤러리에서 사진을 열어 공유하거나 삭제할 수 있어요. 삭제 전에는 확인을 요청해요.</string>
+    <!-- Oppaan aiheen näyttöotsikko: työkalut, työaika ja varmuuskopiointi. Vain englanniksi Title Case. -->
+    <string name="guide_topic_tools_title">계산, 기록 및 백업</string>
+    <!-- Oppaan aiheen lyhyt kuvaus: työkalut, työaika ja varmuuskopiointi. -->
+    <string name="guide_topic_tools_subtitle">도구, 작업 시간, 통계와 백업</string>
+    <!-- Oppaan kohdan otsikko: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
+    <string name="guide_tools_calculators_title">계산기</string>
+    <!-- Oppaan kohdan selitys: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
+    <string name="guide_tools_calculators_body">게이지, 코 늘림과 줄임, 시작 코 수, 실 소요량을 오프라인에서도 계산할 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
+    <string name="guide_tools_reference_title">참고 자료</string>
+    <!-- Oppaan kohdan selitys: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
+    <string name="guide_tools_reference_body">바늘 호수, 치수표, 약어 모음과 도안 기호는 라이브러리에 있어요.</string>
+    <!-- Oppaan kohdan otsikko: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
+    <string name="guide_tools_work_time_title">작업 시간</string>
+    <!-- Oppaan kohdan selitys: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
+    <string name="guide_tools_work_time_body">프로젝트 메뉴에서 작업 세션을 시작해 시간을 기록하세요. 작업을 마치면 세션을 종료하고 저장하거나 버릴 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
+    <string name="guide_tools_insights_title">통계</string>
+    <!-- Oppaan kohdan selitys: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
+    <string name="guide_tools_insights_body">기록한 시간을 확인하세요. Pro에서는 일별, 주별, 월별 작업 차트와 연속 작업일도 볼 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
+    <string name="guide_tools_folders_title">폴더</string>
+    <!-- Oppaan kohdan selitys: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
+    <string name="guide_tools_folders_body">프로젝트 화면의 제목을 탭해 프로젝트를 폴더별로 정리할 수 있어요.</string>
+    <!-- Oppaan kohdan otsikko: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
+    <string name="guide_tools_backup_title">백업</string>
+    <!-- Oppaan kohdan selitys: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
+    <string name="guide_tools_backup_body">백업 파일을 만들어 클라우드 드라이브 같은 안전한 곳에 보관하세요. 복원하면 이 휴대전화에 있는 현재 KnitTools 데이터가 백업 내용으로 바뀌어요.</string>
+    <!-- Lyhyt kudotun merkin teksti, joka kertoo toiminnon olevan käytössä kokeilun ajan. -->
+    <string name="pro_marker_trial">체험 중</string>
+    <!-- Projektin toimintovalikon lisälaskuririvi; repeat tarkoittaa toistoa. -->
+    <string name="pro_repeat_counter_row">반복 카운터</string>
+    <!-- Projektin toimintovalikon aloitusnäytön pienoisohjelman lisäys. -->
+    <string name="widget_add_row">홈 화면에 위젯 추가</string>
+    <!-- Ohje widgetin lisäämiseen, kun laitteen käynnistysohjelma ei tue suoraa lisäyspyyntöä. -->
+    <string name="widget_add_manual">홈 화면을 길게 누르고 위젯을 선택한 다음 KnitTools를 찾으세요.</string>
+    <!-- Valmistuneen neuleprojektin juhlaotsikko; käytä kielelle luontevaa päättelyilmausta. -->
+    <string name="completed_title_knitting">코막음까지 완성했어요!</string>
+    <!-- Valmistuneen virkkausprojektin juhlaotsikko; käytä kielelle luontevaa viimeistelyilmausta. -->
+    <string name="completed_title_crochet">실 마무리까지 끝냈어요!</string>
+    <!-- Valmistumisnäkymän tallennetun työskentelyajan nimike. -->
+    <string name="completed_time_label">작업 시간</string>
+    <!-- Valmistumisnäkymän viimeisen laskuriarvon nimike. -->
+    <string name="completed_count_label">최종 카운트</string>
+    <!-- Projektin aloituspäivän nimike. -->
+    <string name="completed_started_label">시작일</string>
+    <!-- Projektin valmistumispäivän nimike. -->
+    <string name="completed_finished_label">완료일</string>
+    <!-- Toiminto avaa tavallisen uuden projektin luontilomakkeen. -->
+    <string name="completed_next_project">다음 프로젝트 시작</string>
+    <!-- Neutraali toiminto sulkee valmistumissheetin aloittamatta uutta projektia. -->
+    <string name="completed_close">닫기</string>
+    <!-- Pro-kehote uuden aktiivisen projektin lisäämisessä. -->
+    <string name="onboarding_pro_projects_title">모든 프로젝트를 동시에 진행하세요</string>
+    <!-- Maksuttoman version projektiraja ja kokeilun hyöty ennen kokeilua. -->
+    <string name="onboarding_pro_projects_trial_body">무료 버전에서는 한 번에 프로젝트 하나만 진행할 수 있어요. Pro를 14일간 무료로 체험하며 모든 프로젝트를 추가해 보세요.</string>
+    <!-- Projektiraja kokeilun jälkeen; ei lupausta uudesta kokeilusta. -->
+    <string name="onboarding_pro_projects_body">무료 버전에서는 한 번에 프로젝트 하나만 진행할 수 있어요. Pro에서는 모든 프로젝트를 동시에 진행할 수 있어요.</string>
+    <!-- Valmistuneen projektin palauttaminen aktiiviseksi. -->
+    <string name="onboarding_pro_reactivation_title">이 프로젝트 다시 진행하기</string>
+    <!-- Uudelleenaktivoinnin hyöty; yhteinen kokeilu- tai ostoteksti näytetään erikseen. -->
+    <string name="onboarding_pro_reactivation_body">이 프로젝트를 다시 열고 여러 프로젝트를 동시에 진행하세요.</string>
+    <!-- Edistymiskuvien Pro-kehotteen otsikko. -->
+    <string name="onboarding_pro_photos_title">사진으로 진행 상황 남기기</string>
+    <!-- Edistymiskuvien hyöty. -->
+    <string name="onboarding_pro_photos_body">작품이 완성되어 가는 모습을 사진으로 남기세요.</string>
+    <!-- Projektin ensimmäisen muistiinpanon Pro-kehotteen otsikko. -->
+    <string name="onboarding_pro_notes_title">다음 작업을 위한 메모 남기기</string>
+    <!-- Muistiinpanon hyöty. -->
+    <string name="onboarding_pro_notes_body">바늘 호수, 변경 사항과 다음 작업을 적어 두세요.</string>
+    <!-- My Yarn -lankakirjaston hyöty, ei projektin maksuttomat lankatiedot. -->
+    <string name="onboarding_pro_yarn_title">나만의 실 라이브러리 만들기</string>
+    <!-- Sama hyöty uuden lankakortin ja projektin langan tallentamisen yhteydessä. -->
+    <string name="onboarding_pro_yarn_body">실을 한 번 저장해 두면 원하는 프로젝트에 연결할 수 있어요.</string>
+    <!-- Lisälaskurien Pro-kehotteen otsikko. -->
+    <string name="onboarding_pro_counters_title">단수와 반복 횟수를 함께 세기</string>
+    <!-- Lisälaskurien käyttötarkoitukset; pattern tarkoittaa ohjetta. -->
+    <string name="onboarding_pro_counters_body">무늬 반복, 코 늘림과 줄임 또는 특정 구간의 단수를 셀 카운터를 추가하세요.</string>
+    <!-- Kerrosmuistutuksen Pro-kehotteen otsikko. -->
+    <string name="onboarding_pro_reminders_title">다음 코 줄임 기억하기</string>
+    <!-- Sovelluksen sisäisen muistutuksen hyöty. -->
+    <string name="onboarding_pro_reminders_body">뜨는 방법이 달라지는 단에 알림을 추가하세요.</string>
+    <!-- Kuvista tehtävä PDF on Pro-toiminto; PDF-lukeminen on maksutonta. -->
+    <string name="onboarding_pro_pattern_pdf_title">종이 도안을 PDF로 만들기</string>
+    <!-- Paperiohjeen sivuista luotavan PDF:n hyöty. -->
+    <string name="onboarding_pro_pattern_pdf_body">각 페이지를 찍어 프로젝트와 함께 보관하세요.</string>
+    <!-- Widgetin Pro-kehotteen täsmällinen otsikko tekstikatalogista. -->
+    <string name="pro_prompt_widget_pin_title">홈 화면에서 세기</string>
+    <!-- Aloitusnäytön laskuripienoisohjelman hyöty. -->
+    <string name="onboarding_pro_widget_body">카운터 위젯을 추가하면 앱을 열지 않고도 셀 수 있어요.</string>
+    <!-- Kokeilun yhteiset ehdot: ei maksutapaa eikä automaattista veloitusta. -->
+    <string name="onboarding_pro_trial_terms">14일 동안 무료로 체험하세요. 결제 수단이 필요 없고 체험이 끝나도 자동으로 결제되지 않아요.</string>
+    <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
+    <string name="onboarding_pro_purchase_terms">Pro는 한 번만 결제하면 돼요. 만든 항목은 모두 계속 사용할 수 있어요.</string>
+    <!-- Valmistuneet projektit eivät kuluta aktiivisen projektin maksutonta paikkaa. -->
+    <string name="onboarding_pro_retention_projects">완료한 프로젝트는 무료 한도에 포함되지 않아요. 기존 프로젝트는 계속 사용할 수 있어요.</string>
+    <!-- Jo tallennetut edistymiskuvat säilyvät. -->
+    <string name="onboarding_pro_retention_photos">이미 추가한 사진은 계속 사용할 수 있어요.</string>
+    <!-- Aiemmin kirjoitettuja muistiinpanoja voi edelleen muokata. -->
+    <string name="onboarding_pro_retention_notes">이미 작성한 메모는 계속 수정할 수 있어요.</string>
+    <!-- Aiemmat lankakortit säilyvät muokattavina. -->
+    <string name="onboarding_pro_retention_yarn">이미 만든 실 카드는 계속 사용하고 수정할 수 있어요.</string>
+    <!-- Projektin oma lankamuistiinpano säilyy ilman My Yarn -korttia. -->
+    <string name="onboarding_pro_retention_project_yarn">프로젝트 실 메모는 계속 사용할 수 있어요.</string>
+    <!-- Aiemmat lisälaskurit säilyvät muokattavina. -->
+    <string name="onboarding_pro_retention_counters">이미 추가한 카운터는 계속 사용하고 수정할 수 있어요.</string>
+    <!-- Aiemmat muistutukset toimivat ja niitä voi muokata. -->
+    <string name="onboarding_pro_retention_reminders">이미 추가한 알림은 계속 작동하며 수정할 수도 있어요.</string>
+    <!-- Aiemmat ohjeet ja PDF-tiedostot säilyvät luettavina. -->
+    <string name="onboarding_pro_retention_pattern_pdf">이미 추가한 도안과 PDF는 계속 사용할 수 있어요.</string>
+    <!-- Widgetin käyttöoikeus ei poista projektin tai laskurin tietoja. -->
+    <string name="onboarding_pro_retention_widget">프로젝트와 카운터 데이터는 KnitTools에서 계속 사용할 수 있어요.</string>
+    <!-- Pro-sivun pääotsikko; englannissa Title Case. -->
+    <string name="onboarding_pro_intro">더 많은 프로젝트와 고급 도구</string>
+    <!-- Pro-sivun maksuttomien ominaisuuksien osio. -->
+    <string name="onboarding_pro_free_title">언제나 무료</string>
+    <!-- Pro-sivun tiivis yhteenveto ilmaisista ominaisuuksista yhtenä virkkeenä. -->
+    <string name="onboarding_pro_free_summary">진행 중인 프로젝트 1개, 카운터, PDF 뷰어, 계산기와 백업은 계속 무료예요.</string>
+    <!-- Pro-sivun tekstipainike, joka avaa koko ilmaisten ominaisuuksien listan. -->
+    <string name="onboarding_pro_free_show_all">무료 기능 모두 보기</string>
+    <!-- Pro-sivun tekstipainike, joka tiivistää ilmaisten ominaisuuksien listan takaisin. -->
+    <string name="onboarding_pro_free_show_less">접기</string>
+    <!-- Pro-sivun lisäominaisuuksien osio. -->
+    <string name="onboarding_pro_adds_title">Pro 추가 기능</string>
+    <!-- Maksuton aktiivinen projekti; valmistuneita voi säilyttää. -->
+    <string name="onboarding_pro_free_project">진행 중인 프로젝트 1개</string>
+    <!-- Maksuton päälaskuri ja säädettävä askelkoko. -->
+    <string name="onboarding_pro_free_counter">증감 단위를 설정하는 카운터</string>
+    <!-- PDF:n lukeminen, lukulinja ja merkinnät ovat maksuttomia. -->
+    <string name="onboarding_pro_free_pdf">가로 안내선과 주석 기능이 있는 PDF 뷰어</string>
+    <!-- Maksuttomat verkko-ohjeet ja omien Ravelry-PDF:ien lataaminen. -->
+    <string name="onboarding_pro_free_web">웹 도안과 Ravelry 다운로드</string>
+    <!-- Projektikohtaiset lankatiedot ja määrät ovat maksuttomia. -->
+    <string name="onboarding_pro_free_yarn">프로젝트 실과 수량</string>
+    <!-- Työajan tallentaminen on maksutonta. -->
+    <string name="onboarding_pro_free_time">작업 시간</string>
+    <!-- Laskurit ja hakuteokset ovat maksuttomia. -->
+    <string name="onboarding_pro_free_tools">계산기와 참고 자료</string>
+    <!-- Varmuuskopiointi on maksutonta. -->
+    <string name="onboarding_pro_free_backup">백업</string>
+    <!-- Pro-lisäominaisuuksien projektit ja materiaalit -ryhmä. -->
+    <string name="onboarding_pro_group_projects_title">프로젝트와 재료</string>
+    <!-- Nykyiset Pro-oikeudet säilyvät; ei vaiheen 11 muutoksia. -->
+    <string name="onboarding_pro_group_projects_body">여러 프로젝트를 동시에 진행하고, 메모와 진행 사진을 추가하고, 나만의 실 라이브러리를 만드세요.</string>
+    <!-- Pro-lisäominaisuuksien laskenta ja työskentely -ryhmä. -->
+    <string name="onboarding_pro_group_workflow_title">카운터와 작업 도구</string>
+    <!-- Kuvista tehtävä PDF erotetaan maksuttomasta PDF-lukemisesta. -->
+    <string name="onboarding_pro_group_workflow_body">반복, 코 늘림과 줄임, 구간별 카운터와 단별 알림, 홈 화면 위젯을 추가하세요. 도안 사진을 PDF로 만들 수도 있어요.</string>
+    <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
+    <string name="onboarding_pro_group_insights_title">통계</string>
+    <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->
+    <string name="onboarding_pro_group_insights_body">일별, 주별, 월별 작업 차트와 연속 작업일을 확인하세요.</string>
+    <!-- %1$s on kielikohtaisesti yhdistetty luettelo kokeiluaikana luoduista asioista. -->
+    <string name="trial_summary_during">체험 중 추가한 항목: %1$s. 모두 그대로 남아요.</string>
+    <!-- %1$s on kielikohtaisesti yhdistetty luettelo todellisista kokeiluaikaisista lisäyksistä. -->
+    <string name="trial_summary_so_far">지금까지 추가한 항목: %1$s. 모두 그대로 남아요.</string>
+    <!-- Näytetään vain, kun kokeilua on jäljellä täsmälleen kolme päivää. -->
+    <string name="trial_three_days_left">무료 체험이 3일 남았어요</string>
+    <!-- Kokeilun onnistuneen aloituksen sheetin otsikko. -->
+    <string name="trial_started_screen_title">Pro 무료 체험이 시작됐어요</string>
+    <!-- Kokeilun päättymisilmoituksen otsikko. -->
+    <string name="trial_ended_screen_title">Pro 무료 체험이 끝났어요</string>
+    <!-- Pro-sivun kokeilutehtävien osion otsikko. -->
+    <string name="trial_journey_title">Pro 무료 체험</string>
+    <!-- Kokeilun aloitussheetin johdanto otsikon alla; perässä lista ehdotettuja toimintoja. -->
+    <string name="trial_journey_intro">14일 동안 모든 기능을 체험할 수 있어요. 여기서 시작해 보세요.</string>
+    <!-- Kokeilupolun edistyminen: %1$d kokeiltujen ehdotusten määrä, %2$d kaikkien ehdotusten määrä. -->
+    <string name="trial_journey_progress" tools:ignore="PluralsCandidate">%2$d개 중 %1$d개 체험 완료</string>
+    <!-- Kokeilutehtävä avaa nykyisen widgetin lisäyksen. -->
+    <string name="trial_action_widget">위젯 추가</string>
+    <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
+    <string name="trial_action_counter">반복 카운터 추가</string>
+    <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
+    <string name="trial_action_project">프로젝트 만들기</string>
+    <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->
+    <string name="trial_action_chart">이번 주 차트 보기</string>
+    <!-- Kokeilutehtävä avaa nykyisen kameran kautta tehtävän PDF-tuonnin. -->
+    <string name="trial_action_pattern_pdf">종이 도안을 PDF로 만들기</string>
+    <!-- %1$d on kaikkien aktiivisten projektien määrä kansiosuodattimesta riippumatta. -->
+    <plurals name="onboarding_pro_active_projects">
+        <item quantity="other">진행 중인 프로젝트가 %1$d개 있어요.</item>
+    </plurals>
+    <!-- Luettelon osa: kokeilun 14 päivän aikana luotujen projektien määrä. -->
+    <plurals name="trial_summary_projects">
+        <item quantity="other">프로젝트 %1$d개</item>
+    </plurals>
+    <!-- Luettelon osa: kokeilun aikana luotujen lisälaskurien määrä. -->
+    <plurals name="trial_summary_counters">
+        <item quantity="other">카운터 %1$d개</item>
+    </plurals>
+    <!-- Luettelon osa: kokeilun aikana luotujen lankakorttien määrä. -->
+    <plurals name="trial_summary_yarn">
+        <item quantity="other">실 카드 %1$d개</item>
+    </plurals>
+    <!-- Luettelon osa: kokeilun aikana lisättyjen edistymiskuvien määrä. -->
+    <plurals name="trial_summary_photos">
+        <item quantity="other">사진 %1$d장</item>
+    </plurals>
+    <!-- Vapaaehtoisten projektivinkkien otsikko; nämä eivät ole pakollisia vaiheita. -->
+    <string name="project_setup_title">내 프로젝트 설정하기</string>
+    <!-- Laskuria voi käyttää heti ilman lisäyksiä. -->
+    <string name="project_setup_optional_body">필요한 것만 추가하세요. 카운터는 바로 사용할 수 있어요.</string>
+    <!-- Avaa tavoitearvon dialogin, ei aloituslukemaa. -->
+    <string name="project_setup_target">목표 설정</string>
+    <!-- Projektilla on tavoite; laskurin lukema ei vaikuta tähän. -->
+    <string name="project_setup_target_done">목표 설정됨</string>
+    <!-- Avaa ohjeen käyttäjän itse aloittamalle ajan seurannalle. -->
+    <string name="project_setup_session">작업 시간 기록</string>
+    <!-- Projektin luonnin vapaaehtoisten yksikkö- ja tavoitekenttien näyttö tai piilotus; arvot säilyvät. -->
+    <string name="project_create_more_options">추가 옵션</string>
+    <!-- Projektin luonnin vapaaehtoisten yksikkö- ja tavoitekenttien näyttö tai piilotus; arvot säilyvät. -->
+    <string name="project_create_fewer_options">옵션 접기</string>
+    <!-- Perustoiminnot ovat ilmaisia; kokeilua tarjotaan vain, jos sitä ei ole aloitettu. -->
+    <string name="welcome_free_pro_trial">기본 기능은 무료예요. Pro를 14일간 무료로 체험하세요.</string>
+    <!-- Yleinen Free/Pro-kuvaus aktiivisen tai päättyneen kokeilun aikana. -->
+    <string name="welcome_free_pro_general">기본 기능은 무료예요. Pro에서는 여러 프로젝트와 고급 도구를 사용할 수 있어요.</string>
+    <!-- Avaa Pro-sivun; ei aloita kokeilua. -->
+    <string name="welcome_learn_pro">Pro 알아보기</string>
+    <!-- Playn palauttama koko nykyhinta, %1$s sisältää valuutan. -->
+    <string name="pro_launch_price">출시 기념 가격 %1$s</string>
+    <!-- Playn palauttama koko nykyhinta, %1$s sisältää valuutan. -->
+    <string name="pro_current_price">Pro %1$s</string>
+    <!-- Tarjouksen tarkka päättymishetki, %1$s on paikallinen päivä, aika ja aikavyöhyke. -->
+    <string name="pro_launch_ends_at">출시 기념 가격 종료일 %1$s</string>
+    <!-- Playn vahvistama tuleva normaalihinta samassa valuutassa; %1$s on koko hinta. -->
+    <string name="pro_price_after_launch">이후 가격 %1$s</string>
+    <!-- Henkilökohtainen kokeilu ja yhteinen hintakampanja päättyvät eri aikaan; kokeilu ei varaa hintaa. -->
+    <string name="pro_trial_does_not_reserve_price">체험을 시작해도 출시 기념 가격이 보장되지는 않아요. 이 가격으로 구매하려면 출시 기념 할인이 끝나기 전에 결제하세요.</string>
+    <!-- Hintahaku epäonnistui mutta käyttäjä voi aloittaa vapaaehtoisen maksuttoman kokeilun. -->
+    <string name="pro_price_unavailable_trial">지금은 구매 가격을 불러올 수 없어요. 무료 체험은 시작할 수 있어요.</string>
+    <!-- Hinta vaihtui; osto ei käynnisty ennen hinnan tarkistamista ja uutta napautusta. -->
+    <string name="pro_price_changed_review">가격이 변경됐어요. 구매 전에 현재 가격을 확인하세요.</string>
+    <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
+    <string name="journey_welcome_title">이 실로 무엇을 뜰까요?</string>
+    <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
+    <string name="journey_welcome_body">마음에 드는 도안을 저장하고 가지고 있는 실 중에서 어울리는 실을 찾아보세요. 스와치 게이지로 코 수를 계산하고 작품이 완성되어 가는 모습을 사진으로 확인하세요.</string>
+    <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
+    <string name="journey_privacy_heading">KnitTools 개선에 참여하기</string>
+    <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
+    <string name="usage_analytics">사용 통계 공유</string>
+    <!-- Käyttötilastojen vastaanottaja, tunniste ja rajaus projektien sisällöstä. -->
+    <string name="usage_analytics_description">사용한 기능과 기기 정보가 PostHog의 EU 서비스로 전송돼요. 임의로 생성된 ID로 여러 방문 기록을 연결해요. 프로젝트 내용은 사용 통계에 포함되지 않아요.</string>
+    <!-- Kaatumisraporttien jakamista koskevan kytkimen nimi. -->
+    <string name="crash_reports">비정상 종료 보고서 공유</string>
+    <!-- Kaatumisraporttien jakamisen kuvaus. -->
+    <string name="crash_reports_description">앱이 비정상 종료되거나 멈췄을 때의 기술 보고서가 Google에 전송돼요. 앱이 정상 작동할 때도 설치 정보와 세션 정보가 전송될 수 있어요.</string>
+    <!-- Asetuksissa kaatumisraporttien kytkimen alla, mitä luvan peruminen tarkoittaa. -->
+    <string name="crash_reports_setting_note">끄면 새 보고서 전송이 차단돼요. 이미 시작한 전송은 완료될 수 있어요. 비정상 종료 보고는 다음에 앱을 시작할 때 완전히 중단돼요. 다시 켜면 앱을 재시작해야 할 수 있어요.</string>
+    <!-- Aloituksen vakuutus käyttötilastojen vapaaehtoisuudesta ja asetuksista. -->
+    <string name="journey_privacy_optional">사용 통계 공유는 선택 사항이에요. 설정에서 변경할 수 있어요.</string>
+    <!-- Linkki julkaisijan KnitTools-tietosuojaselosteeseen. -->
+    <string name="privacy_policy_link">개인정보 처리방침</string>
+    <!-- Projektinäkymän ohitettava tietosuojailmoitus aiemman version käyttäjille. -->
+    <string name="projects_privacy_update">비정상 종료 보고가 꺼져 있어요. 설정에서 공유할 정보를 선택할 수 있어요.</string>
+    <!-- Asetusten tietosuojaosion otsikko. -->
+    <string name="settings_section_privacy">개인정보 보호</string>
+    <!-- Aloituspolku: Ohita -->
+    <string name="journey_skip">건너뛰기</string>
+    <!-- Eteneminen: %1$d on nykyinen vaihe, %2$d kaikkien vaiheiden määrä. -->
+    <string name="journey_progress">전체 %2$d단계 중 %1$d단계</string>
+    <!-- Aloituspolku: vaiheen otsikko, käsityölajin valinta (neulonta, virkkaus tai molemmat). -->
+    <string name="journey_craft_title">대바늘뜨기와 코바늘뜨기 중 무엇을 하세요?</string>
+    <!-- Aloituspolku: rauhoittava apurivi käsityölajin valinnan alla; valinnan voi muuttaa projektikohtaisesti. -->
+    <string name="journey_craft_help">나중에 프로젝트마다 바꿀 수 있어요.</string>
+    <!-- Aloituspolku: vaiheen otsikko, myönteinen kysymys siitä, mitä sovelluksen halutaan muistavan käyttäjän puolesta. -->
+    <string name="journey_needs_title">KnitTools로 무엇을 기록할까요?</string>
+    <!-- Aloituspolku: ohje monivalintaan, käyttäjä voi valita useita. -->
+    <string name="journey_needs_help">원하는 만큼 선택하세요.</string>
+    <!-- Aloituspolku: valinta, sovellus muistaa missä kerroksessa käyttäjä on menossa. -->
+    <string name="journey_need_counting">지금 몇 단째인지</string>
+    <!-- Aloituspolku: virkkaajan valinta, sovellus muistaa missä kierroksessa käyttäjä on menossa. -->
+    <string name="journey_need_counting_crochet">지금 몇 바퀴째인지</string>
+    <!-- Aloituspolku: valinta, sovellus muistaa kohdan ohjeessa (lukulinja). -->
+    <string name="journey_need_pattern">도안에서 보고 있는 위치</string>
+    <!-- Aloituspolku: valinta, sovellus muistaa mihin työ jäi edellisellä kerralla. -->
+    <string name="journey_need_returning">지난번에 어디까지 떴는지</string>
+    <!-- Aloituspolku: valinta, sovellus auttaa arvioimaan tarvittavan lankamäärän (laskuri, ei seurantaa). -->
+    <string name="journey_need_yarn">필요한 실의 양</string>
+    <!-- Aloituspolku: valinta, sovellus pitää kirjaa kaikista keskeneräisistä töistä. -->
+    <string name="journey_need_projects">진행 중인 모든 프로젝트</string>
+    <!-- Aloituspolku: lyhyt myönteinen kuittaus, joka näkyy kun vähintään yksi kohta on valittu. -->
+    <string name="journey_needs_reaction">맡겨 주세요.</string>
+    <!-- Aloituspolku: Neulon -->
+    <string name="journey_knit">대바늘뜨기</string>
+    <!-- Aloituspolku: Virkkaan -->
+    <string name="journey_crochet">코바늘뜨기</string>
+    <!-- Aloituspolku: Molempia -->
+    <string name="journey_both">둘 다</string>
+    <!-- Aloituspolku: Kokeile laskuria -->
+    <string name="journey_try_counter">카운터 사용해 보기</string>
+    <!-- Aloituspolku: demovaiheen otsikko neulojalle, napauta + jokaisen valmiin kerroksen jälkeen. Pidä lyhyenä. -->
+    <string name="journey_counter_title">한 단마다 +를 탭하세요</string>
+    <!-- Aloituspolku: demovaiheen otsikko virkkaajalle, napauta + jokaisen valmiin kierroksen jälkeen. Pidä lyhyenä. -->
+    <string name="journey_counter_crochet_title">한 바퀴마다 +를 탭하세요</string>
+    <!-- Aloituspolku: Vähennä esimerkin lukemaa yhdellä -->
+    <string name="journey_demo_decrease">예시 카운트에서 1 빼기</string>
+    <!-- Aloituspolku: Lisää esimerkin lukemaa yhdellä -->
+    <string name="journey_demo_increase">예시 카운트에 1 더하기</string>
+    <!-- Aloituspolku: näkyy demon jälkeen jatka-kortin yläpuolella; sovellus avautuu samasta kohdasta. -->
+    <string name="journey_demo_return">언제든 돌아오세요. KnitTools는 멈춘 곳에서 다시 열려요.</string>
+    <!-- Aloituspolku: ohje demon alla ennen ensimmäistä napautusta. -->
+    <string name="journey_demo_hint">+를 두 번 탭해 KnitTools가 무엇을 기억하는지 확인해 보세요.</string>
+    <!-- Aloituspolku: demon paluukortin neutraali projektin nimi. -->
+    <string name="journey_demo_project_name">내 프로젝트</string>
+    <!-- Työkalupakkivaiheen otsikko laskuridemon jälkeen: laskuri on vasta yksi työkalu monista. -->
+    <string name="journey_toolbox_title">카운터 외에도 할 수 있는 일이 많아요</string>
+    <!-- Työkalupakkivaiheen johdanto otsikon alla. -->
+    <string name="journey_toolbox_body">프로젝트에 필요한 모든 것을 한 앱에 모았어요.</string>
+    <!-- Työkalupakin And more -laatan teksti: muut toiminnot luettelona. -->
+    <string name="journey_toolbox_more">Ravelry 브라우저, 치수표, 약어 모음과 폴더.</string>
+    <!-- Työkalupakin laatta: neulojan kerroslaskuri. -->
+    <string name="journey_tool_counter">단수 카운터</string>
+    <!-- Työkalupakin laatta: virkkaajan kierroslaskuri. -->
+    <string name="journey_tool_counter_crochet">바퀴 카운터</string>
+    <!-- Työkalupakin laatta: PDF-ohjeet lukulinjalla. -->
+    <string name="journey_tool_pattern">PDF 도안</string>
+    <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
+    <string name="journey_toolbox_and_more">그 밖의 기능</string>
+    <!-- Kerroslaskurin laatan hyötyrivi neulojalle. -->
+    <string name="journey_tool_counter_body">단수를 세고 실행을 취소하거나 증감 단위를 설정해요.</string>
+    <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
+    <string name="journey_tool_counter_body_crochet">바퀴 수를 세고 실행을 취소하거나 증감 단위를 설정해요.</string>
+    <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
+    <string name="journey_tool_pattern_body">단을 따라 가로 안내선이 움직여요.</string>
+    <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
+    <string name="journey_tool_yarn_body">내 실과 프로젝트별 사용량을 확인해요.</string>
+    <!-- Laskinten laatan hyötyrivi: neljä laskinta. -->
+    <string name="journey_tool_calculators_body">시작 코 수, 코 늘림, 게이지와 실 소요량을 계산해요.</string>
+    <!-- Tilastojen laatan hyötyrivi. -->
+    <string name="journey_tool_insights_body">어디에 시간을 썼는지 확인해요.</string>
+    <!-- Työajan laatan hyötyrivi. -->
+    <string name="journey_tool_time_body">세션마다 작업 시간을 재요.</string>
+    <!-- Kuvien laatan hyötyrivi. -->
+    <string name="journey_tool_photos_body">프로젝트마다 진행 사진을 남겨요.</string>
+    <!-- Muistiinpanojen laatan hyötyrivi. -->
+    <string name="journey_tool_notes_body">메모를 프로젝트와 함께 보관해요.</string>
+    <!-- Muistutusten laatan hyötyrivi. -->
+    <string name="journey_tool_reminders_body">다음 코 줄임을 놓치지 않아요.</string>
+    <!-- Aloituspolku: 1. krs: kaikki oikein -->
+    <string name="journey_knit_row_one">1단: 모두 겉뜨기</string>
+    <!-- Aloituspolku: 2. krs: 2 o, 2 n, toista -->
+    <string name="journey_knit_row_two">2단: 겉뜨기 2코, 안뜨기 2코 반복</string>
+    <!-- Aloituspolku: 3. krs: kaikki oikein -->
+    <string name="journey_knit_row_three">3단: 모두 겉뜨기</string>
+    <!-- Virkkausesimerkin ensimmäinen kierros. Englanti käyttää eksplisiittisesti US-termejä; muut kielet paikallisia termejä. -->
+    <string name="journey_crochet_row_one">1단: 짧은뜨기</string>
+    <!-- Virkkausesimerkin toinen kierros: kaksi kiinteää silmukkaa, lisäys, toista. Englanti US-termein. -->
+    <string name="journey_crochet_row_two">2단: 짧은뜨기 2코, 코 늘림 반복</string>
+    <!-- Virkkausesimerkin kolmas kierros. Englanti US-termein. -->
+    <string name="journey_crochet_row_three">3단: 짧은뜨기</string>
+    <!-- Aloituspolku: demo-ohjeen viimeinen rivi; neuleohjeen kerrokset 1–3 toistetaan. -->
+    <string name="journey_demo_repeat">1~3단을 반복하세요.</string>
+    <!-- Aloituspolku: demo-ohjeen viimeinen rivi; virkkausohjeen kierrokset 1–3 toistetaan. -->
+    <string name="journey_demo_repeat_crochet">1~3단을 반복하세요.</string>
+    <!-- Aloituspolku: Aloitetaan oma projekti -->
+    <string name="journey_start_project">프로젝트를 추가해 볼까요?</string>
+    <!-- Aloituspolku: Mitä neulot nyt? -->
+    <string name="journey_project_title">대바늘로 무엇을 뜨고 계세요?</string>
+    <!-- Aloituspolku: Mitä virkkaat nyt? -->
+    <string name="journey_project_crochet_title">코바늘로 무엇을 뜨고 계세요?</string>
+    <!-- Aloituspolku: Villasukat -->
+    <string name="journey_example_name">울 양말</string>
+    <!-- Tyhjän nimikentän paikkamerkki. %1$s on paikallinen esimerkkinimi, ei tallennettava oletusarvo. -->
+    <string name="journey_name_placeholder">예: %1$s</string>
+    <!-- Aloituspolku: Lisävalinnat -->
+    <string name="journey_options">추가 옵션</string>
+    <!-- Aloituspolku: Liitä PDF-ohje (valinnainen) -->
+    <string name="journey_attach_pdf">PDF 도안 첨부(선택)</string>
+    <!-- Aloituspolku: Vaihda ohje -->
+    <string name="journey_change_pdf">도안 변경</string>
+    <!-- Aloituspolku: Luo projekti -->
+    <string name="journey_create_project">프로젝트 만들기</string>
+    <!-- Aloituspolku: otsikko heti projektin luonnin jälkeen; projekti on luotu ja käyttövalmis, ei valmistunut. -->
+    <string name="journey_ready_title">프로젝트가 준비됐어요</string>
+    <!-- Aloituspolku: projekti on tallennettu puhelimeen ja löytyy Projektit-välilehdeltä (tab_projects). -->
+    <string name="journey_ready_body">이 휴대전화에 저장했어요. 프로젝트 탭에서 언제든 열 수 있어요.</string>
+    <!-- Ready-vaiheen rivi liitetystä ohjeesta; %1$s on ohjeen siistitty nimi. -->
+    <string name="journey_ready_pattern">첨부한 도안 %1$s</string>
+    <!-- Aloituspolku: yleinen Jatka-painike. -->
+    <string name="journey_continue">계속</string>
+    <!-- Aloituspolku: hintavaiheen otsikko, Pro maksutta 14 päivää. Pidä lyhyenä. -->
+    <string name="journey_trial_title">Pro 14일 무료 체험</string>
+    <!-- Hintalapun yläreunan nimike, kun julkaisutarjous on voimassa. -->
+    <string name="price_tag_launch_label">출시 기념 가격</string>
+    <!-- Hintalapun yläreunan nimike ilman julkaisutarjousta; tuotteen nimi, ei käännetä. -->
+    <string name="price_tag_label">KnitTools Pro</string>
+    <!-- Hintalapun alennusmerkki: %1$s on alennusprosentti valmiiksi muotoiltuna, esim. 33 %. -->
+    <string name="price_tag_save">%1$s 할인</string>
+    <!-- Hintalapun ehdot: kertaosto ja julkaisuhinnan päättymispäivä %1$s. -->
+    <string name="price_tag_launch_terms">한 번만 결제하면 돼요. 출시 기념 가격은 %1$s까지예요.</string>
+    <!-- Ruudunlukijan teksti yliviivatulle normaalihinnalle; %1$s on hinta. -->
+    <string name="price_tag_regular_a11y">정상 가격 %1$s</string>
+    <!-- Aloituspolku: Ei maksutapaa. Ei automaattista veloitusta. -->
+    <string name="journey_trial_terms">결제 수단이 필요 없어요. 자동 결제되지 않아요.</string>
+    <!-- Aloituspolku: Näin kokeilu etenee -->
+    <string name="journey_timeline_title">무료 체험 안내</string>
+    <!-- Aloituspolku: Tänään -->
+    <string name="journey_today">오늘</string>
+    <!-- Aloituspolku: Kaikki Pro-toiminnot käytössäsi. -->
+    <string name="journey_today_body">모든 Pro 기능을 사용할 수 있어요.</string>
+    <!-- Aloituspolku: 3 päivää jäljellä -->
+    <string name="journey_three_days">종료 3일 전</string>
+    <!-- Aloituspolku: Näet muistutuksen sovelluksessa. -->
+    <string name="journey_three_days_body">앱 안에 알림이 표시돼요.</string>
+    <!-- Aloituspolku: Päivä 14 -->
+    <string name="journey_day_fourteen">14일째</string>
+    <!-- Aloituspolku: Kokeilu päättyy. Mitään ei veloiteta. -->
+    <string name="journey_day_fourteen_body">무료 체험이 끝나요. 요금은 청구되지 않아요.</string>
+    <!-- Aloituspolku: Kaikki tekemäsi jää sinulle, myös kokeilun aikana aloitetut projektit. -->
+    <string name="journey_keep_content">체험 중 시작한 프로젝트를 포함해 만든 항목은 모두 그대로 남아요.</string>
+    <!-- Google Play -ostovahvistuksen avaava toiminto. %1$s on vahvistettu paikallinen hinta valuuttoineen. -->
+    <string name="journey_buy_price">%1$s에 구매</string>
+    <!-- Aloituspolku: Aloita ilmainen kokeilu -->
+    <string name="journey_start_trial">무료 체험 시작</string>
+    <!-- Aloituspolku: Jatka ilmaisella versiolla -->
+    <string name="journey_continue_free">무료 버전으로 계속하기</string>
+    <!-- Aloituspolku: Jatka sovellukseen -->
+    <string name="journey_continue_app">앱으로 이동</string>
+    <!-- Aloituspolku: Jatka KnitToolsin käyttöä -->
+    <string name="journey_continue_title">KnitTools와 함께 계속 떠 보세요</string>
+    <!-- Aloituspolku: Tarkistetaan käyttöoikeutta… -->
+    <string name="journey_loading">이용 권한 확인 중…</string>
+    <!-- Aloituspolku: Ilmainen kokeilu on jo käytetty. -->
+    <string name="journey_trial_used">무료 체험을 이미 사용했어요.</string>
+    <!-- Aloituspolku: Kokeilua ei voi aloittaa tällä laitteella. -->
+    <string name="journey_trial_unavailable">이 기기에서는 무료 체험을 사용할 수 없어요.</string>
+    <!-- Aloituspolku: Tallennus ei onnistunut. Yritä uudelleen. -->
+    <string name="journey_save_failed">진행 상황을 저장하지 못했어요. 다시 시도해 주세요.</string>
+    <!-- Aloituspolku: Tarkista projektin nimi, lukemat ja liitetty PDF. -->
+    <string name="journey_project_invalid">프로젝트 이름, 카운트와 첨부한 PDF를 확인해 주세요.</string>
+    <!-- Aloituspolku: Ilmaisessa versiossa voi olla yksi keskeneräinen työ. Voit jatkaa nykyiseen työhösi. -->
+    <string name="journey_project_limit">무료 버전에서는 프로젝트 하나만 진행할 수 있어요. 기존 프로젝트를 계속할 수 있어요.</string>
+    <!-- Aloituspolku: PDF-ohjetta ei voitu tuoda. Aiempi liite säilyi. -->
+    <string name="journey_pdf_failed">PDF를 가져오지 못했어요. 기존 첨부 파일은 그대로예요.</string>
+    <!-- Aloituspolku: Luo ensimmäinen projekti -->
+    <string name="journey_first_project">첫 프로젝트 만들기</string>
+    <!-- Vahvistetun Pro-oston jälkeen näytettävä kuittaus sovellukseen siirryttäessä. -->
+    <string name="journey_pro_active">이제 Pro를 사용할 수 있어요.</string>
+    <!-- Projects-listan paikallisesta tallennuksesta kertova ilmoitus. -->
+    <string name="projects_backup_notice">프로젝트가 이 휴대전화에만 저장되어 있어요.</string>
+    <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukulinjasta. -->
+    <string name="reading_line_notice">가로 안내선이 기본 카운터를 따라가도록 설정할 수 있어요.</string>
+    <!-- Ohittaa ilmoituksen pysyvästi. -->
+    <string name="contextual_notice_skip">건너뛰기</string>
+    <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->
+    <string name="reading_line_notice_enable">켜기</string>
+    <!-- Avaa valmistumisvahvistuksen tavoitteen täyttäneelle projektille. -->
+    <string name="counter_mark_complete">완료로 표시</string>
+</resources>

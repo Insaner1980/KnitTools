@@ -254,6 +254,16 @@ class ProjectYarnUsageRepositoryTest {
         }
 
     @Test
+    fun `card saved from an owning note remains usable after unlinking the card`() =
+        runTest {
+            val note = resolvedNote(4, "Wool", 10, card(id = 3))
+            val dao = FakeUsageDao(relations(notes = listOf(note)))
+            val result = repository(dao).create(1, YarnUsageSource(yarnCardId = 3), amounts, "Wool")
+            assertTrue(result is YarnUsageResult.Created)
+            assertEquals(4L, dao.row?.projectYarnNoteId)
+        }
+
+    @Test
     fun `creation through another note for the same card returns the existing usage`() =
         runTest {
             val sharedCard = card(id = 3, name = "Shared wool")
@@ -456,7 +466,26 @@ class ProjectYarnUsageRepositoryTest {
 
         override fun observeProject(projectId: Long): Flow<ProjectYarnUsageRelations?> = flowOf(snapshot)
 
-        override suspend fun getProject(projectId: Long): ProjectYarnUsageRelations? = snapshot
+        override suspend fun getProject(projectId: Long): ProjectYarnUsageRelations? =
+            error("Unexpected full project read")
+
+        override suspend fun projectExists(projectId: Long): Boolean = snapshot?.project?.id == projectId
+
+        override suspend fun getSourceNote(
+            projectId: Long,
+            noteId: Long?,
+            cardId: Long?,
+        ): ResolvedUsageNote? =
+            snapshot
+                ?.notes
+                ?.filter {
+                    if (noteId != null) it.note.id == noteId else cardId != null && it.card?.id == cardId
+                }?.maxByOrNull { it.note.createdAt }
+
+        override suspend fun getLinkedCard(
+            projectId: Long,
+            cardId: Long,
+        ): YarnCardEntity? = snapshot?.cards?.find { it.id == cardId }
 
         override suspend fun getById(id: Long): ProjectYarnUsageEntity? = row?.takeIf { it.id == id }
 
@@ -464,7 +493,10 @@ class ProjectYarnUsageRepositoryTest {
             projectId: Long,
             cardId: Long?,
             noteId: Long?,
-        ): List<ProjectYarnUsageEntity> = sourceRows
+        ): List<ProjectYarnUsageEntity> =
+            sourceRows.ifEmpty { snapshot?.usages.orEmpty().map { it.usage } }.filter {
+                (cardId != null && it.yarnCardId == cardId) || (noteId != null && it.projectYarnNoteId == noteId)
+            }
 
         override suspend fun insert(usage: ProjectYarnUsageEntity): Long {
             row = usage.copy(id = 88)

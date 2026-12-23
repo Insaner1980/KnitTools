@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="count_correction_title">카운트 수정</string>
+    <!-- %1$s on kuvan tallennettu lukema, %2$s on laskurin tämänhetkinen lukema. -->
+    <string name="count_correction_comparison">촬영 당시 카운트: %1$s. 현재 카운트: %2$s.</string>
+    <!-- Näytetään ilman kuvan lukemaa, jos kuvassa ei ole tallennettua lukemaa. -->
+    <string name="count_correction_current">현재 카운트: %1$s.</string>
+    <string name="count_correction_new_reading">새 카운트</string>
+    <string name="count_correction_main">기본 카운터</string>
+    <string name="count_correction_linked">연동 카운터</string>
+    <string name="count_correction_minus">새 카운트에서 1 빼기</string>
+    <string name="count_correction_plus">새 카운트에 1 더하기</string>
+    <string name="count_correction_event">수정</string>
+    <string name="count_correction_saved">카운트를 수정했어요.</string>
+    <string name="count_correction_undo">수정 취소</string>
+    <string name="count_correction_invalid">0부터 2,147,483,647까지의 정수를 입력해 주세요.</string>
+    <string name="count_correction_changed">비교 내용이 바뀌었어요. 카운트를 수정하기 전에 최신 값을 확인하세요.</string>
+    <string name="count_correction_save_failed">수정 내용을 저장하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="count_correction_undo_failed">수정을 취소하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="count_correction_stitches">저장하면 현재 코 수가 초기화돼요.</string>
+    <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
+    <string name="count_correction_undo_stitches">수정을 취소하면 현재 코 수(%1$s)가 0으로 돌아가요.</string>
+</resources>

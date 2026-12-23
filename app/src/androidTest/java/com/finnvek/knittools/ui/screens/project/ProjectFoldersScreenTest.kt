@@ -419,14 +419,16 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All projects. Virtual view of every project. Selected.",
+                virtualFolderDescription(R.string.folder_all_projects_description, true),
             ).performClick()
-        composeRule.onNodeWithText("Folders").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_sheet_title)).assertIsDisplayed()
         composeRule.onNodeWithText("Personal").assertIsDisplayed()
         composeRule.onNodeWithText("Gifts").assertIsDisplayed()
         composeRule.onNodeWithText("Archived ideas").assertIsDisplayed()
         captureScreenshot("project-folders-sheet")
-        composeRule.onNodeWithContentDescription("Projects without a folder.").performClick()
+        composeRule
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_unfiled_description))
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Unfiled &&
                 viewModel.activeProjects.value
@@ -435,22 +437,24 @@ class ProjectFoldersScreenTest {
         }
         captureScreenshot("project-folders-unfiled")
 
-        composeRule.onNodeWithContentDescription("Projects without a folder. Selected.").performClick()
-        composeRule.onNodeWithContentDescription("Personal. Project organization folder.").performClick()
+        composeRule
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_unfiled_description, true))
+            .performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Personal")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(personalFolder.id) &&
                 viewModel.activeProjects.value.map { it.id } == listOf(personalId)
         }
         composeRule
             .onNodeWithContentDescription(
-                "Personal. Project organization folder. Selected.",
+                testFolderDescription("Personal", true),
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Personal WIP").assertIsDisplayed()
         composeRule.onNodeWithText("Unfiled project").assertDoesNotExist()
         captureScreenshot("project-folders-selected")
 
-        composeRule.onNodeWithContentDescription("Personal. Project organization folder. Selected.").performClick()
-        composeRule.onNodeWithContentDescription("Gifts. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Personal", true)).performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Gifts")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(giftsFolder.id) &&
                 viewModel.activeProjects.value
@@ -495,11 +499,11 @@ class ProjectFoldersScreenTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.activeProjects.value.isEmpty() && viewModel.hasHiddenCompletedProjects.value
         }
-        composeRule.onNodeWithText("This folder contains hidden completed projects.").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_hidden_completed)).assertIsDisplayed()
         captureScreenshot("project-folders-hidden-completed")
 
-        composeRule.onNodeWithContentDescription("Gifts. Project organization folder. Selected.").performClick()
-        composeRule.onNodeWithContentDescription("Archived ideas. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Gifts", true)).performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Archived ideas")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(archivedIdeasFolder.id) &&
                 viewModel.activeProjects.value.isEmpty()
@@ -524,9 +528,9 @@ class ProjectFoldersScreenTest {
         awaitFolderState(viewModel)
         composeRule
             .onNodeWithContentDescription(
-                "All projects. Virtual view of every project. Selected.",
+                virtualFolderDescription(R.string.folder_all_projects_description, true),
             ).performClick()
-        composeRule.onNodeWithContentDescription("Move source. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Move source")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             val content = viewModel.content.value
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(source.id) &&
@@ -564,7 +568,7 @@ class ProjectFoldersScreenTest {
         composeRule.onNodeWithText("Move").performClick()
         composeRule.onNodeWithText("Move 2 selected projects").assertIsDisplayed()
         captureScreenshot("project-folders-move-sheet")
-        composeRule.onNodeWithContentDescription("Move destination. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Move destination")).performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) { viewModel.selectedProjectIds.value.isEmpty() }
         val assignments =
@@ -578,7 +582,7 @@ class ProjectFoldersScreenTest {
         composeRule.onNodeWithText("Active move").assertDoesNotExist()
         composeRule.onNodeWithText("Completed move").assertDoesNotExist()
         composeRule
-            .onNodeWithContentDescription("Move source. Project organization folder. Selected.")
+            .onNodeWithContentDescription(testFolderDescription("Move source", true))
             .assertIsFocused()
         captureScreenshot("project-folders-bulk-moved")
     }
@@ -589,15 +593,15 @@ class ProjectFoldersScreenTest {
         val viewModel = renderScreen()
         awaitFolderState(viewModel)
         composeRule
-            .onNodeWithContentDescription("All projects. Virtual view of every project. Selected.")
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_all_projects_description, true))
             .performClick()
-        composeRule.onNodeWithContentDescription("QA-Alpha2-A13. Project organization folder.").performClick()
-        composeRule.onNodeWithContentDescription("QA-Alpha2-A13. Project organization folder. Selected.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("QA-Alpha2-A13")).performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("QA-Alpha2-A13", true)).performClick()
         val nameInput = hasSetTextAction() and hasAnyAncestor(isDialog())
-        val duplicate = "Folder name already in use."
+        val duplicate = folderText(R.string.folder_name_duplicate)
 
         for (dismissWithBack in listOf(false, true)) {
-            composeRule.onNodeWithText("Create folder").performClick()
+            composeRule.onNodeWithText(folderText(R.string.folder_create)).performClick()
             composeRule.onNode(nameInput).performTextInput("qa-alpha2-a13")
             composeRule.onNode(nameInput).performImeAction()
             val duplicateInDialog = hasText(duplicate) and hasAnyAncestor(isDialog())
@@ -614,14 +618,14 @@ class ProjectFoldersScreenTest {
             }
 
             composeRule.onNode(nameInput).assertDoesNotExist()
-            composeRule.onNodeWithText("Create folder").assertIsDisplayed()
+            composeRule.onNodeWithText(folderText(R.string.folder_create)).assertIsDisplayed()
             composeRule.onNodeWithText(duplicate).assertDoesNotExist()
             composeRule.onNodeWithText("Retry").assertDoesNotExist()
             assertEquals(listOf("QA-Alpha2-A13"), folderNames())
             assertEquals(ProjectFolderFilter.Folder(existing.id), viewModel.selectedFolderFilter.value)
         }
 
-        composeRule.onNodeWithText("Create folder").performClick()
+        composeRule.onNodeWithText(folderText(R.string.folder_create)).performClick()
         composeRule.onNode(nameInput).performTextInput("QA-Alpha2-A13 Second")
         composeRule.onNode(nameInput).performImeAction()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -639,9 +643,9 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All projects. Virtual view of every project. Selected.",
+                virtualFolderDescription(R.string.folder_all_projects_description, true),
             ).performClick()
-        composeRule.onNodeWithText("Create folder").performClick()
+        composeRule.onNodeWithText(folderText(R.string.folder_create)).performClick()
         val folderNameMatcher = hasSetTextAction() and hasAnyAncestor(isDialog())
         val folderNameInput = composeRule.onNode(folderNameMatcher)
         folderNameInput.assertIsDisplayed()
@@ -651,8 +655,12 @@ class ProjectFoldersScreenTest {
             folderNames().contains("First name") &&
                 composeRule.onAllNodes(folderNameMatcher).fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithContentDescription("Actions for First name").performClick()
-        composeRule.onNodeWithContentDescription("Rename folder First name").performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "First name"))
+            .performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_rename_description, "First name"))
+            .performClick()
         captureScreenshot("project-folders-rename-dialog")
         folderNameInput.performTextReplacement("Renamed folder")
         folderNameInput.performImeAction()
@@ -660,40 +668,64 @@ class ProjectFoldersScreenTest {
             folderNames() == listOf("Renamed folder") &&
                 composeRule.onAllNodes(folderNameMatcher).fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithText("Create folder").performClick()
+        composeRule.onNodeWithText(folderText(R.string.folder_create)).performClick()
         folderNameInput.performTextInput("Empty folder")
         folderNameInput.performImeAction()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             folderNames() == listOf("Renamed folder", "Empty folder") &&
                 composeRule.onAllNodes(folderNameMatcher).fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").performScrollTo()
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").assertIsDisplayed().performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .performScrollTo()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .assertIsDisplayed()
+            .performClick()
         composeRule.onNodeWithContentDescription("Move folder Empty folder earlier").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) { folderNames() == listOf("Empty folder", "Renamed folder") }
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").performScrollTo()
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").assertIsDisplayed().performClick()
-        composeRule.onNodeWithContentDescription("Rename folder Empty folder").performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .performScrollTo()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .assertIsDisplayed()
+            .performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_rename_description, "Empty folder"))
+            .performClick()
         folderNameInput.performTextReplacement("Renamed folder")
         folderNameInput.performImeAction()
         composeRule
             .onNode(
-                hasText("Folder name already in use.") and
+                hasText(folderText(R.string.folder_name_duplicate)) and
                     hasAnyAncestor(isDialog() and hasAnyDescendant(hasSetTextAction())),
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").performScrollTo()
-        composeRule.onNodeWithContentDescription("Actions for Empty folder").assertIsDisplayed().performClick()
-        composeRule.onNodeWithContentDescription("Delete folder Empty folder").performClick()
-        composeRule.onNodeWithText("Delete folder?").assertIsDisplayed()
-        composeRule.onNodeWithText("This folder is empty.", substring = true).assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .performScrollTo()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Empty folder"))
+            .assertIsDisplayed()
+            .performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_delete_description, "Empty folder"))
+            .performClick()
+        composeRule.onNodeWithText(folderText(R.string.folder_delete_title)).assertIsDisplayed()
+        composeRule
+            .onNodeWithText(folderText(R.string.folder_delete_empty_message), substring = true)
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Delete").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             folderNames() == listOf("Renamed folder") &&
-                composeRule.onAllNodes(hasText("Delete folder?")).fetchSemanticsNodes().isEmpty()
+                composeRule
+                    .onAllNodes(hasText(folderText(R.string.folder_delete_title)))
+                    .fetchSemanticsNodes()
+                    .isEmpty()
         }
         composeRule
-            .onNodeWithContentDescription("Renamed folder. Project organization folder.")
+            .onNodeWithContentDescription(testFolderDescription("Renamed folder"))
             .assertIsFocused()
     }
 
@@ -708,9 +740,9 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "All projects. Virtual view of every project. Selected.",
+                virtualFolderDescription(R.string.folder_all_projects_description, true),
             ).performClick()
-        composeRule.onNodeWithContentDescription("Gifts. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Gifts")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(destination.id)
         }
@@ -720,9 +752,11 @@ class ProjectFoldersScreenTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "Gifts. Project organization folder. Selected.",
+                testFolderDescription("Gifts", true),
             ).performClick()
-        composeRule.onNodeWithContentDescription("All projects. Virtual view of every project.").performClick()
+        composeRule
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_all_projects_description))
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.AllProjects
         }
@@ -767,14 +801,14 @@ class ProjectFoldersScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Move to folder").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_move_sheet_title)).assertIsDisplayed()
         composeRule.onNodeWithText("B").assertIsDisplayed()
         assertEquals(0, movedCallbacks)
-        composeRule.onNodeWithContentDescription("Destination. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Destination")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             assignmentFor(secondProjectId) == destination.id && movedCallbacks == 1
         }
-        composeRule.onNodeWithText("Move to folder").assertDoesNotExist()
+        composeRule.onNodeWithText(folderText(R.string.folder_move_sheet_title)).assertDoesNotExist()
         assertEquals(1, movedCallbacks)
     }
 
@@ -792,9 +826,9 @@ class ProjectFoldersScreenTest {
         awaitFolderState(viewModel)
         composeRule
             .onNodeWithContentDescription(
-                "All projects. Virtual view of every project. Selected.",
+                virtualFolderDescription(R.string.folder_all_projects_description, true),
             ).performClick()
-        composeRule.onNodeWithContentDescription("Restored folder. Project organization folder.").performClick()
+        composeRule.onNodeWithContentDescription(testFolderDescription("Restored folder")).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.selectedFolderFilter.value == ProjectFolderFilter.Folder(folder.id)
         }
@@ -827,7 +861,7 @@ class ProjectFoldersScreenTest {
         assertEquals(ProjectFolderFilter.Folder(folder.id), recreatedViewModel.selectedFolderFilter.value)
         composeRule
             .onNodeWithContentDescription(
-                "Restored folder. Project organization folder. Selected.",
+                testFolderDescription("Restored folder", true),
             ).assertIsDisplayed()
     }
 

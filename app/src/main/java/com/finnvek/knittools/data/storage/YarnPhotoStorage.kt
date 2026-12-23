@@ -1,10 +1,15 @@
 package com.finnvek.knittools.data.storage
 
+import android.content.ContentResolver
 import android.content.Context
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runInterruptible
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -16,7 +21,7 @@ import javax.inject.Singleton
 class YarnPhotoStorage
     @Inject
     constructor() {
-        fun copyPhoto(
+        suspend fun copyPhoto(
             context: Context,
             cardId: Long,
             sourceUri: Uri,
@@ -29,15 +34,8 @@ class YarnPhotoStorage
                 if (!hasYarnPhotoSpace(context)) {
                     throw IOException("Not enough storage for yarn photo")
                 }
-                val input =
-                    context.contentResolver.openInputStream(sourceUri)
-                        ?: throw IOException("Unable to open yarn photo")
-                input.use { stream ->
-                    targetFile.outputStream().use { output ->
-                        copyYarnPhotoWithLimit(stream, output, usableSpace = targetFile::getUsableSpace)
-                    }
-                }
-                validateYarnPhoto(targetFile)
+                copyPhotoSource(context, sourceUri, targetFile)
+                validatePhoto(targetFile)
                 copied = true
                 return targetFile.toUri().toString()
             } finally {
@@ -84,12 +82,40 @@ class YarnPhotoStorage
 
         private fun yarnPhotoRoot(context: Context): File = File(context.filesDir, YARN_PHOTO_ROOT)
 
-        private fun validateYarnPhoto(file: File) {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                throw IOException("Yarn photo is not a readable image")
+        private suspend fun copyPhotoSource(
+            context: Context,
+            sourceUri: Uri,
+            targetFile: File,
+        ) {
+            if (sourceUri.scheme == ContentResolver.SCHEME_CONTENT) {
+                copyProviderPhoto(context, sourceUri, targetFile)
+            } else {
+                runInterruptible {
+                    val input =
+                        context.contentResolver.openInputStream(sourceUri)
+                            ?: throw IOException("Unable to open yarn photo")
+                    input.use { stream ->
+                        targetFile.outputStream().use { output ->
+                            copyYarnPhotoWithLimit(stream, output, usableSpace = targetFile::getUsableSpace)
+                        }
+                    }
+                }
             }
+        }
+
+        private suspend fun copyProviderPhoto(
+            context: Context,
+            sourceUri: Uri,
+            targetFile: File,
+        ) {
+            val caller = currentCoroutineContext()
+            ContentResolverBackupProviderIo.forDocumentImport(context).readTo(
+                sourceUri,
+                YARN_PHOTO_MAX_BYTES,
+                { PatternImageStagingFiles.openSpaceCheckedOutput(targetFile) },
+                { caller.ensureActive() },
+            ) { throw IOException("Yarn photo exceeds size limit") }
+            if (targetFile.length() == 0L) throw IOException("Yarn photo is empty")
         }
 
         private fun hasYarnPhotoSpace(context: Context): Boolean =
@@ -163,4 +189,21 @@ private fun readYarnPhotoChunk(
         throw IOException("Yarn photo import cancelled")
     }
     return input.read(buffer)
+}
+
+private const val PHOTO_VALIDATION_MAX_EDGE = 256
+
+internal fun validatePhoto(file: File) {
+    try {
+        ImageDecoder
+            .decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+                val longEdge = maxOf(info.size.width, info.size.height)
+                decoder.setTargetSampleSize(((longEdge - 1) / PHOTO_VALIDATION_MAX_EDGE + 1).coerceAtLeast(1))
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }.recycle()
+    } catch (failure: IOException) {
+        throw IOException("Yarn photo is not a readable image", failure)
+    } catch (failure: OutOfMemoryError) {
+        throw IOException("Yarn photo could not be decoded", failure)
+    }
 }

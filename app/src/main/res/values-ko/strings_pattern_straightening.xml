@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pattern_image_straighten">기울기 보정</string>
+    <string name="pattern_image_straighten_close">기울기 보정 닫기</string>
+    <string name="pattern_image_fine_rotation">미세 조정</string>
+    <string name="pattern_image_grid">격자</string>
+    <string name="pattern_image_rotate_left">90° 회전</string>
+    <string name="pattern_image_restore_original">원본으로 복원</string>
+    <string name="pattern_image_angle_decrease">회전 각도 줄이기</string>
+    <string name="pattern_image_angle_increase">회전 각도 늘리기</string>
+    <string name="pattern_image_apply_adjustment">적용</string>
+</resources>

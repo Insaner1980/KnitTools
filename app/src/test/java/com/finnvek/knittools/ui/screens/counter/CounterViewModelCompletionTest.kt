@@ -393,8 +393,7 @@ class CounterViewModelCompletionTest : CounterViewModelFixture() {
             repository.stopSession(any(), any(), any(), any())
             repository.discardActiveSession(any())
             repository.replaceActiveSession(any(), any(), any())
-            repository.applyMainCounterChange(8L, any())
-            repository.applyMainCounterChange(8L, any())
+            repository.applyMainCounterChange(8L, any(), any())
         }
     }
 

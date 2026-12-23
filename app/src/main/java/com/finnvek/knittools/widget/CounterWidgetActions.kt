@@ -1,6 +1,8 @@
 package com.finnvek.knittools.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
@@ -25,7 +27,12 @@ class CounterWidgetActions : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                handleAction(appContext, action, intent.data?.lastPathSegment?.toLongOrNull())
+                handleAction(
+                    appContext,
+                    action,
+                    intent.data?.lastPathSegment?.toLongOrNull(),
+                    intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID),
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -40,6 +47,7 @@ class CounterWidgetActions : BroadcastReceiver() {
         context: Context,
         action: String,
         renderedProjectId: Long?,
+        appWidgetId: Int,
         entryPoint: WidgetEntryPoint = widgetEntryPoint(context),
     ) {
         if (action == ACTION_RETRY) {
@@ -55,12 +63,13 @@ class CounterWidgetActions : BroadcastReceiver() {
 
         val widgetAction = action.toWidgetAction() ?: return
         val repository = entryPoint.counterRepository()
-        val shared = CounterWidgetState.load(context)
         val changed =
-            renderedProjectId != null &&
-                renderedProjectId > 0L &&
-                renderedProjectId == shared.projectId &&
-                repository.applyWidgetCountChange(renderedProjectId, widgetAction.increments)
+            renderedProjectId?.let { projectId ->
+                CounterWidgetState.changeCountIfCurrent(context, projectId) {
+                    isInstalled(context, appWidgetId) &&
+                        repository.applyWidgetCountChange(projectId, widgetAction.increments)
+                }
+            } ?: false
         try {
             val latestShared = CounterWidgetState.load(context)
             val resolved = repository.resolveWidgetDisplayData(context, listOf(latestShared))
@@ -79,6 +88,15 @@ class CounterWidgetActions : BroadcastReceiver() {
             context,
             WidgetEntryPoint::class.java,
         )
+
+    private fun isInstalled(
+        context: Context,
+        appWidgetId: Int,
+    ): Boolean {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return false
+        val provider = ComponentName(context, CounterWidgetReceiver::class.java)
+        return appWidgetId in AppWidgetManager.getInstance(context).getAppWidgetIds(provider)
+    }
 
     private fun String.toWidgetAction(): WidgetCounterAction? =
         when (this) {
@@ -110,20 +128,24 @@ class CounterWidgetActions : BroadcastReceiver() {
         fun incrementIntent(
             context: Context,
             projectId: Long,
-        ): Intent = countIntent(context, ACTION_INCREMENT, projectId)
+            appWidgetId: Int,
+        ): Intent = countIntent(context, ACTION_INCREMENT, projectId, appWidgetId)
 
         fun decrementIntent(
             context: Context,
             projectId: Long,
-        ): Intent = countIntent(context, ACTION_DECREMENT, projectId)
+            appWidgetId: Int,
+        ): Intent = countIntent(context, ACTION_DECREMENT, projectId, appWidgetId)
 
         private fun countIntent(
             context: Context,
             action: String,
             projectId: Long,
+            appWidgetId: Int,
         ): Intent =
             Intent(context, CounterWidgetActions::class.java)
                 .setAction(action)
-                .setData("knittools://widget/$projectId".toUri())
+                .setData("knittools://widget/$appWidgetId/$projectId".toUri())
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
 }

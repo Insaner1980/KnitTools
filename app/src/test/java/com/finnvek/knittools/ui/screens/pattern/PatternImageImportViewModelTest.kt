@@ -822,6 +822,40 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+class PatternImageCameraRecoveryTest : PatternImageImportTestFixture() {
+    @Test
+    fun `unreadable camera result after recreation permits a new capture`() =
+        runTest {
+            val session = requireNotNull(viewModel(savedStateHandle).authorizeCameraCapture(7L))
+            val restored = viewModel(savedStateHandle)
+            val failed = File("camera.jpg")
+            every { storage.inspectCameraCapture(failed) } throws
+                PatternImageStageException(PatternImageStageFailure.UNREADABLE)
+            restored.acceptCameraCapture(7L, uri("content://failed"), failed, session)
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportError.UNREADABLE, restored.uiState.value.error)
+            verify(exactly = 1) { storage.deleteStagedPage(match { it.stagedPath == failed.absolutePath }) }
+            val retry = requireNotNull(restored.authorizeCameraCapture(7L))
+            assertNotEquals(session, retry)
+            val fresh = File("retake.jpg")
+            every { storage.inspectCameraCapture(fresh) } returns PatternImageInfo(100, 200)
+            restored.acceptCameraCapture(7L, uri("content://retake"), fresh, retry)
+            advanceUntilIdle()
+
+            val state = restored.uiState.value
+            assertEquals(PatternImageImportPhase.READY, state.phase)
+            assertEquals(null, state.error)
+            assertEquals(
+                fresh.absolutePath,
+                state.selection.pages
+                    .single()
+                    .stagedPath,
+            )
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class PatternImageImportTrialTest : PatternImageImportTestFixture() {
     @Test
     fun `successful camera and gallery pdfs mark the active trial after attachment`() =

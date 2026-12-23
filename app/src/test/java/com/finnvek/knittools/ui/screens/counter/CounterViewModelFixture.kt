@@ -101,7 +101,7 @@ abstract class CounterViewModelFixture {
 
     protected fun pendingIncrement(count: Int): CompletableDeferred<Boolean> {
         val result = CompletableDeferred<Boolean>()
-        coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment) } coAnswers {
+        coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } coAnswers {
             result.await()
         }
         coEvery { repository.getProject(7L) } returns observedProject.value.copy(count = count)

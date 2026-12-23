@@ -42,7 +42,10 @@ class PrivacyStartupRuntimeTest {
     }
 
     @Test fun coldStartKeepsFirebaseUninitializedAndDiscoversFilteredTransport() {
-        assumeTrue(InstrumentationRegistry.getArguments().getString("crashBoundaryProbe") != "true")
+        val arguments = InstrumentationRegistry.getArguments()
+        assumeTrue(arguments.getString("crashBoundaryProbe") != "true")
+        assumeTrue(arguments.getString("crashConsentPhase") == null)
+        assumeTrue(arguments.getString("legacyQueueProbe") != "true")
         requireIsolated()
         assertTrue(FirebaseApp.getApps(context).isEmpty())
         val service =
@@ -112,7 +115,7 @@ class PrivacyStartupRuntimeTest {
             when (phase) {
                 "grant" -> {
                     assertTrue(FirebaseApp.getApps(context).isEmpty())
-                    preConsent.parentFile!!.mkdirs()
+                    requireNotNull(preConsent.parentFile).mkdirs()
                     preConsent.writeText("legacy diagnostic")
                     assertTrue(preferences.setCrashReportsEnabled(true))
                     val sameGrant = requireNotNull(preferences.privacyChoices.first()?.crashGeneration)

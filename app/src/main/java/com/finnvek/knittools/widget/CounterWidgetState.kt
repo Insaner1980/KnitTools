@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
@@ -65,6 +67,7 @@ object CounterWidgetState {
     val KEY_CUSTOM_LABEL = stringPreferencesKey("custom_label")
     private val KEY_REVISION = intPreferencesKey("rev")
     private val refreshRevision = MutableStateFlow(0L)
+    private val sharedStateMutex = Mutex()
     internal val refreshes = refreshRevision.asStateFlow()
 
     fun defaultData(context: Context): WidgetData =
@@ -78,7 +81,7 @@ object CounterWidgetState {
     suspend fun save(
         context: Context,
         data: WidgetData,
-    ) {
+    ) = sharedStateMutex.withLock {
         val saved =
             context.widgetDataStore.updatePreferencesSafely {
                 applyWidgetData(data)
@@ -90,13 +93,22 @@ object CounterWidgetState {
         context: Context,
         expected: WidgetData,
         replacement: WidgetData,
-    ) {
+    ) = sharedStateMutex.withLock {
         val saved =
             context.widgetDataStore.updatePreferencesSafely {
                 if (fromPreferences(context, this) == expected) applyWidgetData(replacement)
             }
         if (!saved) throw IOException("Unable to persist shared widget state")
     }
+
+    internal suspend fun changeCountIfCurrent(
+        context: Context,
+        projectId: Long,
+        change: suspend () -> Boolean,
+    ): Boolean =
+        sharedStateMutex.withLock {
+            projectId > 0L && projectId == load(context).projectId && change()
+        }
 
     suspend fun loadGlance(
         context: Context,

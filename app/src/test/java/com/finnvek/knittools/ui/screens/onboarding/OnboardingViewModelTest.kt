@@ -57,9 +57,71 @@ import org.junit.Test
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class OnboardingViewModelTest {
-    private val analytics = mockk<UsageAnalytics>(relaxed = true)
+abstract class OnboardingViewModelFixture {
+    protected val analytics = mockk<UsageAnalytics>(relaxed = true)
+    protected val dispatcher = StandardTestDispatcher()
+    protected val store = ViewModelStore()
+    protected val state = mockk<OnboardingStateRepository>()
+    protected val projects = mockk<CounterRepository>()
+    protected val preferences = mockk<PreferencesManager>(relaxed = true)
+    protected val pdf = mockk<OnboardingPdfStorage>()
+    protected val patterns = mockk<SavedPatternRepository>(relaxed = true)
+    protected val pro = mockk<ProManager>()
+    protected val billing = mockk<BillingManager>()
+    protected val trial = mockk<TrialManager>(relaxed = true)
+    protected val coordinator = TrialJourneyCoordinator()
+    protected val saved = MutableStateFlow<OnboardingDraft?>(null)
 
+    @Before fun setup() {
+        Dispatchers.setMain(dispatcher)
+        every { preferences.preferences } returns MutableStateFlow(AppPreferences())
+        every { preferences.privacyChoices } returns MutableStateFlow(PrivacyChoices())
+        coEvery { preferences.skipWelcome() } returns true
+        every { state.draft } returns saved
+        coEvery { state.isWelcomeDismissed() } returns false
+        coEvery { state.saveDraft(any()) } coAnswers {
+            saved.value = firstArg()
+            true
+        }
+        coEvery { projects.hasAnyProject() } returns false
+        coEvery { projects.findOnboardingProject(any()) } returns null
+        every { pro.proState } returns MutableStateFlow(ProState())
+        every { pro.initialControlsReady } returns MutableStateFlow(true)
+        every { pro.hasFeature(any()) } returns false
+        every { billing.selectedOffer } returns MutableStateFlow(null)
+        every { billing.productStatus } returns MutableStateFlow(BillingProductStatus.Loading)
+        every { billing.purchaseFlowInFlight } returns MutableStateFlow(false)
+        every { billing.purchasePending } returns MutableStateFlow(false)
+        every { billing.purchaseMessages } returns MutableSharedFlow()
+    }
+
+    @After fun tearDown() {
+        store.clear()
+        Dispatchers.resetMain()
+    }
+
+    protected fun TestScope.viewModel(): OnboardingViewModel =
+        OnboardingViewModel(
+            state,
+            projects,
+            preferences,
+            pdf,
+            patterns,
+            pro,
+            billing,
+            trial,
+            coordinator,
+            dispatcher,
+            backgroundScope,
+            analytics,
+        ).also {
+            store.put("onboarding", it)
+            runCurrent()
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class OnboardingViewModelTest : OnboardingViewModelFixture() {
     @Test
     fun `cancelled draft write still finishes cleanup of the new PDF`() =
         runTest {
@@ -109,66 +171,6 @@ class OnboardingViewModelTest {
 
             coVerify(exactly = 0) { patterns.deleteLocalPatternFileIfUnused("copied-uri") }
             coVerify(exactly = 1) { patterns.deleteLocalPatternFileIfUnused("old-uri") }
-        }
-
-    private val dispatcher = StandardTestDispatcher()
-    private val store = ViewModelStore()
-    private val state = mockk<OnboardingStateRepository>()
-    private val projects = mockk<CounterRepository>()
-    private val preferences = mockk<PreferencesManager>(relaxed = true)
-    private val pdf = mockk<OnboardingPdfStorage>()
-    private val patterns = mockk<SavedPatternRepository>(relaxed = true)
-    private val pro = mockk<ProManager>()
-    private val billing = mockk<BillingManager>()
-    private val trial = mockk<TrialManager>(relaxed = true)
-    private val coordinator = TrialJourneyCoordinator()
-    private val saved = MutableStateFlow<OnboardingDraft?>(null)
-
-    @Before fun setup() {
-        Dispatchers.setMain(dispatcher)
-        every { preferences.preferences } returns MutableStateFlow(AppPreferences())
-        every { preferences.privacyChoices } returns MutableStateFlow(PrivacyChoices())
-        coEvery { preferences.skipWelcome() } returns true
-        every { state.draft } returns saved
-        coEvery { state.isWelcomeDismissed() } returns false
-        coEvery { state.saveDraft(any()) } coAnswers {
-            saved.value = firstArg()
-            true
-        }
-        coEvery { projects.hasAnyProject() } returns false
-        coEvery { projects.findOnboardingProject(any()) } returns null
-        every { pro.proState } returns MutableStateFlow(ProState())
-        every { pro.initialControlsReady } returns MutableStateFlow(true)
-        every { pro.hasFeature(any()) } returns false
-        every { billing.selectedOffer } returns MutableStateFlow(null)
-        every { billing.productStatus } returns MutableStateFlow(BillingProductStatus.Loading)
-        every { billing.purchaseFlowInFlight } returns MutableStateFlow(false)
-        every { billing.purchasePending } returns MutableStateFlow(false)
-        every { billing.purchaseMessages } returns MutableSharedFlow()
-    }
-
-    @After fun tearDown() {
-        store.clear()
-        Dispatchers.resetMain()
-    }
-
-    private fun TestScope.viewModel(): OnboardingViewModel =
-        OnboardingViewModel(
-            state,
-            projects,
-            preferences,
-            pdf,
-            patterns,
-            pro,
-            billing,
-            trial,
-            coordinator,
-            dispatcher,
-            backgroundScope,
-            analytics,
-        ).also {
-            store.put("onboarding", it)
-            runCurrent()
         }
 
     @Test fun `returning Welcome reads a later withdrawal with no screen observer`() =
@@ -475,6 +477,20 @@ class OnboardingViewModelTest {
                 }
                 store.clear()
             }
+        }
+
+    @Test fun cancellingPdfCopyRestoresControlsAndKeepsThePreviousDocument() =
+        runTest {
+            preparePdfReplacement()
+            coEvery { pdf.copy("new-uri") } coAnswers { kotlinx.coroutines.awaitCancellation() }
+            val vm = viewModel()
+            vm.selectPdf("new-uri", "pdf")
+            runCurrent()
+            requireNotNull(vm.state.value.cancelPdfCopy).invoke()
+            advanceUntilIdle()
+            assertFalse(vm.state.value.busy)
+            assertNull(vm.state.value.cancelPdfCopy)
+            assertEquals("old-uri", saved.value?.pdfUri)
         }
 
     @Test fun `failed PDF replacement preserves existing attachment and filename`() =

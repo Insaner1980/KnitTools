@@ -22,8 +22,11 @@ function Get-Command {
 }
 Set-Location -LiteralPath $PSScriptRoot
 $parameters = @{ PlanOnly = $Plan; AllowExternalUpload = $Allow }
-if ($Cli) { $parameters.SonarArgs = @('status') }
-& (Join-Path $PSScriptRoot 'sonar.ps1') @parameters
+if ($Cli) {
+    & (Join-Path $PSScriptRoot 'sonar.ps1') status @parameters
+} else {
+    & (Join-Path $PSScriptRoot 'sonar.ps1') @parameters
+}
 exit $LASTEXITCODE
 '@
     $cases = @(

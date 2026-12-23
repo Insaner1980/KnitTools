@@ -254,6 +254,6 @@ class OnboardingLocalePresentationTest(
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun languages() = listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "nb", "da", "nl")
+        fun languages() = listOf("en", "fi", "sv", "de", "fr", "es", "pt", "pt-BR", "it", "ja", "ko", "nb", "da", "nl")
     }
 }

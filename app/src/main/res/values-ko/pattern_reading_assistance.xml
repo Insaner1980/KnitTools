@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pattern_bookmarks">북마크</string>
+    <string name="pattern_bookmark_add_here">북마크 추가</string>
+    <string name="pattern_bookmark_add_title">북마크 추가</string>
+    <string name="pattern_bookmark_name">북마크 이름</string>
+    <string name="pattern_bookmark_rename">북마크 이름 변경</string>
+    <string name="pattern_bookmark_rename_title">북마크 이름 변경</string>
+    <string name="pattern_bookmark_delete_title">북마크를 삭제할까요?</string>
+    <string name="pattern_bookmark_delete_message">‘%1$s’ 북마크가 삭제돼요.</string>
+    <string name="pattern_bookmark_empty">아직 북마크가 없어요.</string>
+    <string name="pattern_bookmark_loading">북마크 불러오는 중…</string>
+    <string name="pattern_bookmark_previous">이전 북마크</string>
+    <string name="pattern_bookmark_next">다음 북마크</string>
+    <string name="pattern_bookmark_accessibility_description">%2$d페이지의 ‘%1$s’ 북마크로 이동</string>
+    <string name="pattern_bookmark_action_accessibility_description">%1$s: %2$s</string>
+    <string name="pattern_bookmark_name_required">북마크 이름을 입력해 주세요.</string>
+    <!-- Raja on aina PATTERN_BOOKMARK_NAME_MAX_LENGTH (50), ei vaihtuva määrä. -->
+    <string name="pattern_bookmark_name_limit" tools:ignore="PluralsCandidate">최대 %1$d자</string>
+    <string name="pattern_bookmark_name_too_long">최대 50자까지 입력할 수 있어요.</string>
+    <string name="pattern_bookmark_invalid_location">북마크 위치가 올바르지 않아요.</string>
+    <string name="pattern_bookmark_stale_document">이 북마크는 더 이상 이 도안에 속하지 않아요.</string>
+    <string name="pattern_bookmark_not_found">이 북마크는 더 이상 존재하지 않아요.</string>
+    <string name="pattern_bookmark_save_failed">북마크를 저장하지 못했어요.</string>
+    <string name="pattern_bookmark_rename_failed">북마크 이름을 바꾸지 못했어요.</string>
+    <string name="pattern_bookmark_delete_failed">북마크를 삭제하지 못했어요.</string>
+    <string name="pattern_horizontal_reading_line">가로 안내선</string>
+    <string name="pattern_show_vertical_guide">세로 안내선 표시</string>
+    <string name="pattern_hide_vertical_guide">세로 안내선 숨기기</string>
+    <string name="pattern_center_vertical_guide">세로 안내선을 가운데로 이동</string>
+    <string name="pattern_vertical_guide_description">세로 안내선</string>
+    <string name="pattern_follow_current_row_on">기본 카운터 따라가기</string>
+    <string name="pattern_follow_current_row_off">카운터 따라가기 중지</string>
+    <string name="pattern_follow_resumed">따라가기를 다시 시작했어요.</string>
+    <string name="pattern_follow_resumed_uncalibrated">현재 위치에서 따라가기를 다시 시작했어요.</string>
+    <string name="pattern_set_row_marker_here">여기에 %1$s 표시</string>
+    <!-- Kerros- ja sivunumerot ovat sijainteja, eivät määriä. -->
+    <string name="pattern_follow_page_announcement" tools:ignore="PluralsCandidate">카운트 %1$d에서 가로 안내선이 전체 %3$d페이지 중 %2$d페이지로 이동했어요.</string>
+    <string name="pattern_bookmark_jump_announcement">%1$s, 전체 %3$d페이지 중 %2$d페이지.</string>
+    <!-- Kirjanmerkki avattu ja seuranta keskeytyi. %1$s on nimi, %2$d sivu ja %3$d sivumäärä. -->
+    <string name="pattern_bookmark_jump_paused">%1$s, 전체 %3$d페이지 중 %2$d페이지. 따라가기 일시 중지됨.</string>
+    <string name="pattern_reading_line_move_up">가로 안내선을 위로 이동</string>
+    <string name="pattern_reading_line_move_down">가로 안내선을 아래로 이동</string>
+    <string name="pattern_vertical_guide_move_left">세로 안내선을 왼쪽으로 이동</string>
+    <string name="pattern_vertical_guide_move_right">세로 안내선을 오른쪽으로 이동</string>
+    <string name="pattern_reading_line_position_state">위에서 %1$d%%</string>
+    <string name="pattern_vertical_guide_position_state">왼쪽에서 %1$d%%</string>
+    <string name="pattern_row_following_inactive">따라가기 꺼짐</string>
+    <string name="pattern_row_following_active">기본 카운터를 따라가는 중이에요.</string>
+    <string name="pattern_guide_enabled_state">켜짐</string>
+    <string name="pattern_guide_disabled_state">꺼짐</string>
+    <string name="pattern_reading_line_following_state">위에서 %1$d%%. 기본 카운터를 따라가는 중이에요.</string>
+    <string name="pattern_reading_line_manual_state">위에서 %1$d%%. 따라가기 꺼짐.</string>
+    <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
+    <string name="pattern_reading_line_paused_state">위에서 %1$d%%. 따라가기 일시 중지됨.</string>
+    <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
+    <string name="pattern_follow_explanation">기본 카운터 값을 바꾸면 도안의 가로 안내선이 움직여요.</string>
+    <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
+    <string name="pattern_calibrate_explanation">차트에서 번호를 아는 두 곳에 선을 맞추세요.</string>
+    <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
+    <string name="pattern_following_line_hidden">따라가기 켜짐, 가로 안내선 숨김</string>
+    <!-- Seuranta keskeytyi PDF:n lukutoiminnon vuoksi. -->
+    <string name="pattern_row_following_paused">따라가기 일시 중지됨</string>
+    <!-- Jatkaa lukutoiminnon vuoksi keskeytynyttä lukuviivan seurantaa. -->
+    <string name="pattern_follow_resume">따라가기 재개</string>
+    <!-- Palaute, kun käsin siirretty lukuviiva keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_move">가로 안내선을 옮겨서 따라가기를 일시 중지했어요.</string>
+    <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
+    <string name="pattern_follow_paused_page">페이지를 바꿔서 따라가기를 일시 중지했어요.</string>
+    <!-- Kohdistuksen otsikko kierroslaskurille. -->
+    <string name="pattern_align_rounds">두 바퀴의 위치 맞추기</string>
+    <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
+    <string name="pattern_align_counts">카운트 두 개의 위치 맞추기</string>
+    <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
+    <string name="pattern_calibration_next">다음</string>
+    <!-- Kohdistus tallentui ja näkyvä lukuviiva seuraa päälaskuria. -->
+    <string name="pattern_calibration_saved_following">위치 맞춤을 저장했어요. 따라가기가 켜져 있어요.</string>
+    <!-- Kohdistus tallentui, mutta lukuviiva on piilossa. -->
+    <string name="pattern_calibration_saved_hidden">위치 맞춤을 저장했어요. 가로 안내선은 숨겨져 있어요.</string>
+    <!-- Kohdistus tallentui ja aiemmin käytössä ollut seuranta on keskeytynyt. -->
+    <string name="pattern_calibration_saved_paused">위치 맞춤을 저장했어요. 따라가기는 일시 중지 상태예요.</string>
+    <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
+    <string name="pattern_calibration_saved_inactive">위치 맞춤을 저장했어요. 따라가기가 꺼져 있어요.</string>
+    <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
+    <string name="pattern_calibration_step_first">1단계. 차트에서 단 번호를 아는 곳에 가로 안내선을 맞추고 번호를 입력하세요. 기본 카운터는 바뀌지 않아요.</string>
+    <string name="pattern_calibration_step_last">2단계. 번호를 아는 다른 단에 가로 안내선을 맞추고 번호를 입력하세요.</string>
+    <string name="pattern_calibration_step_first_round">1단계. 도안에서 단 번호를 아는 곳에 가로 안내선을 맞추고 번호를 입력하세요. 기본 카운터는 바뀌지 않아요.</string>
+    <string name="pattern_calibration_step_last_round">2단계. 번호를 아는 다른 단에 가로 안내선을 맞추고 번호를 입력하세요.</string>
+    <string name="pattern_calibration_step_first_position">1단계. 차트에서 번호를 아는 위치에 가로 안내선을 맞추고 번호를 입력하세요. 기본 카운터는 바뀌지 않아요.</string>
+    <string name="pattern_calibration_step_last_position">2단계. 번호를 아는 다른 위치에 가로 안내선을 맞추고 번호를 입력하세요.</string>
+    <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
+    <string name="pattern_calibration_same_row_position">저장하기 전에 가로 안내선을 다른 단으로 옮겨 주세요.</string>
+    <string name="pattern_calibration_same_round_position">저장하기 전에 가로 안내선을 다른 단으로 옮겨 주세요.</string>
+    <string name="pattern_calibration_same_position">저장하기 전에 가로 안내선을 다른 위치로 옮겨 주세요.</string>
+
+    <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_first">1단계</string>
+    <!-- Vaakakohdistuksen toisen vaiheen tunniste. -->
+    <string name="pattern_calibration_landscape_second">2단계</string>
+    <!-- Avaa kohdistuksessa numerokentän ja näppäimistön. -->
+    <string name="pattern_calibration_enter_number">번호 입력</string>
+    <!-- Avaa säilyneen toisen kohdistusluvun muokattavaksi. -->
+    <string name="pattern_calibration_edit_number">번호 수정</string>
+    <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_row">두 번째 단 번호 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_round">두 번째 위치의 단 번호 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_repeat">두 번째 반복 횟수 %1$s</string>
+    <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
+    <string name="pattern_calibration_retained_custom">두 번째 값(%1$s) %2$s</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_row">단 번호를 아는 곳에 선을 맞추세요.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
+    <string name="pattern_calibration_position_other_row">번호를 아는 다른 단에 선을 맞추세요.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
+    <string name="pattern_calibration_position_round">도안에서 단 번호를 아는 곳에 선을 맞추세요.</string>
+    <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
+    <string name="pattern_calibration_position_other_round">번호를 아는 다른 단에 선을 맞추세요.</string>
+    <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_point">번호를 아는 위치에 선을 맞추세요.</string>
+    <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
+    <string name="pattern_calibration_position_other_point">번호를 아는 다른 위치에 선을 맞추세요.</string>
+    <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
+    <string name="pattern_calibration_counter_unchanged">기본 카운터 값은 바뀌지 않아요.</string>
+</resources>

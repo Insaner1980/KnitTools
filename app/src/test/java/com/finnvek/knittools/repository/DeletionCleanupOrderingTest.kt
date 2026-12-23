@@ -369,6 +369,7 @@ class DeletionCleanupOrderingTest {
 
         assertEquals(ProjectDeletionResult.Deleted, result)
         coVerify(exactly = 1) { fixture.projectDao.delete(PROJECT_ID) }
+        fixture.assertDatabaseDeletePrecedesCleanup()
     }
 
     private suspend fun assertCanonicalPatternFileIsRetained(
@@ -566,7 +567,7 @@ class DeletionCleanupOrderingTest {
             ).forEach { cleanup ->
                 assertTrue(
                     "$cleanup must occur after transaction commit",
-                    events.indexOf(cleanup) > commit,
+                    events.indexOf(cleanup) > commit && events.count { it == cleanup } == 1,
                 )
             }
         }

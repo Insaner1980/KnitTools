@@ -3,12 +3,17 @@ package com.finnvek.knittools.data.backup
 import android.content.Context
 import android.net.Uri
 import android.system.Os
+import com.finnvek.knittools.data.storage.AppFileStorage
+import com.finnvek.knittools.data.storage.validatePhoto
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -17,6 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -25,6 +31,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.FileDescriptor
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.URI
 
@@ -94,6 +101,36 @@ class BackupFilesTest {
         assertTrue(photo.exists())
     }
 
+    @Test fun roundTripPreservesSharedPdfAndIndependentCopyWithIdenticalBytes() {
+        val directory = File(files, "pattern_pdfs/1").apply { mkdirs() }
+        val first = File(directory, "first.pdf").apply { writeText("pattern bytes") }
+        val second = first.copyTo(File(directory, "second.pdf"))
+        val exporter = BackupFiles(context, payload)
+
+        fun export(
+            table: String,
+            file: File,
+        ) = mutableMapOf<String, JsonElement>("localPdfUri" to JsonPrimitive(file.toURI().toString())).also {
+            exporter.export(table, it) {}
+        }
+
+        val library = export("saved_patterns", first)
+        val linked = export("project_documents", first)
+        val separate = export("project_documents", second)
+        val restore = BackupRestoreFiles(context, payload, dataVersion = exporter.dataVersion)
+        restore.rebase("saved_patterns", library)
+        restore.rebase("project_documents", linked)
+        restore.rebase("project_documents", separate)
+        restore.publish {}
+
+        assertEquals(library, linked)
+        assertNotEquals(linked, separate)
+        for (row in listOf(linked, separate)) {
+            val restored = File(URI(row.getValue("localPdfUri").jsonPrimitive.content))
+            assertEquals(first.readText(), restored.readText())
+        }
+    }
+
     @Test fun absentMetadataIsPreservedAndNonDurableSourcesAreRejected() {
         val exporter = BackupFiles(context, payload)
         for (row in listOf(
@@ -140,6 +177,38 @@ class BackupFilesTest {
         BackupFiles.deleteTemporaryFile(removable)
         BackupFiles.deleteTemporaryFile(removable)
         assertFalse(removable.exists())
+    }
+
+    @Test fun restoreChecksSharedPhotosOnceAndValidatesTheSameBytesSeparatelyAsPdf() {
+        val path = "files/${"b".repeat(64)}.bin"
+        val source =
+            File(payload, path).apply {
+                requireNotNull(parentFile).mkdirs()
+                writeText("shared photo")
+            }
+        val restore = BackupRestoreFiles(context, payload)
+        for (id in 1..2) {
+            restore.rebase("yarn_cards", mutableMapOf("id" to JsonPrimitive(id), "photoUri" to JsonPrimitive(path)))
+        }
+        mockkStatic(::validatePhoto)
+        mockkObject(AppFileStorage)
+        try {
+            every { validatePhoto(source) } just Runs
+            assertThrows(CancellationException::class.java) { restore.validateMedia { throw CancellationException() } }
+            restore.validateMedia {}
+            verify(exactly = 1) { validatePhoto(source) }
+
+            restore.rebase("project_documents", mutableMapOf("localPdfUri" to JsonPrimitive(path)))
+            every { AppFileStorage.openReadDescriptor(context, any()) } throws IOException("not a PDF")
+            val failure = assertThrows(BackupException::class.java) { restore.validateMedia {} }
+            assertEquals(BackupError.VALIDATION, failure.error)
+            verify(exactly = 2) { validatePhoto(source) }
+            verify(exactly = 1) { AppFileStorage.openReadDescriptor(context, any()) }
+            assertFalse(File(payload, BackupRestoreFiles.JOURNAL).exists())
+        } finally {
+            unmockkObject(AppFileStorage)
+            unmockkStatic(::validatePhoto)
+        }
     }
 
     @Test fun restorePublishesRebasedCopiesAndCleanupPreservesReferencedAndForeignFiles() {

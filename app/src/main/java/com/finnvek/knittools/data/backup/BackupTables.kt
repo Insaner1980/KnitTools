@@ -410,8 +410,14 @@ internal object BackupTables {
         row: Map<String, JsonElement>,
         budget: BackupBudget,
     ) {
-        row.values.forEach { value ->
-            if (value is JsonPrimitive && value.isString) budget.requireFieldLength(value.content.length)
+        row.forEach { (column, value) ->
+            if (value is JsonPrimitive && value.isString) {
+                if (column == "notes" && (table == "counter_projects" || table == "project_yarn_notes")) {
+                    budget.requireRowLength(value.content.length)
+                } else {
+                    budget.requireFieldLength(value.content.length)
+                }
+            }
         }
         if (table == "counter_history") {
             row["sessionUndoJson"]?.takeUnless { it == JsonNull }?.let { value ->

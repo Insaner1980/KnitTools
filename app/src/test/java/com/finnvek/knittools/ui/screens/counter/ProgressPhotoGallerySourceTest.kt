@@ -24,8 +24,10 @@ class ProgressPhotoGallerySourceTest {
         )
         val targetCallback =
             source
-                .substringAfter("actions.createPhotoCaptureTarget(id) { captureTarget ->")
-                .substringBefore("@Composable")
+                .substringAfter(
+                    "actions.createPhotoCaptureTarget(id, { onCaptureTargetReady(null) }) { captureTarget ->",
+                    "",
+                ).substringBefore("@Composable")
         assertTrue(targetCallback.contains("if (captureTarget == null) {"))
         assertTrue(targetCallback.contains("actions.cancelPhotoCreation()"))
         assertTrue(targetCallback.contains("onCaptureTargetReady(captureTarget)"))
@@ -111,13 +113,12 @@ class ProgressPhotoGallerySourceTest {
 
     @Test
     fun `all photo count translations have one localized number placeholder`() {
-        val localeSuffixes = listOf("", "-da", "-de", "-es", "-fi", "-fr", "-it", "-nb", "-nl", "-pt", "-pt-rBR", "-sv")
         val entry = Regex("""<string name="photo_count_label_format"[^>]*>([^<]+)</string>""")
-        for (suffix in localeSuffixes) {
-            val contents = ProjectSourceFiles.read("app/src/main/res/values$suffix/strings.xml")
+        for (directory in ProjectSourceFiles.configuredResourceDirectories()) {
+            val contents = ProjectSourceFiles.read("app/src/main/res/$directory/strings.xml")
             val label = entry.find(contents)?.groupValues?.get(1)
             assertTrue(
-                "Missing or invalid photo count label in values$suffix",
+                "Missing or invalid photo count label in $directory",
                 label != null && label.count { it == '%' } == 1 && "%1\$s" in label,
             )
         }

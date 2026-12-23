@@ -7,8 +7,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -124,8 +122,8 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.storage.PatternAnnotationRenderStyle
+import com.finnvek.knittools.data.storage.PatternPdfDestination
 import com.finnvek.knittools.data.storage.PdfPageRenderer
-import com.finnvek.knittools.data.storage.isWritableExportDocument
 import com.finnvek.knittools.di.AppDispatchers
 import com.finnvek.knittools.domain.calculator.MainCounterCountSlot
 import com.finnvek.knittools.domain.calculator.RowMarker
@@ -188,6 +186,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -1948,7 +1947,7 @@ internal fun rememberPatternRenderState(
         try {
             val createdRenderer =
                 withContext(AppDispatchers.IO) {
-                    runCatching { PdfPageRenderer(context, patternUri.toUri()) }
+                    runCatching { PdfPageRenderer.open(context, patternUri.toUri()) }
                         .getOrNull()
                         .also { ownedRenderer = it }
                 }
@@ -2628,7 +2627,7 @@ private fun PatternViewerContent(
             if (activity?.isChangingConfigurations != true) annotationActions.onExportContextChanged(null)
         }
     }
-    var pendingExportRequestId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingExportRequestId by exportRequests.collectAsStateWithLifecycle()
     val annotationPageMatches = state.annotationState.matchesDisplayedPage(state.exportContext, state.currentPage)
     val editableLayerVisible = annotationPageMatches && state.annotationState.editableLayerVisible
     val fallbackPatternName = stringResource(R.string.pattern_annotation_export_default_name)
@@ -2639,42 +2638,23 @@ private fun PatternViewerContent(
             defaultName = fallbackPatternName,
         )
     val exportFilename = stringResource(R.string.pattern_annotation_export_filename, exportBaseName)
-    val requestId = pendingExportRequestId
-    key(requestId) {
-        var destinationLaunched by rememberSaveable { mutableStateOf(false) }
-        val exportLauncher =
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.CreateDocument("application/pdf"),
-            ) { destination ->
-                if (pendingExportRequestId == requestId) pendingExportRequestId = null
-                if (requestId != null && (destination == null || destination.isWritableExportDocument(context))) {
-                    annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)
-                } else if (requestId != null) {
-                    annotationActions.onRejectExportDestination(requestId)
-                }
-            }
-        LaunchedEffect(requestId) {
-            if (requestId != null && !destinationLaunched) {
-                if (annotationActions.onLaunchExportDestination(requestId, state.exportContext)) {
-                    destinationLaunched = true
-                    try {
-                        exportLauncher.launch(exportFilename)
-                    } catch (_: ActivityNotFoundException) {
-                        if (pendingExportRequestId == requestId) pendingExportRequestId = null
-                        annotationActions.onExport(requestId, state.exportContext, null, exportStyle)
-                    }
-                } else {
-                    if (pendingExportRequestId == requestId) pendingExportRequestId = null
-                    annotationActions.onExport(requestId, state.exportContext, null, exportStyle)
-                }
+    val exportWarning = stringResource(R.string.pattern_annotation_export_failed)
+    pendingExportRequestId?.let { requestId ->
+        PatternExportSheet(exportFilename) { destination ->
+            if (annotationActions.onLaunchExportDestination(requestId, state.exportContext)) {
+                annotationActions.onExport(requestId, state.exportContext, destination, exportStyle)
             }
         }
     }
-    CollectWithLifecycleEffect({ exportRequests }) { requestId ->
-        if (pendingExportRequestId == null) {
-            pendingExportRequestId = requestId
-        } else if (pendingExportRequestId != requestId) {
-            annotationActions.onExport(requestId, state.exportContext, null, exportStyle)
+    CollectWithLifecycleEffect({ annotationActions.exportResultsProvider() }) { result ->
+        if (annotationActions.consumeExportResult(result)) {
+            try {
+                context.startActivity(patternPdfChooser(context, result))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, exportWarning, Toast.LENGTH_LONG).show()
+            } catch (_: SecurityException) {
+                Toast.makeText(context, exportWarning, Toast.LENGTH_LONG).show()
+            }
         }
     }
     val viewportFocusRequester = remember { FocusRequester() }
@@ -2744,7 +2724,7 @@ private fun PatternViewerContent(
             }
             if (state.annotationState.exportFailed) {
                 Text(
-                    text = stringResource(R.string.pattern_annotation_export_failed),
+                    text = exportWarning,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
@@ -2912,11 +2892,12 @@ private data class PatternViewerAnnotationActions(
     val onPageSizeChanged: (IntSize) -> Unit,
     val annotationInputActions: PatternAnnotationInputActions,
     val annotationToolbarActions: PatternAnnotationToolbarActions,
-    val exportDestinationRequestsProvider: () -> Flow<String>,
+    val exportDestinationRequestsProvider: () -> StateFlow<String?>,
+    val exportResultsProvider: () -> Flow<Uri>,
+    val consumeExportResult: (Uri) -> Boolean,
     val onExportContextChanged: (PatternPdfExportContext?) -> Unit,
     val onLaunchExportDestination: (String, PatternPdfExportContext?) -> Boolean,
-    val onRejectExportDestination: (String) -> Unit,
-    val onExport: (String, PatternPdfExportContext?, Uri?, PatternAnnotationRenderStyle) -> Unit,
+    val onExport: (String, PatternPdfExportContext?, PatternPdfDestination?, PatternAnnotationRenderStyle) -> Unit,
 )
 
 private fun PatternAnnotationViewModel.patternContentAnnotationActions() =
@@ -2931,7 +2912,8 @@ private fun PatternAnnotationViewModel.patternContentAnnotationActions() =
         exportDestinationRequestsProvider = { exportDestinationRequests },
         onExportContextChanged = ::setExportContext,
         onLaunchExportDestination = ::launchExportDestination,
-        onRejectExportDestination = ::rejectExportDestination,
+        exportResultsProvider = { exportResults },
+        consumeExportResult = ::consumeExportResult,
         onExport = ::exportAnnotatedPdf,
     )
 

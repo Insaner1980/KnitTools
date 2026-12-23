@@ -256,6 +256,19 @@ class CounterRepositoryMainCounterChangeTest {
         }
 
     @Test
+    fun `queued tap uses displayed step without replacing a newer step preference`() =
+        runTest {
+            val dao = mockk<CounterProjectDao>(relaxed = true)
+            coEvery { dao.getProject(7L) } returns
+                CounterProjectEntity(id = 7L, name = "Scarf", count = 10, stepSize = 5)
+            val counters = linkedCounterDao(projectId = 7L, linkedCount = 4, unlinkedCount = 9)
+            val repository = buildRepository(dao, counters)
+
+            assertTrue(repository.applyMainCounterChange(7L, MainCounterChange.Increment, stepAtTap = 2))
+            coVerify { dao.updateCounterStateWithHistory(7L, 12, 5, "increment", 10, any(), any()) }
+        }
+
+    @Test
     fun `applyMainCounterChange ignores repeat sections even if their linked flag is true`() =
         runTest {
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
@@ -767,7 +780,15 @@ class CounterRepositoryReadingGuideTest {
                     match { it.currentPage == 2 && it.readingLineYFraction == 0.4f && !it.readingLineFollowCurrentRow },
                 )
                 documentRepository.updateViewerStateInTransaction(
+                    match { it.currentPage == 3 && it.readingLineYFraction == 0.4f && !it.readingLineFollowCurrentRow },
+                )
+                documentRepository.updateViewerStateInTransaction(
                     match { it.currentPage == 1 && it.readingLineYFraction == 0.8f && !it.readingLineFollowCurrentRow },
+                )
+                documentRepository.updateViewerStateInTransaction(
+                    match {
+                        it.currentPage == 1 && it.readingLineYFraction == 0.85f && !it.readingLineFollowCurrentRow
+                    },
                 )
             }
         }

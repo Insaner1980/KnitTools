@@ -96,7 +96,11 @@ function kotlinStringEnd(
     if (quote !== '"""' && content[index] === "\\") {
       index++;
     } else if (content.startsWith(quote, index)) {
-      return index + quote.length;
+      let end = index + quote.length;
+      if (quote === '"""') {
+        while (content[end] === '"') end++;
+      }
+      return end;
     } else if (quote !== "'" && content.startsWith("${", index)) {
       const end = kotlinTemplateEnd(content, index + 2);
       if (content[end - 1] === "}") onTemplate?.(index + 1, end);
@@ -133,6 +137,8 @@ export function kotlinClassHeaderCode(content: string): string {
     for (let index = declaration.index + declaration[0].length; index < code.length; index++) {
       const char = code[index];
       if (parentheses === 0 && (char === "{" || char === ";" || (char === ":" && generics === 0))) break;
+      if (parentheses === 0 && generics === 0 && char === "\n" &&
+          /^\s*(?!(?:(?:(?:private|protected|internal|public|actual|expect)\s+)*constructor|where)\b)[A-Za-z_]/.test(code.slice(index + 1))) break;
       if (char === "(") parentheses++;
       if (parentheses > 0 && char !== "\r" && char !== "\n") characters[index] = " ";
       if (char === ")") parentheses--;

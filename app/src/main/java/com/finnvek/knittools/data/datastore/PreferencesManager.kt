@@ -51,7 +51,7 @@ enum class ThemeMode(
 }
 
 data class AppPreferences(
-    val themeMode: ThemeMode = ThemeMode.LIGHT,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val hapticFeedback: Boolean = true,
     val keepScreenAwake: Boolean = false,
@@ -81,9 +81,7 @@ class PreferencesManager
             context.dataStore.safePreferencesData.map { prefs ->
                 AppPreferences(
                     themeMode =
-                        ThemeMode.entries.firstOrNull {
-                            it.value == (prefs[KEY_THEME_MODE] ?: 1)
-                        } ?: ThemeMode.LIGHT,
+                        ThemeMode.entries.firstOrNull { it.value == prefs[KEY_THEME_MODE] } ?: ThemeMode.SYSTEM,
                     appLanguage = AppLanguage.fromValue(prefs[KEY_APP_LANGUAGE]),
                     hapticFeedback = prefs[KEY_HAPTIC_FEEDBACK] ?: true,
                     keepScreenAwake = prefs[KEY_KEEP_SCREEN_AWAKE] ?: false,

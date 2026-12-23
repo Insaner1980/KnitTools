@@ -123,8 +123,7 @@ class PatternBookmarkRepositoryTest {
                     transactionRunner = ImmediateDatabaseTransactionRunner,
                     fileAvailability = mockk(relaxed = true),
                 )
-            val entity = bookmark(id = 8, name = "Old", page = 3, y = 0.8f)
-            coEvery { bookmarkDao.getById(8L) } returns entity
+            stubBookmarkMutation(bookmarkDao, affected = 1)
             val repository = repository(bookmarkDao, layerDao, documentRepository)
 
             val jumped = repository.jumpTo(7L, DOCUMENT_KEY, 8L)
@@ -159,6 +158,26 @@ class PatternBookmarkRepositoryTest {
         }
 
     // CPD-ON
+
+    @Test
+    fun `rename and delete report a missing bookmark when the write affects no rows`() =
+        runTest {
+            val bookmarkDao = mockk<PatternBookmarkDao>()
+            stubBookmarkMutation(bookmarkDao, affected = 0)
+            val repository = repository(bookmarkDao, activeLayerDao())
+            val missing = PatternBookmarkMutationResult.NotFound
+            assertEquals(missing, repository.rename(7L, DOCUMENT_KEY, 8L, "New name"))
+            assertEquals(missing, repository.delete(7L, DOCUMENT_KEY, 8L))
+        }
+
+    private fun stubBookmarkMutation(
+        bookmarkDao: PatternBookmarkDao,
+        affected: Int,
+    ) {
+        coEvery { bookmarkDao.getById(8L) } returns bookmark(id = 8, name = "Old", page = 3, y = 0.8f)
+        coEvery { bookmarkDao.updateName(8L, "New name") } returns affected
+        coEvery { bookmarkDao.deleteById(8L) } returns affected
+    }
 
     @Test
     fun `jump distinguishes stale document and missing bookmark without repeating lookups`() =

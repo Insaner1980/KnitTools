@@ -42,6 +42,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ProjectFolder
 import com.finnvek.knittools.domain.model.ProjectFolderFilter
+import com.finnvek.knittools.ui.assertDialogLayout
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -74,13 +75,13 @@ class ProjectFolderComponentsTest {
         }
 
         composeRule
-            .onNodeWithText("Unfiled")
+            .onNodeWithText(folderText(R.string.folder_unfiled))
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
         composeRule.runOnIdle { assertEquals(true, opened) }
         composeRule
-            .onNodeWithContentDescription("Projects without a folder. Selected.")
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_unfiled_description, true))
             .assertIsSelected()
         captureScreenshot("selector-unfiled-light")
     }
@@ -110,16 +111,18 @@ class ProjectFolderComponentsTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.onNodeWithText(context.getString(R.string.folder_sheet_title)).assertIsDisplayed()
         composeRule
-            .onNodeWithContentDescription("All projects. Virtual view of every project.")
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_all_projects_description))
             .assertIsDisplayed()
         composeRule
-            .onNodeWithContentDescription("Projects without a folder.")
+            .onNodeWithContentDescription(virtualFolderDescription(R.string.folder_unfiled_description))
             .assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Actions for Personal").performClick()
-        composeRule.onNodeWithText("Move earlier").assertIsNotEnabled()
-        composeRule.onNodeWithText("Move later").assertIsEnabled()
-        composeRule.onNodeWithText("Rename folder").assertIsEnabled()
-        composeRule.onNodeWithText("Delete folder").assertIsEnabled()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Personal"))
+            .performClick()
+        composeRule.onNodeWithText(folderText(R.string.folder_move_earlier)).assertIsNotEnabled()
+        composeRule.onNodeWithText(folderText(R.string.folder_move_later)).assertIsEnabled()
+        composeRule.onNodeWithText(folderText(R.string.folder_rename)).assertIsEnabled()
+        composeRule.onNodeWithText(folderText(R.string.folder_delete)).assertIsEnabled()
         captureScreenshot("folders-sheet-light")
     }
 
@@ -139,14 +142,14 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("Maximum 50 characters").assertIsDisplayed()
-        val required = composeRule.onNodeWithText("Enter a folder name.")
+        composeRule.onNodeWithText(folderText(R.string.folder_name_max_length)).assertIsDisplayed()
+        val required = composeRule.onNodeWithText(folderText(R.string.folder_name_required))
         required.assertDoesNotExist()
         composeRule.onNodeWithText(saveLabel).assertIsNotEnabled()
-        val name = composeRule.onNodeWithContentDescription("Folder name")
+        val name = composeRule.onNodeWithContentDescription(folderText(R.string.folder_name))
         name.performTextReplacement(" ")
         required.assertIsDisplayed()
-        composeRule.onNodeWithText("Maximum 50 characters").assertDoesNotExist()
+        composeRule.onNodeWithText(folderText(R.string.folder_name_max_length)).assertDoesNotExist()
         name.performTextReplacement("Gifts")
         composeRule.onNodeWithText(saveLabel).assertIsEnabled().performClick()
         composeRule.runOnIdle { assertEquals("Gifts", confirmedName) }
@@ -169,7 +172,7 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("Delete folder?").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_delete_title)).assertIsDisplayed()
         composeRule.onNodeWithText("2 projects will be kept and become Unfiled.", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Delete").assertHeightIsAtLeast(48.dp).performClick()
         composeRule.runOnIdle { assertEquals(true, deleted) }
@@ -199,14 +202,14 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("Move to folder").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_move_sheet_title)).assertIsDisplayed()
         composeRule.onNodeWithText("Cardigan").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Personal. Current destination.").assertIsSelected()
         composeRule
-            .onNodeWithText("Unfiled")
+            .onNodeWithText(folderText(R.string.folder_unfiled))
             .assert(
                 SemanticsMatcher("has remove-from-folder action label") { node ->
-                    node.config[SemanticsActions.OnClick].label == "Remove from folder"
+                    node.config[SemanticsActions.OnClick].label == folderText(R.string.folder_remove_from)
                 },
             )
         composeRule.onNodeWithText("Gifts").assertHeightIsAtLeast(48.dp).performClick()
@@ -238,7 +241,7 @@ class ProjectFolderComponentsTest {
         }
 
         composeRule
-            .onNodeWithContentDescription("Gifts. Project organization folder.")
+            .onNodeWithContentDescription(testFolderDescription("Gifts"))
             .assertIsFocused()
         captureScreenshot("folder-focus-next-row-light")
     }
@@ -266,10 +269,16 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Actions for Personal").performClick()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_actions_description, "Personal"))
+            .performClick()
         composeRule.runOnIdle { currentFolders.value = currentFolders.value.reversed() }
-        composeRule.onNodeWithContentDescription("Rename folder Personal").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Rename folder Gifts").assertDoesNotExist()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_rename_description, "Personal"))
+            .assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(folderText(R.string.folder_rename_description, "Gifts"))
+            .assertDoesNotExist()
         captureScreenshot("folder-menu-stable-id-reorder-light")
     }
 
@@ -297,7 +306,7 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("This folder contains hidden completed projects.").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_hidden_completed)).assertIsDisplayed()
         composeRule.onNodeWithText("Show completed").assertHeightIsAtLeast(48.dp)
         captureScreenshot("folder-hidden-completed-dark-large-font")
     }
@@ -309,7 +318,7 @@ class ProjectFolderComponentsTest {
                 ProjectFolderNameDialog(
                     folderId = null,
                     initialName = "Personal",
-                    errorMessage = "Folder name already in use.",
+                    errorMessage = folderText(R.string.folder_name_duplicate),
                     isSaving = false,
                     onConfirm = {},
                     onDismiss = {},
@@ -317,8 +326,8 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("Create folder").assertIsDisplayed()
-        composeRule.onNodeWithText("Folder name already in use.").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_create)).assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_name_duplicate)).assertIsDisplayed()
         composeRule.onNodeWithText(saveLabel).assertIsNotEnabled()
         captureScreenshot("create-folder-duplicate-light")
     }
@@ -341,7 +350,7 @@ class ProjectFolderComponentsTest {
         }
 
         try {
-            composeRule.onNodeWithContentDescription("Folder name").performTouchInput { click() }
+            composeRule.onNodeWithContentDescription(folderText(R.string.folder_name)).performTouchInput { click() }
             composeRule.waitUntil(timeoutMillis = 5_000) { isKeyboardVisible() }
             composeRule
                 .onNode(hasText(saveLabel) and hasClickAction())
@@ -383,8 +392,8 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("You haven’t created any folders yet.").assertIsDisplayed()
-        composeRule.onNodeWithText("Create folder").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText(folderText(R.string.folder_empty_notice)).assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_create)).assertHeightIsAtLeast(48.dp)
         captureScreenshot("folders-sheet-empty-light")
     }
 
@@ -401,7 +410,7 @@ class ProjectFolderComponentsTest {
             }
         }
 
-        composeRule.onNodeWithText("No Unfiled projects").assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.folder_no_unfiled)).assertIsDisplayed()
         captureScreenshot("unfiled-empty-light")
     }
 
@@ -444,6 +453,7 @@ class ProjectFolderComponentsTest {
             }
         }
 
+        composeRule.onNodeWithText("Move 3 selected projects").assertDialogLayout(2f, 320.dp)
         composeRule.onNodeWithText("Move 3 selected projects").assertIsDisplayed()
         composeRule
             .onNodeWithText("Long project organization folder name number 1")
@@ -526,4 +536,25 @@ class ProjectFolderComponentsTest {
         private const val SCREENSHOT_DIRECTORY = "project-folder-component-screenshots"
         private val PNG_SIGNATURE = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
     }
+}
+
+internal fun folderText(
+    id: Int,
+    vararg args: Any,
+): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
+
+internal fun testFolderDescription(
+    name: String,
+    selected: Boolean = false,
+): String {
+    val description = folderText(R.string.folder_user_description, name)
+    return if (selected) folderText(R.string.folder_selected_description, description) else description
+}
+
+internal fun virtualFolderDescription(
+    id: Int,
+    selected: Boolean = false,
+): String {
+    val description = folderText(id)
+    return if (selected) folderText(R.string.folder_selected_description, description) else description
 }

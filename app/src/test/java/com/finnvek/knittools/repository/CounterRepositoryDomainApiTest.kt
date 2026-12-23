@@ -754,6 +754,30 @@ class CounterRepositoryDomainApiTest {
         }
 
     @Test
+    fun `attachPattern uses the new copy when a reusable file disappears`() =
+        runTest {
+            val reusableUri = "file:///pattern_pdfs/1/old.pdf"
+            val copiedUri = "file:///pattern_pdfs/7/new.pdf"
+            val document = projectDocument(copiedUri, "Pattern")
+            coEvery { projectDocumentRepository.preflightImportedPdf(reusableUri, "Pattern") } returns
+                ProjectDocumentMutationResult.PdfUnavailable
+            coEvery { projectDocumentRepository.preflightImportedPdf(copiedUri, "Pattern") } returns null
+            coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L)
+            coEvery {
+                projectDocumentRepository.addImportedPdfInCurrentTransaction(7L, copiedUri, "Pattern")
+            } returns ProjectDocumentMutationResult.Added(document)
+
+            val result = repository.attachPattern(7L, reusableUri, "Pattern", 0, null, fallbackPatternUri = copiedUri)
+
+            assertEquals(ProjectDocumentMutationResult.Added(document), result)
+            coVerifyOrder {
+                projectDocumentRepository.preflightImportedPdf(reusableUri, "Pattern")
+                projectDocumentRepository.preflightImportedPdf(copiedUri, "Pattern")
+                projectDocumentRepository.addImportedPdfInCurrentTransaction(7L, copiedUri, "Pattern")
+            }
+        }
+
+    @Test
     fun `attachPattern preserves an existing web metadata relationship`() =
         runTest {
             val newPatternUri = "file:///data/user/0/com.finnvek.knittools/files/pattern_pdfs/7/new.pdf"

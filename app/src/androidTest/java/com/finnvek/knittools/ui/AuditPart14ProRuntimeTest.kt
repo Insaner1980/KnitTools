@@ -1,6 +1,9 @@
 package com.finnvek.knittools.ui
 
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -17,6 +20,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
 import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.data.local.CounterProjectEntity
@@ -37,6 +41,7 @@ import com.finnvek.knittools.ui.screens.notes.NotesEditorScreen
 import com.finnvek.knittools.ui.screens.notes.NotesEditorViewModel
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.widget.CounterWidgetActions
+import com.finnvek.knittools.widget.CounterWidgetReceiver
 import com.finnvek.knittools.widget.CounterWidgetState
 import com.finnvek.knittools.widget.WidgetData
 import com.finnvek.knittools.widget.WidgetEntryPoint
@@ -66,6 +71,8 @@ class AuditPart14ProRuntimeTest {
     @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
     private val app = ApplicationProvider.getApplicationContext<App>()
+    private val widgetHost by lazy { AppWidgetHost(app, 110015) }
+    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val db get() = app.database.get()
     private val manager get() = app.proManager.get()
     private val repository get() =
@@ -102,6 +109,7 @@ class AuditPart14ProRuntimeTest {
 
     @After fun close() {
         rule.runOnUiThread { notesStore.clear() }
+        if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) widgetHost.deleteAppWidgetId(widgetId)
         if (ProPolicyTestControl.isActive && app.packageName.endsWith(".activepolicytest")) {
             try {
                 runBlocking(Dispatchers.IO) {
@@ -119,6 +127,7 @@ class AuditPart14ProRuntimeTest {
     }
 
     @Test fun fourStatesReachRealRepositoryAndViewModelBoundaries() {
+        bindWidget()
         lateinit var counter: CounterViewModel
         rule.runOnUiThread { counter = ViewModelProvider(rule.activity)["audit14", CounterViewModel::class.java] }
         for (state in listOf(
@@ -160,7 +169,7 @@ class AuditPart14ProRuntimeTest {
             runBlocking(Dispatchers.IO) { CounterWidgetState.save(app, WidgetData(projectId = id)) }
             val broadcastFinished = CountDownLatch(1)
             app.sendOrderedBroadcast(
-                CounterWidgetActions.incrementIntent(app, id),
+                CounterWidgetActions.incrementIntent(app, id, widgetId),
                 null,
                 object : BroadcastReceiver() {
                     override fun onReceive(
@@ -192,6 +201,18 @@ class AuditPart14ProRuntimeTest {
             } finally {
                 source.delete()
             }
+        }
+    }
+
+    private fun bindWidget() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        widgetId = widgetHost.allocateAppWidgetId()
+        automation.adoptShellPermissionIdentity("android.permission.BIND_APPWIDGET")
+        try {
+            val provider = ComponentName(app, CounterWidgetReceiver::class.java)
+            assertTrue(AppWidgetManager.getInstance(app).bindAppWidgetIdIfAllowed(widgetId, provider))
+        } finally {
+            automation.dropShellPermissionIdentity()
         }
     }
 

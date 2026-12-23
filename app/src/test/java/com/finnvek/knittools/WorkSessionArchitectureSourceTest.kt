@@ -34,7 +34,7 @@ class WorkSessionArchitectureSourceTest {
         val defaultKeys = workSessionKeys(ProjectSourceFiles.read(defaultFile))
         val stripKeys = setOf("work_session_stop_short", "work_session_under_minute", "work_session_keep_running")
 
-        assertEquals(12, files.size)
+        assertEquals(14, files.size)
         assertTrue(defaultKeys.contains("work_session_edit_duration"))
         assertTrue(defaultKeys.contains("work_session_active_description"))
         files.forEach { file ->

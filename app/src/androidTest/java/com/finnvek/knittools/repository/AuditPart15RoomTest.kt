@@ -75,6 +75,7 @@ class AuditPart15RoomTest {
 
     @After fun close() =
         runBlocking {
+            ProPolicyTestControl.reset()
             applicationScope.cancel()
             withContext(Dispatchers.Main) { models.clear() }
             db.close()

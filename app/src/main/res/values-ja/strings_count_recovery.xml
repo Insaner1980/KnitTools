@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vertailun otsikko ja avauspainike laskurihistoriassa. -->
+    <string name="count_recovery_title">どこまで編んだか忘れましたか？</string>
+    <!-- Päälaskurin ajantasainen lukema. -->
+    <string name="count_recovery_current">現在のカウント</string>
+    <!-- Paikka %1$s on laskurin lukeman positiivinen erotus kokonaislukuna. Lukeman historiallinen yksikkö ei ole tiedossa. -->
+    <string name="count_recovery_increase">撮影後にカウントが%1$s増えました。</string>
+    <!-- Projektin viimeisin saatavilla oleva edistymiskuva. -->
+    <string name="count_recovery_latest_photo">最新の経過写真</string>
+    <!-- Näytetään, kun projektilla ei ole saatavilla olevaa kuvaa. -->
+    <string name="count_recovery_no_photo">このプロジェクトには表示できる経過写真がありません。</string>
+    <!-- Kuvan avauspainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_open_photo">経過写真を拡大</string>
+    <!-- Vihje näkyy, kun kuva on avattavissa. -->
+    <string name="count_recovery_photo_hint">写真をタップすると拡大できます。</string>
+    <!-- Tiedosto löytyi, mutta kuvaa ei saatu ladattua. -->
+    <string name="count_recovery_image_unavailable">この写真を開けませんでした。</string>
+    <!-- Vain kuvausajan jälkeen tallennettujen tapahtumien osio. -->
+    <string name="count_recovery_after">撮影後</string>
+    <!-- Laskurihistoriasta ei löytynyt kuvaushetken jälkeisiä tapahtumia. -->
+    <string name="count_recovery_no_events">撮影後にカウンターの変更は記録されていません。</string>
+    <!-- Neulojaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_knitting">写真と編み地を比べてみましょう。撮影後に棒針でどれくらい編み進めましたか？</string>
+    <!-- Virkkaajaa pyydetään arvioimaan oma työnsä. Lukeman historiallista yksikköä ei tiedetä. -->
+    <string name="count_recovery_compare_crochet">写真と編み地を比べてみましょう。撮影後にかぎ針でどれくらい編み進めましたか？</string>
+    <!-- Yksikötön vertailukysymys. -->
+    <string name="count_recovery_compare">写真と編み地を比べてみましょう。現在のカウントは進み具合と合っていますか？</string>
+    <!-- Kuvakatselimen sulkemispainikkeen esteettömyysnimi. -->
+    <string name="count_recovery_close_photo">経過写真を閉じる</string>
+    <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
+    <string name="counter_history_recovery_hint">どこまで編んだか忘れたら、写真と一緒に保存したカウントを確認できます。</string>
+</resources>

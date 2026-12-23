@@ -522,6 +522,32 @@ class BackupTablesTest {
         assertEquals(0L, table.length())
     }
 
+    @Test fun restoreAllowsLongNotesOnlyForProjectsAndTheirYarnNotes() {
+        val folder = temporary.newFolder()
+        val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 40)
+        val columns = listOf("notes")
+        for (table in listOf("counter_projects", "project_yarn_notes", "sessions")) {
+            val file = File(folder, "tables/$table.jsonl")
+            requireNotNull(file.parentFile).mkdirs()
+            file.writeText("[\"notes\"]\n[\"12345\"]\n")
+            if (table == "sessions") {
+                assertThrows(BackupException::class.java) {
+                    BackupTables.read(folder, table, columns, budget = BackupBudget(limits)) {}
+                }
+            } else {
+                val rows = mutableListOf<String>()
+                BackupTables.read(folder, table, columns, budget = BackupBudget(limits)) {
+                    rows += it.getValue("notes").jsonPrimitive.content
+                }
+                assertEquals(listOf("12345"), rows)
+            }
+            file.writeText("[\"notes\"]\n[\"${"a".repeat(41)}\"]\n")
+            assertThrows(BackupException::class.java) {
+                BackupTables.read(folder, table, columns, budget = BackupBudget(limits)) {}
+            }
+        }
+    }
+
     @Test fun exportAndRestoreRejectTheSameOversizedTextField() {
         val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 100)
         val db = database()

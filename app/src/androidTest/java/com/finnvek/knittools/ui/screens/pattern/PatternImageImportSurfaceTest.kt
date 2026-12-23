@@ -2,6 +2,7 @@ package com.finnvek.knittools.ui.screens.pattern
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.icu.text.BreakIterator
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -64,6 +65,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.text.NumberFormat
+import java.util.Locale
 
 class PatternImageImportSurfaceTest {
     @get:Rule
@@ -457,6 +459,7 @@ class PatternImageImportSurfaceTest {
         val layouts = mutableListOf<TextLayoutResult>()
         node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertTrue("$locale: missing layout for $text", layouts.isNotEmpty())
+        val lineBreaks = BreakIterator.getLineInstance(Locale.forLanguageTag(locale)).apply { setText(text) }
         layouts.forEach { layout ->
             assertFalse("$locale: truncated $text", layout.multiParagraph.didExceedMaxLines)
             assertFalse("$locale: ellipsized $text", (0 until layout.lineCount).any(layout::isLineEllipsized))
@@ -467,8 +470,8 @@ class PatternImageImportSurfaceTest {
                 layout.getLineEnd(layout.lineCount - 1, visibleEnd = true),
             )
             for (line in 1 until layout.lineCount) {
-                val previous = text[layout.getLineStart(line) - 1]
-                assertTrue("$locale: word split in $text", previous.isWhitespace() || previous == '-')
+                val start = layout.getLineStart(line)
+                assertTrue("$locale: invalid line break at $start in $text", lineBreaks.isBoundary(start))
             }
         }
     }

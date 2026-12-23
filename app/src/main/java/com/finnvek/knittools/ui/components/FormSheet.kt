@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -211,7 +212,12 @@ internal fun FormSheetActions(
             modifier = confirmModifier.heightIn(min = ComponentDimens.FormSheetActionMinHeight),
         ) {
             if (confirm.busy) {
-                CircularProgressIndicator(modifier = Modifier.size(ComponentDimens.InfoIconSize))
+                CircularProgressIndicator(
+                    modifier =
+                        Modifier.size(ComponentDimens.InfoIconSize).semantics {
+                            contentDescription = confirm.text
+                        },
+                )
             } else {
                 Text(confirm.text, style = MaterialTheme.typography.titleMedium)
             }

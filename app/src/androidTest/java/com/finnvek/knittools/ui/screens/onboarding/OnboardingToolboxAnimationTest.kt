@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.domain.model.CraftType
+import com.finnvek.knittools.ui.theme.FontScaleThresholds
 import com.finnvek.knittools.ui.theme.IllustrationDimens
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.ui.theme.OnboardingDimens
@@ -106,7 +107,7 @@ class OnboardingToolboxAnimationTest {
                     JourneyTool.Insights.ordinal * IllustrationDimens.ENTRANCE_STAGGER_MILLIS +
                     IllustrationDimens.ENTRANCE_MILLIS
             ).toLong()
-        listOf(300.dp to 1f, 360.dp to 1.5f).forEach { changedLayout ->
+        listOf(300.dp to 1f, 360.dp to FontScaleThresholds.LARGE).forEach { changedLayout ->
             compose.runOnIdle { layout.value = changedLayout }
             compose.mainClock.advanceTimeByFrame()
             revealTile()

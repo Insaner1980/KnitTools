@@ -109,7 +109,9 @@ class PatternBookmarkRepository
                 val bookmark =
                     validatedBookmark(projectId, expectedDocumentKey, bookmarkId)
                         ?: return@mutateWithValidatedName bookmarkFailure(projectId, expectedDocumentKey, bookmarkId)
-                bookmarkDao.updateName(bookmarkId, validatedName)
+                if (bookmarkDao.updateName(bookmarkId, validatedName) == 0) {
+                    return@mutateWithValidatedName PatternBookmarkMutationResult.NotFound
+                }
                 PatternBookmarkMutationResult.Success(bookmark.copy(name = validatedName).toDomain())
             }
 
@@ -123,7 +125,7 @@ class PatternBookmarkRepository
                     val bookmark =
                         validatedBookmark(projectId, expectedDocumentKey, bookmarkId)
                             ?: return@run bookmarkFailure(projectId, expectedDocumentKey, bookmarkId)
-                    bookmarkDao.deleteById(bookmarkId)
+                    if (bookmarkDao.deleteById(bookmarkId) == 0) return@run PatternBookmarkMutationResult.NotFound
                     PatternBookmarkMutationResult.Success(bookmark.toDomain())
                 }
             }

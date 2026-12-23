@@ -158,7 +158,7 @@ class AuditPart16RestoreTest {
                         )
                         assertTrue(
                             vm.uiState.value.selection.pages
-                                .all { !File(Uri.parse(it.sourceUri).path!!).exists() },
+                                .all { !File(requireNotNull(Uri.parse(it.sourceUri).path)).exists() },
                         )
                     }
                     if (id == 16003L) {
@@ -219,7 +219,7 @@ class AuditPart16RestoreTest {
     }
 
     private fun image(file: File) {
-        file.parentFile!!.mkdirs()
+        requireNotNull(file.parentFile).mkdirs()
         val bitmap = Bitmap.createBitmap(32, 48, Bitmap.Config.ARGB_8888)
         try {
             file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }

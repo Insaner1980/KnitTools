@@ -357,7 +357,8 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
         coEvery { photoRepository.createPhotoCaptureTarget(7L) } coAnswers { reply.await() }
         val callbacks = mutableListOf<PhotoCaptureTarget?>()
         admitPhoto(viewModel)
-        viewModel.createPhotoCaptureTarget(7L) { callbacks += it }
+        var discarded = 0
+        viewModel.createPhotoCaptureTarget(7L, { discarded++ }) { callbacks += it }
         runCurrent()
 
         selectOtherProject(viewModel)
@@ -371,6 +372,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
         reply.completeExceptionally(IOException("delayed target failure"))
         advanceUntilIdle()
 
+        assertEquals(1, discarded)
         assertTrue(callbacks.isEmpty())
         assertTrue(errors.isEmpty())
         assertEquals(stateBefore, viewModel.uiState.value)

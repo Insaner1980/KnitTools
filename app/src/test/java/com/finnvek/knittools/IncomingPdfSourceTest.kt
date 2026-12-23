@@ -64,10 +64,10 @@ class IncomingPdfSourceTest {
         assertTrue(viewModel.contains("incomingReceiveActive.compareAndSet(false, true)"))
         assertFalse(viewModel.contains("displayNameOrNull("))
         assertTrue(viewModel.contains("patternDocumentStorage.readSharedPdfDisplayName(context, uri)"))
-        assertTrue(storage.contains("ContentResolverBackupProviderIo.readOptionalMetadata(signal::cancel)"))
+        assertTrue(storage.contains("ContentResolverBackupProviderIo.readDocumentMetadata(uri, signal::cancel)"))
         assertTrue(storage.contains("PATTERN_PDF_IMPORT_MAX_BYTES = 100L * 1024L * 1024L"))
         assertTrue(storage.contains("coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES)"))
-        assertTrue(storage.contains("ContentResolverBackupProviderIo(context)"))
+        assertTrue(storage.contains("ContentResolverBackupProviderIo.forDocumentImport(context)"))
         assertTrue(
             storage.contains("provider.read(sourceUri, targetFile, maxCopyBytes) { copyContext.ensureActive() }"),
         )
@@ -81,7 +81,7 @@ class IncomingPdfSourceTest {
             )
         val boundedLookup =
             Regex(
-                """readOptionalMetadata\(cancelQuery = \{\}\)\s*\{\s*contentResolver\.getType\(uri\)\s*}""",
+                """readDocumentMetadata\(uri, cancelQuery = \{\}\)\s*\{\s*contentResolver\.getType\(uri\)\s*}""",
             )
         assertTrue(boundedLookup.containsMatchIn(source))
     }

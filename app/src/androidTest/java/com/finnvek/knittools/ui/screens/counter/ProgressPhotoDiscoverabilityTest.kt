@@ -7,6 +7,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.icu.text.BreakIterator
 import android.net.Uri
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
@@ -78,6 +79,7 @@ import java.io.File
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
@@ -722,6 +724,7 @@ class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
             layout.multiParagraph.didExceedMaxLines,
         )
         assertEquals(value.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+        val lineBreaks = BreakIterator.getLineInstance(Locale.forLanguageTag(language)).apply { setText(value) }
         for (line in 0 until layout.lineCount) {
             val end = layout.getLineEnd(line, visibleEnd = true)
             val first = layout.getBoundingBox(layout.getLineStart(line))
@@ -732,9 +735,8 @@ class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
                 last.right - paragraphOffset <= bounds.width + pixelTolerance &&
                     last.bottom <= bounds.height + pixelTolerance,
             )
-            if (line < layout.lineCount - 1 && end in 1 until value.length) {
-                assertFalse("Word split in $language: $value", value[end - 1].isLetter() && value[end].isLetter())
-            }
+            val lineEnd = layout.getLineEnd(line)
+            assertTrue("Invalid $language line break at $lineEnd: $value", lineBreaks.isBoundary(lineEnd))
         }
     }
 
@@ -861,7 +863,7 @@ class ProgressPhotoDiscoverabilityTest : CounterActivityTestFixture() {
                                 PhotoGalleryActions(
                                     authorizePhotoCreation = { false },
                                     cancelPhotoCreation = {},
-                                    createPhotoCaptureTarget = { _, _ -> },
+                                    createPhotoCaptureTarget = { _, _, _ -> },
                                     deletePendingPhotoFile = {},
                                     savePhoto = { _, _ -> false },
                                     deletePhoto = ::deletePhoto,

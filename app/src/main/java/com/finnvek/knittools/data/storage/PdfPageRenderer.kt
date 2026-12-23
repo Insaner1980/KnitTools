@@ -7,7 +7,11 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.graphics.createBitmap
+import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
+import java.io.File
+import java.io.IOException
 import kotlin.math.max
 import kotlin.math.min
 
@@ -36,14 +40,35 @@ internal fun calculatePdfRenderBitmapSize(
     )
 }
 
-class PdfPageRenderer(
-    context: Context,
-    uri: Uri,
+class PdfPageRenderer private constructor(
+    private val fileDescriptor: ParcelFileDescriptor,
 ) : Closeable {
-    private val fileDescriptor: ParcelFileDescriptor =
-        requireNotNull(AppFileStorage.openReadDescriptor(context, uri)) {
-            "PDF could not be opened"
+    constructor(context: Context, uri: Uri) : this(
+        requireNotNull(AppFileStorage.openReadDescriptor(context, uri)) { "PDF could not be opened" },
+    )
+
+    companion object {
+        internal suspend fun open(
+            context: Context,
+            uri: Uri,
+        ): PdfPageRenderer {
+            if (uri.scheme != "content" || AppFileStorage.isInternalUri(context, uri)) {
+                return PdfPageRenderer(context, uri)
+            }
+            val staged = File.createTempFile("legacy-pattern-", ".pdf", context.cacheDir)
+            try {
+                withTimeoutOrNull(PDF_COPY_TIMEOUT_MILLIS) {
+                    ContentResolverBackupProviderIo
+                        .forDocumentImport(context)
+                        .read(uri, staged, PATTERN_PDF_IMPORT_MAX_BYTES) {}
+                } ?: throw IOException("PDF open timed out")
+                return PdfPageRenderer(ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY))
+            } finally {
+                if (!staged.delete()) staged.deleteOnExit()
+            }
         }
+    }
+
     private val renderer = createRenderer(fileDescriptor)
     private var closed = false
 

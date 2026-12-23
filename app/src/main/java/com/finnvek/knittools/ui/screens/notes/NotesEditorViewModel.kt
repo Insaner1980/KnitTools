@@ -20,6 +20,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -34,6 +35,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
@@ -49,7 +51,9 @@ data class NotesEditorUiState(
     val draftReadFailed: Boolean = false,
     val draftRecoveryFailed: Boolean = false,
     val exitRequested: Boolean = false,
-)
+) {
+    internal val canFlushDraft: Boolean get() = isLoaded && canEditNotes && !isMissingProject && !draftReadFailed
+}
 
 @HiltViewModel
 class NotesEditorViewModel
@@ -507,7 +511,7 @@ class NotesEditorViewModel
                 savedStateHandle[NOTES_DRAFT_BASE_KEY] = baseNotes
                 return null
             }
-            return draftFileId() ?: UUID.randomUUID().also { savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString() }
+            return ensureDraftFileId()
         }
 
         private suspend fun persistLongDraft(
@@ -515,10 +519,23 @@ class NotesEditorViewModel
             fileId: UUID,
             notes: String,
             baseNotes: String,
+            recoverable: Boolean = false,
         ) {
             draftFileMutex.withLock {
                 val revision = ++draftRevision
-                val written = draftStorage.write(loadedProjectId, fileId, NotesDraft(notes, baseNotes, revision))
+                val written =
+                    withContext(NonCancellable) {
+                        NotesDraftStorage.publicationLock.withLock publication@{
+                            val missing =
+                                runCatching { repository.getProject(loadedProjectId) == null }.getOrDefault(false)
+                            if (missing) {
+                                draftStorage.delete(loadedProjectId, fileId)
+                                return@publication null
+                            }
+                            val draft = NotesDraft(notes, baseNotes, revision, recoverable)
+                            draftStorage.write(loadedProjectId, fileId, draft)
+                        }
+                    } ?: return@withLock
                 currentCoroutineContext().ensureActive()
                 if (written) {
                     clearInlineDraft()
@@ -537,11 +554,17 @@ class NotesEditorViewModel
             restoredDraftNeedsReview = false
             val patch = savedStateHandle.get<String>(NOTES_DRAFT_PATCH_KEY)
             val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
+            val draftKeys = listOf(NOTES_DRAFT_FILE_ID_KEY, NOTES_DRAFT_PATCH_KEY, NOTES_DRAFT_KEY)
+            if (draftKeys.none(savedStateHandle::contains)) {
+                draftStorage.claimRecoverable(loadedProjectId)?.let {
+                    savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString()
+                }
+            }
             val diskDraft =
-                draftFileId()?.let { id ->
+                draftFileId?.let { id ->
                     val read = draftStorage.readDraftFile(draftFileMutex, loadedProjectId, id)
                     // Discard retires the file ID even if its read is still in flight.
-                    if (draftFileId() != id) return null
+                    if (draftFileId != id) return null
                     read.getOrThrow()
                 }
             draftRevision = maxOf(draftRevision, patchRevision, diskDraft?.revision ?: 0L)
@@ -560,18 +583,24 @@ class NotesEditorViewModel
             return draft
         }
 
-        private fun draftFileId(): UUID? =
-            savedStateHandle.get<String>(NOTES_DRAFT_FILE_ID_KEY)?.let { value ->
-                runCatching { UUID.fromString(value) }.getOrNull()
-            }
+        private val draftFileId: UUID?
+            get() =
+                savedStateHandle.get<String>(NOTES_DRAFT_FILE_ID_KEY)?.let { value ->
+                    runCatching { UUID.fromString(value) }.getOrNull()
+                }
+
+        private fun ensureDraftFileId(): UUID =
+            draftFileId ?: UUID.randomUUID().also { savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString() }
 
         private fun clearDraftFile() {
             draftWriteJob?.cancel()
             val loadedProjectId = projectId ?: return
-            val fileId = draftFileId() ?: return
+            val fileId = draftFileId ?: return
             savedStateHandle.remove<String>(NOTES_DRAFT_FILE_ID_KEY)
             applicationScope.launch {
-                draftFileMutex.withLock { draftStorage.delete(loadedProjectId, fileId) }
+                draftFileMutex.withLock {
+                    NotesDraftStorage.publicationLock.withLock { draftStorage.delete(loadedProjectId, fileId) }
+                }
             }
         }
 
@@ -591,20 +620,14 @@ class NotesEditorViewModel
             notes: String,
             baseNotes: String,
         ) {
-            val fileId = storeInlineOrGetDraftFileId(notes, baseNotes) ?: return
-            persistLongDraft(loadedProjectId, fileId, notes, baseNotes)
+            persistLongDraft(loadedProjectId, ensureDraftFileId(), notes, baseNotes, recoverable = true)
         }
 
         override fun onCleared() {
             val state = _uiState.value
             val loadedProjectId = projectId ?: return
-            val shouldFlush =
-                state.isLoaded &&
-                    state.canEditNotes &&
-                    !state.isMissingProject &&
-                    hasLocalEdits
+            if (!state.canFlushDraft || !hasLocalEdits || restoredDraftNeedsReview) return
             val draftBeforeClear = state.notes
-            if (!shouldFlush || state.draftReadFailed || restoredDraftNeedsReview) return
             val baseBeforeClear = persistedNotes
             val interrupted = interruptedWrite ?: submittedWrite()
 
@@ -636,7 +659,9 @@ class NotesEditorViewModel
                             creationAuthorized =
                                 savedStateHandle.get<Boolean>(NOTES_CREATION_AUTHORIZED_KEY) == true,
                         )
-                    if (result is ProjectNotesSaveResult.Saved) clearSavedDraft()
+                    if (result is ProjectNotesSaveResult.Saved || result == ProjectNotesSaveResult.ProjectUnavailable) {
+                        clearSavedDraft()
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

@@ -120,7 +120,7 @@ class ArchitectureSingleSourceSourceTest {
             "New project plus PDF is one repository transaction",
             "Only explicit row-marker and two-point calibration actions write mappings.",
             "A project viewer renders that reusable master read-only plus its own editable overlay",
-            "Marked PDF export uses SAF `CreateDocument(application/pdf)`",
+            "Marked PDF export uses MediaStore Downloads or Android sharing",
         ).forEach { contract ->
             assertTrue("PROJECT.md must document: $contract", project.contains(contract))
         }

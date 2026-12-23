@@ -492,8 +492,7 @@ class ProjectFoldersActivityTest {
         }
     }
 
-    private fun folderDescription(selected: Boolean): String =
-        "$folderName. Project organization folder" + if (selected) ". Selected." else "."
+    private fun folderDescription(selected: Boolean): String = testFolderDescription(folderName, selected)
 
     private fun waitForContentDescription(description: String) {
         waitForNode("content description $description") { node ->

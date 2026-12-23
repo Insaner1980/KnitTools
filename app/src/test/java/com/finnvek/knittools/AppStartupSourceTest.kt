@@ -101,6 +101,7 @@ class AppStartupSourceTest {
                     "                patternDocumentStorage.get().pruneStaleCaptureImages(this@App)",
             ),
         )
+        assertTrue(app.contains("PatternPdfExporter.pruneAbandonedExports(this@App)"))
         assertTrue(app.contains("Kaavakuvien best-effort-siivous ei saa kaataa sovellusta."))
     }
 

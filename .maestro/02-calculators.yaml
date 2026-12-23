@@ -22,7 +22,7 @@ name: Calculator numeric results
 - tapOn: "Back"
 - tapOn: "Cast On Calculator"
 - tapOn:
-    text: "Desired body width"
+    text: "Desired width excluding edge stitches"
     index: 1
 - inputText: "50"
 - tapOn:

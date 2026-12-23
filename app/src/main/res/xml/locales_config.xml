@@ -12,4 +12,6 @@
     <locale android:name="nb" />
     <locale android:name="da" />
     <locale android:name="nl" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
 </locale-config>

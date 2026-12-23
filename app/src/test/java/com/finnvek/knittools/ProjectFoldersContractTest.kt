@@ -69,7 +69,7 @@ class ProjectFoldersContractTest {
     }
 
     @Test
-    fun `every new folder string and plural is localized in all twelve supported sets`() {
+    fun `every new folder string and plural is localized in all fourteen supported sets`() {
         val base = folderResources("values")
         assertTrue(base.isNotEmpty())
         ProjectSourceFiles.configuredResourceDirectories().forEach { locale ->
@@ -100,7 +100,7 @@ class ProjectFoldersContractTest {
                                     ) as Element
                                 ).getAttribute("quantity")
                             }.toSet()
-                    assertTrue("Missing plural forms $locale $name", names.containsAll(setOf("one", "other")))
+                    assertEquals("$locale $name", ProjectSourceFiles.expectedPluralQuantities(locale), names)
                 }
             }
         }

@@ -127,7 +127,7 @@ fun SettingsScreen(
             SettingsSelectionRow(
                 label = stringResource(R.string.settings_language),
                 supportingText = stringResource(R.string.settings_language_change_hint),
-                valueText = stringResource(prefs.appLanguage.labelResId()),
+                valueText = stringResource(languageLabelResources.getValue(prefs.appLanguage)),
                 onClick = { showLanguageSheet.value = true },
             )
 
@@ -523,7 +523,7 @@ private fun LanguagePickerBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
             AppLanguage.entries.forEach { language ->
                 LanguageOptionRow(
-                    label = stringResource(language.labelResId()),
+                    label = stringResource(languageLabelResources.getValue(language)),
                     selected = language == selectedLanguage,
                     onClick = { onSelectLanguage(language) },
                 )
@@ -564,19 +564,21 @@ private fun LanguageOptionRow(
     }
 }
 
-private fun AppLanguage.labelResId(): Int =
-    when (this) {
-        AppLanguage.SYSTEM -> R.string.settings_language_system
-        AppLanguage.FINNISH -> R.string.settings_language_finnish
-        AppLanguage.ENGLISH -> R.string.settings_language_english
-        AppLanguage.SWEDISH -> R.string.settings_language_swedish
-        AppLanguage.GERMAN -> R.string.settings_language_german
-        AppLanguage.FRENCH -> R.string.settings_language_french
-        AppLanguage.SPANISH -> R.string.settings_language_spanish
-        AppLanguage.PORTUGUESE -> R.string.settings_language_portuguese
-        AppLanguage.BRAZILIAN_PORTUGUESE -> R.string.settings_language_brazilian_portuguese
-        AppLanguage.ITALIAN -> R.string.settings_language_italian
-        AppLanguage.NORWEGIAN -> R.string.settings_language_norwegian
-        AppLanguage.DANISH -> R.string.settings_language_danish
-        AppLanguage.DUTCH -> R.string.settings_language_dutch
-    }
+private val languageLabelResources =
+    mapOf(
+        AppLanguage.SYSTEM to R.string.settings_language_system,
+        AppLanguage.FINNISH to R.string.settings_language_finnish,
+        AppLanguage.ENGLISH to R.string.settings_language_english,
+        AppLanguage.SWEDISH to R.string.settings_language_swedish,
+        AppLanguage.GERMAN to R.string.settings_language_german,
+        AppLanguage.FRENCH to R.string.settings_language_french,
+        AppLanguage.SPANISH to R.string.settings_language_spanish,
+        AppLanguage.PORTUGUESE to R.string.settings_language_portuguese,
+        AppLanguage.BRAZILIAN_PORTUGUESE to R.string.settings_language_brazilian_portuguese,
+        AppLanguage.ITALIAN to R.string.settings_language_italian,
+        AppLanguage.NORWEGIAN to R.string.settings_language_norwegian,
+        AppLanguage.DANISH to R.string.settings_language_danish,
+        AppLanguage.DUTCH to R.string.settings_language_dutch,
+        AppLanguage.JAPANESE to R.string.settings_language_japanese,
+        AppLanguage.KOREAN to R.string.settings_language_korean,
+    )

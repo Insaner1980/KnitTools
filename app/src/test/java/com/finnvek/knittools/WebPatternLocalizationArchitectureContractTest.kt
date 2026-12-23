@@ -12,8 +12,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class WebPatternLocalizationArchitectureContractTest {
     @Test
-    fun `all twelve locales define complete web pattern copy with matching placeholders`() {
-        assertEquals(12, localeDirectories.size)
+    fun `all fourteen locales define complete web pattern copy with matching placeholders`() {
+        assertEquals(14, localeDirectories.size)
         val defaultStrings = localizedStrings("values")
         assertEquals("Saved patterns from websites and PDFs", defaultStrings["desc_saved_patterns"])
         assertEquals("No saved patterns yet", defaultStrings["empty_saved_patterns_title"])

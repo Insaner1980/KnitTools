@@ -37,7 +37,7 @@ class PatternAnnotationWriteFeedbackSourceTest {
                 .substringAfter("private fun PatternTextEditorDialog(")
                 .substringBefore("private fun PatternCalloutEditorDialog(")
         assertTrue(dialog.contains("var text by rememberSaveableText(initialText)"))
-        assertTrue(dialog.contains("R.string.pattern_annotation_write_failed"))
+        assertTrue(dialog.contains("R.string.pattern_annotation_text_conflict"))
         assertTrue(dialog.contains("enabled = text.isNotBlank() && !isSaving && !textConflict"))
     }
 
@@ -48,6 +48,9 @@ class PatternAnnotationWriteFeedbackSourceTest {
             val message = resources.getValue("pattern_annotation_command_failed").textContent
             assertTrue(directory, message.isNotBlank())
             assertFalse(directory, message == resources.getValue("pattern_annotation_write_failed").textContent)
+            val conflict = resources.getValue("pattern_annotation_text_conflict").textContent
+            assertTrue(directory, conflict.isNotBlank())
+            assertFalse(directory, conflict == resources.getValue("pattern_annotation_write_failed").textContent)
             assertTrue(directory, resources.getValue("dismiss").textContent.isNotBlank())
         }
     }

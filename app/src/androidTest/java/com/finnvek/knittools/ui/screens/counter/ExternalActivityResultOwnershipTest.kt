@@ -52,7 +52,6 @@ import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.pro.ProPolicyTestControl
-import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.pro.setTestProStatus
@@ -85,6 +84,9 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     private val results = DelayedResults()
     private val deliveredDocuments = mutableListOf<String>()
     private val model = mutableStateOf<CounterViewModel?>(null)
+
+    private fun currentModel() = checkNotNull(model.value)
+
     private var saveables = SaveableStateRegistry(null) { true }
     private var ownerA = 0L
     private var ownerB = 0L
@@ -186,7 +188,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     fun captureTargetFailureRendersFeedbackAndExplicitRetryLaunchesOnce() {
         val blocked = File(app.filesDir, "progress_photos/$ownerA")
         check(!blocked.exists())
-        blocked.parentFile!!.mkdirs()
+        requireNotNull(blocked.parentFile).mkdirs()
         blocked.writeText("Synthetic directory collision")
         regressionFiles += blocked
         showGallery()
@@ -215,7 +217,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         selectB()
         rule.runOnUiThread { results.reply(first, Activity.RESULT_OK, Uri.fromFile(image)) }
         rule.onNodeWithText(text(R.string.pattern_image_create_pdf)).assertDoesNotExist()
-        rule.runOnUiThread { model.value!!.selectProjectById(ownerA) }
+        rule.runOnUiThread { currentModel().selectProjectById(ownerA) }
         waitForOwner(ownerA)
         rule.waitUntil(10_000) {
             rule.onAllNodes(hasText(text(R.string.pattern_image_create_pdf))).fetchSemanticsNodes().isNotEmpty()
@@ -227,7 +229,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
             ).assertIsDisplayed()
         selectB()
         rule.onNodeWithText(text(R.string.pattern_image_create_pdf)).assertDoesNotExist()
-        rule.runOnUiThread { model.value!!.selectProjectById(ownerA) }
+        rule.runOnUiThread { currentModel().selectProjectById(ownerA) }
         waitForOwner(ownerA)
         rule.onNodeWithText(text(R.string.pattern_image_create_pdf)).performScrollTo().performClick()
         rule.waitUntil(15_000) { documents(ownerA).size == 1 }
@@ -322,7 +324,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         val original = documents(ownerA).single()
         val secondSource = pdfFixture(pageCount = 2)
         rule.runOnUiThread {
-            model.value!!.attachPattern(secondSource.toString(), "Second", expectedProjectId = ownerA)
+            currentModel().attachPattern(secondSource.toString(), "Second", expectedProjectId = ownerA)
         }
         rule.waitUntil(5_000) { viewer.documentUiState.value.documents.size == 2 }
         val second =
@@ -411,7 +413,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     private fun showRegressionViewer(): Pair<PatternViewerViewModel, PatternAnnotationViewModel> {
         val source = pdfFixture()
         rule.runOnUiThread {
-            model.value!!.attachPattern(source.toString(), "RW03B PDF", expectedProjectId = ownerA)
+            currentModel().attachPattern(source.toString(), "RW03B PDF", expectedProjectId = ownerA)
         }
         rule.waitUntil(10_000) { documents(ownerA).size == 1 }
         lateinit var viewer: PatternViewerViewModel
@@ -428,7 +430,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
             rule.activity.setContent {
                 CompositionLocalProvider(LocalActivityResultRegistryOwner provides results) {
                     KnitToolsTheme {
-                        PatternViewerScreen({}, {}, {}, {}, {}, {}, { model.value!! }, { viewer }, { annotations })
+                        PatternViewerScreen({}, {}, {}, {}, {}, {}, { currentModel() }, { viewer }, { annotations })
                     }
                 }
             }
@@ -464,7 +466,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         rule.waitUntil(5_000) { photos(ownerA).size == 1 }
         assertEquals(37, photos(ownerA).single().rowNumber)
         assertTrue(photos(ownerB).isEmpty())
-        assertFalse(pendingCaptureFile!!.exists())
+        assertFalse(requireNotNull(pendingCaptureFile).exists())
     }
 
     private fun captureSnapshot(folder: String): Set<String> =
@@ -535,10 +537,10 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         requestPhoto()
         val request = results.camera()
         deliverCaptureAfterOwnerDeletion(request)
-        rule.waitUntil(5_000) { !pendingCaptureFile!!.exists() }
+        rule.waitUntil(5_000) { !requireNotNull(pendingCaptureFile).exists() }
         assertNull(runBlocking(Dispatchers.IO) { repository.getProject(ownerA) })
         assertTrue(photos(ownerB).isEmpty())
-        assertFalse(pendingCaptureFile!!.exists())
+        assertFalse(requireNotNull(pendingCaptureFile).exists())
     }
 
     @Test
@@ -564,7 +566,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         val request = results.camera()
         pendingCaptureFile = AppFileStorage.resolveAppOwnedFile(app, request.input as Uri)
         rule.runOnUiThread { results.reply(request, Activity.RESULT_CANCELED) }
-        rule.waitUntil(5_000) { !pendingCaptureFile!!.exists() }
+        rule.waitUntil(5_000) { !requireNotNull(pendingCaptureFile).exists() }
         assertTrue(photos(ownerA).isEmpty())
         assertTrue(photos(ownerB).isEmpty())
     }
@@ -604,7 +606,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         val uri = pdfFixture()
         runBlocking(Dispatchers.IO) { repository.deleteProject(ownerA) }
         rule.waitUntil(5_000) {
-            model.value!!
+            currentModel()
                 .uiState.value.projectId != ownerA
         }
         rule.runOnUiThread { results.reply(request, Activity.RESULT_OK, uri) }
@@ -625,7 +627,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     @Test
     fun systemPdfPickerCancellationAndImportPreserveExistingReaderState() {
         val source = pdfFixture()
-        rule.runOnUiThread { model.value!!.attachPattern(source.toString(), "Existing chart.pdf") }
+        rule.runOnUiThread { currentModel().attachPattern(source.toString(), "Existing chart.pdf") }
         rule.waitUntil(10_000) { documents(ownerA).size == 1 }
         val document = documents(ownerA).single()
         val file = requireNotNull(AppFileStorage.resolveAppOwnedFile(app, Uri.parse(document.localPdfUri)))
@@ -806,7 +808,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         }
         assertTrue(documents(ownerA).isEmpty())
         assertTrue(documents(ownerB).isEmpty())
-        assertTrue(pendingCaptureFile!!.exists())
+        assertTrue(requireNotNull(pendingCaptureFile).exists())
     }
 
     @Test
@@ -927,10 +929,12 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                             ).also { model.value = it }
                         }
                     } else {
-                        model.value!!
+                        currentModel()
                     }
                 val state by current.uiState.collectAsState()
                 val photos by current.allPhotos.collectAsState()
+                val proManager = app.proManager.get()
+                val proState by proManager.proState.collectAsState()
                 CompositionLocalProvider(
                     LocalSaveableStateRegistry provides saveables,
                     LocalActivityResultRegistryOwner provides if (systemPicker) rule.activity else results,
@@ -942,22 +946,22 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                                 photos = photos,
                                 projectId = state.projectId,
                                 canCreatePhoto = captureAllowed.value,
-                                proState = ProState(status = ProStatus.PRO_PURCHASED),
+                                proState = proState,
                                 proAccessReady = true,
                                 onBack = {},
                                 onSeePro = {},
                                 actions =
                                     PhotoGalleryActions(
                                         authorizePhotoCreation = { owner ->
-                                            model.value!!.authorizeProgressPhotoCreation(owner)
+                                            currentModel().authorizeProgressPhotoCreation(owner)
                                         },
-                                        cancelPhotoCreation = { model.value!!.cancelProgressPhotoCreation() },
-                                        createPhotoCaptureTarget = { id, callback ->
-                                            model.value!!.createPhotoCaptureTarget(id, callback)
+                                        cancelPhotoCreation = { currentModel().cancelProgressPhotoCreation() },
+                                        createPhotoCaptureTarget = { id, discarded, callback ->
+                                            currentModel().createPhotoCaptureTarget(id, discarded, callback)
                                         },
-                                        deletePendingPhotoFile = { model.value!!.deletePendingPhotoFile(it) },
-                                        savePhoto = { uri, id -> model.value!!.savePhoto(uri, id) },
-                                        deletePhoto = { model.value!!.deletePhoto(it) },
+                                        deletePendingPhotoFile = { currentModel().deletePendingPhotoFile(it) },
+                                        savePhoto = { uri, id -> currentModel().savePhoto(uri, id) },
+                                        deletePhoto = { currentModel().deletePhoto(it) },
                                     ),
                             )
                         } else if (standalone) {
@@ -966,7 +970,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                                 initialCameraRequestId = initialCameraRequestId,
                                 savedPatterns = emptyList(),
                                 canUseCameraScan = captureAllowed.value,
-                                proState = ProState(status = ProStatus.PRO_PURCHASED),
+                                proState = proState,
                                 proAccessReady = true,
                                 onSavedPatternSelected = {},
                                 isRestoringProject = state.isRestoringProject,
@@ -1029,7 +1033,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
     }
 
     private fun selectB() {
-        rule.runOnUiThread { model.value!!.selectProjectById(ownerB) }
+        rule.runOnUiThread { currentModel().selectProjectById(ownerB) }
         waitForOwner(ownerB)
     }
 
@@ -1148,7 +1152,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         writeJpeg(request.input as Uri)
         runBlocking(Dispatchers.IO) { repository.deleteProject(ownerA) }
         rule.waitUntil(5_000) {
-            model.value!!
+            currentModel()
                 .uiState.value.projectId != ownerA
         }
         rule.runOnUiThread { results.reply(request, Activity.RESULT_OK) }

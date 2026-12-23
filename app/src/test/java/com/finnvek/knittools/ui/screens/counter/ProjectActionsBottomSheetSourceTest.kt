@@ -60,8 +60,8 @@ class ProjectActionsBottomSheetSourceTest {
             ProjectSourceFiles.configuredResourceDirectories().associateWith { directory ->
                 ProjectSourceFiles.textResources(directory).getValue("counter_history_recovery_hint").textContent
             }
-        assertEquals(12, translations.size)
-        assertEquals(12, translations.values.toSet().size)
+        assertEquals(14, translations.size)
+        assertEquals(14, translations.values.toSet().size)
         assertEquals("Menitkö laskuissa sekaisin? Tarkista kuvaushetken lukema.", translations["values-fi"])
     }
 

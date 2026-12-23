@@ -43,6 +43,86 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `stitch tap waits for a delayed row write`() = verifyDelayedRowWrite(undo = false)
+
+    @Test
+    fun `stitch tap waits for a delayed undo write`() = verifyDelayedRowWrite(undo = true)
+
+    private fun verifyDelayedRowWrite(undo: Boolean) =
+        runTest {
+            var stored = observedProject.value.copy(count = 4, stitchCount = 10, stitchTrackingEnabled = true)
+            observedProject.value = stored
+            every { repository.getActiveProjects() } returns flowOf(listOf(stored))
+            every { repository.observeCanUndo(7L) } returns flowOf(true)
+            val vm = viewModel()
+            advanceUntilIdle()
+            val releaseRow = CompletableDeferred<Unit>()
+            coEvery { repository.applyMainCounterChange(7L, any(), any()) } coAnswers {
+                releaseRow.await()
+                stored = stored.copy(count = if (undo) 3 else 5, currentStitch = 0)
+                true
+            }
+            coEvery { repository.applyStitchChange(7L, true) } coAnswers {
+                stored = stored.copy(currentStitch = stored.currentStitch + 1)
+                true
+            }
+            coEvery { repository.getProject(7L) } coAnswers { stored }
+
+            if (undo) vm.undo() else vm.increment()
+            advanceUntilIdle()
+            vm.incrementStitch()
+            advanceUntilIdle()
+            releaseRow.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(if (undo) 3 else 5, stored.count)
+            assertEquals(stored.currentStitch, vm.uiState.value.currentStitch)
+            assertEquals(1, stored.currentStitch)
+        }
+
+    @Test
+    fun `delayed row read preserves a later stitch increment`() = verifyLateRowRead(undo = false)
+
+    @Test
+    fun `delayed undo read preserves a later stitch increment`() = verifyLateRowRead(undo = true)
+
+    private fun verifyLateRowRead(undo: Boolean) =
+        runTest {
+            val project = observedProject.value.copy(count = 4, stitchCount = 10, stitchTrackingEnabled = true)
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            every { repository.observeCanUndo(7L) } returns flowOf(true)
+            val vm = viewModel()
+            advanceUntilIdle()
+            val rowRead = CompletableDeferred<Unit>()
+            val committed = project.copy(count = if (undo) 3 else 5, currentStitch = 0)
+            var first = true
+            coEvery { repository.applyMainCounterChange(7L, any(), any()) } returns true
+            coEvery { repository.applyStitchChange(7L, true) } returns true
+            coEvery { repository.getProject(7L) } coAnswers {
+                if (first) {
+                    first = false
+                    rowRead.await()
+                    committed
+                } else {
+                    committed.copy(currentStitch = 1)
+                }
+            }
+
+            if (undo) vm.undo() else vm.increment()
+            advanceUntilIdle()
+            assertEquals(false, first)
+            vm.incrementStitch()
+            advanceUntilIdle()
+            assertEquals(1, vm.uiState.value.currentStitch)
+            rowRead.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(committed.count, vm.uiState.value.counter.count)
+            assertEquals(1, vm.uiState.value.currentStitch)
+        }
+
+    @Test
     fun `earlier stitch save preserves the next optimistic increment`() =
         runTest {
             var stored = observedProject.value.copy(stitchCount = 10, currentStitch = 0, stitchTrackingEnabled = true)
@@ -144,6 +224,30 @@ class CounterRemainingWriteResultTest : CounterViewModelFixture() {
             assertEquals(null, viewModel.uiState.value.stitchCount)
             assertEquals(false, viewModel.uiState.value.stitchTrackingEnabled)
             assertEquals(1, errors.size)
+        }
+
+    @Test
+    fun `rejected undo reconciles an earlier optimistic count with storage`() =
+        runTest {
+            val vm = viewModel()
+            advanceUntilIdle()
+            val persisted = observedProject.value
+            val pending = CompletableDeferred<Boolean>()
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Increment, 1) } coAnswers {
+                pending.await()
+            }
+            coEvery { repository.applyMainCounterChange(7L, MainCounterChange.Undo) } returns false
+            coEvery { repository.getProject(7L) } returns persisted
+
+            vm.increment()
+            advanceUntilIdle()
+            assertEquals(persisted.count + 1, vm.uiState.value.counter.count)
+            vm.undo()
+            pending.complete(false)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { repository.applyMainCounterChange(7L, MainCounterChange.Undo) }
+            assertEquals(persisted.count, vm.uiState.value.counter.count)
         }
 
     @Test

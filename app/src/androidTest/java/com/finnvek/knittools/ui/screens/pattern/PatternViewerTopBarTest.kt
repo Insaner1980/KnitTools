@@ -672,7 +672,8 @@ class PatternViewerTopBarTest {
     }
 
     private companion object {
-        private val languages = listOf("en", "fi", "da", "de", "es", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv")
+        private val languages =
+            listOf("en", "fi", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "pt", "pt-BR", "sv")
         private const val SCREENSHOT_DIRECTORY = "project-document-screenshots"
         private val PNG_SIGNATURE = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
     }

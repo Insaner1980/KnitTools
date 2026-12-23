@@ -24,6 +24,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -53,11 +54,62 @@ class CounterWidgetRefreshTest {
             coEvery { repository.applyWidgetCountChange(7L, true) } returns true
             coEvery { repository.getProject(7L) } throws IllegalStateException("Read unavailable")
             coEvery { CounterWidgetState.refreshAll(context) } returns Unit
+            every { AppWidgetManager.getInstance(context).getAppWidgetIds(any()) } returns intArrayOf(42)
 
-            CounterWidgetActions().handleAction(context, "com.finnvek.knittools.widget.INCREMENT", 7L, entryPoint)
+            CounterWidgetActions().handleAction(context, "com.finnvek.knittools.widget.INCREMENT", 7L, 42, entryPoint)
 
             coVerify(exactly = 1) { repository.applyWidgetCountChange(7L, true) }
             coVerify(exactly = 1) { CounterWidgetState.refreshAll(context) }
+        }
+
+    @Test
+    fun `a removed widget cannot change the active project`() =
+        runTest {
+            val context = context()
+            val entryPoint = mockk<WidgetEntryPoint>(relaxed = true)
+            val repository = entryPoint.counterRepository()
+            mockkObject(CounterWidgetState)
+            coEvery { entryPoint.proManager().hasFeatureAfterInitialLoad(any()) } returns true
+            coEvery { CounterWidgetState.load(context) } returns WidgetData(projectId = 7L)
+            coEvery { CounterWidgetState.refreshAll(context) } returns Unit
+            every { AppWidgetManager.getInstance(context).getAppWidgetIds(any()) } returns intArrayOf(43)
+
+            CounterWidgetActions().handleAction(context, "com.finnvek.knittools.widget.INCREMENT", 7L, 42, entryPoint)
+
+            coVerify(exactly = 0) { repository.applyWidgetCountChange(any(), any()) }
+        }
+
+    @Test
+    fun `project selection waits for an accepted widget count to finish`() =
+        runTest {
+            val context = context()
+            val finishCount = CompletableDeferred<Unit>()
+            mockkObject(CounterWidgetState)
+            mockkStatic("com.finnvek.knittools.data.datastore.PreferencesDataStoreSafetyKt")
+            coEvery { CounterWidgetState.load(context) } returns WidgetData(projectId = 7L)
+            coEvery { any<DataStore<Preferences>>().updatePreferencesSafely(any()) } returns true
+
+            val count =
+                launch {
+                    assertTrue(
+                        CounterWidgetState.changeCountIfCurrent(context, 7L) {
+                            finishCount.await()
+                            true
+                        },
+                    )
+                }
+            runCurrent()
+            val select = launch { CounterWidgetState.save(context, WidgetData(projectId = 8L)) }
+            runCurrent()
+            try {
+                assertTrue(select.isActive)
+                coVerify(exactly = 0) { any<DataStore<Preferences>>().updatePreferencesSafely(any()) }
+            } finally {
+                finishCount.complete(Unit)
+            }
+            count.join()
+            select.join()
+            coVerify(exactly = 1) { any<DataStore<Preferences>>().updatePreferencesSafely(any()) }
         }
 
     @Before

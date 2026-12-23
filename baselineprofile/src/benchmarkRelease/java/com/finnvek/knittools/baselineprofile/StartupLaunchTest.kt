@@ -28,6 +28,7 @@ class StartupLaunchTest {
             projects()
             val before = startupSessionIdentity()
             assertTrue(before.lineSequence().count() == 2)
+            assertEquals("0", before.lineSequence().last())
             tap("Settings")
             tap("Dark")
             tap("App language")

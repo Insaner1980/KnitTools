@@ -411,6 +411,8 @@
     <string name="settings_language_norwegian">Norsk</string>
     <string name="settings_language_danish">Dansk</string>
     <string name="settings_language_dutch">Nederlands</string>
+    <string name="settings_language_japanese">日本語</string>
+    <string name="settings_language_korean">한국어</string>
     <string name="haptic_feedback">Haptisk återkoppling</string>
     <string name="keep_screen_awake">Håll skärmen vaken</string>
     <string name="use_imperial_units">Använd brittiska/amerikanska mått</string>
@@ -868,9 +870,13 @@
     <string name="pattern_annotation_export_pdf">Exportera PDF med anteckningar</string>
     <string name="pattern_annotation_export_progress">Exporterar %1$d/%2$d</string>
     <string name="pattern_annotation_export_failed">PDF-exporten misslyckades. Den ursprungliga PDF-filen ändrades inte.</string>
+    <string name="pattern_annotation_export_download">Spara i Hämtade filer</string>
+    <string name="pattern_annotation_export_share">Dela eller spara i en annan app</string>
+    <string name="pattern_annotation_export_saved">PDF sparad i Hämtade filer</string>
     <string name="pattern_annotation_export_default_name">mönster</string>
     <string name="pattern_annotation_export_filename">%1$s-med-anteckningar.pdf</string>
     <string name="pattern_annotation_edit_text">Redigera text</string>
+    <string name="pattern_annotation_text_conflict">Texten ändrades på annat håll. Stäng redigeraren och öppna den igen för att se den senaste versionen.</string>
     <string name="pattern_annotation_write_failed">Texten kunde inte sparas. Anteckningen kan ha ändrats. Stäng redigeraren och försök igen.</string>
     <string name="pattern_annotation_command_failed">En ändring av en anteckning sparades inte. Stäng meddelandet och försök igen med markeringsverktygen.</string>
 

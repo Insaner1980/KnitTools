@@ -221,14 +221,7 @@ class SavedPatternDetailSourceTest {
                 }
             }
         }
-        val expectedQuantities =
-            if (file.parent.fileName.toString() in
-                setOf("values-es", "values-fr", "values-it", "values-pt", "values-pt-rBR")
-            ) {
-                setOf("one", "many", "other")
-            } else {
-                setOf("one", "other")
-            }
+        val expectedQuantities = ProjectSourceFiles.expectedPluralQuantities(file.parent.fileName.toString())
         assertEquals("$file plural forms", expectedQuantities, quantities)
         assertEquals("$file confirmation messages", quantities.size + 2, messages.size)
         val placeholders = Regex("""%(?:\d+\$)?[a-zA-Z]""")

@@ -14,7 +14,13 @@ object AppFileStorage {
     fun fileProviderUri(
         context: Context,
         file: File,
-    ): Uri = FileProvider.getUriForFile(context, fileProviderAuthority(context), file)
+        displayName: String? = null,
+    ): Uri =
+        if (displayName == null) {
+            FileProvider.getUriForFile(context, fileProviderAuthority(context), file)
+        } else {
+            FileProvider.getUriForFile(context, fileProviderAuthority(context), file, displayName)
+        }
 
     fun shareUriForAppOwnedFile(
         context: Context,
@@ -81,6 +87,7 @@ object AppFileStorage {
         uri: Uri,
     ): Boolean = resolveAppOwnedFile(context, uri) != null
 
+    // Reject incoming links to our own provider, including shared exports forwarded by another app.
     internal fun isInternalUri(
         context: Context,
         uri: Uri,
@@ -150,7 +157,7 @@ object AppFileStorage {
         return file.takeIf { it.isInside(rootDir) && it.isInside(context.filesDir) }
     }
 
-    private fun deleteFile(file: File) {
+    internal fun deleteFile(file: File) {
         if (file.exists() && !file.delete()) {
             file.deleteOnExit()
         }

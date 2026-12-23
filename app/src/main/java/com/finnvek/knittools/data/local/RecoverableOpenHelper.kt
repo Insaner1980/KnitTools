@@ -23,6 +23,17 @@ internal class RecoverableOpenHelper(
     private var walEnabled = false
     private var opened = false
 
+    @Synchronized
+    fun confirmPublication() {
+        // A restart loses the outcome of the last rename. Sync before retiring the restore journal.
+        val directory = Os.open(checkNotNull(path(generation).parent), OsConstants.O_RDONLY, 0)
+        try {
+            syncDirectory(directory)
+        } finally {
+            Os.close(directory)
+        }
+    }
+
     @Volatile
     private var initialFailure: Exception? = null
     val failedInitialOpen: Boolean get() = initialFailure != null
@@ -110,8 +121,6 @@ internal class RecoverableOpenHelper(
                         failure.addSuppressed(rollbackFailure)
                     }
                     if (!next.isFile) throw failure
-                    // The published generation is the file that the next process will open too.
-                    Log.w("RecoverableOpenHelper", "Could not sync or roll back the published recovery database")
                 }
             } finally {
                 if (!next.exists() && !inventory.delete() && inventory.exists()) {

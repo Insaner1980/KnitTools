@@ -868,6 +868,11 @@ test("stream payloads in bulk extras belong to the receiving intent", () => {
   for (const method of ["putExtras", "replaceExtras"]) {
     const bulk = method + "(Bundle().apply { putParcelable(Intent.EXTRA_STREAM, uri) })";
     assert.equal(match(bulk).length, 1);
+    assert.equal(match(method + "(Bundle().apply { putParcelable((Intent.EXTRA_STREAM), uri) })").length, 1);
+    assert.equal(match(method + "(bundleOf(((Intent.EXTRA_STREAM)) to uri))").length, 1);
+    assert.equal(match(method + "(Bundle().apply { this[(Intent.EXTRA_STREAM)] = uri })").length, 1);
+    assert.deepEqual(match(method + "(Bundle().apply { putString(Intent.EXTRA_TEXT, (Intent.EXTRA_STREAM)) })"), []);
+    assert.deepEqual(match(method + "(bundleOf(otherKey(Intent.EXTRA_STREAM) to uri))"), []);
     assert.equal(match(method + "(bundleOf(Intent.EXTRA_STREAM to uri))").length, 1);
     assert.equal(match(method + "(Bundle().apply { this[Intent.EXTRA_STREAM] = uri })").length, 1);
     assert.equal(match("this@apply." + bulk).length, 1);

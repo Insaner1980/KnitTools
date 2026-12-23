@@ -872,6 +872,9 @@ test("stream payloads in bulk extras belong to the receiving intent", () => {
     assert.equal(match(method + "(bundleOf(((Intent.EXTRA_STREAM)) to uri))").length, 1);
     assert.equal(match(method + "(bundleOf(run { Intent.EXTRA_STREAM to uri }))").length, 1);
     assert.deepEqual(match(method + "(Bundle().apply { val unused = Intent.EXTRA_STREAM to uri })"), []);
+    assert.deepEqual(match(method + "(Bundle().apply { val unused = Intent.EXTRA_STREAM to uri\nputString(Intent.EXTRA_TEXT, text) })"), []);
+    const continued = "(Intent.EXTRA_STREAM to uri)\n.also { putParcelable(it.first, it.second) }";
+    assert.equal(match(method + "(Bundle().apply { val unused = " + continued + " })").length, 1);
     const sideEffect = "(Intent.EXTRA_STREAM to uri).also { putParcelable(it.first, it.second) }";
     assert.equal(match(method + "(Bundle().apply { val unused = " + sideEffect + " })").length, 1);
     assert.deepEqual(match(method + "(bundleOf(run { val unused = Intent.EXTRA_STREAM to uri; Intent.EXTRA_TEXT to text }))"), []);

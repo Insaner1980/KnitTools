@@ -152,8 +152,10 @@ function hasBulkStream(code: string, directOnly: boolean): boolean {
       if (/\bput\w*\s*\($/.test(before) && after.startsWith(",")) return true;
       if (/^to\b/.test(after)) {
         const local = /\b(?:val|var)\s+(\w+)\s*(?::[^;={}]+)?=\s*\(*\s*$/.exec(before);
-        const plainPair = /^to\s+\w+(?:\s*\))*\s*(?:;|}|$)/.test(after);
-        if (!local || !plainPair || after.split(/\W+/).includes(local[1])) return true;
+        const pair = /^to\s+\w+(?:\s*\))*/.exec(after);
+        if (!local || !pair || after.split(/\W+/).includes(local[1])) return true;
+        const tail = after.slice(pair[0].length);
+        if (!/^\s*}/.test(tail) && !endsStatement(tail)) return true;
       }
       if (before.endsWith("[") && /^\]\s*=(?!=)/.test(after)) return true;
     }

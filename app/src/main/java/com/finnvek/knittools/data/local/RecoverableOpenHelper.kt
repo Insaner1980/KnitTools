@@ -22,15 +22,13 @@ internal class RecoverableOpenHelper(
     private var helper: SupportSQLiteOpenHelper? = null
     private var walEnabled = false
     private var opened = false
-    private var publicationPending = false
 
     @Synchronized
     fun confirmPublication() {
-        if (!publicationPending) return
+        // A restart loses the outcome of the last rename. Sync before retiring the restore journal.
         val directory = Os.open(checkNotNull(path(generation).parent), OsConstants.O_RDONLY, 0)
         try {
             syncDirectory(directory)
-            publicationPending = false
         } finally {
             Os.close(directory)
         }
@@ -123,7 +121,6 @@ internal class RecoverableOpenHelper(
                         failure.addSuppressed(rollbackFailure)
                     }
                     if (!next.isFile) throw failure
-                    publicationPending = true
                 }
             } finally {
                 if (!next.exists() && !inventory.delete() && inventory.exists()) {
@@ -133,7 +130,6 @@ internal class RecoverableOpenHelper(
             generation++
             helper = null
             initialFailure = null
-            // A failed rollback leaves the new database live. Retry the pending sync before cleanup.
         } finally {
             Os.close(directory)
         }

@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import com.finnvek.knittools.data.backup.BackupProviderIo
 import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
+import com.finnvek.knittools.data.backup.ProviderNoProgressException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -34,23 +35,28 @@ internal object IncompleteDestination {
                 }
         }
 
+        private suspend fun verifyEmptyBeforeWrite(): Boolean {
+            if (destination.scheme != "content") return initiallyEmpty == true && isEmpty(context, destination)
+            val size = providerSize(context, destination) ?: throw IOException("Cannot verify export destination")
+            if (initiallyEmpty == true && size > 0) throw IOException("Export destination changed")
+            return size == 0L && initiallyEmpty != false
+        }
+
         suspend fun copy(
             provider: BackupProviderIo,
             source: File,
             maxBytes: Long,
             check: () -> Unit = {},
         ) {
-            val empty =
-                if (destination.scheme == "content") {
-                    val size =
-                        providerSize(context, destination) ?: throw IOException("Cannot verify export destination")
-                    if (initiallyEmpty == true && size > 0) throw IOException("Export destination changed")
-                    size == 0L && initiallyEmpty != false
-                } else {
-                    initiallyEmpty == true && isEmpty(context, destination)
+            val empty = verifyEmptyBeforeWrite()
+            try {
+                provider.write(source, destination, maxBytes, check) {
+                    writingEmptyDestination = empty
                 }
-            provider.write(source, destination, maxBytes, check) {
-                writingEmptyDestination = empty
+            } catch (failure: ProviderNoProgressException) {
+                // A stalled "wt" open can truncate an existing document before returning a descriptor.
+                if (!empty) writingEmptyDestination = false
+                throw failure
             }
         }
     }

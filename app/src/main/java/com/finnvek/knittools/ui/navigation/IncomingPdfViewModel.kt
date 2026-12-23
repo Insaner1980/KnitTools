@@ -204,28 +204,36 @@ class IncomingPdfViewModel
                         postOutcome(IncomingPdfOutcome.NotPdf)
                         return@launch
                     }
-                    analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_RAVELRY)
-                    postOutcome(IncomingPdfOutcome.Downloading)
-                    val file =
-                        try {
-                            webPdfDownloader.download(download)
-                        } catch (cancellation: CancellationException) {
-                            throw cancellation
-                        } catch (_: Exception) {
-                            null
-                        }
-                    if (file == null) {
-                        postReadFailure(requestVersion, UsageDetail.SOURCE_RAVELRY)
-                        return@launch
-                    }
-                    try {
-                        if (requestVersion == incomingRequestVersion) {
-                            receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
-                        }
-                    } finally {
-                        withContext(NonCancellable + ioDispatcher) { file.delete() }
-                    }
+                    receiveDownloadedPdf(download, fileName, requestVersion)
                 }.invokeOnCompletion { if (isPdf) incomingReceiveActive.set(false) }
+        }
+
+        private suspend fun receiveDownloadedPdf(
+            download: WebPdfDownload,
+            fileName: String,
+            requestVersion: Long,
+        ) {
+            analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_RAVELRY)
+            postOutcome(IncomingPdfOutcome.Downloading)
+            val file =
+                try {
+                    webPdfDownloader.download(download)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    null
+                }
+            if (file == null) {
+                postReadFailure(requestVersion, UsageDetail.SOURCE_RAVELRY)
+                return
+            }
+            try {
+                if (requestVersion == incomingRequestVersion) {
+                    receiveCopy(Uri.fromFile(file), fileName, requestVersion, UsageDetail.SOURCE_RAVELRY)
+                }
+            } finally {
+                withContext(NonCancellable + ioDispatcher) { AppFileStorage.deleteFile(file) }
+            }
         }
 
         private fun finishReceiving() {

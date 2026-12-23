@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.layout
 
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -63,11 +64,13 @@ internal fun AdaptiveDropdownMenu(
     var bounds by remember(root, activityRoot) { mutableStateOf(root.boundsInActivity(activityRoot)) }
     DisposableEffect(root, activityRoot) {
         val listener =
-            View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            ViewTreeObserver.OnPreDrawListener {
+                // A fold can move the dialog without changing its layout size.
                 bounds = root.boundsInActivity(activityRoot)
+                true
             }
-        root.addOnLayoutChangeListener(listener)
-        onDispose { root.removeOnLayoutChangeListener(listener) }
+        root.viewTreeObserver.addOnPreDrawListener(listener)
+        onDispose { root.viewTreeObserver.removeOnPreDrawListener(listener) }
     }
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current

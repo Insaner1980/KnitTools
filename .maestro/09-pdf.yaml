@@ -22,9 +22,9 @@ name: PDF import bookmarks annotations and export
 - tapOn: "Downloads"
 - scrollUntilVisible:
     element:
-      text: "maestro-pattern.pdf"
+      text: '${PDF_BASE}\.pdf'
     direction: DOWN
-- tapOn: "maestro-pattern.pdf"
+- tapOn: '${PDF_BASE}\.pdf'
 - assertVisible: "Maestro PDF"
 - tapOn: "Open Pattern"
 - assertVisible: "Next page"
@@ -91,6 +91,10 @@ name: PDF import bookmarks annotations and export
 - tapOn:
     text: "Downloads"
     enabled: true
-- tapOn: 'maestro-pattern-annotated\.pdf'
-- assertVisible: "maestro-pattern-annotated"
+- scrollUntilVisible:
+    element:
+      text: '${PDF_BASE}-annotated\.pdf'
+    direction: DOWN
+- tapOn: '${PDF_BASE}-annotated\.pdf'
+- assertVisible: "${PDF_BASE}-annotated"
 - assertVisible: "Page 1 of 2"

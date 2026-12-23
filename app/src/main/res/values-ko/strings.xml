@@ -357,7 +357,7 @@
     <string name="rows_in_pattern">도안의 단수</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">원하는 몸판 너비</string>
+    <string name="desired_width">원하는 너비(가장자리 코 제외)</string>
     <string name="stitch_gauge">가로 게이지</string>
     <string name="pattern_repeat_optional">한 무늬의 코 수(선택)</string>
     <string name="edge_stitches_optional">양쪽 가장자리 코 수 합계</string>

@@ -7,6 +7,7 @@ import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -34,20 +35,36 @@ class NotesDraftStorage
         @param:ApplicationContext private val context: Context,
         @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
-        internal suspend fun findRecoverable(projectId: Long): UUID? =
+        internal suspend fun claimRecoverable(projectId: Long): UUID? =
             withContext(ioDispatcher) {
-                val prefix = projectPrefix(projectId)
-                context.noBackupFilesDir
-                    .listFiles()
-                    .orEmpty()
-                    .filter { it.name.startsWith(prefix) && it.name.endsWith(".json") }
-                    .sortedByDescending(File::lastModified)
-                    .firstNotNullOfOrNull { candidate ->
-                        val key = candidate.nameWithoutExtension.removePrefix(prefix)
-                        val id = runCatching { UUID.fromString(key) }.getOrNull()
-                        id?.takeIf { read(projectId, it)?.recoverable == true }
-                    }
+                publicationLock.withLock {
+                    val previous = findRecoverable(projectId) ?: return@withLock null
+                    // The closing editor can only delete its own path after its final save.
+                    val claimed = UUID.randomUUID()
+                    Files.move(file(projectId, previous).toPath(), file(projectId, claimed).toPath(), ATOMIC_MOVE)
+                    claimed
+                }
             }
+
+        private suspend fun findRecoverable(projectId: Long): UUID? {
+            val prefix = projectPrefix(projectId)
+            var unreadable: IOException? = null
+            return context.noBackupFilesDir
+                .listFiles()
+                .orEmpty()
+                .filter { it.name.startsWith(prefix) && it.name.endsWith(".json") }
+                .sortedByDescending(File::lastModified)
+                .firstNotNullOfOrNull { candidate ->
+                    val key = candidate.nameWithoutExtension.removePrefix(prefix)
+                    val id = runCatching { UUID.fromString(key) }.getOrNull()
+                    try {
+                        id?.takeIf { read(projectId, it)?.recoverable == true }
+                    } catch (failure: IOException) {
+                        unreadable = failure
+                        null
+                    }
+                } ?: unreadable?.let { throw it }
+        }
 
         internal suspend fun read(
             projectId: Long,

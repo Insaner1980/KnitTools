@@ -72,7 +72,7 @@ class PatternPdfExporter private constructor(
                 coroutineContext.ensureActive()
                 destination.publish(context, tempFile, limits)
             } finally {
-                if (tempFile.exists() && !tempFile.delete()) tempFile.deleteOnExit()
+                AppFileStorage.deleteFile(tempFile)
             }
         }
 
@@ -211,7 +211,7 @@ class PatternPdfExporter private constructor(
                 .orEmpty()
                 .filter {
                     it.isFile && it.name.startsWith(EXPORT_TEMP_PREFIX) && it.name.endsWith(EXPORT_TEMP_SUFFIX)
-                }.forEach { it.delete() }
+                }.forEach(AppFileStorage::deleteFile)
             cacheChecked = true
         }
 

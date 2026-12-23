@@ -358,7 +358,7 @@
     <string name="rows_in_pattern">Reihen in der Anleitung</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Gewünschte Breite</string>
+    <string name="desired_width">Gewünschte Breite ohne Randmaschen</string>
     <string name="stitch_gauge">Maschendichte</string>
     <string name="pattern_repeat_optional">Rapport (optional)</string>
     <string name="edge_stitches_optional">Randmaschen gesamt</string>

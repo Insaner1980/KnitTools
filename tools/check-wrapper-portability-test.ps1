@@ -43,7 +43,13 @@ switch ($Case) {
 }
 $arguments = @('-PlanOnly', '-Label', 'value with spaces', '-AllowExternalUpload')
 if ($Name -eq 'ad') {
-    & $wrapper -ResolveOnly -NoBuild -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces') -d -t
+    if ($Case -eq 'explicit') {
+        & $wrapper -ResolveOnly:$true -NoBuild:$false -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces') -d -t
+    } elseif ($Case -eq 'inverse') {
+        & $wrapper -ResolveOnly:$false -NoBuild:$true -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces') -d -t
+    } else {
+        & $wrapper -ResolveOnly -NoBuild -ApkPath 'app path\sample.apk' -AdbArgs @('-s', 'serial with spaces') -d -t
+    }
 } else {
     & $wrapper @arguments
 }
@@ -51,7 +57,9 @@ exit $LASTEXITCODE
 '@
     $count = 0
     foreach ($name in $wrappers) {
-        foreach ($case in @('absent', 'custom', 'spaces', 'invalid', 'whitespace', 'tokens')) {
+        $cases = @('absent', 'custom', 'spaces', 'invalid', 'whitespace', 'tokens')
+        if ($name -eq 'ad') { $cases += @('explicit', 'inverse') }
+        foreach ($case in $cases) {
             foreach ($code in @(0, 7)) {
                 $result = Join-Path $fixture "result-$name-$case-$code.json"
                 try {
@@ -69,7 +77,7 @@ exit $LASTEXITCODE
                     $source = Get-Content -LiteralPath (Join-Path $project "tools\$name.ps1") -Raw
                     if ($name -eq 'ad') {
                         if ($record.Serial -cne 'serial with spaces') { throw "$name/$case lost the selected device" }
-                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', 'True', '-NoBuild:', 'True', '-ApkPath', 'app path\sample.apk', '-AdbArgs', '-d -t')
+                        $expected = @('-ProjectRoot', $project, '-ResolveOnly:', ($case -ne 'inverse').ToString(), '-NoBuild:', ($case -ne 'explicit').ToString(), '-ApkPath', 'app path\sample.apk', '-AdbArgs', '-d -t')
                     } else {
                         $command = [regex]::Match($source, '\$ProjectCheckCommand = "([^"]+)"').Groups[1].Value
                         $expected = @('-ProjectCheckCommand', $command)

@@ -13,6 +13,7 @@ import com.finnvek.knittools.data.backup.BackupException
 import com.finnvek.knittools.data.backup.BackupFormat
 import com.finnvek.knittools.data.backup.BackupProviderIo
 import com.finnvek.knittools.data.backup.BackupTables
+import com.finnvek.knittools.data.backup.ProviderNoProgressException
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.RecoverableOpenHelper
 import com.finnvek.knittools.data.storage.IncompleteDestination
@@ -162,6 +163,34 @@ class BackupRepositoryFailureTest {
                 }
             assertTrue(failure.exceptionOrNull() is IOException)
             assertEquals("other content", file.readText())
+        }
+
+    @Test fun stalledOpenOfExistingBackupReportsPossibleTruncationWithoutDeletingIt() =
+        runTest {
+            val file = temporary.newFile().apply { writeText("existing backup") }
+            val destination =
+                mockk<Uri> {
+                    every { scheme } returns "file"
+                    every { path } returns file.path
+                }
+            val provider = mockk<BackupProviderIo>()
+            val timeout = ProviderNoProgressException()
+            coEvery { provider.write(any(), any(), any(), any(), any()) } coAnswers {
+                file.writeText("")
+                throw timeout
+            }
+            val failure =
+                runCatching {
+                    IncompleteDestination.writeWithCleanup(mockk(), destination) {
+                        it.copy(provider, temporary.newFile(), 128L)
+                    }
+                }.exceptionOrNull()
+            assertTrue(failure === timeout)
+            assertEquals(
+                "Incomplete export may remain at the selected destination",
+                timeout.suppressed.single().message,
+            )
+            assertTrue(file.exists())
         }
 
     @Test fun unverifiedProviderDestinationIsNeverOpenedForWritingOrDeleted() =

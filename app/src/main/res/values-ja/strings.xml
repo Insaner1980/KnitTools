@@ -357,7 +357,7 @@
     <string name="rows_in_pattern">編み図の段数</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">希望の身幅</string>
+    <string name="desired_width">希望の幅（端目を除く）</string>
     <string name="stitch_gauge">横ゲージ</string>
     <string name="pattern_repeat_optional">1模様の目数（任意）</string>
     <string name="edge_stitches_optional">両端の端目の合計</string>

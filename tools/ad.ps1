@@ -1,12 +1,13 @@
+param(
+    [switch]$ResolveOnly,
+    [switch]$NoBuild
+)
+
 $ErrorActionPreference = 'Stop'
-$ResolveOnly = $false
-$NoBuild = $false
 $ApkPath = "app\build\outputs\apk\debug\app-debug.apk"
 $AdbArgs = @()
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -Exact ($args[$i]) {
-        '-ResolveOnly' { $ResolveOnly = $true }
-        '-NoBuild' { $NoBuild = $true }
         '-ApkPath' {
             $i++
             if ($i -ge $args.Count -or [string]::IsNullOrWhiteSpace($args[$i])) { throw '-ApkPath requires a path.' }

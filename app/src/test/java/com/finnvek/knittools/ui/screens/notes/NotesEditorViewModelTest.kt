@@ -98,7 +98,7 @@ abstract class NotesEditorTestFixture {
         draftStorage: NotesDraftStorage = mockk(relaxed = true),
         recoverableId: UUID? = null,
     ): NotesEditorViewModel {
-        coEvery { draftStorage.findRecoverable(1L) } returns recoverableId
+        coEvery { draftStorage.claimRecoverable(1L) } returns recoverableId
         return NotesEditorViewModel(repository, proManager, applicationScope, savedStateHandle, draftStorage)
             .also(editors::add)
     }

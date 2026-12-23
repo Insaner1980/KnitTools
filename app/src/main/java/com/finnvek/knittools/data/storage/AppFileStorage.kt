@@ -156,7 +156,7 @@ object AppFileStorage {
         return file.takeIf { it.isInside(rootDir) && it.isInside(context.filesDir) }
     }
 
-    private fun deleteFile(file: File) {
+    internal fun deleteFile(file: File) {
         if (file.exists() && !file.delete()) {
             file.deleteOnExit()
         }

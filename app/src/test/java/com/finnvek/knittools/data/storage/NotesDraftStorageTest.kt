@@ -20,6 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,12 +68,38 @@ class NotesDraftStorageTest {
         runTest(dispatcher) {
             val storage = NotesDraftStorage(context, dispatcher)
             assertTrue(storage.write(1, id, NotesDraft("Active", "Base")))
-            assertNull(storage.findRecoverable(1))
-            assertTrue(storage.write(1, id, NotesDraft("Final", "Base", recoverable = true)))
-            assertEquals(id, NotesDraftStorage(context, dispatcher).findRecoverable(1))
-            assertNull(storage.findRecoverable(2))
+            assertNull(storage.claimRecoverable(1))
+            val final = NotesDraft("Final", "Base", recoverable = true)
+            assertTrue(storage.write(1, id, final))
+            val claimed = requireNotNull(NotesDraftStorage(context, dispatcher).claimRecoverable(1))
+            assertTrue(claimed != id)
+            assertNull(storage.claimRecoverable(2))
+            val target = File(context.noBackupFilesDir, "notes-draft-1-$claimed.json")
+            every { constructedWith<AtomicFile>(EqMatcher(target)).readFully() } answers { target.readBytes() }
+            assertEquals(final, storage.read(1, claimed))
+            val edited = NotesDraft("New edits", "Base")
+            assertTrue(storage.write(1, claimed, edited))
             storage.delete(1, id)
-            assertNull(storage.findRecoverable(1))
+            assertEquals(edited, storage.read(1, claimed))
+            assertNull(storage.claimRecoverable(1))
+        }
+
+    @Test
+    fun unreadableNewestDraftDoesNotHideOlderRecoverableDraft() =
+        runTest(dispatcher) {
+            val storage = NotesDraftStorage(context, dispatcher)
+            val older = UUID.randomUUID()
+            val oldFile = File(context.noBackupFilesDir, "notes-draft-1-$older.json")
+            every { constructedWith<AtomicFile>(EqMatcher(oldFile)).readFully() } answers { oldFile.readBytes() }
+            assertTrue(storage.write(1, older, NotesDraft("Recover me", "Base", recoverable = true)))
+            assertTrue(oldFile.setLastModified(1000L))
+            val newest = File(context.noBackupFilesDir, "notes-draft-1-$id.json")
+            newest.writeText("unreadable")
+            every { constructedWith<AtomicFile>(EqMatcher(newest)).readFully() } throws IOException("read failed")
+
+            val claimed = requireNotNull(storage.claimRecoverable(1))
+            assertTrue(File(context.noBackupFilesDir, "notes-draft-1-$claimed.json").readText().contains("Recover me"))
+            assertTrue(newest.exists())
         }
 
     @Test

@@ -50,6 +50,8 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
       const streamWrite = /\bput(?:ParcelableArrayList)?Extra\s*\(\s*Intent\.EXTRA_STREAM\b/;
       const directStream = /(?<!\w)(?<!\.\s*)(?:this(?:@apply)?\s*\.\s*)?(?!Intent\s*\()(?:\w+\s*\([^()]*\)\s*\??\.\s*)*put(?:ParcelableArrayList)?Extra\s*\(\s*Intent\.EXTRA_STREAM\b/;
       if (!streamWrite.test(later) && !streamWrite.test(aliasWrites) &&
+          !hasBulkStream(shareBlock, knownReceiver || bareNamed) &&
+          !hasBulkStream(later, false) && !hasBulkStream(aliasWrites, false) &&
           !(knownReceiver || bareNamed ? directStream : streamWrite).test(flattenChainArguments(shareBlock))) return [];
 
       // Preserve source offsets when normalizing explicit writes to the apply receiver.
@@ -131,11 +133,23 @@ export const androidUriShareWithoutClipData: MatcherPlugin = {
   },
 };
 
-function blockEnd(code: string, start: number): number {
+function hasBulkStream(code: string, directOnly: boolean): boolean {
+  const calls = directOnly
+    ? /(?<!\w)(?<!\.\s*)(?:this(?:@apply)?\s*\.\s*)?(?:putExtras|replaceExtras)\s*\(/g
+    : /\b(?:putExtras|replaceExtras)\s*\(/g;
+  for (const call of code.matchAll(calls)) {
+    const start = call.index + call[0].length;
+    const end = blockEnd(code, start, "(", ")");
+    if (/\bIntent\.EXTRA_STREAM\b/.test(code.slice(start, end))) return true;
+  }
+  return false;
+}
+
+function blockEnd(code: string, start: number, open = "{", close = "}"): number {
   let depth = 0;
   for (let cursor = start; cursor < code.length; cursor++) {
-    if (code[cursor] === "{") depth++;
-    if (code[cursor] === "}" && --depth < 0) return cursor;
+    if (code[cursor] === open) depth++;
+    if (code[cursor] === close && --depth < 0) return cursor;
   }
   return code.length;
 }
@@ -289,7 +303,12 @@ function namedIntentWrites(code: string, receiver: string, visible = code): stri
     .join(" ");
   return scoped + [...flattenChainArguments(tail).matchAll(writes)]
     .filter((write) => targetsReceiver(write[1] ?? write[2], write.index))
-    .map((write) => write[0]).join(" ");
+    .map((write) => {
+      const bulk = /\b(?:putExtras|replaceExtras)\s*\(/.exec(write[0]);
+      if (!bulk) return write[0];
+      const start = write.index + bulk.index + bulk[0].length;
+      return tail.slice(write.index, blockEnd(tail, start, "(", ")") + 1);
+    }).join(" ");
 }
 
 function intentStart(prefix: string): number {
@@ -378,7 +397,7 @@ function mayMutateUri(code: string, between: string, uri: string, prefix: string
         const body = declaration[0].endsWith("=")
           ? expressionBody(code, start)
           : code.slice(start, blockEnd(code, start));
-        pending.push({ body, context: bound });
+        pending.push({ body: withoutUnusedFunctions(body), context: bound });
       }
     }
   }

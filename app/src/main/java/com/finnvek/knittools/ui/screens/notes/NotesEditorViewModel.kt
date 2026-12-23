@@ -556,7 +556,7 @@ class NotesEditorViewModel
             val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
             val draftKeys = listOf(NOTES_DRAFT_FILE_ID_KEY, NOTES_DRAFT_PATCH_KEY, NOTES_DRAFT_KEY)
             if (draftKeys.none(savedStateHandle::contains)) {
-                draftStorage.findRecoverable(loadedProjectId)?.let {
+                draftStorage.claimRecoverable(loadedProjectId)?.let {
                     savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString()
                 }
             }
@@ -598,7 +598,9 @@ class NotesEditorViewModel
             val fileId = draftFileId ?: return
             savedStateHandle.remove<String>(NOTES_DRAFT_FILE_ID_KEY)
             applicationScope.launch {
-                draftFileMutex.withLock { draftStorage.delete(loadedProjectId, fileId) }
+                draftFileMutex.withLock {
+                    NotesDraftStorage.publicationLock.withLock { draftStorage.delete(loadedProjectId, fileId) }
+                }
             }
         }
 

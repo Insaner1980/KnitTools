@@ -358,7 +358,7 @@
     <string name="rows_in_pattern">Pinde i opskriften</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Ønsket bredde</string>
+    <string name="desired_width">Ønsket bredde uden kantmasker</string>
     <string name="stitch_gauge">Maskefasthed</string>
     <string name="pattern_repeat_optional">Mønsterrapport (valgfrit)</string>
     <string name="edge_stitches_optional">Kantmasker i alt</string>

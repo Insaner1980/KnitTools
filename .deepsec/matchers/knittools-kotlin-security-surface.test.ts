@@ -176,6 +176,12 @@ test("destructuring between URI captures can rebind their root", () => {
   assert.deepEqual(androidUriShareWithoutClipData.match(before, productionPath), []);
 });
 
+function appendToApply(source: string, statement: string): string {
+  const block = source.trimEnd();
+  assert.ok(block.endsWith("}"));
+  return block.slice(0, -1) + statement + " }";
+}
+
 test("the labeled apply receiver owns its grants and later mutations", () => {
   const safe = `Intent(Intent.ACTION_SEND).apply {
     this@apply.putExtra(Intent.EXTRA_STREAM, uri)
@@ -185,7 +191,7 @@ test("the labeled apply receiver owns its grants and later mutations", () => {
   assert.deepEqual(androidUriShareWithoutClipData.match(safe, productionPath), []);
   const plain = safe.replaceAll("this@apply.", "");
   for (const change of ["flags = 0", "clipData = null", "putExtra(Intent.EXTRA_STREAM, other)"]) {
-    const changed = plain.replace("}", "this@apply." + change + " }");
+    const changed = appendToApply(plain, "this@apply." + change);
     assert.equal(androidUriShareWithoutClipData.match(changed, productionPath).length, 1, change);
   }
 });
@@ -496,7 +502,7 @@ test("writes through aliases can invalidate the sharing receiver", () => {
     clipData = ClipData.newRawUri("PDF", uri);
   }`;
   for (const write of ["setFlags(0)", "clipData = null", "putExtra(Intent.EXTRA_STREAM, other)"]) {
-    const inside = safe.replace("}", "val copy = this; copy." + write + " }");
+    const inside = appendToApply(safe, "val copy = this; copy." + write);
     const after = safe + "\nval copy = outgoing; copy." + write;
     assert.equal(androidUriShareWithoutClipData.match(inside, productionPath).length, 1);
     assert.equal(androidUriShareWithoutClipData.match(after, productionPath).length, 1);
@@ -590,7 +596,7 @@ test("nullable aliases inside and after apply still refer to the outgoing intent
     clipData = ClipData.newRawUri("PDF", uri);
   }`;
   for (const content of [
-    safe.replace("}", "val copy: Intent? = this; copy?.setFlags(0) }"),
+    appendToApply(safe, "val copy: Intent? = this; copy?.setFlags(0)"),
     safe + "\nval copy: android.content.Intent? = outgoing; copy?.setFlags(0)",
   ]) {
     assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);
@@ -703,7 +709,7 @@ test("deferred alias changes do not take effect at declaration time", () => {
   assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);
   assert.equal(androidUriShareWithoutClipData.match(content.replace("((outgoing))", "outgoing"), productionPath).length, 1);
   assert.deepEqual(androidUriShareWithoutClipData.match(content.replace("((outgoing))", "(other)"), productionPath), []);
-  const inside = content.split("  var copy")[0].replace("}", "val copy = (this); copy.setFlags(0) }");
+  const inside = appendToApply(content.split("  var copy")[0], "val copy = (this); copy.setFlags(0)");
   assert.equal(androidUriShareWithoutClipData.match(inside, productionPath).length, 1);
 });
 
@@ -855,6 +861,23 @@ test("nested call arguments preserve direct and named chain receivers", () => {
   assert.deepEqual(androidUriShareWithoutClipData.match(other, productionPath), []);
 });
 
+test("stream payloads in bulk extras belong to the receiving intent", () => {
+  const match = (body: string) => androidUriShareWithoutClipData.match(
+    "Intent(Intent.ACTION_SEND).apply { " + body + " }", productionPath,
+  );
+  for (const method of ["putExtras", "replaceExtras"]) {
+    const bulk = method + "(Bundle().apply { putParcelable(Intent.EXTRA_STREAM, uri) })";
+    assert.equal(match(bulk).length, 1);
+    assert.equal(match("this@apply." + bulk).length, 1);
+    assert.deepEqual(match("other." + bulk), []);
+    assert.equal(match("val alias = this; alias." + bulk).length, 1);
+    const later = "val send = Intent(Intent.ACTION_SEND).apply {}; send." + bulk;
+    assert.equal(androidUriShareWithoutClipData.match(later, productionPath).length, 1);
+    assert.deepEqual(match(method + "(Bundle().apply { putString(Intent.EXTRA_TEXT, text) })"), []);
+    assert.deepEqual(match(method + "(bundle); other.putExtra(Intent.EXTRA_STREAM, uri)"), []);
+  }
+});
+
 test("initialization before a read-only local call does not change URI identity", () => {
   const safe = `fun share() {
     var selected = original
@@ -867,6 +890,10 @@ test("initialization before a read-only local call does not change URI identity"
     }
   }`;
   assert.deepEqual(androidUriShareWithoutClipData.match(safe, productionPath), []);
+  const nested = safe.replace("print(selected)", "fun unused() { selected = replacement }; print(selected)");
+  assert.deepEqual(androidUriShareWithoutClipData.match(nested, productionPath), []);
+  const called = nested.replace("print(selected)", "unused()");
+  assert.equal(androidUriShareWithoutClipData.match(called, productionPath).length, 1);
   const changed = safe.replace("print(selected)", "selected = replacement");
   assert.equal(androidUriShareWithoutClipData.match(changed, productionPath).length, 1);
 });

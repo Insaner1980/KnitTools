@@ -52,7 +52,7 @@ internal data class PatternPdfDestination(
         val copy = File(directory, UUID.randomUUID().toString() + ".pdf")
         if (!completed.renameTo(copy)) throw IOException("Could not stage PDF for sharing")
         return runCatching { AppFileStorage.fileProviderUri(context, copy, displayName) }
-            .onFailure { copy.delete() }
+            .onFailure { AppFileStorage.deleteFile(copy) }
             .getOrThrow()
     }
 
@@ -148,7 +148,7 @@ internal data class PatternPdfDestination(
 
         fun additionalVolumes(context: Context): Map<String, String> {
             val storage = context.getSystemService(StorageManager::class.java) ?: return emptyMap()
-            val mounted = MediaStore.getExternalVolumeNames(context)
+            val mounted: Set<String> = MediaStore.getExternalVolumeNames(context)
             return buildMap {
                 for (device in storage.storageVolumes) {
                     if (device.isPrimary || device.state != Environment.MEDIA_MOUNTED) continue
@@ -167,7 +167,9 @@ internal data class PatternPdfDestination(
         fun pruneShares(cache: File) {
             val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
             File(cache, SHARE_DIRECTORY).listFiles()?.forEach { file ->
-                if (file.isFile && file.extension == "pdf" && file.lastModified() < cutoff) file.delete()
+                if (file.isFile && file.extension == "pdf" && file.lastModified() < cutoff) {
+                    AppFileStorage.deleteFile(file)
+                }
             }
         }
     }

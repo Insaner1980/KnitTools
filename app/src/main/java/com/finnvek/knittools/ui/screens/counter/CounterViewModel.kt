@@ -2252,18 +2252,7 @@ class CounterViewModel
             val actionVersion = ++counterActionVersion
             val stitchVersion = stitchActionVersion
             launchProjectContentMutation {
-                val changed =
-                    try {
-                        counterWriteMutex.withLock {
-                            repository.applyMainCounterChange(projectId, MainCounterChange.Undo)
-                        }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        projectContentErrorsChannel.send(Unit)
-                        false
-                    }
-                if (changed) {
+                if (applyUndo(projectId)) {
                     updateSelectedProjectState(projectId, selectionVersion) {
                         it.withCommittedCounterAction(actionVersion)
                     }
@@ -2301,6 +2290,18 @@ class CounterViewModel
                 true
             }
         }
+
+        private suspend fun applyUndo(projectId: Long): Boolean =
+            try {
+                counterWriteMutex.withLock {
+                    repository.applyMainCounterChange(projectId, MainCounterChange.Undo)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                projectContentErrorsChannel.send(Unit)
+                false
+            }
 
         fun reset() {
             val state = _uiState.value

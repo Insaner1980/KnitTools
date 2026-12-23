@@ -191,6 +191,24 @@ class DatabaseCorruptionPreservationTest {
                 assertArrayEquals(originalBytes, original.readBytes())
                 assertEquals("[]", RecoverableOpenHelper.attachmentInventory(published).readText())
                 assertEquals("Recovered fixture", database.counterProjectDao().getProject(projectId)?.name)
+                database.close()
+
+                val reopened =
+                    Room
+                        .databaseBuilder(context, KnitToolsDatabase::class.java, original.path)
+                        .openHelperFactory { configuration ->
+                            RecoverableOpenHelper(
+                                configuration,
+                                syncDirectory = { throw ErrnoException("fsync", OsConstants.EIO) },
+                            )
+                        }.build()
+                try {
+                    val restarted = reopened.openHelper as RecoverableOpenHelper
+                    assertThrows(ErrnoException::class.java) { restarted.confirmPublication() }
+                    assertEquals("Recovered fixture", reopened.counterProjectDao().getProject(projectId)?.name)
+                } finally {
+                    reopened.close()
+                }
             } finally {
                 database.close()
                 directory.deleteRecursively()

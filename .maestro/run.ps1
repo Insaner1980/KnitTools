@@ -46,16 +46,17 @@ try {
     $flows = @(($flowNames | Sort-Object) | ForEach-Object {
         Get-Item -LiteralPath (Join-Path $PSScriptRoot $_) | Select-Object -ExpandProperty FullName
     })
+    $pdfBase = "Kt" + [Guid]::NewGuid().ToString("N").Substring(0, 12)
     if (!$Onboarding) {
-        & adb -s $Device push .maestro/fixtures/maestro-pattern.pdf /sdcard/Download/maestro-pattern.pdf
+        & adb -s $Device push .maestro/fixtures/maestro-pattern.pdf /sdcard/Download/${pdfBase}.pdf
         if ($LASTEXITCODE -ne 0) { throw 'Could not copy the PDF fixture.' }
-        & adb -s $Device shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/maestro-pattern.pdf
+        & adb -s $Device shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/${pdfBase}.pdf
         if ($LASTEXITCODE -ne 0) { throw 'Could not register the PDF fixture.' }
     }
     $reportDir = "reports/maestro/runs/$suite-$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff')"
     New-Item -ItemType Directory -Path $reportDir | Out-Null
     try {
-        & maestro --device $Device test --no-reinstall-driver --test-output-dir $reportDir --format junit --output "$reportDir/result.xml" @flows
+        & maestro --device $Device test -e "PDF_BASE=$pdfBase" --no-reinstall-driver --test-output-dir $reportDir --format junit --output "$reportDir/result.xml" @flows
         if ($LASTEXITCODE -ne 0) { throw "Maestro $suite suite failed. See $reportDir/." }
     } finally {
         # Release the Android UiAutomation connection held by Maestro's instrumentation target.

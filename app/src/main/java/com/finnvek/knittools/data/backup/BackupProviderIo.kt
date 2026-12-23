@@ -483,7 +483,7 @@ private class AndroidBackupProviderHandle(
     override fun closeWithError() = descriptor.closeWithError("Backup transfer failed")
 }
 
-private class ProviderNoProgressException(
+internal class ProviderNoProgressException(
     cause: Throwable? = null,
 ) : IOException("Provider made no progress", cause)
 

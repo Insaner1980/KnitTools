@@ -368,7 +368,7 @@
     <string name="rows_in_pattern">Rows in pattern</string>
 
     <!-- Cast On Calculator -->
-    <string name="desired_width">Desired body width</string>
+    <string name="desired_width">Desired width excluding edge stitches</string>
     <string name="stitch_gauge">Stitch gauge</string>
     <string name="pattern_repeat_optional">Pattern repeat (optional)</string>
     <string name="edge_stitches_optional">Edge stitches total</string>

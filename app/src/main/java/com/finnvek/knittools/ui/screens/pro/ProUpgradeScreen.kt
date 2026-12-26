@@ -61,6 +61,7 @@ import com.finnvek.knittools.ui.layout.LocalAdaptiveContentSize
 import com.finnvek.knittools.ui.screens.onboarding.OnboardingPreview
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.IllustrationDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,7 +152,6 @@ fun ProUpgradeScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ProFreeForeverSection()
             if (proStateReady) ProRestoreButton(isRestoring = isRestoring, onRestore = viewModel::restorePurchases)
-            ProDemoControl(proState.status, viewModel::activateDemo, viewModel::deactivateDemo)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
@@ -199,10 +199,6 @@ private fun ProStatusPill(proState: ProState) {
                 stringResource(R.string.pro_status_trial_ended)
             }
 
-            ProStatus.DEMO -> {
-                stringResource(R.string.pro_demo_active)
-            }
-
             ProStatus.PRO_PURCHASED -> {
                 stringResource(R.string.pro_page_purchased)
             }
@@ -237,7 +233,10 @@ private fun ProPurchaseSection(
         if (!proStateReady) {
             if (purchaseQueryFailed) {
                 ProStatusMessage(messageRes = R.string.generic_error_unknown)
-                TextButton(onClick = onRetryPurchaseState) { Text(stringResource(R.string.retry)) }
+                TextButton(
+                    colors = actionTextButtonColors(),
+                    onClick = onRetryPurchaseState,
+                ) { Text(stringResource(R.string.retry)) }
                 ProRestoreButton(isRestoring = isRestoring, onRestore = onRestore)
             } else {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
@@ -287,6 +286,7 @@ private fun ProRestoreButton(
     onRestore: () -> Unit,
 ) {
     TextButton(
+        colors = actionTextButtonColors(),
         onClick = onRestore,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         enabled = !isRestoring,

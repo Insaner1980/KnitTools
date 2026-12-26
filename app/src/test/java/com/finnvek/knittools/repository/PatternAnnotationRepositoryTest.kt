@@ -1,6 +1,7 @@
 package com.finnvek.knittools.repository
 
 import com.finnvek.knittools.data.local.PatternAnnotationDao
+import com.finnvek.knittools.data.local.PatternAnnotationTextConflict
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES
@@ -78,6 +79,19 @@ class PatternAnnotationRepositoryTest {
                     assertEquals(updated.toEntity(), dao.getPageBounded(original.layerId, original.page).single())
                 }
             }
+        }
+
+    @Test
+    fun `redo clear rejects a page with a new annotation from another viewer`() =
+        runTest {
+            val original = annotation(id = 77L, layerId = 100L, zIndex = 0L).toEntity()
+            val expected = DeletedPatternAnnotations(listOf(original))
+            val rows = listOf(original, original.copy(id = 78L, zIndex = 1L))
+            val repository = PatternAnnotationRepository(FakePatternAnnotationDao(rows))
+
+            val result = runCatching { repository.clearPage(original.layerId, original.page, expected) }
+
+            assertTrue(result.exceptionOrNull() is PatternAnnotationTextConflict)
         }
 
     @Test

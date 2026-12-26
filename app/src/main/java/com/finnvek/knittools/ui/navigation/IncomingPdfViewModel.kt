@@ -15,6 +15,7 @@ import com.finnvek.knittools.data.remote.WebPdfDownload
 import com.finnvek.knittools.data.remote.WebPdfDownloader
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
+import com.finnvek.knittools.data.storage.SHARED_FILE_PREFIX
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.CounterProject
@@ -449,10 +450,13 @@ class IncomingPdfViewModel
                 .takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
                 .trimEnd()
 
-        /**
-         * Siivous sovelluksen elinkaaren scopessa: ViewModelin poistuminen ei saa keskeyttää sitä,
-         * koska pattern_pdfs/0-hakemiston orpoja ei siivota myöhemmin.
-         */
+        override fun onCleared() {
+            val pendingPdf = mutablePending.value ?: return
+            if (!mutableBusy.value && pendingPdf.localUri.substringAfterLast('/').startsWith(SHARED_FILE_PREFIX)) {
+                deleteUnusedCopy(pendingPdf)
+            }
+        }
+
         private fun deleteUnusedCopy(pdf: IncomingPdf?) {
             pdf ?: return
             applicationScope.launch {

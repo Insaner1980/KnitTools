@@ -15,6 +15,7 @@ object MeasurementNumberFormatter {
         value: Double,
         locale: Locale,
         maximumFractionDigits: Int = 2,
+        grouping: Boolean = true,
     ): String {
         require(value.isFinite())
         require(maximumFractionDigits >= 0)
@@ -28,6 +29,7 @@ object MeasurementNumberFormatter {
         return NumberFormat
             .getNumberInstance(locale)
             .apply {
+                isGroupingUsed = grouping
                 minimumFractionDigits = 0
                 this.maximumFractionDigits = fractionalDigits
                 roundingMode = RoundingMode.HALF_UP

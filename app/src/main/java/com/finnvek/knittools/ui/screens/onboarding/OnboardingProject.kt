@@ -30,6 +30,7 @@ import com.finnvek.knittools.ui.components.NumberInputField
 import com.finnvek.knittools.ui.components.NumberInputOptions
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 
 @Composable
 internal fun JourneyProject(
@@ -84,6 +85,7 @@ internal fun JourneyProject(
     Column(verticalArrangement = Arrangement.spacedBy(ComponentDimens.CompactSpacing)) {
         val optionsOpen = draft.showOptions || target == TargetInput.Invalid
         TextButton(
+            colors = actionTextButtonColors(),
             onClick = { actions.edit { it.copy(showOptions = !it.showOptions) } },
             enabled = !busy && target != TargetInput.Invalid,
             contentPadding = ComponentDimens.FlushTextButtonPadding,
@@ -119,11 +121,16 @@ internal fun JourneyProject(
             )
         }
         if (actions.cancelPdfCopy != null) {
-            TextButton(onClick = actions.cancelPdfCopy, contentPadding = ComponentDimens.FlushTextButtonPadding) {
+            TextButton(
+                colors = actionTextButtonColors(),
+                onClick = actions.cancelPdfCopy,
+                contentPadding = ComponentDimens.FlushTextButtonPadding,
+            ) {
                 Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
             }
         } else if (draft.pdfUri == null) {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = actions.selectPdf,
                 enabled = !busy,
                 contentPadding = ComponentDimens.FlushTextButtonPadding,
@@ -155,11 +162,13 @@ private fun JourneyAttachedPdf(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(ComponentDimens.ContentSpacing)) {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = actions.selectPdf,
                 enabled = !busy,
                 contentPadding = ComponentDimens.FlushTextButtonPadding,
             ) { Text(stringResource(R.string.journey_change_pdf)) }
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = actions.removePdf,
                 enabled = !busy,
                 contentPadding = ComponentDimens.FlushTextButtonPadding,

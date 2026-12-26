@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d %% från överkanten. Följning pausad.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">När du ändrar huvudräknaren flyttas läslinjen i mönstret.</string>
+    <string name="pattern_follow_explanation">När följning är aktiverad flyttas läslinjen när du ändrar huvudräknaren.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Använd två kända lägen för att passa in linjen i diagrammet.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
@@ -66,7 +66,7 @@
     <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
     <string name="pattern_follow_paused_page">Följningen pausades eftersom du bytte sida.</string>
     <!-- Kohdistuksen otsikko kierroslaskurille. -->
-    <string name="pattern_align_rounds">Passa in två rundvarv</string>
+    <string name="pattern_align_rounds">Passa in två omgångar</string>
     <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
     <string name="pattern_align_counts">Passa in två räknarvärden</string>
     <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
@@ -82,13 +82,13 @@
     <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
     <string name="pattern_calibration_step_first">Steg 1. Flytta läslinjen till ett känt varv i diagrammet och ange varvnumret. Huvudräknaren ändras inte.</string>
     <string name="pattern_calibration_step_last">Steg 2. Flytta läslinjen till ett annat känt varv och ange varvnumret.</string>
-    <string name="pattern_calibration_step_first_round">Steg 1. Flytta läslinjen till ett känt varv och ange varvnumret. Huvudräknaren ändras inte.</string>
-    <string name="pattern_calibration_step_last_round">Steg 2. Flytta läslinjen till ett annat känt varv och ange varvnumret.</string>
+    <string name="pattern_calibration_step_first_round">Steg 1. Flytta läslinjen till en känd omgång och ange omgångens nummer. Huvudräknaren ändras inte.</string>
+    <string name="pattern_calibration_step_last_round">Steg 2. Flytta läslinjen till en annan känd omgång och ange omgångens nummer.</string>
     <string name="pattern_calibration_step_first_position">Steg 1. Flytta läslinjen till ett känt ställe i diagrammet och ange dess nummer. Huvudräknaren ändras inte.</string>
     <string name="pattern_calibration_step_last_position">Steg 2. Flytta läslinjen till ett annat känt ställe och ange dess nummer.</string>
     <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
     <string name="pattern_calibration_same_row_position">Flytta läslinjen till ett annat varv innan du sparar.</string>
-    <string name="pattern_calibration_same_round_position">Flytta läslinjen till ett annat varv innan du sparar.</string>
+    <string name="pattern_calibration_same_round_position">Flytta läslinjen till en annan omgång innan du sparar.</string>
     <string name="pattern_calibration_same_position">Flytta läslinjen till ett annat ställe innan du sparar.</string>
 
     <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
@@ -102,7 +102,7 @@
     <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_row">Andra varvets nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
-    <string name="pattern_calibration_retained_round">Andra varvets nummer %1$s</string>
+    <string name="pattern_calibration_retained_round">Andra omgångens nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_repeat">Andra upprepningens nummer %1$s</string>
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
@@ -112,9 +112,9 @@
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
     <string name="pattern_calibration_position_other_row">Flytta läslinjen till ett annat känt varv.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
-    <string name="pattern_calibration_position_round">Flytta läslinjen till ett känt varv.</string>
+    <string name="pattern_calibration_position_round">Flytta läslinjen till en känd omgång.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
-    <string name="pattern_calibration_position_other_round">Flytta läslinjen till ett annat känt varv.</string>
+    <string name="pattern_calibration_position_other_round">Flytta läslinjen till en annan känd omgång.</string>
     <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
     <string name="pattern_calibration_position_point">Flytta läslinjen till en känd position.</string>
     <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->

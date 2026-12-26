@@ -54,7 +54,7 @@ object InsightsDimens {
     val HeroSecondaryNumberFontSize = 46.sp
     val HeroSecondaryUnitFontSize = 20.sp
     val HeroUnitToMinutesSpacing = 11.dp
-    val HeroNumberLetterSpacing = (-0.055f).em
+    val HeroNumberLetterSpacing = 0.em
 
     // Tilastorivi
     val StatsRowTopPadding = 16.dp

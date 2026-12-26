@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Continuar o crochê</string>
     <string name="section_active">Ativos</string>
     <string name="section_completed">Concluídos</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Concluído</string>
     <string name="new_project">Novo projeto</string>
     <string name="new_project_name_format">Projeto %1$d</string>
     <string name="create_project">Criar projeto</string>
@@ -107,7 +109,7 @@
     <string name="no_active_projects">Sem projetos ativos</string>
     <string name="no_completed_projects">Ainda não há projetos concluídos</string>
     <string name="delete_project">Excluir</string>
-    <string name="delete_project_message">%s será excluído junto com todos os dados do projeto, incluindo contadores, anotações, fotos e histórico de sessões. Não é possível desfazer essa ação.</string>
+    <string name="delete_project_message">%s será excluído junto com todos os dados do projeto, incluindo contadores, notas, fotos e histórico de sessões. Não é possível desfazer essa ação.</string>
     <string name="delete_project_title">Excluir o projeto?</string>
     <string name="complete_project">Concluir</string>
     <string name="reactivate_project">Reativar</string>
@@ -151,6 +153,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Pontos por carreira</string>
+    <string name="stitches_per_round">Pontos por volta</string>
     <string name="stitches_in_row_label">Pontos em uma carreira</string>
     <string name="stitches_in_round_label">Pontos em uma volta</string>
     <string name="stitches_per_row_remove">Remover</string>
@@ -166,7 +169,7 @@
     <string name="pattern_show_reading_line">Mostrar linha de leitura</string>
     <string name="pattern_hide_reading_line">Ocultar linha de leitura</string>
     <string name="pattern_clear_row_mark">Limpar marcador do contador</string>
-    <string name="pattern_clear_page_marks">Limpar marcadores da página</string>
+    <string name="pattern_clear_page_marks">Limpar marcadores do contador na página</string>
     <string name="pattern_calibrate_rows">Alinhar duas carreiras</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Número da primeira carreira</string>
@@ -238,6 +241,7 @@
     <string name="pattern_image_error_image_too_large">Uma imagem excede o limite de 25 MiB.</string>
     <string name="pattern_image_error_total_too_large">As imagens selecionadas excedem o limite total de 200 MiB.</string>
     <string name="pattern_image_error_unsupported">Remova a imagem incompatível antes de criar o PDF.</string>
+    <string name="pattern_image_missing_restored_pages">Não foi possível restaurar todas as páginas. Adicione novamente as imagens que faltam e confira a ordem das páginas antes de criar o PDF.</string>
     <string name="pattern_image_error_unreadable">Não foi possível ler uma imagem. A seleção anterior foi mantida.</string>
     <string name="pattern_image_error_animated">Imagens animadas não são compatíveis.</string>
     <string name="pattern_image_error_low_storage">Não há espaço livre suficiente para criar este PDF.</string>
@@ -281,11 +285,11 @@
     <string name="status_in_stash">Em estoque</string>
     <string name="status_in_use">Em uso</string>
     <string name="status_finished">Esgotado</string>
-    <string name="yarn_not_linked">Não associado</string>
+    <string name="yarn_not_linked">Não vinculado</string>
     <string name="yarn_card_project_format">Projeto: %1$s</string>
     <string name="yarn_details_title">Detalhes</string>
     <string name="yarn_details_empty_body">Marca, espessura, cor e lote são opcionais. Adicione apenas o que ajuda este projeto.</string>
-    <string name="delete_yarn_card_message">Não é possível desfazer essa ação. Os projetos que usam esse fio mantêm suas próprias anotações sobre o fio.</string>
+    <string name="delete_yarn_card_message">Não é possível desfazer essa ação. Os projetos que usam esse fio mantêm suas próprias notas sobre o fio.</string>
     <string name="delete_yarn_card_title">Excluir a ficha de fio?</string>
     <string name="delete_yarn_cards_title">Excluir as fichas de fio?</string>
     <plurals name="skein_count">
@@ -321,7 +325,7 @@
     <string name="counter_increase_named">Aumentar %1$s</string>
     <string name="counter_actions">Ações de %1$s</string>
     <string name="counter_add_row">Adicionar carreira</string>
-    <string name="counter_decrease_row">Remover carreira</string>
+    <string name="counter_decrease_row">Subtrair carreira</string>
     <string name="counter_undo_last_change">Desfazer última alteração</string>
     <string name="counter_target_remaining_format">Por fazer: %1$s</string>
     <string name="counter_target_of_format">de %1$d</string>
@@ -348,6 +352,10 @@
     <string name="tool_result_placeholder">Preencha os campos para ver o resultado</string>
     <string name="invalid_input">Entrada inválida</string>
     <string name="field_example_format">ex.: %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Fácil de memorizar</string>
     <string name="balanced">Equilibrado</string>
     <string name="total_stitches_format">Total: %1$d %2$s</string>
@@ -366,7 +374,7 @@
 
     <!-- Cast On Calculator -->
     <string name="desired_width">Largura desejada sem os pontos de borda</string>
-    <string name="stitch_gauge">Densidade de pontos</string>
+    <string name="stitch_gauge">Amostra em pontos</string>
     <string name="pattern_repeat_optional">Repetição do motivo (opcional)</string>
     <string name="edge_stitches_optional">Total de pontos de borda</string>
     <plurals name="stitches_result">
@@ -383,7 +391,7 @@
     <string name="length_per_skein">Comprimento por novelo</string>
     <string name="weight_per_skein">Peso por novelo</string>
     <string name="total_weight">Peso dos novelos inteiros: %s g</string>
-    <string name="extra_skein_note">Considere fio extra — os lotes de tingimento podem variar</string>
+    <string name="extra_skein_note">Preveja fio extra, se necessário, e confira se os lotes de tingimento são iguais.</string>
 
     <!-- Needle Sizes -->
     <string name="search_size">Buscar tamanho…</string>
@@ -402,7 +410,7 @@
     <string name="settings_section_pro">PRO</string>
     <string name="settings_section_data">Backup</string>
     <string name="settings_section_info">Ajuda e suporte</string>
-    <string name="help_and_guide">Ajuda on-line</string>
+    <string name="help_and_guide">Ajuda online</string>
     <string name="external_link_description">abre no navegador</string>
     <string name="settings_language">Idioma do aplicativo</string>
     <string name="settings_language_change_hint">A alteração é aplicada imediatamente</string>
@@ -485,8 +493,8 @@
     <string name="yarn_card_fallback_name">Ficha de fio</string>
 
     <!-- Widget -->
-    <string name="widget_name">Contador de carreiras</string>
-    <string name="widget_description">Widget do contador de carreiras para o projeto ativo</string>
+    <string name="widget_name">Contador do projeto</string>
+    <string name="widget_description">Widget do contador para o projeto ativo</string>
     <string name="widget_pro_required">Obtenha o Pro para usar o widget</string>
 
     <!-- Hubs -->
@@ -502,9 +510,9 @@
     <string name="library_my_collection">Minha coleção</string>
     <string name="library_reference">Referência</string>
     <string name="desc_saved_patterns">Receitas salvas de sites e arquivos PDF</string>
-    <string name="desc_my_yarn">Notas de fio, quantidades e projetos associados</string>
+    <string name="desc_my_yarn">Notas de fio, quantidades e projetos vinculados</string>
     <string name="desc_all_photos">Fotos de progresso de todos os seus projetos</string>
-    <string name="empty_all_photos">As fotos que tirar nos seus projetos aparecem aqui.</string>
+    <string name="empty_all_photos">As fotos que você tirar nos seus projetos aparecem aqui.</string>
 
     <!-- Insights -->
     <!-- Insights: kestot, hero ja kaavio -->
@@ -571,7 +579,7 @@
     <string name="insights_chart_a11y_monthly">Tempo mensal dedicado a %1$s, %2$s, %3$s, mais longo %4$s</string>
     <string name="insights_chart_a11y_next">Próxima barra</string>
     <string name="insights_chart_a11y_previous">Barra anterior</string>
-    <string name="insights_empty_title">Ainda sem tempo nas agulhas.</string>
+    <string name="insights_empty_title">Ainda não há tempo registrado.</string>
     <string name="insights_empty_body">Abra um projeto e inicie uma sessão de trabalho para registrar seu tempo aqui.</string>
     <string name="insights_nothing_yet_week">Ainda nada esta semana.</string>
     <string name="insights_no_sessions_week">Nenhuma sessão de trabalho esta semana.</string>
@@ -580,9 +588,9 @@
     <string name="insights_nothing_yet_all_time">Ainda nada.</string>
     <string name="insights_no_sessions_all_time">Ainda não há sessões de trabalho.</string>
     <string name="insights_pro_chart_title">Veja a sua atividade ao longo do tempo</string>
-    <string name="insights_pro_chart_body">O Pro agrupa o tempo registrado em gráficos diários, semanais ou mensais e adiciona sua sequência de atividade.</string>
+    <string name="insights_pro_chart_body">O Pro agrupa o tempo registrado em gráficos diários, semanais ou mensais e adiciona sua sequência de dias.</string>
     <string name="all_projects">Todos os projetos</string>
-    <string name="insights_all_time">Sempre</string>
+    <string name="insights_all_time">Todo o período</string>
     <string name="insights_this_week">Esta semana</string>
     <string name="insights_this_month">Este mês</string>
     <string name="relative_time_today">hoje</string>
@@ -599,7 +607,7 @@
 
     <!-- Gauge Calculator — swatch section -->
     <string name="your_gauge_section">Sua amostra</string>
-    <string name="measure_swatch">Medir amostra</string>
+    <string name="measure_swatch">Usar as medidas da amostra</string>
     <string name="enter_directly">Digitar diretamente</string>
     <string name="measured_width">Largura medida</string>
     <string name="stitch_count_in_swatch">Pontos na amostra</string>
@@ -608,6 +616,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">Tabelas de tamanhos</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Deslize para o lado para ver todas as medidas.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Manga</string>
     <string name="size_chart_sleeve_note">Manga: do punho à axila.</string>
@@ -679,7 +689,7 @@
     <string name="step_size">Tamanho do passo</string>
     <string name="linked_counter">Contador vinculado</string>
     <string name="linked_counter_description">Segue as alterações do contador principal.</string>
-    <string name="shaping">Modelagem</string>
+    <string name="shaping">Dar forma</string>
     <string name="repeat_section">Seção de repetição</string>
     <string name="starting_stitches">Número inicial de pontos</string>
     <string name="stitch_change">Pontos a aumentar/diminuir</string>
@@ -727,7 +737,7 @@
     </plurals>
     <string name="delete_yarn_card">Excluir ficha de fio</string>
     <string name="no_photos">Ainda não há fotos de progresso</string>
-    <string name="photo_gallery_empty_body">As fotos que tirar deste projeto aparecem aqui.</string>
+    <string name="photo_gallery_empty_body">As fotos que você tirar deste projeto aparecem aqui.</string>
     <string name="rename_photo">Renomear foto</string>
     <string name="photo_name_hint">ex.: Manga terminada</string>
     <string name="photo_name_label">Nome da foto</string>
@@ -743,7 +753,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Requer Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">Os detalhes da receita estão salvos. Não há nenhum PDF anexado para leitura offline.</string>
     <string name="saved_pattern_detail_open_pattern">Abrir receita</string>
-    <string name="saved_pattern_detail_attach_to_project">Anexar ao projeto</string>
+    <string name="saved_pattern_detail_attach_to_project">Associar a um projeto</string>
     <string name="saved_pattern_detail_remove_confirm">Esta receita salva será removida da biblioteca.\n\nSe houver anotações em PDF criadas na biblioteca para esta receita, elas também serão excluídas e deixarão de aparecer nos projetos. Os PDFs já anexados aos projetos e as anotações em PDF criadas nos projetos serão mantidos.</string>
     <string name="free">Grátis</string>
     <string name="paid">Pago</string>
@@ -793,7 +803,7 @@
 
 
 
-    <string name="pro_badge">PRO</string><string name="pro_badge_locked_description">Recurso Pro</string><string name="pro_badge_trial_description">Recurso Pro, disponível durante a avaliação</string><string name="knittools_pro">KnitTools Pro</string><string name="pro_content_stays_available">Tudo o que criar continuará disponível.</string>
+    <string name="pro_badge">PRO</string><string name="pro_badge_locked_description">Recurso Pro</string><string name="pro_badge_trial_description">Recurso Pro, disponível durante a avaliação</string><string name="knittools_pro">KnitTools Pro</string><string name="pro_content_stays_available">Tudo o que você criar continuará disponível.</string>
     <plurals name="pro_status_trial_days"><item quantity="one">Avaliação, falta %1$d dia</item><item quantity="many">Avaliação, faltam %1$d dias</item><item quantity="other">Avaliação, faltam %1$d dias</item></plurals>
     <string name="pro_status_trial_ended">Avaliação terminada</string><string name="pro_status_purchased">Comprado</string><string name="pro_trial_ended_body">Tudo o que você criou continua disponível. Você pode continuar a usar e editar. O Pro só é necessário para novos itens Pro e visualizações avançadas.</string><string name="pro_continue_free">Continuar gratuitamente</string>
 
@@ -803,8 +813,8 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Continuar %1$s</string>
     <string name="pattern_annotations_layers">Camadas de anotações</string>
-    <string name="pattern_annotations_master">Notas da receita</string>
-    <string name="pattern_annotations_project">Notas do projeto</string>
+    <string name="pattern_annotations_master">Anotações da biblioteca</string>
+    <string name="pattern_annotations_project">Anotações do projeto</string>
     <string name="pattern_annotations_read_only">Somente leitura</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Caneta</string>
@@ -815,6 +825,8 @@
     <string name="pattern_annotation_color_red">Vermelho</string>
     <string name="pattern_annotation_color_blue">Azul</string>
     <string name="pattern_annotation_color_green">Verde</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Amarelo-claro</string>
     <string name="pattern_annotation_color_yellow">Amarelo</string>
     <string name="pattern_annotation_color_custom">Personalizado</string>
     <string name="pattern_annotation_stroke_width">Largura: %1$.1f</string>
@@ -832,9 +844,9 @@
     <string name="pattern_annotation_tool_callout">Nota</string>
     <string name="pattern_annotation_undo">Desfazer</string>
     <string name="pattern_annotation_redo">Refazer</string>
-    <string name="pattern_annotation_clear_page">Limpar página</string>
-    <string name="pattern_annotation_clear_page_title">Limpar esta página?</string>
-    <string name="pattern_annotation_clear_page_body">Todas as suas marcações nesta página serão removidas. Você pode desfazer essa ação.</string>
+    <string name="pattern_annotation_clear_page">Limpar anotações da página</string>
+    <string name="pattern_annotation_clear_page_title">Limpar as anotações desta página?</string>
+    <string name="pattern_annotation_clear_page_body">Todas as suas anotações nesta página serão removidas. Você pode desfazer essa ação.</string>
     <string name="pattern_annotation_move_left">Esquerda</string>
     <string name="pattern_annotation_move_right">Direita</string>
     <string name="pattern_annotation_move_up">Cima</string>
@@ -852,7 +864,7 @@
     <string name="pattern_annotation_callout_description_label">Descrição</string>
     <string name="pattern_annotation_tool_chart">Área do gráfico</string>
     <string name="pattern_annotation_link_chart">Associar o gráfico selecionado a um contador</string>
-    <string name="pattern_annotation_chart_setup_title">Acompanhamento do gráfico</string>
+    <string name="pattern_annotation_chart_setup_title">Acompanhar o gráfico</string>
     <string name="pattern_annotation_chart_rows">Linhas</string>
     <string name="pattern_annotation_chart_columns">Colunas</string>
     <string name="pattern_annotation_chart_bottom_to_top">De baixo para cima</string>
@@ -916,8 +928,8 @@
     <string name="work_session_hours">Horas</string>
     <string name="work_session_minutes">Minutos</string>
     <string name="work_session_add_and_continue">Adicionar e continuar</string>
-    <string name="work_session_skip_interval_explanation">Se pular este intervalo, somente o tempo e o progresso confirmados serão salvos. O contador do projeto manterá o valor atual.</string>
-    <string name="work_session_discard_pending">Ignorar intervalo e encerrar</string>
+    <string name="work_session_skip_interval_explanation">Se ignorar este intervalo, somente o tempo e o progresso confirmados serão salvos. O contador do projeto manterá o valor atual.</string>
+    <string name="work_session_discard_pending">Ignorar intervalo e parar</string>
     <string name="work_session_another_project">outro projeto</string>
     <string name="work_session_conflict_title">Já existe uma sessão ativa</string>
     <string name="work_session_conflict_body">A sessão ativa pertence a %1$s. Escolha o que fazer antes de iniciar aqui.</string>
@@ -937,13 +949,13 @@
     <string name="work_session_time_unavailable">Não foi possível estimar o tempo durante a ausência.</string>
     <string name="work_session_edit_total_duration">Edite a duração total. Salvar encerra a sessão.</string>
     <string name="work_session_invalid_duration">Duração inválida. Digite horas não negativas e minutos de 0 a 59.</string>
-    <string name="work_session_save_edited_and_stop">Salvar duração editada e encerrar</string>
+    <string name="work_session_save_edited_and_stop">Salvar duração editada e parar</string>
     <string name="work_session_edit_duration">Editar duração</string>
     <string name="work_session_reason_restarted">O dispositivo reiniciou. Reveja o tempo desde a última confirmação.</string>
     <string name="work_session_reason_long_running">A sessão está ativa há muito tempo. Confirme o último intervalo.</string>
     <string name="work_session_reason_clock_unavailable">O KnitTools não conseguiu confirmar se o dispositivo reiniciou.</string>
     <string name="work_session_reason_clock_changed">O KnitTools não conseguiu verificar o último intervalo de tempo.</string>
-    <string name="work_session_stop_summary_title">Terminar a sessão de trabalho?</string>
+    <string name="work_session_stop_summary_title">Parar a sessão de trabalho?</string>
     <string name="work_session_keep_running">Manter em andamento</string>
     <string name="work_session_save">Salvar sessão</string>
     <string name="work_session_discard">Descartar sessão</string>
@@ -971,7 +983,7 @@
     <string name="project_documents_page_standalone">Página %1$d</string>
     <string name="project_documents_unavailable">PDF indisponível</string>
     <string name="project_documents_rename">Renomear</string>
-    <string name="project_documents_make_primary">Definir como principal</string>
+    <string name="project_documents_make_primary">Definir como receita principal</string>
     <string name="project_documents_remove_action">Remover</string>
     <string name="project_documents_move_earlier">Mover para cima</string>
     <string name="project_documents_move_later">Mover para baixo</string>
@@ -991,7 +1003,7 @@
     <string name="project_documents_empty">Sem documentos</string>
     <string name="project_documents_metadata_only">Apenas metadados</string>
     <string name="project_documents_pattern_information">Informações da receita</string>
-    <string name="project_documents_remove_primary_message">%1$s será removido. Outro documento passará a ser o principal.</string>
+    <string name="project_documents_remove_primary_message">%1$s será removido. Outro documento passará a ser a receita principal.</string>
     <string name="project_documents_remove_last_message">%1$s será removido. O projeto ficará sem uma receita em PDF para ler.</string>
     <string name="folder_sheet_title">Pastas</string>
     <string name="folder_loading">Carregando pastas</string>
@@ -1100,17 +1112,17 @@
     <string name="measurement_unchanged_size">Medida sem ajuste</string>
     <string name="measurement_rounded_size">Medida após arredondamento</string>
     <string name="measurement_result_size">Medida resultante</string>
-    <string name="measurement_gauge_difference">Diferença de densidade</string>
+    <string name="measurement_gauge_difference">Diferença entre amostras</string>
     <string name="measurement_copy">Copiar resultado</string>
     <string name="measurement_copied">Resultado copiado</string>
     <string name="measurement_invalid_number">Digite um número válido.</string>
     <string name="measurement_positive_required">Digite um valor maior que zero.</string>
     <string name="measurement_too_large">O valor está fora do intervalo suportado. Verifique a medida e a quantidade.</string>
     <string name="measurement_complete_number">Complete ou corrija o número antes de mudar de unidade.</string>
-    <string name="measurement_project_unavailable">Este projeto já não está disponível. Pode continuar a calcular aqui.</string>
+    <string name="measurement_project_unavailable">Este projeto não está mais disponível. Você pode continuar calculando aqui.</string>
     <string name="measurement_project_context">Projeto: %1$s</string>
     <string name="measurement_estimate">Estimativa baseada na amostra informada.</string>
-    <string name="measurement_adjust_warning">Estimativa matemática baseada na amostra informada. A modelagem e a construção não são reescritas. A folga, as repetições do motivo, as bordas, as cavas, os decotes e as mangas podem precisar de ajustes separados. Meça uma amostra lavada ou blocada para uma estimativa mais útil.</string>
+    <string name="measurement_adjust_warning">Estimativa matemática baseada na amostra informada. Os aumentos, as diminuições e a construção não são recalculados. A folga, as repetições do motivo, as bordas, as cavas, os decotes e as mangas podem precisar de ajustes separados. Meça uma amostra lavada ou blocada para uma estimativa mais útil.</string>
     <string name="measurement_swatch_hint">Para uma estimativa mais útil, meça a amostra depois de lavar ou blocar.</string>
     <string name="measurement_result">Resultado</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
@@ -1132,8 +1144,8 @@
         <item quantity="many">%1$d carreiras</item>
         <item quantity="other">%1$d carreiras</item>
     </plurals>
-    <string name="yarn_usage_title">Uso do fio</string>
-    <string name="yarn_usage_scope">Registra o fio planejado, reservado e usado neste projeto. As quantidades em Meus fios não mudam.</string>
+    <string name="yarn_usage_title">Consumo de fio</string>
+    <string name="yarn_usage_scope">Registre o fio planejado, reservado e usado neste projeto. As quantidades em Meus fios não mudam.</string>
     <string name="yarn_usage_unit">Unidade de quantidade</string>
     <string name="segmented_option_pending_state">São necessários os dados do novelo</string>
     <string name="yarn_usage_grams">Gramas</string>
@@ -1158,18 +1170,18 @@
     <string name="yarn_usage_delete">Excluir acompanhamento</string>
     <string name="yarn_usage_delete_named">Excluir acompanhamento de %1$s</string>
     <string name="yarn_usage_delete_title">Excluir acompanhamento?</string>
-    <string name="yarn_usage_delete_body">Apenas o acompanhamento do uso de %1$s será excluído. A ficha do fio, a nota de fio do projeto e os demais dados do projeto serão mantidos.</string>
+    <string name="yarn_usage_delete_body">Apenas o acompanhamento do consumo de %1$s será excluído. A ficha do fio, a nota de fio do projeto e os demais dados do projeto serão mantidos.</string>
     <string name="yarn_usage_invalid_amount">Digite uma quantidade válida.</string>
     <string name="yarn_usage_nonnegative">A quantidade não pode ser negativa.</string>
     <string name="yarn_usage_positive">Digite um valor maior que zero.</string>
-    <string name="yarn_usage_save_failed">Não foi possível salvar o uso. Seus dados foram mantidos. Tente novamente.</string>
+    <string name="yarn_usage_save_failed">Não foi possível salvar o consumo. Seus dados foram mantidos. Tente novamente.</string>
     <string name="yarn_usage_delete_failed">Não foi possível excluir o acompanhamento. Tente novamente.</string>
     <string name="yarn_usage_exists">Já existe um acompanhamento para este fio. Feche o editor e abra o acompanhamento salvo.</string>
     <string name="yarn_usage_stale">O projeto, a origem do fio ou o acompanhamento mudou. Feche o editor e abra-o novamente.</string>
-    <string name="yarn_usage_track">Registrar uso</string>
-    <string name="yarn_usage_edit">Editar uso</string>
-    <string name="yarn_usage_track_named">Registrar uso de %1$s</string>
-    <string name="yarn_usage_edit_named">Editar uso de %1$s</string>
+    <string name="yarn_usage_track">Registrar consumo</string>
+    <string name="yarn_usage_edit">Editar consumo</string>
+    <string name="yarn_usage_track_named">Registrar consumo de %1$s</string>
+    <string name="yarn_usage_edit_named">Editar consumo de %1$s</string>
     <string name="yarn_usage_unlinked">A origem não está mais vinculada a este projeto</string>
     <string name="yarn_usage_unavailable">Origem do fio indisponível</string>
     <plurals name="yarn_usage_skeins_format">
@@ -1208,7 +1220,7 @@
     <string name="web_pattern_replace_confirm_title">Substituir as informações da receita?</string>
     <string name="web_pattern_replace_confirm_message">As informações da receita atual serão substituídas pelas de %1$s.</string>
     <string name="web_pattern_open_website">Abrir site</string>
-    <string name="web_pattern_offline_note">Abre no site original. Não é salvo para uso off-line.</string>
+    <string name="web_pattern_offline_note">Abre no site original. Não é salvo para uso offline.</string>
     <string name="web_pattern_open_website_description">Abrir o site de %1$s em %2$s</string>
     <string name="web_pattern_attach_description">Associar a receita online %1$s</string>
     <string name="web_pattern_shared_link">Link compartilhado</string>
@@ -1235,7 +1247,7 @@
     <string name="web_pattern_use_shared_link">Usar o link compartilhado</string>
     <string name="web_pattern_discard_current_draft">Descartar o rascunho atual</string>
     <string name="web_pattern_share_ambiguous">Foi compartilhado mais de um endereço de site</string>
-    <string name="web_pattern_project_unavailable">O projeto já não está disponível</string>
+    <string name="web_pattern_project_unavailable">O projeto não está mais disponível</string>
     <string name="pattern_open_project_notes">Abrir notas do projeto</string>
     <string name="insights_completions_title">Conclusões de projetos</string>
     <string name="insights_completions_period">%1$s – %2$s</string>
@@ -1249,7 +1261,7 @@
     <string name="backup_recovery">O KnitTools não conseguiu abrir seus dados. Ao restaurar um backup, o conteúdo dele passa a ser usado e o banco de dados danificado é mantido neste dispositivo.</string>
     <string name="backup_description">Salve projetos, notas, receitas e fotos locais em um arquivo de backup.</string>
     <string name="backup_privacy">O backup não é criptografado. Pode conter notas privadas, fotos e receitas em PDF. Salve em um local confiável.</string>
-    <string name="backup_exclusions">As configurações e o idioma do dispositivo não mudam. Períodos de teste, compras, sessões de conta e widgets não são transferidos. Uma sessão de trabalho ativa precisará ser revisada após a restauração.</string>
+    <string name="backup_exclusions">As configurações e o idioma do dispositivo não mudam. Avaliações, compras, sessões de conta e widgets não são transferidos. Uma sessão de trabalho ativa precisará ser revisada após a restauração.</string>
     <string name="backup_export">Exportar backup</string>
     <string name="backup_restore">Restaurar backup</string>
     <string name="backup_preview_date">Data do backup: %1$s</string>
@@ -1313,7 +1325,7 @@
     <string name="counter_step_description">Escolha quanto cada toque adiciona ou subtrai.</string>
     <string name="counter_step_custom_amount">Quantidade personalizada</string>
     <string name="counter_step_invalid">Digite um número inteiro entre 1 e %1$d.</string>
-    <string name="counter_step_save_failed">Não foi possível salvar o incremento. Tente novamente.</string>
+    <string name="counter_step_save_failed">Não foi possível salvar o tamanho do passo. Tente novamente.</string>
     <string name="counter_step_change_description">%1$s: %2$d. Alterar.</string>
     <string name="counter_step_increase">Aumentar em %1$d. %2$s.</string>
     <string name="counter_step_decrease">Diminuir em %1$d. %2$s.</string>
@@ -1321,11 +1333,7 @@
     <string name="counter_step_delta">%1$+d</string>
     <string name="project_yarn_edit_title">Editar fio do projeto</string>
     <string name="project_yarn_edit_conflict">Esta nota de fio foi alterada durante a edição. Feche e volte a abrir para ver a versão mais recente.</string>
-    <string name="project_yarn_edit_missing">Esta nota de fio já não pertence a este projeto. Feche o editor.</string>
+    <string name="project_yarn_edit_missing">Esta nota de fio não pertence mais a este projeto. Feche o editor.</string>
     <string name="project_yarn_edit_invalid">Digite um nome para o fio.</string>
     <string name="project_yarn_edit_failed">Não foi possível salvar as alterações. O rascunho continua aqui. Tente novamente.</string>
-    <string name="pro_demo_code">Inserir código de demonstração</string>
-    <string name="pro_demo_active">Demonstração Pro ativa</string>
-    <string name="pro_demo_exit">Sair da demonstração Pro</string>
-    <string name="pro_demo_failed">Não foi possível ativar a demonstração. Confira o código e tente novamente.</string>
 </resources>

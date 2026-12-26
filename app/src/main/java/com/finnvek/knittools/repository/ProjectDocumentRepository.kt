@@ -423,8 +423,10 @@ class ProjectDocumentRepository
             val result =
                 try {
                     mutation {
+                        val current = ownedDocument(projectId, documentId)
+                        val key = current?.let { savedPatternRepository.pdfContentKey(it.localPdfUri) }
                         transactionRunner.run {
-                            removal.run(projectId, documentId).also {
+                            removal.run(projectId, documentId, current?.localPdfUri, key).also {
                                 removedDuringTransaction = it as? ProjectDocumentMutationResult.Removed
                             }
                         }
@@ -557,6 +559,12 @@ class ProjectDocumentRepository
                     updatedAt = now,
                 )
             val id = documentDao.insert(entity)
+            if (documentDao.preferredImportKeys(projectId).any { it.startsWith("pdf-sha256:") }) {
+                val previous = savedPatternRepository.pdfContentKey(normalizedUri)
+                if (!previous.isNullOrBlank() && previous != normalizedKey) {
+                    layerRepository.rekeyProjectDocumentInTransaction(projectId, previous, normalizedKey)
+                }
+            }
             if (isFirstDocument) {
                 layerRepository.activateProjectLayerInTransaction(projectId, normalizedKey)
             }
@@ -615,10 +623,13 @@ class ProjectDocumentRepository
             suspend fun run(
                 projectId: Long,
                 documentId: Long,
+                expectedUri: String?,
+                contentKey: String?,
             ): ProjectDocumentMutationResult {
                 val target =
                     ownedDocument(projectId, documentId)
                         ?: return ProjectDocumentMutationResult.MissingDocument
+                if (target.localPdfUri != expectedUri) return ProjectDocumentMutationResult.StaleAction
                 val remaining =
                     documentDao
                         .getForProject(projectId)
@@ -629,7 +640,11 @@ class ProjectDocumentRepository
                 val now = System.currentTimeMillis()
                 updatePrimary(target, fallback, now)
                 updateActiveLayer(target, fallback)
-                preserveLegacyLayerForReattachment(target)
+                if (contentKey.isNullOrBlank()) {
+                    preserveLegacyLayerForReattachment(target)
+                } else {
+                    layerRepository.rekeyProjectDocumentInTransaction(projectId, target.documentKey, contentKey)
+                }
                 projectDao.clearLegacyPatternUriIfMatching(projectId, target.localPdfUri)
                 if (documentDao.delete(documentId, projectId) != 1) {
                     abortMutation(ProjectDocumentMutationResult.StaleAction)

@@ -6,6 +6,7 @@ import android.util.Log
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -19,6 +20,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @Serializable
@@ -35,13 +37,19 @@ class NotesDraftStorage
         @param:ApplicationContext private val context: Context,
         @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) {
-        internal suspend fun claimRecoverable(projectId: Long): UUID? =
+        internal suspend fun claimRecoverable(
+            projectId: Long,
+            owner: Job,
+        ): UUID? =
             withContext(ioDispatcher) {
                 publicationLock.withLock {
                     val previous = findRecoverable(projectId) ?: return@withLock null
                     // The closing editor can only delete its own path after its final save.
                     val claimed = UUID.randomUUID()
                     Files.move(file(projectId, previous).toPath(), file(projectId, claimed).toPath(), ATOMIC_MOVE)
+                    // The file stays recoverable after process death. Live editors own their paths exclusively.
+                    activeClaims.add(claimed)
+                    owner.invokeOnCompletion { activeClaims.remove(claimed) }
                     claimed
                 }
             }
@@ -58,7 +66,7 @@ class NotesDraftStorage
                     val key = candidate.nameWithoutExtension.removePrefix(prefix)
                     val id = runCatching { UUID.fromString(key) }.getOrNull()
                     try {
-                        id?.takeIf { read(projectId, it)?.recoverable == true }
+                        id?.takeIf { it !in activeClaims && read(projectId, it)?.recoverable == true }
                     } catch (failure: IOException) {
                         unreadable = failure
                         null
@@ -126,6 +134,7 @@ class NotesDraftStorage
 
         companion object {
             internal val publicationLock = Mutex()
+            private val activeClaims = ConcurrentHashMap.newKeySet<UUID>()
             private const val DRAFT_PREFIX = "notes-draft-"
 
             private fun projectPrefix(projectId: Long): String = "$DRAFT_PREFIX$projectId-"

@@ -109,6 +109,7 @@ import com.finnvek.knittools.ui.navigation.LocalEntryActionsBlocked
 import com.finnvek.knittools.ui.screens.counter.ActiveSessionCompletionDialog
 import com.finnvek.knittools.ui.screens.counter.ActiveSessionDeletionDialog
 import com.finnvek.knittools.ui.theme.ProjectListDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -622,6 +623,9 @@ fun ProjectListScreen(
                     ProjectListTopBarState(
                         isMultiSelectMode = isMultiSelectMode,
                         selectedCount = selectedProjectIds.size,
+                        canSelectAll =
+                            active.any { it.id !in selectedProjectIds } ||
+                                (showCompleted && completed.any { it.id !in selectedProjectIds }),
                         showCompleted = showCompleted,
                         sortOrder = sortOrder,
                         showOverflowMenu = showOverflowMenu,
@@ -878,6 +882,7 @@ private fun MultiDeleteDialog(
 data class ProjectListTopBarState(
     val isMultiSelectMode: Boolean,
     val selectedCount: Int,
+    val canSelectAll: Boolean,
     val showCompleted: Boolean,
     val sortOrder: ProjectSortOrder,
     val showOverflowMenu: Boolean,
@@ -918,7 +923,11 @@ private fun ProjectListTopBar(
                         text = stringResource(R.string.n_selected, state.selectedCount),
                         style = MaterialTheme.typography.headlineMedium,
                     )
-                    TextButton(onClick = actions.onSelectAll) {
+                    TextButton(
+                        colors = actionTextButtonColors(),
+                        onClick = actions.onSelectAll,
+                        enabled = state.canSelectAll,
+                    ) {
                         Text(stringResource(R.string.select_all))
                     }
                 }
@@ -1367,7 +1376,7 @@ private fun ProjectListContent(
                         items = state.completed,
                         key = { _, project -> project.id },
                     ) { index, project ->
-                        val completedDescription = stringResource(R.string.section_completed)
+                        val completedDescription = stringResource(R.string.project_status_completed)
                         Column {
                             ProjectListItem(
                                 project = project.copy(count = project.totalRows ?: project.count),

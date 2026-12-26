@@ -27,46 +27,63 @@ fun resolveChartTrackerHighlight(
     if (!PatternAnnotationLimits.isValidChartDimensions(tracker.region.rows, tracker.region.columns)) {
         return ChartTrackerHighlight(emptySet(), null, counterAvailable = false)
     }
-    val totalCells = tracker.region.rows * tracker.region.columns
+    val followsRow = tracker.advanceByLine && tracker.trackingMode == ChartTrackingMode.ACTIVE_ROW
+    val followsColumn = tracker.advanceByLine && tracker.trackingMode == ChartTrackingMode.ACTIVE_COLUMN
+    val length =
+        when {
+            followsRow -> tracker.region.rows
+            followsColumn -> tracker.region.columns
+            else -> tracker.region.rows * tracker.region.columns
+        }
     val rawIndex = counterValue.toLong() - tracker.counterStartValue.toLong() + tracker.gridStartIndex.toLong()
     val index =
         if (tracker.wrapAtEnd) {
-            floorMod(rawIndex, totalCells.toLong()).toInt()
+            floorMod(rawIndex, length.toLong()).toInt()
         } else {
-            rawIndex.coerceIn(0L, (totalCells - 1).toLong()).toInt()
+            rawIndex.coerceIn(0L, (length - 1).toLong()).toInt()
         }
-    val activeCell = tracker.cellAt(index)
-    val cells =
-        when (tracker.trackingMode) {
-            ChartTrackingMode.ACTIVE_ROW -> {
-                (0 until tracker.region.columns).mapTo(linkedSetOf()) { column ->
-                    ChartCell(activeCell.row, column)
-                }
-            }
-
-            ChartTrackingMode.ACTIVE_COLUMN -> {
-                (0 until tracker.region.rows).mapTo(linkedSetOf()) { row ->
-                    ChartCell(row, activeCell.column)
-                }
-            }
-
-            ChartTrackingMode.CROSSHAIR -> {
-                buildSet {
-                    repeat(tracker.region.columns) { column -> add(ChartCell(activeCell.row, column)) }
-                    repeat(tracker.region.rows) { row -> add(ChartCell(row, activeCell.column)) }
-                }
-            }
-
-            ChartTrackingMode.COMPLETED_CELLS -> {
-                (0..index).mapTo(linkedSetOf()) { completedIndex -> tracker.cellAt(completedIndex) }
-            }
-
-            ChartTrackingMode.C2C_DIAGONAL -> {
-                setOf(activeCell)
-            }
+    val activeCell =
+        when {
+            followsRow -> tracker.standardCellAt(index * tracker.region.columns)
+            followsColumn -> tracker.standardCellAt(index)
+            else -> tracker.cellAt(index)
         }
+    val cells = tracker.highlightedCells(activeCell, index)
     return ChartTrackerHighlight(cells, activeCell, counterAvailable = true)
 }
+
+private fun ChartTrackerPayload.highlightedCells(
+    activeCell: ChartCell,
+    index: Int,
+): Set<ChartCell> =
+    when (trackingMode) {
+        ChartTrackingMode.ACTIVE_ROW -> {
+            (0 until region.columns).mapTo(linkedSetOf()) { column ->
+                ChartCell(activeCell.row, column)
+            }
+        }
+
+        ChartTrackingMode.ACTIVE_COLUMN -> {
+            (0 until region.rows).mapTo(linkedSetOf()) { row ->
+                ChartCell(row, activeCell.column)
+            }
+        }
+
+        ChartTrackingMode.CROSSHAIR -> {
+            buildSet {
+                repeat(region.columns) { column -> add(ChartCell(activeCell.row, column)) }
+                repeat(region.rows) { row -> add(ChartCell(row, activeCell.column)) }
+            }
+        }
+
+        ChartTrackingMode.COMPLETED_CELLS -> {
+            (0..index).mapTo(linkedSetOf()) { completedIndex -> cellAt(completedIndex) }
+        }
+
+        ChartTrackingMode.C2C_DIAGONAL -> {
+            setOf(activeCell)
+        }
+    }
 
 private fun ChartTrackerPayload.cellAt(index: Int): ChartCell =
     if (trackingMode == ChartTrackingMode.C2C_DIAGONAL) c2cCellAt(index) else standardCellAt(index)

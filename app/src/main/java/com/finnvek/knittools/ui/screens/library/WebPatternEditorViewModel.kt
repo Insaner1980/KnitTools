@@ -7,10 +7,13 @@ import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.domain.model.SavedPattern
+import com.finnvek.knittools.domain.model.WEB_PATTERN_TEXT_MAX_LENGTH
+import com.finnvek.knittools.domain.model.WEB_PATTERN_URL_MAX_LENGTH
 import com.finnvek.knittools.domain.model.WebPatternDesignerValidation
 import com.finnvek.knittools.domain.model.WebPatternTitleValidation
 import com.finnvek.knittools.domain.model.WebPatternUrlValidation
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.domain.model.validateWebPatternDesigner
 import com.finnvek.knittools.domain.model.validateWebPatternTitle
 import com.finnvek.knittools.domain.model.validateWebPatternUrl
@@ -195,11 +198,14 @@ class WebPatternEditorViewModel
             }
         }
 
-        fun updateTitle(value: String) = updateDraft { it.copy(title = value, error = null) }
+        fun updateTitle(value: String) =
+            updateDraft { it.copy(title = value.boundEditorField(WEB_PATTERN_TEXT_MAX_LENGTH), error = null) }
 
-        fun updateDesigner(value: String) = updateDraft { it.copy(designer = value, error = null) }
+        fun updateDesigner(value: String) =
+            updateDraft { it.copy(designer = value.boundEditorField(WEB_PATTERN_TEXT_MAX_LENGTH), error = null) }
 
-        fun updateUrl(value: String) = updateDraft { it.copy(url = value, error = null) }
+        fun updateUrl(value: String) =
+            updateDraft { it.copy(url = value.boundEditorField(WEB_PATTERN_URL_MAX_LENGTH), error = null) }
 
         fun offerSharedRequest(request: PatternShareImportRequest): WebPatternShareAcceptResult {
             val state = mutableUiState.value
@@ -677,6 +683,14 @@ private fun WebPatternEditorUiState.hasCurrentDraft(): Boolean =
         designer.isNotBlank() ||
         url.isNotBlank()
 
+// Keep an overlong input invalid, even if the boundary falls between a surrogate pair.
+private fun String.boundEditorField(limit: Int): String {
+    if (length <= limit + 2) return this
+    val trimmed = trim { it.isWhitespace() && !it.isISOControl() }
+    if (trimmed.length <= limit + 2) return trimmed
+    return trimmed.takeWithoutSplittingSurrogatePair(limit + 1) + "…"
+}
+
 private fun PatternShareError.toEditorError(): WebPatternEditorError =
     when (this) {
         PatternShareError.Ambiguous -> WebPatternEditorError.SharedLinkAmbiguous
@@ -720,6 +734,15 @@ private const val MAX_SAVED_WEB_PATTERN_CHARS = 8_192
 private fun WebPatternEditVersion.fitsSavedState(): Boolean =
     title.length.toLong() + designer.length + url.length <= MAX_SAVED_WEB_PATTERN_CHARS
 
+private fun fieldsFitSavedState(
+    title: String,
+    designer: String,
+    url: String,
+): Boolean =
+    title.trim().length <= WEB_PATTERN_TEXT_MAX_LENGTH &&
+        designer.trim().length <= WEB_PATTERN_TEXT_MAX_LENGTH &&
+        url.trim().length <= WEB_PATTERN_URL_MAX_LENGTH
+
 private fun SavedStateHandle.saveWebPatternEditorState(state: WebPatternEditorUiState) {
     val (title, designer, url) =
         if (state.pendingAttachmentId == null) {
@@ -727,7 +750,7 @@ private fun SavedStateHandle.saveWebPatternEditorState(state: WebPatternEditorUi
         } else {
             Triple(state.title.trim(), state.designer.trim(), state.url.trim())
         }
-    val fits = title.length.toLong() + designer.length + url.length <= MAX_SAVED_WEB_PATTERN_CHARS
+    val fits = fieldsFitSavedState(title, designer, url)
     if (state.route?.origin == WebPatternEditorOrigin.Edit && !state.isLoading && state.expectedUpdatedAt != null) {
         this[KEY_INITIALIZED] = fits || state.didPersist
     }

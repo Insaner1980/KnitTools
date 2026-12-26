@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="count_recovery_title">Perdeste a conta?</string>
+    <string name="count_recovery_title">Perdeu a conta?</string>
     <string name="count_recovery_current">Contagem atual</string>
     <string name="count_recovery_increase">O contador subiu %1$s desde a fotografia.</string>
     <string name="count_recovery_latest_photo">Última fotografia do progresso</string>
     <string name="count_recovery_no_photo">Não há nenhuma fotografia do progresso disponível para este projeto.</string>
     <string name="count_recovery_open_photo">Ampliar a fotografia do progresso</string>
-    <string name="count_recovery_photo_hint">Toca na fotografia para a veres em tamanho maior.</string>
+    <string name="count_recovery_photo_hint">Toque na fotografia para a ver em tamanho maior.</string>
     <string name="count_recovery_image_unavailable">Não foi possível abrir esta fotografia.</string>
     <string name="count_recovery_after">Depois da fotografia</string>
     <string name="count_recovery_no_events">Não há alterações do contador registadas após esta fotografia.</string>
-    <string name="count_recovery_compare_knitting">Compara a fotografia com o teu trabalho. Quanto tricotaste desde que a tiraste?</string>
-    <string name="count_recovery_compare_crochet">Compara a fotografia com o teu trabalho. Quanto fizeste em croché desde que a tiraste?</string>
-    <string name="count_recovery_compare">Compara a fotografia com o teu trabalho. A contagem corresponde ao teu progresso?</string>
+    <string name="count_recovery_compare_knitting">Compare a fotografia com o seu trabalho. Quanto tricotou desde que a tirou?</string>
+    <string name="count_recovery_compare_crochet">Compare a fotografia com o seu trabalho. Quanto fez em croché desde que a tirou?</string>
+    <string name="count_recovery_compare">Compare a fotografia com o seu trabalho. A contagem corresponde ao seu progresso?</string>
     <string name="count_recovery_close_photo">Fechar a fotografia do progresso</string>
     <!-- Laskurihistorian selite, kun vertailukuvalla on näytettävä tallennettu lukema. -->
-    <string name="counter_history_recovery_hint">Perdeste a conta? Vê o valor guardado com a foto.</string>
+    <string name="counter_history_recovery_hint">Perdeu a conta? Veja o valor guardado com a foto.</string>
 </resources>

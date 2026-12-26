@@ -104,12 +104,15 @@ class WebPatternLocalizationArchitectureContractTest {
         )
         assertEquals(
             setOf(
+                ".data.storage.LegacyPdfReaderService",
+                ".data.storage.SharedPdfReaderService",
                 ".widget.CounterWidgetActions",
                 ".widget.WidgetCounterLaunchActivity",
                 "androidx.core.content.FileProvider",
             ),
             exportedComponentNames(manifest, exported = "false"),
         )
+        assertEquals(setOf("", ":shared_pdf", ":legacy_pdf"), manifestAttributeValues(manifest, "service", "process"))
         // Kaksi jakokohdetta: verkko-ohjeen linkki (text/plain) ja ladattu PDF-ohje (application/pdf).
         assertEquals(2, Regex("android.intent.action.SEND").findAll(manifest).count())
         assertEquals(1, Regex("android:mimeType=\"text/plain\"").findAll(manifest).count())

@@ -119,7 +119,7 @@ internal object BackupTables {
                         validateFields(table, row, budget)
                         budget.observeRow(table, row)
                         val line = JsonArray(columns.map { row.getValue(it.name) }).toString()
-                        budget.requireRowLength(line.length)
+                        budget.checkEncodedRow(table, row, line.length)
                         tableBytes =
                             BackupFormat.addWithinLimit(
                                 tableBytes,
@@ -218,7 +218,7 @@ internal object BackupTables {
                     ?: throw BackupException(BackupError.VALIDATION)
             while (true) {
                 check()
-                val line = input.boundedLine(budget.limits.maxRowCharacters) ?: break
+                val line = input.boundedLine(budget.encodedLimit(table)) ?: break
                 budget.addRow(table)
                 BackupFormat.requireJsonDepth(line, 1)
                 val values = BackupFormat.json.parseToJsonElement(line).jsonArray
@@ -227,6 +227,7 @@ internal object BackupTables {
                     BackupError.VALIDATION,
                 )
                 val row = inputColumns.zip(values).toMap().toMutableMap()
+                budget.checkEncodedRow(table, row, line.length)
                 (columns - inputColumns.toSet()).forEach { row[it] = JsonNull }
                 validateFields(table, row, budget)
                 prepareRestoredRow(table, row)
@@ -412,7 +413,7 @@ internal object BackupTables {
     ) {
         row.forEach { (column, value) ->
             if (value is JsonPrimitive && value.isString) {
-                if (column == "notes" && (table == "counter_projects" || table == "project_yarn_notes")) {
+                if (column == "notes" && table.hasLongNotes()) {
                     budget.requireRowLength(value.content.length)
                 } else {
                     budget.requireFieldLength(value.content.length)
@@ -461,12 +462,35 @@ internal object BackupTables {
     }
 }
 
+private fun String.hasLongNotes() = this == "counter_projects" || this == "project_yarn_notes"
+
+private const val MAX_JSON_ESCAPE_LENGTH = 6L
+
+private fun BackupBudget.encodedLimit(table: String): Int {
+    if (!table.hasLongNotes()) return limits.maxRowCharacters
+    // One bounded notes field may expand to six JSON characters per UTF-16 code unit.
+    val maximum = limits.maxRowCharacters * (MAX_JSON_ESCAPE_LENGTH + 1)
+    return minOf(maximum, limits.maxTableBytes, Int.MAX_VALUE.toLong()).toInt()
+}
+
+private fun BackupBudget.checkEncodedRow(
+    table: String,
+    row: Map<String, JsonElement>,
+    length: Int,
+) {
+    if (length <= limits.maxRowCharacters) return
+    val notes = row["notes"] as? JsonPrimitive
+    val allowance = if (table.hasLongNotes() && notes?.isString == true) notes.toString().length - 2 else 0
+    requireRowLength(length - allowance)
+}
+
 private fun allowedColumnLayouts(
     table: String,
     columns: List<String>,
     schemaVersion: Int,
 ): List<List<String>> =
     buildList {
+        if (schemaVersion < 33 && table == "progress_photos") add(columns - "historyIdAtCapture")
         if (schemaVersion < 32 && table == "counter_projects") add(columns - "nextStep")
         if (schemaVersion < 31 && (table == "sessions" || table == "active_sessions")) add(columns - "counterUnit")
         add(columns)

@@ -55,8 +55,8 @@ class ProgressPhotoCommitBoundaryTest {
             val boundary = CompletableDeferred<String>()
             val gatedDao =
                 object : ProgressPhotoDao by realDao {
-                    override suspend fun insert(photo: ProgressPhotoEntity): Long {
-                        if (published) realDao.insert(photo)
+                    override suspend fun insertAtCurrentHistory(photo: ProgressPhotoEntity): Long {
+                        if (published) realDao.insertAtCurrentHistory(photo)
                         boundary.complete(photo.photoUri)
                         awaitCancellation()
                     }

@@ -56,10 +56,26 @@ class ContentResolverBackupProviderIoTest {
         }
 
     @Test
+    fun existingOrUnverifiableBackupIsNeverTruncated() =
+        runBlocking {
+            val source = temporary.newFile().apply { writeText("archive bytes") }
+            val io = ContentResolverBackupProviderIo(context)
+            for (size in listOf(8L, -1L)) {
+                val descriptor = mockk<ParcelFileDescriptor>(relaxUnitFun = true)
+                every { descriptor.statSize } returns size
+                every { resolver.openFileDescriptor(uri, "rw", any()) } returns descriptor
+                val failure = runCatching { io.write(source, uri, source.length()) }.exceptionOrNull()
+                assertTrue(failure is IOException)
+                verify(exactly = 1) { descriptor.close() }
+            }
+            verify(exactly = 0) { resolver.openFileDescriptor(uri, "wt", any()) }
+        }
+
+    @Test
     fun missingWriteDescriptorPreservesSourceArchive() =
         runBlocking {
             val source = temporary.newFile().apply { writeText("archive bytes") }
-            every { resolver.openFileDescriptor(uri, "wt", any()) } returns null
+            every { resolver.openFileDescriptor(uri, "rw", any()) } returns null
             val io = ContentResolverBackupProviderIo(context)
 
             val failure = runCatching { io.write(source, uri, source.length()) }.exceptionOrNull()

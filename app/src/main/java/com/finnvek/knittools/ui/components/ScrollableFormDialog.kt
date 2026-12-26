@@ -32,7 +32,10 @@ internal fun ScrollableFormDialog(
     modifier: Modifier = Modifier,
     text: @Composable () -> Unit = {},
     dismissButton: @Composable () -> Unit = {},
+    // Pitkässä lomakkeessa painikkeet pysyvät näkyvissä ja vain niiden yläpuolinen sisältö vierii.
+    pinActions: Boolean = false,
 ) {
+    val scroll = rememberScrollState()
     BasicAlertDialog(
         onDismissRequest = onDismissRequest,
         // Let Android fit the floating window around the IME. Applying IME padding to the
@@ -50,22 +53,25 @@ internal fun ScrollableFormDialog(
             // Alareunassa pienempi pehmuste: painikkeilla ja sirujen kosketusalueilla on jo oma sisäinen tilansa,
             // ja 24 dp kaikkialla jätti viimeisen sirun ja painikkeiden ympärille näkyvän tyhjän kaistan.
             Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
+                (if (pinActions) Modifier else Modifier.verticalScroll(scroll))
                     .padding(
                         start = ComponentDimens.LargeContentPadding,
-                        top = ComponentDimens.LargeContentPadding,
                         end = ComponentDimens.LargeContentPadding,
                         bottom = ComponentDimens.ContentSpacing,
                     ),
             ) {
-                ProvideTextStyle(
-                    MaterialTheme.typography.headlineSmall.copy(color = AlertDialogDefaults.titleContentColor),
+                Column(
+                    (if (pinActions) Modifier.weight(1f, fill = false).verticalScroll(scroll) else Modifier)
+                        .padding(top = ComponentDimens.LargeContentPadding),
                 ) {
-                    title()
+                    ProvideTextStyle(
+                        MaterialTheme.typography.headlineSmall.copy(color = AlertDialogDefaults.titleContentColor),
+                    ) {
+                        title()
+                    }
+                    Spacer(Modifier.height(ComponentDimens.ContentPadding))
+                    ProvideTextStyle(MaterialTheme.typography.bodyLarge) { text() }
                 }
-                Spacer(Modifier.height(ComponentDimens.ContentPadding))
-                ProvideTextStyle(MaterialTheme.typography.bodyLarge) { text() }
                 Spacer(Modifier.height(ComponentDimens.ContentSpacing))
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),

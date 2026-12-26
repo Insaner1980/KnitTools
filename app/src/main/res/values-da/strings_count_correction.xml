@@ -7,7 +7,7 @@
     <string name="count_correction_current">Tælleren står nu på %1$s.</string>
     <string name="count_correction_new_reading">Ny tællerstand</string>
     <string name="count_correction_main">Hovedtæller</string>
-    <string name="count_correction_linked">Tilknyttede tællere</string>
+    <string name="count_correction_linked">Sammenkædede tællere</string>
     <string name="count_correction_minus">Sænk den nye tællerstand med én</string>
     <string name="count_correction_plus">Hæv den nye tællerstand med én</string>
     <string name="count_correction_event">Rettelse</string>

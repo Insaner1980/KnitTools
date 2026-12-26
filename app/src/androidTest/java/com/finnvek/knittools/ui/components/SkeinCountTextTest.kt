@@ -116,7 +116,7 @@ class SkeinCountTextTest(
                 arrayOf("ko", "볼", "볼", "볼", false, false),
                 arrayOf("nb", "nøste", "nøster", "nøster", false, false),
                 arrayOf("da", "nøgle", "nøgler", "nøgler", false, false),
-                arrayOf("nl", "streng", "strengen", "strengen", false, false),
+                arrayOf("nl", "bol", "bollen", "bollen", false, false),
             )
     }
 }

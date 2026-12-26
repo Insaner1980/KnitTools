@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.ChartCounterType
+import com.finnvek.knittools.domain.model.NormalizedPatternPoint
 import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import org.junit.Assert.assertEquals
@@ -53,6 +54,7 @@ class PatternAnnotationEditorContextTest {
             composeRule.runOnIdle {
                 state.value =
                     state.value.copy(
+                        placement = null,
                         savedDraftId = submittedDraftId,
                         writeError = PatternAnnotationWriteError.NONE,
                     )
@@ -65,7 +67,7 @@ class PatternAnnotationEditorContextTest {
     private fun submitDraft(draftId: String) {
         writes++
         submittedDraftId = draftId
-        if (acknowledgeWrites) state.value = state.value.copy(savedDraftId = draftId)
+        if (acknowledgeWrites) state.value = state.value.copy(placement = null, savedDraftId = draftId)
     }
 
     @Test
@@ -79,11 +81,12 @@ class PatternAnnotationEditorContextTest {
                     state.value =
                         if (switchDocument) {
                             state.value.copy(
+                                placement = null,
                                 owner = PatternAnnotationOwner.Project(1L, "saved:2:v1"),
                                 editableLayerId = checkNotNull(state.value.editableLayerId) + 1L,
                             )
                         } else {
-                            state.value.copy(currentPage = state.value.currentPage + 1)
+                            state.value.copy(placement = null, currentPage = state.value.currentPage + 1)
                         }
                 }
                 composeRule.onNodeWithText(context.getString(R.string.save)).assertDoesNotExist()
@@ -138,7 +141,16 @@ class PatternAnnotationEditorContextTest {
                     state = state.value,
                     actions =
                         PatternAnnotationToolbarActions(
-                            onToolSelected = {},
+                            onToolSelected = { tool ->
+                                state.value =
+                                    state.value.copy(
+                                        activeTool = tool,
+                                        placement =
+                                            AnnotationPlacement(
+                                                annotationBoundsAt(NormalizedPatternPoint(0.5f, 0.3f)),
+                                            ),
+                                    )
+                            },
                             onPenArgbChange = {},
                             onHighlighterArgbChange = {},
                             onPenStrokeWidthChange = {},
@@ -152,7 +164,9 @@ class PatternAnnotationEditorContextTest {
                             onBringSelectedForward = {},
                             onSendSelectedBackward = {},
                             onAddTextBox = { _, draftId -> submitDraft(draftId) },
-                            onAddCallout = { _, _, _, draftId -> submitDraft(draftId) },
+                            onAddCallout = { _, _, draftId -> submitDraft(draftId) },
+                            onCancelPlacement = { state.value = state.value.copy(placement = null) },
+                            onSaveCalloutEdit = { _, _, _ -> writes++ },
                             onAddChartTracker = { _, draftId -> submitDraft(draftId) },
                             onEditText = {},
                             onCancelTextEdit = {},

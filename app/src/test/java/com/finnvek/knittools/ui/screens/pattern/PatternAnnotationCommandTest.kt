@@ -57,6 +57,7 @@ class PatternAnnotationCommandTest {
             val repository = mockk<PatternAnnotationRepository>(relaxed = true)
             val removed = DeletedPatternAnnotations(listOf(annotation(1L).toEntity(), annotation(2L).toEntity()))
             coEvery { repository.clearPage(3L, 4) } returns removed
+            coEvery { repository.clearPage(3L, 4, removed) } returns removed
 
             val undo = PatternAnnotationCommand.ClearPage(3L, 4).apply(repository)
             val redo = undo.apply(repository)
@@ -65,7 +66,8 @@ class PatternAnnotationCommandTest {
             assertTrue(undo is PatternAnnotationCommand.RestorePage)
             assertTrue(redo is PatternAnnotationCommand.ClearPage)
             assertTrue(undoAgain is PatternAnnotationCommand.RestorePage)
-            coVerify(exactly = 2) { repository.clearPage(3L, 4) }
+            coVerify(exactly = 1) { repository.clearPage(3L, 4) }
+            coVerify(exactly = 1) { repository.clearPage(3L, 4, removed) }
             coVerify(exactly = 1) { repository.restoreDeleted(removed) }
         }
 

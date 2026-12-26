@@ -128,7 +128,6 @@ val posthogTokenValid = posthogProjectToken.map { it.matches(Regex("phc_[A-Za-z0
 
 val baseApplicationId = "com.finnvek.knittools"
 
-// Only an explicit task can enable test access. Never inherit it from gradle.properties.
 val playCommands =
     gradle.startParameter.taskNames
         .map { it.substringAfterLast(':') }
@@ -490,7 +489,6 @@ android {
             }
         }
         release {
-            resValue("bool", "closed_test_pro", alphaBundle.toString())
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -830,7 +828,7 @@ object PlayBundleCheck {
                     .configValueList
                     .single()
                     .value.item.prim
-            check(flag.hasBooleanValue() && flag.booleanValue == (track == "Alpha")) {
+            check(flag.hasBooleanValue() && !flag.booleanValue) {
                 "Wrong closed_test_pro for $track. Upload blocked."
             }
             for (entry in jar.entries()) {

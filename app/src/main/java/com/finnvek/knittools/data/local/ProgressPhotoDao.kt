@@ -3,6 +3,7 @@ package com.finnvek.knittools.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 data class ProjectPhotoCount(
@@ -25,7 +26,7 @@ interface ProgressPhotoDao {
 
     @Query(
         "SELECT * FROM progress_photos WHERE projectId = :projectId " +
-            "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
+            "ORDER BY id DESC LIMIT :limit OFFSET :offset",
     )
     fun getLatestPhotos(
         projectId: Long,
@@ -50,6 +51,13 @@ interface ProgressPhotoDao {
 
     @Query("SELECT COUNT(*) FROM progress_photos")
     fun getAllPhotoCount(): Flow<Int>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM counter_history WHERE projectId = :projectId")
+    suspend fun latestHistoryId(projectId: Long): Long
+
+    @Transaction
+    suspend fun insertAtCurrentHistory(photo: ProgressPhotoEntity): Long =
+        insert(photo.copy(historyIdAtCapture = latestHistoryId(photo.projectId)))
 
     @Insert
     suspend fun insert(photo: ProgressPhotoEntity): Long

@@ -12,10 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -279,39 +276,6 @@ fun LabeledTextField(
             interactionSource = interactionSource,
         )
         InputFieldSupportingText(errorMessage, supportingText)
-    }
-}
-
-@Composable
-internal fun LabeledSecureTextField(
-    state: TextFieldState,
-    label: String,
-    errorMessage: String?,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    Column {
-        LabelWithInfo(label = label, info = null)
-        Spacer(modifier = Modifier.height(8.dp))
-        SecureTextField(
-            state = state,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .inputFieldBorder(isFocused, errorMessage != null)
-                    .semantics {
-                        contentDescription = label
-                        errorMessage?.let { error(it) }
-                    },
-            textStyle = MaterialTheme.typography.titleSmall,
-            textObfuscationMode = TextObfuscationMode.Hidden,
-            isError = errorMessage != null,
-            shape = InputFieldShape,
-            colors = cardTextFieldColors(),
-            interactionSource = interactionSource,
-        )
-        InputFieldSupportingText(errorMessage, supportingText = null)
     }
 }
 

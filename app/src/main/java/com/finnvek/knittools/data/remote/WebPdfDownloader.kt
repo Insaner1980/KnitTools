@@ -1,6 +1,8 @@
 package com.finnvek.knittools.data.remote
 
 import android.content.Context
+import com.finnvek.knittools.data.storage.PatternImageStagingFiles
+import com.finnvek.knittools.data.storage.WEB_PDF_CACHE
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.net.ssl.HttpsURLConnection
 import kotlin.coroutines.coroutineContext
 
 /** Sovelluksen oman Ravelry-selaimen lataus: osoite, selaimen tunniste ja evästeet osoitekohtaisesti. */
@@ -87,7 +90,7 @@ class WebPdfDownloader
             var url = download.url
             repeat(MAX_REDIRECTS + 1) {
                 coroutineContext.ensureActive()
-                if (!url.startsWith("https://", ignoreCase = true)) return null
+                if (!url.startsWith("https://", ignoreCase = true) || !URL(url).isPdfDownloadOrigin()) return null
                 val connection = open(url, download)
                 current.set(connection)
                 Closeable { current.getAndSet(null)?.disconnect() }.use {
@@ -115,21 +118,24 @@ class WebPdfDownloader
             url: String,
             download: WebPdfDownload,
         ): HttpURLConnection =
-            (URL(url).openConnection() as HttpURLConnection).apply {
+            (URL(url).openConnection() as HttpsURLConnection).apply {
+                sslSocketFactory = PdfSocketFactory(sslSocketFactory)
                 instanceFollowRedirects = false
                 connectTimeout = TIMEOUT_MILLIS
                 readTimeout = TIMEOUT_MILLIS
                 setRequestProperty("User-Agent", download.userAgent)
-                download.cookieFor(url)?.takeIf(String::isNotBlank)?.let { setRequestProperty("Cookie", it) }
+                if (this.url.host.lowercase() in setOf("ravelry.com", "www.ravelry.com")) {
+                    download.cookieFor(url)?.takeIf(String::isNotBlank)?.let { setRequestProperty("Cookie", it) }
+                }
             }
 
         private suspend fun writeToTempFile(connection: HttpURLConnection): File {
-            val directory = File(context.cacheDir, TEMP_DIRECTORY).apply { mkdirs() }
+            val directory = File(context.cacheDir, WEB_PDF_CACHE).apply { mkdirs() }
             val target = File.createTempFile("pattern-", ".pdf", directory)
             var completed = false
             try {
                 connection.inputStream.use { input ->
-                    target.outputStream().use { output ->
+                    PatternImageStagingFiles.openSpaceCheckedOutput(target).use { output ->
                         val buffer = ByteArray(BUFFER_BYTES)
                         var total = 0L
                         while (true) {
@@ -159,6 +165,5 @@ class WebPdfDownloader
 
             // Neuleohjeet ovat muutamia megatavuja; raja estää selaimen kautta tulevan jättitiedoston.
             const val MAX_DOWNLOAD_BYTES = 100L * 1024 * 1024
-            const val TEMP_DIRECTORY = "web_pdf_downloads"
         }
     }

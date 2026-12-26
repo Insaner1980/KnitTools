@@ -37,6 +37,21 @@ object ReminderLogic {
         }
     }
 
+    fun reached(
+        reminder: RowReminder,
+        previousRow: Int?,
+        currentRow: Int,
+    ): Boolean {
+        if (shouldTrigger(reminder, currentRow)) return true
+        if (previousRow == null || previousRow >= currentRow || reminder.isCompleted ||
+            reminder.targetRow <= 0
+        ) {
+            return false
+        }
+        if (reminder.repeatInterval == null) return reminder.targetRow > previousRow && reminder.targetRow <= currentRow
+        return nextOccurrence(reminder, previousRow)?.let { it <= currentRow } == true
+    }
+
     fun isUpcoming(
         reminder: RowReminder,
         currentRow: Int,

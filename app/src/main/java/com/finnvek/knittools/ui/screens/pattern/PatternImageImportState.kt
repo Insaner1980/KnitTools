@@ -132,12 +132,26 @@ internal data class PatternImageImportUiState(
     val attachmentPending: Boolean = false,
     val closeReady: Boolean = false,
     val invalidPageIds: Set<String> = emptySet(),
+    val missingRestoredPages: Int = 0,
 ) {
     val isBusy: Boolean
         get() =
             phase == PatternImageImportPhase.STAGING ||
                 phase == PatternImageImportPhase.CONVERTING ||
                 phase == PatternImageImportPhase.ATTACHING
+
+    val canBeginConversion: Boolean
+        get() =
+            !isBusy &&
+                (attachmentPending || (selection.pages.isNotEmpty() && selectionError == null))
+
+    val selectionError: PatternImageImportError?
+        get() =
+            when {
+                missingRestoredPages > 0 -> PatternImageImportError.UNREADABLE
+                invalidPageIds.isNotEmpty() -> PatternImageImportError.UNSUPPORTED
+                else -> null
+            }
 
     val canPreview: Boolean
         get() =
@@ -165,7 +179,7 @@ internal data class PatternImageImportUiState(
     }
 
     fun beginConversion(): PatternImageImportUiState? =
-        takeIf { !isBusy && (attachmentPending || (selection.pages.isNotEmpty() && invalidPageIds.isEmpty())) }
+        takeIf { canBeginConversion }
             ?.copy(
                 phase =
                     if (attachmentPending) PatternImageImportPhase.ATTACHING else PatternImageImportPhase.CONVERTING,
@@ -176,8 +190,8 @@ internal data class PatternImageImportUiState(
     fun withReorderedOrRemovedPages(selection: PatternImageSelection): PatternImageImportUiState =
         copy(
             selection = selection,
-            phase = if (invalidPageIds.isEmpty()) selectionPhase(selection.pages) else phase,
-            error = PatternImageImportError.UNSUPPORTED.takeIf { invalidPageIds.isNotEmpty() },
+            phase = if (selectionError == null) selectionPhase(selection.pages) else PatternImageImportPhase.ERROR,
+            error = selectionError,
         )
 
     fun withFailedPreview(page: StagedPatternPage): PatternImageImportUiState {

@@ -200,6 +200,7 @@ data class CounterUiState(
     val hasSessions: Boolean = false,
     val reminders: List<RowReminder> = emptyList(),
     val activeAlert: RowReminder? = null,
+    val reminderStartRow: Int? = null,
     val dismissedReminderTrigger: DismissedReminderTrigger? = null,
     val projectCounters: List<ProjectCounter> = emptyList(),
     val latestPhotos: List<ProgressPhoto> = emptyList(),

@@ -168,6 +168,14 @@ fun CounterListItem(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        CounterValueFormatter.shapingStitches(counter)?.let { stitches ->
+            Text(
+                text = "${stringResource(R.string.measurement_stitch_count)} $stitches",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -615,6 +623,7 @@ private fun AddCounterDialogContent(
     state: AddCounterDialogContentState,
     actions: AddCounterDialogContentActions,
 ) {
+    val counterAccess = proActionAccess(state.proState, state.proAccessReady, ProFeature.MULTIPLE_COUNTERS)
     val shapingAccess = proActionAccess(state.proState, state.proAccessReady, ProFeature.SHAPING_COUNTER)
     val repeatAccess = proActionAccess(state.proState, state.proAccessReady, ProFeature.REPEAT_SECTION)
     Column(
@@ -655,9 +664,9 @@ private fun AddCounterDialogContent(
             },
             optionTrailingContent = { index ->
                 when (index) {
-                    2 -> ProMarker(shapingAccess)
-                    3 -> ProMarker(repeatAccess)
-                    else -> Unit
+                    2 -> ProMarker(shapingAccess, filled = true)
+                    3 -> ProMarker(repeatAccess, filled = true)
+                    else -> ProMarker(counterAccess, filled = true)
                 }
             },
         )

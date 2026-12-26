@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
@@ -164,10 +165,16 @@ private fun ProjectOverviewYarnAmounts(
             R.string.project_overview_yarn_used to amounts.usedMeters,
             R.string.project_overview_yarn_remaining to remaining,
         )
+    val labels = values.map { stringResource(it.first) }
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
     BoxWithConstraints {
+        val gap = with(LocalDensity.current) { ProjectOverviewDimens.ContentGap.roundToPx() }
+        val columnWidth = (constraints.maxWidth - 3 * gap) / 4
         val columns =
             if (maxWidth >= ProjectOverviewDimens.YarnGridMinWidthForFourColumns &&
-                LocalDensity.current.fontScale <= FontScaleThresholds.YARN_GRID_FOUR_COLUMNS_MAX
+                LocalDensity.current.fontScale <= FontScaleThresholds.YARN_GRID_FOUR_COLUMNS_MAX &&
+                labels.all { measurer.measure(it, style, softWrap = false).size.width <= columnWidth }
             ) {
                 4
             } else {

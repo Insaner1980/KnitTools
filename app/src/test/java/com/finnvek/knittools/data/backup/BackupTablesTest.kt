@@ -522,6 +522,19 @@ class BackupTablesTest {
         assertEquals(0L, table.length())
     }
 
+    @Test fun escapedNotesCanFillTheDecodedBudgetWithoutConsumingTheRestOfTheRow() {
+        val folder = temporary.newFolder()
+        val file = File(folder, "tables/counter_projects.jsonl").apply { requireNotNull(parentFile).mkdirs() }
+        val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 40)
+        val note = "\u0001".repeat(40)
+        file.writeText("[\"notes\",\"name\"]\n[${JsonPrimitive(note)},\"Test\"]\n")
+        val restored = mutableListOf<String>()
+        BackupTables.read(folder, "counter_projects", listOf("notes", "name"), budget = BackupBudget(limits)) {
+            restored += it.getValue("notes").jsonPrimitive.content
+        }
+        assertEquals(listOf(note), restored)
+    }
+
     @Test fun restoreAllowsLongNotesOnlyForProjectsAndTheirYarnNotes() {
         val folder = temporary.newFolder()
         val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 40)

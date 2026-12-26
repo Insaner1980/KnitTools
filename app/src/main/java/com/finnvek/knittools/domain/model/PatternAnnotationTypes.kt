@@ -173,6 +173,8 @@ data class ChartTrackerPayload(
     val highlightArgb: Int,
     val highlightAlpha: Float,
     val c2cOrigin: ChartCorner = ChartCorner.BOTTOM_LEFT,
+    // Existing trackers stored a cell index even when showing a whole row or column.
+    val advanceByLine: Boolean = false,
 ) : PatternAnnotationPayload
 
 data class EncodedPatternAnnotationPayload(

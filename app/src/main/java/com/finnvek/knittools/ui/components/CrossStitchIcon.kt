@@ -37,6 +37,69 @@ private const val CHART_BAR_ROW = ".X..X..X."
 enum class CrossStitchGlyph(
     internal val rows: List<String>,
 ) {
+    FOLDER(
+        listOf(
+            "XXXX.....",
+            "X..XXXXXX",
+            "X.......X",
+            "X.......X",
+            "X.......X",
+            "X.......X",
+            "XXXXXXXXX",
+        ),
+    ),
+    BOOK(
+        listOf(
+            "XXX...XXX",
+            "X..XXX..X",
+            "X...X...X",
+            "X...X...X",
+            "X...X...X",
+            "X...X...X",
+            "XXX.X.XXX",
+            "...XXX...",
+        ),
+    ),
+    GRID(
+        listOf(
+            "XXXXXXXXX",
+            "X.o.X...X",
+            "XoooX.o.X",
+            "X.o.X...X",
+            "XXXXXXXXX",
+            "X...X.o.X",
+            "X.o.XoooX",
+            "X...X.o.X",
+            "XXXXXXXXX",
+        ),
+    ),
+    LINE(
+        listOf(
+            "XXXXXXX..",
+            ".........",
+            "XXXXX....",
+            ".......X.",
+            "XXXXXXXXX",
+            ".......X.",
+            "XXXXXX...",
+            ".........",
+            "XXXXXXXX.",
+        ),
+    ),
+    LOOP(
+        listOf(
+            ".....X...",
+            ".XXXXXX..",
+            "X....X.X.",
+            "X......X.",
+            "X......X.",
+            "X......X.",
+            ".X.X...X.",
+            "..XXXXX..",
+            "...X.....",
+        ),
+    ),
+
     // Taitettu kulma ja neulekaavion kuvio erottavat kaavan Notesin viivoitetusta sivusta.
     PATTERN(
         listOf(
@@ -173,6 +236,10 @@ enum class CrossStitchGlyph(
 @Composable
 fun CrossStitchGlyph.accentColor(): Color =
     when (this) {
+        CrossStitchGlyph.BOOK, CrossStitchGlyph.LINE -> MaterialTheme.knitToolsColors.tealAccent
+        CrossStitchGlyph.FOLDER -> MaterialTheme.colorScheme.tertiary
+        CrossStitchGlyph.GRID -> MaterialTheme.knitToolsColors.brandWine
+        CrossStitchGlyph.LOOP -> MaterialTheme.colorScheme.secondary
         CrossStitchGlyph.PATTERN -> MaterialTheme.colorScheme.primary
         CrossStitchGlyph.YARN -> MaterialTheme.colorScheme.secondary
         CrossStitchGlyph.NOTES -> MaterialTheme.knitToolsColors.brandWine

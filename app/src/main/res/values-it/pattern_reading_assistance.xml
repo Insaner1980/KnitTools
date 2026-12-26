@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% dall’alto. Monitoraggio in pausa.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Quando cambi il contatore principale, la linea di lettura si sposta nello schema.</string>
+    <string name="pattern_follow_explanation">Quando il monitoraggio è attivo, la linea di lettura si sposta al variare del contatore principale.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Allinea la linea a due posizioni note del diagramma.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
@@ -80,14 +80,14 @@
     <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
     <string name="pattern_calibration_saved_inactive">Allineamento salvato. Il monitoraggio è disattivato.</string>
     <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
-    <string name="pattern_calibration_step_first">Passaggio 1. Sposta la linea di lettura su un ferro noto dello schema e inserisci il suo numero. Il contatore principale non cambia.</string>
-    <string name="pattern_calibration_step_last">Passaggio 2. Sposta la linea di lettura su un altro ferro noto e inserisci il suo numero.</string>
+    <string name="pattern_calibration_step_first">Passaggio 1. Sposta la linea di lettura su una riga nota dello schema e inserisci il suo numero. Il contatore principale non cambia.</string>
+    <string name="pattern_calibration_step_last">Passaggio 2. Sposta la linea di lettura su un’altra riga nota e inserisci il suo numero.</string>
     <string name="pattern_calibration_step_first_round">Passaggio 1. Sposta la linea di lettura su un giro noto e inserisci il suo numero. Il contatore principale non cambia.</string>
     <string name="pattern_calibration_step_last_round">Passaggio 2. Sposta la linea di lettura su un altro giro noto e inserisci il suo numero.</string>
     <string name="pattern_calibration_step_first_position">Passaggio 1. Sposta la linea di lettura su un punto noto dello schema e inserisci il suo numero. Il contatore principale non cambia.</string>
     <string name="pattern_calibration_step_last_position">Passaggio 2. Sposta la linea di lettura su un altro punto noto e inserisci il suo numero.</string>
     <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
-    <string name="pattern_calibration_same_row_position">Sposta la linea di lettura su un altro ferro prima di salvare.</string>
+    <string name="pattern_calibration_same_row_position">Sposta la linea di lettura su un’altra riga prima di salvare.</string>
     <string name="pattern_calibration_same_round_position">Sposta la linea di lettura su un altro giro prima di salvare.</string>
     <string name="pattern_calibration_same_position">Sposta la linea di lettura in un altro punto prima di salvare.</string>
 
@@ -100,7 +100,7 @@
     <!-- Avaa säilyneen toisen kohdistusluvun muokattavaksi. -->
     <string name="pattern_calibration_edit_number">Modifica numero</string>
     <!-- Virheen jälkeen säilynyt toisen kerroksen numero. %1$s on käyttäjän syöte. -->
-    <string name="pattern_calibration_retained_row">Secondo ferro, numero %1$s</string>
+    <string name="pattern_calibration_retained_row">Seconda riga, numero %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_round">Secondo giro, numero %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
@@ -108,9 +108,9 @@
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Secondo valore (%1$s) %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_row">Sposta la linea di lettura su un ferro noto.</string>
+    <string name="pattern_calibration_position_row">Sposta la linea di lettura su una riga nota.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_other_row">Sposta la linea di lettura su un altro ferro noto.</string>
+    <string name="pattern_calibration_position_other_row">Sposta la linea di lettura su un’altra riga nota.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
     <string name="pattern_calibration_position_round">Sposta la linea di lettura su un giro noto.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.calculator.formatIntegerForDisplay
 import com.finnvek.knittools.domain.model.CraftType
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProState
@@ -87,7 +88,11 @@ data class ProjectActionsSheetState(
     val keepScreenAwake: Boolean = false,
     val focusWorkSession: Boolean = false,
     val showCountRecoveryHint: Boolean = false,
+    val mainCounterLabelType: MainCounterLabelType = MainCounterLabelType.ROWS,
 )
+
+internal fun stitchCountTitle(labelType: MainCounterLabelType): Int =
+    if (labelType == MainCounterLabelType.ROUNDS) R.string.stitches_per_round else R.string.stitches_per_row
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,7 +216,7 @@ private fun CounterToolActions(
         )
         if (!state.isCompleted) {
             ActionRow(
-                label = stringResource(R.string.stitches_per_row),
+                label = stringResource(stitchCountTitle(state.mainCounterLabelType)),
                 trailingCount = state.stitchCount?.takeIf { it > 0 },
                 onClick = callbacks.onOpenStitchCount,
             )

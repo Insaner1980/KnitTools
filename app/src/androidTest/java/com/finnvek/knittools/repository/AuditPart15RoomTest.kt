@@ -20,7 +20,6 @@ import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.domain.model.RowReminder
 import com.finnvek.knittools.domain.model.YarnCard
-import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
@@ -52,7 +51,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Part 15 device boundaries: real Room, real repositories, synthetic entitlement inputs. */
@@ -110,17 +108,13 @@ class AuditPart15RoomTest {
     @Test fun allSevenGatesUseRealPolicyAndCounterYarnWritesAcrossAllStates() =
         runBlocking {
             val id = db.counterProjectDao().insert(CounterProjectEntity(name = "Gate matrix"))
-            val code = "A".repeat(32)
-            val verifier = MessageDigest.getInstance("SHA-256").digest(code.toByteArray()).toHexString()
-            val demo = ProDemoAccess(MemoryOnboardingPreferences(), verifier)
-            val manager = ProManager(TrialManager(app, Dispatchers.IO), app.billingManager.get(), demo)
+            val manager = ProManager(TrialManager(app, Dispatchers.IO), app.billingManager.get())
             manager.initialize()
             val counters = counters(manager = manager)
             val yarn = yarn(manager = manager)
             for (state in ProStatus.entries) {
-                if (state == ProStatus.DEMO) assertTrue(demo.activate(code)) else assertTrue(demo.deactivate())
                 status(state, manager)
-                val allowed = state in setOf(ProStatus.TRIAL_ACTIVE, ProStatus.PRO_PURCHASED, ProStatus.DEMO)
+                val allowed = state in setOf(ProStatus.TRIAL_ACTIVE, ProStatus.PRO_PURCHASED)
                 for (feature in features) {
                     assertEquals("$state $feature", allowed, manager.hasFeature(feature))
                     assertTrue(ProState(state).hasFeature(feature, debugUnlockAllFeatures = true))

@@ -80,138 +80,14 @@
     <string name="project_setup_hide">Dölj</string>
     <!-- Sovelluksen sisäisen oppaan näyttöotsikko. -->
     <string name="guide_screen_title">Så använder du KnitTools</string>
-    <!-- Oppaan johdanto; käyttäjä valitsee senhetkiseen tekemiseen sopivan aiheen. -->
-    <string name="guide_intro">Välj det du gör just nu. Du kan komma tillbaka hit när du vill.</string>
     <!-- Asetusten linkki sovelluksen sisäiseen oppaaseen. -->
     <string name="guide_entry_settings">Så använder du KnitTools</string>
     <!-- Projektisivun linkki työkalujen käyttöohjeisiin. -->
-    <string name="guide_entry_overview">Så fungerar projektverktygen</string>
-    <!-- Oppaan toiminto avaa esiteltävän työkalun. -->
-    <string name="guide_try_it">Prova</string>
-    <!-- Projektin jatkamista käsittelevän opasaiheen otsikko. -->
-    <string name="guide_topic_continue_title">Fortsätt med ett projekt</string>
-    <!-- Opasaiheen alaotsikko; Undo käyttää sovelluksen paikallistettua kumoamistermiä. -->
-    <string name="guide_topic_continue_subtitle">Räknaren, Ångra och din projektsida</string>
-    <!-- Laskemista käsittelevän opaskohdan otsikko. -->
-    <string name="guide_continue_count_title">Räkna medan du arbetar</string>
-    <!-- Plus, suuri numero ja miinus ovat laskurin painikkeita. -->
-    <string name="guide_continue_count_body">Tryck på + när du är klar med ett varv. Ett tryck på den stora siffran ökar också räknarvärdet. Minus minskar det. Ändringens storlek beror på den valda steglängden.</string>
-    <!-- Kumoamista käsittelevän opaskohdan otsikko. -->
-    <string name="guide_continue_undo_title">Ångra misstag</string>
-    <!-- Kumoaminen palauttaa viime muutoksia yksi painallus kerrallaan. -->
-    <string name="guide_continue_undo_body">Ångra tar tillbaka en ändring i taget. Välj Räknarhistorik → Tappade du räkningen? i räknarens meny. Se vad räknaren visade när du tog fotot och vad som ändrats sedan dess. Välj Korrigera värdet vid behov och kontrollera de länkade räknarna innan du sparar.</string>
-    <!-- Askelkoon opaskohdan otsikko. -->
-    <string name="guide_continue_step_title">Räkna mer än en åt gången</string>
-    <!-- ×1 on painikkeiden välisen askelvalitsimen näkyvä merkintä; arvo on projektikohtainen. -->
-    <string name="guide_continue_step_body">Ringen ×1 mellan knapparna anger hur mycket varje tryck lägger till eller drar ifrån, från 1 till 99, separat för varje projekt.</string>
-    <!-- Projektisivun ja laskurin eroa kuvaava otsikko. -->
-    <string name="guide_continue_project_page_title">Projektsidan och räknaren</string>
-    <!-- Projektikortti avaa tiedot ja jatkamistoiminto laskurin. -->
-    <string name="guide_continue_project_page_body">När du trycker på ett projekt öppnas projektsidan med mönster, garn, anteckningar och foton. Fortsätt öppnar räknaren.</string>
-    <!-- Keskeneräisen projektin löytämistä käsittelevä otsikko. -->
-    <string name="guide_continue_find_title">Hitta tillbaka</string>
-    <!-- Projects käyttää nykyisen Projektit-välilehden paikallistettua nimeä. -->
-    <string name="guide_continue_find_body">Tryck på Lägg till nästa steg i räknaren och skriv var du ska fortsätta. När projektet ligger överst i Projekt visar kortet texten och ditt senaste foto, om det finns ett. Tryck på pennan i räknaren för att ändra steget eller markera det som klart.</string>
-    <!-- Aloitusnäytön laskemista käsittelevä otsikko. -->
-    <string name="guide_continue_widget_title">Räkna från startskärmen</string>
-    <!-- Widget tarkoittaa Androidin aloitusnäytön laskuripienoisohjelmaa. -->
-    <string name="guide_continue_widget_body">Lägg till räknarwidgeten för att räkna utan att öppna appen.</string>
-    <!-- Ohjeen lukemista käsittelevän opasaiheen otsikko. -->
-    <string name="guide_topic_pattern_title">Följ ditt mönster</string>
+    <string name="guide_entry_overview">Så använder du KnitTools</string>
     <!-- Verkko-ohjeen nimitys vastaa nykyistä käyttöliittymää. -->
     <string name="guide_topic_pattern_subtitle">PDF-filer, webbmönster och läslinjen</string>
-    <!-- Ohjeen liittämisen opaskohdan otsikko. -->
-    <string name="guide_pattern_attach_title">Bifoga ditt mönster</string>
-    <!-- PDF voidaan tuoda puhelimesta tai pilvitallennuksesta; verkko-ohje on linkki. -->
-    <string name="guide_pattern_attach_body">Lägg till en PDF från telefonen eller molnlagring, eller spara en länk till ett webbmönster.</string>
-    <!-- Useiden projektidokumenttien opaskohdan otsikko. -->
-    <string name="guide_pattern_documents_title">Flera dokument</string>
-    <!-- Jokainen projektin PDF muistaa oman sivunsa. -->
-    <string name="guide_pattern_documents_body">Ett projekt kan ha flera PDF-filer. Varje dokument minns sin egen sida.</string>
-    <!-- Lukemisen ja merkintätilan opaskohdan otsikko. -->
-    <string name="guide_pattern_markup_title">Läs och markera</string>
-    <!-- Mark up viittaa nykyiseen paikallistettuun merkintätilaan. -->
-    <string name="guide_pattern_markup_body">Läsläget ger sidan hela skärmen. Markera lägger till pennor, överstrykningspennor, text och diagramverktyg.</string>
-    <!-- PDF-lukulinjan opaskohdan otsikko. -->
-    <string name="guide_pattern_reading_line_title">Läslinjen</string>
-    <!-- Follow main counter viittaa nykyiseen asetukseen; kalibrointi kohdistaa laskurin kerrokset. -->
-    <string name="guide_pattern_reading_line_body">Öppna projektets PDF och tryck på knappen för läslinjen. Visa linjen och välj Följ huvudräknaren. Linjen flyttas när du räknar. Om den hamnar fel kan du passa in den på två kända ställen i diagrammet. Välj Återuppta följning när du har flyttat linjen för hand.</string>
-    <!-- PDF-kirjanmerkkien opaskohdan otsikko. -->
-    <string name="guide_pattern_bookmarks_title">Bokmärken</string>
-    <!-- Kirjanmerkit tallentavat usein käytetyt kohdat. -->
-    <string name="guide_pattern_bookmarks_body">Lägg bokmärken på de ställen du ofta återvänder till.</string>
-    <!-- Ravelryn ohjeita käsittelevän opaskohdan otsikko. -->
-    <string name="guide_pattern_ravelry_title">Mönster från Ravelry</string>
-    <!-- Kirjautuminen tapahtuu Ravelryn omalla sivulla; lataus koskee käyttäjän omia PDF-tiedostoja. -->
-    <string name="guide_pattern_ravelry_body">Öppna Ravelry i appen, logga in på Ravelrys egen sida och ladda ner PDF-filer som du äger direkt till KnitTools.</string>
-    <!-- Paperiohjeen kuvaamisen opaskohdan otsikko. -->
-    <string name="guide_pattern_camera_title">Pappersmönster</string>
-    <!-- Valokuvista luodaan PDF; ei skanneri- tai tekstintunnistuslupausta. -->
-    <string name="guide_pattern_camera_body">Fotografera mönstrets sidor eller välj bilder från galleriet. Ändra sidornas ordning med pilarna. Tryck på Ta bort sida för att utelämna en bild från PDF-filen. Tryck på en bild för att förstora den. Om den är sned väljer du Räta upp bilden, justerar vinkeln och trycker på Använd. Tryck till sist på Skapa mönster-PDF.</string>
-    <!-- Lankojen järjestämistä käsittelevän opasaiheen otsikko. -->
-    <string name="guide_topic_yarn_title">Håll ordning på garnet</string>
-    <!-- My Yarn käyttää täsmälleen nykyistä my_yarn_title-käännöstä. -->
-    <string name="guide_topic_yarn_subtitle">Projektgarn, mängder och Mitt garn</string>
-    <!-- Projektin lankatietojen opaskohdan otsikko. -->
-    <string name="guide_yarn_project_title">Garn till det här projektet</string>
-    <!-- Suunniteltu, projektille varattu ja käytetty määrä ovat erillisiä lankamääriä. -->
-    <string name="guide_yarn_project_body">Anteckna garnet du använder i projektet, med planerade, avsatta och använda mängder.</string>
-    <!-- Jäljellä olevan lankamäärän selityksen otsikko käyttää nykyistä paikallistettua nimikettä. -->
-    <string name="guide_yarn_remaining_title">Vad Kvar betyder</string>
-    <!-- Jäljellä oleva määrä koskee projektin varausta; yleinen lankavarasto ei muutu automaattisesti. -->
-    <string name="guide_yarn_remaining_body">Kvar är det som återstår av garnet som avsatts för det här projektet. Mängderna i ditt garnförråd ändras inte av sig själva.</string>
-    <!-- My Yarn käyttää täsmälleen nykyistä my_yarn_title-käännöstä. -->
-    <string name="guide_yarn_my_yarn_title">Mitt garn</string>
-    <!-- Lankakirjaston korttiin tallennetaan värinumero, värjäyserä ja valokuvat. -->
-    <string name="guide_yarn_my_yarn_body">Spara garnet en gång med färgnummer, färgbad och foton. Koppla det sedan till valfritt projekt.</string>
-    <!-- Projektin lisätietojen opasaiheen otsikko. -->
-    <string name="guide_topic_details_title">Kom ihåg detaljerna</string>
-    <!-- Lisätietojen opasaiheen sisältöluettelo ilman koriste-erottimia. -->
-    <string name="guide_topic_details_subtitle">Anteckningar, extra räknare, påminnelser och foton</string>
-    <!-- Muistiinpanojen opaskohdan otsikko. -->
-    <string name="guide_details_notes_title">Anteckningar</string>
-    <!-- Muistiinpanoihin voi kirjata välineiden koot, muutokset ja jatkosuunnitelmat. -->
-    <string name="guide_details_notes_body">Spara stickstorlekar, ändringar och nästa steg.</string>
-    <!-- Lisälaskurien opaskohdan otsikko. -->
-    <string name="guide_details_counters_title">Extra räknare</string>
-    <!-- Lisälaskurit seuraavat toistoja, muotoilua tai kerrosjaksoa päälaskurin rinnalla. -->
-    <string name="guide_details_counters_body">Följ mönsterrapporter, ökningar och minskningar eller grupper av varv vid sidan av huvudräknaren.</string>
-    <!-- Kerrosmuistutusten opaskohdan otsikko. -->
-    <string name="guide_details_reminders_title">Varvpåminnelser</string>
-    <!-- Muistutus näkyy sovelluksessa, ei puhelimen ilmoituksena. -->
-    <string name="guide_details_reminders_body">Få en påminnelse i appen när du når ett varv, till exempel nästa minskning. Påminnelser visas inne i KnitTools, inte som telefonaviseringar.</string>
-    <!-- Edistymiskuvien opaskohdan otsikko. -->
-    <string name="guide_details_photos_title">Projektfoton</string>
-    <!-- Uusin edistymiskuva toimii projektin kuvana. -->
-    <string name="guide_details_photos_body">Du kan ge varje foto av arbetet ett namn. Det senaste fotot blir projektbild. Vid fotot visas datumet och räknarens värde när fotot togs, om värdet var över noll. Öppna fotot i galleriet för att dela eller ta bort det. Du måste bekräfta borttagningen.</string>
-    <!-- Laskennan, seurannan ja varmuuskopioinnin opasaiheen otsikko. -->
-    <string name="guide_topic_tools_title">Beräkna, följ upp och säkerhetskopiera</string>
-    <!-- Insights käyttää nykyisen tilastovälilehden paikallistettua nimeä. -->
-    <string name="guide_topic_tools_subtitle">Verktyg, arbetstid, Insikter och säkerhetskopiering</string>
     <!-- Laskentatyökalujen opaskohdan otsikko. -->
     <string name="guide_tools_calculators_title">Kalkylatorer</string>
-    <!-- Työkalut käsittelevät neuletiheyttä, lisäyksiä, kavennuksia, luontia ja lankamääriä. -->
-    <string name="guide_tools_calculators_body">Masktäthet, ökningar och minskningar, uppläggning och garnmängder. De fungerar offline.</string>
-    <!-- Hakuteosten opaskohdan otsikko. -->
-    <string name="guide_tools_reference_title">Referens</string>
-    <!-- Library käyttää nykyisen Kirjasto-välilehden paikallistettua nimeä. -->
-    <string name="guide_tools_reference_body">Stickstorlekar, storlekstabeller, förkortningar och diagramsymboler finns i Bibliotek.</string>
-    <!-- Työajan opaskohdan otsikko. -->
-    <string name="guide_tools_work_time_title">Arbetstid</string>
-    <!-- Työskentelyjakso käynnistetään ja lopetetaan käsin; lopuksi sen voi tallentaa tai hylätä. -->
-    <string name="guide_tools_work_time_body">Starta ett arbetspass i projektmenyn för att mäta tiden. Stoppa när du är klar för att spara eller kassera passet.</string>
-    <!-- Insights käyttää nykyisen tilastovälilehden paikallistettua nimeä. -->
-    <string name="guide_tools_insights_title">Insikter</string>
-    <!-- Työaika on perustieto; Pro lisää kaaviot ja peräkkäisten aktiivisten päivien seurannan. -->
-    <string name="guide_tools_insights_body">Se tiden du har registrerat. Pro lägger till dagliga, veckovisa och månatliga diagram samt din svit av aktiva dagar.</string>
-    <!-- Projektikansioiden opaskohdan otsikko. -->
-    <string name="guide_tools_folders_title">Mappar</string>
-    <!-- Kansiot avataan Projektit-otsikosta; vain keskeneräiset projektit kuluttavat maksutonta paikkaa. -->
-    <string name="guide_tools_folders_body">Gruppera projekt i mappar via rubriken Projekt.</string>
-    <!-- Varmuuskopioinnin opaskohdan otsikko. -->
-    <string name="guide_tools_backup_title">Säkerhetskopiering</string>
-    <!-- Varmuuskopio on tiedosto; palautus korvaa puhelimen nykyiset sovellustiedot. -->
-    <string name="guide_tools_backup_body">Skapa en säkerhetskopia och förvara filen på ett säkert ställe, till exempel i molnlagring. Återställning ersätter dina nuvarande KnitTools-data på den här telefonen.</string>
     <!-- Lyhyt kudotun merkin teksti, joka kertoo toiminnon olevan käytössä kokeilun ajan. -->
     <string name="pro_marker_trial">PROV</string>
     <!-- Projektin toimintovalikon löytörivit. Widget tarkoittaa Androidin aloitusnäytön pienoisohjelmaa. -->
@@ -231,7 +107,7 @@
     <!-- Projektin aloituspäivän nimike. -->
     <string name="completed_started_label">Påbörjat</string>
     <!-- Projektin valmistumispäivän nimike. -->
-    <string name="completed_finished_label">Avslutat</string>
+    <string name="completed_finished_label">Slutfört</string>
     <!-- Toiminto avaa tavallisen uuden projektin luontilomakkeen. -->
     <string name="completed_next_project">Börja på nästa projekt</string>
     <!-- Neutraali toiminto sulkee valmistumissheetin aloittamatta uutta projektia. -->
@@ -261,7 +137,7 @@
     <!-- Lisälaskurien Pro-kehotteen otsikko. -->
     <string name="onboarding_pro_counters_title">Räkna upprepningar bredvid varven</string>
     <!-- Lisälaskurien käyttötarkoitukset; pattern tarkoittaa ohjetta. -->
-    <string name="onboarding_pro_counters_body">Lägg till räknare för mönsterupprepningar, formning eller en grupp varv.</string>
+    <string name="onboarding_pro_counters_body">Lägg till räknare för mönsterrapporter, formning eller en grupp varv.</string>
     <!-- Kerrosmuistutuksen Pro-kehotteen otsikko. -->
     <string name="onboarding_pro_reminders_title">Kom ihåg nästa minskning</string>
     <!-- Sovelluksen sisäisen muistutuksen hyöty. -->
@@ -279,7 +155,7 @@
     <!-- Kokeilun jälkeinen yhteinen ostoteksti ja sisällön säilyminen. -->
     <string name="onboarding_pro_purchase_terms">Pro är ett engångsköp. Allt du har skapat finns kvar.</string>
     <!-- Valmistuneet projektit eivät kuluta aktiivisen projektin maksutonta paikkaa. -->
-    <string name="onboarding_pro_retention_projects">Avslutade projekt räknas inte in i gratisgränsen. Dina befintliga projekt finns kvar.</string>
+    <string name="onboarding_pro_retention_projects">Slutförda projekt räknas inte in i gratisgränsen. Dina befintliga projekt finns kvar.</string>
     <!-- Jo tallennetut edistymiskuvat säilyvät. -->
     <string name="onboarding_pro_retention_photos">Foton du redan har lagt till finns kvar.</string>
     <!-- Aiemmin kirjoitettuja muistiinpanoja voi edelleen muokata. -->
@@ -335,7 +211,7 @@
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Insikter</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->
-    <string name="onboarding_pro_group_insights_body">Se dagliga, veckovisa och månatliga aktivitetsdiagram och din svit av aktiva dagar.</string>
+    <string name="onboarding_pro_group_insights_body">Se dagliga, veckovisa och månatliga aktivitetsdiagram och din dagssvit.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo kokeiluaikana luoduista asioista. -->
     <string name="trial_summary_during">Under provperioden lade du till %1$s. Allt finns kvar.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo todellisista kokeiluaikaisista lisäyksistä. -->
@@ -355,7 +231,7 @@
     <!-- Kokeilutehtävä avaa nykyisen widgetin lisäyksen. -->
     <string name="trial_action_widget">Lägg till widget</string>
     <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
-    <string name="trial_action_counter">Lägg till en upprepningsräknare</string>
+    <string name="trial_action_counter">Lägg till en återkommande räknare</string>
     <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
     <string name="trial_action_project">Skapa projekt</string>
     <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->
@@ -502,15 +378,15 @@
     <!-- Työkalupakin laatta: neulojan kerroslaskuri. -->
     <string name="journey_tool_counter">Varvräknare</string>
     <!-- Työkalupakin laatta: virkkaajan kierroslaskuri. -->
-    <string name="journey_tool_counter_crochet">Omgångsräknare</string>
+    <string name="journey_tool_counter_crochet">Varvräknare</string>
     <!-- Työkalupakin laatta: PDF-ohjeet lukulinjalla. -->
     <string name="journey_tool_pattern">PDF-mönster</string>
     <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
     <string name="journey_toolbox_and_more">Och mer</string>
     <!-- Kerroslaskurin laatan hyötyrivi neulojalle. -->
-    <string name="journey_tool_counter_body">Varje varv räknat, med ångra och stegstorlek.</string>
+    <string name="journey_tool_counter_body">Varje varv räknat, med ångra och steglängd.</string>
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
-    <string name="journey_tool_counter_body_crochet">Varje omgång räknad, med ångra och stegstorlek.</string>
+    <string name="journey_tool_counter_body_crochet">Varje varv räknat, med ångra och steglängd.</string>
     <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
     <string name="journey_tool_pattern_body">En läslinje följer ditt varv.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
@@ -636,5 +512,5 @@
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->
     <string name="reading_line_notice_enable">Aktivera</string>
     <!-- Avaa valmistumisvahvistuksen tavoitteen täyttäneelle projektille. -->
-    <string name="counter_mark_complete">Markera som färdigt</string>
+    <string name="counter_mark_complete">Markera som slutfört</string>
 </resources>

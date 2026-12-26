@@ -167,108 +167,6 @@ class PatternImageAdjustmentViewModelTest : PatternImageImportTestFixture() {
 class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
     // CPD-OFF: Tuontitestien skenaariokohtainen asetelma pidetaan testien yhteydessa.
     @Test
-    fun `pending picker result waits for restored private pages before appending`() =
-        runTest {
-            val first = page("first")
-            val second = page("second")
-            val picked = uri("content://second")
-            val handle =
-                SavedStateHandle(
-                    mapOf(
-                        "pattern_image_project_id" to 7L,
-                        "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
-                        "pattern_image_picker_request_id" to "pending",
-                        "pattern_image_picker_launched" to false,
-                    ),
-                )
-            coEvery {
-                storage.stageSelectedImages(
-                    any(),
-                    7L,
-                    "session-a",
-                    PatternImageSelection(listOf(first)),
-                    listOf(picked),
-                )
-            } returns
-                PatternImageStageBatch(listOf(second), 0)
-            val vm = viewModel(handle, settleRestoration = false)
-            assertTrue(
-                vm.uiState.value.selection.pages
-                    .isEmpty(),
-            )
-            assertTrue(vm.markGalleryPickerLaunched("pending"))
-            assertEquals(listOf(first), decodeStagedPatternPages(handle.get<String>("pattern_image_pages").orEmpty()))
-
-            vm.onGalleryPickerResult("pending", listOf(picked))
-            advanceUntilIdle()
-
-            assertEquals(listOf(first, second), vm.uiState.value.selection.pages)
-            assertEquals(null, vm.uiState.value.pickerRequestId)
-            assertEquals(PatternImageImportPhase.READY, vm.uiState.value.phase)
-        }
-
-    @Test
-    fun `picker result survives a second recreation during restoration`() =
-        runTest {
-            val first = page("first")
-            val second = page("second")
-            val picked = uri("content://second")
-            val handle =
-                SavedStateHandle(
-                    mapOf(
-                        "pattern_image_project_id" to 7L,
-                        "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
-                        "pattern_image_picker_request_id" to "pending",
-                    ),
-                )
-            coEvery {
-                storage.stageSelectedImages(
-                    context,
-                    7L,
-                    "session-a",
-                    PatternImageSelection(listOf(first)),
-                    listOf(picked),
-                )
-            } returns PatternImageStageBatch(listOf(second), 0)
-            val interrupted = viewModel(handle, settleRestoration = false)
-            interrupted.onGalleryPickerResult("pending", listOf(picked))
-            val snapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
-            interrupted.viewModelScope.cancel()
-
-            val restored = viewModel(snapshot)
-            advanceUntilIdle()
-
-            assertEquals(listOf(first, second), restored.uiState.value.selection.pages)
-            assertEquals(null, restored.uiState.value.pickerRequestId)
-        }
-
-    @Test
-    fun `restored pages preserve a picker failure reported during restoration`() =
-        runTest {
-            val first = page("first")
-            val handle =
-                SavedStateHandle(
-                    mapOf(
-                        "pattern_image_project_id" to 7L,
-                        "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
-                        "pattern_image_picker_request_id" to "pending",
-                    ),
-                )
-            val vm = viewModel(handle, settleRestoration = false)
-
-            vm.onGalleryPickerLaunchFailed("pending")
-            advanceUntilIdle()
-
-            assertEquals(listOf(first), vm.uiState.value.selection.pages)
-            assertEquals(PatternImageImportPhase.ERROR, vm.uiState.value.phase)
-            assertEquals(PatternImageImportError.UNREADABLE, vm.uiState.value.error)
-            assertEquals(null, vm.uiState.value.pickerRequestId)
-        }
-
-    @Test
     fun `another owner cannot adopt or discard the retained draft`() =
         runTest {
             val vm = viewModel()
@@ -553,66 +451,6 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
         }
 
     @Test
-    fun `missing restored pdf can be regenerated from the surviving staged pages`() =
-        runTest {
-            val page = page("first")
-            val missingUri = "file:///pattern_pdfs/7/missing.pdf"
-            val replacementUri = "file:///pattern_pdfs/7/replacement.pdf"
-            val handle =
-                SavedStateHandle(
-                    mapOf(
-                        "pattern_image_project_id" to 7L,
-                        "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
-                        "pattern_image_pending_output" to arrayListOf(missingUri, "missing.pdf"),
-                    ),
-                )
-            every { storage.hasCreationSpace(context, page.byteCount) } returns true
-            coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } returns
-                (replacementUri to "replacement.pdf")
-            val viewModel = viewModel(handle)
-            advanceUntilIdle()
-
-            assertFalse(viewModel.uiState.value.attachmentPending)
-            assertEquals(listOf(page), viewModel.uiState.value.selection.pages)
-            viewModel.createPatternPdf()
-            advanceUntilIdle()
-
-            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
-            coVerify(exactly = 0) { repository.attachPattern(7L, missingUri, any(), 0, null, true) }
-            coVerify(exactly = 1) { repository.attachPattern(7L, replacementUri, any(), 0, null, true) }
-        }
-
-    @Test
-    fun `restored generated pdf remains attachable after staged pages disappear`() =
-        runTest {
-            val outputUri = "file:///pattern_pdfs/7/generated.pdf"
-            val handle =
-                SavedStateHandle(
-                    mapOf(
-                        "pattern_image_project_id" to 7L,
-                        "pattern_image_session_id" to "session-a",
-                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page("first"))),
-                        "pattern_image_pending_output" to arrayListOf(outputUri, "generated.pdf"),
-                    ),
-                )
-            every { storage.hasGeneratedPdf(context, 7L, outputUri) } returns true
-            every { storage.restoreStagedSelection(context, 7L, "session-a", any()) } returns null
-            val viewModel = viewModel(handle)
-            advanceUntilIdle()
-
-            assertTrue(viewModel.uiState.value.attachmentPending)
-            assertEquals(PatternImageImportError.ATTACHMENT, viewModel.uiState.value.error)
-            assertEquals("session-a", viewModel.uiState.value.sessionId)
-            viewModel.createPatternPdf()
-            advanceUntilIdle()
-
-            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
-            coVerify(exactly = 0) { storage.convertImagesToPdf(any(), any(), any(), any(), any()) }
-            coVerify(exactly = 1) { repository.attachPattern(7L, outputUri, any(), 0, null, true) }
-        }
-
-    @Test
     fun `unknown attachment outcome retries the same output without generating a second PDF`() =
         runTest {
             val page = page("first")
@@ -818,6 +656,208 @@ class PatternImageImportViewModelTest : PatternImageImportTestFixture() {
                 repository.attachPattern(7L, "file:///pattern_pdfs/7/valid.pdf", PHOTO_LABEL, 0, null, true)
             }
             assertEquals(PatternImageImportPhase.SUCCESS, vm.uiState.value.phase)
+        }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatternImageRestorationTest : PatternImageImportTestFixture() {
+    @Test
+    fun `pending picker result waits for restored private pages before appending`() =
+        runTest {
+            val first = page("first")
+            val second = page("second")
+            val picked = uri("content://second")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
+                        "pattern_image_picker_request_id" to "pending",
+                        "pattern_image_picker_launched" to false,
+                    ),
+                )
+            coEvery {
+                storage.stageSelectedImages(
+                    any(),
+                    7L,
+                    "session-a",
+                    PatternImageSelection(listOf(first)),
+                    listOf(picked),
+                )
+            } returns
+                PatternImageStageBatch(listOf(second), 0)
+            val vm = viewModel(handle, settleRestoration = false)
+            assertTrue(
+                vm.uiState.value.selection.pages
+                    .isEmpty(),
+            )
+            assertTrue(vm.markGalleryPickerLaunched("pending"))
+            assertEquals(listOf(first), decodeStagedPatternPages(handle.get<String>("pattern_image_pages").orEmpty()))
+
+            vm.onGalleryPickerResult("pending", listOf(picked))
+            advanceUntilIdle()
+
+            assertEquals(listOf(first, second), vm.uiState.value.selection.pages)
+            assertEquals(null, vm.uiState.value.pickerRequestId)
+            assertEquals(PatternImageImportPhase.READY, vm.uiState.value.phase)
+        }
+
+    @Test
+    fun `picker result survives a second recreation during restoration`() =
+        runTest {
+            val first = page("first")
+            val second = page("second")
+            val picked = uri("content://second")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
+                        "pattern_image_picker_request_id" to "pending",
+                    ),
+                )
+            coEvery {
+                storage.stageSelectedImages(
+                    context,
+                    7L,
+                    "session-a",
+                    PatternImageSelection(listOf(first)),
+                    listOf(picked),
+                )
+            } returns PatternImageStageBatch(listOf(second), 0)
+            val interrupted = viewModel(handle, settleRestoration = false)
+            interrupted.onGalleryPickerResult("pending", listOf(picked))
+            val snapshot = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
+            interrupted.viewModelScope.cancel()
+
+            val restored = viewModel(snapshot)
+            advanceUntilIdle()
+
+            assertEquals(listOf(first, second), restored.uiState.value.selection.pages)
+            assertEquals(null, restored.uiState.value.pickerRequestId)
+        }
+
+    @Test
+    fun `restored pages preserve a picker failure reported during restoration`() =
+        runTest {
+            val first = page("first")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first)),
+                        "pattern_image_picker_request_id" to "pending",
+                    ),
+                )
+            val vm = viewModel(handle, settleRestoration = false)
+
+            vm.onGalleryPickerLaunchFailed("pending")
+            advanceUntilIdle()
+
+            assertEquals(listOf(first), vm.uiState.value.selection.pages)
+            assertEquals(PatternImageImportPhase.ERROR, vm.uiState.value.phase)
+            assertEquals(PatternImageImportError.UNREADABLE, vm.uiState.value.error)
+            assertEquals(null, vm.uiState.value.pickerRequestId)
+        }
+
+    @Test
+    fun `restored selection needs replacement pages before conversion starts`() =
+        runTest {
+            val first = page("first")
+            val missing = page("missing")
+            val replacement = page("replacement")
+            val picked = uri("content://replacement")
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(first, missing)),
+                    ),
+                )
+            val surviving = PatternImageSelection(listOf(first))
+            every { storage.restoreStagedSelection(context, 7L, "session-a", any()) } returns surviving
+            coEvery { storage.stageSelectedImages(context, 7L, "session-a", surviving, listOf(picked)) } returns
+                PatternImageStageBatch(listOf(replacement), 0)
+            val vm = viewModel(handle)
+            advanceUntilIdle()
+
+            vm.createPatternPdf()
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.canBeginConversion)
+            assertEquals(PatternImageImportError.UNREADABLE, vm.uiState.value.error)
+            coVerify(exactly = 0) { storage.convertImagesToPdf(any(), any(), any(), any(), any()) }
+
+            val request = requireNotNull(vm.authorizeGalleryPicker(7L))
+            assertTrue(vm.markGalleryPickerLaunched(request))
+            vm.onGalleryPickerResult(request, listOf(picked))
+            advanceUntilIdle()
+
+            assertEquals(listOf(first, replacement), vm.uiState.value.selection.pages)
+            assertTrue(vm.uiState.value.canBeginConversion)
+        }
+
+    @Test
+    fun `missing restored pdf can be regenerated from the surviving staged pages`() =
+        runTest {
+            val page = page("first")
+            val missingUri = "file:///pattern_pdfs/7/missing.pdf"
+            val replacementUri = "file:///pattern_pdfs/7/replacement.pdf"
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page)),
+                        "pattern_image_pending_output" to arrayListOf(missingUri, "missing.pdf"),
+                    ),
+                )
+            every { storage.hasCreationSpace(context, page.byteCount) } returns true
+            coEvery { storage.convertImagesToPdf(any(), 7L, listOf(page), any(), any()) } returns
+                (replacementUri to "replacement.pdf")
+            val viewModel = viewModel(handle)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.attachmentPending)
+            assertEquals(listOf(page), viewModel.uiState.value.selection.pages)
+            viewModel.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
+            coVerify(exactly = 0) { repository.attachPattern(7L, missingUri, any(), 0, null, true) }
+            coVerify(exactly = 1) { repository.attachPattern(7L, replacementUri, any(), 0, null, true) }
+        }
+
+    @Test
+    fun `restored generated pdf remains attachable after staged pages disappear`() =
+        runTest {
+            val outputUri = "file:///pattern_pdfs/7/generated.pdf"
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "pattern_image_project_id" to 7L,
+                        "pattern_image_session_id" to "session-a",
+                        "pattern_image_pages" to encodeStagedPatternPages(listOf(page("first"))),
+                        "pattern_image_pending_output" to arrayListOf(outputUri, "generated.pdf"),
+                    ),
+                )
+            every { storage.hasGeneratedPdf(context, 7L, outputUri) } returns true
+            every { storage.restoreStagedSelection(context, 7L, "session-a", any()) } returns null
+            val viewModel = viewModel(handle)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.attachmentPending)
+            assertEquals(PatternImageImportError.ATTACHMENT, viewModel.uiState.value.error)
+            assertEquals("session-a", viewModel.uiState.value.sessionId)
+            viewModel.createPatternPdf()
+            advanceUntilIdle()
+
+            assertEquals(PatternImageImportPhase.SUCCESS, viewModel.uiState.value.phase)
+            coVerify(exactly = 0) { storage.convertImagesToPdf(any(), any(), any(), any(), any()) }
+            coVerify(exactly = 1) { repository.attachPattern(7L, outputUri, any(), 0, null, true) }
         }
 }
 

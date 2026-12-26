@@ -61,6 +61,8 @@ fun SegmentedToggle(
     surface: SegmentedToggleSurface = SegmentedToggleSurface.Default,
     pendingIndex: Int? = null,
     enabled: Boolean = true,
+    // Tätä useammat vaihtoehdot näytetään kahden sarakkeen ruudukossa.
+    maxPillOptions: Int = 3,
     optionTrailingContent: @Composable (Int) -> Unit = {},
 ) {
     val trailingItems =
@@ -89,8 +91,8 @@ fun SegmentedToggle(
         val columns =
             remember(measurer, options, trackWidth, textInset, gridGap, regularStyle, selectedStyle) {
                 measurer.segmentColumns(options, trackWidth, textInset, gridGap, listOf(regularStyle, selectedStyle))
-            }
-        val isGrid = options.size > 3 || columns < options.size
+            }.coerceAtMost(if (options.size > maxPillOptions) 2 else options.size)
+        val isGrid = options.size > maxPillOptions || columns < options.size
         val containerShape = if (isGrid || expandedLabels) GridContainerShape else PillContainerShape
         val itemShape = if (isGrid || expandedLabels) GridItemShape else PillItemShape
         Box(
@@ -275,12 +277,14 @@ private fun SegmentedToggleItem(
     val selectionAppearance =
         when {
             isSelected -> {
-                Modifier.background(primary)
+                Modifier.background(primary).border(1.5.dp, MaterialTheme.colorScheme.onSurface, shape)
             }
 
             isPending -> {
                 val description = stringResource(R.string.segmented_option_pending_state)
-                Modifier.border(1.5.dp, primary, shape).semantics { stateDescription = description }
+                Modifier.border(1.5.dp, MaterialTheme.knitToolsColors.primaryReadable, shape).semantics {
+                    stateDescription = description
+                }
             }
 
             else -> {

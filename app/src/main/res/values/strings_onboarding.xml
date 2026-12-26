@@ -80,138 +80,14 @@
     <string name="project_setup_hide">Hide</string>
     <!-- Sovelluksen sisäisen käyttöoppaan näyttöotsikko; englanniksi Title Case. -->
     <string name="guide_screen_title">How to use KnitTools</string>
-    <!-- Oppaan aloitusteksti; käyttäjä voi valita nykyiseen tekemiseensä sopivan aiheen. -->
-    <string name="guide_intro">Pick what you\'re doing right now. You can come back here any time.</string>
     <!-- Asetusten linkki käyttöoppaaseen; sama nimi kuin oppaan näyttöotsikossa. -->
     <string name="guide_entry_settings">How to use KnitTools</string>
     <!-- Projektisivun alareunan linkki projektityökalujen käyttöoppaaseen. -->
-    <string name="guide_entry_overview">How project tools work</string>
-    <!-- Oppaan toiminto avaa olemassa olevan työkalun tai näkymän. -->
-    <string name="guide_try_it">Try it</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin jatkaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_continue_title">Continue a project</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin jatkaminen. -->
-    <string name="guide_topic_continue_subtitle">Counter, Undo and your project page</string>
-    <!-- Oppaan kohdan otsikko: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_title">Count as you go</string>
-    <!-- Oppaan kohdan selitys: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_body">Tap + when you finish a row. Tapping the big number also increases the count. Minus decreases it. The amount depends on your step size.</string>
-    <!-- Oppaan kohdan otsikko: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_title">Undo mistakes</string>
-    <!-- Oppaan kohdan selitys: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_body">Undo reverses one change at a time. In the counter menu, choose Counter history → Lost count? Check the reading recorded when you took the photo and review later changes. To fix the reading, choose Correct count and check any linked counters before saving.</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_title">Count more than one</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_body">The ×1 ring between the buttons sets how much each tap adds or subtracts, from 1 to 99, separately for each project.</string>
-    <!-- Oppaan kohdan otsikko: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_title">Project page and counter</string>
-    <!-- Oppaan kohdan selitys: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_body">Tapping a project opens its project page with the pattern, yarn, notes and photos. Continue opens the counter.</string>
-    <!-- Oppaan kohdan otsikko: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_title">Find it again</string>
-    <!-- Oppaan kohdan selitys: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_body">On the counter, tap Add next step and note where to pick up. When this project is at the top of Projects, its card shows your note and the latest progress photo, if available. Tap the pencil on the counter to edit the step or mark it as done.</string>
-    <!-- Oppaan kohdan otsikko: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_title">Count from your home screen</string>
-    <!-- Oppaan kohdan selitys: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_body">Add the counter widget to count without opening the app.</string>
-    <!-- Oppaan aiheen näyttöotsikko: ohjeen seuraaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_pattern_title">Follow your pattern</string>
+    <string name="guide_entry_overview">How to use KnitTools</string>
     <!-- Oppaan aiheen lyhyt kuvaus: ohjeen seuraaminen. -->
     <string name="guide_topic_pattern_subtitle">PDFs, web patterns and the reading line</string>
-    <!-- Oppaan kohdan otsikko: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_title">Attach your pattern</string>
-    <!-- Oppaan kohdan selitys: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_body">Add a PDF from your phone or cloud storage, or save a link to a web pattern.</string>
-    <!-- Oppaan kohdan otsikko: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_title">Several documents</string>
-    <!-- Oppaan kohdan selitys: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_body">A project can hold several PDFs. Each one remembers its own page.</string>
-    <!-- Oppaan kohdan otsikko: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_title">Read and mark up</string>
-    <!-- Oppaan kohdan selitys: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_body">Reading mode gives the page the whole screen. Mark up adds pens, highlighters, text and chart tools.</string>
-    <!-- Oppaan kohdan otsikko: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_title">The reading line</string>
-    <!-- Oppaan kohdan selitys: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_body">Open the project PDF and choose the reading line button. Show the line and choose Follow main counter to move it as you count. If the line misses the right spot, align two known positions in the chart. After moving the line by hand, choose Resume following.</string>
-    <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_title">Bookmarks</string>
-    <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_body">Bookmark the spots you keep coming back to.</string>
-    <!-- Oppaan kohdan otsikko: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_title">Patterns from Ravelry</string>
-    <!-- Oppaan kohdan selitys: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_body">Open Ravelry in the app, sign in on Ravelry\'s own page, and download PDFs you own straight into KnitTools.</string>
-    <!-- Oppaan kohdan otsikko: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_title">Paper patterns</string>
-    <!-- Oppaan kohdan selitys: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_body">Photograph the pattern pages or select images from your gallery. Use the arrows to reorder pages. Tap Remove page to leave a photo out of the PDF. Tap an image to zoom in. If a page is tilted, choose Straighten image, adjust the angle and tap Apply. Then tap Create pattern PDF.</string>
-    <!-- Oppaan aiheen näyttöotsikko: lankatietojen järjestäminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_yarn_title">Keep yarn organized</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: lankatietojen järjestäminen. -->
-    <string name="guide_topic_yarn_subtitle">Project yarn, amounts and My Yarn</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_title">Yarn for this project</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_body">Note the yarn you\'re using in the project, with planned, allocated and used amounts.</string>
-    <!-- Oppaan kohdan otsikko: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_title">What remaining means</string>
-    <!-- Oppaan kohdan selitys: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_body">Remaining is what\'s left of the yarn allocated to this project. Your stash numbers don\'t change on their own.</string>
-    <!-- Oppaan kohdan otsikko: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_title">My Yarn</string>
-    <!-- Oppaan kohdan selitys: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_body">Save yarn once with color number, dye lot and photos, then link it to any project.</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin yksityiskohdat. Vain englanniksi Title Case. -->
-    <string name="guide_topic_details_title">Remember the details</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin yksityiskohdat. -->
-    <string name="guide_topic_details_subtitle">Notes, extra counters, reminders and photos</string>
-    <!-- Oppaan kohdan otsikko: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_title">Notes</string>
-    <!-- Oppaan kohdan selitys: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_body">Keep needle sizes, changes and what comes next.</string>
-    <!-- Oppaan kohdan otsikko: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_title">Extra counters</string>
-    <!-- Oppaan kohdan selitys: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_body">Track pattern repeats, increases and decreases, or sections of rows alongside the main counter.</string>
-    <!-- Oppaan kohdan otsikko: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_title">Row reminders</string>
-    <!-- Oppaan kohdan selitys: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_body">Get a reminder in the app when you reach a row, like the next decrease. Reminders show inside KnitTools, not as phone notifications.</string>
-    <!-- Oppaan kohdan otsikko: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_title">Progress photos</string>
-    <!-- Oppaan kohdan selitys: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_body">Take a progress photo and give it a name if you like. The latest photo becomes the project image. The date and counter reading appear alongside the photo. A reading of zero is hidden. Open a photo in the gallery to share or delete it. You’ll be asked to confirm deletion.</string>
-    <!-- Oppaan aiheen näyttöotsikko: työkalut, työaika ja varmuuskopiointi. Vain englanniksi Title Case. -->
-    <string name="guide_topic_tools_title">Calculate, track and back up</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: työkalut, työaika ja varmuuskopiointi. -->
-    <string name="guide_topic_tools_subtitle">Tools, work time, Insights and backup</string>
     <!-- Oppaan kohdan otsikko: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
     <string name="guide_tools_calculators_title">Calculators</string>
-    <!-- Oppaan kohdan selitys: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
-    <string name="guide_tools_calculators_body">Gauge, increases and decreases, cast-on and yarn amounts. They work offline.</string>
-    <!-- Oppaan kohdan otsikko: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_title">Reference</string>
-    <!-- Oppaan kohdan selitys: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_body">Needle sizes, size charts, abbreviations and chart symbols live in Library.</string>
-    <!-- Oppaan kohdan otsikko: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_title">Work time</string>
-    <!-- Oppaan kohdan selitys: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_body">Start a work session from the project menu to track your time. Stop when you\'re done to save or discard it.</string>
-    <!-- Oppaan kohdan otsikko: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_title">Insights</string>
-    <!-- Oppaan kohdan selitys: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_body">See the time you\'ve recorded. Pro adds daily, weekly and monthly charts and your streak.</string>
-    <!-- Oppaan kohdan otsikko: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_title">Folders</string>
-    <!-- Oppaan kohdan selitys: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_body">Group projects into folders from the Projects title.</string>
-    <!-- Oppaan kohdan otsikko: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_title">Backup</string>
-    <!-- Oppaan kohdan selitys: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_body">Make a backup file and keep it somewhere safe, like your cloud drive. Restoring replaces your current KnitTools data on this phone.</string>
     <!-- Lyhyt kudotun merkin teksti, joka kertoo toiminnon olevan käytössä kokeilun ajan. -->
     <string name="pro_marker_trial">TRIAL</string>
     <!-- Projektin toimintovalikon lisälaskuririvi; repeat tarkoittaa toistoa. -->
@@ -335,7 +211,7 @@
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Insights</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->
-    <string name="onboarding_pro_group_insights_body">See daily, weekly and monthly activity charts and your activity streak.</string>
+    <string name="onboarding_pro_group_insights_body">See daily, weekly and monthly activity charts and your day streak.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo kokeiluaikana luoduista asioista. -->
     <string name="trial_summary_during">During your trial you added %1$s. Everything stays yours.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo todellisista kokeiluaikaisista lisäyksistä. -->
@@ -355,7 +231,7 @@
     <!-- Kokeilutehtävä avaa nykyisen widgetin lisäyksen. -->
     <string name="trial_action_widget">Add widget</string>
     <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
-    <string name="trial_action_counter">Add a repeat counter</string>
+    <string name="trial_action_counter">Add a repeating counter</string>
     <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
     <string name="trial_action_project">Create project</string>
     <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->

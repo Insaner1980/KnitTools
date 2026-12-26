@@ -12,7 +12,9 @@ class SelectionStateSourceTest {
         val toggle = ProjectSourceFiles.read(SEGMENTED_TOGGLE)
 
         assertTrue(toggle.contains("val primary = MaterialTheme.colorScheme.primary"))
-        assertTrue(Regex("""isSelected -> \{\s*Modifier\.background\(primary\)\s*}""").containsMatchIn(toggle))
+        val selected = toggle.substringAfter("isSelected -> {").substringBefore("}").trim()
+        val expected = "Modifier.background(primary).border(1.5.dp, MaterialTheme.colorScheme.onSurface, shape)"
+        assertTrue(selected == expected)
         assertFalse(toggle.contains("Brush.linearGradient("))
     }
 

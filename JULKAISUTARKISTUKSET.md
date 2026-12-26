@@ -10,9 +10,9 @@
 | Suljettu Alpha-testi | `.\gradlew.bat :app:bundleAlpha "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyAlphaBundle "-Pknittools.versionCode=N"` | `KnitTools-ALPHA-N.aab` |
 | Julkinen tuotanto | `.\gradlew.bat :app:bundleProduction "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyProductionBundle "-Pknittools.versionCode=N"` | `KnitTools-PRODUCTION-N.aab` |
 
-- [ ] Tarkista Alpha-versiolla, että uuden projektin luonti muiden rinnalle onnistuu myös päättyneen kokeilun jälkeen ilman ostoa. Automaattinen Pro pysyy auki niin kauan kuin kyseinen testiversio on asennettuna.
-- [ ] Tee tuotantoon aina uusi paketti suuremmalla versionumerolla. Älä siirrä Alpha-versiota tuotantoon Play Consolesta tai valitse sitä pakettikirjastosta. Varmista päivityksessä, että ilman oikeaa ostoa, voimassa olevaa kokeilua tai erillistä demokoodia uuden projektin luontiin sovelletaan normaalia rajaa ja vanhat projektit säilyvät.
-- [ ] Käännös ja erillinen tarkistus varmistavat paketin allekirjoituksen, sovellustunnuksen, versionumeron ja sovelluksen käyttämän Pro-asetuksen. Virhe keskeyttää työn. Kirjaa SHA-256 ja varmista, että tarkistat ja lataat saman tiedoston. Älä lataa välitiedostoa `app-release.aab`.
+- [ ] Suljettu testaus on päättynyt. Varmista, ettei kumpikaan paketti avaa Prota automaattisesti ja ettei aiempi demokoodi enää anna käyttöoikeutta. Yksittäisen testaajan lahjaksi käy tuotteen `knittools_pro` kertakäyttöinen Google Play ‑koodi.
+- [ ] Tee tuotantoon aina uusi paketti suuremmalla versionumerolla. Älä siirrä Alpha-versiota tuotantoon Play Consolesta tai valitse sitä pakettikirjastosta. Varmista päivityksessä, että ilman Google Playn vahvistamaa Pro-oikeutta tai voimassa olevaa kokeilua uuden projektin luontiin sovelletaan normaalia rajaa ja vanhat projektit säilyvät.
+- [ ] Käännös ja erillinen tarkistus varmistavat paketin allekirjoituksen, sovellustunnuksen, versionumeron ja automaattisen Pron eston. Virhe keskeyttää työn. Kirjaa SHA-256 ja varmista, että tarkistat ja lataat saman tiedoston. Älä lataa välitiedostoa `app-release.aab`.
 - [ ] Varmista ennen lähetystä Playn esikatselusta kohderaita, versionumero ja muutosten rajaus. Paikallinen tarkistus ei voi estää väärää valintaa Play Consolessa. Lähetä vain erikseen sovittu julkaisu.
 
 ## Aiemmat tarkistukset

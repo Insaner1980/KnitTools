@@ -82,7 +82,7 @@ class ProjectYarnUsageViewModel
             val amounts = current.usage?.amounts
 
             fun input(value: Double?): YarnUsageInput =
-                YarnUsageInput(value?.let(MeasurementNumberFormatter::formatEditing).orEmpty(), value)
+                YarnUsageInput(value?.let(MeasurementNumberFormatter::formatEditing).orEmpty(), value, generated = true)
             val draft =
                 YarnUsageDraft(
                     projectId = project,

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -65,14 +66,12 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.ProjectCompletionSnapshot
 import com.finnvek.knittools.domain.model.ProjectFolderFilter
 import com.finnvek.knittools.domain.model.ProjectSortOrder
-import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialManager
 import com.finnvek.knittools.pro.TrialStartResult
 import com.finnvek.knittools.pro.TrialState
-import com.finnvek.knittools.repository.MemoryOnboardingPreferences
 import com.finnvek.knittools.repository.OnboardingStateRepository
 import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.repository.ProjectFolderMutationResult
@@ -565,6 +564,7 @@ class ProjectFoldersScreenTest {
                 setOf(activeId, completedId)
         }
         composeRule.onNodeWithText("2 selected").assertIsDisplayed()
+        composeRule.onNodeWithText("Select all").assertIsNotEnabled()
         composeRule.onNodeWithText("Move").performClick()
         composeRule.onNodeWithText("Move 2 selected projects").assertIsDisplayed()
         captureScreenshot("project-folders-move-sheet")
@@ -893,7 +893,6 @@ class ProjectFoldersScreenTest {
             ProManager(
                 TrialManager(context, Dispatchers.IO),
                 billing,
-                ProDemoAccess(MemoryOnboardingPreferences(), "unused"),
             ).apply { initialize() }
         return ProjectListViewModel(
             repository = fixture.counterRepository(),

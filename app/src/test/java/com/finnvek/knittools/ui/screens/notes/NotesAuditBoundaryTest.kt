@@ -83,7 +83,7 @@ class NotesAuditBoundaryTest(
         val pro = mockk<ProManager>()
         every { pro.proState } returns MutableStateFlow(ProState())
         every { pro.hasFeature(any()) } returns true
-        coEvery { drafts.claimRecoverable(1L) } returns null
+        coEvery { drafts.claimRecoverable(1L, any()) } returns null
         coEvery { drafts.write(1L, any(), any()) } returns true
         model = NotesEditorViewModel(repository, pro, applicationScope, handle, drafts)
         store.put("owner", model)

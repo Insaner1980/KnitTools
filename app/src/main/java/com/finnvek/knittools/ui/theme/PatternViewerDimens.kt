@@ -5,7 +5,6 @@ import androidx.compose.ui.unit.dp
 
 /** PDF-lukijan palkit. Matalassa ikkunassa (vaakapuhelin) palkit tiivistyvät, jotta ohjetta näkyy enemmän. */
 object PatternViewerDimens {
-    const val HIGHLIGHTER_PALETTE_WINDOW_FRACTION = 0.4f
     val CompactTopBarHeight = 48.dp
     val BottomBarHorizontalPadding = 16.dp
     val BottomBarVerticalPadding = 10.dp

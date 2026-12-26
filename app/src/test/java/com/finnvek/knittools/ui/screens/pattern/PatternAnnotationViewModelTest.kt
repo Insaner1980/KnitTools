@@ -7,6 +7,7 @@ import com.finnvek.knittools.analytics.UsageAnalytics
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.local.PatternAnnotationDao
 import com.finnvek.knittools.data.local.PatternAnnotationEntity
+import com.finnvek.knittools.data.local.PatternAnnotationTextConflict
 import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PATTERN_PDF_EXPORT_MAX_ANNOTATIONS
@@ -16,6 +17,7 @@ import com.finnvek.knittools.data.storage.PatternPdfExportLimitException
 import com.finnvek.knittools.data.storage.PatternPdfExportLimitReason
 import com.finnvek.knittools.data.storage.PatternPdfExportProgress
 import com.finnvek.knittools.data.storage.PatternPdfExporter
+import com.finnvek.knittools.domain.model.CalloutPayload
 import com.finnvek.knittools.domain.model.ChartColumnDirection
 import com.finnvek.knittools.domain.model.ChartCorner
 import com.finnvek.knittools.domain.model.ChartCounterType
@@ -176,7 +178,7 @@ class PatternAnnotationPageLimitViewModelTest {
                 runCurrent()
                 model.clearEditablePage()
                 runCurrent()
-                coVerify(exactly = 0) { route.annotationRepository.clearPage(any(), any()) }
+                coVerify(exactly = 0) { route.annotationRepository.clearPage(any(), any(), any()) }
             } finally {
                 store.clear()
             }
@@ -1698,6 +1700,15 @@ class PatternAnnotationDocumentSelectionTest {
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatternAnnotationWriteFeedbackTest {
     @Test
+    fun textStartsAtTheTappedPositionAndStaysInsideThePage() {
+        val bounds = annotationBoundsAt(NormalizedPatternPoint(0.55f, 0.61f))
+        assertEquals(0.55f, bounds.left)
+        assertEquals(0.61f, bounds.top)
+        assertEquals(1f, bounds.right)
+        assertTrue(bounds.bottom <= 1f)
+    }
+
+    @Test
     fun `new text and callout drafts are acknowledged only after a successful write`() =
         runTest {
             for (library in listOf(false, true)) {
@@ -2279,6 +2290,93 @@ class PatternAnnotationTextReadTest {
     }
 
     @Test
+    fun conflictingCalloutKeepsDraftAndBlocksStaleRetry() =
+        runTest {
+            val fixture = WriteFixture()
+            advanceUntilIdle()
+            val vm = fixture.vm
+            val point = NormalizedPatternPoint(0.94f, 0.96f)
+            vm.setActiveTool(PatternAnnotationTool.CALLOUT)
+            vm.placeAnnotation(point)
+            advanceUntilIdle()
+            val draft = checkNotNull(vm.uiState.value.placement)
+            vm.savePlacement(draft.id, "Note", "Before")
+            advanceUntilIdle()
+            val original =
+                fixture.rows.value
+                    .single()
+                    .payload as CalloutPayload
+            vm.selectAnnotationAt(point)
+            advanceUntilIdle()
+            vm.editSelectedText()
+            advanceUntilIdle()
+            val edit = checkNotNull(vm.uiState.value.textEdit)
+            fixture.nextWrite = { throw PatternAnnotationTextConflict() }
+            vm.saveCalloutEdit(edit, "Changed", "After")
+            advanceUntilIdle()
+            assertEquals(PatternAnnotationWriteError.TEXT_CONFLICT, vm.uiState.value.writeError)
+            assertEquals(edit, vm.uiState.value.textEdit)
+            vm.saveCalloutEdit(edit, "Retry", "After")
+            advanceUntilIdle()
+            assertEquals(
+                original,
+                fixture.rows.value
+                    .single()
+                    .payload,
+            )
+        }
+
+    @Test
+    fun placementAndCalloutEditsPreserveLocationAndUndo() =
+        runTest {
+            val fixture = WriteFixture()
+            advanceUntilIdle()
+            val vm = fixture.vm
+            val point = NormalizedPatternPoint(0.94f, 0.96f)
+            vm.setActiveTool(PatternAnnotationTool.CALLOUT)
+            vm.placeAnnotation(point)
+            advanceUntilIdle()
+            val draft = checkNotNull(vm.uiState.value.placement)
+            assertEquals(1f, draft.bounds.right)
+            assertEquals(1f, draft.bounds.bottom)
+            vm.savePlacement(draft.id, "Note", "Before")
+            advanceUntilIdle()
+            val original =
+                fixture.rows.value
+                    .single()
+                    .payload as CalloutPayload
+            assertEquals(draft.bounds, original.bounds)
+            vm.selectAnnotationAt(point)
+            advanceUntilIdle()
+            vm.editSelectedText()
+            advanceUntilIdle()
+            vm.saveCalloutEdit(checkNotNull(vm.uiState.value.textEdit), "New", "After")
+            advanceUntilIdle()
+            assertEquals(
+                original.copy(title = "New", description = "After"),
+                fixture.rows.value
+                    .single()
+                    .payload,
+            )
+            vm.undo()
+            advanceUntilIdle()
+            assertEquals(
+                original,
+                fixture.rows.value
+                    .single()
+                    .payload,
+            )
+            vm.setActiveTool(PatternAnnotationTool.TEXT)
+            vm.placeAnnotation(point)
+            advanceUntilIdle()
+            val pending = checkNotNull(vm.uiState.value.placement)
+            vm.setCurrentPage(1)
+            vm.savePlacement(pending.id, "Stale")
+            advanceUntilIdle()
+            assertEquals(1, fixture.rows.value.size)
+        }
+
+    @Test
     fun `text editor opens the committed row while page observation is behind`() =
         runTest {
             val fixture = WriteFixture(library = true)
@@ -2420,7 +2518,7 @@ private class WriteFixture(
             rows.value = remaining
             DeletedPatternAnnotations(removed.map(PatternAnnotation::toEntity))
         }
-        coEvery { repository.clearPage(any(), any()) } coAnswers {
+        coEvery { repository.clearPage(any(), any(), any()) } coAnswers {
             beforeWrite()
             val (removed, remaining) =
                 rows.value.partition {

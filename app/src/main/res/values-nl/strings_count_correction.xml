@@ -17,7 +17,7 @@
     <string name="count_correction_changed">De gegevens van de vergelijking zijn gewijzigd. Controleer de actuele waarden voordat je de tellerstand corrigeert.</string>
     <string name="count_correction_save_failed">De correctie kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <string name="count_correction_undo_failed">De correctie kon niet ongedaan worden gemaakt. Probeer het opnieuw.</string>
-    <string name="count_correction_stitches">Bij het opslaan wordt het aantal steken van de huidige rij op nul gezet.</string>
+    <string name="count_correction_stitches">Bij het opslaan wordt het huidige aantal steken op nul gezet.</string>
     <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
     <string name="count_correction_undo_stitches">Als je de correctie ongedaan maakt, wordt de huidige stekenteller (%1$s) op nul gezet.</string>
 </resources>

@@ -493,7 +493,8 @@ private class AnnotationBoundaryDao(
     override suspend fun deleteForPage(
         layerId: Long,
         page: Int,
-    ) = write { real.deleteForPage(layerId, page) }
+        expected: List<PatternAnnotationEntity>?,
+    ) = write { real.deleteForPage(layerId, page, expected) }
 
     override fun observePageChanges(
         layerId: Long,

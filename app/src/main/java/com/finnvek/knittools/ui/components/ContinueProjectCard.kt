@@ -245,7 +245,7 @@ internal fun ProjectTextPair(
 /** Kortin ylärivi kertoo, mitä jatketaan: neulomista tai virkkaamista. Valmistunut projekti ei jatku. */
 private fun continueKickerRes(project: CounterProject): Int =
     when {
-        project.isCompleted -> R.string.section_completed
+        project.isCompleted -> R.string.project_status_completed
         project.craftType == CraftType.CROCHET -> R.string.continue_crocheting
         else -> R.string.continue_knitting
     }

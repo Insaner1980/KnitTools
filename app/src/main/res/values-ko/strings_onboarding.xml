@@ -80,138 +80,14 @@
     <string name="project_setup_hide">숨기기</string>
     <!-- Sovelluksen sisäisen käyttöoppaan näyttöotsikko; englanniksi Title Case. -->
     <string name="guide_screen_title">KnitTools 사용법</string>
-    <!-- Oppaan aloitusteksti; käyttäjä voi valita nykyiseen tekemiseensä sopivan aiheen. -->
-    <string name="guide_intro">지금 하려는 작업을 선택하세요. 언제든 여기로 돌아올 수 있어요.</string>
     <!-- Asetusten linkki käyttöoppaaseen; sama nimi kuin oppaan näyttöotsikossa. -->
     <string name="guide_entry_settings">KnitTools 사용법</string>
     <!-- Projektisivun alareunan linkki projektityökalujen käyttöoppaaseen. -->
-    <string name="guide_entry_overview">프로젝트 도구 사용법</string>
-    <!-- Oppaan toiminto avaa olemassa olevan työkalun tai näkymän. -->
-    <string name="guide_try_it">해 보기</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin jatkaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_continue_title">프로젝트 이어서 하기</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin jatkaminen. -->
-    <string name="guide_topic_continue_subtitle">카운터, 실행 취소와 프로젝트 화면</string>
-    <!-- Oppaan kohdan otsikko: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_title">뜨면서 세기</string>
-    <!-- Oppaan kohdan selitys: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_body">한 단을 마치면 +를 탭하세요. 큰 숫자를 탭해도 카운트가 올라가요. 빼기 버튼을 누르면 줄어들어요. 한 번에 바뀌는 수는 증감 단위에 따라 달라요.</string>
-    <!-- Oppaan kohdan otsikko: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_title">실수 되돌리기</string>
-    <!-- Oppaan kohdan selitys: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_body">실행 취소로 변경 사항을 하나씩 되돌릴 수 있어요. 카운터 메뉴에서 ‘카운터 기록’ → ‘어디까지 떴는지 잊으셨나요?’를 선택해 촬영 당시 카운트와 이후 변경 사항을 확인하세요. 카운트를 고치려면 ‘카운트 수정’을 선택하고, 저장하기 전에 연동 카운터도 확인하세요.</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_title">여러 개씩 세기</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_body">버튼 사이의 ×1 링에서 한 번 탭할 때 더하거나 뺄 수를 프로젝트별로 1부터 99까지 설정할 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_title">프로젝트 화면과 카운터</string>
-    <!-- Oppaan kohdan selitys: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_body">프로젝트를 탭하면 도안, 실, 메모와 사진이 있는 프로젝트 화면이 열려요. ‘대바늘로 이어 뜨기’ 또는 ‘코바늘로 이어 뜨기’ 카드의 재생 버튼을 탭하면 카운터가 열려요.</string>
-    <!-- Oppaan kohdan otsikko: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_title">이어서 뜰 곳 기억하기</string>
-    <!-- Oppaan kohdan selitys: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_body">카운터에서 ‘다음 작업 추가’를 탭하고 이어서 뜰 곳을 적으세요. 이 프로젝트가 목록 맨 위에 있으면 카드에 메모가 표시되고 최근 진행 사진이 있으면 함께 보여요. 카운터에서 연필을 탭해 다음 작업을 수정하거나 완료로 표시하세요.</string>
-    <!-- Oppaan kohdan otsikko: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_title">홈 화면에서 세기</string>
-    <!-- Oppaan kohdan selitys: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_body">카운터 위젯을 추가하면 앱을 열지 않고도 셀 수 있어요.</string>
-    <!-- Oppaan aiheen näyttöotsikko: ohjeen seuraaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_pattern_title">도안 보며 뜨기</string>
+    <string name="guide_entry_overview">KnitTools 사용법</string>
     <!-- Oppaan aiheen lyhyt kuvaus: ohjeen seuraaminen. -->
     <string name="guide_topic_pattern_subtitle">PDF, 웹 도안과 가로 안내선</string>
-    <!-- Oppaan kohdan otsikko: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_title">도안 첨부</string>
-    <!-- Oppaan kohdan selitys: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_body">휴대전화나 클라우드에서 PDF를 추가하거나 웹 도안 링크를 저장하세요.</string>
-    <!-- Oppaan kohdan otsikko: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_title">여러 문서</string>
-    <!-- Oppaan kohdan selitys: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_body">한 프로젝트에 PDF를 여러 개 첨부할 수 있어요. 각 PDF는 마지막으로 본 페이지를 따로 기억해요.</string>
-    <!-- Oppaan kohdan otsikko: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_title">읽기와 주석 달기</string>
-    <!-- Oppaan kohdan selitys: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_body">읽기 모드에서는 페이지가 화면 전체에 표시돼요. ‘주석 달기’에서는 펜, 형광펜, 텍스트와 차트 도구를 쓸 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_title">가로 안내선</string>
-    <!-- Oppaan kohdan selitys: lukulinja ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_body">프로젝트 PDF를 열고 가로 안내선 버튼을 탭하세요. 선을 표시하고 ‘기본 카운터 따라가기’를 선택하면 카운트에 따라 선이 움직여요. 위치가 어긋나면 차트에서 번호를 아는 두 곳에 선을 맞추세요. 손으로 선을 옮긴 뒤에는 ‘따라가기 재개’를 선택하세요.</string>
-    <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_title">북마크</string>
-    <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_body">자주 돌아가는 곳에 북마크를 추가하세요.</string>
-    <!-- Oppaan kohdan otsikko: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_title">Ravelry 도안</string>
-    <!-- Oppaan kohdan selitys: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_body">앱에서 Ravelry를 열고 Ravelry 페이지에서 로그인하면 보유한 PDF를 KnitTools로 바로 다운로드할 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_title">종이 도안</string>
-    <!-- Oppaan kohdan selitys: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_body">도안 페이지를 촬영하거나 갤러리에서 이미지를 선택하세요. 화살표로 순서를 바꾸고 ‘페이지 삭제’를 탭해 PDF에 넣지 않을 사진을 빼세요. 이미지를 탭하면 확대할 수 있어요. 페이지가 기울었다면 ‘기울기 보정’을 선택해 각도를 맞춘 뒤 ‘적용’을 탭하세요. 마지막으로 ‘도안 PDF 만들기’를 탭하세요.</string>
-    <!-- Oppaan aiheen näyttöotsikko: lankatietojen järjestäminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_yarn_title">실 정리하기</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: lankatietojen järjestäminen. -->
-    <string name="guide_topic_yarn_subtitle">프로젝트 실, 수량과 내 실</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_title">이 프로젝트의 실</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_body">프로젝트에 쓸 실과 예정량, 배정량, 사용량을 기록하세요.</string>
-    <!-- Oppaan kohdan otsikko: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_title">남은 양의 의미</string>
-    <!-- Oppaan kohdan selitys: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_body">남은 양은 이 프로젝트에 배정한 실 중 남아 있는 양이에요. 내 실의 수량은 자동으로 바뀌지 않아요.</string>
-    <!-- Oppaan kohdan otsikko: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_title">내 실</string>
-    <!-- Oppaan kohdan selitys: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_body">색상 번호, 염색 로트, 사진과 함께 실을 한 번 저장해 두면 원하는 프로젝트에 연결할 수 있어요.</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin yksityiskohdat. Vain englanniksi Title Case. -->
-    <string name="guide_topic_details_title">세부 사항 기록하기</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin yksityiskohdat. -->
-    <string name="guide_topic_details_subtitle">메모, 추가 카운터, 알림과 사진</string>
-    <!-- Oppaan kohdan otsikko: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_title">메모</string>
-    <!-- Oppaan kohdan selitys: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_body">바늘 호수, 변경 사항과 다음 작업을 적어 두세요.</string>
-    <!-- Oppaan kohdan otsikko: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_title">추가 카운터</string>
-    <!-- Oppaan kohdan selitys: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_body">기본 카운터와 함께 무늬 반복, 코 늘림과 줄임, 특정 구간의 단수도 셀 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_title">단별 알림</string>
-    <!-- Oppaan kohdan selitys: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_body">다음 코 줄임처럼 지정한 단에 도달하면 앱에서 알려 줘요. 알림은 KnitTools 안에만 표시되고 휴대전화 알림으로 오지 않아요.</string>
-    <!-- Oppaan kohdan otsikko: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_title">진행 사진</string>
-    <!-- Oppaan kohdan selitys: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_body">진행 사진을 찍고 원하면 이름을 붙이세요. 최신 사진이 프로젝트 이미지가 돼요. 사진 옆에 날짜와 촬영 당시 카운트가 표시돼요. 0은 표시되지 않아요. 갤러리에서 사진을 열어 공유하거나 삭제할 수 있어요. 삭제 전에는 확인을 요청해요.</string>
-    <!-- Oppaan aiheen näyttöotsikko: työkalut, työaika ja varmuuskopiointi. Vain englanniksi Title Case. -->
-    <string name="guide_topic_tools_title">계산, 기록 및 백업</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: työkalut, työaika ja varmuuskopiointi. -->
-    <string name="guide_topic_tools_subtitle">도구, 작업 시간, 통계와 백업</string>
     <!-- Oppaan kohdan otsikko: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
     <string name="guide_tools_calculators_title">계산기</string>
-    <!-- Oppaan kohdan selitys: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
-    <string name="guide_tools_calculators_body">게이지, 코 늘림과 줄임, 시작 코 수, 실 소요량을 오프라인에서도 계산할 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_title">참고 자료</string>
-    <!-- Oppaan kohdan selitys: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_body">바늘 호수, 치수표, 약어 모음과 도안 기호는 라이브러리에 있어요.</string>
-    <!-- Oppaan kohdan otsikko: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_title">작업 시간</string>
-    <!-- Oppaan kohdan selitys: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_body">프로젝트 메뉴에서 작업 세션을 시작해 시간을 기록하세요. 작업을 마치면 세션을 종료하고 저장하거나 버릴 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_title">통계</string>
-    <!-- Oppaan kohdan selitys: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_body">기록한 시간을 확인하세요. Pro에서는 일별, 주별, 월별 작업 차트와 연속 작업일도 볼 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_title">폴더</string>
-    <!-- Oppaan kohdan selitys: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_body">프로젝트 화면의 제목을 탭해 프로젝트를 폴더별로 정리할 수 있어요.</string>
-    <!-- Oppaan kohdan otsikko: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_title">백업</string>
-    <!-- Oppaan kohdan selitys: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_body">백업 파일을 만들어 클라우드 드라이브 같은 안전한 곳에 보관하세요. 복원하면 이 휴대전화에 있는 현재 KnitTools 데이터가 백업 내용으로 바뀌어요.</string>
     <!-- Lyhyt kudotun merkin teksti, joka kertoo toiminnon olevan käytössä kokeilun ajan. -->
     <string name="pro_marker_trial">체험 중</string>
     <!-- Projektin toimintovalikon lisälaskuririvi; repeat tarkoittaa toistoa. -->

@@ -24,8 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
@@ -82,6 +80,7 @@ import com.finnvek.knittools.ui.components.CounterImageButton
 import com.finnvek.knittools.ui.components.CounterStepButtonFace
 import com.finnvek.knittools.ui.components.CounterStepButtonFaceAppearance
 import com.finnvek.knittools.ui.components.CounterStepSymbol
+import com.finnvek.knittools.ui.components.MainCounterStepFace
 import com.finnvek.knittools.ui.components.MainCounterTargetStatus
 import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ProjectProgressBar
@@ -1072,8 +1071,6 @@ private fun MainCounterStepButton(
     modifier: Modifier = Modifier,
 ) {
     val description = stringResource(R.string.counter_step_change_description, title, stepSize)
-    val ringColor = if (stepSize > 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    val textColor = if (stepSize > 1) MaterialTheme.knitToolsColors.primaryReadable else ringColor
     Box(
         modifier =
             modifier
@@ -1083,23 +1080,7 @@ private fun MainCounterStepButton(
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        CounterStepButtonFace(
-            appearance =
-                CounterStepButtonFaceAppearance(
-                    visualSize = size,
-                    symbolSize = CounterDimens.CounterRepeatIconSize,
-                    containerColor = Color.Transparent,
-                    contentColor = ringColor,
-                ),
-        ) {
-            BasicText(
-                text = text,
-                style = MaterialTheme.typography.labelLarge.copy(color = textColor, textAlign = TextAlign.Center),
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(),
-                modifier = Modifier.padding(CounterDimens.StepRingTextPadding).clearAndSetSemantics {},
-            )
-        }
+        MainCounterStepFace(stepSize, text, size)
     }
 }
 

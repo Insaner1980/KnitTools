@@ -75,6 +75,7 @@ import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
 import com.finnvek.knittools.ui.components.rememberSaveableText
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ProjectListDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 
 private val FolderActionMinHeight = ProjectListDimens.FooterActionTouchSize
 
@@ -219,6 +220,7 @@ fun ProjectFoldersSheet(
                 HorizontalDivider()
             }
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = onCreateFolder,
                 enabled = !isMutating,
                 modifier =
@@ -282,6 +284,7 @@ fun ProjectFolderNameDialog(
         },
         confirmButton = {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = { validName?.let(onConfirm) },
                 enabled = canConfirm,
                 modifier = Modifier.heightIn(min = FolderActionMinHeight),
@@ -454,7 +457,11 @@ fun ProjectFolderEmptyState(
     ) {
         if (hasHiddenCompletedProjects) {
             Text(stringResource(R.string.folder_hidden_completed))
-            TextButton(onClick = onShowCompleted, modifier = Modifier.heightIn(min = FolderActionMinHeight)) {
+            TextButton(
+                colors = actionTextButtonColors(),
+                onClick = onShowCompleted,
+                modifier = Modifier.heightIn(min = FolderActionMinHeight),
+            ) {
                 Text(stringResource(R.string.show_completed))
             }
         } else {
@@ -488,6 +495,7 @@ private fun FolderFilterRow(
 ) {
     val label = selectedFolderLabel(filter, folders)
     TextButton(
+        colors = actionTextButtonColors(),
         onClick = onClick,
         enabled = enabled,
         modifier =
@@ -519,6 +527,7 @@ private fun UserFolderRow(
     val description = selectedFilterDescription(ProjectFolderFilter.Folder(folder.id), listOf(folder), isSelected)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         TextButton(
+            colors = actionTextButtonColors(),
             onClick = onSelect,
             enabled = enabled,
             modifier =
@@ -631,6 +640,7 @@ private fun DestinationRow(
     val selectedDescription =
         if (selected) stringResource(R.string.folder_current_destination, label) else description
     TextButton(
+        colors = actionTextButtonColors(),
         onClick = onClick,
         enabled = enabled,
         modifier =
@@ -678,7 +688,12 @@ internal fun FolderError(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
     )
     if (onRetry != null) {
-        TextButton(onClick = onRetry, enabled = enabled, modifier = Modifier.heightIn(min = FolderActionMinHeight)) {
+        TextButton(
+            colors = actionTextButtonColors(),
+            onClick = onRetry,
+            enabled = enabled,
+            modifier = Modifier.heightIn(min = FolderActionMinHeight),
+        ) {
             Text(stringResource(R.string.retry))
         }
     }

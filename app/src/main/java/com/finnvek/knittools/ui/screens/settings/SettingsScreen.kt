@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -34,8 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -292,10 +296,6 @@ private fun ProState.settingsStatusText(): String =
             stringResource(R.string.pro_status_trial_ended)
         }
 
-        ProStatus.DEMO -> {
-            stringResource(R.string.pro_demo_active)
-        }
-
         ProStatus.PRO_PURCHASED -> {
             stringResource(R.string.pro_status_purchased)
         }
@@ -402,7 +402,7 @@ private fun SettingsSelectionRow(
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.knitToolsColors.primaryReadable,
             )
         }
     }
@@ -498,6 +498,7 @@ private fun LanguagePickerBottomSheet(
     onSelectLanguage: (AppLanguage) -> Unit,
 ) {
     val sheetState = rememberExpandedModalSheetState()
+    val selectedRow = remember { BringIntoViewRequester() }
 
     ModalBottomSheet(
         sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
@@ -505,14 +506,7 @@ private fun LanguagePickerBottomSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 24.dp),
-        ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
             SheetTitle(text = stringResource(R.string.settings_language))
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -521,12 +515,23 @@ private fun LanguagePickerBottomSheet(
                 color = MaterialTheme.knitToolsColors.onSurfaceMuted,
             )
             Spacer(modifier = Modifier.height(20.dp))
-            AppLanguage.entries.forEach { language ->
-                LanguageOptionRow(
-                    label = stringResource(languageLabelResources.getValue(language)),
-                    selected = language == selectedLanguage,
-                    onClick = { onSelectLanguage(language) },
-                )
+            LaunchedEffect(selectedLanguage, sheetState.currentValue) {
+                if (sheetState.isVisible) selectedRow.bringIntoView()
+            }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                AppLanguage.entries.forEach { language ->
+                    LanguageOptionRow(
+                        label = stringResource(languageLabelResources.getValue(language)),
+                        selected = language == selectedLanguage,
+                        onClick = { onSelectLanguage(language) },
+                        modifier =
+                            if (language == selectedLanguage) {
+                                Modifier.bringIntoViewRequester(selectedRow)
+                            } else {
+                                Modifier
+                            },
+                    )
+                }
             }
         }
     }
@@ -537,10 +542,11 @@ private fun LanguageOptionRow(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .selectable(
                     selected = selected,
@@ -558,7 +564,7 @@ private fun LanguageOptionRow(
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.knitToolsColors.primaryReadable,
             )
         }
     }

@@ -62,6 +62,8 @@
     <string name="project_continue_content_description">Continue %1$s</string>
     <string name="section_active">Active</string>
     <string name="section_completed">Completed</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Completed</string>
     <string name="new_project">New project</string>
     <string name="new_project_name_format">Project %1$d</string>
     <string name="create_project">Create project</string>
@@ -149,6 +151,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Stitches per row</string>
+    <string name="stitches_per_round">Stitches per round</string>
     <string name="stitches_in_row_label">Stitches in one row</string>
     <string name="stitches_in_round_label">Stitches in one round</string>
     <string name="stitches_per_row_remove">Remove</string>
@@ -164,7 +167,7 @@
     <string name="pattern_show_reading_line">Show reading line</string>
     <string name="pattern_hide_reading_line">Hide reading line</string>
     <string name="pattern_clear_row_mark">Clear counter marker</string>
-    <string name="pattern_clear_page_marks">Clear page marks</string>
+    <string name="pattern_clear_page_marks">Clear counter markers on this page</string>
     <string name="pattern_calibrate_rows">Align two rows</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">First row number</string>
@@ -241,6 +244,7 @@
     <string name="pattern_image_error_image_too_large">An image is larger than the 25 MiB limit.</string>
     <string name="pattern_image_error_total_too_large">The selected images exceed the 200 MiB total limit.</string>
     <string name="pattern_image_error_unsupported">Remove the unsupported image before creating the PDF.</string>
+    <string name="pattern_image_missing_restored_pages">Some pages could not be restored. Add the missing images again and check the page order before creating the PDF.</string>
     <string name="pattern_image_error_unreadable">An image could not be read. Your previous selection was kept.</string>
     <string name="pattern_image_error_animated">Animated images are not supported.</string>
     <string name="pattern_image_error_low_storage">Not enough free storage to create this PDF.</string>
@@ -283,7 +287,7 @@
     <string name="quantity_label">Quantity</string>
     <string name="status_in_stash">In stash</string>
     <string name="status_in_use">In use</string>
-    <string name="status_finished">Finished</string>
+    <string name="status_finished">Used up</string>
     <string name="yarn_not_linked">Not linked</string>
     <string name="yarn_card_project_format">For %1$s</string>
     <string name="yarn_details_title">Details</string>
@@ -351,6 +355,10 @@
     <string name="tool_result_placeholder">Enter valid values to see the result</string>
     <string name="invalid_input">Invalid input</string>
     <string name="field_example_format">e.g. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Easy to remember</string>
     <string name="balanced">Balanced</string>
     <string name="total_stitches_format">Total: %1$d %2$s</string>
@@ -581,7 +589,7 @@
     <string name="insights_nothing_yet_all_time">Nothing yet.</string>
     <string name="insights_no_sessions_all_time">No work sessions yet.</string>
     <string name="insights_pro_chart_title">See your activity over time</string>
-    <string name="insights_pro_chart_body">Pro groups your recorded time into daily, weekly, or monthly charts and adds your activity streak.</string>
+    <string name="insights_pro_chart_body">Pro groups your recorded time into daily, weekly, or monthly charts and adds your day streak.</string>
     <string name="all_projects">All projects</string>
     <string name="insights_all_time">All time</string>
     <string name="insights_this_week">This week</string>
@@ -609,6 +617,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">Size charts</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Swipe sideways to see all measurements.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Sleeve</string>
     <string name="size_chart_sleeve_note">Sleeve: wrist to underarm.</string>
@@ -821,7 +831,7 @@
     <string name="abbr_ufo_desc">An abandoned or paused project</string>
     <string name="abbr_frog_meaning">Frog/frogging</string>
     <string name="abbr_frog_desc">Rip out knitting (rip-it, rip-it — like a frog)</string>
-    <string name="abbr_tink_meaning">Tink</string>
+    <string name="abbr_tink_meaning">Undo knitting one stitch at a time</string>
     <string name="abbr_tink_desc">Unknit stitch by stitch (knit spelled backwards)</string>
     <string name="abbr_lys_meaning">Local yarn store</string>
     <string name="abbr_lys_desc">A neighborhood yarn shop</string>
@@ -951,7 +961,7 @@
     <string name="counters_list_empty">No extra counters</string>
     <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
-    <string name="progress_photo_browse_hint">Tap a photo to open it. You can then share or delete it.</string>
+    <string name="progress_photo_browse_hint">Tap a photo to open, share or delete it.</string>
     <string name="share_photo">Share</string>
     <string name="photo_share_failed">Photo could not be shared.</string>
     <string name="delete_photo">Delete photo</string>
@@ -1018,8 +1028,8 @@
     <string name="counter_repeat_label">Repeat</string>
     <string name="counters_list_title">Counters</string>
     <string name="pattern_annotations_layers">Annotation layers</string>
-    <string name="pattern_annotations_master">Pattern notes</string>
-    <string name="pattern_annotations_project">Project notes</string>
+    <string name="pattern_annotations_master">Library annotations</string>
+    <string name="pattern_annotations_project">Project annotations</string>
     <string name="pattern_annotations_read_only">Read only</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Pen</string>
@@ -1030,6 +1040,8 @@
     <string name="pattern_annotation_color_red">Red</string>
     <string name="pattern_annotation_color_blue">Blue</string>
     <string name="pattern_annotation_color_green">Green</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Light yellow</string>
     <string name="pattern_annotation_color_yellow">Yellow</string>
     <string name="pattern_annotation_color_custom">Custom</string>
     <string name="pattern_annotation_stroke_width">Width: %1$.1f</string>
@@ -1047,9 +1059,9 @@
     <string name="pattern_annotation_tool_callout">Note</string>
     <string name="pattern_annotation_undo">Undo</string>
     <string name="pattern_annotation_redo">Redo</string>
-    <string name="pattern_annotation_clear_page">Clear page</string>
-    <string name="pattern_annotation_clear_page_title">Clear this page?</string>
-    <string name="pattern_annotation_clear_page_body">All your marks on this page will be removed. You can undo this.</string>
+    <string name="pattern_annotation_clear_page">Clear page annotations</string>
+    <string name="pattern_annotation_clear_page_title">Clear annotations on this page?</string>
+    <string name="pattern_annotation_clear_page_body">All your annotations on this page will be removed. You can undo this.</string>
     <string name="pattern_annotation_move_left">Left</string>
     <string name="pattern_annotation_move_right">Right</string>
     <string name="pattern_annotation_move_up">Up</string>
@@ -1199,7 +1211,7 @@
     <string name="project_documents_page_standalone">Page %1$d</string>
     <string name="project_documents_unavailable">PDF unavailable</string>
     <string name="project_documents_rename">Rename</string>
-    <string name="project_documents_make_primary">Set as primary</string>
+    <string name="project_documents_make_primary">Set as main pattern</string>
     <string name="project_documents_remove_action">Remove</string>
     <string name="project_documents_move_earlier">Move earlier</string>
     <string name="project_documents_move_later">Move later</string>
@@ -1219,7 +1231,7 @@
     <string name="project_documents_empty">No documents</string>
     <string name="project_documents_metadata_only">Metadata only</string>
     <string name="project_documents_pattern_information">Pattern information</string>
-    <string name="project_documents_remove_primary_message">%1$s will be removed. Another document will become primary.</string>
+    <string name="project_documents_remove_primary_message">%1$s will be removed. Another document will become the main pattern.</string>
     <string name="project_documents_remove_last_message">%1$s will be removed. This project will no longer have a pattern PDF to read.</string>
     <string name="folder_sheet_title">Folders</string>
     <string name="folder_loading">Loading folders</string>
@@ -1550,8 +1562,4 @@
     <string name="project_yarn_edit_failed">Could not save your changes. Your draft is still here. Try again.</string>
     <string name="size_row_tween">Tween</string>
     <string name="pattern_annotation_command_failed">An annotation change was not saved. Dismiss this message, then try the action again with the markup tools.</string>
-    <string name="pro_demo_code">Enter demo code</string>
-    <string name="pro_demo_active">Pro demo active</string>
-    <string name="pro_demo_exit">Exit Pro demo</string>
-    <string name="pro_demo_failed">Could not activate the demo. Check the code and try again.</string>
 </resources>

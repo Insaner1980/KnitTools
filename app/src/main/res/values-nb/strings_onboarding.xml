@@ -37,7 +37,7 @@
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. -->
     <string name="project_start_count_label_rows">Rader du allerede har laget</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. -->
-    <string name="project_start_count_label_rounds">Runder du allerede har laget</string>
+    <string name="project_start_count_label_rounds">Omganger du allerede har laget</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. -->
     <string name="project_start_count_label_repeats">Repetisjoner du allerede har laget</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. -->
@@ -47,7 +47,7 @@
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. Säilytä paikkamerkit %1$d muuttumattomina. -->
     <string name="project_start_count_next_rows">Neste: rad %1$d</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. Säilytä paikkamerkit %1$d muuttumattomina. -->
-    <string name="project_start_count_next_rounds">Neste: runde %1$d</string>
+    <string name="project_start_count_next_rounds">Neste: omgang %1$d</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. Säilytä paikkamerkit %1$d muuttumattomina. -->
     <string name="project_start_count_next_repeats">Neste: repetisjon %1$d</string>
     <!-- Kääntäjälle: projektin luontilomake. Aloitusmäärä tarkoittaa jo tehtyä työtä; tavoite on vapaaehtoinen. Säilytä paikkamerkit %1$d muuttumattomina. -->
@@ -81,137 +81,13 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_screen_title">Slik bruker du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_intro">Velg det du holder på med nå. Du kan komme tilbake hit når som helst.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_entry_settings">Slik bruker du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_entry_overview">Slik fungerer prosjektverktøyene</string>
+    <string name="guide_entry_overview">Slik bruker du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_try_it">Prøv selv</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_title">Fortsett et prosjekt</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_subtitle">Teller, Angre og prosjektsiden din</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_title">Tell underveis</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_body">Trykk på + når du er ferdig med en rad. Et trykk på det store tallet øker også tellerverdien. Minus reduserer den. Endringen avhenger av valgt trinnstørrelse.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_title">Angre feil</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Angre tar tilbake én endring om gangen. Velg Tellerhistorikk → Mistet tellingen? i tellermenyen. Sammenlign tellerstanden da du tok bildet, med endringene etterpå. Velg Korriger verdien ved behov, og sjekk tilknyttede tellere før du lagrer.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_title">Tell mer enn én</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_body">Ringen ×1 mellom knappene bestemmer hvor mye hvert trykk legger til eller trekker fra, fra 1 til 99, for hvert prosjekt.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_title">Prosjektside og teller</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_body">Trykk på et prosjekt for å åpne prosjektsiden med oppskrift, garn, notater og bilder. Fortsett åpner telleren.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_title">Finn det igjen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Trykk på Legg til neste steg i telleren og skriv hvor du skal fortsette. Når prosjektet står øverst i Prosjekter, viser kortet teksten og det nyeste bildet hvis du har tatt et. Trykk på blyanten i telleren for å redigere steget eller merke det som gjort.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_title">Tell fra startskjermen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_body">Legg til tellerwidgeten for å telle uten å åpne appen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_pattern_title">Følg oppskriften</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_pattern_subtitle">PDF-er, nettmønstre og leselinjen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_title">Legg ved oppskriften</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_body">Legg til en PDF fra telefonen eller skylagringen, eller lagre en lenke til et nettmønster.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_title">Flere dokumenter</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_body">Et prosjekt kan ha flere PDF-er. Hver av dem husker sin egen side.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_title">Les og marker</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_body">I lesemodus fyller siden hele skjermen. I markeringsmodus får du penner, markeringstusjer, tekst og diagramverktøy.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_title">Leselinjen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Åpne prosjektets PDF og trykk på leselinjeknappen. Vis linjen og velg Følg hovedtelleren, så flytter linjen seg mens du teller. Hvis den ikke treffer, kan du justere den etter to kjente steder i diagrammet. Velg Fortsett å følge telleren etter at du har flyttet linjen manuelt.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_title">Bokmerker</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_body">Sett bokmerker på stedene du stadig kommer tilbake til.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_title">Oppskrifter fra Ravelry</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_body">Åpne Ravelry i appen, logg inn på Ravelrys egen side og last ned PDF-er du eier, rett til KnitTools.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_title">Papiroppskrifter</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Ta bilder av sidene i oppskriften eller velg bilder fra galleriet. Bruk pilene til å endre rekkefølgen. Trykk på Fjern side for å utelate et bilde fra PDF-en. Trykk på et bilde for å forstørre det. Er det skjevt, velger du Rett opp bildet, justerer vinkelen og trykker på Bruk. Trykk til slutt på Lag oppskrifts-PDF.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_title">Hold orden på garnet</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_subtitle">Prosjektgarn, mengder og Mitt garn</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_title">Garn til dette prosjektet</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_body">Noter garnet du bruker i prosjektet, med planlagte, avsatte og brukte mengder.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_title">Hva betyr gjenværende?</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_body">Gjenværende er det som er igjen av garnet du har satt av til dette prosjektet. Mengdene i garnlageret endres ikke av seg selv.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_title">Mitt garn</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_body">Lagre garn én gang med fargenummer, innfargingsparti og bilder, og knytt det deretter til et hvilket som helst prosjekt.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_title">Husk detaljene</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_subtitle">Notater, ekstra tellere, påminnelser og bilder</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_title">Notater</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_body">Ta vare på pinnestørrelser, endringer og hva du skal gjøre videre.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_title">Ekstra tellere</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_body">Hold oversikt over mønsterrapporter, økninger og fellinger eller grupper av rader ved siden av hovedtelleren.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_title">Radpåminnelser</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_body">Få en påminnelse i appen når du når en rad, for eksempel neste felling. Påminnelsene vises inne i KnitTools, ikke som telefonvarsler.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_title">Fremdriftsbilder</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Ta et bilde av arbeidet og gi det gjerne et navn. Det nyeste bildet blir prosjektbildet. Ved bildet ser du datoen og tellerstanden da bildet ble tatt, hvis den var over null. Åpne bildet i galleriet for å dele eller slette det. Du må bekrefte slettingen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_title">Beregn, følg med og sikkerhetskopier</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_subtitle">Verktøy, arbeidstid, Innsikt og sikkerhetskopiering</string>
+    <string name="guide_topic_pattern_subtitle">PDF-er, nettoppskrifter og leselinjen</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_tools_calculators_title">Kalkulatorer</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_calculators_body">Strikkefasthet, økninger og fellinger, opplegg og garnmengder. De fungerer uten nett.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_title">Oppslagsverk</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_body">Pinnestørrelser, størrelsestabeller, forkortelser og diagramsymboler finnes i Bibliotek.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_title">Arbeidstid</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_body">Start en arbeidsøkt fra prosjektmenyen for å registrere tiden din. Stopp når du er ferdig for å lagre eller forkaste den.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_title">Innsikt</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_body">Se tiden du har registrert. Pro legger til daglige, ukentlige og månedlige diagrammer samt aktivitetsrekken din.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_title">Mapper</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_body">Grupper prosjekter i mapper via tittelen Prosjekter.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_title">Sikkerhetskopiering</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_body">Lag en sikkerhetskopi og oppbevar den et trygt sted, for eksempel på skydisken din. Gjenoppretting erstatter de nåværende KnitTools-dataene på denne telefonen.</string>
     <!-- Kääntäjälle: lyhyt, isoilla kirjaimilla esitettävä Pro-kokeilun merkki. -->
     <string name="pro_marker_trial">PRØVE</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -231,7 +107,7 @@
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_started_label">Startet</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
-    <string name="completed_finished_label">Ferdig</string>
+    <string name="completed_finished_label">Fullført</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_next_project">Start ditt neste prosjekt</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
@@ -261,7 +137,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_counters_title">Tell repetisjoner ved siden av radene</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_counters_body">Legg til tellere for mønsterrepetisjoner, forming eller en del av radene.</string>
+    <string name="onboarding_pro_counters_body">Legg til tellere for mønsterrapporter, forming eller en del av radene.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_reminders_title">Husk neste felling</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -279,7 +155,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_purchase_terms">Pro er et engangskjøp. Alt du har opprettet, forblir tilgjengelig.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_retention_projects">Ferdige prosjekter teller ikke med i gratisgrensen. De eksisterende prosjektene dine forblir tilgjengelige.</string>
+    <string name="onboarding_pro_retention_projects">Fullførte prosjekter teller ikke med i gratisgrensen. De eksisterende prosjektene dine forblir tilgjengelige.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_retention_photos">Bilder du allerede har lagt til, forblir tilgjengelige.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -311,11 +187,11 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_project">Ett pågående prosjekt</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_free_counter">Teller med trinnstørrelse</string>
+    <string name="onboarding_pro_free_counter">Teller med justerbar stegstørrelse</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_pdf">PDF-leser med leselinje og markeringer</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_free_web">Nettmønstre og nedlastinger fra Ravelry</string>
+    <string name="onboarding_pro_free_web">Nettoppskrifter og nedlastinger fra Ravelry</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_yarn">Prosjektgarn og mengder</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -335,7 +211,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_insights_title">Innsikt</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_group_insights_body">Se daglige, ukentlige og månedlige aktivitetsdiagrammer og aktivitetsrekken din.</string>
+    <string name="onboarding_pro_group_insights_body">Se daglige, ukentlige og månedlige aktivitetsdiagrammer og antall aktive dager på rad.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
     <string name="trial_summary_during">I prøveperioden la du til %1$s. Alt forblir ditt.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
@@ -355,7 +231,7 @@
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_widget">Legg til widget</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_action_counter">Legg til en repetisjonsteller</string>
+    <string name="trial_action_counter">Legg til en gjentakende teller</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_project">Opprett prosjekt</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
@@ -502,15 +378,15 @@
     <!-- Työkalupakin laatta: neulojan kerroslaskuri. -->
     <string name="journey_tool_counter">Radteller</string>
     <!-- Työkalupakin laatta: virkkaajan kierroslaskuri. -->
-    <string name="journey_tool_counter_crochet">Rundeteller</string>
+    <string name="journey_tool_counter_crochet">Omgangsteller</string>
     <!-- Työkalupakin laatta: PDF-ohjeet lukulinjalla. -->
     <string name="journey_tool_pattern">PDF-oppskrifter</string>
     <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
     <string name="journey_toolbox_and_more">Og mer</string>
     <!-- Kerroslaskurin laatan hyötyrivi neulojalle. -->
-    <string name="journey_tool_counter_body">Hver rad telt, med angre og trinnstørrelse.</string>
+    <string name="journey_tool_counter_body">Hver rad telt, med angre og stegstørrelse.</string>
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
-    <string name="journey_tool_counter_body_crochet">Hver runde telt, med angre og trinnstørrelse.</string>
+    <string name="journey_tool_counter_body_crochet">Hver omgang telt, med angre og stegstørrelse.</string>
     <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
     <string name="journey_tool_pattern_body">En leselinje følger raden din.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
@@ -636,5 +512,5 @@
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->
     <string name="reading_line_notice_enable">Slå på</string>
     <!-- Avaa valmistumisvahvistuksen tavoitteen täyttäneelle projektille. -->
-    <string name="counter_mark_complete">Merk som ferdig</string>
+    <string name="counter_mark_complete">Merk som fullført</string>
 </resources>

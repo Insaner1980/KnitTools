@@ -39,6 +39,7 @@ import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.sanitizeMainCounterCustomLabel
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 
 data class ProjectDetailsValues(
     val name: String,
@@ -305,6 +306,7 @@ private fun ProjectMoreOptionsButton(
 ) {
     val focusManager = LocalFocusManager.current
     TextButton(
+        colors = actionTextButtonColors(),
         onClick = {
             if (expanded && (!hasValidCustomLabel || isTargetInvalid)) {
                 if (!hasValidCustomLabel) {

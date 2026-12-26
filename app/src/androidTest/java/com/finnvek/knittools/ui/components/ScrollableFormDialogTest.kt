@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -125,5 +127,40 @@ class ScrollableFormDialogTest {
             assertEquals("Cardigan", saved)
             assertEquals(false, cancelled)
         }
+    }
+
+    @Test
+    fun pinnedActionsStayVisibleWhileLongFormScrolls() {
+        composeRule.setContent {
+            KnitToolsTheme {
+                ScrollableFormDialog(
+                    onDismissRequest = {},
+                    modifier = Modifier.width(320.dp).heightIn(max = 320.dp),
+                    pinActions = true,
+                    title = { Text("Title") },
+                    text = {
+                        Column {
+                            repeat(30) { Text("Row $it") }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = {}) { Text("Save") } },
+                    dismissButton = { TextButton(onClick = {}) { Text("Cancel") } },
+                )
+            }
+        }
+
+        fun assertActionsVisible() {
+            for (label in listOf("Cancel", "Save")) {
+                val action = composeRule.onNodeWithText(label).assertIsDisplayed().fetchSemanticsNode()
+                assertEquals(label, action.size.height.toFloat(), action.boundsInRoot.height, 1f)
+            }
+        }
+        assertActionsVisible()
+        composeRule
+            .onNodeWithText("Row 29")
+            .assertIsNotDisplayed()
+            .performScrollTo()
+            .assertIsDisplayed()
+        assertActionsVisible()
     }
 }

@@ -3,17 +3,17 @@
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
     <string name="welcome_example_label">Ejemplo</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
-    <string name="welcome_demo_try">Pruébalo: toca + cuando termines una vuelta.</string>
+    <string name="welcome_demo_try">Pruébalo: toca + cuando termines una fila.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
-    <string name="welcome_demo_after_first">La vuelta %1$d está guardada. ¿Has tocado por error? Deshacer la revierte.</string>
+    <string name="welcome_demo_after_first">La fila %1$d está guardada. ¿Has tocado por error? Deshacer la revierte.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
     <string name="welcome_demo_after_second">Eso es todo. KnitTools recuerda dónde te quedaste para que tú no tengas que hacerlo.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
     <string name="welcome_demo_undo">Deshacer</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
-    <string name="welcome_demo_a11y">Contador de ejemplo en la vuelta %1$d. La línea de lectura del patrón de ejemplo se mueve con él.</string>
+    <string name="welcome_demo_a11y">Contador de ejemplo en la fila %1$d. La línea de lectura del patrón de ejemplo se mueve con él.</string>
     <!-- Aloituksen paikallinen esimerkkilaskuri; käyttäjän oikean projektin tiedot eivät muutu. -->
-    <string name="welcome_plus_a11y">Añadir una vuelta al ejemplo</string>
+    <string name="welcome_plus_a11y">Añadir una fila al ejemplo</string>
     <!-- Tyhjän Projektit-näkymän aloitusteksti; puhuttele käyttäjää luontevasti. -->
     <string name="welcome_screen_title">Retoma donde lo dejaste</string>
     <!-- Tyhjän Projektit-näkymän aloitusteksti; puhuttele käyttäjää luontevasti. -->
@@ -35,9 +35,9 @@
     <!-- Uuden projektin esimerkkinimi; ei käyttäjän tallentama projektin nimi. -->
     <string name="project_name_placeholder_crochet">Manta de cuadrados granny</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
-    <string name="project_start_count_label_rows">Vueltas ya terminadas</string>
+    <string name="project_start_count_label_rows">Filas ya terminadas</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
-    <string name="project_start_count_label_rounds">Rondas ya terminadas</string>
+    <string name="project_start_count_label_rounds">Vueltas ya terminadas</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
     <string name="project_start_count_label_repeats">Repeticiones ya terminadas</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
@@ -45,9 +45,9 @@
     <!-- Aloituslukeman apuri: oletus on 0, jo aloitetussa työssä käyttäjä kirjoittaa kuinka pitkällä on. -->
     <string name="project_start_count_help_new">¿Ya empezaste? Indica hasta dónde llegaste.</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
-    <string name="project_start_count_next_rows">A continuación: vuelta %1$d</string>
+    <string name="project_start_count_next_rows">A continuación: fila %1$d</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
-    <string name="project_start_count_next_rounds">A continuación: ronda %1$d</string>
+    <string name="project_start_count_next_rounds">A continuación: vuelta %1$d</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
     <string name="project_start_count_next_repeats">A continuación: repetición %1$d</string>
     <!-- Uuden projektin aloitusmäärä; käytä nykyisiä kerros-, kierros- ja toistotermejä. -->
@@ -81,137 +81,13 @@
     <!-- Sovelluksen sisäisen oppaan otsikko, kuvaus tai avaamistoiminto. -->
     <string name="guide_screen_title">Cómo usar KnitTools</string>
     <!-- Sovelluksen sisäisen oppaan otsikko, kuvaus tai avaamistoiminto. -->
-    <string name="guide_intro">Elige lo que estás haciendo ahora. Puedes volver aquí cuando quieras.</string>
-    <!-- Sovelluksen sisäisen oppaan otsikko, kuvaus tai avaamistoiminto. -->
     <string name="guide_entry_settings">Cómo usar KnitTools</string>
     <!-- Sovelluksen sisäisen oppaan otsikko, kuvaus tai avaamistoiminto. -->
-    <string name="guide_entry_overview">Cómo funcionan las herramientas del proyecto</string>
-    <!-- Sovelluksen sisäisen oppaan otsikko, kuvaus tai avaamistoiminto. -->
-    <string name="guide_try_it">Probar</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_continue_title">Continuar un proyecto</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_continue_subtitle">Contador, Deshacer y la página del proyecto</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_count_title">Cuenta mientras avanzas</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_count_body">Toca + cuando termines una vuelta. Tocar el número grande también aumenta el contador. El botón menos lo reduce. La cantidad depende del incremento elegido.</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_undo_title">Deshacer errores</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_undo_body">Deshacer revierte un cambio cada vez. En el menú del contador, elige Historial del contador → ¿Has perdido la cuenta? Consulta el valor del contador al tomar la foto y los cambios posteriores. Si hace falta, elige Corregir el contador y revisa los contadores vinculados antes de guardar.</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_step_title">Contar de varias en varias</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_step_body">El anillo ×1 entre los botones permite ajustar cuánto suma o resta cada toque, de 1 a 99, por separado para cada proyecto.</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_project_page_title">Página del proyecto y contador</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_project_page_body">Al tocar un proyecto se abre su página con el patrón, el hilo, las notas y las fotos. «Seguir tejiendo» o «Seguir con el ganchillo» abre el contador.</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_find_title">Encuéntralo de nuevo</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_find_body">En el contador, pulsa Añadir siguiente paso y anota por dónde seguir. Cuando el proyecto aparece arriba en Proyectos, su tarjeta muestra la nota y la última foto de progreso, si la hay. Pulsa el lápiz en el contador para editar el paso o marcarlo como hecho.</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_widget_title">Cuenta desde la pantalla de inicio</string>
-    <!-- Oppaan laskentaosio; Kumoa ja Jatka tarkoittavat olemassa olevia käyttöliittymän toimintoja. -->
-    <string name="guide_continue_widget_body">Añade el widget del contador para contar sin abrir la aplicación.</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_pattern_title">Sigue tu patrón</string>
+    <string name="guide_entry_overview">Cómo usar KnitTools</string>
     <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
     <string name="guide_topic_pattern_subtitle">PDF, patrones web y la línea de lectura</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_attach_title">Adjunta tu patrón</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_attach_body">Añade un PDF desde tu teléfono o almacenamiento en la nube, o guarda un enlace a un patrón web.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_documents_title">Varios documentos</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_documents_body">Un proyecto puede contener varios PDF. Cada uno recuerda su propia página.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_markup_title">Leer y anotar</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_markup_body">El modo de lectura muestra la página a pantalla completa. El modo de anotación añade lápices, resaltadores, texto y herramientas para gráficos.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_reading_line_title">La línea de lectura</string>
-    <!-- PDF-lukijan ohje; seuraa päälaskuria -asetuksen nimen on vastattava nykyistä käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Abre el PDF del proyecto y toca el botón de la línea de lectura. Muestra la línea y elige Seguir el contador principal para que se mueva al contar. Si la línea no coincide con el gráfico, alinéala en dos puntos conocidos. Si mueves la línea a mano, elige Reanudar seguimiento.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_bookmarks_title">Marcadores</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_bookmarks_body">Marca los lugares a los que vuelves a menudo.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_ravelry_title">Patrones de Ravelry</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_ravelry_body">Abre Ravelry en la aplicación, inicia sesión en la propia página de Ravelry y descarga los PDF que ya tienes directamente en KnitTools.</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_camera_title">Patrones en papel</string>
-    <!-- Oppaan ohjeosio; PDF-lukeminen on maksutonta, kuvista PDF:ksi on erillinen Pro-toiminto. -->
-    <string name="guide_pattern_camera_body">Fotografía las páginas del patrón o selecciona imágenes de la galería. Ordena las páginas con las flechas. Pulsa Eliminar página para excluir una imagen del PDF. Toca una imagen para ampliarla. Si está torcida, elige Enderezar imagen, ajusta el ángulo y pulsa Aplicar. Al final, pulsa Crear PDF del patrón.</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_yarn_title">Mantén el hilo organizado</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_yarn_subtitle">Hilo del proyecto, cantidades y Mi hilo</string>
-    <!-- Oppaan lankaosio; projektin lankatiedot ja My Yarn -lankakirjasto ovat eri asioita. -->
-    <string name="guide_yarn_project_title">Hilo para este proyecto</string>
-    <!-- Oppaan lankaosio; projektin lankatiedot ja My Yarn -lankakirjasto ovat eri asioita. -->
-    <string name="guide_yarn_project_body">Anota el hilo que usas en el proyecto, con las cantidades previstas, asignadas y usadas.</string>
-    <!-- Oppaan lankaosio; projektin lankatiedot ja My Yarn -lankakirjasto ovat eri asioita. -->
-    <string name="guide_yarn_remaining_title">Qué significa restante</string>
-    <!-- Jäljellä oleva määrä koskee projektin varausta; varaston määrä ei muutu automaattisesti. -->
-    <string name="guide_yarn_remaining_body">Restante es lo que queda del hilo asignado a este proyecto. Las cantidades de tus reservas no cambian por sí solas.</string>
-    <!-- Lankakirjaston nimi; sama käännös kuin olemassa olevassa my_yarn_title-avaimessa. -->
-    <string name="guide_yarn_my_yarn_title">Mi hilo</string>
-    <!-- Oppaan lankaosio; projektin lankatiedot ja My Yarn -lankakirjasto ovat eri asioita. -->
-    <string name="guide_yarn_my_yarn_body">Guarda el hilo una vez con número de color, lote de tintada y fotos, y después vincúlalo a cualquier proyecto.</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_details_title">Recuerda los detalles</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_details_subtitle">Notas, contadores adicionales, recordatorios y fotos</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_notes_title">Notas</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_notes_body">Guarda el tamaño de las agujas, los cambios y lo que viene después.</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_counters_title">Contadores adicionales</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_counters_body">Cuenta repeticiones, aumentos y disminuciones o una sección de vueltas junto al recuento principal.</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_reminders_title">Recordatorios de vueltas</string>
-    <!-- Muistutukset näkyvät vain sovelluksessa, eivät puhelimen ilmoituksina. -->
-    <string name="guide_details_reminders_body">Recibe un recordatorio en la aplicación al llegar a una vuelta, por ejemplo, la de la próxima disminución. Los recordatorios aparecen dentro de KnitTools, no como notificaciones del teléfono.</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_photos_title">Fotos de progreso</string>
-    <!-- Oppaan projektitiedot; Pro-merkki lisätään erikseen eikä kuulu käännettävään tekstiin. -->
-    <string name="guide_details_photos_body">Puedes dar un nombre a cada foto de progreso. La más reciente se convierte en la imagen del proyecto. Junto a la foto verás la fecha y el valor del contador en ese momento si era mayor que cero. Abre la foto en la galería para compartirla o eliminarla. Tendrás que confirmar la eliminación.</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_tools_title">Calcula, registra y haz copias de seguridad</string>
-    <!-- Sovelluksen sisäisen oppaan aiheen otsikko tai kuvaus; käytä kielen tavallista otsikkokirjoitusta. -->
-    <string name="guide_topic_tools_subtitle">Herramientas, tiempo de trabajo, Estadísticas y copias de seguridad</string>
     <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
     <string name="guide_tools_calculators_title">Calculadoras</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_calculators_body">Muestra de tensión, aumentos y disminuciones, montaje de puntos y cantidades de hilo. Funcionan sin conexión.</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_reference_title">Consulta</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_reference_body">En Biblioteca encontrarás tamaños de agujas, tablas de tallas, abreviaturas y símbolos de gráficos.</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_work_time_title">Tiempo de trabajo</string>
-    <!-- Työskentelyjakso käynnistetään itse ja lopuksi tallennetaan tai hylätään. -->
-    <string name="guide_tools_work_time_body">Inicia una sesión de trabajo desde el menú del proyecto para registrar el tiempo. Detenla al terminar para guardarla o descartarla.</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_insights_title">Estadísticas</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_insights_body">Consulta el tiempo que has registrado. Pro añade gráficos diarios, semanales y mensuales, y tu racha de actividad.</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_folders_title">Carpetas</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_folders_body">Agrupa proyectos en carpetas desde el título Proyectos.</string>
-    <!-- Oppaan työkalut, työaika ja varmuuskopiointi; osioiden nimet vastaavat nykyisiä välilehtiä. -->
-    <string name="guide_tools_backup_title">Copia de seguridad</string>
-    <!-- Palauttaminen korvaa puhelimen nykyiset tiedot; älä lupaa yhdistämistä tai synkronointia. -->
-    <string name="guide_tools_backup_body">Crea un archivo de copia de seguridad y guárdalo en un lugar seguro, como tu unidad en la nube. La restauración reemplaza tus datos actuales de KnitTools en este teléfono.</string>
     <!-- Lyhyt kokeilumerkki kertoo toiminnon olevan käytössä kokeilun ajan. -->
     <string name="pro_marker_trial">PRUEBA</string>
     <!-- Projektin valikon kompakti toistolaskuri; Pro-merkki esitetään erikseen. -->
@@ -231,7 +107,7 @@
     <!-- Valmistuneen projektin yhteenveto; arvot perustuvat tallennettuun valmistumishetkeen. -->
     <string name="completed_started_label">Inicio</string>
     <!-- Valmistuneen projektin yhteenveto; arvot perustuvat tallennettuun valmistumishetkeen. -->
-    <string name="completed_finished_label">Finalización</string>
+    <string name="completed_finished_label">Terminado</string>
     <!-- Valmistuneen projektin yhteenveto; arvot perustuvat tallennettuun valmistumishetkeen. -->
     <string name="completed_next_project">Empieza tu próximo proyecto</string>
     <!-- Neutraali sulkemistoiminto; ei aloita uutta projektia. -->
@@ -259,13 +135,13 @@
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_yarn_body">Guarda el hilo una vez y vincúlalo a cualquier proyecto.</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
-    <string name="onboarding_pro_counters_title">Cuenta repeticiones junto a las vueltas</string>
+    <string name="onboarding_pro_counters_title">Cuenta repeticiones junto a las filas</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
-    <string name="onboarding_pro_counters_body">Añade contadores para repeticiones del patrón, aumentos y disminuciones o una sección de vueltas.</string>
+    <string name="onboarding_pro_counters_body">Añade contadores para repeticiones del patrón, aumentos y disminuciones o una sección de filas.</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_reminders_title">Recuerda la próxima disminución</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
-    <string name="onboarding_pro_reminders_body">Añade un recordatorio para la vuelta en la que cambia algo.</string>
+    <string name="onboarding_pro_reminders_body">Añade un recordatorio para la fila en la que cambia algo.</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
     <string name="onboarding_pro_pattern_pdf_title">Convierte un patrón en papel en un PDF</string>
     <!-- Pro-kehotteen tai Pro-sivun hyötyteksti; kokeilun ehdot ja sisällön säilyminen esitetään erikseen. -->
@@ -311,7 +187,7 @@
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
     <string name="onboarding_pro_free_project">Un proyecto en curso</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
-    <string name="onboarding_pro_free_counter">Contador con incremento ajustable</string>
+    <string name="onboarding_pro_free_counter">Contador con paso ajustable</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
     <string name="onboarding_pro_free_pdf">Lector PDF con línea de lectura y anotaciones</string>
     <!-- Pro-sivun maksuttomien ominaisuuksien luettelo; nykyisiä käyttöoikeuksia ei muuteta. -->
@@ -331,11 +207,11 @@
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_workflow_title">Conteo y flujo de trabajo</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
-    <string name="onboarding_pro_group_workflow_body">Añade contadores de repeticiones, aumentos y disminuciones y secciones, recordatorios de vueltas y el widget de la pantalla de inicio. Convierte fotos del patrón en un PDF.</string>
+    <string name="onboarding_pro_group_workflow_body">Añade contadores de repeticiones, aumentos y disminuciones y secciones, recordatorios de filas y el widget de la pantalla de inicio. Convierte fotos del patrón en un PDF.</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
     <string name="onboarding_pro_group_insights_title">Estadísticas</string>
     <!-- Pro-sivun nykyisten lisäominaisuuksien ryhmä; älä lupaa uusia käyttöoikeuksia. -->
-    <string name="onboarding_pro_group_insights_body">Consulta gráficos de actividad diarios, semanales y mensuales, y tu racha de actividad.</string>
+    <string name="onboarding_pro_group_insights_body">Consulta gráficas de actividad diarias, semanales y mensuales, y tu racha de días.</string>
     <!-- Kokeilun jälkeen näytettävä yhteenveto; %1$s on lokalisoitu luettelo todellisista lisäyksistä. -->
     <string name="trial_summary_during">Durante tu prueba añadiste %1$s. Todo sigue siendo tuyo.</string>
     <!-- Kokeilun aikainen yhteenveto; %1$s on lokalisoitu luettelo todellisista lisäyksistä. -->
@@ -355,11 +231,11 @@
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_widget">Añadir widget</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
-    <string name="trial_action_counter">Añadir un contador de repeticiones</string>
+    <string name="trial_action_counter">Añadir un contador repetitivo</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_project">Crear proyecto</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
-    <string name="trial_action_chart">Ver el gráfico de esta semana</string>
+    <string name="trial_action_chart">Ver la gráfica de esta semana</string>
     <!-- Kokeilupolun toiminto avaa sovelluksen nykyisen toiminnon; tehty vaihe näkyy valmiina. -->
     <string name="trial_action_pattern_pdf">Convertir un patrón en papel en un PDF</string>
     <!-- Kaikkien aktiivisten projektien määrä kansiosuodattimesta riippumatta. -->
@@ -429,7 +305,7 @@
     <!-- Tervetulonäkymän otsikko, joka puhuttelee neulojaa tai virkkaajaa. -->
     <string name="journey_welcome_title">¿Qué vas a crear con tus hilos?</string>
     <!-- Tervetulon esittely ohjeista, langoista, mallitilkusta ja edistymiskuvista. -->
-    <string name="journey_welcome_body">Guarda los patrones que te enamoren. Busca en tu reserva el hilo que necesitas, calcula los puntos con una muestra de tensión y mira en las fotos cómo crece tu labor.</string>
+    <string name="journey_welcome_body">Guarda los patrones que te enamoren. Busca en tu reserva el hilo que necesitas, calcula los puntos con una muestra y mira en las fotos cómo crece tu labor.</string>
     <!-- Vapaaehtoisten tietosuojavalintojen osio-otsikko. -->
     <string name="journey_privacy_heading">Ayuda a mejorar KnitTools</string>
     <!-- Käyttötilastojen jakamista ohjaavan kytkimen nimi. -->
@@ -463,7 +339,7 @@
     <!-- Aloituspolku: ohje monivalintaan, käyttäjä voi valita useita. -->
     <string name="journey_needs_help">Elige todas las que quieras.</string>
     <!-- Aloituspolku: valinta, sovellus muistaa missä kerroksessa käyttäjä on menossa. -->
-    <string name="journey_need_counting">En qué vuelta voy</string>
+    <string name="journey_need_counting">En qué fila voy</string>
     <!-- Aloituspolku: virkkaajan valinta, sovellus muistaa missä kierroksessa käyttäjä on menossa. -->
     <string name="journey_need_counting_crochet">En qué vuelta voy</string>
     <!-- Aloituspolku: valinta, sovellus muistaa kohdan ohjeessa (lukulinja). -->
@@ -477,7 +353,7 @@
     <!-- Aloituspolku: lyhyt myönteinen kuittaus, joka näkyy kun vähintään yksi kohta on valittu. -->
     <string name="journey_needs_reaction">Hecho.</string>
     <!-- Aloituspolku: Neulon -->
-    <string name="journey_knit">Dos agujas</string>
+    <string name="journey_knit">Punto</string>
     <!-- Aloituspolku: Virkkaan -->
     <string name="journey_crochet">Ganchillo</string>
     <!-- Aloituspolku: Molempia -->
@@ -485,7 +361,7 @@
     <!-- Aloituspolku: Kokeile laskuria -->
     <string name="journey_try_counter">Probar el contador</string>
     <!-- Aloituspolku: demovaiheen otsikko neulojalle, napauta + jokaisen valmiin kerroksen jälkeen. Pidä lyhyenä. -->
-    <string name="journey_counter_title">Toca + en cada vuelta</string>
+    <string name="journey_counter_title">Toca + en cada fila</string>
     <!-- Aloituspolku: demovaiheen otsikko virkkaajalle, napauta + jokaisen valmiin kierroksen jälkeen. Pidä lyhyenä. -->
     <string name="journey_counter_crochet_title">Toca + en cada vuelta</string>
     <!-- Aloituspolku: Vähennä esimerkin lukemaa yhdellä -->
@@ -505,19 +381,19 @@
     <!-- Työkalupakin And more -laatan teksti: muut toiminnot luettelona. -->
     <string name="journey_toolbox_more">Navegador de Ravelry, tablas de tallas, abreviaturas y carpetas.</string>
     <!-- Työkalupakin laatta: neulojan kerroslaskuri. -->
-    <string name="journey_tool_counter">Contador de vueltas</string>
+    <string name="journey_tool_counter">Contador de filas</string>
     <!-- Työkalupakin laatta: virkkaajan kierroslaskuri. -->
-    <string name="journey_tool_counter_crochet">Contador de rondas</string>
+    <string name="journey_tool_counter_crochet">Contador de vueltas</string>
     <!-- Työkalupakin laatta: PDF-ohjeet lukulinjalla. -->
     <string name="journey_tool_pattern">Patrones en PDF</string>
     <!-- Työkalupakin viimeisen laatan nimi; laatan teksti luettelee muita toimintoja. -->
     <string name="journey_toolbox_and_more">Y más</string>
     <!-- Kerroslaskurin laatan hyötyrivi neulojalle. -->
-    <string name="journey_tool_counter_body">Cada vuelta contada, con deshacer y tamaño de paso.</string>
+    <string name="journey_tool_counter_body">Cada fila contada, con deshacer y tamaño de paso.</string>
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
-    <string name="journey_tool_counter_body_crochet">Cada ronda contada, con deshacer y tamaño de paso.</string>
+    <string name="journey_tool_counter_body_crochet">Cada vuelta contada, con deshacer y tamaño de paso.</string>
     <!-- PDF-ohjeiden laatan hyötyrivi: lukulinja seuraa kohtaa ohjeessa. -->
-    <string name="journey_tool_pattern_body">Una línea de lectura sigue tu vuelta.</string>
+    <string name="journey_tool_pattern_body">Una línea de lectura sigue tu fila.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
     <string name="journey_tool_yarn_body">Tu reserva de hilo y lo que usa cada proyecto.</string>
     <!-- Laskinten laatan hyötyrivi: neljä laskinta. -->
@@ -533,11 +409,11 @@
     <!-- Muistutusten laatan hyötyrivi. -->
     <string name="journey_tool_reminders_body">No te pierdas la próxima disminución.</string>
     <!-- Aloituspolku: 1. krs: kaikki oikein -->
-    <string name="journey_knit_row_one">Vuelta 1: todos los puntos del derecho</string>
+    <string name="journey_knit_row_one">Fila 1: todos los puntos del derecho</string>
     <!-- Aloituspolku: 2. krs: 2 o, 2 n, toista -->
-    <string name="journey_knit_row_two">Vuelta 2: repetir 2 derechos, 2 reveses</string>
+    <string name="journey_knit_row_two">Fila 2: repetir 2 derechos, 2 reveses</string>
     <!-- Aloituspolku: 3. krs: kaikki oikein -->
-    <string name="journey_knit_row_three">Vuelta 3: todos los puntos del derecho</string>
+    <string name="journey_knit_row_three">Fila 3: todos los puntos del derecho</string>
     <!-- Virkkausesimerkin ensimmäinen kierros. Englanti käyttää eksplisiittisesti US-termejä; muut kielet paikallisia termejä. -->
     <string name="journey_crochet_row_one">Vuelta 1: puntos bajos</string>
     <!-- Virkkausesimerkin toinen kierros: kaksi kiinteää silmukkaa, lisäys, toista. Englanti US-termein. -->
@@ -545,7 +421,7 @@
     <!-- Virkkausesimerkin kolmas kierros. Englanti US-termein. -->
     <string name="journey_crochet_row_three">Vuelta 3: puntos bajos</string>
     <!-- Aloituspolku: demo-ohjeen viimeinen rivi; neuleohjeen kerrokset 1–3 toistetaan. -->
-    <string name="journey_demo_repeat">Repetir vueltas 1–3.</string>
+    <string name="journey_demo_repeat">Repetir filas 1–3.</string>
     <!-- Aloituspolku: demo-ohjeen viimeinen rivi; virkkausohjeen kierrokset 1–3 toistetaan. -->
     <string name="journey_demo_repeat_crochet">Repetir vueltas 1–3.</string>
     <!-- Aloituspolku: Aloitetaan oma projekti -->

@@ -25,6 +25,25 @@ class ProgressPhotoStorageTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
     @Test
+    fun `only abandoned camera originals are pruned`() {
+        val root = temporaryFolder.newFolder()
+        val context = mockk<Context> { every { filesDir } returns root }
+        val project = root.resolve("progress_photos/7")
+        val pending = project.resolve("pending").apply { mkdirs() }
+        val abandoned = pending.resolve("old.jpg").apply { writeText("old") }
+        val recent = pending.resolve("live.jpg").apply { writeText("live") }
+        val saved = project.resolve("saved.jpg").apply { writeText("saved") }
+        assertTrue(abandoned.setLastModified(1000L))
+        assertTrue(saved.setLastModified(1000L))
+
+        ProgressPhotoStorage.pruneAbandonedCaptures(context)
+
+        assertFalse(abandoned.exists())
+        assertTrue(recent.exists())
+        assertTrue(saved.exists())
+    }
+
+    @Test
     fun `external path to a directory is unreachable and a readable file remains available`() {
         val context = mockk<Context>()
         every { context.filesDir } returns temporaryFolder.newFolder()

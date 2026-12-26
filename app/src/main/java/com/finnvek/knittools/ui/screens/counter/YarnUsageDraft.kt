@@ -16,7 +16,15 @@ data class YarnUsageInput(
     val value: Double? = null,
     val error: MeasurementNumberError? = null,
     val incomplete: Boolean = false,
+    val generated: Boolean = false,
 ) {
+    fun fieldText(locale: Locale): String =
+        if (generated && text.isNotEmpty()) {
+            MeasurementNumberFormatter.format(text.toDouble(), locale, grouping = false)
+        } else {
+            text
+        }
+
     val valid: Boolean get() = text.isBlank() || (value != null && error == null && !incomplete)
 }
 
@@ -134,7 +142,7 @@ data class YarnUsageDraft(
             val display =
                 YarnUsageCalculator.fromMeters(input.value, next, length.value, weight.value)
                     ?: return input.copy(error = MeasurementNumberError.TOO_LARGE)
-            return input.copy(text = MeasurementNumberFormatter.formatEditing(display), error = null)
+            return input.copy(text = MeasurementNumberFormatter.formatEditing(display), error = null, generated = true)
         }
         return copy(
             unit = next,

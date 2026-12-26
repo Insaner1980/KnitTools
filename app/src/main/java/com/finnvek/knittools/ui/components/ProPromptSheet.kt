@@ -36,6 +36,7 @@ import com.finnvek.knittools.ui.LocalUsageAnalytics
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.screens.pro.ProPromptViewModel
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 
 enum class ProPromptSource {
     Projects,
@@ -218,7 +219,10 @@ internal fun ProPromptContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (status == ProStatus.TRIAL_NOT_STARTED) {
-            TextButton(onClick = onSeePro) { Text(stringResource(R.string.welcome_learn_pro)) }
+            TextButton(
+                colors = actionTextButtonColors(),
+                onClick = onSeePro,
+            ) { Text(stringResource(R.string.welcome_learn_pro)) }
         }
         if (startFailed) {
             Text(

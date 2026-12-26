@@ -1,0 +1,1225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">Öppna Projekt</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">Öppna Inställningar</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">Skapa projekt</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">Öppna Verktyg</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">Öppna Säkerhetskopiering och återställning</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">Öppna projektsidan</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">Öppna räknaren</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">Öppna Sparade mönster</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Öppna Ravelry</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">Öppna Mitt garn</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">Öppna Framstegsbilder</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">Öppna Insikter</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">Öppna Mått och stickfasthet</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">Öppna Ökningar / minskningar</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">Öppna Uppläggningskalkylator</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">Öppna Garnberäknare</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">Öppna Bibliotek</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">Öppna Stickstorlekar</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">Öppna Storlekstabeller</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">Öppna Förkortningar</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">Öppna Diagramsymboler</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">Öppna KnitTools Pro</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">Sök i guiden</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">Rensa sökningen</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">Sökresultat</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">Prova en kortare sökning eller gå tillbaka till ämnena.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">Alla ämnen</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">Se även</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">Nästa</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">Välj en räknare</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">Använd och redigera</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">Jämför räknarna med hjälp av exempel</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">Räkna färdiga mormorsrutor</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">Följ en rapport på fyra varv</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">Följ ökningar eller minskningar på en ärm</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">Upprepa varv 15–22 sex gånger</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">En rapport på fyra varv</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">Använd en separat räknare för ränderna. Huvudräknaren visar det totala antalet varv.</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">Skapa en räknare för ränder</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">Grön</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">Orange</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">Du har gjort klart två gröna varv. Byt till orange.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">Två varv i grönt, två i orange</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">Färdigt varv</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">Räknaren visar</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">Den markerade ikonen öppnar läslinjens inställningar. Använd linjen för att hålla reda på var du är.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">Starta 18:00 och stoppa 18:45. Spara 45 minuter i statistiken, kasta passet eller låt tiden gå.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">Varje nystan väger 100 g och innehåller 200 m. När du har använt tre och en halv av fem nystan har du 1,5 nystan kvar, alltså 150 g eller 300 m.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">Ångra återställer det förra värdet även om du har ändrat steglängden.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">Registrera två varv med ett tryck.</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">Räkna varje färdigt varv. Ringen mellan knapparna visar steglängden.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">Koppla ett diagram till en räknare. I det här exemplet följer du ett diagram med 9 rader och 16 kolumner nedifrån och upp.</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">Markera dina siffror i ett mönster med flera storlekar.</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">Kontrollera förhandsvisningen</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">Du behöver ett aktivt projekt. Vill du skapa ett nu?</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">socka sockor sockan strumpa strumpor häl hälen hällapp</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">nystan nystanet garnnystan härva härvor garnåtgång garnmängd hur mycket garn räcker garnet</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">linje linjen läslinje läslinjen linjal streck markera rad varv ställe</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">foto foton bild bilder bilden fotografi kamera</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">ny telefon byta telefon mobil flytta överföra säkerhetskopia backup</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">fel antal fel siffra fel värde räknat fel räknefel rätta</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">upprepning upprepningar upprepa rapport rapporter mönsterrapport</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">widget widgeten startskärm hemskärm</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">Varför kan jag inte skapa ett projekt till?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">Varför lägger räknaren till två varv på en gång?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">Varför är den återkommande räknaren tillbaka på ett?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">Varför följer extraräknaren inte huvudräknaren?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">Varför öppnas PDF-filen på fel ställe?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">Varför kan jag inte redigera tidigare anteckningar i PDF-filen?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Varför ber Ravelry mig att logga in igen?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">Varför ändras inte garnmängden i mitt lager?</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">Jag glömde stoppa tidtagningen. Vad gör jag?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">Hur flyttar jag mina projekt till en ny telefon?</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">Förlorar jag mina projekt när provperioden tar slut?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">Varför är mitt Pro-köp inte aktivt?</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">Kan jag använda KnitTools offline?</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">Gratisversionen har plats för ett aktivt projekt. Markera ett färdigt projekt som slutfört innan du börjar på ett nytt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">Varje dokument har sin egen sida och läslinje. Kontrollera att det är rätt dokument och hoppa till ett bokmärke om det behövs.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">Ravelry kan be dig logga in igen när din session har gått ut. Logga in på Ravelrys webbplats.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">Du kan räkna varv och läsa sparade PDF-filer offline. Webblänkar och Ravelry kräver uppkoppling.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">Om du glömde stoppa tidtagningen bör du kontrollera tiden innan du sparar. Kasta ett felaktigt pass eller rätta tiden när du får frågan.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">Slå på länkningen innan du sparar den nya räknaren.</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">Tryck på plus på randräknaren efter varje varv.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">Ränder</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">Börja en ärm med 40 maskor och öka två maskor vart sjätte varv. Räknaren visar också det nya maskantalet.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">Varje upprepning har åtta varv. Sex upprepningar ger 48 varv totalt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">Använd en fristående räknare för rutorna i en filt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">Ta bara bort en räknare när du inte längre behöver dess värde.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">Välj räknare efter vad du vill räkna.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">Sticka alla maskor räta.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">Sticka alla maskor aviga.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">Randiga sockor</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">Maskor</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">Längd</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">Lägger till tid och framsteg i statistiken.</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">Stoppar tidtagningen utan att spara passet.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">Fortsätt arbeta medan tiden går.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">Exempel</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">Första varvet i nästa upprepning</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">Om linjen hamnar i otakt med varven kan du rikta in den efter två varv. Här visas båda lägena tillsammans.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">Läslinjen följer huvudräknaren i projektets PDF-läsare när du har slagit på det.</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitTools hjälper dig att räkna varv, läsa mönster och följa hur arbetet går.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">Skapa ett projekt för varje nytt arbete. Du kan lägga till mönster och garn senare.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">Börja med de varv som redan är klara. Målet är projektets totala antal varv.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">Om din penna känner av tryck kan du variera linjens bredd genom att trycka hårdare eller lättare.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">Mönstret kräver 1 250 meter garn. Varje nystan på 100 g innehåller 210 meter.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">Använd Omgångar när du stickar eller virkar runt. Du kan också ge enheten ett eget namn.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">Du kan ange en del av ett nystan. Ett halvt nystan är 0,5.</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">När du arbetar runt fortsätter det sista mellanrummet till varvets början. När du arbetar fram och tillbaka behöver du kontrollera båda kanterna.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">Den senaste framstegsbilden gör det lätt att känna igen projektet i listan.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">Ge varje räknare ett namn när du håller reda på två saker.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">Välj växelvis riktning om du läser rutorna omväxlande från höger till vänster och från vänster till höger. När du följer en hel rad eller kolumn väljer du vilken du börjar på.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">Använd samma mönster till flera projekt. Varje projekt har sina egna anteckningar.</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">Börja här</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">Ditt första projekt och varvräknaren</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">Kom igång</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">Välj stickning, virkning eller båda.\nVälj vad du vill hålla reda på eller hoppa över introduktionen.\nVälj **Fortsätt med gratisversionen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">Introduktionen visas bara en gång. Provperioden startar bara om du själv väljer det.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">Prova räknaren</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">Välj **Prova räknaren**.\nTryck på + två gånger och se vad KnitTools kommer ihåg.\nAnvänd minus för att sänka värdet och fortsätt introduktionen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">Du ser det här bara första gången du öppnar KnitTools. Provräknaren påverkar inte dina egna projekt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">Välj integritetsinställningar första gången</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">Välj var för sig om du vill dela användningsdata och kraschrapporter.\nVälj **Fortsätt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">Du får frågan första gången du använder appen. Du kan ändra dina val senare i Inställningar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">Skapa projekt</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">Tryck på **Projekt**.\nTryck på **Nytt projekt**.\nSkriv **Randiga sockor** i fältet **Projektnamn**.\nVälj **Stickning** eller **Virkning**.\nTryck på **Skapa projekt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">Börja från noll eller ange de varv du redan har gjort.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">Lägg till ett påbörjat arbete</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">Tryck på **Projekt**.\nTryck på **Nytt projekt**.\nGe projektet ett namn och välj typ av handarbete.\nSkriv **24** i fältet **Varv som redan är klara**. För ett virkprojekt, till exempel en korg, väljer du **Virkning** och skriver **24** i fältet **Omgångar som redan är klara**.\nVälj **Fler alternativ**.\nSkriv **60** i fältet **Mål (valfritt)**.\nTryck på **Skapa projekt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">Fortsätt med varv eller omgång 25. Du har 36 kvar till målet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">Projektsida och räknare</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">Tryck på **Projekt**.\nTryck på projektets namn för att se detaljerna.\nTryck på fortsätt-knappen för att öppna räknaren.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">När du trycker på ett projekt öppnas projektsidan med mönster, garn, anteckningar och foton. Fortsätt-knappen öppnar räknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">De fem flikarna</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">Använd **Projekt** för att följa ditt arbete och **Bibliotek** för att hitta mönster, garn och foton.\nDu hittar räkneverktyg under **Verktyg**, arbetstid under **Insikter** och säkerhetskopior under **Inställningar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">Öppna **Inställningar** och välj **Så använder du KnitTools** när du vill komma tillbaka till guiden. Guiden och räkneverktygen fungerar offline.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">Var sparas mina data?</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">Tryck på **Inställningar**.\nVälj **Säkerhetskopiering och återställning**.\nVälj **Exportera säkerhetskopia**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">Projekten finns på din telefon. Spara en kopia någon annanstans innan du byter telefon.</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">Projekt och mappar</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">Ordna och slutför projekt</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">Redigera detaljer</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på de tre prickarna uppe till höger.\nVälj **Redigera detaljer**.\nFyll i fältet **Projektnamn**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">Du kan ändra typ av handarbete för varje projekt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">Huvudräknarens etikett</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på de tre prickarna uppe till höger.\nVälj **Redigera detaljer**.\nVälj enhet under Huvudräknarens etikett.\nVälj **Egen**.\nSkriv **Rutor** i fältet **Egen etikett**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">Välj varv, omgångar, upprepningar eller ett eget namn.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">Gör projektet till ditt eget</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">Tryck på **Projekt**.\nTryck på namnet på ditt första projekt.\nVälj **Sätt ett mål**, **Bifoga ditt mönster**, **Lägg till garnet du använder** eller **Följ arbetstiden**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">Stegen är valfria. Listan visas bara i ditt första projekt. Välj **Dölj** i listans meny för att ta bort den.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">Slutför ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på de tre prickarna uppe till höger.\nVälj **Slutför**.\nBekräfta att projektet är klart. Om tidtagningen är igång väljer du om passet ska sparas.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">Färdiga projekt visas längst ned i **Alla projekt** när **Visa färdiga** är aktiverat.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">Återaktivera ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nVälj **Alla projekt**.\nKontrollera under **Fler alternativ** att **Visa färdiga** är aktiverat.\nTryck på projektets namn.\nTryck på de tre prickarna uppe till höger.\nVälj **Återaktivera**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">Gratisversionen har plats för ett aktivt projekt. Slutför ditt andra projekt först om det behövs.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">Ta bort ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på de tre prickarna uppe till höger.\nVälj **Ta bort**.\nKontrollera namnet innan du bekräftar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">Gör en säkerhetskopia först. När du tar bort ett projekt försvinner även dess anteckningar och arbetspass.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">Sortera projekt</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">Tryck på **Projekt**.\nTryck på **Fler alternativ**.\nVälj **Sortera efter**.\nVälj **Senast uppdaterad**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">Du kan också sortera efter namn eller skapandedatum.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">Skapa mapp</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nVälj **Skapa mapp**.\nSkriv **Sockor** i fältet **Mappnamn**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">Nya projekt hamnar i den valda mappen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">Mappens namn och ordning</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nÖppna menyn bredvid mappen.\nVälj **Byt namn på mapp**.\nSkriv det nya namnet och spara det.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">I samma meny kan du också välja Flytta tidigare eller Flytta senare.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">Flytta till mapp</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">Tryck på **Projekt**.\nHåll fingret på projektet.\nVälj **Flytta**.\nVälj en mapp eller ta ut projektet ur mappen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">Du kan också flytta ett enskilt projekt genom att öppna menyn på projektsidan och välja **Flytta till mapp**. Utan mapp visar bara projekt som inte ligger i någon mapp.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">Visa projekt efter mapp</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nVälj **Utan mapp**.\nÖppna mapplistan igen när du vill se alla projekt.\nVälj **Alla projekt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">Mappfiltret gäller bara fliken Projekt. Utan mapp visar projekt som inte ligger i någon mapp.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">Välj projekt</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">Tryck på **Projekt**.\nTryck på **Fler alternativ**.\nVälj **Välj projekt**.\nTryck på enskilda projekt eller välj alla synliga projekt.\nVälj **Flytta**, **Klar** eller **Ta bort**. Kontrollera urvalet innan du bekräftar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">Du kan bara välja synliga projekt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">Ta bort mapp</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nÖppna menyn bredvid mappen.\nVälj **Ta bort mapp**.\nTryck på **Ta bort**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">Bara mappen tas bort. Projekten i den finns kvar och ligger sedan utan mapp.</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">Varv- och omgångsräknare</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">Steglängd, mål och ångra</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">Huvudräknarens knappar</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på det orange plustecknet eller den stora siffran när du är klar med ett varv.\nDet gröna minustecknet drar av ett steg.\nNär du arbetar runt räknar du en färdig omgång på samma sätt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">Den gula pilen ångrar den senaste ändringen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">Två varv i taget</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på ringen mellan knapparna.\nVälj **2**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">Från 24 ger plus 26 och minus 22. Välj 1 för att gå tillbaka till ett steg i taget.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">Eget antal</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på ringen mellan knapparna.\nSkriv **3** i fältet **Eget antal**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">Ringen ×1 mellan knapparna bestämmer hur mycket varje tryck lägger till eller drar av. Du kan välja från 1 till 99 för varje projekt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">Ångra misstag</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på den gula pilen en gång för varje ändring du vill ångra.\nKontrollera även länkade räknare.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">Minus registrerar en ny minskning. Ångra återställer det förra värdet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">Sätt ett mål</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på enheten ovanför den stora siffran.\nSkriv in målet och spara det.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">När du når eller passerar målet kan du markera projektet som slutfört. Vill du ta bort målet trycker du på enheten igen och väljer **Ta bort mål**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">Räknarhistorik</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Räknarhistorik**.\nHar du tappat räkningen? Öppna **Tappade du räkningen?** och jämför arbetet med det senaste fotot och ändringarna sedan dess.\nOm **Korrigera värdet** visas anger du rätt värde i **Nytt värde**, kontrollerar länkade räknare och trycker på **Spara**. Det aktuella maskantalet nollställs.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">Jämför siffrorna på var sida om pilen. Historiken visar tidpunkten och ändringen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">Nollställ räknaren</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Nollställ räknaren**.\nVälj **Nollställ**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">Räknaren går tillbaka till noll. Länkade räknare ändras lika mycket och maskantalet nollställs. Den gula pilen ångrar nollställningen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">Räkna maskor</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Maskor per varv** och skriv **60**. När du räknar omgångar väljer du **Maskor per omgång**.\nTryck på **Spara**.\nTryck på de tre prickarna uppe till höger.\nVälj **Följ maskor**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">Använd de separata plus- och minusknapparna för att räkna maskor. Maskantalet nollställs när varvet ändras. Vill du ta bort antalet du har angett öppnar du **Maskor per varv** och trycker på **Ta bort**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">Räkna upprepningar med den lilla räknaren</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nAnvänd den lilla räknarens knappar för att räkna färdiga upprepningar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">Du ändrar själv den här räknaren. Skapa en namngiven räknare om du behöver ett fast intervall.</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">Extraräknare</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">Upprepningar, ökningar och minskningar</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">Vilken räknare ska jag välja?</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Räknare**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">Håll reda på rapporter, ökningar och minskningar eller avsnitt med varv vid sidan av huvudräknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">Räkna uppåt</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nSkriv **Rutor** i fältet **Namn**.\nVälj **Räkna uppåt**.\nSkriv **1** i fältet **Steglängd**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">Lägg till en för varje färdig mormorsruta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">Återkommande räknare</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nSkriv **Ränder** i fältet **Namn**.\nVälj **Återkommande**.\nSkriv **4** i fältet **Upprepa var**.\nLåt länkningen vara avslagen om du vill räkna ränderna själv.\nSkriv **1** i fältet **Steglängd**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">Den nya räknaren visas under huvudräknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">Så följer du ränderna</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">När du ser **4 av 4** byter du tillbaka till grönt. Låt räknaren stå som den är.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">Vid det femte trycket börjar räknaren automatiskt på en ny upprepning.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">Formning</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nSkriv **Ärm** i fältet **Namn**.\nVälj **Formning**.\nSkriv **40** i fältet **Startmaskantal**.\nSkriv **2** i fältet **Maskor att lägga till/ta bort**.\nSkriv **6** i fältet **Forma vart N:e räknarsteg**.\nTryck på **Spara**.\nTryck på plus på räknaren Ärm efter varje varv. Om den är länkad till huvudräknaren behöver du bara ändra huvudräknaren.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">När du räknar ärmens sjätte varv visar räknaren 6 av 6 och 42 maskor. Öka två maskor. Efter de följande sex varven har du 44 maskor. Använd ett negativt tal för minskningar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">Rapportsektion</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nSkriv **Ärm** i fältet **Namn**.\nVälj **Rapportsektion**.\nSkriv **15** i fältet **Startvärde**.\nSkriv **22** i fältet **Slutvärde**.\nSkriv **6** i fältet **Totalt antal upprepningar**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">Sektionen följer huvudräknaren direkt. Du behöver inte länka den.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">Skapa en extraräknare</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nFyll i fältet **Namn**.\nVälj typ av räknare och steglängd.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">Ge varje räknare ett beskrivande namn.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">Länka en räknare till huvudräknaren</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nTryck på **Lägg till räknare**.\nSkriv ett namn och välj typ av räknare.\n**Rapportsektion** följer huvudräknaren automatiskt. För övriga typer aktiverar du **Länkad räknare**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">När du ändrar huvudräknaren ändras även den länkade räknaren. Ångra tar också tillbaka den länkade ändringen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">Använd flera räknare samtidigt</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Räknare**.\nGå tillbaka till räknaren och lägg till ytterligare en räknare med eget namn.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">Använd separata räknare för ärmar och kropp om du inte kommer framåt lika snabbt på dem.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">Byt namn, nollställ eller ta bort</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna på den extraräknare du vill byta namn på. En rapportsektion kan bara tas bort.\nVälj **Byt namn**.\nFyll i fältet **Namn**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">Du kan också nollställa eller ta bort en extraräknare i dess meny. En borttagning går inte att ångra.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">Mönster och dokument</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">Importera PDF</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till bredvid mönsterrubriken på projektsidan.\nVälj **Importera PDF**.\nVälj en PDF på telefonen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">En PDF öppnas i KnitTools även när du är offline. Ett webbmönster öppnas på den ursprungliga webbplatsen. Du hittar båda under Sparade mönster i Bibliotek.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Importera från Drive eller Dropbox</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till bredvid mönsterrubriken på projektsidan.\nVälj **Importera från Drive eller Dropbox**.\nÖppna filväljarens sidomeny och välj lagringstjänst och PDF.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">Appen importerar en kopia. Senare ändringar synkroniseras inte automatiskt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">Dela en PDF från en annan app</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">Öppna eller dela PDF-filen från filhanteraren och välj KnitTools.\nKontrollera titeln och välj ett projekt eller biblioteket.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">Du kan också starta ett nytt projekt från samma skärm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">Koppla ett mönster till ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">Tryck på **Bibliotek**.\nVälj **Sparade mönster**.\nTryck på det mönster du vill använda.\nVälj **Koppla till projekt**.\nVälj ett projekt i listan.\nOm du väljer ett nytt webbmönster till ett projekt som redan har ett mönster måste du bekräfta att du vill ersätta mönsteruppgifterna.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">När du ersätter ett webbmönster ändras mönsteruppgifterna. Projektet behåller sina PDF-filer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">Lägg till webbmönster</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">Tryck på **Bibliotek**.\nVälj **Sparade mönster**.\nVälj **Lägg till webbmönster**.\nFyll i fältet **Mönstrets namn**.\nFyll i fältet **Webbadress**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">Ett webbmönster är en länk. Du behöver oftast internetuppkoppling för att läsa det.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">Dela en länk till KnitTools</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">Dela en enda webbadress från webbläsaren till KnitTools.\nKontrollera namnet och adressen innan du sparar.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">Om mönstret redan är sparat öppnar du det i biblioteket.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">Redigera webbmönster</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">Tryck på **Bibliotek**.\nVälj **Sparade mönster**.\nVälj ett webbmönster och öppna dess meny.\nVälj **Redigera webbmönster**.\nFyll i fältet **Mönstrets namn**.\nFyll i fältet **Webbadress**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">Vill du ta bort länken öppnar du webbmönstrets meny och väljer **Ta bort webbmönster**. Kontrollera namnet innan du bekräftar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">Koppla bort ett webbmönster</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på webbmönstrets namn.\nÖppna menyn bredvid dokumentet.\nVälj **Koppla bort**.\nTryck på **Koppla bort**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">Projektets PDF-filer finns kvar när du ersätter eller kopplar bort ett webbmönster.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">Lägg till ett dokument</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nVälj **Hantera dokument**.\nVälj **Lägg till**.\nVälj **Importera PDF**.\nVälj en fil till och öppna den från listan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">Hantera dokument visas när projektet har fått sin första PDF. Ett projekt kan ha flera PDF-filer och var och en kommer ihåg sin egen sida.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">Ange som huvudmönster</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nVälj **Hantera dokument**.\nÖppna menyn bredvid dokumentet.\nVälj **Ange som huvudmönster**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">I menyn kan du också byta namn på filen eller ändra dess plats.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">Byt namn på ett dokument</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nVälj **Hantera dokument**.\nÖppna menyn bredvid dokumentet.\nVälj **Byt namn**.\nSkriv det nya namnet och spara det.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">Namnet ändras bara i det här projektet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">Ta bort ett dokument från ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nVälj **Hantera dokument**.\nÖppna menyn bredvid dokumentet.\nVälj **Ta bort**.\nTryck på **Ta bort** för att bekräfta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">Om du tar bort huvudmönstret tar ett annat dokument dess plats om det finns något kvar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">Ta mönsterfoto</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till bredvid mönsterrubriken på projektsidan.\nVälj **Ta mönsterfoto**.\nFotografera hela sidan i bra ljus och bekräfta fotot.\nGå igenom sidorna innan du skapar PDF-filen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">Fotografera sidorna så gör KnitTools en PDF av dem.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">Välj bilder</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till bredvid mönsterrubriken på projektsidan.\nVälj **Välj bilder**.\nVälj upp till 20 bilder. Ta bort sidor du inte vill ha med eller ändra ordningen med pilarna.\nTryck på en sida för att förhandsgranska den. Välj vid behov **Räta upp bilden**, justera vinkeln och tryck på **Använd**.\nVälj **Skapa mönster-PDF**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">Varje bild får vara högst 25 MiB och alla tillsammans högst 200 MiB. Välj **Avbryt konvertering** för att stoppa konverteringen. Om du lämnar sidan och väljer **Kasta bilder** tas de valda sidorna bort från utkastet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Importera från Ravelry</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">Tryck på **Verktyg**.\nVälj **Ravelry**.\nLogga in på Ravelrys webbplats och leta upp mönstret i ditt bibliotek.\nLadda ner PDF-filen och välj ett projekt eller biblioteket.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">Du kan också börja i projektets mönsteravsnitt genom att välja **Lägg till** och **Importera från Ravelry**. Om nedladdningen misslyckas kontrollerar du att du har valt en PDF. Köp gör du i en extern webbläsare. Gå sedan tillbaka och ladda ner PDF-filen.</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">PDF-läsare och läslinje</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">Följa räknaren, kalibrering och bokmärken</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">Läs ett mönster</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nByt sida med pilarna längst ner. Nyp för att zooma och dubbeltryck för att återställa vyn.\nAnvänd räknaren längst ner medan du läser.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">Projektets PDF kommer ihåg sidan du senast hade öppen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">Hoppa till sida</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på de tre prickarna uppe till höger.\nVälj **Hoppa till sida**.\nSkriv **5** i fältet **Sidnummer**.\nVälj **Gå**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">När du själv byter sida pausas Följ huvudräknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">Visa och flytta läslinjen</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Visa läslinje**.\nDra linjens handtag till raden du läser.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">Du kan dölja linjen i samma meny.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">Hur följer linjen räknaren?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nOm linjen är dold visar du den och öppnar menyn igen.\nVälj **Följ huvudräknaren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">När du själv flyttar linjen slutar den följa räknaren. Du kan återgå till aktuellt värde i läslinjens meny.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">Visa lodrät guide</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Visa lodrät guide**.\nDra guiden till kolumnen.\nÖppna samma meny igen och välj Centrera lodrät guide om du vill centrera guiden.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">Du kan centrera eller dölja den lodräta guiden i samma meny.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">Lägg till eller ta bort en räknarmarkering</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nPlacera linjen vid det aktuella varvet och öppna läslinjens meny.\nVälj alternativet som markerar det aktuella värdet här.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">Om markeringen hamnade fel går du tillbaka till den sidan och det värdet. Öppna läslinjens meny och välj **Ta bort räknarmarkering**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">Ta bort sidans räknarmarkeringar</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nKontrollera att du är på rätt sida.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Ta bort sidans räknarmarkeringar**. Kontrollera sidan innan du bekräftar med **Ta bort**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">Du kan inte ångra borttagningen. Räknarmarkeringar på andra sidor och anteckningar i PDF-filen finns kvar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">Kalibrera läslinjen med två punkter</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Passa in två varv**.\nFlytta linjen till varv 10. Kontrollera numret.\nSkriv **10** i fältet **Nummer på första varvet**.\nTryck på **Nästa**.\nFlytta linjen till varv 18 på samma sida.\nSkriv **18** i fältet **Nummer på andra varvet**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">Om varven har jämna avstånd räknar KnitTools ut lägena mellan de två markeringarna. Om mönstret fortsätter på en annan sida riktar du in linjen igen med två varv på den sidan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">Lägg till bokmärke</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på bokmärkesikonen längst ner.\nVälj **Lägg till bokmärke**.\nSkriv **Häl** i fältet **Bokmärkets namn**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">Ett bokmärke tar dig till ett ställe utan att ändra räknaren. En räknarmarkering talar om för läslinjen var den ska vara vid ett visst värde.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">Använd bokmärken</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Bokmärken**.\nTryck på namnet eller använd pilarna för att gå till föregående eller nästa bokmärke.\nÖppna bokmärkets meny för att byta namn på det eller ta bort det.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">När du hoppar till ett bokmärke slutar linjen följa räknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">Hur fungerar läslinjen i biblioteket?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">Tryck på **Bibliotek**.\nVälj **Sparade mönster**.\nTryck på ett mönster och välj **Öppna mönster**.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Visa läslinje**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">I biblioteket flyttar du linjen och guiden själv. Bokmärken och en linje som följer räknaren hör till ett projekt.</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">PDF-anteckningar och diagram</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">Ritning, diagram och PDF-export</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">Rita med pennan</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj **Penna**.\nVälj färg och linjebredd. Rita med fingret eller en digital penna.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">Tryckkänslighet kräver en kompatibel digital penna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">Markera din storlek</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj **Överstrykningspenna**.\nVälj **Gul**. Välj **Lodrät** för att låsa strecket till en kolumn, **Vågrät** för en rad eller **Fri** för att rita åt alla håll.\nDra över siffrorna för din storlek. Ångra det senaste strecket om det behövs.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">För storlek M i exemplet lägger du upp 44 maskor och stickar 6 cm resår.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">Suddgummi</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj **Suddgummi**.\nRör vid anteckningen för att sudda den. Du kan ångra suddningen i det övre fältet.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">I menyn kan du ta bort alla dina anteckningar på sidan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">Lägg till text</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj **Text**.\nTryck på sidan där du vill ha texten.\nSkriv texten och tryck på **Spara**.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">Vill du rätta texten i markeringsläget trycker du på **Välj**, trycker på texten och väljer **Redigera text**. Spara ändringarna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">Lägg till en anteckning på sidan</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj **Anteckning**.\nTryck på sidan där du vill ha anteckningen.\nSkriv titel och beskrivning. Tryck på **Spara**.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">Du kan redigera anteckningen senare. I markeringsläget trycker du på **Välj**, trycker på anteckningen och väljer **Redigera text**. Ändra titeln eller beskrivningen och spara.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">Linjer och former</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj en linje, pil, rektangel eller ellips.\nDra från startpunkten till slutpunkten.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">Rulla verktygsfältet i sidled om du inte ser verktyget du behöver.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">Redigera en PDF-anteckning</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nTryck på **Välj**.\nTryck på din anteckning. Flytta den med pilarna eller ändra storleken.\nVälj **Klar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">Du kan också duplicera eller ta bort det valda eller flytta det framför eller bakom andra anteckningar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">Duplicera en PDF-anteckning</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nTryck på **Välj**.\nTryck på din anteckning.\nVälj **Duplicera**.\nFlytta kopian med pilknapparna.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">Om anteckningar överlappar varandra kan du flytta den valda framåt eller bakåt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">Ta bort sidans anteckningar</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nÖppna menyn med anteckningsverktyg.\nVälj **Ta bort sidans anteckningar**.\nKontrollera sidan innan du bekräftar.\nAnvänd pilarna i verktygsfältet för att ångra eller göra om en ändring.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">Alla dina anteckningar på sidan tas bort. Du kan ångra detta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">Koppla valt diagram till en räknare</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">Öppna projektets PDF och tryck på **Markera**.\nRulla längs verktygsfältet och välj **Diagramområde**. Dra från hörn till hörn av rutnätet så att radnumren hamnar utanför.\nTryck på **Välj**, tryck på diagrammet du har ramat in och välj **Koppla valt diagram till en räknare**.\nSkriv **9** i fältet **Rader** och **16** i fältet **Kolumner**.\nVälj **Nedifrån och upp** och **Aktiv rad** och välj sedan räknaren.\nBörja på rad **1**. Om du redan har stickat tre varv skriver du **4** som aktiv rad. Tryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">Varje gång räknaren ökar med ett flyttas markeringen en rad. Om du börjar på rad 1 och räknar tre rader markeras den fjärde raden nedifrån.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">Följ ett diagram</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj det inramade diagrammet och koppla det till en räknare.\nVälj radriktning och om kolumnerna ska läsas åt ett håll eller växelvis.\nVälj **Aktiv rad** eller **Aktiv kolumn** och skriv startnumret. Den första är **1**. När du följer ruta för ruta börjar **Startcellens index** på noll.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">När räknaren ändras med ett flyttas markeringen en rad, en kolumn eller en ruta, beroende på vad du har valt. Befintliga kopplingar som följer ruta för ruta fungerar som tidigare.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">Korsmarkör</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nVälj **Markera**.\nVälj det inramade diagrammet och koppla det till räknaren.\nVälj **Korsmarkör**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">Korsmarkören visar den aktuella rutans rad och kolumn. Du kan också visa bara kolumnen eller de färdiga rutorna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">C2C-diagonal</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">Välj diagrammet och öppna dess inställningar.\nVälj **C2C-diagonal**.\nVälj starthörn och räknare.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">Markeringen flyttas en ruta i taget längs diagonalerna. Om motivet upprepas kan du välja att börja om från början.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">Anteckningslager</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på de tre prickarna uppe till höger.\nVälj **Anteckningslager**.\nVälj vilka lager som ska visas.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">Anteckningar från biblioteket kan inte redigeras i ett projekt. Gör dina ändringar i projektets lager.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">Exportera PDF med anteckningar</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på de tre prickarna uppe till höger.\nVälj **Exportera PDF med anteckningar**.\nVälj **Spara i Hämtade filer** eller **Dela eller spara i en annan app**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">Originalet ändras inte. Bokmärken, läslinje och guide följer inte med i kopian.</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">Garn och åtgång</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">Ditt garnlager och projektets åtgång</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">Lägg till garn</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nVälj **Lägg till garn**.\nAnge garnets namn och kontrollera antalet nystan. Märke och grovlek är valfria.\nFyll i fältet **Färgnamn** (valfritt).\nFyll i fältet **Färgnummer** (valfritt).\nFyll i fältet **Färgbad** (valfritt).\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">Färgbadet hjälper dig att hitta samma nyans senare.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">Garnkortets detaljer</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nUnder Detaljer trycker du på Redigera, eller på Lägg till om det inte finns några detaljer än.\nLeta upp fiberinnehåll, vikt, löplängd, stickstorlek, stickfasthet och tvättsymboler på banderollen.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">Använd uppgifterna om nystanet för att beräkna mängden i garnberäknaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">Lägg till ett garnfoto</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nTryck på fotot eller på knappen för att lägga till foto.\nVälj ett foto på telefonen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">Tryck på fotot igen om du vill byta ut det.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">Ändra antalet i lager</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nÄndra antalet nystan med plus- och minusknapparna.\nAnge garnets status så att du ser om det ligger i lager, används eller är slut.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">Registrera projektets åtgång separat.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">Länka garn till ett projekt</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nRulla till Länkat projekt.\nTryck på Lägg till, eller på Redigera om garnet redan är länkat.\nVälj ett projekt i listan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">Välj ett annat projekt för att flytta länken, eller ta bort den.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">Ta bort garnlänk</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på namnet på ett garnkort som är länkat till projektet.\nTryck på krysset bredvid garnet (**Ta bort garnlänk**).</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">Garnkortet och den registrerade åtgången finns kvar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">Ta bort garnkort</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nHåll fingret på ett garnkort och välj de kort du vill ta bort.\nTryck på **Ta bort**.\nKontrollera urvalet innan du bekräftar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">Du kan också ta bort ett enskilt kort i dess meny.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">Lägg till garn i detta projekt</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till i avsnittet Garn. Om du redan har lagt till garn trycker du på garnets namn.\nVälj **Lägg till garn i detta projekt**.\nFyll i fältet **Garnnamn**.\nFyll i fältet **Beskrivning**.\nFyll i fältet **Antal**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">Anteckningen hör bara till det här projektet. Upprepa för varje färg.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">Välj från Mitt garn</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till i avsnittet Garn. Om du redan har lagt till garn trycker du på garnets namn.\nVälj **Välj från Mitt garn**.\nVälj ett garnkort.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">Vill du ta bort garnet från projektet tar du bort länken i menyn för projektets garn.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">Spara i Mitt garn</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på en garnanteckning som du ännu inte har sparat i Mitt garn. Saknas en anteckning, tryck på Lägg till, välj **Lägg till garn i detta projekt**, ange ett namn och spara.\nVälj **Spara i Mitt garn**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">Projektets garnanteckning finns kvar och länkas till garnkortet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">Hur mycket garn är kvar?</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på namnet på ett garn som redan finns i projektet.\nVälj **Spåra åtgång**, eller **Redigera åtgång** om du redan har sparat mängder.\nVälj **Lägg till omräkning för nystan** om det behövs. Använd längden och vikten på banderollen.\nSkriv **200** m i fältet **Längd per nystan**.\nSkriv **100** g i fältet **Vikt per nystan**.\nVälj gram och skriv **500** g i fältet **Avsatt för det här projektet**.\nSkriv **350** g i fältet **Använt**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">Kvar är det som återstår av garnet du har avsatt för projektet. Siffrorna för ditt garnlager ändras inte av sig själva.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">Planerat, avsatt och använt garn</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på namnet på ett garn som redan finns i projektet.\nVälj **Spåra åtgång**, eller **Redigera åtgång** om du redan har sparat mängder. Välj meter.\nSkriv **900** m i fältet **Planerat**.\nSkriv **800** m i fältet **Avsatt för det här projektet**.\nSkriv **850** m i fältet **Använt**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">Du har använt 50 m mer än du avsatte. Det som är kvar beräknas utifrån den avsatta mängden, inte den planerade. Ett tomt fält betyder att mängden är okänd.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">Lägg till omräkning för nystan</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på namnet på ett garn som redan finns i projektet.\nVälj **Spåra åtgång**, eller **Redigera åtgång** om du redan har sparat mängder.\nVälj **Lägg till omräkning för nystan**.\nSkriv **200** m i fältet **Längd per nystan**.\nSkriv **100** g i fältet **Vikt per nystan**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">Välj meter, yard, gram eller nystan. Ett halvt nystan väger 50 gram här.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">Ta bort omräkning för nystan</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck i avsnittet Garn på namnet på garnet med den sparade omräkningen.\nVälj **Redigera åtgång** under samma garn. Om du ser **Spåra åtgång** har du inte sparat någon åtgång för garnet än.\nVälj **Ta bort omräkning för nystan**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">Du kan fortfarande använda meter och yard. Lägg till omräkningen igen innan du anger gram eller nystan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">Ta bort registrerad åtgång</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck i avsnittet Garn på namnet på garnet du har registrerat mängder för.\nVälj **Redigera åtgång** under samma garn. Om du ser **Spåra åtgång** finns det ingen sparad åtgång att ta bort för garnet.\nVälj **Ta bort spårning**.\nBekräfta genom att trycka på **Ta bort spårning**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">Bara spårningen av åtgången för det valda garnet tas bort. Garnkortet, projektets garnanteckning och övriga projektdata finns kvar.</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">Anteckningar, foton och påminnelser</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">Notera hur långt du har kommit och vad du ska göra härnäst</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">Anteckningar</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till eller Redigera i avsnittet Anteckningar.\nSkriv ner stickstorleken och nästa steg.\nGå tillbaka för att spara ändringarna. Om det inte går att spara finns texten kvar i redigeraren. Låt den vara öppen och försök spara igen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">Du kan också öppna projektets anteckningar från menyn i PDF-läsaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">Ta foto</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på **Lägg till projektfoto** högst upp på projektsidan för att lägga till det första fotot. Därefter trycker du på Lägg till i avsnittet Foton.\nVälj **Ta foto**.\nBekräfta fotot du tog.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">Ta foton allt eftersom projektet växer fram. Det senaste blir projektets bild.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">Byt namn på ett foto</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på ett foto i avsnittet Foton, eller på Visa alla om det visas.\nHåll fingret på fotot i projektets galleri.\nSkriv **Ärm** i fältet **Fotots namn**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">Vill du ta bort ett enskilt foto öppnar du det i projektets galleri, trycker på papperskorgen och bekräftar. Du kan inte ångra borttagningen. I Bibliotek väljer du foton genom att hålla fingret på ett av dem.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">Dela ett foto</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nÖppna fotona på projektsidan. Tryck på Lägg till eller Visa alla.\nÖppna ett foto. Nyp för att zooma eller dubbeltryck för att återställa.\nVälj **Dela**.\nVälj appen som ska ta emot fotot.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">Kontrollera fotot innan du delar det.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">Framstegsbilder</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">Tryck på **Bibliotek**.\nVälj **Framstegsbilder**.\nFiltrera efter projekt. Håll fingret på ett foto och välj eventuella andra du vill ta bort.\nTryck på **Ta bort**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">Borttagningen går inte att ångra.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">Ställ in en påminnelse för ett varv</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på **Lägg till** under Påminnelser. Om du har flera påminnelser öppnar du först **Visa alla**.\nVälj **Engångs**.\nSkriv **40** i fältet **Påminn vid varv**.\nSkriv **Byt färg** i fältet **Meddelande**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">Påminnelsen visas i räknaren när du når eller passerar varv 40. Med steglängd 2 utlöses den även när du går från 39 till 41. Du får ingen separat avisering på telefonen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">Återkommande påminnelse</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på Lägg till i avsnittet Påminnelser. Om det redan finns påminnelser öppnar du först hela listan.\nVälj **Återkommande**.\nSkriv **10** i fältet **Påminn vid varv**.\nSkriv **6** i fältet **Upprepa var**.\nSkriv **Minska** i fältet **Meddelande**.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">Stäng påminnelsen i räknaren. Den visas första gången vid varv 10 och sedan vart sjätte varv, till exempel vid varv 16 och 22.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">Redigera en påminnelse</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nLeta upp avsnittet Påminnelser. Tryck på Visa alla om du har flera påminnelser.\nTryck på påminnelsen och ändra meddelandet eller siffran.\nTryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">Ta bort en påminnelse i menyn eller genom att hålla fingret på den.</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">Tid och statistik</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">Arbetspass och framsteg</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">Registrera din arbetstid</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Starta arbetspass**.\nTiden visas högst upp i räknaren. Tryck på **Stoppa** där eller välj **Stoppa arbetspass** i samma meny.\nVälj **Spara pass**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">Tiden fortsätter att gå i bakgrunden och när skärmen är släckt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">Stoppa arbetspass</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Stoppa arbetspass**.\nSpara passet i statistiken, kasta det eller låt tiden gå vidare.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">När du slutför ett projekt väljer du om det aktiva passet ska sparas.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">Ett pass pågår redan</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Starta arbetspass**.\nVälj **Gå tillbaka till aktivt projekt**, **Stoppa, spara och starta här** eller **Stoppa, kasta och starta här**. Om du kastar det andra passet försvinner dess tid.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">Bara ett pass kan pågå åt gången.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">Granska passets tid</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">Jämför den bekräftade tiden med tiden du var borta.\nOm du arbetade hela tiden väljer du **Lägg till och fortsätt**. Om du inte arbetade alls under tiden väljer du **Hoppa över intervallet och stoppa**.\nOm du arbetade en del av tiden väljer du **Redigera längd**. Ange passets totala längd och välj **Spara redigerad längd och stoppa**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">Appen kan be om bekräftelse efter 24 timmar eller när telefonen har startats om.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">Arbetspasshistorik</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nVälj **Arbetspasshistorik** under Arbetspass.\nKontrollera datum, längd och ändring i räknaren.\nTa bara bort ett felaktigt pass om du vill att det försvinner från statistiken.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">Historiken visas när du har sparat ditt första pass.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">Vad tiden gick till</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">Tryck på **Insikter**.\nVälj **Den här veckan**, **Den här månaden** eller **All tid**.\nFiltrera statistiken efter projekt.\nJämför den totala tiden per projekt och den genomsnittliga tiden per varv.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">Du måste först spara ett arbetspass under den valda perioden. Om passens enheter skiljer sig åt eller saknas visas ändringen som en siffra utan enhet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">Diagram och aktiva dagar</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">Tryck på **Insikter**.\nVälj **Den här veckan** och tryck på en stapel under **Varje dag** för att se detaljer.\nVälj **All tid** för att se **Projekt per dag**. Tryck på en aktiv dag för att se detaljer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">Se tiden du har registrerat. Pro lägger till diagram för dag, vecka och månad samt dagssvit.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">Dagssvit</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">Tryck på **Insikter**.\nVälj **All tid**.\nNär din dagssvit är minst två dagar lång visas den längsta sviten under den nuvarande.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">Siffran visas efter två dagar i rad. Spara din arbetstid så att dagen kommer med i statistiken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">Projektavslut</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">Tryck på **Insikter**.\nVälj **All tid**.\nRulla till Projektavslut.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">Återaktiverade projekt kan slutföras flera gånger. Varje gång räknas.</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">Räkneverktyg</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">Omvandla mått och beräkna mängder</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">Omvandla mått</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">Tryck på **Verktyg**.\nVälj **Mått och stickfasthet**.\nVälj **Omvandla mått**.\nVälj **Tum** i fältet **Från enhet**.\nVälj **Centimeter** i fältet **Till enhet**.\nSkriv **10** i fältet **Värde**.\nVälj **Kopiera resultat**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">Tio tum är 25,4 cm. Du kan också omvandla mellan meter och yard.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">Mät stickfasthet</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">Tryck på **Verktyg**.\nVälj **Mått och stickfasthet**.\nVälj **Mät stickfasthet**.\nVälj **per 10 centimeter**.\nSkriv **20** i fältet **Uppmätt bredd**.\nSkriv **44** i fältet **Maskor i provlappen**.\nSkriv **10** i fältet **Uppmätt höjd**.\nSkriv **30** i fältet **Varv i provlappen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">Stickfastheten är 22 maskor och 30 varv per 10 cm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">Antal från ett mått</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">Tryck på **Verktyg**.\nVälj **Mått och stickfasthet**.\nVälj **Beräkna från stickfasthet**.\nVälj **per 10 centimeter**.\nVälj **Antal från ett mått**.\nVälj **Maskor och bredd**.\nVälj **Ange direkt**.\nSkriv **22** i fältet **Din masktäthet**.\nSkriv **50** i fältet **Önskad bredd**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">Du får 110 maskor.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">Mått från ett antal</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">Tryck på **Verktyg**.\nVälj **Mått och stickfasthet**.\nVälj **Beräkna från stickfasthet**.\nVälj **per 10 centimeter**.\nVälj **Mått från ett antal**.\nVälj **Varv och höjd**.\nVälj **Ange direkt**.\nSkriv **30** i fältet **Din varvtäthet**.\nSkriv **60** i fältet **Varvantal**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">Sextio varv mäter 20 cm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">Anpassa mönstrets antal</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">Tryck på **Verktyg**.\nVälj **Mått och stickfasthet**.\nVälj **Anpassa mönstrets antal**.\nVälj **per 10 centimeter**.\nVälj **Ange direkt**.\nSkriv **23** i fältet **Din masktäthet**.\nSkriv **20** i fältet **Mönstrets masktäthet**.\nSkriv **100** i fältet **Maskor i mönstret**.\nVälj **Kopiera resultat**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">Du behöver 115 maskor för att få samma bredd. Kontrollera det avrundade måttet och mönsterrapporten.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">Fördela ökningar jämnt</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">Tryck på **Verktyg**.\nVälj **Ökningar / minskningar**.\nVälj **Öka**.\nVälj **Rundstickning**.\nSkriv **80** i fältet **Nuvarande maskantal**.\nSkriv **24** i fältet **Öka med**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">Sticka det angivna antalet maskor, gör en ökning och upprepa så många gånger som det står. Du får 104 maskor. **Jämn** fördelar ökningarna så jämnt som möjligt. **Lätt att komma ihåg** samlar lika mellanrum.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">Fördela minskningar jämnt</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">Tryck på **Verktyg**.\nVälj **Ökningar / minskningar**.\nVälj **Minska**.\nVälj **Platt**.\nSkriv **96** i fältet **Nuvarande maskantal**.\nSkriv **24** i fältet **Minska med**.\nOm det blir för många minskningar kontrollerar du startantalet och sänker antalet minskningar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">Ange hur många maskor du vill minska. Minskar du 24 maskor från 96 har du 72 kvar. Upprepa varje steg enligt anvisningen. **Jämn** fördelar minskningarna jämnt och **Lätt att komma ihåg** samlar lika mellanrum.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">Uppläggningskalkylator</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">Tryck på **Verktyg**.\nVälj **Uppläggningskalkylator**.\nSkriv **50** cm i fältet **Önskad bredd utan kantmaskor**.\nSkriv **22** / 10 cm i fältet **Masktäthet**.\nSkriv **4** i fältet **Mönsterrapport (valfritt)**.\nSkriv **2** i fältet **Kantmaskor totalt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">Du behöver 108 maskor för bredden. Med 2 kantmaskor lägger du upp 110 maskor totalt. Nästa alternativ är 114.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">Garnberäknare</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">Tryck på **Verktyg**.\nVälj **Garnberäknare**.\nSkriv **1250** m i fältet **Total garnåtgång**.\nSkriv **210** m i fältet **Längd per nystan**.\nSkriv **100** g i fältet **Vikt per nystan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">Till mönstret går det åt ungefär 5,95 nystan. Köp sex hela nystan, alltså 600 g. Det ger 1 260 meter och du får 10 meter över.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">Skriv var du ska fortsätta</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">Öppna projektets räknare.\nTryck på **Lägg till nästa steg**.\nSkriv vad du ska göra härnäst och tryck på **Spara**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">Välj **Redigera nästa steg** och sedan **Markera som klart** för att ta bort steget. Projektet är fortfarande aktivt.</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">Bibliotek och uppslag</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">Sparade mönster, storlekar och förkortningar</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">Min samling</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">Tryck på **Bibliotek**.\nVälj sparade mönster, garn eller foton.\nTryck på ett objekt för att se detaljerna. Vill du ta bort ett mönster håller du fingret på det och väljer sedan eventuella andra mönster som ska tas bort.\nNär du tar bort ett mönster försvinner även anteckningarna du har gjort i Bibliotek. Kontrollera urvalet, tryck på **Ta bort** och bekräfta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">PDF-filer som redan är kopplade till projekt och anteckningar som gjorts i projekten finns kvar. Anteckningar som tas bort från Bibliotek försvinner också från projektets vy.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">Stickstorlekar</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">Tryck på **Bibliotek**.\nVälj **Stickstorlekar**.\nSkriv **4** i fältet **Sök storlek…**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">Läs av den metriska, amerikanska, brittiska och japanska storleken på samma rad.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">Storlekstabeller</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">Tryck på **Bibliotek**.\nVälj **Storlekstabeller**.\nVälj åldersgrupp, klädstorlek, huvudmått eller handmått.\nKontrollera enheten och jämför med dina egna mått.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">I barntabellerna mäts ärmlängden från handleden till armhålan. Du kan byta enhet i Inställningar.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">Förkortningar</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">Tryck på **Bibliotek**.\nVälj **Förkortningar**.\nSkriv **K2tog** i fältet **Sök förkortningar…**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2tog betyder sticka 2 maskor rätt tillsammans.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">Diagramsymboler</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">Tryck på **Bibliotek**.\nVälj **Diagramsymboler**.\nVälj en grupp, till exempel flätor eller minskningar. Jämför symbolen med förklaringen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">Kontrollera alltid symbolförklaringen i ditt eget mönster.</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">Widget</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">Räkna från startskärmen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">Lägg till widget på startskärmen</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på de tre prickarna uppe till höger.\nVälj **Lägg till widget på startskärmen**.\nBekräfta på startskärmen att widgeten ska läggas till.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">Du kan också hålla fingret på startskärmen, välja Widgetar och leta upp KnitTools.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">Räkna från startskärmen</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">Kontrollera projektnamnet på widgeten.\nÄndra siffran med plus och minus. Tryck på projektnamnet för att öppna projektet.\nÖppna räknaren för ett annat projekt i appen. Kontrollera projektnamnet på startskärmen innan du fortsätter.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">När ett projekt är slutfört bör du kontrollera vilket aktivt projekt widgeten visar innan du räknar vidare.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">Uppdatera widgeten</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">Öppna det aktiva projektet och kontrollera siffran.\nOm widgeten inte uppdateras håller du fingret på den, tar bort den och lägger till den igen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">Om widgeten ber dig uppgradera kräver den Pro eller en aktiv provperiod. Projektet och siffran finns kvar.</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">Säkerhetskopiering och återställning</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">Flytta dina projekt till en ny telefon</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">Exportera säkerhetskopia</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">Tryck på **Inställningar**.\nVälj **Säkerhetskopiering och återställning**.\nVälj **Exportera säkerhetskopia**.\nVälj en säker plats och vänta på bekräftelsen.\nExportera igen när du har gjort ändringar. En fil i molnet uppdateras inte automatiskt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">Säkerhetskopian är inte krypterad. Den kan innehålla privata anteckningar, foton och PDF-mönster. Spara den på en betrodd plats.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">Vad ingår i säkerhetskopian?</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">Projekt, anteckningar, mönster och lokala foton sparas i en enda säkerhetskopia.\nEnhetens inställningar och språk ändras inte. Provperioder, köp, inloggningar och widgetar överförs inte. Efter återställningen ombeds du att granska ett aktivt arbetspass.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">Förvara en kopia utanför telefonen. Filen uppdateras inte automatiskt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">Återställ på en ny telefon</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">Tryck på **Inställningar**.\nVälj **Säkerhetskopiering och återställning**.\nVälj **Återställ säkerhetskopia**.\nVälj filen och kontrollera datumet och antalet projekt, mönster och filer.\nVälj **Återställ säkerhetskopia**.\nVälj **Ersätt och återställ**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">Kontrollera dina projekt efter återställningen och granska ett eventuellt aktivt arbetspass.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">Återställningen misslyckades</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">Läs felmeddelandet. Om säkerhetskopian är gjord med en nyare version uppdaterar du KnitTools. Om det är ont om utrymme frigör du plats på enheten.\nOm filen inte kan läsas kontrollerar du att den är tillgänglig och väljer den igen. Välj en annan säkerhetskopia om filen är ogiltig eller skadad.\nOm det fortfarande inte går att skriva eller återställa behåller du den ursprungliga säkerhetskopian och kontaktar supporten.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">Om KnitTools inte kan öppna dina data och erbjuder återställning tas säkerhetskopians innehåll i bruk när återställningen lyckas. Den skadade databasen finns kvar på enheten.</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">Inställningar och integritet</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">Språk, utseende och datadelning</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">Appspråk</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">Tryck på **Inställningar**.\nVälj **Appspråk**.\nVälj det språk du vill ha eller systemets språk.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">Språket ändras direkt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">Ljust och mörkt tema</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">Tryck på **Inställningar**.\nLeta upp Tema.\nVälj ljust eller mörkt tema eller följ telefonens inställningar.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">Du kan ändra inställningen när som helst.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">Haptisk återkoppling</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">Tryck på **Inställningar**.\nVälj **Haptisk återkoppling**.\nSlå reglaget på eller av.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">Inställningen gäller även vibrationen vid långa tryck.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">Håll skärmen vaken</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">Tryck på **Inställningar**.\nVälj **Håll skärmen vaken**.\nSlå reglaget på eller av.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">Samma inställning finns i räknarens meny.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">Brittiska/amerikanska mått</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">Tryck på **Inställningar**.\nVälj **Använd brittiska/amerikanska mått**.\nSlå reglaget på eller av.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">Kontrollera alltid räkneverktygets enhet innan du skriver in värden.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">Dela användningsdata och kraschrapporter</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">Tryck på **Inställningar**.\nRulla till Integritet.\nSlå **Dela användningsstatistik** på eller av.\nSlå **Dela kraschrapporter** på eller av.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">Du kan slå på eller av varje val för sig. Ändringarna sparas direkt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">Integritetspolicy</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">Tryck på **Inställningar**.\nVälj **Integritetspolicy**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">Du kan ändra datadelningen när som helst i inställningarna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">Hjälp och support</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">Tryck på **Inställningar**.\nKontrollera appens version längst ner på sidan.\nVälj **Webbhjälp**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">Webbhjälpen öppnas i en webbläsare. Guiden fungerar även offline.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">Gratisfunktioner, provperiod och köp</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">Gratis för alltid</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">Tryck på **Inställningar**.\nVälj **KnitTools Pro**.\nVälj **Se allt som är gratis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">Gratisversionen har plats för ett pågående projekt. Du kan ha hur många färdiga projekt som helst.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Pro lägger till</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">Tryck på **Inställningar**.\nVälj **KnitTools Pro**.\nJämför gratisfunktionerna med det som Pro lägger till.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PRO visar att en funktion är låst och PROV visar att den är öppen under din provperiod. Det är gratis att läsa guiden.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">Starta 14 dagars gratis provperiod</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">Tryck på **Inställningar**.\nVälj **KnitTools Pro**.\nStarta bara provperioden om du vill använda den nu.\nVälj **Starta 14 dagars gratis provperiod**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">Du behöver inte ange någon betalningsmetod. Provperioden varar i 14 dagar och inget dras automatiskt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Din Pro-provperiod</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">När du har startat provperioden kan du öppna en föreslagen uppgift, till exempel att lägga till en återkommande räknare.\nGå tillbaka för att se de övriga förslagen. Den första listan försvinner när du stänger den eller har provat alla förslag.\nUnder provperioden hittar du också uppgifterna genom att öppna **Inställningar** och välja **KnitTools Pro**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">Om du inte har något pågående arbete kan du börja med att skapa ett projekt eller titta på veckodiagrammet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">När provperioden är slut</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">Tryck på **Inställningar**.\nVälj **KnitTools Pro**.\nKontrollera hur mycket tid som är kvar eller se sammanfattningen av provperioden.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">Ditt befintliga innehåll finns kvar. Du kan redigera det även när det krävs ett köp för att lägga till nytt. Utan Pro låses widgeten och de avancerade diagrammen i Insikter när provperioden tar slut.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">Köp Pro med en engångsbetalning</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">Tryck på **Inställningar**.\nVälj **KnitTools Pro**.\nKontrollera priset i Google Play och om erbjudandet har ett slutdatum. Om du vill köpa Pro trycker du på **Köp Pro för** följt av priset. Kontrollera beloppet innan du bekräftar köpet i Google Play.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">En provperiod reserverar inte erbjudandepriset. Om inget pris visas kontrollerar du anslutningen och försöker igen senare.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">Återställ köp</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Kontrollera att Google Play använder kontot du köpte med.\nTryck på **Inställningar**.\nVälj **Återställ köp**. Alternativet visas inte i Inställningar om appen redan har registrerat ditt köp.\nDu kan också återställa köp längst ner på sidan **KnitTools Pro**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">Köp följer inte med i säkerhetskopior. Om inget köp hittas kontrollerar du kontot och nätverket.</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">Vanliga frågor</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">Felsökning</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">Var är mitt projekt?</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">Tryck på **Projekt**.\nTryck på rubriken för att öppna mapplistan.\nVälj **Alla projekt**.\nKontrollera under **Fler alternativ** att **Visa färdiga** är aktiverat.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">Kontrollera mappar och färdiga projekt innan du skapar ett nytt projekt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">Varför flyttar sig inte läslinjen?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på titeln på den PDF som är kopplad till projektet.\nTryck på läslinjeikonen bredvid markeringsknappen i det övre fältet.\nVälj **Återuppta följning**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">Slå på Följ huvudräknaren så flyttas linjen när du räknar. Kalibrera räknarpositionerna en gång om varven inte stämmer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">Varför fick jag ingen avisering?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">Tryck på **Projekt**.\nTryck på projektets namn.\nTryck på påminnelsen i avsnittet Påminnelser.\nKontrollera startvarvet och ett eventuellt intervall. Öppna räknaren i samma projekt och kontrollera huvudräknarens värde.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">Påminnelsen visas i räknaren i KnitTools, även när ett större steg tar dig förbi varvet. Den visas inte som en avisering på telefonen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">Varför är min statistik tom?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">Tryck på **Insikter**.\nVälj **All tid**.\nVälj **Alla projekt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">Tidtagningen startar inte bara för att du använder räknaren. Starta ett pass och spara det.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">Hur rättar jag en felaktig siffra?</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">Tryck på **Projekt**.\nÖppna räknaren med fortsätt-knappen på ett aktivt projekt.\nTryck på den gula pilen (**Ångra senaste ändringen**).\nKontrollera steglängden innan du trycker igen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">Ångra går tillbaka genom dina senaste ändringar, ett tryck i taget.</string>
+</resources>

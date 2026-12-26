@@ -119,6 +119,16 @@ class OnboardingStateRepositoryTest {
             val state = repository.state.first()
             assertTrue(state.welcomeDismissed)
             assertEquals(7L, state.starterProjectId)
+            repository.markProjectSetupCelebrated()
+            repository.hideProjectSetup(7L)
+            assertTrue(repository.saveDraft(draft))
+            assertTrue(repository.state.first().projectSetupHidden)
+            assertTrue(repository.state.first().projectSetupCelebrated)
+            assertTrue(repository.saveDraft(draft.copy(projectId = 8L)))
+            val replacement = repository.state.first()
+            assertEquals(8L, replacement.starterProjectId)
+            assertFalse(replacement.projectSetupHidden)
+            assertFalse(replacement.projectSetupCelebrated)
         }
 
     @Test

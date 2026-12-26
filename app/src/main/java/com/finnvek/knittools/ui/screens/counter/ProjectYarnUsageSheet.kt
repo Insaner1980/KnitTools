@@ -11,6 +11,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -50,6 +51,7 @@ import com.finnvek.knittools.ui.components.SheetTitle
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import java.util.Locale
 
 data class YarnUsageEditorActions(
@@ -151,6 +153,7 @@ fun ProjectYarnUsageSheet(
             UsageField(draft, YarnUsageField.ALLOCATED, actions.onEdit, isLast = false)
             UsageField(draft, YarnUsageField.USED, actions.onEdit, isLast = true)
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = { actions.onConversion(!draft.conversionEnabled) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("yarn_usage_conversion"),
@@ -176,6 +179,7 @@ fun ProjectYarnUsageSheet(
             if (draft.usageId != null) {
                 val description = stringResource(R.string.yarn_usage_delete_named, draft.name)
                 TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     onClick = { confirmDelete = true },
                     enabled = !state.busy,
                     modifier =
@@ -271,7 +275,7 @@ private fun UsageField(
             }
         }
     NumberInputField(
-        value = input.text,
+        value = input.fieldText(locale),
         onValueChange = { onEdit(field, it, locale) },
         label = label,
         options =

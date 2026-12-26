@@ -35,7 +35,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -208,6 +210,16 @@ class SavedPatternRepository
                 ),
             )
         }
+
+        internal suspend fun pdfContentKey(uri: String): String? =
+            withContext(ioDispatcher) {
+                val file = AppFileStorage.resolveAppOwnedFile(context, uri.toUri()) ?: return@withContext null
+                try {
+                    file.takeIf { it.isFile && it.length() > 0L }?.let(::pdfDocumentKey)
+                } catch (_: IOException) {
+                    null
+                }
+            }
 
         suspend fun findReusableImportedPatternUrl(
             candidatePatternUrl: String,
@@ -506,6 +518,19 @@ class SavedPatternRepository
             const val STAGED_PDF_MAX_AGE_MILLIS = 24L * 60L * 60L * 1_000L
         }
     }
+
+internal fun pdfDocumentKey(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val size = input.read(buffer)
+            if (size < 0) break
+            digest.update(buffer, 0, size)
+        }
+    }
+    return "pdf-sha256:" + digest.digest().toHexString()
+}
 
 private data class ValidatedWebPatternInput(
     val title: String,

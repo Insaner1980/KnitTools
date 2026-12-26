@@ -20,6 +20,7 @@ internal class BackupIdentityMap(
     minimumId: Long = 0L,
 ) {
     private val ids = mutableMapOf<String, Map<Long, Long>>()
+    private val historyIds by lazy { java.util.TreeMap(ids.getValue("counter_history")) }
     private val archiveKeyPrefix = "restored-key:${UUID.randomUUID()}:"
 
     init {
@@ -95,6 +96,7 @@ internal class BackupIdentityMap(
         }
         rebaseDocumentKey(row)
         rebaseAnnotationCounter(table, row)
+        if (table == "progress_photos") rebasePhotoHistory(row)
         if (table == "counter_history") {
             // Restore creates a new session identity and requires a new timing review.
             if ("sessionUndoJson" in row) row["sessionUndoJson"] = JsonNull
@@ -110,6 +112,13 @@ internal class BackupIdentityMap(
             }
         }
         if (table == "active_sessions") resetSessionAnchors(row)
+    }
+
+    private fun rebasePhotoHistory(row: MutableMap<String, JsonElement>) {
+        val boundary = row["historyIdAtCapture"]?.takeUnless { it == JsonNull }?.jsonPrimitive?.long ?: return
+        BackupFormat.requireValid(boundary >= 0L, BackupError.VALIDATION)
+        // Undo can remove the original boundary. Preserve the order of surviving entries.
+        row["historyIdAtCapture"] = JsonPrimitive(historyIds.floorEntry(boundary)?.value ?: 0L)
     }
 
     private fun validatedYarnCardIds(row: Map<String, JsonElement>): List<Long>? {

@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Seguir con el ganchillo</string>
     <string name="section_active">Activos</string>
     <string name="section_completed">Terminados</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Terminado</string>
     <string name="new_project">Nuevo proyecto</string>
     <string name="new_project_name_format">Proyecto %1$d</string>
     <string name="create_project">Crear proyecto</string>
@@ -72,16 +74,16 @@
     <string name="craft_type_knitting">Punto</string>
     <string name="craft_type_crochet">Ganchillo</string>
     <string name="main_counter_label">Etiqueta del contador principal</string>
-    <string name="main_counter_rows">Vueltas</string>
-    <string name="main_counter_rounds">Rondas</string>
+    <string name="main_counter_rows">Filas</string>
+    <string name="main_counter_rounds">Vueltas</string>
     <string name="main_counter_repeats">Repeticiones</string>
     <string name="main_counter_custom">Personalizada</string>
     <string name="main_counter_custom_label">Etiqueta personalizada</string>
     <string name="main_counter_custom_label_error">Introduce una etiqueta.</string>
     <plurals name="rounds_format">
-        <item quantity="one">%1$d ronda</item>
-        <item quantity="many">%1$d rondas</item>
-        <item quantity="other">%1$d rondas</item>
+        <item quantity="one">%1$d vuelta</item>
+        <item quantity="many">%1$d vueltas</item>
+        <item quantity="other">%1$d vueltas</item>
     </plurals>
     <plurals name="repeats_format">
         <item quantity="one">%1$d repetición</item>
@@ -89,16 +91,16 @@
         <item quantity="other">%1$d repeticiones</item>
     </plurals>
     <string name="main_counter_custom_count_format">%1$d %2$s</string>
-    <string name="current_round_short">Ronda %1$d</string>
-    <string name="current_round_inline">ronda %d</string>
+    <string name="current_round_short">Vuelta %1$d</string>
+    <string name="current_round_inline">vuelta %d</string>
     <string name="current_repeat_short">Repetición %1$d</string>
     <string name="current_repeat_inline">repetición %d</string>
-    <string name="counter_round_value_of_target_format">Ronda %1$d / %2$d</string>
+    <string name="counter_round_value_of_target_format">Vuelta %1$d / %2$d</string>
     <string name="counter_repeat_value_of_target_format">Repetición %1$d / %2$d</string>
     <string name="main_counter_custom_current_format">%1$s %2$d</string>
     <string name="counter_custom_value_of_target_format">%1$s %2$d / %3$d</string>
-    <string name="counter_add_round">Añadir ronda</string>
-    <string name="counter_decrease_round">Restar ronda</string>
+    <string name="counter_add_round">Añadir vuelta</string>
+    <string name="counter_decrease_round">Restar vuelta</string>
     <string name="counter_add_repeat">Añadir repetición</string>
     <string name="counter_decrease_repeat">Restar repetición</string>
     <string name="counter_add_custom">Añadir %1$s</string>
@@ -112,7 +114,7 @@
     <string name="complete_project">Terminar</string>
     <string name="reactivate_project">Reactivar</string>
     <string name="complete_project_message">%s pasa a tus proyectos terminados.</string>
-    <string name="complete_project_title">¿Completar proyecto?</string>
+    <string name="complete_project_title">¿Terminar proyecto?</string>
     <string name="more_options">Más opciones</string>
 
     <!-- Project List overflow -->
@@ -132,7 +134,7 @@
         <item quantity="many">%d proyectos pasan a tus proyectos terminados.</item>
         <item quantity="other">%d proyectos pasan a tus proyectos terminados.</item>
     </plurals>
-    <string name="complete_projects_title">¿Completar proyectos?</string>
+    <string name="complete_projects_title">¿Terminar proyectos?</string>
     <plurals name="delete_n_projects">
         <item quantity="one">Se eliminará %d proyecto. Esto no se puede deshacer.</item>
         <item quantity="many">Se eliminarán %d proyectos. Esto no se puede deshacer.</item>
@@ -140,17 +142,18 @@
     </plurals>
     <string name="delete_projects_title">¿Eliminar proyectos?</string>
     <plurals name="rows_format">
-        <item quantity="one">%1$d vuelta</item>
-        <item quantity="many">%1$d vueltas</item>
-        <item quantity="other">%1$d vueltas</item>
+        <item quantity="one">%1$d fila</item>
+        <item quantity="many">%1$d filas</item>
+        <item quantity="other">%1$d filas</item>
     </plurals>
-    <string name="counter_unit_rows">vueltas</string>
-    <string name="counter_unit_rounds">rondas</string>
+    <string name="counter_unit_rows">filas</string>
+    <string name="counter_unit_rounds">vueltas</string>
     <string name="counter_unit_repeats">repeticiones</string>
     <string name="just_now">justo ahora</string>
 
     <!-- Counter Screen -->
-    <string name="stitches_per_row">Puntos por vuelta</string>
+    <string name="stitches_per_row">Puntos por fila</string>
+    <string name="stitches_per_round">Puntos por vuelta</string>
     <string name="stitches_in_row_label">Puntos en una fila</string>
     <string name="stitches_in_round_label">Puntos en una vuelta</string>
     <string name="stitches_per_row_remove">Quitar</string>
@@ -166,8 +169,8 @@
     <string name="pattern_show_reading_line">Mostrar línea de lectura</string>
     <string name="pattern_hide_reading_line">Ocultar línea de lectura</string>
     <string name="pattern_clear_row_mark">Borrar marca del contador</string>
-    <string name="pattern_clear_page_marks">Borrar marcas de la página</string>
-    <string name="pattern_calibrate_rows">Alinear dos hileras</string>
+    <string name="pattern_clear_page_marks">Borrar marcas del contador en la página</string>
+    <string name="pattern_calibrate_rows">Alinear dos filas</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Número de la primera fila</string>
     <string name="pattern_calibration_last_row">Número de la segunda fila</string>
@@ -208,7 +211,7 @@
     <string name="pattern_picker_import_pdf">Importar PDF</string>
     <string name="pattern_picker_import_cloud_pdf">Importar desde Drive o Dropbox</string>
     <string name="pattern_picker_import_from_ravelry">Importar desde Ravelry</string>
-    <string name="pattern_picker_camera_scan">Tomar foto del patrón</string>
+    <string name="pattern_picker_camera_scan">Hacer foto del patrón</string>
     <string name="pattern_picker_choose_images">Elegir imágenes</string>
     <string name="pattern_image_import_title">Revisar páginas del patrón</string>
     <plurals name="pattern_images_selected"><item quantity="one">%1$d imagen seleccionada</item><item quantity="many">%1$d imágenes seleccionadas</item><item quantity="other">%1$d imágenes seleccionadas</item></plurals>
@@ -238,6 +241,7 @@
     <string name="pattern_image_error_image_too_large">Una imagen supera el límite de 25 MiB.</string>
     <string name="pattern_image_error_total_too_large">Las imágenes seleccionadas superan el límite total de 200 MiB.</string>
     <string name="pattern_image_error_unsupported">Elimina la imagen no compatible antes de crear el PDF.</string>
+    <string name="pattern_image_missing_restored_pages">No se han podido recuperar todas las páginas. Vuelve a añadir las imágenes que faltan y comprueba el orden de las páginas antes de crear el PDF.</string>
     <string name="pattern_image_error_unreadable">No se pudo leer una imagen. Se conservó la selección anterior.</string>
     <string name="pattern_image_error_animated">No se admiten imágenes animadas.</string>
     <string name="pattern_image_error_low_storage">No hay suficiente espacio libre para crear este PDF.</string>
@@ -245,8 +249,8 @@
     <string name="pattern_image_error_conversion">No se pudo crear el PDF del patrón. Revisa las páginas e inténtalo de nuevo.</string>
     <string name="pattern_image_error_attachment">No se pudo adjuntar el PDF. Se conservó el patrón actual.</string>
     <string name="pattern_picker_continue_without_pattern">Continuar sin patrón</string>
-    <string name="current_row_short">Vuelta %1$d</string>
-    <string name="current_row_inline">vuelta %d</string>
+    <string name="current_row_short">Fila %1$d</string>
+    <string name="current_row_inline">fila %d</string>
     <string name="unlink_yarn">Desvincular hilo</string>
     <string name="select_yarn_card">Seleccionar ficha de hilo</string>
     <string name="linked_yarn_title">Hilo vinculado</string>
@@ -315,13 +319,13 @@
 
     <string name="counter_decrease">Disminuir</string>
     <string name="counter_increase">Aumentar</string>
-    <string name="counter_value_of_target_format">Vuelta %1$d / %2$d</string>
+    <string name="counter_value_of_target_format">Fila %1$d / %2$d</string>
     <string name="repeating_counter_value_format">%1$d de %2$d</string>
     <string name="counter_decrease_named">Disminuir %1$s</string>
     <string name="counter_increase_named">Aumentar %1$s</string>
     <string name="counter_actions">Acciones de %1$s</string>
-    <string name="counter_add_row">Añadir vuelta</string>
-    <string name="counter_decrease_row">Quitar vuelta</string>
+    <string name="counter_add_row">Añadir fila</string>
+    <string name="counter_decrease_row">Quitar fila</string>
     <string name="counter_undo_last_change">Deshacer el último cambio</string>
     <string name="counter_target_remaining_format">Por hacer: %1$s</string>
     <string name="counter_target_of_format">de %1$d</string>
@@ -348,6 +352,10 @@
     <string name="tool_result_placeholder">Rellena los campos para ver el resultado</string>
     <string name="invalid_input">Entrada no válida</string>
     <string name="field_example_format">p. ej. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Fácil de recordar</string>
     <string name="balanced">Equilibrado</string>
     <string name="total_stitches_format">Total: %1$d %2$s</string>
@@ -362,11 +370,11 @@
     <string name="pattern_gauge">Muestra del patrón</string>
     <string name="pattern_instructions">Instrucciones del patrón</string>
     <string name="stitches_in_pattern">Puntos del patrón</string>
-    <string name="rows_in_pattern">Vueltas del patrón</string>
+    <string name="rows_in_pattern">Filas del patrón</string>
 
     <!-- Cast On Calculator -->
     <string name="desired_width">Ancho deseado sin puntos de borde</string>
-    <string name="stitch_gauge">Densidad de puntos</string>
+    <string name="stitch_gauge">Muestra en puntos</string>
     <string name="pattern_repeat_optional">Repetición del patrón (opcional)</string>
     <string name="edge_stitches_optional">Puntos de borde totales</string>
     <plurals name="stitches_result">
@@ -383,11 +391,11 @@
     <string name="length_per_skein">Longitud por ovillo</string>
     <string name="weight_per_skein">Peso por ovillo</string>
     <string name="total_weight">Peso de los ovillos enteros: %s g</string>
-    <string name="extra_skein_note">Considera comprar un ovillo extra; los lotes de tinte pueden variar</string>
+    <string name="extra_skein_note">Prevé hilo adicional si hace falta y comprueba que los lotes de tinte coincidan.</string>
 
     <!-- Needle Sizes -->
-    <string name="search_size">Buscar talla…</string>
-    <string name="needle_size_disclaimer">Las tallas son equivalencias aproximadas. La numeración varía según el sistema y el fabricante, así que compara el diámetro en milímetros y comprueba tu muestra.</string>
+    <string name="search_size">Buscar tamaño…</string>
+    <string name="needle_size_disclaimer">Las equivalencias entre tamaños son aproximadas. La numeración varía según el sistema y el fabricante, así que compara el diámetro en milímetros y comprueba tu muestra.</string>
     <string name="header_mm">mm</string>
     <string name="header_us">US</string>
     <string name="header_uk">UK</string>
@@ -485,13 +493,13 @@
     <string name="yarn_card_fallback_name">Ficha de hilo</string>
 
     <!-- Widget -->
-    <string name="widget_name">Contador de proyectos</string>
+    <string name="widget_name">Contador del proyecto</string>
     <string name="widget_description">Widget de contador para el proyecto activo</string>
     <string name="widget_pro_required">Actualiza a Pro para usar el widget</string>
 
     <!-- Hubs -->
-    <string name="desc_increase_decrease">Reparte aumentos o disminuciones uniformemente a lo largo de una vuelta</string>
-    <string name="desc_gauge_calculator">Convierte longitudes y calcula tensión, cantidades y medidas</string>
+    <string name="desc_increase_decrease">Reparte aumentos o disminuciones uniformemente a lo largo de una fila</string>
+    <string name="desc_gauge_calculator">Convierte longitudes y calcula la muestra, cantidades y medidas</string>
     <string name="desc_cast_on">Calcula los puntos que debes montar para un ancho deseado</string>
     <string name="desc_needle_sizes">Tamaños de agujas en sistemas métrico, US, UK y japonés</string>
     <string name="desc_size_charts">Medidas corporales estándar para tallaje de prendas</string>
@@ -504,7 +512,7 @@
     <string name="desc_saved_patterns">Patrones guardados desde sitios web y archivos PDF</string>
     <string name="desc_my_yarn">Notas de hilo, cantidades y proyectos vinculados</string>
     <string name="desc_all_photos">Fotos de progreso de todos tus proyectos</string>
-    <string name="empty_all_photos">Las fotos que tomes en tus proyectos aparecen aquí.</string>
+    <string name="empty_all_photos">Las fotos que hagas en tus proyectos aparecen aquí.</string>
 
     <!-- Insights -->
     <!-- Insights: kestot, hero ja kaavio -->
@@ -528,8 +536,8 @@
     <string name="insights_craft_verb_knitting">a tejer</string>
     <string name="insights_craft_verb_crocheting">a hacer ganchillo</string>
     <string name="insights_craft_verb_making">a crear</string>
-    <string name="insights_stat_rows">Vueltas</string>
-    <string name="insights_stat_min_per_row">Min por vuelta</string>
+    <string name="insights_stat_rows">Filas</string>
+    <string name="insights_stat_min_per_row">Min por fila</string>
     <string name="insights_stat_day_streak">Racha de días</string>
     <string name="insights_stat_best_streak">Mejor racha</string>
     <string name="insights_trend_more_week">%1$s más que la semana pasada</string>
@@ -571,7 +579,7 @@
     <string name="insights_chart_a11y_monthly">Tiempo mensual dedicado %1$s, %2$s, %3$s, más largo %4$s</string>
     <string name="insights_chart_a11y_next">Barra siguiente</string>
     <string name="insights_chart_a11y_previous">Barra anterior</string>
-    <string name="insights_empty_title">Aún no hay tiempo en las agujas.</string>
+    <string name="insights_empty_title">Aún no hay tiempo registrado.</string>
     <string name="insights_empty_body">Abre un proyecto e inicia una sesión de trabajo para registrar tu tiempo aquí.</string>
     <string name="insights_nothing_yet_week">Nada aún esta semana.</string>
     <string name="insights_no_sessions_week">No hay sesiones de trabajo esta semana.</string>
@@ -580,7 +588,7 @@
     <string name="insights_nothing_yet_all_time">Nada aún.</string>
     <string name="insights_no_sessions_all_time">Aún no hay sesiones de trabajo.</string>
     <string name="insights_pro_chart_title">Consulta tu actividad a lo largo del tiempo</string>
-    <string name="insights_pro_chart_body">Pro agrupa el tiempo registrado en gráficos diarios, semanales o mensuales y añade tu racha de actividad.</string>
+    <string name="insights_pro_chart_body">Pro agrupa el tiempo registrado en gráficas diarias, semanales o mensuales y añade tu racha de días.</string>
     <string name="all_projects">Todos los proyectos</string>
     <string name="insights_all_time">Todo el tiempo</string>
     <string name="insights_this_week">Esta semana</string>
@@ -599,15 +607,17 @@
 
     <!-- Gauge Calculator — swatch section -->
     <string name="your_gauge_section">Tu muestra</string>
-    <string name="measure_swatch">Medir muestra</string>
+    <string name="measure_swatch">Usar las medidas de la muestra</string>
     <string name="enter_directly">Introducir directamente</string>
     <string name="measured_width">Ancho medido</string>
     <string name="stitch_count_in_swatch">Puntos en la muestra</string>
     <string name="measured_height">Alto medido</string>
-    <string name="row_count_in_swatch">Vueltas en la muestra</string>
+    <string name="row_count_in_swatch">Filas en la muestra</string>
 
     <!-- Size Charts -->
     <string name="size_charts_title">Tablas de tallas</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Desliza hacia un lado para ver todas las medidas.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Manga</string>
     <string name="size_chart_sleeve_note">Manga: de la muñeca a la sisa.</string>
@@ -654,14 +664,14 @@
     <string name="reminder_interval_custom">después cada %1$d (%2$s)</string>
     <string name="reminder_next_format">siguiente: %1$s</string>
     <plurals name="reminder_interval_rows">
+        <item quantity="one">después en cada fila</item>
+        <item quantity="many">después cada %d filas</item>
+        <item quantity="other">después cada %d filas</item>
+    </plurals>
+    <plurals name="reminder_interval_rounds">
         <item quantity="one">después en cada vuelta</item>
         <item quantity="many">después cada %d vueltas</item>
         <item quantity="other">después cada %d vueltas</item>
-    </plurals>
-    <plurals name="reminder_interval_rounds">
-        <item quantity="one">después en cada ronda</item>
-        <item quantity="many">después cada %d rondas</item>
-        <item quantity="other">después cada %d rondas</item>
     </plurals>
     <plurals name="reminder_interval_repeats">
         <item quantity="one">después en cada repetición</item>
@@ -699,7 +709,7 @@
     <!-- Progress Photos -->
     <string name="take_photo">Hacer foto</string>
     <string name="progress_photos">Fotos de progreso</string>
-    <string name="counters_list_empty">No hay contadores extra</string>
+    <string name="counters_list_empty">No hay contadores adicionales</string>
     <string name="photo_count_label_format">Valor %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Toca una foto para abrirla. Después puedes compartirla o eliminarla.</string>
@@ -727,7 +737,7 @@
     </plurals>
     <string name="delete_yarn_card">Eliminar ficha de hilo</string>
     <string name="no_photos">Aún no hay fotos de progreso</string>
-    <string name="photo_gallery_empty_body">Las fotos que tomes de este proyecto aparecen aquí.</string>
+    <string name="photo_gallery_empty_body">Las fotos que hagas de este proyecto aparecen aquí.</string>
     <string name="rename_photo">Renombrar foto</string>
     <string name="photo_name_hint">p. ej., Manga terminada</string>
     <string name="photo_name_label">Nombre de la foto</string>
@@ -743,7 +753,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Requiere Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">Los detalles del patrón están guardados. No hay ningún PDF adjunto para leer sin conexión.</string>
     <string name="saved_pattern_detail_open_pattern">Abrir patrón</string>
-    <string name="saved_pattern_detail_attach_to_project">Adjuntar al proyecto</string>
+    <string name="saved_pattern_detail_attach_to_project">Vincular a un proyecto</string>
     <string name="saved_pattern_detail_remove_confirm">Se quitará este patrón guardado de la biblioteca.\n\nSi hay anotaciones PDF creadas en la biblioteca para este patrón, también se eliminarán y dejarán de aparecer en los proyectos. Se conservarán los PDF ya adjuntos a los proyectos y las anotaciones PDF creadas dentro de los proyectos.</string>
     <string name="free">Gratis</string>
     <string name="paid">De pago</string>
@@ -756,7 +766,7 @@
     <string name="tip_edge_stitches_title">Puntos de borde</string>
     <string name="tip_edge_stitches_desc">Los puntos de borde son puntos extra fuera de la repetición del patrón. Introduce el total de puntos de borde que vas a montar; la calculadora los añade después de calcular el ancho deseado, por ejemplo 2 para un punto en cada lado.</string>
     <string name="tip_flat_vs_circular_title">Plano frente a circular</string>
-    <string name="tip_flat_vs_circular_desc">Tejido plano: trabajas de ida y vuelta con agujas rectas o circulares, girando al final de cada vuelta.\n\nTejido circular: trabajas en una vuelta continua. Los aumentos y disminuciones se reparten uniformemente alrededor de la vuelta.</string>
+    <string name="tip_flat_vs_circular_desc">Tejido plano: trabajas de ida y vuelta con agujas rectas o circulares, girando al final de cada fila.\n\nTejido circular: trabajas en una vuelta continua. Los aumentos y disminuciones se reparten uniformemente alrededor de la vuelta.</string>
     <string name="tip_imperial_units_title">Unidades imperiales</string>
     <string name="tip_imperial_units_desc">Cuando está activado, las calculadoras parten de pulgadas en lugar de centímetros y yardas en lugar de metros, con la muestra por 4 pulgadas en lugar de por 10 cm. En Medidas y muestra puedes elegir otras unidades.</string>
     <string name="open_notes_editor">Abrir editor de notas</string>
@@ -770,7 +780,7 @@
     <string name="project_content_yarn">Hilo</string>
     <string name="project_content_notes">Notas</string>
     <string name="project_content_photos">Fotos</string>
-    <string name="extra_counters_title">Contadores extra</string>
+    <string name="extra_counters_title">Contadores adicionales</string>
     <string name="counter_repeat_label">Repetición</string>
     <string name="counters_list_title">Contadores</string>
 
@@ -803,8 +813,8 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Continuar con %1$s</string>
     <string name="pattern_annotations_layers">Capas de anotaciones</string>
-    <string name="pattern_annotations_master">Notas del patrón</string>
-    <string name="pattern_annotations_project">Notas del proyecto</string>
+    <string name="pattern_annotations_master">Anotaciones de la biblioteca</string>
+    <string name="pattern_annotations_project">Anotaciones del proyecto</string>
     <string name="pattern_annotations_read_only">Solo lectura</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Lápiz</string>
@@ -815,6 +825,8 @@
     <string name="pattern_annotation_color_red">Rojo</string>
     <string name="pattern_annotation_color_blue">Azul</string>
     <string name="pattern_annotation_color_green">Verde</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Amarillo claro</string>
     <string name="pattern_annotation_color_yellow">Amarillo</string>
     <string name="pattern_annotation_color_custom">Personalizado</string>
     <string name="pattern_annotation_stroke_width">Grosor: %1$.1f</string>
@@ -833,8 +845,8 @@
     <string name="pattern_annotation_undo">Deshacer</string>
     <string name="pattern_annotation_redo">Rehacer</string>
     <string name="pattern_annotation_clear_page">Borrar anotaciones de la página</string>
-    <string name="pattern_annotation_clear_page_title">¿Borrar esta página?</string>
-    <string name="pattern_annotation_clear_page_body">Se quitarán todas tus marcas de esta página. Puedes deshacerlo.</string>
+    <string name="pattern_annotation_clear_page_title">¿Borrar las anotaciones de esta página?</string>
+    <string name="pattern_annotation_clear_page_body">Se borrarán todas tus anotaciones de esta página. Puedes deshacerlo.</string>
     <string name="pattern_annotation_move_left">Izquierda</string>
     <string name="pattern_annotation_move_right">Derecha</string>
     <string name="pattern_annotation_move_up">Arriba</string>
@@ -852,7 +864,7 @@
     <string name="pattern_annotation_callout_description_label">Descripción</string>
     <string name="pattern_annotation_tool_chart">Área del gráfico</string>
     <string name="pattern_annotation_link_chart">Vincular el gráfico seleccionado a un contador</string>
-    <string name="pattern_annotation_chart_setup_title">Seguimiento del gráfico</string>
+    <string name="pattern_annotation_chart_setup_title">Seguir el gráfico</string>
     <string name="pattern_annotation_chart_rows">Filas</string>
     <string name="pattern_annotation_chart_columns">Columnas</string>
     <string name="pattern_annotation_chart_bottom_to_top">De abajo arriba</string>
@@ -896,14 +908,14 @@
     <string name="work_session_resolve">Resolver</string>
     <string name="work_session_recovery_title">Revisar tiempo de sesión</string>
     <plurals name="delta_rows">
+        <item quantity="one">%1$+d fila</item>
+        <item quantity="many">%1$+d filas</item>
+        <item quantity="other">%1$+d filas</item>
+    </plurals>
+    <plurals name="delta_rounds">
         <item quantity="one">%1$+d vuelta</item>
         <item quantity="many">%1$+d vueltas</item>
         <item quantity="other">%1$+d vueltas</item>
-    </plurals>
-    <plurals name="delta_rounds">
-        <item quantity="one">%1$+d ronda</item>
-        <item quantity="many">%1$+d rondas</item>
-        <item quantity="other">%1$+d rondas</item>
     </plurals>
     <plurals name="delta_repeats">
         <item quantity="one">%1$+d repetición</item>
@@ -917,17 +929,17 @@
     <string name="work_session_minutes">Minutos</string>
     <string name="work_session_add_and_continue">Añadir y continuar</string>
     <string name="work_session_skip_interval_explanation">Si omites el intervalo, solo se guardarán el tiempo y el progreso confirmados. El contador del proyecto conservará su valor actual.</string>
-    <string name="work_session_discard_pending">Omitir intervalo y terminar</string>
+    <string name="work_session_discard_pending">Omitir intervalo y detener</string>
     <string name="work_session_another_project">otro proyecto</string>
     <string name="work_session_conflict_title">Ya hay una sesión activa</string>
     <string name="work_session_conflict_body">La sesión activa pertenece a %1$s. Elige qué hacer antes de empezar aquí.</string>
     <string name="work_session_return_to_active">Volver al proyecto activo</string>
     <string name="work_session_save_then_start">Detener, guardar y empezar aquí</string>
     <string name="work_session_discard_then_start">Detener, descartar y empezar aquí</string>
-    <string name="work_session_complete_project_title">¿Completar el proyecto con una sesión activa?</string>
-    <string name="work_session_complete_project_body">Guarda o descarta la sesión activa antes de completar el proyecto.</string>
-    <string name="work_session_save_and_complete">Guardar sesión y completar</string>
-    <string name="work_session_discard_and_complete">Descartar sesión y completar</string>
+    <string name="work_session_complete_project_title">¿Terminar el proyecto con una sesión activa?</string>
+    <string name="work_session_complete_project_body">Guarda o descarta la sesión activa antes de terminar el proyecto.</string>
+    <string name="work_session_save_and_complete">Guardar sesión y terminar proyecto</string>
+    <string name="work_session_discard_and_complete">Descartar sesión y terminar proyecto</string>
     <string name="work_session_delete_project_title">¿Descartar la sesión activa y eliminar el proyecto?</string>
     <string name="work_session_delete_project_body">Al eliminar el proyecto también se eliminan sus sesiones guardadas. Primero debes descartar la sesión activa.</string>
     <string name="work_session_discard_and_delete">Descartar sesión y eliminar</string>
@@ -971,7 +983,7 @@
     <string name="project_documents_page_standalone">Página %1$d</string>
     <string name="project_documents_unavailable">PDF no disponible</string>
     <string name="project_documents_rename">Cambiar nombre</string>
-    <string name="project_documents_make_primary">Marcar como principal</string>
+    <string name="project_documents_make_primary">Marcar como patrón principal</string>
     <string name="project_documents_remove_action">Quitar</string>
     <string name="project_documents_move_earlier">Mover antes</string>
     <string name="project_documents_move_later">Mover después</string>
@@ -991,7 +1003,7 @@
     <string name="project_documents_empty">No hay documentos</string>
     <string name="project_documents_metadata_only">Solo metadatos</string>
     <string name="project_documents_pattern_information">Información del patrón</string>
-    <string name="project_documents_remove_primary_message">Se quitará %1$s. Otro documento pasará a ser el principal.</string>
+    <string name="project_documents_remove_primary_message">Se quitará %1$s. Otro documento pasará a ser el patrón principal.</string>
     <string name="project_documents_remove_last_message">Se quitará %1$s. El proyecto se quedará sin un patrón en PDF para leer.</string>
     <string name="folder_sheet_title">Carpetas</string>
     <string name="folder_loading">Cargando carpetas</string>
@@ -1005,7 +1017,7 @@
     <string name="folder_move_to">Mover a carpeta</string>
     <string name="folder_remove_from">Quitar de carpeta</string>
     <string name="selection_action_move">Mover</string>
-    <string name="selection_action_complete">Completar</string>
+    <string name="selection_action_complete">Terminar</string>
     <string name="folder_empty_notice">Todavía no has creado ninguna carpeta.</string>
     <string name="folder_empty">%1$s no tiene proyectos.</string>
     <string name="folder_no_unfiled">No hay proyectos sin carpeta</string>
@@ -1066,13 +1078,13 @@
     <string name="measurement_convert">Convertir medidas</string>
     <string name="measurement_measure_gauge">Medir la muestra</string>
     <string name="measurement_calculate">Calcular a partir de la muestra</string>
-    <string name="measurement_adjust">Ajustar puntos y vueltas del patrón</string>
+    <string name="measurement_adjust">Ajustar puntos y filas del patrón</string>
     <string name="measurement_operation">Cálculo</string>
     <string name="measurement_count_for_size">Cantidad a partir de una medida</string>
     <string name="measurement_size_from_count">Medida a partir de una cantidad</string>
     <string name="measurement_axis">Dirección</string>
     <string name="measurement_stitches_width">Puntos y ancho</string>
-    <string name="measurement_rows_height">Vueltas y alto</string>
+    <string name="measurement_rows_height">Filas y alto</string>
     <string name="gauge_stated_per">Muestra indicada</string>
     <string name="measurement_from_unit">Unidad de origen</string>
     <string name="measurement_to_unit">Unidad de destino</string>
@@ -1087,20 +1099,20 @@
     <string name="measurement_per_10cm">por 10 centímetros</string>
     <string name="measurement_per_4in">por 4 pulgadas</string>
     <string name="measurement_actual_stitches">Puntos de tu muestra</string>
-    <string name="measurement_actual_rows">Vueltas de tu muestra</string>
+    <string name="measurement_actual_rows">Filas de tu muestra</string>
     <string name="measurement_pattern_stitches">Puntos de la muestra del patrón</string>
-    <string name="measurement_pattern_rows">Vueltas de la muestra del patrón</string>
+    <string name="measurement_pattern_rows">Filas de la muestra del patrón</string>
     <string name="measurement_target_width">Ancho deseado</string>
     <string name="measurement_target_height">Alto deseado</string>
     <string name="measurement_stitch_count">Número de puntos</string>
-    <string name="measurement_row_count">Número de vueltas</string>
+    <string name="measurement_row_count">Número de filas</string>
     <string name="measurement_calculated_count">Cantidad calculada</string>
     <string name="measurement_nearest_count">Número entero más cercano</string>
     <string name="measurement_original_size">Medida original</string>
     <string name="measurement_unchanged_size">Medida sin ajuste</string>
     <string name="measurement_rounded_size">Medida tras el redondeo</string>
     <string name="measurement_result_size">Medida resultante</string>
-    <string name="measurement_gauge_difference">Diferencia de tensión</string>
+    <string name="measurement_gauge_difference">Diferencia entre muestras</string>
     <string name="measurement_copy">Copiar resultado</string>
     <string name="measurement_copied">Resultado copiado</string>
     <string name="measurement_invalid_number">Introduce un número válido.</string>
@@ -1109,16 +1121,16 @@
     <string name="measurement_complete_number">Completa o corrige el número antes de cambiar de unidad.</string>
     <string name="measurement_project_unavailable">Este proyecto ya no está disponible. Puedes seguir calculando aquí.</string>
     <string name="measurement_project_context">Proyecto: %1$s</string>
-    <string name="measurement_estimate">Estimación basada en la tensión introducida.</string>
-    <string name="measurement_adjust_warning">Estimación matemática basada en la tensión introducida. Las instrucciones de aumentos, disminuciones y construcción no se reescriben. La holgura, las repeticiones del motivo, los bordes, las sisas, los escotes y las mangas pueden necesitar ajustes por separado. Mide una muestra lavada o bloqueada para obtener una estimación más útil.</string>
+    <string name="measurement_estimate">Estimación basada en la muestra introducida.</string>
+    <string name="measurement_adjust_warning">Estimación matemática basada en la muestra introducida. Las instrucciones de aumentos, disminuciones y construcción no se reescriben. La holgura, las repeticiones del motivo, los bordes, las sisas, los escotes y las mangas pueden necesitar ajustes por separado. Mide una muestra lavada o bloqueada para obtener una estimación más útil.</string>
     <string name="measurement_swatch_hint">Para una estimación más útil, mide la muestra después de lavarla o bloquearla.</string>
     <string name="measurement_result">Resultado</string>
     <string name="measurement_value_unit_format">%1$s %2$s</string>
     <string name="measurement_basis_short">por %1$d %2$s</string>
     <plurals name="gauge_rows_short">
-        <item quantity="one">%1$s vts.</item>
-        <item quantity="many">%1$s vts.</item>
-        <item quantity="other">%1$s vts.</item>
+        <item quantity="one">%1$s f.</item>
+        <item quantity="many">%1$s f.</item>
+        <item quantity="other">%1$s f.</item>
     </plurals>
     <string name="measurement_result_line">%1$s: %2$s</string>
     <string name="measurement_field_with_unit">%1$s (%2$s)</string>
@@ -1128,25 +1140,25 @@
         <item quantity="other">%1$d puntos</item>
     </plurals>
     <plurals name="measurement_rows">
-        <item quantity="one">%1$d vuelta</item>
-        <item quantity="many">%1$d vueltas</item>
-        <item quantity="other">%1$d vueltas</item>
+        <item quantity="one">%1$d fila</item>
+        <item quantity="many">%1$d filas</item>
+        <item quantity="other">%1$d filas</item>
     </plurals>
-    <string name="yarn_usage_title">Uso de hilo</string>
-    <string name="yarn_usage_scope">Registra el uso de hilo de este proyecto. Las cantidades en Mi hilo no cambian.</string>
+    <string name="yarn_usage_title">Consumo de hilo</string>
+    <string name="yarn_usage_scope">Registra el consumo de hilo de este proyecto. Las cantidades en Mi hilo no cambian.</string>
     <string name="yarn_usage_unit">Unidad de cantidad</string>
-    <string name="segmented_option_pending_state">Requiere los datos de la madeja</string>
+    <string name="segmented_option_pending_state">Requiere los datos del ovillo</string>
     <string name="yarn_usage_grams">Gramos</string>
-    <string name="yarn_usage_skeins">Madejas</string>
-    <string name="yarn_usage_skeins_suffix">madejas</string>
+    <string name="yarn_usage_skeins">Ovillos</string>
+    <string name="yarn_usage_skeins_suffix">ovillos</string>
     <string name="yarn_usage_planned">Previsto</string>
     <string name="yarn_usage_allocated">Reservado para este proyecto</string>
     <string name="yarn_usage_used">Usado</string>
-    <string name="yarn_usage_length">Longitud por madeja</string>
-    <string name="yarn_usage_weight">Peso por madeja</string>
-    <string name="yarn_usage_add_conversion">Añadir conversión por madeja</string>
-    <string name="yarn_usage_remove_conversion">Quitar conversión por madeja</string>
-    <string name="yarn_usage_conversion_required">Introduce una longitud y un peso positivos por madeja para usar gramos o madejas.</string>
+    <string name="yarn_usage_length">Longitud por ovillo</string>
+    <string name="yarn_usage_weight">Peso por ovillo</string>
+    <string name="yarn_usage_add_conversion">Añadir conversión por ovillo</string>
+    <string name="yarn_usage_remove_conversion">Quitar conversión por ovillo</string>
+    <string name="yarn_usage_conversion_required">Introduce una longitud y un peso positivos por ovillo para usar gramos u ovillos.</string>
     <string name="yarn_usage_fix_before_switch">Corrige las cantidades antes de cambiar de unidad.</string>
     <string name="yarn_usage_remaining_unknown">Cantidad restante desconocida</string>
     <string name="yarn_usage_remaining_format">Restante: %1$s</string>
@@ -1158,24 +1170,24 @@
     <string name="yarn_usage_delete">Eliminar seguimiento</string>
     <string name="yarn_usage_delete_named">Eliminar seguimiento de %1$s</string>
     <string name="yarn_usage_delete_title">¿Eliminar seguimiento?</string>
-    <string name="yarn_usage_delete_body">Solo se eliminará el seguimiento de uso de %1$s. La ficha de hilo, la nota de hilo del proyecto y los demás datos del proyecto se conservarán.</string>
+    <string name="yarn_usage_delete_body">Solo se eliminará el seguimiento del consumo de %1$s. La ficha de hilo, la nota de hilo del proyecto y los demás datos del proyecto se conservarán.</string>
     <string name="yarn_usage_invalid_amount">Introduce una cantidad válida.</string>
     <string name="yarn_usage_nonnegative">La cantidad no puede ser negativa.</string>
     <string name="yarn_usage_positive">Introduce un valor mayor que cero.</string>
-    <string name="yarn_usage_save_failed">No se pudo guardar el uso. Tus datos siguen aquí. Inténtalo de nuevo.</string>
+    <string name="yarn_usage_save_failed">No se pudo guardar el consumo. Tus datos siguen aquí. Inténtalo de nuevo.</string>
     <string name="yarn_usage_delete_failed">No se pudo eliminar el seguimiento. Inténtalo de nuevo.</string>
     <string name="yarn_usage_exists">Ya existe un seguimiento para este hilo. Cierra el editor y abre el seguimiento guardado.</string>
     <string name="yarn_usage_stale">El proyecto, la fuente del hilo o el seguimiento ha cambiado. Cierra el editor y vuelve a abrirlo.</string>
-    <string name="yarn_usage_track">Registrar uso</string>
-    <string name="yarn_usage_edit">Editar uso</string>
-    <string name="yarn_usage_track_named">Registrar uso de %1$s</string>
-    <string name="yarn_usage_edit_named">Editar uso de %1$s</string>
+    <string name="yarn_usage_track">Registrar consumo</string>
+    <string name="yarn_usage_edit">Editar consumo</string>
+    <string name="yarn_usage_track_named">Registrar consumo de %1$s</string>
+    <string name="yarn_usage_edit_named">Editar consumo de %1$s</string>
     <string name="yarn_usage_unlinked">La fuente ya no está vinculada a este proyecto</string>
     <string name="yarn_usage_unavailable">Fuente del hilo no disponible</string>
     <plurals name="yarn_usage_skeins_format">
-        <item quantity="one">%1$s madeja</item>
-        <item quantity="many">%1$s madejas</item>
-        <item quantity="other">%1$s madejas</item>
+        <item quantity="one">%1$s ovillo</item>
+        <item quantity="many">%1$s ovillos</item>
+        <item quantity="other">%1$s ovillos</item>
     </plurals>
     <string name="web_pattern_add">Añadir patrón web</string>
     <string name="web_pattern_label">Patrón web</string>
@@ -1306,14 +1318,14 @@
     <string name="project_actions_overview_subtitle">Hilo, patrón, notas y detalles</string>
     <string name="project_actions_section_work_session">Sesión de trabajo</string>
     <string name="project_overview_amount_unknown">Desconocido</string>
-    <string name="counter_step_rows_title">Vueltas por toque</string>
-    <string name="counter_step_rounds_title">Rondas por toque</string>
+    <string name="counter_step_rows_title">Filas por toque</string>
+    <string name="counter_step_rounds_title">Vueltas por toque</string>
     <string name="counter_step_repeats_title">Repeticiones por toque</string>
     <string name="counter_step_custom_title">%1$s por toque</string>
     <string name="counter_step_description">Elige cuánto añade o resta cada toque.</string>
     <string name="counter_step_custom_amount">Cantidad personalizada</string>
     <string name="counter_step_invalid">Introduce un número entero entre 1 y %1$d.</string>
-    <string name="counter_step_save_failed">No se pudo guardar el incremento. Inténtalo de nuevo.</string>
+    <string name="counter_step_save_failed">No se pudo guardar el tamaño del paso. Inténtalo de nuevo.</string>
     <string name="counter_step_change_description">%1$s: %2$d. Cambiar.</string>
     <string name="counter_step_increase">Aumentar en %1$d. %2$s.</string>
     <string name="counter_step_decrease">Disminuir en %1$d. %2$s.</string>
@@ -1324,8 +1336,4 @@
     <string name="project_yarn_edit_missing">Esta nota de hilo ya no pertenece a este proyecto. Cierra el editor.</string>
     <string name="project_yarn_edit_invalid">Introduce un nombre de hilo.</string>
     <string name="project_yarn_edit_failed">No se pudieron guardar los cambios. Tu borrador sigue aquí. Inténtalo de nuevo.</string>
-    <string name="pro_demo_code">Introducir código de demostración</string>
-    <string name="pro_demo_active">Demostración Pro activa</string>
-    <string name="pro_demo_exit">Salir de la demostración Pro</string>
-    <string name="pro_demo_failed">No se pudo activar la demostración. Comprueba el código e inténtalo de nuevo.</string>
 </resources>

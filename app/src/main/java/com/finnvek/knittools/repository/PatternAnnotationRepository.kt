@@ -106,7 +106,8 @@ class PatternAnnotationRepository
         suspend fun clearPage(
             layerId: Long,
             page: Int,
-        ): DeletedPatternAnnotations = DeletedPatternAnnotations(dao.deleteForPage(layerId, page))
+            expected: DeletedPatternAnnotations? = null,
+        ): DeletedPatternAnnotations = DeletedPatternAnnotations(dao.deleteForPage(layerId, page, expected?.rows))
 
         suspend fun deleteAnnotation(id: Long): DeletedPatternAnnotations =
             DeletedPatternAnnotations(listOf(dao.deleteById(id)))

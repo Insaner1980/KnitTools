@@ -2,6 +2,7 @@ package com.finnvek.knittools
 
 import android.content.Context
 import android.content.Intent
+import android.os.BadParcelableException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.data.storage.CounterLaunchTokenStore
@@ -28,16 +29,19 @@ internal class CounterLaunchValidation : ViewModel() {
         dispatcher: CoroutineDispatcher,
         consumedRequestId: String?,
     ): Deferred<CounterLaunchRequest?> {
-        val launchId = intent?.getStringExtra(EXTRA_COUNTER_LAUNCH_ID)
-        if (intent?.getBooleanExtra(EXTRA_OPEN_COUNTER, false) != true || launchId.isNullOrBlank()) {
+        val data =
+            try {
+                intent?.counterLaunchData()
+            } catch (_: BadParcelableException) {
+                null
+            }
+        if (data == null) {
             clear()
             return CompletableDeferred(value = null)
         }
-        if (launchId == consumedRequestId) return CompletableDeferred(value = null)
-        val projectId = intent.getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L }
+        if (data.launchId == consumedRequestId) return CompletableDeferred(value = null)
         val attempt = activityAttempt ?: UUID.randomUUID().toString().also { activityAttempt = it }
-        val receipt = "$attempt:$projectId"
-        val data = CounterLaunchIntentData(shouldOpenCounter = true, projectId = projectId, launchId = launchId)
+        val receipt = "$attempt:${data.projectId}"
         val validation =
             validateAsync(data, dispatcher) { candidateLaunchId ->
                 CounterLaunchTokenStore.consumeLaunchId(applicationContext, candidateLaunchId, receipt)
@@ -45,6 +49,14 @@ internal class CounterLaunchValidation : ViewModel() {
         return viewModelScope.async {
             CounterLaunchRequest.fromIntentData(validation.await(), consumedRequestId)
         }
+    }
+
+    private fun Intent.counterLaunchData(): CounterLaunchIntentData? {
+        if (!getBooleanExtra(EXTRA_OPEN_COUNTER, false)) return null
+        val launchId = getStringExtra(EXTRA_COUNTER_LAUNCH_ID)
+        if (launchId.isNullOrBlank()) return null
+        val projectId = getLongExtra(EXTRA_PROJECT_ID, 0L).takeIf { it > 0L }
+        return CounterLaunchIntentData(shouldOpenCounter = true, projectId = projectId, launchId = launchId)
     }
 
     fun validateAsync(

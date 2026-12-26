@@ -1,0 +1,1225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">프로젝트 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">설정 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">프로젝트 만들기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">도구 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">백업 및 복원 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">프로젝트 상세 정보 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">카운터 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">저장한 도안 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Ravelry 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">내 실 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">진행 사진 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">통계 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">치수와 게이지 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">코 늘림과 코 줄임 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">시작 코 계산기 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">실 소요량 계산기 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">라이브러리 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">바늘 호수 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">치수표 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">약어 모음 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">도안 기호 열기</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">KnitTools Pro 열기</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">사용법 검색</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">검색어 지우기</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">검색 결과</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">더 짧은 검색어를 쓰거나 주제 목록으로 돌아가세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">모든 주제</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">관련 주제</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">다음</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">카운터 선택</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">사용 및 수정</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">예시로 카운터 비교하기</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">완성한 그래니 스퀘어 세기</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">4단 무늬 반복 세기</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">소매의 코 늘림과 줄임 세기</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">15~22단을 6번 반복하기</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">4단 무늬 반복</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">줄무늬는 별도 카운터로 세세요. 기본 카운터에는 전체 단수가 표시돼요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">줄무늬 카운터 만들기</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">초록</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">주황</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">초록색으로 두 단을 떴어요. 주황색으로 바꾸세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">초록색 두 단, 주황색 두 단</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">다 뜬 단</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">카운터 값</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">강조된 아이콘을 누르면 안내선 설정이 열려요. 선으로 현재 위치를 표시하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">18:00에 시작해 18:45에 멈춘 예시예요. 통계에 45분을 저장하거나 세션을 버리거나 계속 시간을 잴 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">한 볼은 100 g, 200 m예요. 5볼 중 3볼 반을 쓰면 1.5볼이 남아요. 무게는 150 g, 길이는 300 m예요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">증감 단위를 바꿔도 실행을 취소하면 이전 값으로 돌아가요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">한 번 눌러 두 단을 기록하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">한 단을 다 뜰 때마다 세세요. 버튼 사이의 원에 증감 단위가 표시돼요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">차트를 카운터에 연결하세요. 이 예에서는 9단 16코 차트를 아래에서 위로 따라가요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">여러 크기가 있는 도안에서 내 크기에 맞는 숫자를 강조하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">미리보기 확인</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">진행 중인 프로젝트가 필요해요. 지금 만들까요?</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">양말</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">실 털실 볼 타래 예상 소요량</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">선 자 강조 단 위치</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">사진 촬영</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">휴대전화 변경 기기 이전</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">잘못 센 단수 카운트 수정</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">반복</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">위젯 홈 화면 런처</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">프로젝트를 더 만들 수 없는 이유는 무엇인가요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">한 번에 두 단씩 올라가는 이유는 무엇인가요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">반복 카운터가 왜 1로 돌아가나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">추가 카운터가 기본 카운터를 따라가지 않아요</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">PDF가 왜 다른 위치에서 열리나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">이전에 작성한 PDF 주석을 수정할 수 없어요</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Ravelry에서 다시 로그인하라고 해요</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">내 실의 수량이 왜 줄지 않나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">타이머를 끄는 걸 잊었어요. 어떻게 하나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">새 휴대전화로 프로젝트를 옮기려면 어떻게 하나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">무료 체험이 끝나면 프로젝트가 사라지나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">구매한 Pro가 활성화되지 않아요</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">KnitTools를 오프라인에서도 쓸 수 있나요?</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">무료 버전에서는 한 번에 프로젝트 하나만 진행할 수 있어요. 다 뜬 프로젝트를 완료한 뒤 새로 시작하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">페이지와 안내선 위치는 문서별로 저장돼요. 문서를 확인하고 필요하면 북마크로 이동하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">세션이 만료되면 Ravelry에서 로그인을 다시 요청할 수 있어요. Ravelry 웹사이트에서 로그인하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">단수 세기와 저장한 PDF 읽기는 오프라인에서도 돼요. 웹 링크와 Ravelry는 인터넷 연결이 필요해요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">저장하기 전에 시간을 확인하세요. 잘못된 세션을 버리거나 안내가 나오면 시간을 수정하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">새 카운터를 저장하기 전에 연동을 켜세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">한 단을 뜰 때마다 줄무늬 카운터의 더하기 버튼을 누르세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">줄무늬</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">소매를 40코로 시작해 6단마다 2코씩 늘려요. 바뀐 코 수도 표시돼요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">한 번에 8단이므로 6번 반복하면 총 48단이에요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">담요의 사각 모티브는 독립된 카운터로 세세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">기록이 더 이상 필요 없을 때만 카운터를 삭제하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">셀 대상에 맞는 카운터를 고르세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">모든 코를 겉뜨기하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">모든 코를 안뜨기하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">줄무늬 양말</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">코 수</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">길이</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">시간과 진행량을 통계에 추가해요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">세션을 저장하지 않고 타이머를 멈춰요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">타이머를 켜 둔 채로 작업을 계속해요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">예시</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">다음 무늬의 첫 단</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">선이 어긋나면 두 단에 맞추세요. 그림에는 두 위치를 함께 표시했어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">따라가기를 켜면 프로젝트 PDF에서 가로 안내선이 기본 카운터에 맞춰 움직여요.</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitTools로 단수를 세고 도안을 보며 진행 상황을 기록할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">작품마다 프로젝트를 만드세요. 도안과 실 정보는 나중에 추가할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">이미 뜬 단수부터 시작하세요. 목표는 프로젝트 전체 단수예요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">필압을 지원하는 펜은 누르는 힘에 따라 선 굵기가 달라져요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">실이 1,250 m 필요하고 한 볼이 100 g, 210 m인 예시예요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">원형으로 뜰 때는 바퀴를 선택하세요. 단위 이름을 직접 정할 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">한 볼 미만도 입력할 수 있어요. 반 볼은 0.5예요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">원형뜨기의 마지막 간격은 바퀴 시작점까지 이어져요. 평면뜨기는 양쪽 끝을 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">목록에서 최근 진행 사진으로 프로젝트를 구분할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">두 가지를 셀 때는 각 카운터에 이름을 붙이세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">칸을 오른쪽에서 왼쪽으로, 다음엔 반대로 읽으면 교대로 설정하세요. 한 단이나 열 전체를 따라갈 때는 시작할 단이나 열을 고르세요.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">여러 프로젝트에서 같은 도안을 쓸 수 있어요. 주석은 프로젝트별로 보관돼요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">여기서 시작하기</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">첫 프로젝트와 단수 카운터</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">시작하기</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">대바늘뜨기, 코바늘뜨기 또는 둘 다 선택하세요.\n기록할 항목을 고르거나 소개를 건너뛰세요.\n**무료 버전으로 계속하기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">소개는 처음 한 번만 나와요. 무료 체험은 직접 선택해야 시작돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">카운터 사용해 보기</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">**카운터 사용해 보기**를 선택하세요.\n+를 두 번 눌러 무엇이 기록되는지 확인하세요.\n빼기 버튼으로 값을 줄이고 소개를 계속 보세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">처음 열 때만 나와요. 연습용 카운터는 내 프로젝트에 영향을 주지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">첫 사용 시 개인정보 설정</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">사용 통계와 비정상 종료 보고서의 공유 여부를 각각 선택하세요.\n**계속**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">처음 사용할 때 물어요. 나중에 설정에서 바꿀 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">프로젝트 만들기</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">**프로젝트**를 누르세요.\n**새 프로젝트**를 누르세요.\n**프로젝트 이름**에 **줄무늬 양말**을 입력하세요.\n**대바늘뜨기** 또는 **코바늘뜨기**를 선택하세요.\n**프로젝트 만들기**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">0부터 시작하거나 이미 뜬 단수를 입력하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">뜨던 작품 추가하기</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">**프로젝트**를 누르세요.\n**새 프로젝트**를 누르세요.\n프로젝트 이름을 짓고 뜨개 종류를 선택하세요.\n**이미 뜬 단수**에 **24**를 입력하세요. 바구니처럼 원형으로 뜬 코바늘 작품은 **코바늘뜨기**를 선택하고 **이미 뜬 바퀴 수**에 **24**를 입력하세요.\n**추가 옵션**을 선택하세요.\n**목표(선택)**에 **60**을 입력하세요.\n**프로젝트 만들기**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">25번째 단이나 바퀴부터 이어 뜨세요. 목표까지 36이 남아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">프로젝트 화면과 카운터</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 눌러 상세 정보를 확인하세요.\n계속 버튼을 눌러 카운터를 여세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">프로젝트를 열면 도안, 실, 메모, 사진이 보여요. 계속을 누르면 카운터가 열려요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">다섯 개의 탭</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">**프로젝트**에서 작업을 기록하고 **라이브러리**에서 도안과 실, 사진을 보세요.\n**도구**에는 계산기, **통계**에는 작업 시간, **설정**에는 백업이 있어요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">**설정**에서 **KnitTools 사용법**을 선택하면 이 안내로 돌아와요. 사용법과 계산기는 오프라인에서도 쓸 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">데이터는 어디에 저장되나요?</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">**설정**을 누르세요.\n**백업 및 복원**을 선택하세요.\n**백업 내보내기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">프로젝트는 휴대전화에 저장돼요. 기기를 바꾸기 전에 다른 곳에 사본을 저장하세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">프로젝트와 폴더</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">프로젝트 정리 및 완료</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">상세 정보 수정</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**상세 정보 수정**을 선택하세요.\n**프로젝트 이름**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">프로젝트마다 뜨개 종류를 바꿀 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">기본 카운터 단위</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**상세 정보 수정**을 선택하세요.\n기본 카운터 단위에서 단위를 선택하세요.\n**직접 입력**을 선택하세요.\n**사용자 지정 단위**에 **사각 모티브**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">단, 바퀴, 반복 또는 직접 정한 이름을 쓸 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">내 프로젝트 설정하기</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">**프로젝트**를 누르세요.\n첫 프로젝트의 이름을 누르세요.\n**목표 설정**, **도안 첨부**, **사용 중인 실 추가**, **작업 시간 기록** 중 하나를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">모두 선택 사항이에요. 첫 프로젝트에서만 보이며 메뉴에서 **숨기기**를 선택하면 목록이 사라져요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">프로젝트 완료하기</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**완료하기**를 선택하세요.\n완료를 확인하세요. 타이머가 작동 중이면 세션의 저장 여부를 고르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">**완료한 프로젝트 표시** 옵션을 켜면 **모든 프로젝트** 목록 맨 아래에 완료한 프로젝트가 표시됩니다.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">진행 중으로 되돌리기</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n**모든 프로젝트**를 선택하세요.\n**옵션 더보기**에서 **완료한 프로젝트 표시** 옵션이 켜져 있는지 확인하세요.\n프로젝트 이름을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**진행 중으로 되돌리기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">무료 버전은 한 번에 하나만 진행할 수 있어요. 필요하면 다른 프로젝트를 먼저 완료하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">프로젝트 삭제하기</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**삭제**를 선택하세요.\n확정하기 전에 이름을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">먼저 백업하세요. 프로젝트를 삭제하면 메모와 작업 세션도 사라져요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">정렬 기준</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">**프로젝트**를 누르세요.\n**옵션 더보기**를 누르세요.\n**정렬 기준**을 선택하세요.\n**최근 수정일**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">이름이나 만든 날짜순으로도 정렬할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">폴더 만들기</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n**폴더 만들기**를 선택하세요.\n**폴더 이름**에 **양말**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">새 프로젝트는 선택한 폴더에 들어가요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">폴더 이름과 순서</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n폴더 옆 메뉴를 여세요.\n**폴더 이름 변경**을 선택하세요.\n새 이름을 입력하고 저장하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">이 메뉴에서 순서를 앞뒤로 바꿀 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">폴더로 이동</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">**프로젝트**를 누르세요.\n프로젝트를 길게 누르세요.\n**이동**을 선택하세요.\n폴더를 선택하거나 폴더에서 프로젝트를 빼세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">프로젝트 화면의 메뉴에서 **폴더로 이동**을 선택해 하나씩 옮길 수도 있어요. 미분류에는 폴더에 없는 프로젝트만 보여요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">폴더별로 프로젝트 보기</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n**미분류**를 선택하세요.\n모든 프로젝트를 보려면 폴더 목록을 다시 여세요.\n**모든 프로젝트**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">필터는 프로젝트 탭에만 적용돼요. 미분류에는 폴더에 없는 작품이 보여요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">프로젝트 선택</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">**프로젝트**를 누르세요.\n**옵션 더보기**를 누르세요.\n**프로젝트 선택**을 선택하세요.\n하나씩 누르거나 보이는 프로젝트를 모두 선택하세요.\n**이동**, **완료하기**, **삭제** 중 하나를 고르고 확정하기 전에 선택한 항목을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">화면에 표시된 프로젝트만 선택할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">폴더 삭제</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n폴더 옆 메뉴를 여세요.\n**폴더 삭제**를 선택하세요.\n**삭제**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">폴더만 삭제되고 프로젝트는 미분류에 남아요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">단수와 바퀴 수 카운터</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">증감 단위, 목표, 실행 취소</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">기본 카운터 버튼</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n한 단을 다 뜨면 주황색 더하기 버튼이나 큰 숫자를 누르세요.\n초록색 빼기 버튼을 누르면 설정한 단위만큼 줄어들어요.\n원형뜨기도 한 바퀴를 다 뜰 때마다 같은 방식으로 세세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">노란 화살표로 마지막 변경을 취소해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">두 단씩 세기</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n버튼 사이의 원을 누르세요.\n**2**를 선택하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">24에서 더하면 26, 빼면 22가 돼요. 다시 하나씩 세려면 1을 선택하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">직접 입력</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n버튼 사이의 원을 누르세요.\n**직접 입력**에 **3**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">버튼 사이의 ×1을 눌러 프로젝트별로 한 번에 더하거나 뺄 값을 1~99로 정하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">잘못 센 횟수 되돌리기</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n되돌릴 횟수만큼 노란 화살표를 누르세요.\n연동된 카운터도 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">빼기는 새로 뺀 값을 기록해요. 실행 취소는 이전 값으로 되돌려요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">목표 설정</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n큰 숫자 위의 단위를 누르세요.\n목표를 입력하고 저장하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">목표에 도달하거나 넘으면 완료할 수 있어요. 목표를 지우려면 단위를 다시 누르고 **목표 삭제**를 선택하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">카운터 기록</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 기록**을 선택하세요.\n어디까지 셌는지 잊었다면 **어디까지 떴는지 잊으셨나요?** 화면에서 최근 사진과 촬영 후 변경 기록을 작품과 비교하세요.\n**카운트 수정** 항목이 보이면 **새 카운트** 항목에 올바른 값을 입력하세요. 연동된 카운터를 확인하고 **저장** 버튼을 누르세요. 현재 코 수가 초기화돼요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">화살표 양쪽 숫자를 비교하세요. 기록에 시간과 변경 내용이 나와요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">카운터 초기화</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 초기화**를 선택하세요.\n**초기화**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">값이 0이 되고 연동 카운터도 같은 만큼 바뀌며 코 수가 초기화돼요. 노란 화살표로 취소할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">코 수 세기</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**한 단의 코 수**를 선택하고 **60**을 입력하세요. 바퀴를 셀 때는 **한 바퀴의 코 수** 항목을 선택하세요.\n**저장**을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**코 수 세기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">별도의 더하기와 빼기 버튼으로 코를 세세요. 단이 바뀌면 코 수가 초기화돼요. 설정값을 지우려면 **한 단의 코 수**를 열고 **제거**를 누르세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">작은 카운터로 반복 횟수 세기</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n한 번 반복할 때마다 작은 카운터 버튼으로 세세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">이 값은 직접 바꿔요. 반복 간격이 필요하면 이름이 있는 카운터를 만드세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">추가 카운터</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">반복과 코 늘림 및 줄임</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">어떤 카운터를 고를까요?</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">기본 카운터와 함께 무늬 반복, 코 증감, 특정 단 구간을 기록하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">올려 세기</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n**이름**에 **사각 모티브**를 입력하세요.\n**올려 세기**를 선택하세요.\n**증감 단위**에 **1**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">그래니 스퀘어를 하나 완성할 때마다 1을 더하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">반복 카운터</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n**이름**에 **줄무늬**를 입력하세요.\n**반복**을 선택하세요.\n**반복 간격**에 **4**를 입력하세요.\n줄무늬를 직접 세려면 연동을 꺼 두세요.\n**증감 단위**에 **1**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">새 카운터는 기본 카운터 아래에 나타나요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">줄무늬 따라가기</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">**4 / 4**가 표시되면 다시 초록색으로 바꾸세요. 카운터는 그대로 두세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">다섯 번째로 누르면 다음 무늬가 자동으로 시작돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">코 증감</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n**이름**에 **소매**를 입력하세요.\n**코 증감**을 선택하세요.\n**처음 코 수**에 **40**을 입력하세요.\n**늘리거나 줄일 코 수**에 **2**를 입력하세요.\n**코를 늘리거나 줄일 간격(카운트)**에 **6**을 입력하세요.\n**저장**을 누르세요.\n한 단마다 소매 카운터의 더하기 버튼을 누르세요. 연동했다면 기본 카운터만 올리세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">소매 6단째에 6 / 6과 42코가 표시돼요. 2코 늘리세요. 다음 6단이 지나면 44코예요. 줄일 때는 음수를 입력하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">반복 구간</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n**이름**에 **소매**를 입력하세요.\n**반복 구간**을 선택하세요.\n**시작 값**에 **15**를 입력하세요.\n**끝 값**에 **22**를 입력하세요.\n**총 반복 횟수**에 **6**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">구간은 기본 카운터를 따라가요. 따로 연동할 필요가 없어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">추가 카운터 만들기</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n**이름**을 입력하세요.\n종류와 증감 단위를 선택하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">용도를 알 수 있는 이름을 붙이세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">기본 카운터에 연결하기</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터 추가**를 누르세요.\n이름을 입력하고 종류를 선택하세요.\n**반복 구간**은 기본 카운터를 자동으로 따라갑니다. 다른 유형은 **연동 카운터** 옵션을 켜세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">기본 카운터를 바꾸면 연동 카운터도 바뀌어요. 취소하면 함께 되돌아가요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">여러 카운터 함께 쓰기</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**카운터**를 선택하세요.\n카운터로 돌아가 다른 이름으로 하나 더 추가하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">소매와 몸판의 진도가 다르면 별도 카운터로 세세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">이름 변경, 초기화 및 삭제</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n이름을 바꿀 카운터의 점 세 개를 누르세요. 반복 구간은 삭제만 가능해요.\n**이름 변경**을 선택하세요.\n**이름**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">메뉴에서 초기화하거나 삭제할 수도 있어요. 삭제는 되돌릴 수 없어요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">도안과 문서</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">PDF 가져오기</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트 화면에서 도안 제목 옆의 추가를 누르세요.\n**PDF 가져오기**를 선택하세요.\n휴대전화에서 PDF를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">PDF는 오프라인에서도 KnitTools로 열려요. 웹 도안은 원래 사이트에서 열려요. 둘 다 라이브러리의 저장한 도안에서 찾을 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Google Drive 또는 Dropbox에서 가져오기</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트 화면에서 도안 제목 옆의 추가를 누르세요.\n**Google Drive 또는 Dropbox에서 가져오기**를 선택하세요.\n파일 선택기의 사이드바에서 저장소와 PDF를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">사본을 가져와요. 이후 변경 사항은 자동으로 동기화되지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">다른 앱에서 PDF 공유하기</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">파일 관리자에서 PDF를 열거나 공유하고 KnitTools를 선택하세요.\n제목을 확인하고 프로젝트나 라이브러리를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">같은 화면에서 새 프로젝트를 시작할 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">프로젝트에 첨부</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">**라이브러리**를 누르세요.\n**저장한 도안**을 선택하세요.\n원하는 도안을 누르세요.\n**프로젝트에 첨부**를 선택하세요.\n목록에서 프로젝트를 선택하세요.\n이미 도안이 있는 프로젝트에 새 웹 도안을 선택하면 도안 정보 교체를 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">웹 도안을 교체하면 도안 정보가 바뀌어요. 프로젝트의 PDF는 유지돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">웹 도안 추가</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">**라이브러리**를 누르세요.\n**저장한 도안**을 선택하세요.\n**웹 도안 추가**를 선택하세요.\n**도안 이름**을 입력하세요.\n**웹사이트 주소**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">웹 도안은 링크예요. 보통 인터넷에 연결해야 볼 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">공유받은 링크</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">브라우저에서 웹 주소 하나를 KnitTools로 공유하세요.\n저장하기 전에 이름과 주소를 확인하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">이미 저장했다면 라이브러리에서 여세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">웹 도안 수정</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">**라이브러리**를 누르세요.\n**저장한 도안**을 선택하세요.\n웹 도안을 선택하고 메뉴를 여세요.\n**웹 도안 수정**을 선택하세요.\n**도안 이름**을 입력하세요.\n**웹사이트 주소**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">링크를 삭제하려면 웹 도안 메뉴에서 **웹 도안 삭제**를 선택하세요. 확정하기 전에 도안 이름을 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">웹 도안 연결 해제하기</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n웹 도안 이름을 누르세요.\n문서 옆 메뉴를 여세요.\n**연결 해제**를 선택하세요.\n**연결 해제**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">웹 도안을 교체하거나 연결을 해제해도 프로젝트의 PDF는 남아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">문서 추가</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n**문서 관리**를 선택하세요.\n**추가**를 선택하세요.\n**PDF 가져오기**를 선택하세요.\n두 번째 파일을 선택하고 목록에서 여세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">첫 PDF를 추가하면 문서 관리가 나타나요. 여러 PDF를 넣을 수 있고 페이지는 각각 따로 기억해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">기본 문서로 설정</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n**문서 관리**를 선택하세요.\n문서 옆 메뉴를 여세요.\n**기본 문서로 설정**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">메뉴에서 파일 이름이나 순서도 바꿀 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">문서 이름 변경</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n**문서 관리**를 선택하세요.\n문서 옆 메뉴를 여세요.\n**이름 변경**을 선택하세요.\n새 이름을 입력하고 저장하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">이 프로젝트에서만 이름이 바뀌어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">프로젝트에서 문서 제거하기</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n**문서 관리**를 선택하세요.\n문서 옆 메뉴를 여세요.\n**제거**를 선택하세요.\n**제거**를 눌러 확정하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">기본 도안을 제거하면 남은 문서 중 하나가 기본이 돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">도안 촬영</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트 화면에서 도안 제목 옆의 추가를 누르세요.\n**도안 촬영**을 선택하세요.\n밝은 곳에서 페이지 전체를 찍고 사진을 확인하세요.\nPDF를 만들기 전에 페이지를 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">페이지를 촬영하면 KnitTools가 PDF로 만들어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">이미지 선택</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트 화면에서 도안 제목 옆의 추가를 누르세요.\n**이미지 선택**을 선택하세요.\n사진을 최대 20장 선택하세요. 불필요한 페이지를 지우거나 화살표로 순서를 바꾸세요.\n페이지를 눌러 미리 보세요. 필요하면 **기울기 보정** 메뉴에서 각도를 조정하고 **적용** 버튼을 누르세요.\n**도안 PDF 만들기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">이미지는 장당 25 MiB, 합계 200 MiB까지예요. 중단하려면 **변환 취소**를 선택하세요. 나갈 때 **이미지 버리기**를 선택하면 초안에서 선택한 페이지가 사라져요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Ravelry에서 가져오기</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">**도구**를 누르세요.\n**Ravelry**를 선택하세요.\nRavelry 웹사이트에 로그인하고 내 라이브러리에서 도안을 찾으세요.\nPDF를 다운로드하고 프로젝트나 라이브러리를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">프로젝트의 도안에서 **추가**와 **Ravelry에서 가져오기**를 차례로 선택해도 돼요. 다운로드가 실패하면 PDF를 선택했는지 확인하세요. 구매는 외부 브라우저에서 마친 뒤 돌아와 PDF를 받으세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">PDF 읽기와 가로 안내선</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">따라가기, 위치 맞추기와 북마크</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">도안 뷰어</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n아래 화살표로 페이지를 넘기세요. 두 손가락으로 확대하거나 축소하고 두 번 눌러 원래 보기로 돌아가세요.\n읽으면서 아래쪽 카운터를 사용하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">프로젝트 PDF는 마지막으로 연 페이지를 기억해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">페이지 이동</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**페이지 이동**을 선택하세요.\n**페이지 번호**에 **5**를 입력하세요.\n**이동**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">직접 페이지를 바꾸면 기본 카운터 따라가기가 일시 중지돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">가로 안내선 표시 및 이동</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**가로 안내선 표시**를 선택하세요.\n선의 손잡이를 읽고 있는 단으로 끌어가세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">같은 메뉴에서 선을 숨길 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">카운터에 맞춰 선을 움직이려면 어떻게 하나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n선이 숨겨져 있으면 표시한 뒤 메뉴를 다시 여세요.\n**기본 카운터 따라가기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">직접 선을 옮기면 따라가기가 일시 중지돼요. 안내선 메뉴에서 다시 시작하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">세로 안내선 표시</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**세로 안내선 표시**를 선택하세요.\n안내선을 해당 열까지 끌어가세요.\n가운데로 옮기려면 같은 메뉴를 다시 열고 중앙 정렬을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">같은 메뉴에서 세로 안내선을 가운데로 옮기거나 숨길 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">카운터 표시 추가 및 제거</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n선을 현재 단에 맞추고 안내선 메뉴를 여세요.\n현재 카운트를 이 위치에 표시하는 항목을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">위치가 틀리면 해당 페이지와 카운트로 돌아가 안내선 메뉴에서 **카운터 표시 지우기**를 선택하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">이 페이지의 카운터 표시 지우기</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n올바른 페이지인지 확인하세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**이 페이지의 카운터 표시 지우기**를 선택하고 페이지를 확인한 뒤 **삭제**를 눌러 확정하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">삭제는 되돌릴 수 없어요. 다른 페이지의 표시와 PDF 주석은 남아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">두 지점으로 가로 안내선 맞추기</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**두 단의 위치 맞추기**를 선택하세요.\n선을 10단으로 옮기고 번호를 확인하세요.\n**첫 번째 단 번호**에 **10**을 입력하세요.\n**다음**을 누르세요.\n같은 페이지의 18단으로 선을 옮기세요.\n**두 번째 단 번호**에 **18**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">단 간격이 일정하면 두 표시 사이의 위치를 계산해요. 다음 페이지에서도 그 페이지의 두 단으로 다시 맞추세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">북마크 추가</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n아래쪽 북마크 아이콘을 누르세요.\n**북마크 추가**를 선택하세요.\n**북마크 이름**에 **뒤꿈치**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">북마크는 카운트를 바꾸지 않고 이동해요. 카운터 표시는 특정 값에 맞는 선의 위치를 지정해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">북마크</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**북마크**를 선택하세요.\n이름을 누르거나 화살표로 이전 또는 다음 북마크로 이동하세요.\n북마크 메뉴에서 이름을 바꾸거나 삭제하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">북마크로 이동하면 따라가기가 일시 중지돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">라이브러리에서는 안내선을 어떻게 쓰나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">**라이브러리**를 누르세요.\n**저장한 도안**을 선택하세요.\n도안을 누르고 **도안 열기**를 선택하세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**가로 안내선 표시**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">라이브러리에서는 선을 직접 옮기세요. 카운터 따라가기와 북마크는 프로젝트에서 사용해요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">PDF 주석과 차트</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">그리기, 차트와 PDF 내보내기</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">펜</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**펜**을 선택하세요.\n색상과 선 굵기를 고르고 손가락이나 펜으로 그리세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">필압을 지원하는 펜이 필요해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">내 크기 강조하기</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**형광펜**을 선택하세요.\n**노랑**을 선택하세요. 열을 따라 그리려면 **세로**, 단을 따라 그리려면 **가로**, 방향 제한 없이 그리려면 **자유**를 고르세요.\n내 크기에 맞는 숫자 위로 그으세요. 필요하면 마지막 선을 취소하세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">이 예에서 M 사이즈는 44코를 잡고 고무뜨기로 6 cm 떠요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">지우개</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**지우개**를 선택하세요.\n주석을 터치해 지우세요. 위쪽 도구 모음에서 취소할 수 있어요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">메뉴에서 이 페이지의 내 주석을 모두 지울 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">텍스트</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**텍스트**를 선택하세요.\n페이지에서 글을 넣을 곳을 누르세요.\n글을 입력하고 **저장**을 누르세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">주석 모드에서 **선택**을 누르고 글을 누른 뒤 **텍스트 수정**을 선택하세요. 수정하고 저장하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">메모</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**메모**를 선택하세요.\n페이지에서 메모를 넣을 곳을 누르세요.\n제목과 설명을 입력하고 **저장**을 누르세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">나중에 수정하려면 주석 모드에서 **선택**을 누르고 메모를 누른 뒤 **텍스트 수정**을 선택하세요. 제목이나 설명을 바꾸고 저장하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">선과 도형</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n선, 화살표, 사각형 또는 타원을 선택하세요.\n시작점에서 끝점까지 끌어가세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">필요한 도구가 안 보이면 도구 모음을 옆으로 스크롤하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">주석 수정하기</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**선택**을 누르세요.\n내 주석을 누르고 화살표로 옮기거나 크기를 바꾸세요.\n**완료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">선택한 주석을 복제하거나 삭제하거나 다른 주석 앞뒤로 옮길 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">복제</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**선택**을 누르세요.\n내 주석을 누르세요.\n**복제**를 선택하세요.\n화살표 버튼으로 사본을 옮기세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">주석이 겹치면 선택한 항목을 앞으로 보내거나 뒤로 옮기세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">페이지 주석 지우기</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n주석 도구 메뉴를 여세요.\n**페이지 주석 지우기**를 선택하세요.\n확정하기 전에 페이지를 확인하세요.\n도구 모음의 화살표로 실행을 취소하거나 다시 실행하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">이 페이지에 직접 추가한 주석을 모두 지워요. 실행을 취소할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">선택한 차트를 카운터에 연결</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">프로젝트 PDF를 열고 **주석 달기**를 누르세요.\n도구 모음을 옆으로 밀어 **차트 영역**을 선택하세요. 단 번호는 빼고 격자 모서리에서 맞은편 모서리까지 끌어가세요.\n**선택**을 누르고 지정한 차트를 누른 뒤 **선택한 차트를 카운터에 연결**을 선택하세요.\n**단수**에 **9**를 입력하고 **코 수**에 **16**을 입력하세요.\n**아래에서 위로**, **현재 단**을 선택한 뒤 카운터를 고르세요.\n**1**단부터 시작하세요. 이미 세 단을 떴다면 현재 단에 **4**를 입력하세요. **저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">값이 1 늘 때마다 강조 표시가 한 단씩 이동해요. 1단에서 시작해 세 단을 세면 아래에서 네 번째 단이 강조돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">차트 추적</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n지정한 차트를 선택하고 카운터에 연결하세요.\n단 방향을 고르고 열은 한 방향이나 교대로 읽도록 설정하세요.\n**현재 단** 또는 **현재 코**를 선택하고 시작 번호를 입력하세요. 첫 번호는 **1**이에요. 한 칸씩 이동할 때는 **시작 칸 번호**를 0부터 세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">값이 1 바뀌면 설정에 따라 한 단, 한 열 또는 한 칸 이동해요. 기존에 한 칸씩 연결한 방식은 유지돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">십자선</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n지정한 차트를 선택해 사용할 카운터에 연결하세요.\n**십자선**을 선택하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">십자선은 현재 칸의 단과 열을 표시해요. 열만 표시하거나 다 뜬 칸을 표시할 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">C2C 대각선</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">차트를 선택하고 추적 설정을 여세요.\n**C2C 대각선**을 선택하세요.\n시작 모서리와 카운터를 선택하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">대각선을 따라 한 칸씩 이동해요. 무늬를 반복할 때는 처음으로 돌아가게 설정할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">주석 레이어</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**주석 레이어**를 선택하세요.\n표시할 레이어를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">프로젝트에서 라이브러리 주석은 읽기 전용이에요. 프로젝트 레이어에서 수정하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">주석이 포함된 PDF 내보내기</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n오른쪽 위의 점 세 개를 누르세요.\n**주석이 포함된 PDF 내보내기**를 선택하세요.\n**다운로드 폴더에 저장** 또는 **공유하거나 다른 앱에 저장** 중 하나를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">원본은 그대로예요. 북마크와 안내선은 사본에 포함되지 않아요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">실과 사용량</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">내 실과 프로젝트별 사용량</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">실 추가</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n**실 추가**를 선택하세요.\n실 이름을 입력하고 볼 수를 확인하세요. 브랜드와 실 굵기는 선택 사항이에요.\n**색상명**을 입력하세요 (선택 사항).\n**색상 번호**를 입력하세요 (선택 사항).\n**염색 로트**를 입력하세요 (선택 사항).\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">염색 로트를 기록하면 나중에 색을 맞추기 쉬워요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">실 카드 상세 정보</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n상세 정보에서 수정을 누르세요. 비어 있으면 추가를 누르세요.\n실 라벨에서 섬유 구성, 무게, 길이, 바늘 호수, 게이지와 세탁 기호를 확인하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">한 볼의 정보로 실 소요량을 계산할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">실 사진 추가</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n사진이나 사진 추가 버튼을 누르세요.\n휴대전화에서 사진을 고르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">교체하려면 사진을 다시 누르세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">내 실 수량 바꾸기</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n더하기와 빼기 버튼으로 볼 수를 조정하세요.\n실을 보관 중인지, 사용 중인지, 다 썼는지 상태를 정하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">프로젝트 사용량은 따로 기록하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">연결된 프로젝트</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n연결된 프로젝트까지 스크롤하세요.\n추가를 누르세요. 이미 연결했다면 수정을 누르세요.\n목록에서 프로젝트를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">다른 프로젝트를 골라 연결을 옮기거나 연결을 해제하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">실 연결 해제</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 연결된 실 카드의 이름을 누르세요.\n실 옆의 X 버튼(**실 연결 해제**)을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">실 카드와 사용량 기록은 유지돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">실 카드 삭제하기</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 길게 누르고 삭제할 카드를 선택하세요.\n**삭제**를 누르세요.\n확정하기 전에 선택한 항목을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">카드 메뉴에서 하나만 삭제할 수도 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">이 프로젝트에 실 추가</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n실 항목에서 추가를 누르세요. 이미 추가했다면 실 이름을 누르세요.\n**이 프로젝트에 실 추가**를 선택하세요.\n**실 이름**을 입력하세요.\n**설명**을 입력하세요.\n**수량**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">이 프로젝트에만 남는 메모예요. 색상별로 반복하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">내 실에서 선택</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n실 항목에서 추가를 누르세요. 이미 추가했다면 실 이름을 누르세요.\n**내 실에서 선택**을 선택하세요.\n실 카드를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">실을 분리하려면 프로젝트의 실 메뉴에서 연결을 해제하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">내 실에 저장</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n내 실에 아직 저장하지 않은 실 메모의 이름을 누르세요. 메모가 없으면 추가를 누르고 **이 프로젝트에 실 추가**를 선택한 뒤 이름을 입력하고 저장하세요.\n**내 실에 저장**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">프로젝트의 실 메모는 유지되고 실 카드와 연결돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">실이 얼마나 남았나요?</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 이미 추가한 실의 이름을 누르세요.\n**사용량 기록**을 선택하세요. 이미 수량을 저장했다면 **사용량 수정**을 선택하세요.\n필요하면 **볼 단위 환산 추가**를 선택하세요. 실 라벨에 있는 길이와 무게를 쓰세요.\n**한 볼의 길이**에 **200** m를 입력하세요.\n**한 볼의 무게**에 **100** g을 입력하세요.\n그램을 선택하고 **이 프로젝트에 배정한 양**에 **500** g을 입력하세요.\n**사용량**에 **350** g을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">남은 양은 이 프로젝트에 배정한 실의 잔량이에요. 내 실의 수량은 자동으로 바뀌지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">예정량, 배정량과 사용량</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 이미 추가한 실의 이름을 누르세요.\n**사용량 기록**을 선택하세요. 이미 저장했다면 **사용량 수정**을 선택하세요. 단위는 미터를 고르세요.\n**예정량**에 **900** m를 입력하세요.\n**이 프로젝트에 배정한 양**에 **800** m를 입력하세요.\n**사용량**에 **850** m를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">배정량을 50 m 초과했어요. 남은 양은 배정량에서 사용량을 빼서 구해요. 빈칸은 모르는 값이에요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">볼 단위 환산 추가</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 이미 추가한 실의 이름을 누르세요.\n**사용량 기록**을 선택하세요. 이미 수량을 저장했다면 **사용량 수정**을 선택하세요.\n**볼 단위 환산 추가**를 선택하세요.\n**한 볼의 길이**에 **200** m를 입력하세요.\n**한 볼의 무게**에 **100** g을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">미터, 야드, 그램 또는 볼을 선택하세요. 이 예에서 반 볼은 50 g이에요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">볼 단위 환산 제거</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n실 항목에서 볼 단위 환산을 저장한 실의 이름을 누르세요.\n같은 실의 **사용량 수정**을 선택하세요. **사용량 기록** 항목이 보이면 아직 사용량을 저장하지 않은 실이에요.\n**볼 단위 환산 제거**를 선택하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">미터와 야드는 계속 쓸 수 있어요. 그램이나 볼로 입력하려면 환산을 다시 추가하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">사용량 삭제</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n실 항목에서 수량을 기록한 실의 이름을 누르세요.\n같은 실의 **사용량 수정**을 선택하세요. **사용량 기록** 항목이 보이면 삭제할 사용량 기록이 없어요.\n**사용량 삭제**를 선택하세요.\n확인 창에서 **사용량 삭제**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">선택한 실의 사용량 기록만 삭제돼요. 실 카드와 프로젝트의 실 메모, 다른 데이터는 남아요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">메모, 사진과 알림</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">진행 상황과 다음 작업 기록하기</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">메모</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n메모에서 추가나 수정을 누르세요.\n바늘 호수와 다음 작업을 적으세요.\n뒤로 가면 저장돼요. 실패해도 글은 편집 화면에 남아요. 화면을 닫지 말고 다시 저장하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">PDF 메뉴에서도 프로젝트 메모를 열 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">사진 촬영</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n첫 사진은 프로젝트 화면 위에서 **프로젝트 사진 추가**를 누르세요. 다음부터는 사진 항목의 추가를 누르세요.\n**사진 촬영**을 선택하세요.\n촬영한 사진을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">작업 과정을 찍어 두세요. 최신 사진이 프로젝트 대표 사진이 돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">사진 이름 변경</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n사진 항목에서 사진을 누르거나 모두 보기가 있으면 누르세요.\n프로젝트 갤러리에서 사진을 길게 누르세요.\n**사진 이름**에 **소매**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">한 장을 삭제하려면 프로젝트 갤러리에서 열고 휴지통을 눌러 확정하세요. 되돌릴 수 없어요. 라이브러리에서는 길게 누르면 사진 선택이 시작돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">사진 공유하기</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트 화면의 사진에서 추가나 모두 보기를 누르세요.\n사진을 열고 두 손가락으로 확대하거나 축소하세요. 두 번 누르면 원래대로 돌아와요.\n**공유**를 선택하세요.\n받을 앱을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">공유하기 전에 사진을 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">진행 사진</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">**라이브러리**를 누르세요.\n**진행 사진**을 선택하세요.\n프로젝트별로 필터링하세요. 사진을 길게 누른 뒤 함께 삭제할 사진을 선택하세요.\n**삭제**를 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">되돌릴 수 없어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">특정 단에 알림 설정하기</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n알림에서 **추가**를 누르세요. 여러 개라면 먼저 **모두 보기**를 여세요.\n**한 번만**을 선택하세요.\n**알림을 받을 단**에 **40**을 입력하세요.\n**메시지**에 **색 바꾸기**를 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">40단에 도달하거나 지나면 카운터에 알림이 떠요. 증감 단위가 2라서 39에서 41로 넘어가도 떠요. 휴대전화 알림은 따로 오지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">반복 알림</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n알림에서 추가를 누르세요. 기존 알림이 있으면 전체 목록을 먼저 여세요.\n**반복**을 선택하세요.\n**알림을 받을 단**에 **10**을 입력하세요.\n**반복 간격**에 **6**을 입력하세요.\n**메시지**에 **코 줄임**을 입력하세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">카운터에서 알림을 닫으세요. 10단에서 처음 뜨고 16단, 22단처럼 6단마다 반복돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">알림 수정</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n알림 항목을 찾으세요. 알림이 여러 개면 모두 보기를 누르세요.\n알림을 누르고 메시지나 값을 바꾸세요.\n**저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">메뉴를 열거나 길게 눌러 삭제하세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">시간과 통계</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">작업 세션과 진행 상황</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">작업 시간 기록하기</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**작업 세션 시작**을 선택하세요.\n카운터 위에 경과 시간이 표시돼요. 거기서 **종료**를 누르거나 같은 메뉴에서 **작업 세션 종료**를 선택하세요.\n**세션 저장**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">다른 앱을 쓰거나 화면을 꺼도 타이머는 계속 작동해요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">작업 세션 종료</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**작업 세션 종료**를 선택하세요.\n통계에 세션을 저장하거나 버리거나 계속 시간을 재세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">프로젝트를 완료할 때 진행 중인 세션을 저장할지 선택하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">이미 진행 중인 작업 세션이 있어요</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**작업 세션 시작**을 선택하세요.\n**작업 중인 프로젝트로 돌아가기**, **종료 후 저장하고 여기서 시작**, **종료 후 버리고 여기서 시작** 중 하나를 고르세요. 버리면 이전 세션의 시간이 사라져요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">한 번에 세션 하나만 진행할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">작업 시간 확인</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">확인된 시간과 자리를 비운 시간을 비교하세요.\n계속 작업했다면 **추가하고 계속하기**, 전혀 작업하지 않았다면 **이 구간 건너뛰고 종료**를 선택하세요.\n일부만 작업했다면 **작업 시간 수정**을 선택하세요. 세션의 전체 작업 시간을 입력하고 **수정한 시간 저장 후 종료**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">24시간이 지나거나 휴대전화를 다시 시작하면 확인을 요청할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">작업 기록</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n작업 세션에서 **작업 기록**을 선택하세요.\n날짜, 시간과 카운트 변화를 확인하세요.\n잘못된 세션을 통계에서도 없애려는 경우에만 삭제하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">첫 세션을 저장하면 기록이 나타나요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">시간 사용 내역</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">**통계**를 누르세요.\n**이번 주**, **이번 달**, **전체 기간** 중 하나를 선택하세요.\n프로젝트별로 통계를 필터링하세요.\n프로젝트별 총시간과 한 단당 평균 시간을 비교하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">선택한 기간에 작업 세션을 먼저 저장하세요. 단위가 다르거나 없으면 변화량은 숫자로만 표시돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">그래프와 작업일</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">**통계**를 누르세요.\n**이번 주**를 선택하고 **일별** 아래의 막대를 눌러 상세 정보를 보세요.\n**전체 기간**을 선택해 **날짜별 프로젝트**를 보세요. 작업한 날을 누르면 상세 정보가 나와요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">기록한 시간을 확인하세요. Pro에서는 일별, 주별, 월별 그래프와 연속 작업 일수도 볼 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">연속 작업일</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">**통계**를 누르세요.\n**전체 기간**을 선택하세요.\n현재 연속 일수가 이틀 이상이면 그 아래에 최장 연속 일수가 표시돼요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">이틀 연속 작업하면 표시돼요. 통계에 포함하려면 작업 시간을 저장하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">프로젝트 완료 기록</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">**통계**를 누르세요.\n**전체 기간**을 선택하세요.\n프로젝트 완료 기록까지 스크롤하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">다시 진행한 작품은 여러 번 완료할 수 있어요. 완료할 때마다 한 번씩 세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">계산기와 도구</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">치수 변환과 수량 추정</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">치수 변환</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">**도구**를 누르세요.\n**치수와 게이지**를 선택하세요.\n**치수 변환**을 선택하세요.\n**변환 전 단위**에서 **인치**를 선택하세요.\n**변환 후 단위**에서 **센티미터**를 선택하세요.\n**값**에 **10**을 입력하세요.\n**결과 복사**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">10인치는 25.4 cm예요. 미터와 야드도 변환할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">게이지 측정</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">**도구**를 누르세요.\n**치수와 게이지**를 선택하세요.\n**게이지 측정**을 선택하세요.\n**10 cm당**을 선택하세요.\n**측정한 너비**에 **20**을 입력하세요.\n**스와치의 코 수**에 **44**를 입력하세요.\n**측정한 높이**에 **10**을 입력하세요.\n**스와치의 단수**에 **30**을 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">게이지는 10 cm당 22코, 30단이에요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">치수로 코 수와 단수 계산</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">**도구**를 누르세요.\n**치수와 게이지**를 선택하세요.\n**게이지로 계산**을 선택하세요.\n**10 cm당**을 선택하세요.\n**치수로 코 수와 단수 계산**을 선택하세요.\n**코 수와 너비**를 선택하세요.\n**직접 입력**을 선택하세요.\n**내 가로 게이지**에 **22**를 입력하세요.\n**목표 너비**에 **50**을 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">110코가 나와요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">코 수와 단수로 치수 계산</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">**도구**를 누르세요.\n**치수와 게이지**를 선택하세요.\n**게이지로 계산**을 선택하세요.\n**10 cm당**을 선택하세요.\n**코 수와 단수로 치수 계산**을 선택하세요.\n**단수와 높이**를 선택하세요.\n**직접 입력**을 선택하세요.\n**내 세로 게이지**에 **30**을 입력하세요.\n**단수**에 **60**을 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">60단은 20 cm예요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">도안 코 수와 단수 조정</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">**도구**를 누르세요.\n**치수와 게이지**를 선택하세요.\n**도안 코 수와 단수 조정**을 선택하세요.\n**10 cm당**을 선택하세요.\n**직접 입력**을 선택하세요.\n**내 가로 게이지**에 **23**을 입력하세요.\n**도안 가로 게이지**에 **20**을 입력하세요.\n**도안의 코 수**에 **100**을 입력하세요.\n**결과 복사**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">같은 너비에 115코가 필요해요. 반올림한 치수와 무늬 반복을 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">고르게 코 늘리기</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">**도구**를 누르세요.\n**코 늘림과 코 줄임**을 선택하세요.\n**코 늘림**을 선택하세요.\n**원형뜨기**를 선택하세요.\n**현재 코 수**에 **80**을 입력하세요.\n**늘릴 코 수**에 **24**를 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">표시된 코 수만큼 뜨고 한 코 늘리기를 안내된 횟수만큼 반복하면 104코가 돼요. **고른 배분** 방식은 간격을 고르게 하고 **기억하기 쉬운 배분** 방식은 비슷한 간격을 묶어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">고르게 코 줄이기</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">**도구**를 누르세요.\n**코 늘림과 코 줄임**을 선택하세요.\n**코 줄임**을 선택하세요.\n**평면뜨기**를 선택하세요.\n**현재 코 수**에 **96**을 입력하세요.\n**줄일 코 수**에 **24**를 입력하세요.\n줄일 코가 너무 많으면 시작 코 수를 확인하고 줄일 수를 낮추세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">줄일 코 수를 입력하세요. 96코에서 24코를 줄이면 72코예요. 각 단계를 표시된 만큼 반복하세요. **고른 배분** 방식은 간격을 고르게 하고 **기억하기 쉬운 배분** 방식은 비슷한 간격을 묶어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">시작 코 계산기</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">**도구**를 누르세요.\n**시작 코 계산기**를 선택하세요.\n**원하는 너비(가장자리 코 제외)**에 **50** cm를 입력하세요.\n**가로 게이지**에 **22** / 10 cm를 입력하세요.\n**한 무늬의 코 수(선택)**에 **4**를 입력하세요.\n**양쪽 가장자리 코 수 합계**에 **2**를 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">너비에 108코가 필요해요. 가장자리 2코를 더해 총 110코를 잡으세요. 다음 선택지는 114코예요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">실 소요량 계산기</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">**도구**를 누르세요.\n**실 소요량 계산기**를 선택하세요.\n**필요한 실의 총길이**에 **1250** m를 입력하세요.\n**한 볼의 길이**에 **210** m를 입력하세요.\n**한 볼의 무게**에 **100** g을 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">약 5.95볼이 필요해요. 6볼, 즉 600 g을 사면 1,260 m가 되어 10 m가 남아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">이어서 뜰 위치 적어 두기</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">프로젝트 카운터를 여세요.\n**다음 작업 추가** 버튼을 누르세요.\n다음에 할 일을 적고 **저장**을 누르세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">지우려면 **다음 작업 수정**을 열고 **완료로 표시**를 선택하세요. 프로젝트는 계속 진행 중으로 남아요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">라이브러리와 참고 자료</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">저장한 도안, 크기와 약어</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">내 보관함</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">**라이브러리**를 누르세요.\n저장한 도안, 실 또는 사진을 선택하세요.\n항목을 누르면 상세 정보가 열려요. 도안을 삭제하려면 길게 누르고 함께 삭제할 도안을 고르세요.\n도안을 삭제하면 라이브러리에서 작성한 주석도 사라져요. 선택을 확인하고 **삭제**를 눌러 확정하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">프로젝트에 첨부한 PDF와 그 안에서 쓴 주석은 남아요. 라이브러리에서 지운 주석은 프로젝트 화면에서도 사라져요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">바늘 호수</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">**라이브러리**를 누르세요.\n**바늘 호수**를 선택하세요.\n**사이즈 검색…**에 **4**를 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">같은 줄에서 미터법, 미국, 영국과 일본 호수를 비교하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">치수표</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">**라이브러리**를 누르세요.\n**치수표**를 선택하세요.\n연령대, 옷 크기, 머리나 손 치수를 선택하세요.\n단위를 확인하고 직접 잰 치수와 비교하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">아동 치수표의 소매 길이는 손목에서 겨드랑이까지예요. 설정에서 단위를 바꾸세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">약어 모음</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">**라이브러리**를 누르세요.\n**약어 모음**을 선택하세요.\n**약어 검색…**에 **K2tog**를 입력하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2tog는 두 코를 한꺼번에 겉뜨기한다는 뜻이에요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">도안 기호</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">**라이브러리**를 누르세요.\n**도안 기호**를 선택하세요.\n꽈배기나 코 줄임 같은 분류를 고르고 기호와 설명을 비교하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">사용 중인 도안의 기호 설명도 꼭 확인하세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">위젯</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">홈 화면에서 세기</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">홈 화면에 위젯 추가</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n오른쪽 위의 점 세 개를 누르세요.\n**홈 화면에 위젯 추가**를 선택하세요.\n홈 화면에 추가를 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">홈 화면을 길게 누르고 위젯을 선택한 다음 KnitTools를 찾으세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">홈 화면에서 세기</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">위젯에 표시된 프로젝트 이름을 확인하세요.\n더하기와 빼기로 값을 바꾸세요. 프로젝트 이름을 누르면 열려요.\n앱에서 다른 프로젝트의 카운터를 여세요. 계속하기 전에 홈 화면의 프로젝트 이름을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">작품을 완료하면 다음 진행 중인 프로젝트를 확인한 뒤 세세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">위젯 새로고침</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">진행 중인 프로젝트를 열고 값을 확인하세요.\n갱신되지 않으면 위젯을 길게 눌러 제거한 뒤 다시 추가하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">업그레이드 안내가 나오면 Pro나 진행 중인 무료 체험이 필요해요. 프로젝트와 값은 유지돼요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">백업 및 복원</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">새 휴대전화로 프로젝트 옮기기</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">백업 내보내기</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">**설정**을 누르세요.\n**백업 및 복원**을 선택하세요.\n**백업 내보내기**를 선택하세요.\n안전한 위치를 선택하고 완료될 때까지 기다리세요.\n변경 후 다시 내보내세요. 클라우드에 저장한 파일도 자동으로 갱신되지 않아요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">백업은 암호화되지 않아요. 개인 메모, 사진과 도안 PDF가 포함될 수 있어요. 신뢰할 수 있는 곳에 저장하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">무엇이 백업되나요?</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">프로젝트, 메모, 도안과 기기에 저장된 사진을 한 파일로 백업해요.\n기기 설정과 언어는 그대로예요. 체험, 구매, 로그인과 위젯은 옮겨지지 않아요. 진행 중인 세션은 복원 후 확인을 요청해요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">휴대전화 밖에도 사본을 보관하세요. 파일은 자동으로 갱신되지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">새 휴대전화에서 복원하기</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">**설정**을 누르세요.\n**백업 및 복원**을 선택하세요.\n**백업 복원**을 선택하세요.\n파일을 선택하고 날짜와 프로젝트, 도안, 파일 수를 확인하세요.\n**백업 복원**을 선택하세요.\n**덮어쓰고 복원**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">복원 후 프로젝트와 진행 중인 세션을 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">복원 실패</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">오류 메시지를 읽으세요. 더 새 버전으로 만든 백업이라면 KnitTools를 업데이트하세요. 공간이 부족하면 기기 저장 공간을 확보하세요.\n파일을 읽지 못하면 사용 가능한지 확인하고 다시 선택하세요. 잘못되거나 손상된 파일이면 다른 백업을 고르세요.\n쓰기나 복원이 계속 실패하면 원본 백업을 보관하고 지원팀에 문의하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">데이터를 열지 못해 복구 안내가 나오면 복원 성공 후 백업 내용을 사용해요. 손상된 데이터베이스는 기기에 남아요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">설정과 개인정보</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">언어, 화면과 데이터 공유</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">앱 언어</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">**설정**을 누르세요.\n**앱 언어**를 선택하세요.\n원하는 언어나 시스템 언어를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">언어가 바로 바뀌어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">밝은 테마와 어두운 테마</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">**설정**을 누르세요.\n테마 항목을 찾으세요.\n밝게, 어둡게 또는 휴대전화 설정에 따르기를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">언제든지 변경할 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">터치 시 진동</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">**설정**을 누르세요.\n**터치 시 진동**을 선택하세요.\n스위치를 켜거나 끄세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">길게 누를 때의 진동에도 적용돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">화면 켜짐 유지</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">**설정**을 누르세요.\n**화면 켜짐 유지**를 선택하세요.\n스위치를 켜거나 끄세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">카운터 메뉴에도 같은 설정이 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">야드파운드법</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">**설정**을 누르세요.\n**야드파운드법 사용**을 선택하세요.\n스위치를 켜거나 끄세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">값을 입력하기 전에 계산기 단위를 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">사용 통계와 비정상 종료 보고서 공유하기</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">**설정**을 누르세요.\n개인정보 항목까지 스크롤하세요.\n**사용 통계 공유**를 켜거나 끄세요.\n**비정상 종료 보고서 공유**를 켜거나 끄세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">각 항목을 따로 허용하거나 끄세요. 변경은 즉시 저장돼요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">개인정보 처리방침</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">**설정**을 누르세요.\n**개인정보 처리방침**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">설정에서 언제든지 데이터 공유를 바꿀 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">도움말 및 지원</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">**설정**을 누르세요.\n페이지 아래에서 앱 버전을 확인하세요.\n**온라인 도움말**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">온라인 도움말은 브라우저에서 열려요. 이 사용법은 오프라인에서도 볼 수 있어요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">무료 기능, 체험과 구매</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">언제나 무료</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\n**무료 기능 모두 보기**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">무료 버전은 한 번에 한 작품만 진행할 수 있어요. 완료한 프로젝트 수에는 제한이 없어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Pro 추가 기능</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\n무료 기능과 추가 기능을 비교하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PRO는 잠긴 기능, TRIAL은 체험 중 열린 기능을 뜻해요. 사용법은 무료로 볼 수 있어요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">14일 무료 체험 시작</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\n지금 사용하고 싶을 때만 무료 체험을 시작하세요.\n**14일 무료 체험 시작**을 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">결제 수단이 필요 없어요. 체험은 14일이며 자동으로 결제되지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Pro 무료 체험</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">체험을 시작하고 반복 카운터 추가 같은 추천 작업을 여세요.\n돌아가면 나머지 추천이 보여요. 닫거나 모두 시도하면 처음 목록이 사라져요.\n체험 중에는 **설정**에서 **KnitTools Pro**를 선택해 작업을 볼 수도 있어요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">진행 중인 작품이 없으면 프로젝트를 만들거나 주간 그래프를 보세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">무료 체험 종료</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\n남은 시간이나 체험 요약을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">새 항목을 추가하려면 구매가 필요한 경우에도 기존 내용은 계속 보고 수정할 수 있어요. Pro가 없으면 체험 종료 후 위젯과 통계의 상세 그래프가 잠겨요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">한 번 결제로 Pro 구매하기</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\nGoogle Play 가격과 할인 기한을 확인하세요. 구매하려면 가격 뒤에 **에 Pro 구매** 문구가 붙은 버튼을 누르세요. Google Play에서 금액을 확인한 후 확정하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">체험을 시작해도 할인 가격이 보장되지 않아요. 가격이 안 보이면 연결을 확인하고 나중에 다시 시도하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">구매 복원</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Google Play에서 구매할 때 쓴 계정인지 확인하세요.\n**설정**을 누르세요.\n**구매 복원**을 선택하세요. 앱에서 이미 구매를 인식했다면 설정에 표시되지 않아요.\n**KnitTools Pro** 페이지 아래에서도 구매를 복원할 수 있어요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">구매 내역은 백업으로 이전되지 않아요. 찾지 못하면 계정과 연결을 확인하세요.</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">자주 묻는 질문</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">문제 해결</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">프로젝트가 어디에 있나요?</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">**프로젝트**를 누르세요.\n제목을 눌러 폴더 목록을 여세요.\n**모든 프로젝트**를 선택하세요.\n**옵션 더보기**에서 **완료한 프로젝트 표시** 옵션이 켜져 있는지 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">새로 만들기 전에 폴더와 완료한 프로젝트를 확인하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">가로 안내선이 왜 움직이지 않나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n위쪽 주석 버튼 옆의 안내선 아이콘을 누르세요.\n**따라가기 재개**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">기본 카운터 따라가기를 켜면 셀 때마다 선이 움직여요. 단이 어긋나면 위치를 한 번 맞춰 주세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">왜 알림이 오지 않나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n알림 항목에서 해당 알림을 누르세요.\n시작 단과 반복 간격을 확인하세요. 같은 프로젝트의 카운터를 열어 기본 카운터 값을 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">증감 단위가 커서 설정한 단을 지나쳐도 KnitTools 카운터에 알림이 떠요. 휴대전화 알림으로는 오지 않아요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">통계가 왜 비어 있나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">**통계**를 누르세요.\n**전체 기간**을 선택하세요.\n**모든 프로젝트**를 선택하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">카운터만 쓰면 타이머가 시작되지 않아요. 세션을 시작하고 저장하세요.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">잘못 센 값을 어떻게 고치나요?</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">**프로젝트**를 누르세요.\n진행 중인 프로젝트에서 계속 버튼을 눌러 카운터를 여세요.\n노란색 화살표 버튼(**마지막 변경 취소**)을 누르세요.\n다시 누르기 전에 증감 단위를 확인하세요.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">한 번 누를 때마다 최근 변경부터 하나씩 취소돼요.</string>
+</resources>

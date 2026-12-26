@@ -42,6 +42,38 @@ class PatternDocumentStorageTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
     @Test
+    fun `only private browser downloads can be published without another copy`() {
+        val context = mockk<Context>()
+        every { context.cacheDir } returns temporaryFolder.root
+        val download = File(temporaryFolder.newFolder(WEB_PDF_CACHE), "pattern-1.pdf").apply { writeText("PDF") }
+        val source = mockk<Uri>()
+        every { source.scheme } returns "file"
+        every { source.path } returns download.path
+        assertNull(pendingWebDownload(context, 1L, source))
+        val temp = requireNotNull(pendingWebDownload(context, 0L, source))
+        val published =
+            PatternDocumentFiles.writeUniquePdfOrThrow(temporaryFolder.newFolder("library"), "chart.pdf", temp) {
+                assertEquals(download.canonicalFile, it)
+            }
+        assertFalse(download.exists())
+        assertEquals("PDF", published.readText())
+        val other = temporaryFolder.newFile("pattern-1.pdf").apply { writeText("PDF") }
+        every { source.path } returns other.path
+        assertNull(pendingWebDownload(context, 0L, source))
+        assertTrue(other.exists())
+    }
+
+    @Test
+    fun `unconfirmed shares are limited across activities while saved and unrelated PDFs do not count`() {
+        val first = temporaryFolder.newFile("shared-first.pdf")
+        val second = temporaryFolder.newFile("shared-second.pdf")
+        val other = temporaryFolder.newFile("project.pdf")
+        val files = arrayOf(first, second, other)
+        assertTrue(sharedPdfSlotsFull(files, emptySet()))
+        assertFalse(sharedPdfSlotsFull(files, setOf(first.absolutePath)))
+    }
+
+    @Test
     fun `camera decoder failures are recoverable while cancellation propagates`() {
         val storage = PatternDocumentStorage(Dispatchers.Unconfined)
         val file = temporaryFolder.newFile("camera.jpg").apply { writeBytes(byteArrayOf(1)) }

@@ -16,6 +16,23 @@ import org.junit.Test
 
 class CounterUiStateReducersTest {
     @Test
+    fun crossedRemindersSurviveEchoesAndCanBeDismissedSeparately() {
+        val once = RowReminder(id = 1, projectId = 2, targetRow = 40, message = "Switch")
+        val repeat = once.copy(id = 2, targetRow = 10, repeatInterval = 10)
+        val list = listOf(once, repeat)
+        val before = CounterUiState(projectId = 2, counter = CounterState(39), reminders = list)
+        val after = before.withCounterChange(CounterState(41), resetStitch = true)
+        assertEquals(once, after.activeAlert)
+        val echo = after.withObservedProject(CounterProject(id = 2, name = "Test", count = 41))
+        assertEquals(once, echo.withReminderList(list).activeAlert)
+        val next = echo.withDismissedReminder(1)
+        assertEquals(repeat, next.activeAlert)
+        assertNull(next.withDismissedReminder(2).withReminderList(list).activeAlert)
+        assertNull(next.withCounterChange(CounterState(39), resetStitch = true).activeAlert)
+        assertNull(next.withCounterChange(CounterState(42), resetStitch = true).activeAlert)
+    }
+
+    @Test
     fun `counter route waits for initial project load before leaving`() {
         assertFalse(CounterUiState().shouldLeaveCounter)
     }

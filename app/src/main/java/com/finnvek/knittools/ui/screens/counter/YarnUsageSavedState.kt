@@ -37,6 +37,7 @@ internal fun SavedStateHandle.saveYarnUsage(current: YarnUsageDraft?) {
         this["yarnUsage${field}Value"] = input.value
         this["yarnUsage${field}Error"] = input.error?.name
         this["yarnUsage${field}Incomplete"] = input.incomplete
+        this["yarnUsage${field}Generated"] = input.generated
     }
 }
 
@@ -51,6 +52,7 @@ internal fun SavedStateHandle.restoreYarnUsage(): YarnUsageDraft? {
                 MeasurementNumberError.entries.firstOrNull { it.name == stored }
             },
             get<Boolean>("yarnUsage${field}Incomplete") ?: false,
+            get<Boolean>("yarnUsage${field}Generated") ?: false,
         )
     return YarnUsageDraft(
         projectId = project,

@@ -48,15 +48,16 @@ class ProgressPhotoRepositoryDomainApiTest {
     @Test
     fun `comparison skips a missing page of photos without pruning and verifies the selected image`() =
         runTest {
-            val older = ProgressPhotoEntity(9L, 7L, "file:///older.jpg", 10, createdAt = 100L)
-            val latest = ProgressPhotoEntity(1L, 7L, "file:///latest.jpg", 12, createdAt = 200L)
-            val missing = (2L..6L).map { ProgressPhotoEntity(it, 7L, "file:///$it.jpg", 13, createdAt = 300L) }
+            val older = ProgressPhotoEntity(1L, 7L, "file:///older.jpg", 10, createdAt = 200L)
+            val latest = ProgressPhotoEntity(2L, 7L, "file:///latest.jpg", 12, createdAt = 100L)
+            val missing = (3L..7L).map { ProgressPhotoEntity(it, 7L, "file:///$it.jpg", 13, createdAt = 300L) }
             val dao = FakeProgressPhotoDao(listOf(older, latest) + missing)
             val storage = mockk<ProgressPhotoStorage>()
             every { storage.photoAvailability(context, any()) } returns PhotoAvailability.Missing
             every { storage.photoAvailability(context, older.photoUri) } returns PhotoAvailability.Available
             every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Available
-            every { storage.isDecodablePhoto(context, latest.photoUri) } returns false andThen true
+            every { storage.isDecodablePhoto(context, older.photoUri) } returns true
+            every { storage.isDecodablePhoto(context, latest.photoUri) } returns true
             val repository =
                 ProgressPhotoRepository(
                     dao,
@@ -69,9 +70,13 @@ class ProgressPhotoRepositoryDomainApiTest {
             assertEquals(latest.id, selected.id)
             val available = repository.comparisonPhotosOnce(7L)
             assertEquals(listOf(latest.id, older.id), available.map { it.id })
-            assertEquals(available, repository.observeComparisonPhotos(7L).first())
+            assertEquals(available.toSet(), repository.observeComparisonPhotos(7L).first().toSet())
             assertTrue(dao.deletedIds.isEmpty())
+            every { storage.isDecodablePhoto(context, latest.photoUri) } returns false
             assertFalse(repository.canDisplayComparisonPhoto(selected))
+            assertEquals(older.id, repository.findLatestComparisonPhoto(7L)?.id)
+            assertEquals(older.id, repository.comparisonPhotosOnce(7L).first().id)
+            every { storage.isDecodablePhoto(context, latest.photoUri) } returns true
             assertTrue(repository.canDisplayComparisonPhoto(selected))
             every { storage.photoAvailability(context, latest.photoUri) } returns PhotoAvailability.Missing
             assertEquals(older.id, repository.findLatestComparisonPhoto(7L)?.id)
@@ -107,7 +112,7 @@ class ProgressPhotoRepositoryDomainApiTest {
             val storage = mockk<ProgressPhotoStorage>(relaxed = true)
             val target = File("build/test-progress-capture.jpg")
             lateinit var request: Job
-            every { storage.createPhotoFile(context, 7L) } answers {
+            every { storage.createPhotoFile(context, 7L, pending = true) } answers {
                 request.cancel()
                 target to mockk()
             }
@@ -305,6 +310,7 @@ class ProgressPhotoRepositoryDomainApiTest {
                 }
 
             assertEquals(66L, savedId)
+            assertEquals(17L, dao.lastInserted?.historyIdAtCapture)
             assertEquals(7L, dao.lastInserted?.projectId)
             assertEquals(targetUriString, dao.lastInserted?.photoUri)
             assertEquals(42, dao.lastInserted?.rowNumber)
@@ -504,7 +510,10 @@ class ProgressPhotoRepositoryDomainApiTest {
             projectId: Long,
             limit: Int,
             offset: Int,
-        ): Flow<List<ProgressPhotoEntity>> = flowOf(projectPhotos(projectId).drop(offset).take(limit))
+        ): Flow<List<ProgressPhotoEntity>> =
+            flowOf(projectPhotos(projectId).sortedByDescending { it.id }.drop(offset).take(limit))
+
+        override suspend fun latestHistoryId(projectId: Long): Long = 17L
 
         override fun getPhotoCount(projectId: Long): Flow<Int> =
             flowOf(progressPhotos.count { it.projectId == projectId })

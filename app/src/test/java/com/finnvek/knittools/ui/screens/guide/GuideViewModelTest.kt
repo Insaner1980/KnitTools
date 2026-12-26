@@ -52,15 +52,15 @@ class GuideViewModelTest {
     }
 
     @Test
-    fun `counter uses latest active while project page includes completed projects`() =
+    fun `counter offers active projects while project page also offers completed projects`() =
         runTest {
             every { repository.getActiveProjects() } returns
                 flowOf(listOf(CounterProject(id = 7), CounterProject(id = 2)))
             every { repository.getAllProjects() } returns
                 flowOf(listOf(CounterProject(id = 9, isCompleted = true), CounterProject(id = 7)))
             val vm = createViewModel()
-            assertEquals(7L, vm.projectForAction(GuideAction.OpenCounterForLatestProject).await())
-            assertEquals(9L, vm.projectForAction(GuideAction.OpenLatestProjectPage).await())
+            assertEquals(listOf(7L, 2L), vm.projectsForAction(GuideAction.OpenCounter).await().map { it.id })
+            assertEquals(listOf(9L, 7L), vm.projectsForAction(GuideAction.OpenProject).await().map { it.id })
         }
 
     @Test
@@ -68,11 +68,11 @@ class GuideViewModelTest {
         runTest {
             val projects = MutableSharedFlow<List<CounterProject>>()
             every { repository.getActiveProjects() } returns projects
-            val result = createViewModel().projectForAction(GuideAction.OpenCounterForLatestProject)
+            val result = createViewModel().projectsForAction(GuideAction.OpenCounter)
             runCurrent()
             assertFalse(result.isCompleted)
             projects.emit(emptyList())
-            assertNull(result.await())
+            assertTrue(result.await().isEmpty())
         }
 
     @Test
@@ -81,7 +81,7 @@ class GuideViewModelTest {
             every { repository.getActiveProjects() } returns MutableSharedFlow()
             val vm = createViewModel()
             val store = ViewModelStore().apply { put("guide", vm) }
-            val result = vm.projectForAction(GuideAction.OpenCounterForLatestProject)
+            val result = vm.projectsForAction(GuideAction.OpenCounter)
             runCurrent()
             assertFalse(result.isCompleted)
 
@@ -95,8 +95,8 @@ class GuideViewModelTest {
         runTest {
             val vm = createViewModel()
             GuideAction.entries
-                .filterNot { it == GuideAction.OpenCounterForLatestProject || it == GuideAction.OpenLatestProjectPage }
-                .forEach { assertNull(vm.projectForAction(it).await()) }
+                .filterNot { it == GuideAction.OpenCounter || it == GuideAction.OpenProject }
+                .forEach { assertTrue(vm.projectsForAction(it).await().isEmpty()) }
             verify(exactly = 0) { repository.getActiveProjects() }
             verify(exactly = 0) { repository.getAllProjects() }
         }
@@ -120,6 +120,16 @@ class GuideViewModelTest {
         vm.onOpened()
         vm.onOpened()
         verify(exactly = 1) { analytics.track(UsageEvent.GUIDE_OPENED) }
+    }
+
+    @Test
+    fun projectOriginWinsAndAmbiguousOrStaleSelectionRequiresUserInput() {
+        val projects = listOf(CounterProject(id = 3), CounterProject(id = 9))
+        assertEquals(9L, projectForGuide(projects, 9L))
+        assertNull(projectForGuide(projects, null))
+        assertNull(projectForGuide(projects.take(1), 9L))
+        assertEquals(3L, projectForGuide(projects.take(1), null))
+        assertNull(projectForGuide(emptyList(), null))
     }
 
     private fun createViewModel() = GuideViewModel(repository, proManager, analytics, dispatcher)

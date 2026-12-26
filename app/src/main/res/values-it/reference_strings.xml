@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Reference screen data -->
-    <string name="size_col_size">Dimensioni</string>
+    <string name="size_col_size">Taglia</string>
     <string name="size_col_chest">Petto</string>
     <string name="size_col_waist">Vita</string>
     <string name="size_col_hips">Fianchi</string>
@@ -57,7 +57,7 @@
     <string name="abbr_ws_meaning">Rovescio del lavoro</string>
     <string name="abbr_ws_desc">Il lato interno/retro del lavoro</string>
     <string name="abbr_yo_meaning">Gettato</string>
-    <string name="abbr_yo_desc">Avvolgi il filo attorno al ferro per creare un nuovo punto e un foro decorativo</string>
+    <string name="abbr_yo_desc">Avvolgi il filo attorno al ferro per creare una nuova maglia e un foro decorativo</string>
     <string name="abbr_kwise_meaning">A diritto</string>
     <string name="abbr_kwise_desc">Inserire il ferro come per lavorare a diritto</string>
     <string name="abbr_pwise_meaning">A rovescio</string>
@@ -113,7 +113,7 @@
     <string name="abbr_pm_meaning">Posizionare un segnapunto</string>
     <string name="abbr_pm_desc">Posiziona un segnapunto sul ferro</string>
     <string name="abbr_sm_meaning">Passare il segnapunto</string>
-    <string name="abbr_sm_desc">Sposta il segnapunti dal ferro sinistro a quello destro</string>
+    <string name="abbr_sm_desc">Sposta il segnapunto dal ferro sinistro a quello destro</string>
     <string name="abbr_rep_meaning">Ripeti</string>
     <string name="abbr_rep_desc">Lavora di nuovo la sezione specificata</string>
     <string name="abbr_rnd_meaning">Giro</string>
@@ -142,7 +142,7 @@
     <string name="abbr_c6b_desc">Passare 3 maglie sul ferro ausiliario e tenerle dietro al lavoro, lavorare 3 maglie a diritto e poi le maglie del ferro ausiliario a diritto</string>
     <string name="abbr_wyif_meaning">Con il filo davanti</string>
     <string name="abbr_wyif_desc">Tieni il filo davanti al lavoro, sul lato rivolto verso di te</string>
-    <string name="abbr_wyib_meaning">Con filo dietro</string>
+    <string name="abbr_wyib_meaning">Con il filo dietro</string>
     <string name="abbr_wyib_desc">Tenere il filo dietro al lavoro, sul lato opposto a te</string>
     <string name="abbr_wt_meaning">Avvolgi e gira</string>
     <string name="abbr_wt_desc">Avvolgi la maglia successiva e gira il lavoro per la sagomatura a ferri accorciati</string>
@@ -170,8 +170,8 @@
     <string name="abbr_foll_desc">Il ferro, il giro o l’istruzione successiva</string>
     <string name="abbr_prev_meaning">Precedente</string>
     <string name="abbr_prev_desc">Il ferro, il giro o la maglia precedente</string>
-    <string name="abbr_patt_meaning">Modello</string>
-    <string name="abbr_patt_desc">Continuare secondo lo schema stabilito</string>
+    <string name="abbr_patt_meaning">Motivo</string>
+    <string name="abbr_patt_desc">Continuare con il motivo stabilito</string>
     <string name="abbr_sk_meaning">Salta</string>
     <string name="abbr_sk_desc">Saltare la maglia successiva</string>
     <string name="abbr_selvage_meaning">Maglia di vivagno/cimosa</string>
@@ -186,13 +186,13 @@
     <string name="abbr_cc_desc">Il colore del filato secondario</string>
     <string name="abbr_wpi_meaning">Avvolgimenti per pollice</string>
     <string name="abbr_wpi_desc">Misura dello spessore del filato: numero di avvolgimenti affiancati, senza sovrapporli, in un pollice</string>
-    <string name="abbr_gauge_meaning">Campione/tensione</string>
+    <string name="abbr_gauge_meaning">Campione</string>
     <string name="abbr_gauge_desc">Numero di maglie e ferri per unità di misura</string>
-    <string name="abbr_fo_meaning">Oggetto finito</string>
+    <string name="abbr_fo_meaning">Lavoro finito</string>
     <string name="abbr_fo_desc">Un progetto di maglia completato</string>
-    <string name="abbr_wip_meaning">Lavori in corso</string>
+    <string name="abbr_wip_meaning">Lavoro in corso</string>
     <string name="abbr_wip_desc">Un progetto attualmente in lavorazione</string>
-    <string name="abbr_ufo_meaning">Oggetto non finito</string>
+    <string name="abbr_ufo_meaning">Lavoro non finito</string>
     <string name="abbr_ufo_desc">Un progetto abbandonato o in pausa</string>
     <string name="abbr_frog_meaning">Disfare il lavoro</string>
     <string name="abbr_frog_desc">Disfare il lavoro tirando il filo; il termine inglese richiama il verso di una rana</string>
@@ -242,11 +242,11 @@
     <string name="sym_cable_3_3_left_desc">Treccia incrociata a sinistra, 3 maglie sopra 3</string>
     <string name="sym_cable_3_3_right_name">Treccia 3/3 a destra</string>
     <string name="sym_cable_3_3_right_desc">Treccia incrociata a destra, 3 maglie sopra 3</string>
-    <string name="sym_no_stitch_name">Nessun punto</string>
+    <string name="sym_no_stitch_name">Nessuna maglia</string>
     <string name="sym_no_stitch_desc">Riquadro grigio: segnaposto per la modellatura</string>
-    <string name="sym_marker_name">Marcatore</string>
-    <string name="sym_marker_desc">Posizione del segnapunti</string>
-    <string name="sym_repeat_name">Ripeti</string>
+    <string name="sym_marker_name">Segnapunto</string>
+    <string name="sym_marker_desc">Posizione del segnapunto</string>
+    <string name="sym_repeat_name">Ripetizione</string>
     <string name="sym_repeat_desc">Parentesi che delimita la ripetizione del motivo</string>
     <string name="size_row_tween">Preadolescente</string>
 </resources>

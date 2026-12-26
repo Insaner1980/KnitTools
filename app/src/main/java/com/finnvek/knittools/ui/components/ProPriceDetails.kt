@@ -16,6 +16,7 @@ import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.BillingProductStatus
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Currency
@@ -68,7 +69,11 @@ internal fun ProPriceDetails(
                         if (trialAvailable) R.string.pro_price_unavailable_trial else R.string.pro_price_unavailable,
                     ),
                 )
-                TextButton(onClick = onRetry, contentPadding = ComponentDimens.FlushTextButtonPadding) {
+                TextButton(
+                    colors = actionTextButtonColors(),
+                    onClick = onRetry,
+                    contentPadding = ComponentDimens.FlushTextButtonPadding,
+                ) {
                     Text(stringResource(R.string.retry))
                 }
             }

@@ -123,6 +123,17 @@ data class PatternChartTrackerDraft(
     val c2cOrigin: ChartCorner,
 )
 
+data class AnnotationPlacement(
+    val bounds: NormalizedPatternBounds,
+    val id: String = UUID.randomUUID().toString(),
+)
+
+internal fun annotationBoundsAt(point: NormalizedPatternPoint): NormalizedPatternBounds {
+    val left = point.x.coerceIn(0f, 0.8f)
+    val top = point.y.coerceIn(0f, 0.8f)
+    return NormalizedPatternBounds(left, top, (left + 0.6f).coerceAtMost(1f), top + 0.2f)
+}
+
 data class PatternAnnotationTextEdit(
     val owner: PatternAnnotationOwner,
     val annotation: PatternAnnotation,
@@ -174,6 +185,7 @@ data class PatternAnnotationUiState(
     val selectedAnnotationId: Long? = null,
     val selectedAnnotationIsEditable: Boolean = false,
     val selectedAnnotationIsText: Boolean = false,
+    val placement: AnnotationPlacement? = null,
     val textEdit: PatternAnnotationTextEdit? = null,
     val savedDraftId: String? = null,
     val selectedAnnotationSupportsChartTracker: Boolean = false,
@@ -409,7 +421,9 @@ class PatternAnnotationViewModel
                         editableVisible && !feedback.interaction.isSaving &&
                             firstFailedStroke?.annotation?.page == page,
                     selectedAnnotationId = feedback.interaction.selectedAnnotationId,
-                    selectedAnnotationIsText = selectedAnnotation?.payload is TextBoxPayload,
+                    selectedAnnotationIsText =
+                        selectedAnnotation?.payload is TextBoxPayload || selectedAnnotation?.payload is CalloutPayload,
+                    placement = feedback.interaction.placement,
                     textEdit = feedback.interaction.textEdit,
                     savedDraftId = feedback.interaction.savedDraftId,
                     selectedAnnotationIsEditable =
@@ -437,7 +451,9 @@ class PatternAnnotationViewModel
         fun setCurrentPage(page: Int) {
             require(page >= 0) { "Pattern annotation page must be non-negative" }
             if (page == currentPage.value) return
-            interaction.update { state -> state.copy(draftStroke = null, selectedAnnotationId = null, textEdit = null) }
+            interaction.update { state ->
+                state.copy(draftStroke = null, selectedAnnotationId = null, textEdit = null, placement = null)
+            }
             currentPage.value = page
         }
 
@@ -471,7 +487,14 @@ class PatternAnnotationViewModel
 
         private fun discardHiddenLayerDraft() {
             eraseHits.clear()
-            interaction.update { it.copy(draftStroke = null, selectedAnnotationId = null, textEdit = null) }
+            interaction.update {
+                it.copy(
+                    draftStroke = null,
+                    selectedAnnotationId = null,
+                    textEdit = null,
+                    placement = null,
+                )
+            }
         }
 
         fun setActiveTool(tool: PatternAnnotationTool) {
@@ -483,7 +506,57 @@ class PatternAnnotationViewModel
                 )
             }
             if (tool != interaction.value.activeTool && interaction.value.draftStroke != null) cancelStroke()
-            interaction.update { it.copy(activeTool = tool) }
+            interaction.update { it.copy(activeTool = tool, placement = null) }
+        }
+
+        fun placeAnnotation(point: NormalizedPatternPoint) {
+            if (!isEditableLayerVisible || uiState.value.loadError == PatternAnnotationLoadError.PAGE_LIMIT) return
+            val state = interaction.value
+            if (state.isSaving || state.placement != null) return
+            if (state.activeTool != PatternAnnotationTool.TEXT &&
+                state.activeTool != PatternAnnotationTool.CALLOUT
+            ) {
+                return
+            }
+            interaction.update {
+                it.copy(
+                    placement = AnnotationPlacement(annotationBoundsAt(point)),
+                    selectedAnnotationId = null,
+                )
+            }
+        }
+
+        fun cancelPlacement() {
+            if (!interaction.value.isSaving) interaction.update { it.copy(placement = null) }
+        }
+
+        fun savePlacement(
+            id: String,
+            title: String,
+            description: String? = null,
+        ) {
+            val state = interaction.value
+            val placement = state.placement?.takeIf { it.id == id } ?: return
+            if (!isEditableLayerVisible || state.isSaving) return
+            when (state.activeTool) {
+                PatternAnnotationTool.TEXT -> {
+                    addTextBox(title, placement.bounds, id)
+                }
+
+                PatternAnnotationTool.CALLOUT -> {
+                    addCallout(
+                        title,
+                        description.orEmpty(),
+                        PatternCalloutSymbol.NOTE,
+                        placement.bounds,
+                        id,
+                    )
+                }
+
+                else -> {
+                    return
+                }
+            }
         }
 
         fun dismissWriteError() {
@@ -768,6 +841,9 @@ class PatternAnnotationViewModel
                         extraCounterId = draft.counter.extraCounterId,
                         counterStartValue = draft.counter.value,
                         gridStartIndex = draft.gridStartIndex,
+                        advanceByLine =
+                            draft.trackingMode == ChartTrackingMode.ACTIVE_ROW ||
+                                draft.trackingMode == ChartTrackingMode.ACTIVE_COLUMN,
                         wrapAtEnd = draft.wrapAtEnd,
                         highlightArgb = PatternAnnotationTokens.HIGHLIGHTER_DEFAULT_ARGB,
                         highlightAlpha = PatternAnnotationTokens.CHART_HIGHLIGHT_ALPHA,
@@ -838,10 +914,14 @@ class PatternAnnotationViewModel
             executeCommand(PatternAnnotationCommand.UpdateBatch(before, after))
         }
 
+        private fun canEditText(annotation: PatternAnnotation): Boolean =
+            !interaction.value.isSaving && isEditableLayerVisible &&
+                (annotation.payload is TextBoxPayload || annotation.payload is CalloutPayload) &&
+                annotation.layerId == layers.value.editableLayerId && annotation.page == currentPage.value
+
         fun editSelectedText() {
             val annotation = selectedAnnotation() ?: return
-            if (annotation.payload !is TextBoxPayload || interaction.value.isSaving) return
-            if (annotation.layerId != layers.value.editableLayerId || annotation.page != currentPage.value) return
+            if (!canEditText(annotation)) return
             val context = currentEditContext()
             val request = ++textEditRequest
 
@@ -861,7 +941,11 @@ class PatternAnnotationViewModel
                         }
                         return@launch
                     }
-                if (stored?.payload !is TextBoxPayload || !isCurrentRequest()) return@launch
+                if (stored == null || stored.payload::class != annotation.payload::class ||
+                    !isCurrentRequest()
+                ) {
+                    return@launch
+                }
                 interaction.update {
                     it.copy(
                         textEdit = PatternAnnotationTextEdit(layers.value.owner, stored),
@@ -881,19 +965,38 @@ class PatternAnnotationViewModel
             }
         }
 
+        private fun canSaveTextEdit(edit: PatternAnnotationTextEdit): Boolean =
+            interaction.value.textEdit === edit &&
+                interaction.value.writeError != PatternAnnotationWriteError.TEXT_CONFLICT &&
+                edit.owner == layers.value.owner && canEditText(edit.annotation) &&
+                editableAnnotations().any { it.id == edit.annotation.id }
+
+        fun saveCalloutEdit(
+            edit: PatternAnnotationTextEdit,
+            title: String,
+            description: String,
+        ) {
+            val note = edit.annotation.payload as? CalloutPayload ?: return
+            if (!canSaveTextEdit(edit) || (title.isBlank() && description.isBlank())) return
+            val updated = note.copy(title = title, description = description)
+            if (updated == note) {
+                cancelTextEdit(edit)
+                return
+            }
+            executeCommand(
+                PatternAnnotationCommand.Update(edit.annotation, edit.annotation.copy(payload = updated)),
+            ) { state ->
+                if (state.textEdit === edit) state.copy(textEdit = null) else state
+            }
+        }
+
         fun saveTextEdit(
             edit: PatternAnnotationTextEdit,
             text: String,
         ) {
-            if (interaction.value.textEdit !== edit || interaction.value.isSaving || text.isBlank()) return
-            if (interaction.value.writeError == PatternAnnotationWriteError.TEXT_CONFLICT) return
-            if (edit.owner != layers.value.owner || edit.annotation.layerId != layers.value.editableLayerId) return
-            if (edit.annotation.page != currentPage.value ||
-                editableAnnotations().none { it.id == edit.annotation.id }
-            ) {
-                return
-            }
-            if (text == (edit.annotation.payload as TextBoxPayload).text) {
+            if (!canSaveTextEdit(edit) || text.isBlank()) return
+            val original = edit.annotation.payload as? TextBoxPayload ?: return
+            if (text == original.text) {
                 cancelTextEdit(edit)
                 return
             }
@@ -1222,7 +1325,23 @@ class PatternAnnotationViewModel
                     ),
                 ),
             ) { state ->
-                if (draftId != null) state.copy(savedDraftId = draftId) else state
+                when {
+                    draftId == null -> {
+                        state
+                    }
+
+                    draftId == state.placement?.id -> {
+                        state.copy(
+                            savedDraftId = draftId,
+                            placement = null,
+                            activeTool = PatternAnnotationTool.SELECT,
+                        )
+                    }
+
+                    else -> {
+                        state.copy(savedDraftId = draftId)
+                    }
+                }
             }
         }
 
@@ -1263,7 +1382,7 @@ class PatternAnnotationViewModel
                             )
                         }
                     }.onFailure { failure ->
-                        handleCommandFailure(command, commandContext, failure)
+                        handleCommandFailure(commandContext, failure)
                     }
                 savingStroke = null
                 savingEraseId = null
@@ -1281,7 +1400,6 @@ class PatternAnnotationViewModel
         }
 
         private fun handleCommandFailure(
-            command: PatternAnnotationCommand,
             commandContext: AnnotationEditContext,
             failure: Throwable,
         ) {
@@ -1296,9 +1414,7 @@ class PatternAnnotationViewModel
                     state.copy(
                         isSaving = false,
                         writeError =
-                            if (command is PatternAnnotationCommand.EditText &&
-                                failure is PatternAnnotationTextConflict
-                            ) {
+                            if (state.textEdit != null && failure is PatternAnnotationTextConflict) {
                                 PatternAnnotationWriteError.TEXT_CONFLICT
                             } else {
                                 PatternAnnotationWriteError.WRITE_FAILED
@@ -1394,6 +1510,7 @@ class PatternAnnotationViewModel
                         writeError = PatternAnnotationWriteError.NONE,
                         selectedAnnotationId = null,
                         textEdit = null,
+                        placement = null,
                         undoStack = emptyList(),
                         redoStack = emptyList(),
                     )
@@ -1550,6 +1667,7 @@ private data class LayerVisibility(
 )
 
 private data class PatternAnnotationInteractionState(
+    val placement: AnnotationPlacement? = null,
     val textEdit: PatternAnnotationTextEdit? = null,
     val savedDraftId: String? = null,
     val activeTool: PatternAnnotationTool = PatternAnnotationTool.BROWSE,

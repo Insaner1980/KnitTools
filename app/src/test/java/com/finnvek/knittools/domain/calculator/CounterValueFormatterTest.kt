@@ -10,6 +10,24 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CounterValueFormatterTest {
+    @Test
+    fun shapingShowsChangesOnlyAfterCompletedIntervals() {
+        val sleeve =
+            ProjectCounter(
+                projectId = 1L,
+                name = "Sleeve",
+                counterType = ProjectCounterType.SHAPING,
+                startingStitches = 40,
+                stitchChange = 2,
+                shapeEveryN = 6,
+            )
+        assertEquals(40L, CounterValueFormatter.shapingStitches(sleeve.copy(count = 5)))
+        assertEquals(42L, CounterValueFormatter.shapingStitches(sleeve.copy(count = 6)))
+        assertEquals(36L, CounterValueFormatter.shapingStitches(sleeve.copy(count = 13, stitchChange = -2)))
+        assertEquals(0L, CounterValueFormatter.shapingStitches(sleeve.copy(count = 60, stitchChange = -6)))
+        assertEquals(null, CounterValueFormatter.shapingStitches(sleeve.copy(shapeEveryN = 0)))
+    }
+
     @Test fun repeatSectionRejectsNonpositiveStartRows() {
         for (start in listOf(-1, 0)) {
             val invalid =

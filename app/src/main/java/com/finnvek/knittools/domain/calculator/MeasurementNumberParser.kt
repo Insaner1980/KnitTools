@@ -31,14 +31,26 @@ object MeasurementNumberParser {
         val negative = trimmed.startsWith('-')
         val magnitude = if (negative) trimmed.drop(1) else trimmed
         if (magnitude.isEmpty() && allowNegative) return MeasurementNumberResult(incomplete = true)
-        val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
-        val normalized = magnitude.replace(separator, '.')
+        val normalized = normalizeMagnitude(magnitude, locale)
         val pattern = if (integer) integerPattern else decimalPattern
         return when {
             !pattern.matches(normalized) -> MeasurementNumberResult(error = MeasurementNumberError.INVALID_NUMBER)
             negative && !allowNegative -> MeasurementNumberResult(error = MeasurementNumberError.MUST_BE_POSITIVE)
             normalized.isEmpty() || normalized.endsWith('.') -> MeasurementNumberResult(incomplete = true)
             else -> validateValue(normalized, negative, integer, allowZero)
+        }
+    }
+
+    private fun normalizeMagnitude(
+        magnitude: String,
+        locale: Locale,
+    ): String {
+        val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        return buildString(magnitude.length) {
+            magnitude.forEach { character ->
+                val isSeparator = character == separator || (separator == '.' && character == '\uFF0E')
+                append(if (isSeparator) '.' else character.digitToIntOrNull()?.digitToChar() ?: character)
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import com.finnvek.knittools.data.local.SavedPatternDao
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
+import com.finnvek.knittools.domain.model.WEB_PATTERN_TEXT_MAX_LENGTH
 import com.finnvek.knittools.domain.model.webPatternUrlOrNull
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
@@ -111,7 +112,14 @@ class WebPatternEditorViewModelTest : WebPatternEditorTestFixture() {
             editor.updateUrl("https://example.com/pattern")
             val large = "a".repeat(524_289)
             editor.updateDesigner(large)
-            assertEquals(large, editor.uiState.value.designer)
+            assertEquals(large.take(WEB_PATTERN_TEXT_MAX_LENGTH + 1) + "…", editor.uiState.value.designer)
+            assertFalse(editor.uiState.value.canSave)
+            editor.updateDesigner("Name" + " ".repeat(128) + "Suffix")
+            assertFalse(editor.uiState.value.canSave)
+            val prefix = "a".repeat(WEB_PATTERN_TEXT_MAX_LENGTH)
+            editor.updateDesigner(prefix + "🧶tail")
+            assertEquals(prefix + "…", editor.uiState.value.designer)
+            assertFalse(editor.uiState.value.canSave)
             assertFalse(model(handle.restoredCopy()).uiState.value.canSave)
             editor.updateDesigner("Designer")
             assertTrue(model(handle.restoredCopy()).uiState.value.canSave)

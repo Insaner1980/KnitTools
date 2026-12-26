@@ -7,6 +7,7 @@ data class ProgressPhoto(
     val rowNumber: Int,
     val note: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    val historyIdAtCapture: Long? = null,
 ) {
     val recordedCount: Int?
         get() = rowNumber.takeUnless { it == 0 }

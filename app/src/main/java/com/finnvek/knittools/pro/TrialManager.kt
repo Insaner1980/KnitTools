@@ -229,6 +229,12 @@ class TrialManager
             _trialState.value = evaluation.state
         }
 
+        internal suspend fun currentTrialState(): TrialState =
+            stateMutex.withLock {
+                // Elapsed realtime includes sleep, while the scheduled refresh may still be pending.
+                if (_trialState.value.isActive) evaluateLastKnownTrial() else _trialState.value
+            }
+
         private suspend fun evaluateLastKnownTrial(): TrialState {
             val lastKnown = lastKnownEvaluation ?: return TrialState(isAvailable = false)
             if (!lastKnown.state.hasStarted) return lastKnown.state

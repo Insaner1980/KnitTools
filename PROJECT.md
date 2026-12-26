@@ -6,19 +6,33 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 
 | Source snapshot | Value |
 | --- | --- |
-| Inspected | November 30, 2026, Europe/Helsinki |
-| Checkout | Local working tree on `codex/welcome-privacy-measurement`, based on `67904fbd0b2bfd720b753e3a20f18d8566909909` |
+| Inspected | December 22, 2026. Release integration and locale inventory checked December 25, 2026, Europe/Helsinki. |
+| Reference revision | Local release integration on `main` at `c1ec55c8`. Historical evidence retains its original revision. |
 | App ID and namespace | `com.finnvek.knittools` |
-| Current app version | `1.0.0`, version code `5` |
+| App version | `1.0.0`. The Gradle default is `versionCode = 6`. Play bundles take their version code from `-Pknittools.versionCode=N`. The default does not identify a distributed build. |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
-| Room | Version 32, 20 tables, 220 columns, exported versions 1–32 |
-| App languages | 12 locales plus System as a selection mode. See the [current resource counts](#localization). |
-| Main application sources | 471 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
-| Test sources | 395 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, one in `sharedTest`, 228 Kotlin and two Java files in `androidTest` |
-| Profile and visible UI automation | Six Kotlin files in `baselineprofile/src` and 20 Maestro YAML flows |
+| Room | Version 33, 20 tables, 221 columns, exported versions 1–33 |
+| App languages | [14 languages](#localization) for both the app and guide. System follows the device language. |
+| Main application sources | 494 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
+| Test sources | 406 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, two in `sharedTest`, 244 Kotlin and two Java files in `androidTest` |
+| Profile and visible UI automation | Six Kotlin files in `baselineprofile/src` and 20 Maestro scenarios plus a shared launcher YAML file |
 
-The snapshot includes uncommitted implementation and test sources in the named checkout. It describes local behavior and configuration. Runtime results identify their own build and date. Source-file counts include helpers and fixtures. Links are relative to the repository root. Package shorthand such as `repository/CounterRepository.kt` starts at `app/src/main/java/com/finnvek/knittools` unless a source set is specified.
+The feature descriptions and inventories refer to the revision above. Read source links at `67ce9478`. Relative paths start at the repository root and can show older code when opened in the December 5 checkout (`9ca99e72`). Links to files added since the December 5 checkout point to the exact GitHub revision and require repository access. Counts include helpers and fixtures. Package shorthand such as `repository/CounterRepository.kt` starts at `app/src/main/java/com/finnvek/knittools` unless a source set is specified. Dated test results apply only to their recorded builds.
+
+**Release boundary.** Closed testing has ended. The first public release includes all 14 languages, PDF chart tracking, Chart Symbols and Insights charts. The [colourwork chart editor](#colourwork-chart-editor-in-development) remains separate. Neither [bundle](#alpha-and-production-bundles) grants automatic tester access.
+
+### December changes by task
+
+| What the user wants to do | Where to start | What is saved |
+| --- | --- | --- |
+| Pick up a project after a break | [Continue and Next step](#main-counter-target-history-and-undo) | One editable instruction per project. Completing it clears that field. |
+| Check a reading against actual work | [Counter History → Lost count?](#checking-and-correcting-a-count) | Viewing leaves the count alone. Confirming a correction records one history event. |
+| Read a project PDF or line up two known rows | [Counter shortcut and reader](#pdf-reading-annotations-and-creation) | The primary document opens with its own reader state. Aligning the guide preserves the main count. |
+| Fix a tilted pattern photo | [Review and straighten images](#reviewing-images-before-pdf-creation) | Adjustments apply per staged page. The source photo stays intact. |
+| Find earlier work or inspect yarn | [Progress photos and yarn previews](#photos-and-yarn) | The project photo keeps its original reading. A yarn-card preview leaves the stored image in place. |
+| Check working pace | [Working pace in Insights](#working-pace-and-recorded-units) | Sessions keep the unit selected at Start. Free and Pro show minutes per row for eligible row data. |
+| Understand access on a tester's phone | [Entitlements](#entitlement-model-and-feature-gates) and [Play bundles](#alpha-and-production-bundles) | Check ownership of the Play product and the personal trial dates. |
 
 ### Finding the relevant part of the project
 
@@ -46,6 +60,7 @@ The snapshot includes uncommitted implementation and test sources in the named c
     - [Completion and deletion boundaries](#completion-and-deletion-boundaries)
 - [Counting, reminders and notes](#counting-reminders-and-notes)
   - [Main counter, target, history, and Undo](#main-counter-target-history-and-undo)
+    - [Checking and correcting a count](#checking-and-correcting-a-count)
     - [Main-counter step size: presets and custom amounts](#main-counter-step-size-presets-and-custom-amounts)
     - [Step-size state and asynchronous ownership](#step-size-state-and-asynchronous-ownership)
   - [Secondary, extra, repeating, shaping, and repeat-section counters](#secondary-extra-repeating-shaping-and-repeat-section-counters)
@@ -58,6 +73,7 @@ The snapshot includes uncommitted implementation and test sources in the named c
   - [Library, patterns, and project documents](#library-patterns-and-project-documents)
     - [Library errors, selection and navigation](#library-errors-selection-and-navigation)
   - [PDF reading, annotations, and creation](#pdf-reading-annotations-and-creation)
+    - [Reviewing images before PDF creation](#reviewing-images-before-pdf-creation)
   - [Rendering, mapping, and annotation budgets](#rendering-mapping-and-annotation-budgets)
   - [Markup and chart interaction details](#markup-and-chart-interaction-details)
     - [Editing existing text annotations](#editing-existing-text-annotations)
@@ -73,6 +89,8 @@ The snapshot includes uncommitted implementation and test sources in the named c
     - [Interpretation of calculation results](#interpretation-of-calculation-results)
 - [Insights and activity](#insights-and-activity)
   - [Insights](#insights)
+    - [Working pace and recorded units](#working-pace-and-recorded-units)
+    - [Activity charts and completions](#activity-charts-and-completions)
   - [Insights resource and consistency evidence](#insights-resource-and-consistency-evidence)
 - [Widgets, preferences and Android services](#widgets-preferences-and-android-services)
   - [Widgets, preferences, help, reviews, and updates](#widgets-preferences-help-reviews-and-updates)
@@ -162,6 +180,7 @@ The snapshot includes uncommitted implementation and test sources in the named c
   - [Repository/module structure and Android build](#repositorymodule-structure-and-android-build)
   - [Dependency catalog](#dependency-catalog)
   - [Variants, isolated tests, and release admission](#variants-isolated-tests-and-release-admission)
+    - [Alpha and Production bundles](#alpha-and-production-bundles)
   - [Baseline Profile](#baseline-profile)
   - [Compatibility pins, generated outputs, and release artifacts](#compatibility-pins-generated-outputs-and-release-artifacts)
 - [Build automation and artifacts](#build-automation-and-artifacts)
@@ -176,6 +195,12 @@ The snapshot includes uncommitted implementation and test sources in the named c
   - [Repository source map](#repository-source-map)
 - [Current status, limitations, and document authority](#current-status-limitations-and-document-authority)
   - [Implemented and reachable](#implemented-and-reachable)
+  - [Integrated language and interface work](#integrated-language-and-interface-work)
+  - [Colourwork chart editor in development](#colourwork-chart-editor-in-development)
+    - [Creating, editing and saving a chart](#creating-editing-and-saving-a-chart)
+    - [From a photograph to a draft](#from-a-photograph-to-a-draft)
+    - [Reading, shaping and project use](#reading-shaping-and-project-use)
+    - [Files and evidence for the private editor](#files-and-evidence-for-the-private-editor)
   - [Retained, partial, historical, and planned](#retained-partial-historical-and-planned)
   - [Supported limits and unresolved verification](#supported-limits-and-unresolved-verification)
   - [Related documents and authority](#related-documents-and-authority)
@@ -198,7 +223,7 @@ The five top-level tabs are **Projects, Library, Tools, Insights and Settings**.
 | Record time | Explicit Start → persisted active session → Stop/review → saved session | Background correctness uses Room time anchors, not a background ticker |
 | Keep yarn information | Project notes/links and independent planned/allocated/used amounts; Library My Yarn | Project usage never automatically deducts global stash quantity |
 | Use tools/references | Tools calculators; Library reference material | Calculations/reference lookup are local; Copy and Ravelry have explicit separate boundaries |
-| Review activity | Insights range/project filters and session/completion history | Historical row-unit/pace output is unavailable without a historical unit snapshot |
+| Review activity | Insights range and project filters, Session History and completions | Time and completion history are basic features. [Row totals and minutes per row](#working-pace-and-recorded-units) are free when all contributing sessions record Rows and net progress is positive. |
 | Keep a backup | Settings → Backup & Restore → SAF export or confirmed replacement | Restore replaces local content; it is neither merge nor automatic sync |
 
 Project creation is immediately usable at count zero. Optional setup suggestions, contextual notices and the offline guide help users discover features without creating required setup tasks. Free use, optional user-started trial and one-time Pro purchase share one content model; creation/admission gates and access to existing content are documented separately below.
@@ -209,20 +234,23 @@ Project creation is immediately usable at count zero. Optional setup suggestions
 | --- | --- | --- |
 | Projects, craft/unit labels, folders, sorting, completion/reopening | Projects / project overview | Local Room data; one free active-project admission rule |
 | Main count, target, history and Undo | Counter / Counter History | Atomic repository changes; target does not cap counting |
+| Next step | Counter and Projects Continue card | Optional project text, independent of Notes, reminders and session timing |
+| Lost count? and Correct count | Counter History | Latest available project photo and later changes. Correction requires an active project, a usable photo and explicit confirmation. |
 | Secondary, extra, repeating, shaping and repeat-section counters | Counter and its content/actions sheets | Creation gates vary; persisted counters remain distinct from entitlement |
 | Stitch tracking and row reminders | Counter | Stitches reset with a successful row change; reminders are in-app, not scheduled notifications |
 | Start/Stop timing and recovery | Counter / Session History | One persistent active session; reviewed recovery for untrusted time |
 | Saved PDFs, website metadata, retained Ravelry rows | Library / Saved Pattern detail | Local metadata and private PDFs; no current API import client |
 | Multiple project PDFs and independent reader state | Project overview / PDF reader documents sheet | `project_documents` owns relations, ordering and reader state |
 | Markup, chart regions/trackers, bookmarks and guides | PDF reader | Normalized geometry; bounded operations; project/master layer distinction |
-| Photo-to-PDF creation | Pattern picker / image import flow | Camera/gallery staging and bounded conversion; no OCR |
-| Progress images | Project Photos / Library All Photos | Private images associated with project/count/note |
+| Photo-to-PDF creation | Pattern picker / image review | Camera and gallery staging, zoom, rotation, straightening, ordering and bounded conversion. No OCR. |
+| Progress images | Project Photos / Library All Photos | Browse by photo, see the recorded count and date, open the viewer, share or delete. |
 | Yarn cards, project yarn notes and amounts | Library My Yarn / project Yarn sheet | Separate metadata, reciprocal links and canonical meter usage |
 | Practical calculations and reference tables | Tools / Library Reference | Local arithmetic/data |
-| Statistics and activity visualization | Insights | Session-zone-aware calculations, completion event count, gated advanced presentation |
+| Statistics and activity visualization | Insights | Session-zone-aware time, progress, conditional minutes per row and completion counts. Charts, fabric, completion timeline and streaks require feature access. |
 | Home-screen counter | Glance widget | Shared active project and canonical counter writes; Pro gate |
 | Preferences and portability | Settings | Per-app language, visual/interaction settings, manual replacement backup |
 | Trial and one-time Pro purchase | Pro Upgrade / contextual prompts / Settings | User-started local 14-day trial and Play INAPP product |
+| Tester access | Same as Production | Older test builds can still grant Pro until updated. New builds ignore previous local demo activations. |
 | Ravelry website browsing and selected PDF download | Global in-app browser | Website login/cookies, HTTPS download into Save Pattern |
 
 The backend API, OAuth callbacks, old native Ravelry search/detail/import screens, cloud synchronization, voice processing, and AI-powered parsing are not currently reachable Android features.
@@ -243,6 +271,8 @@ The first-launch journey is a full-screen `OnboardingScreen` before the ordinary
 | `Project` | Empty name field with a localized example, craft, starting count, optional target/PDF | Default starting count is zero; demo count is never copied; shared project validation and repository admission apply |
 | `Ready` | Created project's name, next count and optional PDF name between hairlines | Available only after committed creation; no return to the form; Back and Continue advance to Price |
 | `Price` | Shared Pro benefits/free content, confirmed offer, optional trial, purchase or free continuation | `onboardingPriceMode` decides Loading/Trial/Purchase/Continue/Skip from loaded facts; unavailable sales must not trap the user |
+
+The step list describes the full route. [OnboardingPriceMode](app/src/main/java/com/finnvek/knittools/ui/screens/onboarding/OnboardingPriceMode.kt) waits for readiness, skips Price for `PRO_PURCHASED`, and offers Continue for a running trial. An eligible unstarted trial takes precedence over a purchase quote. If the trial is unavailable, an available offer permits purchase, a pending product lookup waits and a terminal lack of an offer skips the step.
 
 `OnboardingDraft` persists ID, step, ordered Needs choices, craft and explicit-choice state, demo count/history/increment tally, raw form text, options visibility, copied PDF URI/name, created project ID, completion and pending-exit state in **`onboarding_state` DataStore**. Demo history keeps the last 100 states and uses the project's 99,999 start-count ceiling. Undo does not decrease the tally that revealed the return example. The draft also records whether the journey was skipped when that is known. Back can revisit Welcome from Craft. Welcome Skip finishes directly and declines only undecided purposes. Skip on a later step leads to Price. Leaving Price continues into the app.
 
@@ -291,9 +321,9 @@ Both dismissals live in the separate `onboarding_state` store. The reader notice
 
 ### Offline guide and contextual actions
 
-The bundled **How to Use KnitTools** guide has five topics and 26 items. Its topic keys, item strings, optional actions and `ProFeature` metadata belong to `GuideContent`; no website is needed to read it. Settings Info and the project overview footer open it. Root and topic routes are registered in both Settings and Projects, preserving the originating selected tab.
+The bundled **How to Use KnitTools** guide has 17 topics and 155 articles. [GuideContent.kt](app/src/main/java/com/finnvek/knittools/ui/screens/guide/GuideContent.kt) connects each article to localized steps, examples, related articles and actions. [GuideIllustrations.kt](app/src/main/java/com/finnvek/knittools/ui/screens/guide/GuideIllustrations.kt) uses read-only controls and sample data. All 14 locales include the offline [guide resources](app/src/main/res/values/strings_guide.xml). Search matches article text and localized terms on the device. Queries stay out of analytics.
 
-Guide actions open the existing counter/latest project, Tools, Library, My Yarn, Saved Patterns, Insights, Backup or Ravelry flow. A missing project falls back to Projects; an unknown topic falls back to the guide root. Asynchronous results are bound to the originating entry. Pro markers wait for initial entitlement readiness. Topic content uses shared hairline rows and typography within `ToolScreenScaffold`.
+Settings and the project overview footer both open the guide in the originating tab. Back restores the article or search results and scroll position. Project actions use the originating project when suitable. Without a target, users choose among eligible projects or can create one. Navigation checks the originating entry after asynchronous lookups. The guide is free to read. Pro markers wait for initial entitlement readiness and linked tools keep their normal access rules.
 
 Sources: [GuideContent.kt](app/src/main/java/com/finnvek/knittools/ui/screens/guide/GuideContent.kt), [GuideScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/guide/GuideScreen.kt), [GuideViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/guide/GuideViewModel.kt), [GuideNavigation.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/GuideNavigation.kt).
 
@@ -341,9 +371,11 @@ Project deletion collects the candidate files in the Room transaction and commit
 
 ### Main counter, target, history, and Undo
 
-**Next step.** On the counter, use Add next step to record where to resume. The pencil reopens the [editor](app/src/main/java/com/finnvek/knittools/ui/screens/counter/NextStepComponents.kt) to edit the instruction or mark it done. Cancel discards the draft. The [Projects Continue card](app/src/main/java/com/finnvek/knittools/ui/components/ContinueProjectCard.kt) shows the saved instruction and latest available project photo. Completing the step clears only the instruction.
+**Next step.** On the counter, use Add next step to record where to resume. The pencil reopens the [editor](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/counter/NextStepComponents.kt) to edit the instruction or mark it done. Cancel discards the draft. The [Projects Continue card](app/src/main/java/com/finnvek/knittools/ui/components/ContinueProjectCard.kt) shows the saved instruction and newest project photo when that image loads. Completing the step clears only the instruction.
 
 [CounterViewModel](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt) keeps the draft and the original value. [CounterRepository](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt) trims the text, rejects blank or oversized input, and uses the original value to guard both edits and completion. If the write fails or another edit won, the editor keeps the draft and reports the failure. The field belongs to the project and survives backup and restore independently of notes, reminders, counter readings and the numeric step size.
+
+`nextStep` is nullable text in `counter_projects`. The repository accepts 1–262,144 Kotlin string units after trimming (`BackupLimits.MAX_FIELD_CHARACTERS`). `updateNextStep` compares the expected text and project ID before writing. A general project edit preserves the current stored instruction. Marking a step done neither finishes the project nor appends a note. An older backup can restore with no instruction.
 
 The main workspace prioritizes the unit label, a large count, increase/decrease controls and Undo. The count label is Rows, Rounds, Repeats or custom text; craft-aware/localized display slots come from `CounterValueFormatter` and `MainCounterDisplayText`, not scattered hard-coded row strings.
 
@@ -362,6 +394,16 @@ Undo of a Reset that predates the active session updates the observed-row anchor
 The ViewModel can update the count optimistically. Post-write reads check project-selection, observation and action versions before publishing. If the write reports no change and the readback fails, the ViewModel can restore the last confirmed count and stitch for the same project while preserving the current step. It updates local repeat-section presentation and syncs the widget only from a fresh persisted read. Committed facts own history and celebrations.
 
 Counter History is a separate route with a project label, date grouping and locale/device time-format display. Missing/deleted project state leaves the route. The completed-session ceiling described below is not a limit on counter-history rows.
+
+#### Checking and correcting a count
+
+**Counter History → Lost count?** opens [CountRecoveryScreen](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryScreen.kt). The Counter actions sheet can add a hint below Counter History when a project photo with a recorded reading can be displayed. The comparison remains accessible from history even if there is no photo. This helps someone compare their work with a progress photo. Session recovery deals separately with uncertain elapsed time.
+
+1. [CountRecoveryViewModel](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryViewModel.kt) resolves the project and presents its current count, the newest available project photo and the events strictly after the photo timestamp. The photo query orders by `createdAt DESC, id DESC`. An unavailable newer file can be skipped. Opening the comparison photo enlarges it read-only. A missing photo and an empty event list have different messages.
+2. A saved photo reading of zero means unknown. A current count of zero is still displayed. The increase summary requires a known starting reading and an unbroken chain of increases from that reading to the current count, ordered by time then history ID. Gaps, decreases, resets and corrections suppress that inference. The user can still inspect the events. The app does not infer a historical unit from today's editable label or count stitches from pixels.
+3. **Correct count** accepts a different whole number from 0 to 2,147,483,647. Grouped input must round-trip through the current locale. The sheet previews the main change, clamped values for eligible linked counters and any stitch reset. Its one-unit controls are independent of the project's normal step size. Reviewing, editing and cancelling make no history entry.
+4. [CounterRepository.correctMainCounter](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt) rereads the active project, latest history ID, comparison photo and linked readings inside the transaction. The [comparison snapshot](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/domain/model/CountCorrection.kt) includes the label and current stitches. A changed snapshot or undecodable image prevents the write. A successful save records `correction` and the actual before/after counts, applies the normal linked, stitch and reading-line updates, and refreshes widgets after commit. Session accounting is restricted to that project.
+5. When the latest event is an eligible correction for this photo, **Undo correction** replaces the correction action. Undo checks the latest history ID, matching photo, expected count and confirmed stitches again. A later change cannot be silently undone in its place. [LinkedCounterDeltas](app/src/main/java/com/finnvek/knittools/data/local/LinkedCounterDeltas.kt) stores the optional `photoId` alongside numeric counter IDs in `linkedCounterDeltasJson`. Restore remaps that reference when the photo survives. The original photo reading remains unchanged.
 
 Sources: [CounterLogic.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/CounterLogic.kt), [CounterValueFormatter.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/CounterValueFormatter.kt), [CounterHistoryViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/counterhistory/CounterHistoryViewModel.kt), [CounterRepository.kt](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt).
 
@@ -468,7 +510,9 @@ Starting distinguishes Started, Already Active, Project Conflict, Missing Projec
 
 **History and metrics.** Session History supports project context and a delete menu. Completed history rows have no edit action; duration editing belongs to active-session recovery. Display minutes remain compatible with old rows, but calculations use exact `durationSeconds` and `rowsWorked`. New zone IDs preserve the original local day when a session is later viewed elsewhere; legacy null zones fall back to the current device zone. Cross-midnight splitting belongs to the metrics/Insights calculation, not a naive UTC-date grouping.
 
-Each new session stores its counter unit at Start and retains it through recovery, Stop, history and backup. Older sessions keep a null unit and display numbers alone. Insights displays a project unit only when all contributing sessions share it.
+**Unit at Start.** `CounterRepository` takes the resolved main-counter label when the session begins. `active_sessions.counterUnit` stores `ROWS`, `ROUNDS`, `REPEATS` or `CUSTOM:` followed by the custom name. Recovery retains that value. Finalization copies it to `sessions.counterUnit` even if the user has changed the project label in the meantime. Finalization clamps duration and net progress to nonnegative values. Display minutes round positive seconds up. A session with less than one second and no progress produces no history entry. The active timer contributes to Insights only after a completed session is saved.
+
+Migration 30→31 leaves both kinds of existing session without a unit. Missing or unrecognized units read as unknown. Session History labels the starting reading with the recorded unit when available. It adds the numeric end reading only when the count changed. With no unit, both readings are plain numbers. Changing the project label never reclassifies past work. Backup and restore preserve these distinctions. See [Working pace and recorded units](#working-pace-and-recorded-units), [CounterRepository.kt](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt), [ActiveSessionEntity.kt](app/src/main/java/com/finnvek/knittools/data/local/ActiveSessionEntity.kt), [SessionEntity.kt](app/src/main/java/com/finnvek/knittools/data/local/SessionEntity.kt) and [ActiveSessionMappers.kt](app/src/main/java/com/finnvek/knittools/data/local/ActiveSessionMappers.kt).
 
 Sources: [ActiveSessionTiming.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/ActiveSessionTiming.kt), [ActiveSessionResults.kt](app/src/main/java/com/finnvek/knittools/repository/ActiveSessionResults.kt), [SessionTimeSource.kt](app/src/main/java/com/finnvek/knittools/data/time/SessionTimeSource.kt), [SessionHistoryViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/session/SessionHistoryViewModel.kt), [SessionMetrics.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/SessionMetrics.kt).
 
@@ -498,7 +542,7 @@ A local PDF can have a null designer. Source labels and filenames are presentati
 
 A web pattern is free metadata. It creates no offline PDF or `project_documents` relation and has no backend import/Pro path. Attach/unlink/replacement/delete must preserve project PDF documents. `SavedPatternRepository` owns metadata edits and linked-title propagation; `CounterRepository.attachSavedPatternMetadata` / `unlinkSavedPatternMetadata` own transactional replacement and stale-action checks. Replacing linked metadata asks for confirmation against the observed expected saved-pattern ID.
 
-**Concurrent website edits.** Opening an existing link retains the title, designer, URL and `updatedAt` it was opened with. If another editor saves first, the next save loads the latest row and presents the two versions field by field. A field edited on just one side is preselected from that side. Equal values select the saved value. When both sides changed a field differently, the user must choose before Save becomes available. Each valid HTTP candidate shows its own warning. Dismissing the comparison returns to the draft. Its choices and version survive recreation. Saving validates the resulting fields against the displayed version. A third intervening edit triggers a fresh comparison. A deleted or incompatible row produces unavailable or noneditable feedback. [Field comparison](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditReview.kt), [editor state](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditorViewModel.kt), [editor UI](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditorScreen.kt)
+**Concurrent website edits.** If the initial edit lookup fails, Retry requests the saved pattern again. Opening an existing link retains the title, designer, URL and `updatedAt` it was opened with. If another editor saves first, the next save loads the latest row and presents the two versions field by field. A field edited on just one side is preselected from that side. Equal values select the saved value. When both sides changed a field differently, the user must choose before Save becomes available. Each valid HTTP candidate shows its own warning. Dismissing the comparison returns to the draft. Its choices and version survive recreation. Saving validates the resulting fields against the displayed version. A third intervening edit triggers a fresh comparison. A deleted or incompatible row produces unavailable or noneditable feedback. [Field comparison](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditReview.kt), [editor state](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditorViewModel.kt), [editor UI](app/src/main/java/com/finnvek/knittools/ui/screens/library/WebPatternEditorScreen.kt)
 
 **Remote cover images.** The thumbnail loader accepts a trimmed HTTPS URL up to 2,048 characters on a Ravelry image shard such as `images4.ravelrycache.com` or `images4-a.ravelrycache.com`. The numbered host may have a single-letter suffix. The authority permits the default port or explicit 443 and excludes user information. The Ktor client checks each outgoing request, including a redirect. An invalid or failed thumbnail disappears from the layout. This rule applies to thumbnail loading. Website links and selected PDF downloads have separate URL rules. [Thumbnail URL](app/src/main/java/com/finnvek/knittools/domain/model/PatternThumbnailUrl.kt), [network client filter](app/src/main/java/com/finnvek/knittools/data/remote/PatternThumbnailNetwork.kt)
 
@@ -510,7 +554,7 @@ A web pattern is free metadata. It creates no offline PDF or `project_documents`
 
 Pending URI and name are restorable through `SavedStateHandle` while the private file passes canonical-location checks. Busy guards prevent duplicate writes and dismissal during a write. A failed save retains the pending file for retry. Explicit discard and replacement use the shared reference check. Startup also handles abandoned staged copies as described under [import and cleanup](#import-and-cleanup-decision-points).
 
-**Shared text.** `PatternShareCoordinator` preserves one pending and one queued payload; duplicates are ignored and a third distinct payload returns Busy rather than overwriting pending work. Parsing permits at most one distinct canonical HTTP(S) URL. Bounds are 16 KiB text, 4 KiB subject, and 2,048-character URL. Empty, ambiguous, malformed, and overlong input have typed failures. Recognized Ravelry pattern URLs open the website flow; there is no automatic backend preview request.
+**Shared text.** `PatternShareCoordinator` preserves one pending and one queued payload; duplicates are ignored and a third distinct payload returns Busy rather than overwriting pending work. Parsing permits at most one distinct canonical HTTP(S) URL. The parser limits text to 16,384 UTF-16 units, the subject to 4,096 and a URL to 2,048. Adjacent bracketed links are evaluated separately. Canonicalization removes a trailing host dot and resolves path segments such as a single or double dot, including encoded dots, before checking for a Ravelry pattern. Empty, ambiguous, malformed, and overlong input have typed failures. Recognized Ravelry pattern URLs open the website flow; there is no automatic backend preview request.
 
 Sources: [SavedPatternRepository.kt](app/src/main/java/com/finnvek/knittools/repository/SavedPatternRepository.kt), [SavedPattern.kt](app/src/main/java/com/finnvek/knittools/domain/model/SavedPattern.kt), [ProjectDocumentRepository.kt](app/src/main/java/com/finnvek/knittools/repository/ProjectDocumentRepository.kt), [SavedPatternDetailScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/library/SavedPatternDetailScreen.kt), [WebPatternUrl.kt](app/src/main/java/com/finnvek/knittools/domain/model/WebPatternUrl.kt).
 
@@ -528,6 +572,8 @@ Sources: [SavedPatternRepository.kt](app/src/main/java/com/finnvek/knittools/rep
 
 ### PDF reading, annotations, and creation
 
+The PDF icon in the [Counter toolbar](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterScreenDecisions.kt) opens a readable primary PDF directly. It waits until the document and pattern results both belong to the selected project and restoration has finished. The click handler checks the target again. Switching projects or changing the primary document cannot redirect an old tap. The regular pattern action remains available for adding a document or resolving an unavailable file.
+
 **Reader controls.** The same top-bar component serves project and Library PDFs. Reading mode shows the document title with its accessibility focus target and opens the reading-guide settings from a dedicated toolbar icon. Mark up changes the title to the localized Mark up label and reveals annotation Undo/Redo and Done.
 
 | Control group | Project reader | Library reader |
@@ -542,6 +588,10 @@ The project reader's count buttons use the same step and counter operation as th
 The reader keeps a renderer bound to the active PDF URI and closes the owned instance on IO when the effect ends, including cancellation during setup. Rendered bitmaps are keyed by renderer and page. The toolbar, overlay visibility and editable gestures also check that annotation owner, project document ID and page match the display. The project and Library viewers apply the same display-context check.
 
 **Guides and calibration.** Project page, horizontal-line enabled/Y/follow state, vertical-guide enabled/X, and row mapping are persisted per document. Manual page/horizontal movement pauses follow without creating a marker. Only explicit row-marker and two-point calibration actions write mappings. Return-to-row and mapping changes recompute with zero row delta. Library horizontal/vertical guides are `rememberSaveable(patternUri)` state, with no project/saved-pattern schema path.
+
+**Align two rows.** Place the line at a known position and enter its number, then repeat at a different position. The prompts adapt to rows, rounds, repeats or a custom label. The [landscape bar](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/pattern/LandscapeRowCalibrationBar.kt) separates positioning from number entry so the chart stays visible. Saving the mapping leaves the project count unchanged. The feedback distinguishes active, paused and disabled following.
+
+The [reading-line handle](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternReadingLineHandle.kt) supports dragging and accessibility adjustments. The viewport places the label near the visible line and accounts for scrolling. A manual move pauses following. Ordinary scrolling must use the latest line position when the viewport settles. Library guide visibility changes can produce consented usage events. Moving a guide does not create a project mapping in the Library.
 
 The reading line uses the following priority when the app or widget commits a main-counter change. [RowMappingParser.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/RowMappingParser.kt)
 
@@ -572,6 +622,12 @@ A failed freehand write retains a retryable stroke with its original edit contex
 
 Sources: [PatternViewerScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternViewerScreen.kt), [PatternAnnotationViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternAnnotationViewModel.kt), [PatternAnnotationRepository.kt](app/src/main/java/com/finnvek/knittools/repository/PatternAnnotationRepository.kt), [PatternDocumentStorage.kt](app/src/main/java/com/finnvek/knittools/data/storage/PatternDocumentStorage.kt), [PdfPageRenderer.kt](app/src/main/java/com/finnvek/knittools/data/storage/PdfPageRenderer.kt).
 
+#### Reviewing images before PDF creation
+
+Open a staged camera or gallery image to check detail before attaching it. Pinch or use the zoom controls, pan to an edge and double-tap to fit the image again. Closing the preview returns to the list. A preview failure can be dismissed. A page flagged as invalid blocks conversion until removed. Reorder pages or remove individual pages there. Removing the last page returns to the import choices.
+
+**Straighten image** offers a grid, 90° left turns, fine adjustment from −15° to +15° in tenths of a degree and Restore original. Apply updates that page's preview and thumbnail. The [adjustment model](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/domain/model/PatternImageAdjustment.kt) normalizes whole turns and computes rotated bounds. The [import ViewModel](app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternImageImportViewModel.kt) keeps the adjustment with its staged page through reordering. [ImagePagePdfWriter](app/src/main/java/com/finnvek/knittools/data/storage/ImagePagePdfWriter.kt) renders the selected pages in visible order. Reviewing and rotating leave source bytes intact. The generated PDF, once attached, is a project document. There is no separate editable image layer in the PDF reader.
+
 **Page-change feedback.** The repository compares consecutive committed snapshots for the active document. An automatic page-change event requires the same document ID, following enabled, a changed count and a changed page. Initial loading, switching documents and moving the page alone produce no such event. In the Library reader, actual renderer page count determines when page navigation is available. Back in markup mode returns to reading mode before exiting the reader. [ProjectDocumentRepository.kt](app/src/main/java/com/finnvek/knittools/repository/ProjectDocumentRepository.kt), [reader instrumentation](app/src/androidTest/java/com/finnvek/knittools/ui/screens/pattern/PatternReadingAssistanceComposeTest.kt)
 
 **Annotation compatibility.** A geometry edit overlays the newly encoded fields onto the stored JSON object. Equal-length arrays merge element by element so unknown metadata on individual points survives moving and undoing an annotation. When an edit changes an array’s length, the new array replaces it. Page budgets and supported payload versions still apply. [PatternAnnotationPayloadCodec.kt](app/src/main/java/com/finnvek/knittools/domain/model/PatternAnnotationPayloadCodec.kt)
@@ -584,9 +640,9 @@ Sources: [PatternViewerScreen.kt](app/src/main/java/com/finnvek/knittools/ui/scr
 | Row-mapping JSON | 256 KiB, at most 4,096 markers; malformed entries handled independently, duplicate row/page keeps first, deterministic page/row order |
 | Annotation payload | Version 1, maximum 256 KiB UTF-8; freehand maximum 2,048 points |
 | Chart shape | Rows/columns 1–999, total at most 10,000 cells |
-| One layer/page | 256 annotations, 16,384 work units, 2 MiB payload total |
-| Unsafe legacy page | Bounded read/257th-row guard; reject whole unsafe editable/read surface without deleting stored data |
-| Combined selection | At most two visible layers, 512 annotations / 32,768 work; eraser mutates editable layer only |
+| One layer/page | Normally 256 annotations, with limits of 16,384 work units and 2 MiB of payload. A page containing only migrated freehand paths with no point lists can exceed the count cap within the work and byte limits. |
+| Bounded page reads | [PatternAnnotationDao](app/src/main/java/com/finnvek/knittools/data/local/PatternAnnotationDao.kt) probes at most 16,385 rows for count and payload size, then validates the loaded page. Unsafe pages are rejected as a whole without deleting stored rows. |
+| Selection | The project can display its overlay and the Library master. Hit testing checks the [page budget](app/src/main/java/com/finnvek/knittools/domain/model/PatternAnnotationPageBudget.kt) on its input. Only the editable layer can be erased. |
 | Hit testing | Deterministic highest z-index/ID within bounded geometry |
 | Undo/redo | 50 in-memory commands, context/stale guards |
 
@@ -671,11 +727,17 @@ The progress-photo viewer can share an image through `ACTION_SEND`, an app FileP
 
 ### Photos and yarn
 
-**Progress photos.** Project Photos captures/images are stored privately with row number, note, and creation time. Project Gallery and Library All Photos offer viewing and row menus; All Photos uses the shared project filter. The photo viewer is fully opaque. Capture-target creation and abandoned-target deletion belong to `ProgressPhotoRepository` / `CounterViewModel` on injected IO, not composables. New capture is gated; existing photos remain data. Notes are capped at 100 characters; image processing is bounded to a 1,920-pixel edge and JPEG quality 80.
+**Progress photos.** Project Photos stores each image privately with a counter reading, an optional note and the creation time. Project Gallery and Library All Photos offer viewing and row menus; All Photos uses the shared project filter. The photo viewer is fully opaque. Capture-target creation and abandoned-target deletion belong to `ProgressPhotoRepository` / `CounterViewModel` on injected IO, not composables. New capture requires Pro access. Previously saved photos remain accessible. Notes are capped at 100 characters; image processing is bounded to a 1,920-pixel edge and JPEG quality 80.
+
+[ProgressPhotoGrid](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/screens/counter/ProgressPhotoGrid.kt) is shared by the project gallery and Library All Photos. A browse hint explains that tapping opens the viewer. Adjacent cards reserve space for names and up to two lines of caption, then align the saved reading and localized date. Narrow cards can stack the metadata. The viewer keeps the reading and actions accessible while a long caption scrolls. Library selection and bulk deletion follow the visible project filter.
+
+[ProgressPhoto.recordedCount](app/src/main/java/com/finnvek/knittools/domain/model/ProgressPhoto.kt) treats zero as an absent historical reading. Other values are displayed as a localized count independent of subsequent project edits. The [Continue thumbnail](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/ui/components/ContinuePhotoThumbnail.kt) and [Lost count?](#checking-and-correcting-a-count) help resume work without changing the saved photo.
 
 Availability has three outcomes. A readable image is visible. A missing app-owned file or blank URI allows removal of its stale photo row. When an external file or content URI cannot be opened, the gallery filters it from the result but preserves the row so a later observation can show it again. [ProgressPhotoStorage.kt](app/src/main/java/com/finnvek/knittools/data/storage/ProgressPhotoStorage.kt) and [ProgressPhotoRepository.kt](app/src/main/java/com/finnvek/knittools/repository/ProgressPhotoRepository.kt)
 
 **My Yarn.** A yarn card stores brand/name/fiber, grams/length per skein, needle/gauge information, color/dye lot, weight category/care bitset, optional private photo, integer stash quantity, status, and optional project link. Status is In Stash, In Use, or Finished; unsupported stored values normalize to In Stash. Quantity defaults to one stash unit and is a nonnegative integer, not a meter/gram balance.
+
+**Inspecting a yarn photo.** On [Yarn Card detail](app/src/main/java/com/finnvek/knittools/ui/screens/yarncard/YarnCardDetailScreen.kt), an empty photo area offers Add. Tapping an existing image opens a fitted preview. Change launches the picker. Back closes the preview. Changing card or photo dismisses the old preview, and a failed image can still be replaced. Reopening starts fitted without the previous pan or zoom. A replacement becomes authoritative only after the repository saves it.
 
 New yarn-card creation requires `UNLIMITED_YARN`; there is no implemented numeric free-card allowance. Edits/existing cards remain supported after entitlement ends. Do not invent a free limit of several cards. Status uses `SegmentedToggle` below the name and a shared trailing status pill on list cards. Linked cards show the localized project line; redundant In Use decoration is hidden where that line already communicates it. Yarn weight uses eight standardized Ravelry labels plus editable imported/Other text. `StandardYarnWeight` no longer stores a `ply` hint, and `YarnWeightField` does not display one: a thickness category does not establish the yarn's strand construction. The persisted category labels remain unchanged.
 
@@ -731,6 +793,8 @@ Pattern-image limits are 20 pages, 25 MiB per image, 200 MiB per session, 1,800-
 
 ### Calculators and reference material
 
+**Calculator input.** Enter measurements and counts directly. The old instruction-paste button, parser and `INSTRUCTION_PASTE` entitlement have been removed. Copying a calculation result, receiving a shared website link and importing a PDF are separate operations.
+
 Tools presents local calculators plus Ravelry; Library's Reference section opens the reference pages. Calculator actions do not write Room, preferences, project notes, or network services. Copy writes plain text to the clipboard. Optional project context for Gauge is navigation context, not automatic project mutation.
 
 | Tool | Implemented calculation / behavior | Authority |
@@ -740,6 +804,7 @@ Tools presents local calculators plus Ravelry; Library's Reference section opens
 | Cast On | Canonical density from per-10-cm/per-4-inch gauge; rounds without a repeat, or chooses the nearest usable repeat from the unrounded exact body count; adds edge stitches afterward and reports alternatives/actual widths | `CastOnCalculator` |
 | Yarn Estimator | Positive finite total length, length/skein, grams/skein; raw exact skeins from division, display formatting separate; purchase count `ceil(total/lengthPerSkein)`, total grams from whole purchase count | `YarnEstimator` |
 | Needle Sizes | 38 metric rows from 1.5–25 mm; numbered Japanese 0–15 use their exact Clover diameters instead of nearby US/metric equivalents; metric-prefix or normalized exact regional search | `NeedleSizeData` |
+| Needle search examples | Metric prefixes are accepted. A decimal comma becomes a point, so `3,50` can match 3.5 mm. US sizes also use the normalized decimal form. UK/Canadian and Japanese identifiers use exact matching. | [NeedleSizeData](app/src/main/java/com/finnvek/knittools/domain/calculator/NeedleSizeData.kt) |
 | Size Charts | 46 body-measurement rows and 123 measurements, including 58 ranges; canonical cm and derived inches across Baby, Child/Youth, Women, Men, Head and Hand | `SizeChartData`, `SizeMeasurement` |
 | Abbreviations | Resource-backed localized meanings/descriptions and case-insensitive search; current knitting/crochet selector returns the same dataset | Abbreviation data/screen |
 | Chart Symbols | 24 resource-backed, code-drawn right-side reference symbols; four-/six-stitch cables have wider canvases; pattern-specific keys still take precedence | `ChartSymbolData`, `ChartSymbolScreen` |
@@ -772,13 +837,34 @@ Increase/Decrease validates arithmetic in wider integer types before converting 
 
 ### Insights
 
-Insights combines completed sessions, projects, and completion events into a single `InsightsUiState`. Repository flows expose loading explicitly; seeded empty lists cannot prematurely replace the skeleton. Heavy aggregation runs upstream on injected IO. Time, neutral counter progress and completion counts/history remain basic data views. Charts and the completion timeline use `INSIGHTS_CHARTS`; the project activity fabric additionally requires the All Time range. Streak has its own gate rather than hiding all Insights.
+Insights combines saved sessions, projects and completion events in `InsightsUiState`. Repository flows expose loading explicitly so seeded empty lists cannot replace the skeleton before Room emits. Aggregation runs upstream on injected IO. Time, progress, eligible row totals and pace, period comparisons and completion counts/history are basic features. `INSIGHTS_CHARTS` controls the activity chart, project fabric and completion timeline. `STREAK` controls streaks.
 
-The range selector offers All Time (default), This Week, and This Month; the project pill filters independently of Projects folders. Session metrics retain exact seconds/net counter deltas and each session's zone, including cross-midnight splitting. Internal `totalRows` uses wider arithmetic, but no session stores a historical counter unit. `InsightsViewModel` therefore always publishes `rowMetricsAvailable = false` and `MinutesPerRowDisplay.Unavailable`; `InsightsStatsRow` requires that availability flag before showing row/pace columns. This applies even to a currently Rows-labelled project and survives label changes/project filtering. Numeric aggregates and chart-bucket deltas remain available internally; project rows display `counter_progress_format`, not a rows plural. This is a data-provenance limit, not a Pro restriction. Empty ranges omit hero/stats/trend; absent completions omit that section.
+The title menu offers All Time (default), This Week and This Month. The project pill offers all projects or a single active or completed project independently of the Projects folder. `SavedStateHandle` retains the project and range. If the selected project disappears, the filter returns to all projects. The same selection determines whose sessions can affect working pace. A project with no contributing time cannot suppress another project's pace. With no time in range, the hero, statistics and trend are omitted. Completions can still appear independently.
 
-A selected project always has a Session History link, including when the current range contains no sessions. A stored session zone makes an exact `rowsWorked` value of zero meaningful even if Undo raised the ending counter. For older sessions with no zone and no recorded progress, the calculation falls back to a positive end-minus-start difference capped at `Int.MAX_VALUE`. [InsightsScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsScreen.kt), [SessionMetrics.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/SessionMetrics.kt)
+In the all-project view, each project’s signed progress uses its own recorded unit if every contributing session for that project agrees. This works for rounds, repeats and identical custom labels too. Missing or differing units give a signed number alone (`counter_step_delta`). A project can therefore show its unit even when the combined row statistics are hidden. Selecting one project replaces the mix with a last-worked note when there is time in range. The Session History link remains available even in an empty range. The last-worked date uses the latest session’s saved zone when available, falling back to the device zone.
 
-Active dates for the range stats are restricted to the selected range through **device today**; the streak uses every loaded active date through device today, because Insights loads the full session history for every range, even if an already completed instant falls on tomorrow in its stored session zone. The All Time presentation first date is clamped to today, preventing a reversed start/end range. Stored zones, session timestamps, exact seconds, duration totals and project filters are preserved. A future stored-zone date may therefore contribute duration without adding an active day or a visible future chart bucket.
+#### Working pace and recorded units
+
+**Free and Pro both show minutes per row.** A trial or purchase makes no difference to the data requirements. One eligible session is sufficient. Even one included second produces a positive display minute. Chart and streak thresholds do not apply.
+
+1. Select the saved sessions for the project filter. All Time has no lower cutoff. This Week begins on the first weekday of the app locale (system locale by default) and This Month on day one, relative to today on the device. Each cutoff is midnight in the session’s recorded zone, with the device zone as fallback. A session ending at the cutoff contributes nothing. For a session crossing it, `SessionMetrics` subtracts the rounded proportional shares of time and net progress before the cutoff. If a clock change at midnight repeats part of the previous date, that interval is excluded as well.
+2. Count only contributions with positive time. Positive `durationSeconds` takes precedence, followed by positive stored minutes converted to seconds. With neither, nonzero progress gets one second and zero progress gets none. A recorded zone makes even a zero `rowsWorked` authoritative. With no zone and zero recorded progress, legacy data uses the positive part of end minus start, capped at `Int.MAX_VALUE`.
+3. `InsightsSessionAccumulator` checks **every** contributing session, including those with zero progress. `allSessionsMeasureRows` requires a nonempty selection with `ROWS` throughout. `InsightsViewModel` passes this to `rowMetricsAvailable`. One session recorded in Rounds, Repeats, a custom unit (even one named “Rows”) or an unknown unit suppresses both the aggregate row count and pace. Filtering out the incompatible contribution can restore them.
+4. `InsightsScreen` includes the statistics section only when the range has positive display minutes. `InsightsStatsRow` shows the row total only for positive net rows with that flag set. Pace also requires a value from `MinutesPerRowFormatter`. Rows-only data can set the flag while net progress is zero or negative. In that case the formatter returns `Unavailable` and neither column appears. Time and other applicable statistics remain visible.
+
+The calculation divides **total included seconds by 60 and then by total net rows**. Each session contributes its time and progress before rounding. It rounds to the nearest whole minute, with half minutes rounding up. Below 30 seconds per row the rounded value would be zero, so the display uses `<1`. Exactly 30 seconds gives 1 minute and exactly 90 seconds gives 2. The visible measure is minutes per row.
+
+| Saved work in the selection | Result in Insights |
+| --- | --- |
+| 20 minutes for 10 rows and another 10 minutes for 0 rows, both recorded as Rows | 10 rows and 3 minutes per row. The second session adds time. |
+| The same work plus a timed Rounds session on another project | The combined row total and pace disappear. Selecting just the Rows project restores both. |
+| An older session with no unit plus a new Rows session on the same project | Changing the project label cannot supply the missing unit. A range containing only the new session can show pace. |
+
+The blanket suppression introduced in `84134f62` on October 30 applied before session units were recorded. `393e3801` restored conditional row statistics on December 7. The reference revision includes this change. See [SessionMetrics.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/SessionMetrics.kt), [InsightsSessionAccumulator.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsSessionAccumulator.kt), [InsightsViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsViewModel.kt), [MinutesPerRowFormatter.kt](app/src/main/java/com/finnvek/knittools/domain/calculator/MinutesPerRowFormatter.kt), [InsightsScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsScreen.kt) and [InsightsSections.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsSections.kt).
+
+#### Activity charts and completions
+
+Active dates for the range stats are restricted to the selected range through **device today**; the streak uses every loaded active date through device today, because Insights loads the full session history for every range, even if an already completed instant falls on tomorrow in its stored session zone. The All Time presentation first date is clamped to today, preventing a reversed start/end range. Stored zones, session timestamps, exact seconds, duration totals and project filters are preserved. The aggregate has no upper cutoff at device midnight. A saved session dated tomorrow in its own zone can therefore affect time, row eligibility and pace without adding an active day or a future chart bucket.
 
 | Range | Chart buckets |
 | --- | --- |
@@ -786,20 +872,22 @@ Active dates for the range stats are restricted to the selected range through **
 | This Month | First day of current month through today, daily |
 | All Time, no first session | Current-month daily axis |
 | All Time, under one month of history (also across a month boundary) | Daily from first session through today |
-| All Time, one month of history through six calendar months | Locale-aligned weekly buckets, maximum 26 |
-| All Time, beyond six months | Monthly buckets, maximum 12 |
+| All Time, at least one but less than six calendar months since the first session date | Locale-aligned weeks from the first session’s week through this week |
+| All Time, six calendar months or more | Monthly buckets, up to the latest 12 months. The display window does not truncate All Time totals. |
 
-Zero intervals remain in the axis; sparse work is not compressed into adjacent active-only columns. A meaningful chart needs positive total minutes and more than a single active bucket; `INSIGHTS_CHARTS` determines chart versus Pro prompt. Week/Month trend compares the matching previous period only if the baseline reaches 30 minutes, with integer-rounded percent change. Streak is independent: consecutive local active dates ending today or yesterday, plus best historical streak, gated by `STREAK`.
+The time chart retains empty intervals. It needs positive total minutes and at least two displayed buckets with positive minutes. Eligible users see the chart and Free users see a Pro prompt when that threshold is met. This threshold has no effect on working pace. The week/month trend compares the equivalent elapsed part of the previous period, capped at its end, if the baseline reaches 30 minutes. Percent change is rounded to an integer.
 
-The chart supports selection, tap/horizontal drag, previous/next accessibility actions, and a selected baseline marker. Labels are sparse (day maximum 5, week 4, month 6); today clearance applies beyond seven buckets. The 26-week project fabric uses locale week starts, code-drawn texture, and multiple project strips within an active date rather than one collapsed project color. Completion events include repeated complete/reopen cycles and use the selected project/period; their timeline follows `INSIGHTS_CHARTS`. Completion filtering accepts dates through the full current week/month end (All Time through LocalDate.MAX), and its axis can extend to an accepted future event; this differs from the session chart's normal through-today axis.
+With time in the selected range and `STREAK` access, the statistics show a current run of at least two consecutive active dates ending today or yesterday. Otherwise a best run of at least two days can appear. Streaks use the selected projects’ full history through today, including days before the chosen range.
 
-`InsightsRangeTitle` opens the range menu from the title, with a separate project filter. All Time can show project mix and the fabric when applicable. The streak stat can fall back to a meaningful best streak when the current streak is zero. Completion history has its own preview and Show More sheet. The completion timeline sizes buckets to the available width and uses horizontal scrolling when they do not fit. A completion can populate its section independently of recorded work time. [InsightsScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsScreen.kt), [InsightsSections.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsSections.kt) and [InsightsCompletionSection.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsCompletionSection.kt)
+The chart supports selection, tap/horizontal drag, previous/next accessibility actions, and a selected baseline marker. This Week labels every day through today. Other axes sample labels with a limit of five for days, four for weeks and six for months. A daily axis ending today explicitly labels Today and leaves extra room around it beyond seven buckets. The All Time project fabric has its own window of up to 26 locale-aligned weeks, including this week. It uses code-drawn texture and separate project strips for work on the same date. It starts no earlier than the first session’s week and needs chart access and at least one active date in that window. The time chart’s two-bucket threshold does not apply.
+
+Each completion counts, including another completion after reopening. The selected project and period filter both the count and history. The section appears when events exist, previews up to three and offers Show More for a longer history. The completion timeline requires `INSIGHTS_CHARTS` and at least two nonempty completion buckets. It sizes buckets to the available width and scrolls horizontally when necessary. Completions are accepted through the full current week or month end (All Time through `LocalDate.MAX`). Their axis can extend to an accepted future event. The session chart normally ends today. [InsightsCompletionSection.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsCompletionSection.kt)
 
 Sources: [InsightsViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsViewModel.kt), [InsightsSessionAccumulator.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsSessionAccumulator.kt), [InsightsChartModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsChartModel.kt), [InsightsProjectFabricModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/insights/InsightsProjectFabricModel.kt).
 
 ### Insights resource and consistency evidence
 
-Current `SessionDao` reads at most **256 rows per keyset query**. `CounterRepository` holds one Room transaction across session existence/project-activity facts, earliest local date and all history batches, folds/release batches, and publishes only a completed snapshot. Cancellation is checked per batch/session. Invalidation triggers replacement calculation; it does not create the consistent snapshot itself.
+Current `SessionDao` reads at most **256 rows per keyset query**. `CounterRepository` holds one Room transaction across session existence/project-activity facts, earliest local date and all history batches, aggregates each batch before releasing it, and publishes only a completed snapshot. Cancellation is checked per batch/session. Invalidation triggers replacement calculation; it does not create the consistent snapshot itself.
 
 `SessionDao` uses separate all-project and single-project queries for project activity, earliest session start and first-date batches. Activity summarizes each project by its latest session start. The first-date cursor orders by session ID and applies its timestamp bound before Kotlin resolves the stored zone. Both query variants feed the same Insights display rules. [SessionDao.kt](app/src/main/java/com/finnvek/knittools/data/local/SessionDao.kt)
 
@@ -813,7 +901,7 @@ Insights requests the full session history for the selected project scope in eve
 
 The Glance counter uses four responsive size declarations: 120×48, 120×80, 160×160 and 300×160 dp. Small layout becomes stacked at sufficient height; its card now uses zero vertical padding in every small-layout branch, avoiding the previous extra inset in the 120×48 normal-font layout. Medium/large show more project/target content. English widget name/description say Project Counter rather than Row Counter. All instances follow shared application-owned active-project state rather than independently configured project databases. The resolver accepts a still-active stored project, then falls back to the latest active project, or empty/default data.
 
-Widget actions go through the nonexported action receiver, wait for initial Pro/Billing loading before checking `WIDGET`, invoke the canonical repository count change, reread current state and refresh instances. Missing/completed projects are not countable. UI refresh failure is best effort after persistence, and a Pro-required widget opens a contextual prompt. Cold-start readiness waits are bounded. A previously confirmed purchase can supply access from the local ownership cache until a successful Play query updates it.
+Widget actions go through the nonexported action receiver, resolve `WIDGET` access through the bounded Pro readiness check, invoke the canonical repository count change, reread current state and refresh instances. Missing/completed projects are not countable. UI refresh failure is best effort after persistence, and a Pro-required widget opens a contextual prompt. Cold-start readiness waits are bounded. A previously confirmed purchase can supply access from the local ownership cache until a successful Play query updates it.
 
 The regular widget body opens the in-app counter via a nonexported launcher activity. Widget buttons keep the count-write path separate. After a committed count change, an IO failure in `replaceIfCurrent` is caught and the action still requests a refresh. Glance can then read the committed count from the repository.
 
@@ -821,9 +909,9 @@ Widget rendering distinguishes `ProActionAccess.Unknown` from `Locked` and colle
 
 `CounterWidgetPinHost.requestPin` tracks the request, and `hasInstalledWidgets` checks actual launcher IDs for trial progress. `CounterWidgetReceiver.onEnabled` reports the first enabled instance. `CounterWidgetActions` reports a count event after a changed repository result and active-project refresh. Widget telemetry waits up to one second for initial persisted analytics consent. The optimized driver's widget case is outside CI's configured two-method subset. [CounterWidgetPinHost.kt](app/src/main/java/com/finnvek/knittools/data/widget/CounterWidgetPinHost.kt), [CounterWidgetActions.kt](app/src/main/java/com/finnvek/knittools/widget/CounterWidgetActions.kt), and [OptimizedSmokeTest.kt](baselineprofile/src/benchmarkRelease/java/com/finnvek/knittools/baselineprofile/OptimizedSmokeTest.kt)
 
-General Settings contains Language, Theme, Haptic Feedback, Keep Screen Awake and Imperial Units. Pro contains entitlement/upgrade and Restore Purchases when not purchased. Data contains Backup & Restore. Info starts with the bundled How to Use KnitTools guide and external Help and Guide. Privacy shows independent usage and crash-report switches, a policy link and a summary, followed by the app version. Help is an external website action with browser failure handling. There is no general Ravelry account-management or cloud-sync settings page.
+General Settings contains Language, Theme, Haptic Feedback, Keep Screen Awake and Imperial Units. The KnitTools Pro row opens the Pro page in all states. Settings also offers Restore Purchases unless the status is Purchased. Data contains Backup & Restore. Info starts with the bundled How to Use KnitTools guide and external Help and Guide. Privacy shows independent usage and crash-report switches, a policy link and a summary, followed by the app version. Help is an external website action with browser failure handling. There is no general Ravelry account-management or cloud-sync settings page.
 
-KnitTools requests a Google Play rating after 20 successful main-counter actions, including Undo. The threshold counts actions, so a single change of five rows counts once. While the activity is resumed, it can make the request directly on the Counter screen. Returning to Projects is not a prerequisite. The manager stores the count and request flag in `review_state`, claims an eligible request atomically and releases the claim if the flow could not be launched. Once it calls Play to launch the flow, the flag stays set even if Play shows nothing. [Counter actions](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt), [activity trigger](app/src/main/java/com/finnvek/knittools/MainActivity.kt), [review manager](app/src/main/java/com/finnvek/knittools/pro/InAppReviewManager.kt)
+A Google Play rating request becomes eligible after 20 successful increments, decrements, resets or Undo actions through `CounterViewModel`. The project PDF reader uses that same path. Widget changes and the separate Lost count? correction flow do not increment the review counter. The threshold counts actions, so a single change of five rows counts once. While the activity is resumed, it can make the request directly on the Counter screen. Returning to Projects is not a prerequisite. The manager stores the count and request flag in `review_state`, claims an eligible request atomically and releases the claim if the flow could not be launched. Once it calls Play to launch the flow, the flag stays set even if Play shows nothing. [Counter actions](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt), [activity trigger](app/src/main/java/com/finnvek/knittools/MainActivity.kt), [review manager](app/src/main/java/com/finnvek/knittools/pro/InAppReviewManager.kt)
 
 Google Play supplies the rating card and controls its appearance. KnitTools controls when to request it and which app screen the user sees behind it. [Google Play design guidelines](https://developer.android.com/guide/playcore/in-app-review#design-guidelines)
 
@@ -900,7 +988,16 @@ A WebView session is not encrypted app-managed OAuth token storage. No native pa
 
 ### Entitlement model and feature gates
 
-[ProState.kt](app/src/main/java/com/finnvek/knittools/pro/ProState.kt) has one entitlement tier: active trial or purchased Pro. Status is `TRIAL_NOT_STARTED`, `TRIAL_ACTIVE`, `TRIAL_EXPIRED`, or `PRO_PURCHASED`. `ProState.hasFeature` normally opens all gates in debug through `BuildConfig.DEBUG`, without changing `isPro`, Play purchase state, trial state, or purchase claims. Isolated active-project-policy tests deliberately disable that override.
+[ProState](app/src/main/java/com/finnvek/knittools/pro/ProState.kt) exposes one set of 13 feature gates. [ProManager](app/src/main/java/com/finnvek/knittools/pro/ProManager.kt) resolves the following states in order. The first matching state wins.
+
+| Status | Source and lifetime | Result |
+| --- | --- | --- |
+| `PRO_PURCHASED` | Play ownership, including the existing local ownership cache while Play refreshes | Pro access. Takes precedence over the trial. |
+| `TRIAL_ACTIVE` | The user started the personal 14-day trial and its clock is valid | Pro access for the remaining trial period |
+| `TRIAL_NOT_STARTED` | No previous trial start | Free policy and an eligible trial offer |
+| `TRIAL_EXPIRED` | A previous trial is no longer active | Free policy with continued access to eligible existing content |
+
+`hasPermanentAccess` reflects Play ownership. `isPro` also includes an active trial. In ordinary debug builds `hasFeature` separately unlocks the gates without changing the state, purchase record or trial clock. The isolated active-policy tests disable that debug override.
 
 | `ProFeature` | Admission / access behavior |
 | --- | --- |
@@ -914,11 +1011,11 @@ A WebView session is not encrypted app-managed OAuth token storage. No native pa
 | `SHAPING_COUNTER` | Shaping-counter creation in addition to extra-counter admission |
 | `REPEAT_SECTION` | Repeat-section creation in addition to extra-counter admission |
 | `PATTERN_CAMERA_SCAN` | Camera and gallery photo-to-PDF creation; name is internal, user copy says photo/PDF |
-| `INSIGHTS_CHARTS` | Meaningful activity charts and completion timeline |
+| `INSIGHTS_CHARTS` | Activity chart, All Time project fabric and completion timeline. Basic totals, eligible minutes per row and completion history remain free. |
 | `STREAK` | Current/best streak access |
 | `UNLIMITED_YARN` | New Library yarn-card creation; no numeric free-card allowance |
 
-Ordinary main counting, basic session/completion data, folders, web-pattern metadata, project usage, PDF import/reading, bookmarks, and local backup are not globally hidden behind Pro. Annotation code inspected here has no separate annotation Pro gate.
+Ordinary main counting, saved session time, [eligible row totals and pace](#working-pace-and-recorded-units), basic completion data, folders, web-pattern metadata, project usage, PDF import/reading, bookmarks, and local backup are not globally hidden behind Pro. Annotation code inspected here has no separate annotation Pro gate.
 
 Onboarding Phase 7 centralizes action presentation in `proActionAccess` and `ProMarker`. Marker readiness uses `ProManager.initialStateReady`, independently of existing `initialControlsReady`. Project creation/reactivation and Save PDF use the unfiltered active count; notes and the compact counter retain their monotonic-use exceptions. Resolver values are computed in each owning composable and reused for action semantics. `ProMarkerDimens` and light/dark `proMarkerContainer`, `proMarkerContent`, and `proMarkerStitch` tokens define the shared woven label.
 
@@ -933,15 +1030,17 @@ Markers sit on Add actions, including Projects, overview, notes, photos, yarn, c
 
 Existing data is retained when trial/purchase access ends. Notes/secondary access specifically uses persisted monotonic flags; existing counters, yarn cards and stored content remain distinct from creating new gated content. Reactivation/new-project limits are still repository-enforced. A UI Pro badge or an already-open sheet is not enforcement.
 
-[ProManager.kt](app/src/main/java/com/finnvek/knittools/pro/ProManager.kt) combines trial/billing readiness and state. `hasFeatureAfterInitialLoad` waits for Pro and Billing initial readiness (each bounded at two seconds) before widget decisions, avoiding failure from the default pre-load state. A timeout remains a real uncertainty/failure path, not live Play proof.
+`ProManager` distinguishes `initialStateReady` from `initialControlsReady`. The former waits for available entitlement facts and a ready ownership result, while the latter can also accept a failed query so the UI can offer recovery. `featureAccessAfterInitialLoad` uses a single two-second timeout for the initial wait, including any needed Billing wait. It evaluates the current state afterward. Widgets can observe later access changes through `featureAccessFlow`.
 
 ### Pro presentation and trial journey
 
-The Pro page is an editorial, cardless screen in this order: fixed-height craft illustration, heading and real personal facts when available, status pill, stitched `LaunchPriceTag` with the purchase action inside, outlined trial action, Pro Adds, trial journey, compact expandable Free Forever, and Restore purchases last. The illustration shrinks or disappears in short windows. A valid launch quote can show its original price, computed saving and deadline; those values come from Play rather than a hard-coded currency/discount. The expired-trial body appears only for expired status. Contextual prompts lead with the feature benefit and explain that the user-started 14-day trial requires no payment method and never becomes a charge. Purchased users do not receive an onboarding upsell; presentation uses loaded `ProStatus`, not debug feature unlock.
+The Pro page is an editorial, cardless screen in this order: fixed-height craft illustration, heading and real personal facts when available, status pill, stitched `LaunchPriceTag` with the purchase action inside, outlined trial action, Pro Adds, trial journey, compact expandable Free Forever and Restore purchases when ready. The illustration shrinks or disappears in short windows. A valid launch quote can show its original price, computed saving and deadline; those values come from Play rather than a hard-coded currency/discount. The expired-trial body appears only for expired status. Contextual prompts lead with the feature benefit and explain that the user-started 14-day trial requires no payment method and never becomes a charge. Users who own Pro do not receive an onboarding upsell; presentation uses loaded `ProStatus`, not debug feature unlock.
 
 `ProPriceDetails` supplies the same quote to Pro, contextual prompts and the trial-ended notice. The isolated onboarding preview may supply a simulated offer and local purchase dialog; it is not evidence of a real product, Play price or successful purchase. Missing product/price data does not disable an otherwise eligible local trial or free use. The planned launch campaign is one calendar month after actual public release in Europe/Helsinki; the public release date remains unset in repository instructions. The personal 14-day trial is independent and does not reserve a launch price.
 
-Settings → KnitTools Pro → Enter demo code grants reusable demonstration access on this installation, including after a restart. Exit Pro demo returns to the actual trial or Play purchase status. The credential is distributed privately in Play Console. The demo uses the normal Pro feature gates and never records a purchase or starts a trial.
+**After closed testing.** New builds use the normal Free limits, explicit 14-day trial and Google Play ownership. The app has no local redemption field and ignores earlier demo markers. Installing an update preserves existing projects and purchases.
+
+**Individual gift.** Use a single-use Google Play promotion for the one-time product `knittools_pro`. Share the unused code privately with the intended recipient. After redemption the existing billing flow checks Play ownership on resume or through Restore purchases. No shared key is packaged with the app.
 
 
 The Pro page and Settings display a known `TRIAL_ACTIVE` state while Play purchase readiness is unresolved. `ProPurchaseSection` renders the trial status pill before its loading or purchase-query-error branch, and Settings uses the same readiness-or-active-trial condition for its status text. Purchase readiness continues to govern paid offer and purchase presentation. The November 14 Maestro flow covers both surfaces and restart with Play purchase information unavailable. [ProUpgradeScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/pro/ProUpgradeScreen.kt), [SettingsScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/settings/SettingsScreen.kt), and [Maestro testing](#maestro-visible-ui-flows)
@@ -1002,7 +1101,7 @@ Purchase queries check both client identity and request generation. A failed que
 
 The creation form can check access before submitting. Ordinary project creation, imported-PDF creation and reopening also resolve additional-project access before waiting for a Room transaction. Inside the transaction the repository checks current entitlement and the active-project count. With zero active projects the Free path can proceed. Creating a new yarn card, including from a project note, similarly waits outside the write transaction and rechecks current access inside it. Existing cards use their own edit path. A stale enabled control on screen cannot authorize those writes. [CounterRepository.kt](app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt), [YarnCardRepository.kt](app/src/main/java/com/finnvek/knittools/repository/YarnCardRepository.kt) and [ProjectYarnNoteRepository.kt](app/src/main/java/com/finnvek/knittools/repository/ProjectYarnNoteRepository.kt)
 
-The feature enum names use cases, not separate paid tiers. `hasFeature` currently returns the same trial/purchased decision for each feature, plus the debug-only override. There is no subscription renewal state or per-feature Play SKU.
+The feature enum names use cases, not separate paid tiers. `hasFeature` currently returns the same trial or purchase decision for each feature, plus the debug-only override. There is no subscription renewal state or per-feature Play SKU.
 
 | Operation after trial/Pro ends | Current policy |
 | --- | --- |
@@ -1014,7 +1113,8 @@ The feature enum names use cases, not separate paid tiers. `hasFeature` currentl
 | Edit existing yarn metadata, quantities/photos/links | Existing card remains; creating a new Library card requires `UNLIMITED_YARN` |
 | Maintain project yarn notes / usage amounts / folders / backup | No separate Pro gate for these local data operations |
 | Create reminder/photo/image-PDF or use widget | Owning operation checks the corresponding feature/admitted action |
-| View advanced Insights charts/timeline or streak | Presentation follows `INSIGHTS_CHARTS` / `STREAK`; underlying basic records are preserved |
+| Review time, progress and working pace | Still available on Free. The selected sessions determine whether row totals and minutes per row can be shown. |
+| View the activity chart, project fabric, completion timeline or streak | `INSIGHTS_CHARTS` and `STREAK` control these presentations. The underlying records are preserved. |
 
 Contextual prompts retain pending user actions so that a successful trial activation can resume the requested operation. A stored admission for an in-flight camera/photo/editor action has a narrow initiating context; it is not permission to bypass unrelated future creation checks. UI badges and debug feature unlock must never be described as a real Play purchase.
 
@@ -1024,9 +1124,11 @@ Contextual prompts retain pending user actions so that a successful trial activa
 
 [BackupScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupScreen.kt) and [BackupViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupViewModel.kt) expose user-selected SAF export and import preview. Confirmed restore **replaces all current project data**; it is not a merge. Preview/confirmation state is separate from a live mutation.
 
-[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2, schema 32 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
+[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2 (version 2 when distinct PDF sources share a content path), schema 33 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
 
-The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–32**. Older project rows may omit `nextStep`, which restores as null. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
+The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–33**. Archives from before schema 31 can lack `counterUnit` in both active and completed sessions. Those units remain unknown after restore. A pre-32 project can omit `nextStep`, which restores as null. Photos from earlier versions retain a null history boundary. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
+
+For a correction, [BackupIdentityMap](app/src/main/java/com/finnvek/knittools/data/backup/BackupIdentityMap.kt) translates the photo reference separately from the linked counters. If there is no replacement photo ID the optional reference is omitted. Blank imported `nextStep` text becomes null. The [private chart editor](#colourwork-chart-editor-in-development) has a separate experimental extension. Its newer backup data versions are outside this reader’s accepted range.
 
 Included: 18 of the 20 tables, durable referenced PDFs, progress photos and yarn photos, relationships, annotation payloads, mappings/bookmarks, folders/usage/completions, and active-session recovery state. Excluded: onboarding draft and ordinary project creation receipts, preferences/language/theme/consent, trial/Play state, credentials/WebView cookies, widget configurations/launch tokens, caches/pending capture sessions, diagnostics, and raw SQLite files. Destination settings remain destination-owned.
 
@@ -1057,9 +1159,9 @@ ZIP validation cross-checks local and central names, flags, method, sizes and CR
 
 Export freezes/stages external content before the locked database/private-file snapshot. This is **not one simultaneous snapshot across arbitrary external providers and Room**. A newly referenced external file not prestaged causes failure rather than being silently omitted. Database transaction, `PatternFileReferenceCoordinator`, yarn-photo coordination, and the backup mutex preserve the app-owned boundary.
 
-A fully validated private archive precedes destination copy. The SAF provider can fail/retain a partial output. `BackupProviderIo` reserves a singleton atomic operation across reads/writes, rejects concurrent work before opening a descriptor, and owns its worker plus abort jobs. Daemon provider workers/closers and a watchdog are bounded by operation ownership rather than a broad application thread kill.
+A fully validated private archive precedes the destination copy. The SAF provider can fail or retain partial output. At `67ce9478`, `ContentResolverBackupProviderIo` shares two transfer slots across reads and writes, including document transfers using this implementation. At most one transfer per URI authority is admitted. A second request for the same authority or a third concurrent transfer fails before the provider descriptor opens. These are provider limits, independent of the backup screen’s operation state. Optional metadata lookup and cleanup each have a separate single slot and a two-second timeout.
 
-The no-progress timeout is **30 seconds per blocking open/read/write/flush/close**. Positive-byte progress resets it; zero-byte reads do not. Stream chunks are 64 KiB. Cancellation signals the provider and closes the descriptor; NonCancellable cleanup waits for owned worker completion before rethrowing. A provider that ignores cancellation/close can retain the reservation until process restart. This is not a guaranteed whole-operation deadline or guaranteed termination of hostile provider code.
+The transfer watchdog allows **30 seconds without progress** during provider calls, including open, read, write, flush and close. Positive byte progress resets the deadline. Zero-byte reads do not. The buffer is 64 KiB. Cancellation requests provider cancellation and descriptor closure and propagates to the caller without waiting for a stalled provider to exit. The slot and authority remain reserved until the worker and any pending abort tasks finish. A provider that ignores cancellation can retain capacity until process restart. The timeout does not bound the duration of a complete backup.
 
 Before staging a backup, the export path records whether the selected destination is verifiably empty. A failed export, including cancellation, attempts to delete that initially empty destination. An unknown provider size does not establish emptiness. The writer rejects a known canonical file alias of its private source before opening the destination for truncation. Transfer failure signals an error when closing a provider descriptor. A provider can retain partial output or decline deletion. [BackupProviderIo.kt](app/src/main/java/com/finnvek/knittools/data/backup/BackupProviderIo.kt) and [IncompleteDestination.kt](app/src/main/java/com/finnvek/knittools/data/storage/IncompleteDestination.kt)
 
@@ -1098,7 +1200,7 @@ Any installed SAF provider may let users manually select a local/cloud file for 
 | `BackupFiles` | Five durable URI columns, hash-deduplicated payloads and versioned references for distinct PDFs with identical bytes |
 | `BackupIdentityMap` | Fresh identities, FK/soft-link/document-key/chart-counter rewriting and sequence reservation |
 | `BackupRestoreFiles` | Fresh file plan, durable journal, publication and reference-aware post-commit cleanup |
-| `BackupProviderIo` | Android descriptor ownership, single-operation admission, progress deadlines and cancellation |
+| `BackupProviderIo` | Android descriptor ownership, two transfer slots with one transfer per authority, progress deadlines and cancellation |
 | `BackupViewModel` | UI phases, selection UUID, preview lifetime, confirmation, user-visible result and back/cancel policy |
 
 The five URI columns are `counter_projects.patternUri` (compatibility), `saved_patterns.localPdfUri`, `project_documents.localPdfUri`, `progress_photos.photoUri` and `yarn_cards.photoUri`. Export enumerates references rather than copying entire directories. A missing required referenced file fails the operation; unused/orphan files are excluded.
@@ -1128,6 +1230,7 @@ A successful export is a validated local archive followed by a completed provide
 | `pattern_viewer/{projectId}?selectedProjectDocumentId={selectedProjectDocumentId}` | Projects; required project Long, optional document Long default `-1` | Project document reader; active/primary resolution when optional selection is absent |
 | `session_history/{projectId}` | Registered in Projects and Insights; required Long | Project session history with route-owned ViewModel |
 | `counter_history/{projectId}` | Projects; required Long | Main-counter audit history |
+| `count_recovery/{projectId}` | Projects, required positive Long | Counter History → Lost count? opens photo comparison. Correct count is a sheet on this route. Invalid or missing project state cannot target another project. |
 | `notes_editor/{projectId}` | Projects; required Long | Full-screen local editor |
 | `gauge?projectId={projectId}` | Registered in Projects and Tools; optional nullable string | Measurements/Gauge with optional project context; bare `gauge` is valid |
 | `library` | Library | Library hub |
@@ -1162,7 +1265,7 @@ The web editor accepts manual/share context without an entity ID, project contex
 - Tab switching uses single-top navigation, saved/restored tab state, and pop-up-to the root start destination. Selecting the current tab is a no-op. Successful replacement restore clears saved tab stacks and resets to Projects so stale pre-restore IDs cannot select restored content.
 - Project overview and Counter share the Projects-scoped `CounterViewModel`; matching reciprocal navigation reuses a previous destination for the same project where possible. This is not a second independent project editor.
 - Counter selection is asynchronous. A Counter back-stack entry retains its intended project ID, restores that project if shared ViewModel selection changed, and waits for a matching result before rendering. Missing projects fall back to Projects. Project overview returns to an existing Counter entry only when it belongs to the same project. PDF and annotation ViewModels are route-scoped and follow the document/layer context.
-- Bottom navigation is hidden for Pro Upgrade, Ravelry, project/Library PDF readers, Notes, Web Pattern Editor, and Backup. It stays visible on the other registered screens, including overview, Counter, calculators, and histories.
+- Both the navigation bar and rail are hidden for Pro Upgrade, Ravelry, project and Library PDF readers, Notes, Lost count?, Web Pattern Editor and Backup. They remain available on overview, Counter, calculators, Counter History and Session History. [TopLevelNavigation.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/TopLevelNavigation.kt)
 - Ravelry system Back first uses WebView history when available; its toolbar Back exits the route. PDF Back respects active reading/markup behavior. Sheet/dialog dismissal follows pending/busy state rather than always cancelling in-flight persistence.
 - List selection in Saved Patterns, My Yarn, and All Photos is cleared when leaving its route. Folder state and global completed visibility have the different lifetimes described above.
 - Incoming-PDF and Library attachment success open the overview. The web editor's Open Project completion also calls `openProjectOverview`; the Yarn detail's linked-project action and Insights project actions use the internal counter-launch path. Do not assume every attachment-related action has the same destination.
@@ -1172,6 +1275,8 @@ The web editor accepts manual/share context without an entity ID, project contex
 `MainActivity` is an exported single-top activity with launcher, PDF Open/Share, and `ACTION_SEND text/plain` filters. `onNewIntent` routes through the same incoming handlers. PDF handling resets the consumed intent action to `ACTION_MAIN`, clears data/type/`EXTRA_STREAM`, and tracks consumption separately from the mutable Intent, because Activity restoration can supply the original system Intent again. There is no registered native Ravelry OAuth completion URI.
 
 PDF acceptance checks explicit/resolved MIME for VIEW, or PDF SEND with a stream. Text sharing is bounded before its browser/editor decision. A PDF or text share reaches its own handler independently of counter-launch extras. Ordinary widget taps enter `WidgetCounterLaunchActivity`, a nonexported relay issuing a fresh one-time launch ID on IO per tap. `CounterLaunchTokenStore` caps the store at 100 IDs with a 24-hour TTL. Issue and consume require successful preference persistence; on commit failure the store attempts to restore its preceding state. Issue failure opens the regular activity without a counter request. The token authorizes a navigation request, and project selection separately resolves the ID through Room.
+
+[CounterLaunchValidation](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/CounterLaunchValidation.kt) owns the pending validation across activity recreation. A request requires the open-counter flag and a nonblank launch ID. An already handled ID returns before token storage is read. For a fresh request the token store records a receipt bound to the activity attempt and requested project. Recreation can resume that same attempt. An unrelated attempt cannot replay its token. A new launch ID is validated even for the same project.
 
 The entry points are [MainActivity.kt](app/src/main/java/com/finnvek/knittools/MainActivity.kt), [WidgetCounterLaunchActivity.kt](app/src/main/java/com/finnvek/knittools/widget/WidgetCounterLaunchActivity.kt), [CounterLaunchRequest.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/CounterLaunchRequest.kt), [CounterLaunchTokenStore.kt](app/src/main/java/com/finnvek/knittools/data/storage/CounterLaunchTokenStore.kt), [CounterDestination.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/CounterDestination.kt), and the [app manifest](app/src/main/AndroidManifest.xml).
 
@@ -1222,7 +1327,7 @@ During async selection the route checks its originating back-stack entry before 
 
 The implemented visual identity uses warm parchment/light olive surfaces or dark olive surfaces, an orange main action, condensed readable type, stitch graphics, and fabric textures. Current layouts take precedence over older Fable/Projects design plans; the product guidance calls this “70s Craft Revival.” [CLAUDE.md](CLAUDE.md) supplies product/visual guidance; code owns actual rendering.
 
-[KnitToolsTheme in Theme.kt](app/src/main/java/com/finnvek/knittools/ui/theme/Theme.kt) provides Material 3 plus project-specific extended colors. Light is the preference default; Light, Dark, and System are selectable. Colors are fixed project palettes, not wallpaper-derived dynamic color. Use semantic tokens instead of scattering raw colors.
+[KnitToolsTheme in Theme.kt](app/src/main/java/com/finnvek/knittools/ui/theme/Theme.kt) provides Material 3 plus project-specific extended colors. System is the default. Users can also select Light or Dark. Colors are fixed project palettes, not wallpaper-derived dynamic color. Use semantic tokens instead of scattering raw colors.
 
 ### Palette and semantic colors
 
@@ -1268,6 +1373,8 @@ The implemented visual identity uses warm parchment/light olive surfaces or dark
 | Neutral yarn | `#4A4A38` | `#BDB69A` |
 | Empty activity cell | `#464633` | `#AFA98C` |
 | Low activity intensity | Secondary muted | `#B8C47A` |
+| Inactive slider track | `#6A6A54` | `#827A61` |
+| Yarn action container | Transparent | Light background |
 
 `selectedCardContainer` uses primary at 7% alpha. Table header uses dark surface-highest/light card container. Dark activity intensity uses SecondaryMuted/Secondary/Tertiary/PrimaryContainer; light uses LightActivityLow/Secondary/Tertiary/Primary. Status messages use the readable primary for information, secondary for success and the theme error color for failure. The icon and optional title share that foreground. Body copy uses on-surface-variant and the container announces updates as a polite live region. [StatusMessage.kt](app/src/main/java/com/finnvek/knittools/ui/components/StatusMessage.kt)
 
@@ -1293,7 +1400,9 @@ The deterministic project/yarn palette in `YarnColorPalette` has eight slots. Da
 | Body large / medium / small | 16 Regular / 14 Regular / 12 Regular sp | `0.5` / `0.25` / `0.4 sp` |
 | Label large / medium / small | 14 SemiBold / 12 SemiBold / 11 SemiBold sp | `0.1` / `0.5` / `1.5 sp` |
 
-Project-card name is 18 sp; Continue count 22 sp Bold; extra-counter name 17 sp and value headline-medium Bold. Project names are never uppercased. `SectionLabel` uppercases ordinary section labels; `ProjectNameLabel` preserves user content. Main counter fits from 115 sp down to 48 sp with bounded fitting iterations. Insights hero is 76 sp ExtraBold (minimum 52), secondary 46 Bold, units 26/20; stat values 20 Bold (minimum 14), axis 13. Width fitting is implemented behavior, not proof that all locale/font combinations remain comfortably readable.
+Project-card name is 18 sp; Continue count 22 sp Bold; extra-counter name 17 sp and value headline-medium Bold. Project names are never uppercased. `SectionLabel` uppercases ordinary section labels; `ProjectNameLabel` preserves user content. Main counter fits from 115 sp down to 48 sp with bounded fitting iterations. Insights hero is 76 sp ExtraBold (minimum 52), secondary 46 Bold, units 26/20; stat values 20 Bold (minimum 14), axis 14. Width fitting is implemented behavior, not proof that all locale/font combinations remain comfortably readable.
+
+Shared roles in `Type.kt` include `sectionHeading` at 14 sp with 1 sp tracking, `referenceTerm` and `yarnItemName` at 18 sp, `photoCount` at 16 sp SemiBold and `proMarkerLabel` at 12 sp. Project yarn actions share a label inset. The full yarn note remains editable even when the list preview is shortened. The Counter title permits two lines in regular height and one in compact height. The Continue thumbnail uses a 64 dp slot.
 
 [Shapes.kt](app/src/main/java/com/finnvek/knittools/ui/theme/Shapes.kt) uses 8/12/16 dp small/medium/large radii. Pills use 50% rounding; overview hero is 24 dp. Shared spacing is 4/8/12 dp, common content padding 16/24 dp, icons 20 dp. [ComponentDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/ComponentDimens.kt), [CounterDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/CounterDimens.kt), [ProjectListDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/ProjectListDimens.kt), [ProjectOverviewDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/ProjectOverviewDimens.kt), and [InsightsDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/InsightsDimens.kt) own screen constants.
 
@@ -1340,7 +1449,7 @@ Counter content tiles use two-plus-two-plus-one at narrow width and three-plus-t
 
 Below 480 dp of content height, the shared illustration helper caps height at the smaller of the regular height and 84 dp. It hides the illustration at that height when the font scale exceeds the compact threshold, or at any font scale below 360 dp. Short onboarding price actions can sit side by side. Short PDF viewers use 48 dp top bars and reduced bottom padding; annotation palettes are capped at Form width. [AdaptiveLayout.kt](app/src/main/java/com/finnvek/knittools/ui/layout/AdaptiveLayout.kt), [CounterHeroLayout.kt](app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterHeroLayout.kt), [FontScaleThresholds.kt](app/src/main/java/com/finnvek/knittools/ui/theme/FontScaleThresholds.kt) and screen dimension owners define the exact rules.
 
-The five top-level destinations use icons and localized uppercase labels. Selected icons use the primary color, and selected label text uses the theme's `primaryReadable` in the tall bar, short bar and rail. Inactive content uses its semantic colors. The Material indicator uses the navigation container color. Shared label measurement considers the translated labels, reduces size in 0.5 sp steps to the configured minimum, and falls back to single-line ellipsis. Check both theme palettes and the actual measured navigation container when changing these labels. [KnitToolsBottomBar.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/KnitToolsBottomBar.kt) and [KnitToolsNavigationRail.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/KnitToolsNavigationRail.kt)
+The five top-level destinations use icons and localized uppercase labels. Selected icons use the primary color, and selected label text uses the theme's `primaryReadable` in the tall bar, short bar and rail. Inactive content uses its semantic colors. The Material indicator uses the navigation container color. Bottom-bar labels start at 13 sp with zero added letter spacing. Measurement tries a common size in 0.5 sp steps down to 11 sp. The regular bar can distribute widths according to the measured labels. The short bar places icons inline only when the labels fit beside them. [KnitToolsBottomBar.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/KnitToolsBottomBar.kt) and [KnitToolsNavigationRail.kt](app/src/main/java/com/finnvek/knittools/ui/navigation/KnitToolsNavigationRail.kt)
 
 Image-backed controls expose Button roles and localized descriptions; decorative image/glyph descriptions are null. `LabeledCounterImageButton` keeps the clickable action before `clearAndSetSemantics` so the combined label/Pro badge does not remove activation. Form fields use keyboard/IME and focus handling through their shared components; route changes, sheet closure, and picker outcomes are state-owned. Custom chart selection exposes next/previous actions. Gesture-based PDF editing, viewport focus after bookmark jumps, and system Back require runtime testing beyond semantics inspection.
 
@@ -1365,12 +1474,12 @@ The markup palette uses the shared Form-width cap. The project PDF bottom bar me
 | Onboarding | Welcome → Craft → Needs → Counter → Toolbox → Project → Ready → Price | Persisted draft and transactional creation receipt; shared illustrations/forms/price sections; explicit free exit |
 | Projects | Folder title selector, Continue hero, active/completed sections, tonal `ProjectCard` list/grid, New Project image pill and optional backup notice | SQL ordering, measured grid/add placement and selection use the same project rows. Backup visibility uses the unfiltered project set |
 | Project overview | Transparent top bar, latest photo or 96 dp fabric placeholder, name/status, Continue card, hairline sections | Photo hero 210 dp; project name is not uppercased; menu owns lifecycle/manage actions |
-| Counter | Session strip, fitted main count, image plus/minus, Undo and central ×N step editor. Supporting controls can move below the hero | Count feedback stays with the hero. Five content tiles, extra counters and reminder surfaces follow |
+| Counter | Session strip, fitted main count, image plus/minus, Undo and central ×N step editor, Next step and an optional primary PDF shortcut. Supporting controls can move below the hero | Count feedback stays with the hero. Five content tiles, extra counters and reminder surfaces follow |
 | Saved Pattern detail | Name/designer, one primary open action, source and project sections, edit/delete overflow | PDF, web and retained Ravelry data choose actions according to actual file/source state |
-| Yarn detail | Photo/neutral yarn placeholder, name, status segments, large quantity with steppers, hairline information sections | Title appears after name scrolls away; imported weight text remains editable |
+| Yarn detail | Fitted photo preview or Add action, separate Change action, name, status segments, large quantity with steppers, hairline information sections | Title appears after name scrolls away; imported weight text remains editable |
 | Library / Tools | Accent-title `HubListItem` cards; Library separates My Collection and Reference | Tools has five current entries; its historical `HomeScreen` name is not the app's start route |
 | Calculator | `ToolScreenScaffold`, grouped `ToolInputCard`, labeled fields and segmented options, result or `ResultPlaceholder` | Scrollable content, localized inputs/results; Copy is explicit clipboard output |
-| Insights | Range in app-bar title, right-aligned project pill, hero/stats/trend, day/week/month chart, completions and fabric as applicable | Empty sections omitted; single-project view omits redundant mix and links to Session History |
+| Insights | Range in app-bar title, right-aligned project pill, time, conditional row total and minutes per row, trend, day/week/month chart, completions and fabric as applicable | Empty sections omitted; single-project view omits redundant mix and links to Session History |
 | Settings | General → Pro → Data → Info → Privacy, with an app version below the privacy summary | Restore shows its operation state. Privacy shows a loading indicator until the choices are readable, then presents two independent switches |
 | PDF | Reading mode shows the document title and dedicated guide button. Mark up switches toolbar/title and exposes annotation history. Overflow owns document/layer actions. | The project bottom bar retains counting, page and bookmark actions. Document and page identity bind rendering and markup. [Reader controls](#pdf-reading-annotations-and-creation) |
 
@@ -1428,6 +1537,7 @@ Selected project and document changes use context/generation guards so delayed w
 | --- | --- | --- | --- |
 | Main +/−/Reset/Undo | `ProjectContentHost` → `CounterViewModel` | `CounterRepository.applyMainCounterChange` | Count/history, linked deltas, stitch reset, active-session checkpoint, active-document follow |
 | Save or complete Next step | `NextStepSheet` → `CounterViewModel.submitNextStep` | `CounterRepository.saveNextStep` or `completeNextStep` → `CounterProjectDao.updateNextStep` | Only the matching project's `nextStep` changes when the stored value still matches the editor's original value |
+| Check and correct count | `CountRecoveryScreen` → `CountRecoveryViewModel` | `observeCountRecovery` → `correctMainCounter` or `undoCountCorrection` | Compare a fresh photo, project and history snapshot, change linked counters atomically and refresh widgets after commit |
 | Save main step (×1/×2/×5/custom) | `MainCounterStepSheet` → `CounterViewModel.setStepSize`, `viewModelScope` job/result callback | `updateProjectStepSize` → transaction → `CounterProjectDao.updateStepSize` | Existing project `stepSize` and `updatedAt` only; no count/history/session mutation |
 | Widget +/− | `CounterWidgetActions` and Hilt `WidgetEntryPoint` | `applyWidgetCountChange` → main mutation | Same semantics followed by best-effort widget state refresh |
 | Open counter from widget | `WidgetCounterLaunchActivity` → `MainActivity` → `CounterDestination` | Issue and consume launch ID, then load the requested project | Single-use persisted launch ID and validated entry selection; opening does not change the project count |
@@ -1476,7 +1586,7 @@ Expected validation/missing/stale/feature failures use typed result models. Read
 
 ### Room ownership and constraints
 
-[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 32 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–32 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 32's identity hash is `c4f5decfa9027fd990f641e53ef2d8c3`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows. Schema 31 adds nullable counter units to active and saved sessions. Schema 32 adds the optional project `nextStep`.
+[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 33 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–33 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 33's identity hash is `114d7b83706cbe1f281aa45af661d560`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows. Schema 31 adds nullable counter units to active and saved sessions. Schema 32 adds the optional project `nextStep`. Schema 33 adds the counter history boundary captured with a progress photo.
 
 | Table | Entity / DAO | Canonical writer / meaning |
 | --- | --- | --- |
@@ -1644,7 +1754,6 @@ Primary key: `singletonId`.
 | `projectId` | INTEGER | No | — |
 | `startedAtWallMillis` | INTEGER | No | — |
 | `startZoneId` | TEXT | No | — |
-| `counterUnit` | TEXT | Yes | — |
 | `startRow` | INTEGER | No | — |
 | `lastObservedRow` | INTEGER | No | — |
 | `trustedLastObservedRow` | INTEGER | No | — |
@@ -1663,6 +1772,7 @@ Primary key: `singletonId`.
 | `recoverySuggestedDurationSeconds` | INTEGER | Yes | — |
 | `recoveryPromptShown` | INTEGER | No | — |
 | `updatedAtWallMillis` | INTEGER | No | — |
+| `counterUnit` | TEXT | Yes | — |
 
 Indexes: `index_active_sessions_projectId` (`projectId`).
 
@@ -1698,6 +1808,7 @@ Primary key: `id` (auto-generated).
 | `rowNumber` | INTEGER | No | — |
 | `note` | TEXT | Yes | — |
 | `createdAt` | INTEGER | No | — |
+| `historyIdAtCapture` | INTEGER | Yes | — |
 
 Indexes: `index_progress_photos_projectId` (`projectId`).
 
@@ -1959,7 +2070,7 @@ Primary key is `attemptId` (TEXT). The unique `index_project_creation_receipts_p
 
 ### Migration chain
 
-Room exports every version 1–32. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
+Room exports every version 1–33. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
 
 | Transition | Implemented change / preservation boundary |
 | --- | --- |
@@ -1994,6 +2105,7 @@ Room exports every version 1–32. Versions 1→2 and 2→3 use declared auto-mi
 | 29→30 | Rebuilds `saved_patterns` with nullable `designerName`, clears localized import labels for legacy local PDFs and preserves saved IDs, document links, layers, annotations and triggers. [SavedPatternMigration30.kt](app/src/main/java/com/finnvek/knittools/data/local/SavedPatternMigration30.kt) |
 | 30→31 | `MIGRATION_30_31` adds nullable `counterUnit` to active and saved sessions. Earlier session rows retain null units and their original data. |
 | 31→32 | `MIGRATION_31_32` adds nullable `nextStep` to `counter_projects`. Existing projects start with a null Next step. |
+| 32→33 | `MIGRATION_32_33` adds nullable `historyIdAtCapture` to `progress_photos`. Existing photos retain timestamp comparisons. |
 
 Migration 24→25 requires a credible completion timestamp at/after creation; it does not invent all historical completion cycles. Session null zones and completion null zones keep the established current-device-zone fallback. Migration 18→19 must preserve tables that reference the rebuilt saved-pattern table; a successful table rebuild without those rows is not a correct migration.
 
@@ -2045,12 +2157,15 @@ The full dictionary above is the schema contract, while these interpretations pr
 | --- | --- |
 | Project counters and timestamps | Main/secondary/stitch integers are working values; `updatedAt` is not a folder/usage revision or a session clock |
 | `counter_projects.stepSize` | Project-specific main-button/widget amount, default 1; new editor/setter accepts 1–99; saving also updates `updatedAt`, with no count/history side effects; distinct from each `project_counters.stepSize` |
+| `counter_projects.nextStep` | Optional resume instruction. Independent of project notes, creation receipts, session state and completion history. |
+| `counter_history.linkedCounterDeltasJson` | Numeric keys represent real linked-counter deltas. A correction can also carry `photoId` for the comparison image. Older entries can lack either snapshot. |
 | Project `totalRows` versus `targetRows` | Retained completion/progress information and explicit count target are different fields; do not combine them because both mention rows |
 | Legacy project reader/PDF fields | Compatibility/migration/read-cleanup inputs; new reader state belongs to a document relation |
 | Yarn per-skein fields | Several descriptive quantities are TEXT to preserve imported/manual content; project usage uses validated canonical REAL meters |
 | Yarn-card quantity | Integer stash units, independent from meter amounts and allocation |
 | `sessions.durationMinutes` | Compatibility/display minutes; exact timing uses `durationSeconds` |
-| `sessions.rowsWorked` | Recorded net counter progress, not recomputed from current project count; new sessions have a counter-unit snapshot |
+| `sessions.rowsWorked` | Net counter progress recorded for the session. A zone makes a recorded zero authoritative. See [legacy fallback and working pace](#working-pace-and-recorded-units). |
+| `active_sessions.counterUnit` and `sessions.counterUnit` | Nullable text captured at Start and retained on finalization, recovery and restore. A current project label cannot fill a historical gap. |
 | Session/completion `zoneId` | New records preserve event zone; legacy null uses current device-zone fallback |
 | Active anchors | Wall time, monotonic elapsed time and boot identity have different roles; restored foreign anchors require review |
 | `linkedPatternId`, `linkedProjectId`, yarn CSV, `savedYarnCardId` | Soft links maintained by repositories; no corresponding SQL foreign key in several cases |
@@ -2073,10 +2188,11 @@ Deleting a project cascades its history, sessions/active session, reminders, pho
 | --- | --- |
 | `files/pattern_pdfs/<projectId>` | Imported/generated private PDFs; `0` is used for incoming/Library/restore staging destinations |
 | `files/pattern_captures/<projectId>/<sessionId>` | Private photo-to-PDF source session; copied images and camera captures |
+| `cache/shared_pattern_pdfs` | Finished PDFs available for deferred reading by selected share targets |
 | `files/progress_photos/<projectId>` | Durable project progress images |
+| `files/progress_photos/<projectId>/pending` | Temporary camera originals. Startup prunes abandoned captures after a day. |
 | `files/yarn_photos/<cardId>` | Durable private yarn-card images |
 | `cache/pattern_exports` | Temporary annotated export PDFs |
-| `cache/shared_pattern_pdfs` | Finished PDFs available for deferred reading by selected share targets |
 | `cache/web_pdf_downloads` | Temporary HTTPS website download files before private import |
 | `noBackupFilesDir/manual-backup/<UUID>` | Validated export/preview/restore staging and recovery files |
 | `noBackupFilesDir/notes-draft-<projectId>-<UUID>.json` | Large draft and merge base used for editor recovery. Manual backup reads committed Room notes |
@@ -2119,11 +2235,13 @@ Release R8 mapping upload remains a build operation. The November 24 checklist r
 
 **Crash consent and process lifetime.** A crash opt-in creates a local grant ID. Before starting Firebase for a new grant, `CrashReporting` clears older private Crashlytics and Sessions stores, commits a prepared-generation marker, then rereads the permission. One process can initialize the SDK for one grant. Withdrawal clears its active capture ID and disables SDK collection. A transient preferences read failure can recover to the same grant in that process. After withdrawal and a new opt-in, the next process activates the new grant. Android vitals has its own collection and reporting path. [CrashReporting.kt](app/src/main/java/com/finnvek/knittools/analytics/CrashReporting.kt)
 
-**Queued delivery.** The manifest registers `PrivacyTransportBackendFactory` for the Google CCT transport. During capture it marks Crashlytics reports and Firebase quality-session records with the active grant. At send time it reads the committed grant again, including for jobs restored before the first Activity. Only matching diagnostics pass, with the local marker value cleared. An unreadable grant produces a retry for stamped diagnostics. Untagged and stale diagnostics and transport-health records are dropped. Other events, including Play Billing records in a mixed batch, retain their destination. Release enables this code path, as do the isolated active-policy debug and configured optimized test variants used for offline verification. [Transport implementation](app/src/main/java/com/finnvek/knittools/analytics/PrivacyTransportBackendFactory.kt), [variant configuration](app/build.gradle.kts)
+**Queued delivery.** The manifest registers `PrivacyTransportBackendFactory` for the Google CCT transport. During capture it marks Crashlytics reports and Firebase quality-session records with the active grant. Admission to send and writes to crash consent share a lock. A send already admitted can finish after the lock is released. At send time it reads the committed grant again, including for jobs restored before the first Activity. Only matching diagnostics pass, with the local marker value cleared. An unreadable grant produces a retry for stamped diagnostics. Untagged and stale diagnostics and transport-health records are dropped. Other events, including Play Billing records in a mixed batch, retain their destination. Release enables this code path, as do the isolated active-policy debug and configured optimized test variants used for offline verification. [Transport implementation](app/src/main/java/com/finnvek/knittools/analytics/PrivacyTransportBackendFactory.kt), [variant configuration](app/build.gradle.kts)
+
+**Camera interruptions.** On Android 11 (API 30) and later, [CameraExitReporting](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/main/java/com/finnvek/knittools/analytics/CameraExitReporting.kt) can mark four phases under an active crash-report grant. They cover the progress camera, progress save, pattern camera and pattern inspection. Android receives a digest of the phase and grant generation as the process state summary. On a subsequent start, the most recent exit must match that generation. The app deduplicates by exit timestamp and rechecks committed consent before recording a nonfatal `CameraProcessExit` with phase and Android exit reason. This marker contains no photo, path, project name or project ID. An exit reason alone cannot establish what caused the interruption.
 
 ### Optional release usage analytics
 
-`App` observes the committed usage decision and revocation generation from `PreferencesManager.privacyChoices` and applies them to the process-wide `PostHogAnalytics` controller. An absent or declined decision keeps it off. Normal debug and benchmark variants disable collection. The release configuration uses PostHog Android 4.0.3 and EU ingestion. With consent, `detectAppLanguage=true` lets the Android SDK report `$app_language` on Android 13 and later when the language has resolved. Initial payloads can omit it. App language is separate from Play billing currency. `UsageAnalytics` accepts `UsageEvent` plus zero or more `UsageDetail` enum entries. ViewModels receive the interface and Compose obtains it through `LocalUsageAnalytics`. The interface has a no-op default for local consumers and tests. Product code passes fixed properties from the enums. Lifecycle and screen properties are constructed within the controller. [Event and consent contract](config/posthog.md)
+`App` observes the committed usage decision and revocation generation from `PreferencesManager.privacyChoices` and applies them to the process-wide `PostHogAnalytics` controller. An absent or declined decision keeps it off. Normal debug and benchmark variants disable collection. The release configuration uses PostHog Android 4.2.4 and EU ingestion. With consent, `detectAppLanguage=true` lets the Android SDK report `$app_language` on Android 13 and later when the language has resolved. Initial payloads can omit it. App language is separate from Play billing currency. `UsageAnalytics` accepts `UsageEvent` plus zero or more `UsageDetail` enum entries. ViewModels receive the interface and Compose obtains it through `LocalUsageAnalytics`. The interface has a no-op default for local consumers and tests. Product code passes fixed properties from the enums. Lifecycle and screen properties are constructed within the controller. [Event and consent contract](config/posthog.md)
 
 | Area | Event trigger and useful interpretation | Fixed dimensions where present |
 | --- | --- | --- |
@@ -2140,6 +2258,8 @@ Release R8 mapping upload remains a build operation. The November 24 checklist r
 | Guidance and Pro prompts | Welcome demo/tools/dismissal, guide/topic opening and contextual prompt shown/dismissed/details requested | Fixed `topic` and `feature` |
 
 The screen mapper strips a query or route arguments and maps guide-topic routes to `guide_topic`. It recognizes 32 standard names and eight onboarding names. The standard names are `tools`, `counter`, `increase_decrease`, `gauge`, `cast_on`, `yarn`, `needles`, `size_charts`, `abbreviations`, `chart_symbols`, `settings`, `backup`, `pro_upgrade`, `yarn_card_detail`, `ravelry_browser`, `project_list`, `project_overview`, `guide`, `guide_topic`, `photo_gallery`, `pattern_viewer`, `notes_editor`, `session_history`, `counter_history`, `library`, `saved_patterns`, `saved_pattern_detail`, `web_pattern_editor`, `library_pattern_viewer`, `my_yarn`, `all_photos` and `insights`. Onboarding names are `onboarding_welcome`, `onboarding_craft`, `onboarding_needs`, `onboarding_counter`, `onboarding_toolbox`, `onboarding_project`, `onboarding_ready` and `onboarding_price`. Unknown routes are dropped. Modal actions use dedicated events where instrumented. A process exit can omit an exit or background event, and screen time includes idle foreground time. A missing completion leaves the reason unknown.
+
+Navigation destinations and screen-event names have separate inventories. For example, `count_recovery` has a navigation route but no entry in `ANALYTICS_SCREENS`. The correction draft, photo reading and Next step text are outside the screen-name payload.
 
 Product events exclude project and account identifiers, names, counter and calculator values, input text, notes, URLs, documents, annotations, images, quantities, billing state and raw error messages. The SDK supplies pseudonymous identifiers and technical context. Capture disables GeoIP enrichment on every event. Automatic capture, profiles, replay, feature flags, surveys, push capture and SDK crash capture are disabled. Counts represent consenting users and best-effort delivery. Filter out `traffic=verification` in product usage reports while retaining ordinary events without a `traffic` property.
 
@@ -2202,7 +2322,7 @@ The configured endpoint is not an exhaustive packet-capture inventory of each ve
 
 Keep signing credentials, private service configuration and debug diagnostics configuration in their configured local or CI inputs.
 
-The repository contains replacement public-facing text and a Play Data safety change list for this version. The served policy still needs updating. Publisher-specific retention, roles and rights-request handling need confirmation. [Privacy text](PRIVACY-POLICY.md), [Play changes](config/security-decisions.md#publisher-handoff-for-the-policy-and-google-play) and [online/offline reference](ONLINE_OFFLINE.md).
+The repository contains public-facing text and a Play Data safety change list for this version. These files describe the intended disclosures. The served policy, submitted Play declaration and publisher practices require separate evidence. [Privacy text](PRIVACY-POLICY.md), [Play changes](config/security-decisions.md#publisher-handoff-for-the-policy-and-google-play) and [online/offline reference](ONLINE_OFFLINE.md).
 
 ## Localization
 
@@ -2219,23 +2339,25 @@ The repository contains replacement public-facing text and a Play Data safety ch
 | Finnish | `fi`, `values-fi` |
 | French | `fr`, `values-fr` |
 | Italian | `it`, `values-it` |
+| Japanese | `ja`, `values-ja` |
+| Korean | `ko`, `values-ko` |
 | Norwegian Bokmål | `nb`, `values-nb` |
 | Dutch | `nl`, `values-nl` |
 | Portuguese | `pt`, `values-pt` |
 | Brazilian Portuguese | `pt-BR`, `values-pt-rBR` |
 | Swedish | `sv`, `values-sv` |
 
-System is a selection mode in addition to the 12 translated locale options. Settings displays Brazilian Portuguese as `Português (Brasil)`. `AppLanguage.BRAZILIAN_PORTUGUESE` stores and applies `pt-BR`; existing Portuguese retains `pt`, its resources and saved preferences. `fromLanguageTag` matches the first tag case-insensitively before base-language fallback: `pt-BR`/`PT-br` select Brazilian Portuguese, while `pt-PT` and `pt-AO` fall back to `pt`. No separate Latin-American Spanish locale is configured. Android fallback handles unsupported device languages. Runtime language uses per-app platform/AppCompat APIs; DataStore is only the mirror/migration state. `supportsRtl` does not mean an Arabic/Hebrew translation or RTL device proof exists.
+System is a selection mode in addition to the 14 language options. Settings displays Brazilian Portuguese as `Português (Brasil)`. `AppLanguage.BRAZILIAN_PORTUGUESE` stores and applies `pt-BR`; existing Portuguese retains `pt`, its resources and saved preferences. `fromLanguageTag` matches the first tag case-insensitively before base-language fallback: `pt-BR`/`PT-br` select Brazilian Portuguese, while `pt-PT` and `pt-AO` fall back to `pt`. No separate Latin-American Spanish locale is configured. Android fallback handles unsupported device languages. Runtime language uses per-app platform/AppCompat APIs; DataStore is only the mirror/migration state. `supportsRtl` does not mean an Arabic/Hebrew translation or RTL device proof exists.
 
-The current locale inventory contains **1,677 translatable resource names per locale** with **1,636 strings and 41 plurals** across 12 locale directories including the base English resources. Name and type sets match across all 12 locales. The base English inventory comes from `strings.xml`, `strings_onboarding.xml` and `pattern_reading_assistance.xml`. Other locales can split the same names across additional files such as `reference_strings.xml`. Entries marked nontranslatable are excluded.
+The application has **2,331 translatable names per language** across all 14 languages including base English. Each has **2,289 strings and 42 plural names**. This includes 611 entries in `strings_guide.xml`. The totals exclude nontranslatable entries and count each plural once regardless of quantity forms.
 
-`strings_onboarding.xml` currently has **311 named string/plural resources per locale**, included in the totals above. Name/type parity and placeholder/plural source contracts are distinct from editorial quality, Android ICU selection and rendered fit. An old audit count or hash is not current evidence after resources change.
+`strings_onboarding.xml` currently has **249 named string/plural resources per locale**, included in the totals above. Name/type parity and placeholder/plural source contracts are distinct from editorial quality, Android ICU selection and rendered fit. An old audit count or hash is not current evidence after resources change.
 
 [LANGUAGE_AUDIT.md](LANGUAGE_AUDIT.md), [shared corrections](config/language-audit/shared-fixes.md) and the locale reports under [config/language-audit](config/language-audit) preserve dated content decisions and technical receipts. Their historical key inventories are not the current inventory above. This documentation task does not rerun those suites, conduct a native-speaker review, or certify every localized screen/OS combination.
 
 ### Formatting, units, and terminology
 
-UI strings/plurals/content descriptions use Android resources; numbers/dates use locale-sensitive helpers. Session list items use the stored event zone for date/time and respect the current locale and 12/24-hour preference. A null or invalid event zone falls back to the device zone. Insights uses stored session zones and the locale first weekday. [SessionItem.kt](app/src/main/java/com/finnvek/knittools/ui/components/SessionItem.kt) and [LocaleDateFormat.kt](app/src/main/java/com/finnvek/knittools/ui/components/LocaleDateFormat.kt) Folder uniqueness uses Unicode NFC/Root lowercase, not language-sensitive display sorting. Project names preserve original case.
+UI strings/plurals/content descriptions use Android resources; numbers/dates use locale-sensitive helpers. Session list items use the stored event zone for date/time and respect the current locale and 12/24-hour preference. A null or invalid event zone falls back to the device zone. Insights uses stored session zones and the locale first weekday. [SessionItem.kt](app/src/main/java/com/finnvek/knittools/ui/components/SessionItem.kt) and [LocaleDateFormat.kt](app/src/main/java/com/finnvek/knittools/ui/components/LocaleDateFormat.kt). Folder uniqueness uses Unicode NFC/Root lowercase, not language-sensitive display sorting. Project names preserve original case.
 
 Canonical calculation data uses mm, density/counts-per-mm and meters; user display can use metric/imperial units. Inches derive from canonical measurements; Yarn Estimator length can switch meters/yards while weight remains grams and its result preserves lowercase `g`. Gauge raw input is preserved independently from formatted output. Size Charts use localized numeric formatting (integral zero decimals, otherwise one), including both endpoints of ranges.
 
@@ -2245,7 +2367,7 @@ Accessibility/source tests and historical instrumented locale evidence are liste
 
 ### Resource and input conventions
 
-Onboarding uses `values/strings_onboarding.xml` and matching da, de, es, fi, fr, it, nb, nl, pt, pt-rBR and sv files. Each key has a Finnish translator-context comment; MissingTranslation suppression is prohibited. English screen titles retain Title Case; other languages use natural local casing and craft idioms. Finnish uses ohje and verkko-ohje, and My Yarn uses each language's existing product name. `OnboardingResourcesSourceTest` checks configured locales, key sets/types, placeholders, plural quantities, translator comments, live consumers and wording rules. `ProLocalizationSourceTest` preserves Pro/Billing localization coverage and the current active-project policy copy. The release-readiness plan and historical onboarding report remain separate from a current test verdict.
+Onboarding uses `values/strings_onboarding.xml` and matching da, de, es, fi, fr, it, ja, ko, nb, nl, pt, pt-rBR and sv files. Each key has a Finnish translator-context comment; MissingTranslation suppression is prohibited. English screen titles retain Title Case; other languages use natural local casing and craft idioms. Finnish uses ohje and verkko-ohje, and My Yarn uses each language's existing product name. `OnboardingResourcesSourceTest` checks configured locales, key sets/types, placeholders, plural quantities, translator comments, live consumers and wording rules. `ProLocalizationSourceTest` preserves Pro/Billing localization coverage and the current active-project policy copy. The release-readiness plan and historical onboarding report remain separate from a current test verdict.
 
 English defaults are in `values/`; each supported language mirrors the translatable resource names. Preview/constants marked `translatable=false` are excluded from parity counts. Brazilian Portuguese has its own complete `values-pt-rBR` resources alongside `values-pt`. No separate regional translation directory is configured for es-419 or en-GB; locale formatting may still use the selected runtime region.
 
@@ -2257,7 +2379,7 @@ Knitting/crochet abbreviation routes currently select the same source dataset, s
 
 Plural resources and whole localized phrases are used where counts/grammar matter. Insights keeps range wording out of the middle of a hero sentence and uses standalone number/noun phrases. Dates with stored event zones and app-language formatting are separate from the physical device's current zone and time-format preferences. Resource name equality does not validate every placeholder, grammatical case, translation meaning or runtime ICU result.
 
-Shared counter-related copy distinguishes a count from a known row/round unit. Main-counter labels still follow the selected project label; the project reader’s current count and reminder count labels follow that same project setting. Session progress and history use the unit recorded at Start. Photo captions prefer the note, then a nonzero reading with the known project label, then the date. Kotlin/database field names and geometric chart rows retain their existing meaning. Instructional references clarify slip orientation, yarn-in-front/behind relative to the worker, source body-size categories and the right-side chart convention rather than inferring those meanings from an English abbreviation alone.
+Shared counter-related copy distinguishes a count from a known row/round unit. Main-counter labels still follow the selected project label; the project reader’s current count and reminder count labels follow that same project setting. Session progress and history use the unit recorded at Start. The photo caption helper prefers a nonblank note and falls back to a nonzero saved reading labeled as a count. Gallery cards also show the date separately. A photo has no session-style unit snapshot. Kotlin/database field names and geometric chart rows retain their existing meaning. Instructional references clarify slip orientation, yarn-in-front/behind relative to the worker, source body-size categories and the right-side chart convention rather than inferring those meanings from an English abbreviation alone.
 
 `relativeDayText`, shared by `InsightsProjectRow` and `InsightsLastWorkedNote`, uses `pluralStringResource(R.plurals.relative_time_months_ago, months, months)` for `months = days / 30`. The 30/59/60/90-day cases therefore select and display 1/1/2/3 months with the same value. Today/yesterday/day/week thresholds and approximate month arithmetic are unchanged. Spanish has distinct singular/plural wording; locale-specific one/other or one/many/other forms are retained, including the regional Brazilian set.
 
@@ -2278,7 +2400,7 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 
 [settings.gradle.kts](settings.gradle.kts) includes only `:app` and `:baselineprofile`; Foojay resolver convention is 1.0.0. Repositories are Google, Maven Central and Gradle plugin portal as applicable, with project repository additions forbidden. AGP built-in Kotlin is used; do not restore a separate `org.jetbrains.kotlin.android` plugin by habit.
 
-[gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties) pins **Gradle 9.9.2** and its distribution SHA-256. [gradle-daemon-jvm.properties](gradle/gradle-daemon-jvm.properties) selects ADOPTIUM/Eclipse Temurin **JDK 17**; Java source/target and CI are 17. [gradle.properties](gradle.properties) enables build/configuration cache, disables parallel project execution, limits workers to two, gives Gradle 2 GiB heap, and uses in-process Kotlin compilation. AndroidX, nontransitive R and R8 full mode are configured.
+[gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties) pins **Gradle 9.9.3** and its distribution SHA-256. [gradle-daemon-jvm.properties](gradle/gradle-daemon-jvm.properties) selects ADOPTIUM/Eclipse Temurin **JDK 17**; Java source/target and CI are 17. [gradle.properties](gradle.properties) enables build/configuration cache, disables parallel project execution, limits workers to two, gives Gradle 2 GiB heap, and uses in-process Kotlin compilation. AndroidX, nontransitive R and R8 full mode are configured.
 
 ### Dependency catalog
 
@@ -2288,8 +2410,8 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 | --- | --- | --- |
 | Android Gradle Plugin | 9.5.3 | App/test plugin, built-in Kotlin toolchain |
 | Kotlin Compose/serialization plugin | 2.4.21 | Compose compiler and serialization |
-| KSP | 2.3.14 | Room/Hilt code generation |
-| Compose BOM | 2026.11.01 | UI, Foundation, Animation, Material 3, tooling/tests |
+| KSP | 2.3.15 | Room/Hilt code generation |
+| Compose BOM | 2026.12.00 | UI, Foundation, Animation, Material 3, tooling/tests |
 | Navigation Compose | 2.10.2 | Current route graphs |
 | Lifecycle | 2.11.1 | ViewModel/lifecycle-aware collection/process lifecycle |
 | Hilt / AndroidX Hilt | 2.61 / 1.4.0 | Injection / Compose ViewModel integration |
@@ -2304,11 +2426,11 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 | Play Review / Update | 2.0.2 / 2.1.0 | Play integrations |
 | Billing | 9.1.0 | One-time Pro |
 | Glance | 1.2.0 | Widget rendering |
-| Coil | 3.6.3 | Compose image loading; explicit `coil-network-ktor3` for remote thumbnails |
-| Ktor | 3.6.1 | Core/OkHttp image-network support; mock client in tests |
+| Coil | 3.7.0 | Compose image loading; explicit `coil-network-ktor3` for remote thumbnails |
+| Ktor | 3.6.2 | Core/OkHttp image-network support; mock client in tests |
 | WorkManager | 2.12.0 | Constrained Glance transitive runtime; does not implement continuous sync |
 | Firebase BOM | 35.2.0 | Current Android Crashlytics dependency |
-| Google DataTransport CCT backend | 5.0.0 | Direct transport dependency used to filter queued crash and quality-session records |
+| Google DataTransport CCT backend | 5.0.1 | Direct transport dependency used to filter queued crash and quality-session records |
 | Google Services / Crashlytics plugin | 4.6.0 / 3.0.8 | Variant configuration/mapping integration |
 | PostHog | 4.2.4 | Release opt-in usage analytics with consent delivery/queue boundary |
 | Sentry Android core | 8.67.0 | Debug-only diagnostics |
@@ -2321,10 +2443,11 @@ Shared counter-related copy distinguishes a count from a known row/round unit. M
 | Android security lint | 1.0.4 | Additional lint checks |
 | Compose stability analyzer | 0.15.0 | Debug stability baseline/report |
 | JaCoCo | 0.8.16 | Debug JVM coverage report |
-| Dependency Analysis | 3.20.4 | Applied in the root and both modules, provides `buildHealth` |
+| Dependency Analysis | 3.21.0 | Applied in the root and both modules, provides `buildHealth` |
 | JUnit / MockK / Turbine | 4.13.2 / 1.14.12 / 1.2.1 | JVM tests |
 | org.json | 20260814 | JVM Android-JSON-compatible tests |
 | AndroidX Test JUnit / Runner / Espresso | 1.3.0 / 1.7.0 / 3.7.0 | Device/Compose test support |
+| OWASP Dependency-Check / SonarQube plugin | 13.0.0 / 7.6.0.18749 | Configured analysis tools |
 
 Root buildscript forces Jackson core/databind **2.23.0** and jsoup **1.24.1**, plus selected Guava/jose4j/JDOM/Bouncy Castle versions for tooling. Subprojects constrain Guava flavor/version and Wire 7.2.2. A resolution override is distinct from a direct app dependency or a vulnerability verdict. Detekt alpha is an explicit temporary exception; retain it until a stable AGP-compatible release is verified. Baseline tooling uses stable 1.5.0. The dependency-analysis plugin is applied. The November 24 local `buildHealth` run produced reports for both modules and reported an AGP-version compatibility warning.
 
@@ -2349,6 +2472,17 @@ Debug/benchmark/nonminified producer variants can use generated ignored placehol
 When generated from `KNITTOOLS_GOOGLE_SERVICES_JSON_BASE64`, the release input is checked before writing. The decoded JSON must carry project metadata, the expected Android package's client, a mobile SDK app ID and a configured API key. The known placeholder is rejected. A structurally valid config still requires release service verification.
 
 The build disables generated Hilt unit-test Java compile tasks through a targeted workaround and reads AGP built-in Kotlin output directories for JaCoCo. Do not assume older AGP class paths or automatically remove these compatibility details without checking the owning configuration/tests.
+
+#### Alpha and Production bundles
+
+[app/build.gradle.kts](app/build.gradle.kts) defines separate build and verification tasks. [JULKAISUTARKISTUKSET.md](JULKAISUTARKISTUKSET.md) owns the release procedure. Supply `-Pknittools.versionCode=N` to both commands, using the intended fresh Play version code in place of `N`. The allowed numeric range in Gradle is 1–2,100,000,000.
+
+| Intended destination | Build task | Verification immediately before upload | File under `app/build/outputs/play/` | `closed_test_pro` |
+| --- | --- | --- | --- | --- |
+| Closed testing – Alpha | `:app:bundleAlpha` | `:app:verifyAlphaBundle` | `KnitTools-ALPHA-N.aab` | false |
+| Production | `:app:bundleProduction` | `:app:verifyProductionBundle` | `KnitTools-PRODUCTION-N.aab` | false |
+
+Build each destination separately. Generic release bundling and the retired Alpha switch are rejected. Verification checks the packaged application ID and version code, the compiled access flag and the expected upload signing certificate on bundle entries. It reports the file's SHA-256. Match that exact file, destination, version and digest to the release record and Play preview. Production requires a fresh Production build with a higher version code. Do not promote old Alpha artifacts that grant tester access. Building and verification alone establish no Play submission or rollout.
 
 ### Baseline Profile
 
@@ -2394,7 +2528,7 @@ The optimized package is non-debuggable, uses the `.optimizedtest` ID and has no
 
 ### Current test architecture
 
-The source-set counts in the [snapshot](#scope-and-source-snapshot) include fixtures and helpers. `sharedTest` is available to both JVM and Android tests. The external optimized driver has seven test methods, and CI selects two. The checked-in Maestro suite has 20 flow files.
+The source-set counts in the [snapshot](#scope-and-source-snapshot) include fixtures and helpers. `sharedTest` is available to both JVM and Android tests. The external optimized driver has seven test methods, and CI selects two. The checked-in Maestro suite has 19 regular scenarios, one onboarding scenario and a shared launcher fixture.
 
 Representative shared support includes [CounterHistoryTestSupport.kt](app/src/test/java/com/finnvek/knittools/repository/CounterHistoryTestSupport.kt) for MockK counter/history recording, [ContrastTestSupport.kt](app/src/test/java/com/finnvek/knittools/ui/theme/ContrastTestSupport.kt) for luminance and contrast, [ViewTestSupport.kt](app/src/androidTest/java/com/finnvek/knittools/ui/ViewTestSupport.kt) for Android View traversal, [BackupTestContext.kt](app/src/androidTest/java/com/finnvek/knittools/ui/screens/backup/BackupTestContext.kt) for fixture-owned storage, and [CounterActivityTestFixture.kt](app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/CounterActivityTestFixture.kt) for shared Activity/Compose/database setup.
 
@@ -2470,7 +2604,13 @@ Follow a test name to its source. The path identifies the execution environment.
 | Committed completion events and next-project action | [CounterRepositoryCelebrationTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryCelebrationTest.kt), [CounterCompletionCelebrationTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterCompletionCelebrationTest.kt), [ProjectListCompletionCelebrationTest](app/src/test/java/com/finnvek/knittools/ui/screens/project/ProjectListCompletionCelebrationTest.kt) and [ProjectCompletedSheetTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/project/ProjectCompletedSheetTest.kt) cover the event snapshot, consumption and ordinary creation handoff |
 | Trial journey facts, progress, start queue and three-day notice | [TrialJourneyStateRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/TrialJourneyStateRepositoryTest.kt), [TrialThreeDayNoticeTest](app/src/test/java/com/finnvek/knittools/pro/TrialThreeDayNoticeTest.kt), [OnboardingStateRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/OnboardingStateRepositoryTest.kt), [ProjectCounterRepositoryTest](app/src/test/java/com/finnvek/knittools/repository/ProjectCounterRepositoryTest.kt), [TrialJourneyStartViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyStartViewModelTest.kt), [InsightsTrialJourneyTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsTrialJourneyTest.kt), [PatternImageImportViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/pattern/PatternImageImportViewModelTest.kt), [TrialJourneyUiTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyUiTest.kt), [TrialJourneyPresentationTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/pro/TrialJourneyPresentationTest.kt), [TrialJourneyNavigationTest](app/src/androidTest/java/com/finnvek/knittools/ui/navigation/TrialJourneyNavigationTest.kt), [TrialNoticeRestorationTest](app/src/androidTest/java/com/finnvek/knittools/pro/TrialNoticeRestorationTest.kt); real loading, half-open trial window, active-project targeting, markers, successful-start queueing, actual visible/import completion, modal settling/focus, restored direct actions, atomic claims, persistence failure and notice recreation without repeat claims. Execution receipts are tracked separately in `reports/onboarding-implementation/PROGRESS.md` |
 | Onboarding resource lifecycle | [OnboardingResourcesSourceTest](app/src/test/java/com/finnvek/knittools/OnboardingResourcesSourceTest.kt), [BrazilianPortugueseLocaleContractTest](app/src/test/java/com/finnvek/knittools/BrazilianPortugueseLocaleContractTest.kt), [ReferenceResourceLocalizationTest](app/src/test/java/com/finnvek/knittools/ReferenceResourceLocalizationTest.kt), [OnboardingLocalePresentationTest](app/src/androidTest/java/com/finnvek/knittools/ui/components/OnboardingLocalePresentationTest.kt); configured locale parity, types/placeholders/plurals/comments and live consumers; no MissingTranslation suppression |
-| Next step editor, Continue card, concurrent writes and restore | [NextStepRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/NextStepRuntimeTest.kt), [CounterRepositoryMainCounterChangeTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryMainCounterChangeTest.kt), [CounterHistoryRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterHistoryRoomTest.kt), [BackupRepositoryTest](app/src/androidTest/java/com/finnvek/knittools/repository/BackupRepositoryTest.kt) |
+| Next step editor, Continue card, concurrent writes and restore | [NextStepRuntimeTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/NextStepRuntimeTest.kt), [CounterRepositoryMainCounterChangeTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryMainCounterChangeTest.kt), [CounterHistoryRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterHistoryRoomTest.kt), [BackupRepositoryTest](app/src/androidTest/java/com/finnvek/knittools/repository/BackupRepositoryTest.kt) |
+| Lost count? timeline, localized correction input, stale saves and on-device interaction | [CountRecoveryPresentationTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryPresentationTest.kt), [CountCorrectionInputTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/ui/screens/counterhistory/CountCorrectionInputTest.kt), [CountRecoveryViewModelTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryViewModelTest.kt), [CountRecoveryRuntimeTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/counterhistory/CountRecoveryRuntimeTest.kt) |
+| Primary PDF shortcut and progress-photo presentation | [CounterPdfShortcutTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/CounterPdfShortcutTest.kt), [ProgressPhotoDiscoverabilityTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/ProgressPhotoDiscoverabilityTest.kt), [PhotoCaptionPreviewTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/ui/screens/counter/PhotoCaptionPreviewTest.kt), [PhotoViewportStateTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/ui/screens/counter/PhotoViewportStateTest.kt) |
+| Pattern image review, adjustment geometry and rendered page order | [PatternImageReviewRuntimeTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/pattern/PatternImageReviewRuntimeTest.kt), [PatternImageAdjustmentTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/domain/model/PatternImageAdjustmentTest.kt), [ImagePagePdfWriterTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/data/storage/ImagePagePdfWriterTest.kt) |
+| Yarn image inspection and readable project and Library actions | [YarnPhotoPreviewTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/yarncard/YarnPhotoPreviewTest.kt), [ProjectYarnCardPresentationTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/counter/ProjectYarnCardPresentationTest.kt), [MyYarnTypographyTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/library/MyYarnTypographyTest.kt) |
+| Navigation typography and Library guide visibility events | [BottomNavigationTypographyTest](app/src/androidTest/java/com/finnvek/knittools/ui/navigation/BottomNavigationTypographyTest.kt), [LibraryReadingGuideAnalyticsTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/androidTest/java/com/finnvek/knittools/ui/screens/pattern/LibraryReadingGuideAnalyticsTest.kt) |
+| Play ownership, recreated widget launches and export grants | [ProManagerTest](app/src/test/java/com/finnvek/knittools/pro/ProManagerTest.kt), [CounterLaunchValidationTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/CounterLaunchValidationTest.kt), [DocumentExportDestinationTest](https://github.com/Insaner1980/KnitTools/blob/67ce9478ae8610f15a3149108325e6bc1394f3a9/app/src/test/java/com/finnvek/knittools/data/storage/DocumentExportDestinationTest.kt) |
 | Current-row main writes, Undo and widget semantics | [CounterRepositoryMainCounterChangeTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryMainCounterChangeTest.kt), [CounterHistoryRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterHistoryRoomTest.kt), [CounterRepositoryWidgetActionTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryWidgetActionTest.kt), [CounterMainWriteResultTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterMainWriteResultTest.kt) |
 | Snapshot-backed Undo, clock reversal and late observation | [CounterUndoIntegrityRoomTest](app/src/androidTest/java/com/finnvek/knittools/repository/CounterUndoIntegrityRoomTest.kt), [CounterSessionUndoTest](app/src/test/java/com/finnvek/knittools/repository/CounterSessionUndoTest.kt), [CounterHistoryContractTest](app/src/test/java/com/finnvek/knittools/CounterHistoryContractTest.kt), [CounterUndoSourceTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/CounterUndoSourceTest.kt) and counter ViewModel tests cover actual linked deltas, same-session/interval row accounting and forward-only elapsed time |
 | Reset, session boundaries and failed optimistic counts | [CounterLogicTest](app/src/test/java/com/finnvek/knittools/domain/calculator/CounterLogicTest.kt), [CounterRepositoryActiveSessionTest](app/src/test/java/com/finnvek/knittools/repository/CounterRepositoryActiveSessionTest.kt) and [MainCounterStepViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/counter/MainCounterStepViewModelTest.kt) cover Reset at zero, Undo of a pre-session reset and rollback to the last confirmed count when both change and readback fail |
@@ -2505,7 +2645,8 @@ Follow a test name to its source. The path identifies the execution environment.
 | Gauge canonical precision and restoration | [MeasurementCalculatorTest](app/src/test/java/com/finnvek/knittools/domain/calculator/MeasurementCalculatorTest.kt), [MeasurementNumberParserTest](app/src/test/java/com/finnvek/knittools/domain/calculator/MeasurementNumberParserTest.kt), [GaugeViewModelTest](app/src/test/java/com/finnvek/knittools/ui/screens/gauge/GaugeViewModelTest.kt), [GaugeScreenTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/gauge/GaugeScreenTest.kt), [GaugeNavigationRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/gauge/GaugeNavigationRuntimeTest.kt) |
 | M1 capacity/placement and exact cast-on repeat choice | [IncreaseDecreaseCalculatorTest](app/src/test/java/com/finnvek/knittools/domain/calculator/IncreaseDecreaseCalculatorTest.kt) expands easy/balanced output for 2–50 stitches in both styles, checks unique valid bars and total stitches; [CastOnCalculatorTest](app/src/test/java/com/finnvek/knittools/domain/calculator/CastOnCalculatorTest.kt) covers 11.6/12.0/12.4 midpoint behavior, edge additions and metric/imperial input |
 | Reference ranges, Japanese diameters and shared symbols | [NeedleSizeDataTest](app/src/test/java/com/finnvek/knittools/domain/calculator/NeedleSizeDataTest.kt), [SizeChartDataTest](app/src/test/java/com/finnvek/knittools/domain/calculator/SizeChartDataTest.kt), [ChartSymbolDataTest](app/src/test/java/com/finnvek/knittools/domain/calculator/ChartSymbolDataTest.kt); [SharedAuditSymbolsRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/SharedAuditSymbolsRuntimeTest.kt) exercises production chart/care renderers in both themes; geometry/source coverage is distinct from an independent standards review |
-| Historical counter units after label edits | [InsightsCounterUnitsTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsCounterUnitsTest.kt) and real-Room [InsightsCounterUnitsRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/insights/InsightsCounterUnitsRuntimeTest.kt) preserve exact time/net progress while Rows/Rounds/Repeats/custom labels and all/project filters change; assert row/pace output stays unavailable |
+| Historical counter units after label edits | [InsightsCounterUnitsTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsCounterUnitsTest.kt) covers missing units across label and project-filter changes. The Room-backed [InsightsCounterUnitsRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/insights/InsightsCounterUnitsRuntimeTest.kt) starts with Rounds, changes to Repeats during the session and checks that 61 seconds, 10 units and Rounds survive. Later label changes leave row pace hidden for that Rounds session. |
+| [Working pace](#working-pace-and-recorded-units) | [InsightsSessionAccumulatorTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsSessionAccumulatorTest.kt) covers empty, Rows-only and missing-unit input and per-project unit agreement. [MinutesPerRowFormatterTest](app/src/test/java/com/finnvek/knittools/domain/calculator/MinutesPerRowFormatterTest.kt) covers unavailable, under-one-minute and rounded results. |
 | Stored-zone dates beyond device today | [InsightsSessionZoneRangeTest](app/src/test/java/com/finnvek/knittools/ui/screens/insights/InsightsSessionZoneRangeTest.kt) covers All Time/week/month/project filters, first-date clamping, active-day denominators, unchanged durations and English compositions; JVM composition is not Android ICU/rendering |
 | Relative month plural selection | [InsightsRelativeMonthTextTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/insights/InsightsRelativeMonthTextTest.kt) covers both production last-worked components at 30/59/60/90 days plus day/week controls and Spanish plural selection |
 | Regional language integration | [AppLanguageTest](app/src/test/java/com/finnvek/knittools/data/datastore/AppLanguageTest.kt), [BrazilianPortugueseLocaleContractTest](app/src/test/java/com/finnvek/knittools/BrazilianPortugueseLocaleContractTest.kt), [ReferenceResourceLocalizationTest](app/src/test/java/com/finnvek/knittools/ReferenceResourceLocalizationTest.kt), [AppLanguageObservationTest](app/src/androidTest/java/com/finnvek/knittools/data/datastore/AppLanguageObservationTest.kt), [BrazilianPortugueseResourcesTest](app/src/androidTest/java/com/finnvek/knittools/data/datastore/BrazilianPortugueseResourcesTest.kt); tag matching, resources/placeholders, plural categories and platform synchronization |
@@ -2533,7 +2674,7 @@ Follow a test name to its source. The path identifies the execution environment.
 | Shared links during editing | [PatternShareQueueRuntimeTest](app/src/androidTest/java/com/finnvek/knittools/ui/screens/library/PatternShareQueueRuntimeTest.kt) covers a queued share during save and a shared Ravelry link while an editor draft is open. |
 | Visible local trial while Play lookup fails | Local Maestro `14-pro-trial.yaml` verifies the status surfaces before and after restart. Billing result and persisted trial-state tests cover their separate owners |
 
-Locale source tests now discover configured tags through `ProjectSourceFiles.configuredResourceDirectories()`, translating regional `pt-BR` into Android's `values-pt-rBR` qualifier, and parse all applicable text-resource files. Existing source/UI tests were aligned to neutral counter text, hidden historical pace, and current resource placement. Runtime fixtures also wait for relevant PDF readiness, scope duplicate selectors, and measure actual rendered text lines; such test repairs do not establish new product behavior.
+Locale source tests now discover configured tags through `ProjectSourceFiles.configuredResourceDirectories()`, translating regional `pt-BR` into Android's `values-pt-rBR` qualifier, and parse all applicable text-resource files. Existing source/UI tests were aligned to recorded counter units, numeric fallbacks for missing units, conditional pace and current resource placement. Runtime fixtures also wait for relevant PDF readiness, scope duplicate selectors, and measure actual rendered text lines; such test repairs do not establish new product behavior.
 
 The Android suite includes destructive/process-style scenarios and opt-in fixture controls. Use the isolated application profiles and explicit runner arguments where required; ordinary connected instrumentation must not be assumed safe against a user's normal app data. The existence of a process probe does not prove that every kill point or all OEM process policies were exercised.
 
@@ -2570,6 +2711,7 @@ Execution results for earlier builds are listed under [Dated test and release ev
 
 | Date and source | Recorded result | Scope |
 | --- | --- | --- |
+| December 22, source inventory | Compared the reference tree with the exported Room schema, translation keys, route declarations, version catalog and test sources. Checked the isolated chart work separately. | Documentation check only. No Android build, app test, device run, live analytics query or Play submission. |
 | November 30, Pixel 9 review request | The locally installed debug build sent the request and the Play review service responded. No rating card appeared. | The device had recorded 47 actions and a prior request. The request flag was temporarily reset for this check and the original preference record was verified afterward. The appearance of the card remains unverified. |
 | November 30, Welcome privacy and diagnostics | The local verification report records 56 targeted JVM passes, eight selected instrumentation passes and four crash-grant phases run across processes. Samsung Galaxy A13 (SM-A135F, Android 14/API 34) produced an actual crash and ANR that the SDK placed in its local DataTransport queue. Both Finnish themes were captured. | Isolated packages had no INTERNET permission. Positive delivery-to-queue cases used synthetic cached Firebase settings. Release manifest checks and all 13 release-surface checks passed in that run. A separate offline R8 build initialized Crashlytics after Continue. Firebase Console receipt and a distribution-signed bundle were outside the run. Local record: `reports/welcome-privacy-2026-11-30/VERIFICATION.md`. |
 | November 26, local debug checks | The `test-check` manifest records execution of both `:app:testDebugUnitTest` and `:app:connectedDebugAndroidTest` with one connected device. The local `TEST-SM-A135F - 14.xml` for the Samsung device lists 1,251 passes, 49 skips, zero failures and zero errors. | Local manifest `reports/runs/20261126T021941199-03c0cc32/manifest.json` records a dirty worktree based on `0adc6c24` with a stable input fingerprint during the run. Its JVM case count is unverified. Later notes and Library changes postdate this run. |
@@ -2585,7 +2727,7 @@ The earlier November 24 bundle and later test-signed bundle have different hashe
 
 ## Source ownership and project references
 
-[AGENTS.md](AGENTS.md) and [CODEX.md](CODEX.md) own the repository's working rules. [CLAUDE.md](CLAUDE.md) and [UI rules](.claude/rules/ui.md) describe product wording and visual conventions. Current routes, repositories, migrations, resource values and build configuration supply implementation facts. Historical plans record intent at their dates.
+[AGENTS.md](AGENTS.md) and [CODEX.md](CODEX.md) own the repository's working rules. [CLAUDE.md](CLAUDE.md) describes product wording and visual conventions. Current routes, repositories, migrations, resource values and build configuration supply implementation facts. Historical plans record intent at their dates.
 
 ### Repository source map
 
@@ -2620,16 +2762,76 @@ The earlier November 24 bundle and later test-signed bundle have different hashe
 
 ### Implemented and reachable
 
-Current Android entry flows expose full onboarding, starter-project setup, contextual notices, the bundled guide, projects/folders/lifecycle, overview and main counter/history, secondary/stitch/extra/repeat/cadence counters, notes/reminders, explicit sessions and reviewed recovery, Library PDF/web/retained Ravelry metadata, multiple project documents, private import/share/photo-to-PDF, layered markup/chart tools/export, guides/calibration/bookmarks, progress/yarn photos, yarn inventory/project notes/usage, calculators/references, Insights and completion events, Glance widgets, preferences, trial/one-time Pro and manual replacement backup.
+The main app supports onboarding, starter-project setup, contextual notices, the bundled guide, projects/folders/lifecycle, overview and main counter/history, Next step, photo-based count comparison and correction, secondary/stitch/extra/repeat/cadence counters, notes/reminders, explicit sessions and reviewed recovery, Library PDF/web/retained Ravelry metadata, multiple project documents, private import/share/photo-to-PDF with per-page straightening, layered markup/chart tools/export, guides/calibration/bookmarks, progress/yarn photos, yarn inventory/project notes/usage, calculators/references, Insights with [conditional minutes per row](#working-pace-and-recorded-units) on Free and Pro, completion events, Glance widgets, preferences, trial/one-time Pro and manual replacement backup.
 
 Release PostHog is optional. Release Crashlytics requires independent opt-in. Its separate build-time mapping upload remains configured. Debug Sentry, sample data and isolated test control are variant-specific. Ravelry currently means its website in WebView and selected website PDFs entering Save Pattern.
 
 “Implemented” here means present source and reachable code, subject to validation/entitlement/state rules. It does not imply fresh runtime, Play approval, live vendor delivery or a deployed version distributed to users.
 
+### Integrated language and interface work
+
+**Japanese and Korean are included in this release tree.** Settings passes the selected language through `SettingsViewModel` and `PreferencesManager` to AppCompat. The manifest references the 14-language configuration. Language splitting is disabled. The table records the development work originally reviewed on December 22 before integration into main.
+
+| Area | Integrated implementation | Change from the December 20 snapshot |
+| --- | --- | --- |
+| Language | Japanese (`ja`, 日本語) and Korean (`ko`, 한국어) are selectable in the local Settings implementation. Body Large and Medium use phrase-aware line breaking for those languages. | 14 languages in Settings and the offline guide. System remains a separate choice. |
+| Theme | A missing or unrecognized theme preference resolves to System. An explicit saved Light or Dark choice still wins. | The earlier default was Light. |
+| Keyboard | `KnitToolsNavigationScaffold` hides the bottom bar while the software keyboard is visible. | The additional condition applies to the bottom bar. The rail keeps its own layout rule. |
+| Widget | Count actions carry the widget instance ID as well as the project ID. The receiver checks the installed widget IDs for its provider. | The additional check concerns count actions. Opening Counter already has separate launch validation. |
+| File operations and persistence | Separate provider admission for backups, document transfers and document metadata, cleanup of interrupted photo writes, and a check for deleted projects after writing note drafts | The backup format and table inventory above remain the baseline. |
+| Billing | A runtime failure when preparing or opening the Play purchase flow clears the in-flight flag and reports purchase failure. Cancellation clears the flag and propagates. | Local handling of launch errors, with the same product and access model. |
+
+### Colourwork chart editor in development
+
+**The editor is unfinished. It is excluded from the first public release.** No release number, date or final entitlement policy is assigned here. The following inventory describes the private implementation as of December 22. Individual controls and formats may change before release.
+
+| Already in the main app | Separate editor work |
+| --- | --- |
+| Library → Chart Symbols explains stitch notation. | Draw a new grid and define symbols, layers and repeats. |
+| The PDF reader overlays a chart region, tracker, markers or guides on an existing page. | Edit the design itself and read a linked section while working on a project. |
+| Insights charts show recorded activity and completions. | Preview a motif, knitted fabric, garment or generated measurements. |
+| Photo-to-PDF preserves ordered page images in a document. | Sample an image into proposed cells that the user reviews and corrects. |
+
+**Where the code lives.** The private worktree `codex/chart-designer` is based on `acb42914` with local changes. Its `app/build.gradle.kts` selects `app/src/chartdesigner` for isolated debug profiles `chartdesigner` (`.chartlab`) and `chartcheck` (`.chartcheck`). Non-debug variants are disabled for those profiles. A separate `app/src/standard` implementation of `ChartIntegration` keeps the editor out of ordinary builds in that worktree. The Kotlin files below are under `app/src/chartdesigner/kotlin/com/finnvek/knittools` in that worktree. They are absent from the reference revision.
+
+#### Creating, editing and saving a chart
+
+1. **Start in Tools → Colourwork chart.** Open a saved design, start a blank grid, use a library motif or lettering, or import an image. `ChartEditing.kt` bounds a motif to 1–300 stitches across and 1–400 rows high. These limits apply to an editable grid. A PDF annotation uses its own limits.
+2. **Draw and reuse.** Select yarn colours, draw, erase, fill, sample a cell, use shapes or mirrors, zoom and pan. The palette includes custom colours. A selection can become a reusable motif or be stamped into the active layer. A named copy can be changed independently. Visibility and locking let the user work above an existing layer. Flattening keeps the visible colours and discards information such as hidden layers, symbols and catch positions.
+3. **Check the repeat.** The editor can show tiled repeats, the join around a band and the effect of extra background stitches. Inspect yarn contrast, reverse-side carries and catch positions for stranded work. Intarsia and duplicate-stitch views answer different questions. Stitch symbols can carry an abbreviation, instructions, input/output counts and a grid width. Row checks flag discrepancies without guaranteeing a workable garment.
+4. **Return to saved work.** `ChartLibrary` and `ChartStore` hold named designs, notes, favourites, collections, yarn links and saved revisions. In-memory drawing Undo/Redo is separate from stored versions. History retains up to 20 previous versions per design within a shared 20 MiB payload budget. Comparing versions and restoring a copy allow changes to be reviewed without replacing the current design.
+
+#### From a photograph to a draft
+
+A system-picked image can be cropped and aligned to the intended grid. For a printed grid, enter its dimensions. For knitted fabric, adjust the four corners, review suggested or manually entered rows and columns, and compare the sampled colours with the image. Correct cells in the review before saving. Local greyscale enhancement can make fine details easier to see.
+
+Eyelet and cable detection produces suggestions. Users can inspect the marked position or place a stitch manually. Lighting, fine yarn, motifs and overlapping structures can hide or mimic a feature. A visible hole cannot determine the original increase and decrease pair. The source does not establish automatic recovery of hidden strands, construction or complete instructions from a photo.
+
+#### Reading, shaping and project use
+
+| Task | Private implementation and limits |
+| --- | --- |
+| Follow a chart | `ProjectChart.kt` and `ChartReading.kt` support project sections with a starting number, repeats and working direction. For a mapped section the next position uses the completed count plus one. For example, a four-row motif starting at 11 shows row 1 of repeat 1 at count 10, and row 1 of repeat 2 at count 14 if another repeat is configured. |
+| Keep the reader in context | A committed change or Undo can cross a section boundary. Parallel sections need a choice. Manual browsing leaves the live count alone. The optional stitch cue needs a matching stitch total divisible by the motif width and reports the next yarn and remaining run. |
+| Check fit and shaping | Enter stitch and row gauge, set edge counts or finished measurements, inspect partial repeats and shaping, then compare flat, wrapped or knitted previews. The chart keeps its own gauge. |
+| Build a pattern | The Lab includes sweater and cardigan constructions, slipovers, socks, mittens, fingerless mitts and cowls. Controls include neckline, armhole and shoulder shaping, unequal sleeves, heel and thumb options, size grading and reusable measurement profiles. Rounded counts determine displayed finished measurements. A selected size can be copied to a project. |
+| Inspect a garment | The 3D fitting preview uses the generated chart, gauge and measurements. Ease and size can be compared from different directions. Folds, shoulder joins and arm placement are approximate. |
+| Plan yarn | A weighed sample and confirmed yarn measurements can produce an estimate. Explicitly saving the estimate to a linked project yarn updates planned metres using the upper estimate. Allocated, used and stash quantities remain separate. |
+
+#### Files and evidence for the private editor
+
+The export dialog supports an editable `.ktcharts` file, PNG, SVG, CSV, TXT, A4 or Letter PDF, and selected visual exports including MP4. A portable editable file can contain hidden layers. A rendered image shows the visible result. A chart file alone does not carry the full project's metadata and measurement profiles.
+
+The Lab extends the database through `ChartSchema` and adds six backup streams for designs, yarn links, revisions, revision yarn links, details and measurement profiles. Its full backup writer selects **data version 5**. Its reader handles earlier layouts with missing tables. The ordinary app documented here accepts only data versions 1–2. Do not rely on an editor backup as a replacement backup for the ordinary app. The Lab tables are excluded from the 20-table Room dictionary above.
+
+The private source set contains `TRIAL.md`, domain tests and device tests for editing, reading, storage, fitting and export. Its December 20 notes cover specific host and Android runs. Those results describe private builds and do not establish release readiness. The public feature list and supported backup contract remain separate until integration.
+
 ### Retained, partial, historical, and planned
 
 | Classification | Concrete current boundary |
 | --- | --- |
+| Colourwork chart editor | [Private, incomplete implementation](#colourwork-chart-editor-in-development). The editor is excluded from the first public release. Existing PDF chart tracking and Chart Symbols remain available. |
+| Calculator instruction paste | Removed from the calculator UI, domain parser, Pro gates and usage feature list. Manual input and result copying remain. |
 | Retired backend | Ravelry OAuth/search/import source, deploy configuration and tests removed from the repository |
 | Removed Android integration | Native Ravelry API/OAuth/search/detail/import/client, Auth/Functions dependencies and completion manifest callback |
 | Compatibility data | Legacy project PDF/reader columns, old file/URI resolution and saved metadata accessors; current authority is documented above |
@@ -2648,18 +2850,19 @@ Release PostHog is optional. Release Crashlytics requires independent opt-in. It
 | Reading the dated results | The JVM, instrumented, Maestro and Play results each describe the named build and environment. The November 26 debug run predates subsequent notes and Library changes. Current test sources describe their coverage. |
 | UI/accessibility | Measured adaptive layouts, semantics and focused tests exist; none rerun here. Prior 320 dp, 200%, combined and TalkBack configurations require an explicit request before repetition |
 | Shaping | Stored shaping setup and cadence display are available in the existing counter flow |
+| Working pace | [Free and Pro](#working-pace-and-recorded-units) require positive recorded time, positive net rows and only Rows units in the selection. Missing historical units cannot be recovered from a project’s current label. |
 | Large session history | 100,000-session writer/archive admission and bounded queries; maximum device latency/memory and writer blocking not measured here |
 | File/provider resilience | Bounded copy/ownership/journals exist; hostile provider cancellation can retain admission, partial exported output can remain |
-| Backup | Format 1, data versions 1–2, schemas 25–32. Replacement only; archives are unencrypted and unauthenticated |
+| Backup | Format 1, data versions 1–2, schemas 25–33. Replacement only; archives are unencrypted and unauthenticated |
 | Cleanup | SQL commits before best-effort file deletion; orphans possible, with directory-specific pruning rather than a universal sweep |
 | Browser | Arbitrary HTTPS redirect/subframe/download destinations can pass; retained website session, no native Disconnect/DNS firewall |
-| Google Play rating card | **Open for the first internal test.** Complete the planned code review and CodeRabbit checks before internal testing. Using a tester account and a fresh KnitTools installation from the internal track, reach 20 main-counter actions. Capture the actual card over KnitTools. Check the displayed app name and icon, how the card looks against the app screen, whether it interrupts counting, and whether dismissing it returns to the same counter and value. Record the result with the build and screenshot. [Play testing instructions](https://developer.android.com/guide/playcore/in-app-review/test) |
-| Billing/trial | Local timing/Play state handling implemented; live SKU/price/pending/ack/refund/revocation and store setup not verified |
-| Telemetry | The November 30 Samsung test reached the local Firebase transport queue with a real crash and ANR. Receipt and symbolization of a crash from the final Play build remain unverified. Earlier PostHog receipts cover synthetic live delivery and local language/revocation checks. |
+| Google Play rating card | The threshold is 20 successful count actions through `CounterViewModel`. The November 30 device check reached the review service without displaying the card. Visual appearance on a tester’s installation remains unverified here. |
+| Billing and trial | Verify Play purchase, redemption, acknowledgement, refund, revocation, expired trial and Free limits in the intended environment. |
+| Telemetry | The November 30 Samsung run reached the local Firebase queue. A local queue record or uploaded mapping alone cannot establish server receipt and symbolization for a particular Play build. The dated PostHog records in the test section apply only to their recorded environments. |
 | Retired Ravelry backend | Recorded November 21 deletion and empty function list are historical. Current cloud state was outside the verification scope |
-| Release | The local test-signed AAB and its Firebase mapping have recorded checks. Final upload-key signing, Play internal installation and publication remain separate. Android 17 and Android 10 device checks remain open |
-| Privacy/contact | Replacement text uses the contact listed on the publisher’s policy. The public policy and Play declaration still require publisher action |
-| Localization | 1,675 translatable names for each of 12 locales. Native-language wording and rendered layout have separate verification paths |
+| Release | Closed testing is separate from Production. The target-specific build and verification tasks are present. Check the actual release record for a distributed version, its signing and digest, Play status and device coverage. No current Play status was queried for this reference. |
+| Privacy and contact | Repository policy text and the publisher handoff document the intended disclosures. The live policy and Play declaration were outside this source check. |
+| Localization | App and guide resources cover all 14 languages. Translation quality and rendered layout need their own evidence. |
 
 ### Related documents and authority
 
@@ -2679,8 +2882,8 @@ Release PostHog is optional. Release Crashlytics requires independent opt-in. It
 | [config/ravelry-backend-progress.md](config/ravelry-backend-progress.md), [backend plan](<Ravelry Firebase Backend And Saved Patterns Plan.md>) | Historical backend design and implementation record |
 | [KNITTOOLS_REMAINING_WORK_HANDOFF.md](KNITTOOLS_REMAINING_WORK_HANDOFF.md) | Sequential task coordination, dated evidence and current operational restrictions; not a blanket authorization or whole-release PASS |
 | Root product/UI plans and tracked `docs/superpowers` material | Historical intent; previous typography/layout/voice proposals can be superseded or deliberately absent |
-| [UI rules](.claude/rules/ui.md) and [visual style](KNITTOOLS-VISUAL-STYLE.md) | Design direction, shared control roles and screen layouts. The implementation and resolved theme values describe the current build |
-| [KnitTools test status](KNITTOOLS_TESTAUSTILANNE.md) and [first release checklist](JULKAISUTARKISTUKSET.md) | Dated test evidence, the latest local mapping check and open device or release checks |
+| [UI rules](AGENTS.md#ui-rules) and [visual style](KNITTOOLS-VISUAL-STYLE.md) | Design direction, shared control roles and screen layouts. The implementation and resolved theme values describe the current build |
+| [KnitTools test status](KNITTOOLS_TESTAUSTILANNE.md) and [release checklist](JULKAISUTARKISTUKSET.md) | Dated evidence and the current Alpha and Production build, verification and upload procedure |
 | Ignored `reports/` artifacts | Read as dated evidence tied to command/source fingerprints; availability in another checkout is not guaranteed |
 | [Maestro README](.maestro/README.md) and local `reports/maestro/report.md` | Checked-in reproduction instructions and ignored November 14 execution evidence |
 

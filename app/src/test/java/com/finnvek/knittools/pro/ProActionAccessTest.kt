@@ -34,7 +34,7 @@ class ProActionAccessTest {
                             when (status) {
                                 ProStatus.TRIAL_NOT_STARTED, ProStatus.TRIAL_EXPIRED -> ProActionAccess.Locked
                                 ProStatus.TRIAL_ACTIVE -> ProActionAccess.Trial
-                                ProStatus.PRO_PURCHASED, ProStatus.DEMO -> ProActionAccess.Allowed
+                                ProStatus.PRO_PURCHASED -> ProActionAccess.Allowed
                             }
                         }
                     listOf(false, true).forEach { ready ->

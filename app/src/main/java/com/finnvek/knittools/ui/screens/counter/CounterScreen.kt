@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -132,6 +133,7 @@ import com.finnvek.knittools.ui.screens.project.ProjectOverviewContentActions
 import com.finnvek.knittools.ui.screens.project.ProjectOverviewRouteContent
 import com.finnvek.knittools.ui.screens.project.ProjectSetupRoute
 import com.finnvek.knittools.ui.theme.CounterDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -862,6 +864,7 @@ fun ProjectContentHost(
                 craftType = state.craftType,
                 photoUri = state.latestPhotos.firstOrNull()?.photoUri,
                 showCountRecoveryHint = state.showCountRecoveryHint,
+                mainCounterLabelType = state.mainCounterLabelType,
                 projectCounterCount = state.projectCounters.size,
                 stitchTrackingEnabled = state.stitchTrackingEnabled,
                 keepScreenAwake = state.keepScreenAwake,
@@ -1537,6 +1540,7 @@ internal fun SessionRecoveryDialog(
             Column(horizontalAlignment = Alignment.End) {
                 if (editing) {
                     TextButton(
+                        colors = actionTextButtonColors(),
                         enabled = durationSeconds != null,
                         onClick = { durationSeconds?.let(onEdit) },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
@@ -1545,6 +1549,7 @@ internal fun SessionRecoveryDialog(
                     }
                 } else {
                     TextButton(
+                        colors = actionTextButtonColors(),
                         enabled = suggestedDurationSeconds != null,
                         onClick = { suggestedDurationSeconds?.let(onAdd) },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
@@ -1552,6 +1557,7 @@ internal fun SessionRecoveryDialog(
                         Text(stringResource(R.string.work_session_add_and_continue))
                     }
                     TextButton(
+                        colors = actionTextButtonColors(),
                         onClick = { editing = true },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     ) {
@@ -1559,6 +1565,7 @@ internal fun SessionRecoveryDialog(
                     }
                 }
                 TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     onClick = onDiscard,
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                 ) {
@@ -1592,13 +1599,21 @@ internal fun SessionStartConflictDialog(
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onReturnToActive, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                TextButton(
+                    colors = actionTextButtonColors(),
+                    onClick = onReturnToActive,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
                     Text(stringResource(R.string.work_session_return_to_active))
                 }
-                TextButton(onClick = onSaveAndStart, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Button(onClick = onSaveAndStart, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Text(stringResource(R.string.work_session_save_then_start))
                 }
-                TextButton(onClick = onDiscardAndStart, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    onClick = onDiscardAndStart,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
                     Text(stringResource(R.string.work_session_discard_then_start))
                 }
                 CancelButton(onClick = onCancel, modifier = Modifier.defaultMinSize(minHeight = 48.dp))
@@ -1624,10 +1639,14 @@ internal fun ActiveSessionCompletionDialog(
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onSave, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Button(onClick = onSave, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Text(stringResource(R.string.work_session_save_and_complete))
                 }
-                TextButton(onClick = onDiscard, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    onClick = onDiscard,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
                     Text(stringResource(R.string.work_session_discard_and_complete))
                 }
                 CancelButton(onClick = onCancel, modifier = Modifier.defaultMinSize(minHeight = 48.dp))
@@ -1676,7 +1695,7 @@ internal fun SessionStopSummaryDialog(
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onSave, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Button(onClick = onSave, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Text(stringResource(R.string.work_session_save))
                 }
                 TextButton(
@@ -1902,7 +1921,7 @@ internal fun StitchCountDialog(
     val parsedStitchCount = stitchInput.toIntOrNull()?.takeIf { it > 0 }
     ScrollableFormDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.stitches_per_row)) },
+        title = { Text(stringResource(stitchCountTitle(labelType))) },
         text = {
             Column {
                 NumberInputField(

@@ -371,6 +371,30 @@ private fun DrawScope.drawChartGrid(
     }
 }
 
+private fun DrawScope.drawChartSelection(
+    calibration: Boolean,
+    accent: Color,
+    h: Float,
+) {
+    if (!calibration) {
+        drawRect(accent, style = Stroke(2.dp.toPx()))
+        for (x in listOf(0f, size.width)) {
+            drawCircle(accent, 4.dp.toPx(), Offset(x, 0f))
+            drawCircle(accent, 4.dp.toPx(), Offset(x, size.height))
+        }
+    }
+    for (row in if (calibration) listOf(8, 0) else listOf(5)) {
+        val y = h * row
+        drawRect(accent.copy(alpha = 0.28f), Offset(0f, y), Size(size.width, h))
+        if (calibration) {
+            drawLine(accent, Offset(0f, y + h / 2), Offset(size.width, y + h / 2), 2.dp.toPx())
+            drawCircle(accent, 5.dp.toPx(), Offset(size.width, y + h / 2))
+        } else {
+            drawRect(accent, Offset(0f, y), Size(size.width, h), style = Stroke(2.dp.toPx()))
+        }
+    }
+}
+
 @Composable
 private fun Chart(calibration: Boolean) {
     val accent = MaterialTheme.knitToolsColors.primaryReadable
@@ -385,23 +409,7 @@ private fun Chart(calibration: Boolean) {
                 val w = size.width / 16
                 val h = size.height / 9
                 drawChartGrid(w, h, teal, grid)
-                if (!calibration) {
-                    drawRect(accent, style = Stroke(2.dp.toPx()))
-                    for (x in listOf(0f, size.width)) {
-                        drawCircle(accent, 4.dp.toPx(), Offset(x, 0f))
-                        drawCircle(accent, 4.dp.toPx(), Offset(x, size.height))
-                    }
-                }
-                for (row in if (calibration) listOf(8, 0) else listOf(5)) {
-                    val y = h * row
-                    drawRect(accent.copy(alpha = 0.28f), Offset(0f, y), Size(size.width, h))
-                    if (calibration) {
-                        drawLine(accent, Offset(0f, y + h / 2), Offset(size.width, y + h / 2), 2.dp.toPx())
-                        drawCircle(accent, 5.dp.toPx(), Offset(size.width, y + h / 2))
-                    } else {
-                        drawRect(accent, Offset(0f, y), Size(size.width, h), style = Stroke(2.dp.toPx()))
-                    }
-                }
+                drawChartSelection(calibration, accent, h)
             }
             Column {
                 for (row in 9 downTo 1) {

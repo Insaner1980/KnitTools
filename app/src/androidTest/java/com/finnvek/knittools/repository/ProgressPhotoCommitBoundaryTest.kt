@@ -48,7 +48,9 @@ class ProgressPhotoCommitBoundaryTest {
         val root = File(app.filesDir, "progress_photos/$projectId").apply { check(mkdirs()) }
         val database = Room.inMemoryDatabaseBuilder(app, KnitToolsDatabase::class.java).build()
         try {
-            database.counterProjectDao().insert(CounterProjectEntity(id = projectId, name = "Synthetic photo owner"))
+            database.counterProjectDao().insert(
+                CounterProjectEntity(id = projectId, name = "Synthetic photo owner", count = 7),
+            )
             val source = File(root, "source.jpg")
             writeTestBitmap(source, 4, Bitmap.CompressFormat.JPEG, 90)
             val realDao = database.progressPhotoDao()

@@ -30,6 +30,8 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.URL
+import java.util.concurrent.atomic.AtomicReference
+import javax.net.ssl.SSLException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebPdfDownloaderTest {
@@ -225,7 +227,7 @@ class WebPdfDownloaderTest {
                 val operation =
                     spyk(WebPdfDownloader(context, StandardTestDispatcher(testScheduler)), recordPrivateCalls = true)
                 val urls = mutableListOf<String>()
-                every { operation["open"](any<String>(), download) } answers {
+                every { operation["open"](any<String>(), download, any<Proxy>()) } answers {
                     urls += firstArg<String>()
                     connection(ByteArrayInputStream(byteArrayOf(42))).also { conn ->
                         if (urls.size <= redirects) {
@@ -289,6 +291,38 @@ class WebPdfDownloaderTest {
     }
 
     @Test
+    fun unavailableProxyFallsBackOnlyToAnExplicitNextRoute() =
+        runTest {
+            val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("10.0.0.5", 8080))
+            val first = mockk<HttpURLConnection>(relaxed = true)
+            val direct = mockk<HttpURLConnection>(relaxed = true)
+            val current = AtomicReference<HttpURLConnection?>()
+            val attempted = mutableListOf<Proxy>()
+            every { first.connect() } throws IOException("Unavailable")
+            val result =
+                connectPdfRoute(listOf(proxy, Proxy.NO_PROXY), current) { route ->
+                    attempted += route
+                    if (route == proxy) first else direct
+                }
+            assertEquals(listOf(proxy, Proxy.NO_PROXY), attempted)
+            assertTrue(result === direct && current.get() === direct)
+            verify(exactly = 1) { first.disconnect() }
+            verify(exactly = 1) { direct.connect() }
+
+            val onlyProxy = runCatching { connectPdfRoute(listOf(proxy), AtomicReference()) { first } }
+            assertTrue(onlyProxy.exceptionOrNull() is IOException)
+            every { first.connect() } throws SSLException("Certificate")
+            val secure =
+                runCatching {
+                    connectPdfRoute(listOf(proxy, Proxy.NO_PROXY), AtomicReference()) { route ->
+                        if (route == proxy) first else direct
+                    }
+                }
+            assertTrue(secure.exceptionOrNull() is SSLException)
+            verify(exactly = 1) { direct.connect() }
+        }
+
+    @Test
     fun configuredHttpProxyIsNotTreatedAsTheOrigin() {
         val url = URL("https://www.ravelry.com/pattern.pdf")
         val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("10.0.0.5", 8080))
@@ -318,18 +352,20 @@ class WebPdfDownloaderTest {
                     "open",
                     String::class.java,
                     WebPdfDownload::class.java,
+                    Proxy::class.java,
                 )
             method.isAccessible = true
             val operation = WebPdfDownloader(mockk(), StandardTestDispatcher(testScheduler))
             for (url in listOf("https://ravelry.com/one", "https://www.ravelry.com/two")) {
-                val connection = method.invoke(operation, url, request) as HttpURLConnection
+                val connection = method.invoke(operation, url, request, Proxy.NO_PROXY) as HttpURLConnection
                 assertEquals(30_000, connection.connectTimeout)
                 assertEquals(30_000, connection.readTimeout)
                 assertEquals(false, connection.instanceFollowRedirects)
                 assertEquals("synthetic-cookie", connection.getRequestProperty("Cookie"))
                 connection.disconnect()
             }
-            val cdn = method.invoke(operation, "https://images4.ravelrycache.com/file", request) as HttpURLConnection
+            val url = "https://images4.ravelrycache.com/file"
+            val cdn = method.invoke(operation, url, request, Proxy.NO_PROXY) as HttpURLConnection
             assertEquals(null, cdn.getRequestProperty("Cookie"))
             cdn.disconnect()
             assertEquals(listOf("https://ravelry.com/one", "https://www.ravelry.com/two"), requested)
@@ -342,7 +378,7 @@ class WebPdfDownloaderTest {
         val context = mockk<Context>()
         every { context.cacheDir } returns temporaryFolder.root
         return spyk(WebPdfDownloader(context, dispatcher), recordPrivateCalls = true).also { downloader ->
-            every { downloader["open"](download.url, download) } returns connection
+            every { downloader["open"](download.url, download, any<Proxy>()) } returns connection
         }
     }
 

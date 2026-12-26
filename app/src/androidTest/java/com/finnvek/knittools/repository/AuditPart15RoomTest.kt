@@ -127,8 +127,8 @@ class AuditPart15RoomTest {
                 }
                 assertEquals(allowed, yarn.saveCard(YarnCard(yarnName = "Gate $state")) != null)
             }
-            assertEquals(9, counters.getCountersForProject(id).first().size)
-            assertEquals(3, yarn.getAllCards().first().size)
+            assertEquals(6, counters.getCountersForProject(id).first().size)
+            assertEquals(2, yarn.getAllCards().first().size)
         }
 
     @Test fun rapidSecondaryCounterTapsKeepRoomWriteOrder() =

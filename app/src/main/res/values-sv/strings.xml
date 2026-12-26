@@ -1093,6 +1093,10 @@
     <string name="measurement_target_width">Önskad bredd</string>
     <string name="measurement_target_height">Önskad höjd</string>
     <string name="measurement_stitch_count">Maskantal</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Maskantal %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Varvantal</string>
     <string name="measurement_calculated_count">Beräknat antal</string>
     <string name="measurement_nearest_count">Närmaste heltal</string>

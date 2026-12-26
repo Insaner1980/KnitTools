@@ -345,7 +345,7 @@ class AuditRoomContractsTest {
                     bitmap.recycle()
                 }
             }
-            val id = repository.savePhoto(project, captureUri, 42, "Original")
+            val id = repository.savePhoto(project, captureUri, "Original")
             assertTrue(id > 0)
             assertFalse(capture.exists())
             val saved = database.progressPhotoDao().getByIds(listOf(id)).single()
@@ -367,7 +367,7 @@ class AuditRoomContractsTest {
             } finally {
                 bitmap.recycle()
             }
-            assertTrue(runCatching { repository.savePhoto(502L, Uri.fromFile(source), 43) }.isFailure)
+            assertTrue(runCatching { repository.savePhoto(502L, Uri.fromFile(source)) }.isFailure)
             assertTrue(database.progressPhotoDao().getAllPhotosOnce().isEmpty())
             assertTrue(File(context.filesDir, "progress_photos/502").listFiles().orEmpty().isEmpty())
         }

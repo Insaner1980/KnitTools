@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -233,6 +234,7 @@ private fun UsageField(
     modifier: Modifier = Modifier,
 ) {
     val input = draft.input(field)
+    var editing by remember(field) { mutableStateOf(false) }
     val locale = rememberCurrentLocale()
     val ratio = field == YarnUsageField.LENGTH || field == YarnUsageField.WEIGHT
     val label =
@@ -275,7 +277,7 @@ private fun UsageField(
             }
         }
     NumberInputField(
-        value = input.fieldText(locale),
+        value = if (editing) input.editingText(locale) else input.fieldText(locale),
         onValueChange = { onEdit(field, it, locale) },
         label = label,
         options =
@@ -287,7 +289,7 @@ private fun UsageField(
                 isLast = isLast,
             ),
         errorMessage = error?.let { stringResource(it) },
-        inputModifier = modifier.testTag("yarn_usage_input_${field.name}"),
+        inputModifier = modifier.onFocusChanged { editing = it.isFocused }.testTag("yarn_usage_input_${field.name}"),
     )
 }
 

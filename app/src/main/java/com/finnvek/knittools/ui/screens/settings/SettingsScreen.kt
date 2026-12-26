@@ -506,7 +506,7 @@ private fun LanguagePickerBottomSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
             SheetTitle(text = stringResource(R.string.settings_language))
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -518,7 +518,7 @@ private fun LanguagePickerBottomSheet(
             LaunchedEffect(selectedLanguage, sheetState.currentValue) {
                 if (sheetState.isVisible) selectedRow.bringIntoView()
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            Column(Modifier.padding(bottom = 24.dp)) {
                 AppLanguage.entries.forEach { language ->
                     LanguageOptionRow(
                         label = stringResource(languageLabelResources.getValue(language)),

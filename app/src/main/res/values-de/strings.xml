@@ -1076,6 +1076,10 @@
     <string name="measurement_target_width">Gewünschte Breite</string>
     <string name="measurement_target_height">Gewünschte Höhe</string>
     <string name="measurement_stitch_count">Maschenzahl</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Maschenzahl %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Reihenzahl</string>
     <string name="measurement_calculated_count">Berechnete Anzahl</string>
     <string name="measurement_nearest_count">Nächste ganze Zahl</string>

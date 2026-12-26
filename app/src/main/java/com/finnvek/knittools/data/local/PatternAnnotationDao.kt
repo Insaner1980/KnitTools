@@ -259,7 +259,7 @@ abstract class PatternAnnotationDao {
     ): List<PatternAnnotationEntity> {
         requireEditableLayer(layerId)
         val annotations = getPageBounded(layerId, page)
-        if (expected != null && annotations != expected) throw PatternAnnotationTextConflict()
+        if (expected != null && !matchesPageSnapshot(annotations, expected)) throw PatternAnnotationTextConflict()
         deleteForPageUnchecked(layerId, page)
         return annotations
     }
@@ -279,6 +279,16 @@ abstract class PatternAnnotationDao {
         return row
     }
 }
+
+private fun matchesPageSnapshot(
+    current: List<PatternAnnotationEntity>,
+    expected: List<PatternAnnotationEntity>,
+): Boolean =
+    current.size == expected.size &&
+        current.indices.all { index ->
+            val snapshot = expected[index]
+            current[index].copy(updatedAt = snapshot.updatedAt) == snapshot
+        }
 
 private suspend fun PatternAnnotationDao.requireEditableLayer(layerId: Long) {
     val layer = checkNotNull(getTextEditLayer(layerId)) { "Annotation layer no longer exists" }

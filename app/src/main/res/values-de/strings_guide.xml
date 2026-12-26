@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Du arbeitest weiter und die Zeit läuft.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Beispiel</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Erste Reihe der nächsten Wiederholung</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Garnfoto hinzufügen</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Tippe auf **Bibliothek**.\nWähle **Mein Garn**.\nTippe auf eine Garnkarte.\nTippe auf das Foto oder auf die Schaltfläche zum Hinzufügen eines Fotos.\nWähle ein Foto auf deinem Handy aus.</string>
+    <string name="manual_yarnphoto_steps">Tippe auf **Bibliothek**.\nWähle **Mein Garn**.\nTippe auf eine Garnkarte.\nTippe auf die Schaltfläche zum Hinzufügen eines Fotos.\nWähle ein Foto auf deinem Handy aus.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Tippe erneut auf das Foto, wenn du es austauschen möchtest.</string>
+    <string name="manual_yarnphoto_result">Zum Austauschen tippst du unter dem Foto auf „Garnfoto ändern“.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Menge im Garnvorrat ändern</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

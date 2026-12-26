@@ -463,25 +463,8 @@ class PatternDocumentStorage
                         val mutex = if (shared) sharedCopyMutex else pdfCopyMutex
                         mutex.withLock {
                             if (shared && sharedStagingFull(context, savedPatterns)) return@withLock null
-                            val download = pendingWebDownload(context, projectId, sourceUri)
-                            val maxCopyBytes =
-                                download?.length() ?: availablePdfCopyBytes(context) ?: return@withLock null
                             val copiedFile =
-                                PatternDocumentFiles.writeUniquePdfOrThrow(
-                                    directory = File(context.filesDir, "pattern_pdfs/$projectId"),
-                                    // A discarded share must not make its URI available to a later request.
-                                    fileName = importFileName(projectId, shared, fileName),
-                                    existingTemp = download,
-                                ) { targetFile ->
-                                    if (shared) {
-                                        copySharedPdf(context, sourceUri, targetFile, maxCopyBytes)
-                                    } else if (download == null) {
-                                        copyPdfSource(context, sourceUri, targetFile, maxCopyBytes)
-                                    }
-                                    coroutineContext.ensureActive()
-                                    requireReadablePdf(context, targetFile)
-                                    coroutineContext.ensureActive()
-                                }
+                                stagePdf(context, projectId, sourceUri, fileName, shared) ?: return@withLock null
                             undeliveredCopy = copiedFile
                             copiedFile.toUri().toString()
                         }
@@ -498,6 +481,32 @@ class PatternDocumentStorage
                         if (!file.delete() && file.exists()) file.deleteOnExit()
                     }
                 }
+            }
+        }
+
+        private suspend fun stagePdf(
+            context: Context,
+            projectId: Long,
+            sourceUri: Uri,
+            fileName: String,
+            shared: Boolean,
+        ): File? {
+            val download = pendingWebDownload(context, projectId, sourceUri)
+            val maxCopyBytes = download?.length() ?: availablePdfCopyBytes(context) ?: return null
+            return PatternDocumentFiles.writeUniquePdfOrThrow(
+                directory = File(context.filesDir, "pattern_pdfs/$projectId"),
+                // Hylätyn jaon osoitetta ei saa käyttää myöhemmässä pyynnössä.
+                fileName = importFileName(projectId, shared, fileName),
+                existingTemp = download,
+            ) { targetFile ->
+                if (shared) {
+                    copySharedPdf(context, sourceUri, targetFile, maxCopyBytes)
+                } else if (download == null) {
+                    copyPdfSource(context, sourceUri, targetFile, maxCopyBytes)
+                }
+                coroutineContext.ensureActive()
+                requireReadablePdf(context, targetFile)
+                coroutineContext.ensureActive()
             }
         }
 
@@ -543,18 +552,6 @@ class PatternDocumentStorage
             if (!isReadablePdf(context, file)) throw IOException("Pattern PDF is not readable")
         }
 
-        private fun availablePdfCopyBytes(context: Context): Long? =
-            try {
-                val storageManager = context.getSystemService(StorageManager::class.java)
-                val storageUuid = storageManager.getUuidForPath(context.filesDir)
-                (
-                    minOf(context.filesDir.usableSpace, storageManager.getAllocatableBytes(storageUuid)) -
-                        PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
-                ).coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES).takeIf { it > 0L }
-            } catch (_: IOException) {
-                null
-            }
-
         private fun isReadablePdf(
             context: Context,
             file: File,
@@ -568,6 +565,18 @@ class PatternDocumentStorage
         private companion object {
             const val STALE_CAPTURE_MAX_AGE_MILLIS = 7L * 24L * 60L * 60L * 1000L
         }
+    }
+
+private fun availablePdfCopyBytes(context: Context): Long? =
+    try {
+        val storageManager = context.getSystemService(StorageManager::class.java)
+        val storageUuid = storageManager.getUuidForPath(context.filesDir)
+        (
+            minOf(context.filesDir.usableSpace, storageManager.getAllocatableBytes(storageUuid)) -
+                PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
+        ).coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES).takeIf { it > 0L }
+    } catch (_: IOException) {
+        null
     }
 
 private fun isIncomingShare(
@@ -618,7 +627,7 @@ private suspend fun sharedStagingFull(
     return sharedPdfSlotsFull(directory.listFiles().orEmpty(), saved)
 }
 
-// The mutex covers admission through publication. Each pending share is also capped at 100 MiB.
+// Lukko suojaa paikan varaamisesta julkaisuun asti. Yksittäinen jako saa olla enintään 100 MiB.
 internal fun sharedPdfSlotsFull(
     files: Array<out File>,
     saved: Set<String>,

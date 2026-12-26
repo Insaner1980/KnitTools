@@ -170,7 +170,11 @@ fun CounterListItem(
 
         CounterValueFormatter.shapingStitches(counter)?.let { stitches ->
             Text(
-                text = "${stringResource(R.string.measurement_stitch_count)} $stitches",
+                text =
+                    stringResource(
+                        R.string.shaping_stitch_count,
+                        formatIntegerForDisplay(stitches, rememberCurrentLocale()),
+                    ),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

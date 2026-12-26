@@ -1105,6 +1105,10 @@
     <string name="measurement_target_width">Largeur souhaitée</string>
     <string name="measurement_target_height">Hauteur souhaitée</string>
     <string name="measurement_stitch_count">Nombre de mailles</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Nombre de mailles %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Nombre de rangs</string>
     <string name="measurement_calculated_count">Nombre calculé</string>
     <string name="measurement_nearest_count">Nombre entier le plus proche</string>

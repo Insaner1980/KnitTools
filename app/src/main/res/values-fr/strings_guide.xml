@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Continuez à travailler pendant que le temps défile.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Exemple</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Premier rang de la répétition suivante</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Ajouter une photo du fil</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nTouchez la photo ou le bouton d’ajout de photo.\nChoisissez une photo sur votre téléphone.</string>
+    <string name="manual_yarnphoto_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nTouchez le bouton d’ajout de photo.\nChoisissez une photo sur votre téléphone.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Touchez de nouveau la photo si vous voulez la remplacer.</string>
+    <string name="manual_yarnphoto_result">Pour remplacer la photo, touchez « Changer la photo du fil » sous celle-ci.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Modifier la quantité en stock</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

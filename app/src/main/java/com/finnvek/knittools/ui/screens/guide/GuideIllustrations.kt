@@ -36,12 +36,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -353,6 +355,22 @@ private fun ReadingLine() {
     }
 }
 
+private fun DrawScope.drawChartGrid(
+    w: Float,
+    h: Float,
+    teal: Color,
+    grid: Color,
+) {
+    repeat(9) { y ->
+        repeat(16) { x ->
+            val distance = kotlin.math.abs(y - 4) + kotlin.math.abs(x % 8 - 4)
+            val corner = Offset(w * x, h * y)
+            if (distance in 3..4 || distance == 0) drawRect(teal, corner, Size(w, h))
+            drawRect(grid, corner, Size(w, h), style = Stroke(0.5.dp.toPx()))
+        }
+    }
+}
+
 @Composable
 private fun Chart(calibration: Boolean) {
     val accent = MaterialTheme.knitToolsColors.primaryReadable
@@ -366,14 +384,7 @@ private fun Chart(calibration: Boolean) {
             Canvas(Modifier.weight(1f).height(rowHeight * 9)) {
                 val w = size.width / 16
                 val h = size.height / 9
-                repeat(9) { y ->
-                    repeat(16) { x ->
-                        val distance = kotlin.math.abs(y - 4) + kotlin.math.abs(x % 8 - 4)
-                        val corner = Offset(w * x, h * y)
-                        if (distance in 3..4 || distance == 0) drawRect(teal, corner, Size(w, h))
-                        drawRect(grid, corner, Size(w, h), style = Stroke(0.5.dp.toPx()))
-                    }
-                }
+                drawChartGrid(w, h, teal, grid)
                 if (!calibration) {
                     drawRect(accent, style = Stroke(2.dp.toPx()))
                     for (x in listOf(0f, size.width)) {
@@ -524,7 +535,7 @@ private fun Highlight() {
         }
         ExamplePaper {
             listOf(
-                stringResource(R.string.manual_example) to listOf("S", "M", "L", "XL"),
+                stringResource(R.string.manual_example) to stringArrayResource(R.array.manual_example_sizes).toList(),
                 stringResource(R.string.manual_stitches) to listOf(40, 44, 48, 52).map { numbers.format(it) },
                 stringResource(R.string.manual_length) to listOf(5, 6, 6, 7).map { "${numbers.format(it)} $cm" },
             ).forEach { (label, values) ->

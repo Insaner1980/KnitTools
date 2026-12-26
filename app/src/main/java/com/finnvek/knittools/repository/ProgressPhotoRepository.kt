@@ -141,11 +141,11 @@ class ProgressPhotoRepository
         suspend fun savePhoto(
             projectId: Long,
             sourceUri: Uri,
-            rowNumber: Int,
             note: String? = null,
         ): Long =
             try {
                 withContext(ioDispatcher) {
+                    val snapshot = dao.photoCounterSnapshot(projectId)
                     val (file, _) = storage.createPhotoFile(context, projectId)
                     val targetUri = Uri.fromFile(file).toString()
                     val saved =
@@ -160,11 +160,12 @@ class ProgressPhotoRepository
                         return@withContext 0L
                     }
                     runCatching {
-                        dao.insertAtCurrentHistory(
+                        dao.insert(
                             ProgressPhotoEntity(
                                 projectId = projectId,
                                 photoUri = targetUri,
-                                rowNumber = rowNumber,
+                                rowNumber = snapshot.rowNumber,
+                                historyIdAtCapture = snapshot.historyId,
                                 note = note?.takeWithoutSplittingSurrogatePair(100),
                             ),
                         )

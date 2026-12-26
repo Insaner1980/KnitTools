@@ -79,6 +79,8 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
@@ -123,6 +125,16 @@ data class PatternChartTrackerDraft(
     val c2cOrigin: ChartCorner,
 )
 
+@Serializable
+private data class SavedPlacement(
+    val documentKey: String,
+    val layerId: Long,
+    val page: Int,
+    val tool: PatternAnnotationTool,
+    val placement: AnnotationPlacement,
+)
+
+@Serializable
 data class AnnotationPlacement(
     val bounds: NormalizedPatternBounds,
     val id: String = UUID.randomUUID().toString(),
@@ -216,7 +228,7 @@ internal val PatternAnnotationUiState.editableLayerVisible: Boolean
 class PatternAnnotationViewModel
     @Inject
     constructor(
-        savedStateHandle: SavedStateHandle,
+        private val savedStateHandle: SavedStateHandle,
         private val counterRepository: CounterRepository,
         private val layerRepository: PatternAnnotationLayerRepository,
         private val annotationRepository: PatternAnnotationRepository,
@@ -226,7 +238,11 @@ class PatternAnnotationViewModel
         private val analytics: UsageAnalytics = UsageAnalytics.NONE,
     ) : ViewModel() {
         private val routeOwner = savedStateHandle.requirePatternAnnotationOwner()
-        private val currentPage = MutableStateFlow(0)
+        private var restoredPlacement =
+            savedStateHandle.get<String>(PLACEMENT_KEY)?.let { value ->
+                runCatching { Json.decodeFromString<SavedPlacement>(value) }.getOrNull()
+            }
+        private val currentPage = MutableStateFlow(restoredPlacement?.page ?: 0)
         private var annotationPageSize = IntSize.Zero
         private val masterLayerVisible = MutableStateFlow(true)
         private val projectLayerVisible = MutableStateFlow(true)
@@ -345,7 +361,11 @@ class PatternAnnotationViewModel
         private val annotationFeedback =
             combine(
                 loadError,
-                interaction,
+                interaction.onEach { state ->
+                    if (state.placement == null && restoredPlacement == null) {
+                        savedStateHandle.remove<String>(PLACEMENT_KEY)
+                    }
+                },
                 counterContext,
                 trackerHighlights,
             ) { readError, interactionState, counters, highlights ->
@@ -518,9 +538,20 @@ class PatternAnnotationViewModel
             ) {
                 return
             }
+            val layer = layers.value
+            val placement = AnnotationPlacement(annotationBoundsAt(point))
+            val draft =
+                SavedPlacement(
+                    layer.owner.documentKey,
+                    layer.editableLayerId ?: return,
+                    currentPage.value,
+                    state.activeTool,
+                    placement,
+                )
+            savedStateHandle[PLACEMENT_KEY] = Json.encodeToString(draft)
             interaction.update {
                 it.copy(
-                    placement = AnnotationPlacement(annotationBoundsAt(point)),
+                    placement = placement,
                     selectedAnnotationId = null,
                 )
             }
@@ -1492,6 +1523,21 @@ class PatternAnnotationViewModel
         private fun currentEditContext(): AnnotationEditContext =
             layers.value.editContext.copy(generation = editContextGeneration)
 
+        private fun restorePlacement(selection: AnnotationLayerSelection) {
+            val draft = restoredPlacement ?: return
+            val layerId = selection.editableLayerId ?: return
+            restoredPlacement = null
+            if (draft.documentKey == selection.owner.documentKey &&
+                draft.layerId == layerId &&
+                draft.page == currentPage.value &&
+                draft.tool in setOf(PatternAnnotationTool.TEXT, PatternAnnotationTool.CALLOUT)
+            ) {
+                interaction.update { it.copy(activeTool = draft.tool, placement = draft.placement) }
+            } else {
+                savedStateHandle.remove<String>(PLACEMENT_KEY)
+            }
+        }
+
         private fun handleLayerSelection(selection: AnnotationLayerSelection) {
             if (exportSelection != selection) {
                 exportSelection = selection
@@ -1516,6 +1562,7 @@ class PatternAnnotationViewModel
                     )
                 }
             }
+            restorePlacement(selection)
         }
 
         private fun nextEditableZIndex(): Long =
@@ -1605,6 +1652,7 @@ class PatternAnnotationViewModel
                 .onEach { readFailed.value = false }
 
         companion object {
+            private const val PLACEMENT_KEY = "pendingAnnotationPlacement"
             const val PROJECT_ID_KEY = "projectId"
             const val SAVED_PATTERN_ID_KEY = "savedPatternId"
         }

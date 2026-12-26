@@ -84,7 +84,7 @@ internal object IncompleteDestination {
             val cleanupFailure =
                 withContext(NonCancellable) {
                     runCatching {
-                        // A document grant does not give us exclusive ownership of a partial backup.
+                        // Tiedoston käyttöoikeus ei anna yksinoikeutta keskeneräiseen varmuuskopioon.
                         val sharedBackup = requireNewDocument && destination.scheme == "content"
                         if (transfer.writingEmptyDestination == true && !sharedBackup) {
                             deleteBounded(context, destination)

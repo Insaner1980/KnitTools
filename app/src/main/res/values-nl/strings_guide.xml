@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Je werkt verder terwijl de tijd doorloopt.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Voorbeeld</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Eerste toer van de volgende herhaling</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Een garenfoto toevoegen</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nTik op de foto of op de knop om een foto toe te voegen.\nKies een foto op je telefoon.</string>
+    <string name="manual_yarnphoto_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nTik op de knop om een foto toe te voegen.\nKies een foto op je telefoon.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Tik opnieuw op de foto als je hem wilt vervangen.</string>
+    <string name="manual_yarnphoto_result">Tik onder de foto op ‘Garenfoto wijzigen’ om de foto te vervangen.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">De hoeveelheid in je voorraad wijzigen</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

@@ -3,8 +3,12 @@ package com.finnvek.knittools.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
+
+data class PhotoCounterSnapshot(
+    val rowNumber: Int,
+    val historyId: Long,
+)
 
 data class ProjectPhotoCount(
     val projectId: Long,
@@ -52,12 +56,12 @@ interface ProgressPhotoDao {
     @Query("SELECT COUNT(*) FROM progress_photos")
     fun getAllPhotoCount(): Flow<Int>
 
-    @Query("SELECT COALESCE(MAX(id), 0) FROM counter_history WHERE projectId = :projectId")
-    suspend fun latestHistoryId(projectId: Long): Long
-
-    @Transaction
-    suspend fun insertAtCurrentHistory(photo: ProgressPhotoEntity): Long =
-        insert(photo.copy(historyIdAtCapture = latestHistoryId(photo.projectId)))
+    @Query(
+        "SELECT count AS rowNumber, " +
+            "(SELECT COALESCE(MAX(id), 0) FROM counter_history WHERE projectId = :projectId) AS historyId " +
+            "FROM counter_projects WHERE id = :projectId",
+    )
+    suspend fun photoCounterSnapshot(projectId: Long): PhotoCounterSnapshot
 
     @Insert
     suspend fun insert(photo: ProgressPhotoEntity): Long

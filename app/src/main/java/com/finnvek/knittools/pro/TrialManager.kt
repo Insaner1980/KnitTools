@@ -231,7 +231,7 @@ class TrialManager
 
         internal suspend fun currentTrialState(): TrialState =
             stateMutex.withLock {
-                // Elapsed realtime includes sleep, while the scheduled refresh may still be pending.
+                // Kulunut aika sisältää lepotilan, vaikka ajastettu päivitys ei olisi vielä käynnistynyt.
                 if (_trialState.value.isActive) evaluateLastKnownTrial() else _trialState.value
             }
 

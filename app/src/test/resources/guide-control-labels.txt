@@ -1,6 +1,6 @@
-# Bold labels in reading order. Each | starts a new step. A dash means no bold labels in that step.
-# Use UI string keys, =literal_with_spaces for fixed examples, and * for a localized example entered by the user.
-# Put @locale overrides after the default when translated steps or word order differ.
+# Lihavoidut tekstit lukujärjestyksessä. Jokainen | aloittaa vaiheen. Viiva tarkoittaa, ettei lihavointia ole.
+# Käytä resurssiavaimia, kiinteille esimerkeille merkintää =esimerkki_välilyönnein ja käyttäjän esimerkille *.
+# Lisää @locale-poikkeukset oletuksen jälkeen, jos käännöksen vaiheet tai sanajärjestys eroavat.
 manual_welcome_steps - | - | journey_continue_free
 manual_demo_steps journey_try_counter | - | -
 manual_privacy_steps - | journey_continue

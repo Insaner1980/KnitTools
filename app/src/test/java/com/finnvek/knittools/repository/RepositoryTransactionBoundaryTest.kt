@@ -771,7 +771,7 @@ class RepositoryTransactionBoundaryTest {
 
                 val thrown =
                     runCatching {
-                        repository.savePhoto(7L, sourceUri, rowNumber = 12)
+                        repository.savePhoto(7L, sourceUri)
                     }.exceptionOrNull()
 
                 assertTrue(thrown is IOException)

@@ -2676,9 +2676,9 @@ class CounterViewModel
                 markCameraPhase(context, CameraPhase.PROJECT_SAVE)
                 var handedToRepository = false
                 try {
-                    val state = restoredExternalResultState(projectId) ?: return@launchPhotoOperation
+                    restoredExternalResultState(projectId) ?: return@launchPhotoOperation
                     handedToRepository = true
-                    if (photoRepository.savePhoto(projectId, sourceUri, state.counter.count) <= 0L) {
+                    if (photoRepository.savePhoto(projectId, sourceUri) <= 0L) {
                         photoErrorsChannel.send(Unit)
                         return@launchPhotoOperation
                     }

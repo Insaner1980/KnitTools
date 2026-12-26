@@ -95,7 +95,9 @@ class GuideScreenTest {
         render()
         val search = compose.onNode(hasSetTextAction())
         search.performTextInput("xyzzy1234")
-        compose.onNodeWithText(text(R.string.manual_empty)).assertIsDisplayed()
+        val empty = text(R.string.manual_empty)
+        compose.waitUntil(5_000L) { compose.onAllNodesWithText(empty).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(empty).assertIsDisplayed()
         compose.onNodeWithContentDescription(text(R.string.manual_clear)).performClick()
         val title = text(R.string.manual_follow_title)
         search.performTextInput(title)
@@ -185,6 +187,9 @@ class GuideScreenTest {
             inspect("home")
             val follow = localized.getString(R.string.manual_follow_title)
             compose.onNode(hasSetTextAction()).performTextInput(if (locale == "fi") "lukulinja" else follow)
+            compose.waitUntil(5_000L) {
+                compose.onAllNodes(hasText(follow) and !hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+            }
             inspect("search")
             compose.onNode(hasText(follow) and !hasSetTextAction()).performClick()
             inspect("follow")

@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Keep working with the timer running.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Example</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">First row of the next repeat</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Add yarn photo</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Tap **Library**.\nSelect **My Yarn**.\nTap a yarn card.\nTap the photo or the add photo button.\nChoose a photo on your phone.</string>
+    <string name="manual_yarnphoto_steps">Tap **Library**.\nSelect **My Yarn**.\nTap a yarn card.\nTap the add photo button.\nChoose a photo on your phone.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Tap the photo again to replace it.</string>
+    <string name="manual_yarnphoto_result">To replace a photo, tap “Change yarn photo” below it.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Change stash quantity</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

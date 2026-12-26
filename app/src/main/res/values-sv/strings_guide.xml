@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Fortsätt arbeta medan tiden går.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Exempel</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Första varvet i nästa upprepning</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Lägg till ett garnfoto</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nTryck på fotot eller på knappen för att lägga till foto.\nVälj ett foto på telefonen.</string>
+    <string name="manual_yarnphoto_steps">Tryck på **Bibliotek**.\nVälj **Mitt garn**.\nTryck på ett garnkort.\nTryck på knappen för att lägga till ett foto.\nVälj ett foto på telefonen.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Tryck på fotot igen om du vill byta ut det.</string>
+    <string name="manual_yarnphoto_result">Tryck på ”Byt garnfoto” under fotot för att byta ut det.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Ändra antalet i lager</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

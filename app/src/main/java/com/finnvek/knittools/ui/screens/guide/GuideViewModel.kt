@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import java.text.Normalizer
@@ -32,7 +33,12 @@ class GuideViewModel
                 state.takeIf { ready }
             }
 
-        internal val projectChoice = MutableStateFlow<GuideProjectChoice?>(null)
+        private val mutableProjectChoice = MutableStateFlow<GuideProjectChoice?>(null)
+        internal val projectChoice = mutableProjectChoice.asStateFlow()
+
+        internal fun setProjectChoice(choice: GuideProjectChoice?) {
+            mutableProjectChoice.value = choice
+        }
 
         private var opened = false
 

@@ -17,12 +17,13 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.Proxy
+import java.net.ProxySelector
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
-import javax.net.ssl.HttpsURLConnection
 import kotlin.coroutines.coroutineContext
 
 /** Sovelluksen oman Ravelry-selaimen lataus: osoite, selaimen tunniste ja evästeet osoitekohtaisesti. */
@@ -117,9 +118,10 @@ class WebPdfDownloader
         private fun open(
             url: String,
             download: WebPdfDownload,
-        ): HttpURLConnection =
-            (URL(url).openConnection() as HttpsURLConnection).apply {
-                sslSocketFactory = PdfSocketFactory(sslSocketFactory)
+        ): HttpURLConnection {
+            val target = URL(url)
+            val proxy = ProxySelector.getDefault()?.select(target.toURI())?.firstOrNull() ?: Proxy.NO_PROXY
+            return target.openPdfConnection(proxy).apply {
                 instanceFollowRedirects = false
                 connectTimeout = TIMEOUT_MILLIS
                 readTimeout = TIMEOUT_MILLIS
@@ -128,6 +130,7 @@ class WebPdfDownloader
                     download.cookieFor(url)?.takeIf(String::isNotBlank)?.let { setRequestProperty("Cookie", it) }
                 }
             }
+        }
 
         private suspend fun writeToTempFile(connection: HttpURLConnection): File {
             val directory = File(context.cacheDir, WEB_PDF_CACHE).apply { mkdirs() }

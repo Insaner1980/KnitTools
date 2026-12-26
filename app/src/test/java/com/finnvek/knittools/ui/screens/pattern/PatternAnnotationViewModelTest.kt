@@ -78,6 +78,7 @@ import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -2327,6 +2328,34 @@ class PatternAnnotationTextReadTest {
         }
 
     @Test
+    fun textAndCalloutRestoreTheSameDialogIdentityAndClearOnDismissal() =
+        runTest {
+            for (tool in listOf(PatternAnnotationTool.TEXT, PatternAnnotationTool.CALLOUT)) {
+                val route = projectRoute()
+                every { route.annotationRepository.observePage(any(), any(), any()) } returns flowOf(emptyList())
+                val saved = SavedStateHandle(mapOf("projectId" to 7L))
+                val original = route.viewModel(handle = saved)
+                runCurrent()
+                original.setCurrentPage(2)
+                original.setActiveTool(tool)
+                original.placeAnnotation(NormalizedPatternPoint(0.3f, 0.4f))
+                runCurrent()
+                val draft = checkNotNull(original.uiState.value.placement)
+                val restored = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
+                val reopened = route.viewModel(handle = restored)
+                runCurrent()
+                assertEquals(2, reopened.uiState.value.currentPage)
+                assertEquals(tool, reopened.uiState.value.activeTool)
+                assertEquals(draft, reopened.uiState.value.placement)
+                reopened.cancelPlacement()
+                runCurrent()
+                val dismissed = route.viewModel(handle = restored)
+                runCurrent()
+                assertNull(dismissed.uiState.value.placement)
+            }
+        }
+
+    @Test
     fun placementAndCalloutEditsPreserveLocationAndUndo() =
         runTest {
             val fixture = WriteFixture()
@@ -3463,8 +3492,9 @@ private class ProjectRoute(
     fun viewModel(
         pdfExporter: PatternPdfExporter? = null,
         analytics: UsageAnalytics = UsageAnalytics.NONE,
+        handle: SavedStateHandle = SavedStateHandle(mapOf("projectId" to 7L)),
     ) = PatternAnnotationViewModel(
-        SavedStateHandle(mapOf("projectId" to 7L)),
+        handle,
         counterRepository,
         layerRepository,
         annotationRepository,

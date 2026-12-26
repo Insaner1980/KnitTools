@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Continue a trabalhar enquanto o tempo conta.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Exemplo</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Primeira carreira da repetição seguinte</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Adicionar uma foto do fio</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Toque em **Biblioteca**.\nEscolha **O meu fio**.\nToque numa ficha de fio.\nToque na foto ou no botão para adicionar uma.\nEscolha uma foto no telemóvel.</string>
+    <string name="manual_yarnphoto_steps">Toque em **Biblioteca**.\nEscolha **O meu fio**.\nToque numa ficha de fio.\nToque no botão para adicionar uma foto.\nEscolha uma foto no telemóvel.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Volte a tocar na foto se a quiser substituir.</string>
+    <string name="manual_yarnphoto_result">Para substituir a foto, toque em «Alterar foto do fio» por baixo dela.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Alterar a quantidade em stock</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

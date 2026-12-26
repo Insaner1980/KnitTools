@@ -82,6 +82,21 @@ class PatternAnnotationRepositoryTest {
         }
 
     @Test
+    fun `redo clear tolerates a new timestamp but still rejects changed content`() =
+        runTest {
+            val original = annotation(id = 77L, layerId = 100L, zIndex = 0L).toEntity()
+            val expected = DeletedPatternAnnotations(listOf(original))
+            val updated = original.copy(updatedAt = original.updatedAt + 1)
+            val repository = PatternAnnotationRepository(FakePatternAnnotationDao(listOf(updated)))
+            assertEquals(listOf(updated), repository.clearPage(original.layerId, original.page, expected).rows)
+
+            val changed = updated.copy(payloadJson = updated.payloadJson.replace("0.1", "0.2"))
+            val concurrent = PatternAnnotationRepository(FakePatternAnnotationDao(listOf(changed)))
+            val result = runCatching { concurrent.clearPage(original.layerId, original.page, expected) }
+            assertTrue(result.exceptionOrNull() is PatternAnnotationTextConflict)
+        }
+
+    @Test
     fun `redo clear rejects a page with a new annotation from another viewer`() =
         runTest {
             val original = annotation(id = 77L, layerId = 100L, zIndex = 0L).toEntity()

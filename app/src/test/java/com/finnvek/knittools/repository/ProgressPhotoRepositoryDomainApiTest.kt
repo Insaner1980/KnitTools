@@ -3,6 +3,7 @@ package com.finnvek.knittools.repository
 import android.content.Context
 import android.net.Uri
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
+import com.finnvek.knittools.data.local.PhotoCounterSnapshot
 import com.finnvek.knittools.data.local.ProgressPhotoDao
 import com.finnvek.knittools.data.local.ProgressPhotoEntity
 import com.finnvek.knittools.data.local.ProjectPhotoCount
@@ -294,7 +295,10 @@ class ProgressPhotoRepositoryDomainApiTest {
             val targetUriString = "file:///saved-progress.jpg"
             val sourceUri = mockk<Uri>()
             every { storage.createPhotoFile(context, 7L) } returns (targetFile to mockk())
-            every { storage.compressAndSave(context, sourceUri, targetFile) } returns true
+            every { storage.compressAndSave(context, sourceUri, targetFile) } answers {
+                dao.reading = PhotoCounterSnapshot(43, 18L)
+                true
+            }
             val repository =
                 ProgressPhotoRepository(
                     dao,
@@ -306,7 +310,7 @@ class ProgressPhotoRepositoryDomainApiTest {
 
             val savedId =
                 withUriFromFile(targetFile, targetUriString) {
-                    repository.savePhoto(7L, sourceUri, rowNumber = 42, note = "a".repeat(120))
+                    repository.savePhoto(7L, sourceUri, note = "a".repeat(120))
                 }
 
             assertEquals(66L, savedId)
@@ -318,10 +322,11 @@ class ProgressPhotoRepositoryDomainApiTest {
             verify { storage.deleteTemporarySource(context, sourceUri) }
 
             withUriFromFile(targetFile, targetUriString) {
-                repository.savePhoto(7L, sourceUri, rowNumber = 42, note = "a".repeat(99) + "\uD83D\uDE00")
+                repository.savePhoto(7L, sourceUri, note = "a".repeat(99) + "\uD83D\uDE00")
             }
             assertEquals("a".repeat(99), dao.lastInserted?.note)
-            assertEquals(42, dao.lastInserted?.rowNumber)
+            assertEquals(43, dao.lastInserted?.rowNumber)
+            assertEquals(18L, dao.lastInserted?.historyIdAtCapture)
             assertEquals(targetUriString, dao.lastInserted?.photoUri)
         }
 
@@ -341,7 +346,7 @@ class ProgressPhotoRepositoryDomainApiTest {
 
             val save =
                 launch(start = CoroutineStart.UNDISPATCHED) {
-                    repository.savePhoto(7L, sourceUri, rowNumber = 42)
+                    repository.savePhoto(7L, sourceUri)
                 }
             save.cancel()
             save.join()
@@ -374,7 +379,7 @@ class ProgressPhotoRepositoryDomainApiTest {
 
             val savedId =
                 withUriFromFile(targetFile, targetUriString) {
-                    repository.savePhoto(7L, sourceUri, rowNumber = 42)
+                    repository.savePhoto(7L, sourceUri)
                 }
 
             assertEquals(0L, savedId)
@@ -513,7 +518,9 @@ class ProgressPhotoRepositoryDomainApiTest {
         ): Flow<List<ProgressPhotoEntity>> =
             flowOf(projectPhotos(projectId).sortedByDescending { it.id }.drop(offset).take(limit))
 
-        override suspend fun latestHistoryId(projectId: Long): Long = 17L
+        var reading = PhotoCounterSnapshot(42, 17L)
+
+        override suspend fun photoCounterSnapshot(projectId: Long): PhotoCounterSnapshot = reading
 
         override fun getPhotoCount(projectId: Long): Flow<Int> =
             flowOf(progressPhotos.count { it.projectId == projectId })

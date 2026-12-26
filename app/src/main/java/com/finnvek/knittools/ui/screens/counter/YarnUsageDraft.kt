@@ -7,6 +7,7 @@ import com.finnvek.knittools.domain.calculator.YarnUsageCalculator
 import com.finnvek.knittools.domain.model.YarnUsageAmounts
 import com.finnvek.knittools.domain.model.YarnUsageSource
 import com.finnvek.knittools.domain.model.YarnUsageUnit
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 enum class YarnUsageField { PLANNED, ALLOCATED, USED, LENGTH, WEIGHT }
@@ -24,6 +25,9 @@ data class YarnUsageInput(
         } else {
             text
         }
+
+    fun editingText(locale: Locale): String =
+        if (generated) text.replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator) else text
 
     val valid: Boolean get() = text.isBlank() || (value != null && error == null && !incomplete)
 }
@@ -83,6 +87,8 @@ data class YarnUsageDraft(
         text: String,
         locale: Locale,
     ): YarnUsageDraft {
+        val current = input(field)
+        if (current.generated && text == current.editingText(locale)) return this
         val ratio = field == YarnUsageField.LENGTH || field == YarnUsageField.WEIGHT
         val parsed = MeasurementNumberParser.parse(text, locale, allowZero = !ratio)
         val canonical =

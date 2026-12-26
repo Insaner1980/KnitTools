@@ -1559,7 +1559,7 @@ class CounterRepository
         }
 
         private fun CounterHistoryEntity.canUndoFromCounter(project: CounterProjectEntity): Boolean {
-            // Only the correction screen can confirm discarding new stitches.
+            // Uusien silmukoiden hylkäyksen voi vahvistaa vain korjausnäkymässä.
             if (action == COUNT_CORRECTION_ACTION && project.stitchTrackingEnabled && project.currentStitch > 0) {
                 return false
             }

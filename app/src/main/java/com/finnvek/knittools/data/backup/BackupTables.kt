@@ -376,6 +376,7 @@ internal object BackupTables {
         )
     private val longColumns =
         setOf(
+            "historyIdAtCapture",
             "careSymbols",
             "zIndex",
             "timestamp",
@@ -492,10 +493,9 @@ private fun allowedColumnLayouts(
     buildList {
         if (schemaVersion < 33 && table == "progress_photos") add(columns - "historyIdAtCapture")
         if (schemaVersion < 32 && table == "counter_projects") add(columns - "nextStep")
-        if (schemaVersion < 31 && (table == "sessions" || table == "active_sessions")) add(columns - "counterUnit")
+        if (schemaVersion < 31 && table in setOf("sessions", "active_sessions")) add(columns - "counterUnit")
         add(columns)
-        if (table == "counter_history") {
-            if (schemaVersion < 28) add(columns - "sessionUndoJson")
-            if (schemaVersion < 27) add(columns - setOf("linkedCounterDeltasJson", "sessionUndoJson"))
-        }
+        if (table != "counter_history") return@buildList
+        if (schemaVersion < 28) add(columns - "sessionUndoJson")
+        if (schemaVersion < 27) add(columns - setOf("linkedCounterDeltasJson", "sessionUndoJson"))
     }

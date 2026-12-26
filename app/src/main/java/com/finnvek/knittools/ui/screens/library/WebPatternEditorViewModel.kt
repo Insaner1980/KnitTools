@@ -683,7 +683,7 @@ private fun WebPatternEditorUiState.hasCurrentDraft(): Boolean =
         designer.isNotBlank() ||
         url.isNotBlank()
 
-// Keep an overlong input invalid, even if the boundary falls between a surrogate pair.
+// Liian pitkä syöte pysyy virheellisenä myös silloin, kun raja osuu sijaisparin keskelle.
 private fun String.boundEditorField(limit: Int): String {
     if (length <= limit + 2) return this
     val trimmed = trim { it.isWhitespace() && !it.isISOControl() }

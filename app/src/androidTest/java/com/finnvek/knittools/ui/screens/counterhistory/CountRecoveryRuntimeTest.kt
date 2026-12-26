@@ -900,7 +900,7 @@ class CountRecoveryRuntimeTest {
         capture("no-photo")
         pressBack()
         pressBack()
-        val saved = runBlocking(Dispatchers.IO) { photoRepository.savePhoto(id, input.toUri(), 42, caption) }
+        val saved = runBlocking(Dispatchers.IO) { photoRepository.savePhoto(id, input.toUri(), caption) }
         assertTrue(saved > 0)
         runBlocking(Dispatchers.IO) { repository.startSession(id) }
         openHistoryFromCounter()

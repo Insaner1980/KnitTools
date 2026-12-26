@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.di.AppDispatchers
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.proActionAccess
 import com.finnvek.knittools.ui.LocalUsageAnalytics
@@ -50,7 +51,6 @@ import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -139,7 +139,7 @@ private fun GuideHome(
     val index =
         key(resources.configuration.locales) {
             produceState<Map<GuideItem, String>?>(null, resources) {
-                value = withContext(Dispatchers.Default) { guideSearchIndex { resources.getString(it) } }
+                value = withContext(AppDispatchers.IO) { guideSearchIndex { resources.getString(it) } }
             }.value
         }
     Column(modifier) {

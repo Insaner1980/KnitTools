@@ -91,11 +91,17 @@ private fun GuideRoute(
         }?.takeIf { it > 0 }
     val pending by viewModel.projectChoice.collectAsStateWithLifecycle()
 
+    fun showActionFailure() {
+        if (navController.currentBackStackEntry?.id == entry.id) {
+            Toast.makeText(context, resources.getString(R.string.generic_error_unknown), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun openAction(
         action: GuideAction,
         selection: Long? = null,
     ) {
-        viewModel.projectChoice.value = null
+        viewModel.setProjectChoice(null)
         scope.launch {
             if (navController.currentBackStackEntry?.id != entry.id) return@launch
             try {
@@ -105,7 +111,7 @@ private fun GuideRoute(
                     if (navController.currentBackStackEntry?.id != entry.id) return@launch
                     target = projectForGuide(projects, selection ?: origin)
                     if (target == null) {
-                        viewModel.projectChoice.value = GuideProjectChoice(action, projects)
+                        viewModel.setProjectChoice(GuideProjectChoice(action, projects))
                         return@launch
                     }
                 }
@@ -113,14 +119,7 @@ private fun GuideRoute(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (navController.currentBackStackEntry?.id == entry.id) {
-                    Toast
-                        .makeText(
-                            context,
-                            resources.getString(R.string.generic_error_unknown),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                }
+                showActionFailure()
             }
         }
     }
@@ -139,14 +138,14 @@ private fun GuideRoute(
                 message = stringResource(R.string.manual_no_project),
                 confirmText = stringResource(R.string.create_project),
                 onConfirm = { openAction(GuideAction.OpenCreate) },
-                onDismiss = { viewModel.projectChoice.value = null },
+                onDismiss = { viewModel.setProjectChoice(null) },
             )
         } else {
             ProjectPickerSheet(
                 title = stringResource(R.string.select_project),
                 projects = choices,
                 onSelect = { openAction(action, it) },
-                onDismiss = { viewModel.projectChoice.value = null },
+                onDismiss = { viewModel.setProjectChoice(null) },
             )
         }
     }

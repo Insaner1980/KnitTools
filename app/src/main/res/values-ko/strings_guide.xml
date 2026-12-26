@@ -196,6 +196,13 @@
     <string name="manual_time_continue">타이머를 켜 둔 채로 작업을 계속해요.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">예시</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">다음 무늬의 첫 단</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -653,7 +660,7 @@
     <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
     <string name="manual_pen_steps">**프로젝트**를 누르세요.\n프로젝트 이름을 누르세요.\n프로젝트에 첨부한 PDF 제목을 누르세요.\n**주석 달기**를 선택하세요.\n**펜**을 선택하세요.\n색상과 선 굵기를 고르고 손가락이나 펜으로 그리세요.\n**완료**를 선택하세요.</string>
     <!-- Käyttöopas. Tulos tai huomautus (pen). -->
-    <string name="manual_pen_result">필압을 지원하는 펜이 필요해요.</string>
+    <string name="manual_pen_result">필압 기능을 사용하려면 필압을 지원하는 펜이 필요해요.</string>
     <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
     <string name="manual_highlight_title">내 크기 강조하기</string>
     <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">실 사진 추가</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n사진이나 사진 추가 버튼을 누르세요.\n휴대전화에서 사진을 고르세요.</string>
+    <string name="manual_yarnphoto_steps">**라이브러리**를 누르세요.\n**내 실**을 선택하세요.\n실 카드를 누르세요.\n사진 추가 버튼을 누르세요.\n휴대전화에서 사진을 고르세요.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">교체하려면 사진을 다시 누르세요.</string>
+    <string name="manual_yarnphoto_result">사진을 바꾸려면 사진 아래의 ‘실 사진 변경’을 누르세요.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">내 실 수량 바꾸기</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
@@ -1157,7 +1164,7 @@
     <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
     <string name="manual_features_steps">**설정**을 누르세요.\n**KnitTools Pro**를 선택하세요.\n무료 기능과 추가 기능을 비교하세요.</string>
     <!-- Käyttöopas. Tulos tai huomautus (features). -->
-    <string name="manual_features_result">PRO는 잠긴 기능, TRIAL은 체험 중 열린 기능을 뜻해요. 사용법은 무료로 볼 수 있어요.</string>
+    <string name="manual_features_result">PRO는 잠긴 기능, ‘체험 중’은 체험 기간에 사용할 수 있는 기능을 뜻해요. 사용법은 무료로 볼 수 있어요.</string>
     <!-- Käyttöopas. Ohjeen otsikko (trial). -->
     <string name="manual_trial_title">14일 무료 체험 시작</string>
     <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

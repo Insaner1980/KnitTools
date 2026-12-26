@@ -59,7 +59,7 @@ class GuideResourcesSourceTest {
             )
         val referenced =
             Regex(
-                """R\.string\.(manual_\w+)""",
+                """R\.(?:string|array)\.(manual_\w+)""",
             ).findAll(source + navigation).map { it.groupValues[1] }.toSet()
         assertEquals(referenced, resources.keys)
         locales.forEach { locale ->

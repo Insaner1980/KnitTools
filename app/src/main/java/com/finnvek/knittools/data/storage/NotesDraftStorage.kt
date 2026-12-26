@@ -47,7 +47,7 @@ class NotesDraftStorage
                     // The closing editor can only delete its own path after its final save.
                     val claimed = UUID.randomUUID()
                     Files.move(file(projectId, previous).toPath(), file(projectId, claimed).toPath(), ATOMIC_MOVE)
-                    // The file stays recoverable after process death. Live editors own their paths exclusively.
+                    // Luonnoksen voi palauttaa prosessin päätyttyä. Jokaisella avoimella editorilla on oma tiedosto.
                     activeClaims.add(claimed)
                     owner.invokeOnCompletion { activeClaims.remove(claimed) }
                     claimed

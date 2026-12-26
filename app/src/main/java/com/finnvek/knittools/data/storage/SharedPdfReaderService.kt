@@ -25,6 +25,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
@@ -34,7 +36,7 @@ private const val OUTPUT = "output"
 private const val LIMIT = "limit"
 private const val COPIED = 1
 
-// A non-exported bound service in its own app process. Only the caller chooses the output file.
+// Vain oma sovellus voi sitoutua palveluun ja määrätä kohdetiedoston.
 internal open class SharedPdfReaderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val reader = Messenger(Handler(Looper.getMainLooper()) { message -> receive(message) })
@@ -83,7 +85,7 @@ internal open class SharedPdfReaderService : Service() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
-        // A provider can ignore cancellation even after its caller has timed out and unbound.
+        // Tiedostontarjoaja voi jatkaa lukemista aikakatkaisun ja yhteyden purkamisen jälkeen.
         if ((busy || interrupted) && isPdfReaderProcess()) {
             Process.killProcess(Process.myPid())
         }
@@ -116,6 +118,8 @@ private class ReaderConnection : ServiceConnection {
     override fun onNullBinding(name: ComponentName) = onServiceDisconnected(name)
 }
 
+private val legacyReaderMutex = Mutex()
+
 internal suspend fun copySharedPdf(
     context: Context,
     uri: Uri,
@@ -123,9 +127,25 @@ internal suspend fun copySharedPdf(
     maxBytes: Long,
     legacy: Boolean = false,
 ) {
+    if (legacy) {
+        legacyReaderMutex.withLock {
+            copyWithReader(context, uri, target, maxBytes, LegacyPdfReaderService::class.java)
+        }
+    } else {
+        copyWithReader(context, uri, target, maxBytes, SharedPdfReaderService::class.java)
+    }
+}
+
+private suspend fun copyWithReader(
+    context: Context,
+    uri: Uri,
+    target: File,
+    maxBytes: Long,
+    service: Class<out SharedPdfReaderService>,
+) {
     val app = context.applicationContext
     val connection = ReaderConnection()
-    val intent = Intent(app, if (legacy) LegacyPdfReaderService::class.java else SharedPdfReaderService::class.java)
+    val intent = Intent(app, service)
     try {
         if (!app.bindService(intent, connection, Context.BIND_AUTO_CREATE)) throw IOException("PDF reader unavailable")
         val copied =

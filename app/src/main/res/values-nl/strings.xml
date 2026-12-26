@@ -1076,6 +1076,10 @@
     <string name="measurement_target_width">Gewenste breedte</string>
     <string name="measurement_target_height">Gewenste hoogte</string>
     <string name="measurement_stitch_count">Aantal steken</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Aantal steken %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Aantal toeren</string>
     <string name="measurement_calculated_count">Berekend aantal</string>
     <string name="measurement_nearest_count">Dichtstbijzijnde gehele aantal</string>

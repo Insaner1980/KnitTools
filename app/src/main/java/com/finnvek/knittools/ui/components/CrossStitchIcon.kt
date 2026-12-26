@@ -30,6 +30,10 @@ private const val KEY_ROW = "X.X.X.X.X"
 private const val EMPTY_ROW = "........."
 private const val CHART_BAR_ROW = ".X..X..X."
 
+private const val OPEN_BOOK_ROW = "X...X...X"
+private const val RIGHT_STITCH_ROW = ".......X."
+private const val LOOP_SIDE_ROW = "X......X."
+
 /**
  * Projektin sisällön kuvakkeet ristipistoina. X on ääriviivan pisto, o himmeämpi täytepisto ja
  * piste tyhjä ruutu. Sama kuvake on laskurin laatassa ja projektinäkymän rivillä.
@@ -41,48 +45,48 @@ enum class CrossStitchGlyph(
         listOf(
             "XXXX.....",
             "X..XXXXXX",
-            "X.......X",
-            "X.......X",
-            "X.......X",
-            "X.......X",
-            "XXXXXXXXX",
+            EMPTY_WIDE_ROW,
+            EMPTY_WIDE_ROW,
+            EMPTY_WIDE_ROW,
+            EMPTY_WIDE_ROW,
+            FULL_ROW,
         ),
     ),
     BOOK(
         listOf(
             "XXX...XXX",
             "X..XXX..X",
-            "X...X...X",
-            "X...X...X",
-            "X...X...X",
-            "X...X...X",
+            OPEN_BOOK_ROW,
+            OPEN_BOOK_ROW,
+            OPEN_BOOK_ROW,
+            OPEN_BOOK_ROW,
             "XXX.X.XXX",
             "...XXX...",
         ),
     ),
     GRID(
         listOf(
-            "XXXXXXXXX",
+            FULL_ROW,
             "X.o.X...X",
             "XoooX.o.X",
             "X.o.X...X",
-            "XXXXXXXXX",
+            FULL_ROW,
             "X...X.o.X",
             "X.o.XoooX",
             "X...X.o.X",
-            "XXXXXXXXX",
+            FULL_ROW,
         ),
     ),
     LINE(
         listOf(
             "XXXXXXX..",
-            ".........",
+            EMPTY_ROW,
             "XXXXX....",
-            ".......X.",
-            "XXXXXXXXX",
-            ".......X.",
+            RIGHT_STITCH_ROW,
+            FULL_ROW,
+            RIGHT_STITCH_ROW,
             "XXXXXX...",
-            ".........",
+            EMPTY_ROW,
             "XXXXXXXX.",
         ),
     ),
@@ -91,9 +95,9 @@ enum class CrossStitchGlyph(
             ".....X...",
             ".XXXXXX..",
             "X....X.X.",
-            "X......X.",
-            "X......X.",
-            "X......X.",
+            LOOP_SIDE_ROW,
+            LOOP_SIDE_ROW,
+            LOOP_SIDE_ROW,
             ".X.X...X.",
             "..XXXXX..",
             "...X.....",
@@ -219,8 +223,8 @@ enum class CrossStitchGlyph(
     // Pylväät perusviivalla kuten Insightsin kaaviossa.
     CHART(
         listOf(
-            ".......X.",
-            ".......X.",
+            RIGHT_STITCH_ROW,
+            RIGHT_STITCH_ROW,
             "....X..X.",
             "....X..X.",
             CHART_BAR_ROW,

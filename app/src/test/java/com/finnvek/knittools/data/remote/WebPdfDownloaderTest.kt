@@ -27,6 +27,9 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.URL
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebPdfDownloaderTest {
@@ -265,6 +268,41 @@ class WebPdfDownloaderTest {
             }
             assertTrue(InetAddress.getByName("8.8.8.8").isPublicPdfAddress())
         }
+
+    @Test
+    fun reservedAddressesCannotBeDirectDownloadDestinations() {
+        val reserved =
+            listOf(
+                "192.0.0.1",
+                "192.0.2.1",
+                "192.88.99.1",
+                "198.18.0.1",
+                "198.19.255.255",
+                "198.51.100.1",
+                "203.0.113.1",
+                "2001:db8::1",
+                "2002::1",
+                "3fff::1",
+            )
+        for (address in reserved) assertEquals(address, false, InetAddress.getByName(address).isPublicPdfAddress())
+        assertTrue(InetAddress.getByName("2606:4700:4700::1111").isPublicPdfAddress())
+    }
+
+    @Test
+    fun configuredHttpProxyIsNotTreatedAsTheOrigin() {
+        val url = URL("https://www.ravelry.com/pattern.pdf")
+        val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("10.0.0.5", 8080))
+        val direct = url.openPdfConnection(Proxy.NO_PROXY)
+        val tunneled = url.openPdfConnection(proxy)
+        try {
+            assertTrue(direct.sslSocketFactory is PdfSocketFactory)
+            assertTrue(tunneled.sslSocketFactory !is PdfSocketFactory)
+            assertEquals(url, tunneled.url)
+        } finally {
+            direct.disconnect()
+            tunneled.disconnect()
+        }
+    }
 
     @Test
     fun `each unopened https connection has thirty second timeouts and exact url cookies`() =

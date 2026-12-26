@@ -196,6 +196,13 @@
     <string name="manual_time_continue">Sigue trabajando mientras corre el tiempo.</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">Ejemplo</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">Primera fila de la siguiente repetición</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">Añadir una foto del hilo</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">Toca **Biblioteca**.\nElige **Mi hilo**.\nToca una ficha de hilo.\nToca la foto o el botón para añadir una.\nElige una foto del teléfono.</string>
+    <string name="manual_yarnphoto_steps">Toca **Biblioteca**.\nElige **Mi hilo**.\nToca una ficha de hilo.\nToca el botón para añadir una foto.\nElige una foto del teléfono.</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">Vuelve a tocar la foto si quieres cambiarla.</string>
+    <string name="manual_yarnphoto_result">Para cambiar la foto, toca «Cambiar foto del hilo» debajo de ella.</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">Cambiar la cantidad de tu reserva</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

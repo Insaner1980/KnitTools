@@ -41,7 +41,7 @@ class AuditPart12PhotoRuntimeTest {
                         com.finnvek.knittools.data.local
                             .RoomDatabaseTransactionRunner(db),
                     )
-                repository.savePhoto(projectId, source.toUri(), 42, "a".repeat(99) + "\uD83D\uDE00")
+                repository.savePhoto(projectId, source.toUri(), "a".repeat(99) + "\uD83D\uDE00")
                 val original = db.progressPhotoDao().getAllPhotosOnce().single()
                 assertEquals("a".repeat(99), original.note)
                 assertEquals(42, original.rowNumber)

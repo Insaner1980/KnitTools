@@ -55,8 +55,8 @@ class ProgressPhotoCommitBoundaryTest {
             val boundary = CompletableDeferred<String>()
             val gatedDao =
                 object : ProgressPhotoDao by realDao {
-                    override suspend fun insertAtCurrentHistory(photo: ProgressPhotoEntity): Long {
-                        if (published) realDao.insertAtCurrentHistory(photo)
+                    override suspend fun insert(photo: ProgressPhotoEntity): Long {
+                        if (published) realDao.insert(photo)
                         boundary.complete(photo.photoUri)
                         awaitCancellation()
                     }
@@ -76,7 +76,7 @@ class ProgressPhotoCommitBoundaryTest {
                         .RoomDatabaseTransactionRunner(database),
                 )
             withTimeout(15_000) {
-                val job = launch(Dispatchers.IO) { repository.savePhoto(projectId, Uri.fromFile(source), 7) }
+                val job = launch(Dispatchers.IO) { repository.savePhoto(projectId, Uri.fromFile(source)) }
                 val uri = boundary.await()
                 val copied = File(requireNotNull(Uri.parse(uri).path))
                 val bytes = copied.readBytes()

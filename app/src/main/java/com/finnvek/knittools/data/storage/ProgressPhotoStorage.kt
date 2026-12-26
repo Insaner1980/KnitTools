@@ -158,7 +158,7 @@ class ProgressPhotoStorage
 
         companion object {
             internal fun pruneAbandonedCaptures(context: Context) {
-                val root = File(context.filesDir, "progress_photos")
+                val root = File(context.filesDir.canonicalFile, "progress_photos")
                 val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
                 for (project in root.listFiles().orEmpty()) {
                     if (project.name.toLongOrNull() == null) continue

@@ -50,7 +50,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertEquals(listOf<PhotoCaptureTarget?>(null), callbacks)
             assertFalse(viewModel.savePhoto(mockk(), 7L))
             coVerify(exactly = 0) { photoRepository.createPhotoCaptureTarget(any()) }
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
         }
 
     @Test
@@ -74,7 +74,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertEquals(1, errors.size)
             assertEquals(stateBefore, viewModel.uiState.value)
             assertEquals(photosBefore, viewModel.allPhotos.value)
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
             coVerify(exactly = 0) { photoRepository.deletePendingPhotoFile(any()) }
             coVerify(exactly = 0) { photoRepository.deletePhoto(any()) }
             coVerify(exactly = 0) { photoRepository.updatePhotoNote(any(), any()) }
@@ -95,7 +95,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertEquals(listOf(null, null, PhotoCaptureTarget(uri, file.absolutePath)), callbacks)
             assertEquals(1, errors.size)
             coVerify(exactly = 2) { photoRepository.createPhotoCaptureTarget(7L) }
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
         }
 
     @Test
@@ -114,7 +114,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertEquals(listOf<PhotoCaptureTarget?>(null, null), callbacks)
             assertTrue(errors.isEmpty())
             coVerify(exactly = 0) { photoRepository.createPhotoCaptureTarget(any()) }
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
         }
 
     @Test
@@ -146,7 +146,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertSame(cancellation, completionCause)
             assertTrue(callbacks.isEmpty())
             assertTrue(errors.isEmpty())
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
             coVerify(exactly = 0) { photoRepository.deletePendingPhotoFile(any()) }
         }
 
@@ -169,7 +169,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
             assertFalse(viewModel.savePhoto(uri))
             advanceUntilIdle()
 
-            coVerify(exactly = 0) { photoRepository.savePhoto(any(), uri, any(), any()) }
+            coVerify(exactly = 0) { photoRepository.savePhoto(any(), uri, any()) }
         }
 
     @Test
@@ -278,7 +278,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     fun `save failure does not crash and permits retry`() =
         runTest {
             assertPhotoSaveRetry { uri ->
-                coEvery { photoRepository.savePhoto(7L, uri, any(), any()) } throws
+                coEvery { photoRepository.savePhoto(7L, uri, any()) } throws
                     IOException("synthetic save failure")
             }
         }
@@ -324,7 +324,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
     fun `failed photo compression reports failure and keeps creation authorized for retry`() =
         runTest {
             assertPhotoSaveRetry { uri ->
-                coEvery { photoRepository.savePhoto(7L, uri, any(), any()) } returns 0L
+                coEvery { photoRepository.savePhoto(7L, uri, any()) } returns 0L
             }
         }
 
@@ -376,7 +376,7 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
         assertTrue(callbacks.isEmpty())
         assertTrue(errors.isEmpty())
         assertEquals(stateBefore, viewModel.uiState.value)
-        coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { photoRepository.savePhoto(any(), any(), any()) }
         coVerify(exactly = 0) { photoRepository.deletePendingPhotoFile(any()) }
 
         val uri = mockk<Uri>()
@@ -400,11 +400,11 @@ class CounterPhotoMutationsTest : CounterViewModelFixture() {
 
         viewModel.savePhoto(uri)
         advanceUntilIdle()
-        coEvery { photoRepository.savePhoto(7L, uri, any(), any()) } returns 1L
+        coEvery { photoRepository.savePhoto(7L, uri, any()) } returns 1L
         viewModel.savePhoto(uri)
         advanceUntilIdle()
 
-        coVerify(exactly = 2) { photoRepository.savePhoto(7L, uri, any(), any()) }
+        coVerify(exactly = 2) { photoRepository.savePhoto(7L, uri, any()) }
         assertEquals(1, errors.size)
     }
 

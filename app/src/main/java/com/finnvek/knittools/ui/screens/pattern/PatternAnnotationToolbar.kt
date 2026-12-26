@@ -445,6 +445,29 @@ private fun PatternCalloutEditorDialog(
     )
 }
 
+private fun ChartTrackingMode.firstIndex(): Int =
+    if (this == ChartTrackingMode.ACTIVE_ROW || this == ChartTrackingMode.ACTIVE_COLUMN) 1 else 0
+
+private fun ChartTrackingMode.indexCount(
+    rows: Int?,
+    columns: Int?,
+): Int {
+    if (rows == null || columns == null || !PatternAnnotationLimits.isValidChartDimensions(rows, columns)) return 0
+    return when (this) {
+        ChartTrackingMode.ACTIVE_ROW -> rows
+        ChartTrackingMode.ACTIVE_COLUMN -> columns
+        else -> rows * columns
+    }
+}
+
+@StringRes
+private fun ChartTrackingMode.indexLabel(): Int =
+    when (this) {
+        ChartTrackingMode.ACTIVE_ROW -> R.string.pattern_annotation_chart_active_row
+        ChartTrackingMode.ACTIVE_COLUMN -> R.string.pattern_annotation_chart_active_column
+        else -> R.string.pattern_annotation_chart_grid_start
+    }
+
 @Composable
 private fun PatternChartTrackerDialog(
     counterOptions: List<PatternChartCounterOption>,
@@ -464,25 +487,15 @@ private fun PatternChartTrackerDialog(
     var c2cOrigin by rememberSaveable { mutableStateOf(ChartCorner.BOTTOM_LEFT) }
     val validRows = rows.toIntOrNull()?.takeIf { it in 1..PatternAnnotationLimits.MAX_CHART_DIMENSION }
     val validColumns = columns.toIntOrNull()?.takeIf { it in 1..PatternAnnotationLimits.MAX_CHART_DIMENSION }
-    val validDimensions =
-        validRows != null &&
-            validColumns != null &&
-            PatternAnnotationLimits.isValidChartDimensions(validRows, validColumns)
-    val byRow = trackingMode == ChartTrackingMode.ACTIVE_ROW
-    val byColumn = trackingMode == ChartTrackingMode.ACTIVE_COLUMN
-    val first = if (byRow || byColumn) 1 else 0
-    val length =
-        when {
-            !validDimensions -> 0
-            byRow -> checkNotNull(validRows)
-            byColumn -> checkNotNull(validColumns)
-            else -> checkNotNull(validRows) * checkNotNull(validColumns)
-        }
-    val startLabel =
-        when {
-            byRow -> R.string.pattern_annotation_chart_active_row
-            byColumn -> R.string.pattern_annotation_chart_active_column
-            else -> R.string.pattern_annotation_chart_grid_start
+    val first = trackingMode.firstIndex()
+    val length = trackingMode.indexCount(validRows, validColumns)
+    val validDimensions = length > 0
+    val startLabel = stringResource(trackingMode.indexLabel())
+    val indexLabel =
+        if (validDimensions) {
+            stringResource(R.string.pattern_chart_index_range, startLabel, first, first + length - 1)
+        } else {
+            startLabel
         }
     val validGridStart = gridStartIndex.toIntOrNull()?.takeIf { it in first until first + length }?.minus(first)
     val dimensionError = if (validDimensions) null else stringResource(R.string.measurement_invalid_number)
@@ -537,14 +550,7 @@ private fun PatternChartTrackerDialog(
                     onSelected = {
                         if (!isSaving && trackingMode != it) {
                             trackingMode = it
-                            gridStartIndex =
-                                if (it == ChartTrackingMode.ACTIVE_ROW ||
-                                    it == ChartTrackingMode.ACTIVE_COLUMN
-                                ) {
-                                    "1"
-                                } else {
-                                    "0"
-                                }
+                            gridStartIndex = it.firstIndex().toString()
                         }
                     },
                 )
@@ -558,7 +564,7 @@ private fun PatternChartTrackerDialog(
                     value = gridStartIndex,
                     enabled = !isSaving,
                     onValueChange = { gridStartIndex = it },
-                    label = stringResource(startLabel) + if (length > 0) " ($first–${first + length - 1})" else "",
+                    label = indexLabel,
                     errorMessage =
                         if (validGridStart == null) {
                             stringResource(R.string.measurement_invalid_number)

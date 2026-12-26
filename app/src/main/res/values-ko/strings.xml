@@ -1295,6 +1295,10 @@
     <string name="measurement_target_width">목표 너비</string>
     <string name="measurement_target_height">목표 높이</string>
     <string name="measurement_stitch_count">코 수</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">코 수 %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">단수</string>
     <string name="measurement_calculated_count">계산값</string>
     <string name="measurement_nearest_count">가장 가까운 정수</string>

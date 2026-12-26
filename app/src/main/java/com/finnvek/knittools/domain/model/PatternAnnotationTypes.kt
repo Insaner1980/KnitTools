@@ -173,7 +173,7 @@ data class ChartTrackerPayload(
     val highlightArgb: Int,
     val highlightAlpha: Float,
     val c2cOrigin: ChartCorner = ChartCorner.BOTTOM_LEFT,
-    // Existing trackers stored a cell index even when showing a whole row or column.
+    // Vanhat seurannat tallensivat ruudun indeksin myös koko rivin tai sarakkeen seurannassa.
     val advanceByLine: Boolean = false,
 ) : PatternAnnotationPayload
 

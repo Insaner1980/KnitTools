@@ -610,7 +610,7 @@ class BackupRepository
                         directory.deleteRecursively()
                         return@withContentLocks
                     }
-                    // Confirm either publication or its rollback before removing any journaled attachments.
+                    // Varmista julkaisu tai sen peruminen ennen lokiin kirjattujen liitteiden poistamista.
                     (database.openHelper as? RecoverableOpenHelper)?.confirmPublication()
                     if (candidate.isFile) {
                         // An unpublished recovery candidate only journals new files. The old DB may still be unreadable.

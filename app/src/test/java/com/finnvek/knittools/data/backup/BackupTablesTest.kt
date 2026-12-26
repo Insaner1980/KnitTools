@@ -282,6 +282,23 @@ class BackupTablesTest {
             }
         }
 
+    @Test fun recoveryImportAcceptsZeroAndRebasedPhotoHistory() {
+        val db = database()
+        val folder = temporary.newFolder()
+        BackupTables.export(db, folder, { _, _ -> }) {}
+        val boundary = (1L shl 40) + 1
+        every { db.query("PRAGMA table_info(`progress_photos`)") } answers {
+            backupCursor(listOf(listOf(0, "historyIdAtCapture", "INTEGER", 0)))
+        }
+        File(folder, "tables/progress_photos.jsonl").writeText("[\"historyIdAtCapture\"]\n[0]\n[$boundary]\n[null]\n")
+        BackupTables.import(db, folder)
+        verifyOrder {
+            statement.bindLong(1, 0L)
+            statement.bindLong(1, boundary)
+            statement.bindNull(1)
+        }
+    }
+
     @Test fun exportAndImportPreserveTypesNullsAndTransformations() {
         val db = database()
         val folder = temporary.newFolder()

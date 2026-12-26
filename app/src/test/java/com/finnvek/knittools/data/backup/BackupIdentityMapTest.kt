@@ -44,6 +44,18 @@ internal fun backupCursor(rows: List<List<Any?>>): Cursor {
 }
 
 class BackupIdentityMapTest {
+    @Test fun photoHistoryPreservesLegacyAndRebasesSurvivingEntriesAfterUndo() {
+        val base = 1L shl 40
+        val identities = BackupIdentityMap(database(), database(), minimumId = base)
+        for ((old, expected) in listOf(null to null, 0L to 0L, 1L to base + 1, 3L to base + 2)) {
+            val row = mutableMapOf<String, JsonElement>("historyIdAtCapture" to JsonPrimitive(old))
+            identities.apply("progress_photos", row)
+            assertEquals(JsonPrimitive(expected), row["historyIdAtCapture"])
+        }
+        val invalid = mutableMapOf<String, JsonElement>("historyIdAtCapture" to JsonPrimitive(-1))
+        assertThrows(BackupException::class.java) { identities.apply("progress_photos", invalid) }
+    }
+
     @Test fun linkedUndoDeltasRemapCounterIdsAndDropDeletedCounters() {
         val identities = BackupIdentityMap(database(), database())
         for ((photoId, expectedId) in listOf(null to null, 2L to 52L, 999L to null)) {

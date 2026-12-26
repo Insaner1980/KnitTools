@@ -307,6 +307,41 @@ class SavedPatternRepositoryDomainApiTest {
         }
 
     @Test
+    fun `content identity follows PDF bytes across paths and rejects missing or empty files`() =
+        runTest {
+            val root = temporary.newFolder()
+            val first = File(root, "pattern_pdfs/7/file.pdf")
+            val copy = File(root, "pattern_pdfs/0/copy.pdf")
+            val outside = temporary.newFile()
+            val uri = "file:///first.pdf"
+            val other = "file:///copy.pdf"
+            val external = "file:///external.pdf"
+            every { context.filesDir } returns root
+            val repository =
+                SavedPatternRepository(
+                    FakeSavedPatternDao(),
+                    context,
+                    RepositoryDomainFakeCounterProjectDao(),
+                    ImmediateDatabaseTransactionRunner,
+                    UnconfinedTestDispatcher(testScheduler),
+                )
+            withParsedFileUrisForDomainApi(uri to first.path, other to copy.path, external to outside.path) {
+                assertNull(repository.pdfContentKey(uri))
+                assertNull(repository.pdfContentKey(external))
+                requireNotNull(first.parentFile).mkdirs()
+                first.writeBytes(byteArrayOf())
+                assertNull(repository.pdfContentKey(uri))
+                first.writeBytes(ByteArray(DEFAULT_BUFFER_SIZE + 1) { 7 })
+                first.copyTo(copy)
+                val original = requireNotNull(repository.pdfContentKey(uri))
+                assertTrue(original.startsWith("pdf-sha256:"))
+                assertEquals(original, repository.pdfContentKey(other))
+                copy.appendBytes(byteArrayOf(8))
+                assertFalse(original == repository.pdfContentKey(other))
+            }
+        }
+
+    @Test
     fun `saved pattern repository finds reusable imported PDF with same content`() =
         runTest {
             val filesDir = temporary.newFolder()

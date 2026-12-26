@@ -196,6 +196,13 @@
     <string name="manual_time_continue">計測を続けながら作業に戻ります。</string>
     <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
     <string name="manual_example">例</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
     <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
     <string name="manual_row_one">次の模様の1段目</string>
     <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
@@ -757,9 +764,9 @@
     <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
     <string name="manual_yarnphoto_title">糸の写真を追加</string>
     <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
-    <string name="manual_yarnphoto_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\n写真か写真追加ボタンをタップします。\nスマホから写真を選びます。</string>
+    <string name="manual_yarnphoto_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\n写真追加ボタンをタップします。\nスマホから写真を選びます。</string>
     <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
-    <string name="manual_yarnphoto_result">替えるにはもう一度写真をタップします。</string>
+    <string name="manual_yarnphoto_result">写真を差し替えるには、写真の下の「糸の写真を変更」をタップします。</string>
     <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
     <string name="manual_quantity_title">手持ちの糸の量を変える</string>
     <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
@@ -1157,7 +1164,7 @@
     <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
     <string name="manual_features_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\n無料の機能と追加機能を比べます。</string>
     <!-- Käyttöopas. Tulos tai huomautus (features). -->
-    <string name="manual_features_result">PROはロック中、TRIALは体験中に使える機能です。この案内は無料です。</string>
+    <string name="manual_features_result">PROはロック中、「体験中」はお試し期間中に使える機能です。この案内は無料です。</string>
     <!-- Käyttöopas. Ohjeen otsikko (trial). -->
     <string name="manual_trial_title">14日間の無料体験を開始</string>
     <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->

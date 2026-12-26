@@ -14,6 +14,9 @@ updates:
       # sääntö, kun detekt nostetaan versioon, jota uudet Compose Rules käyttävät.
       - dependency-name: "io.nlopez.compose.rules:detekt"
         versions: [">= 0.6.4"]
+      # Compose Rules 0.7.0 uses the ktlint 2 provider API. Revisit when upgrading ktlint 1.x.
+      - dependency-name: "io.nlopez.compose.rules:ktlint"
+        versions: ["0.7.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

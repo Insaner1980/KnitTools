@@ -1,0 +1,213 @@
+# Lihavoidut tekstit lukujärjestyksessä. Jokainen | aloittaa vaiheen. Viiva tarkoittaa, ettei lihavointia ole.
+# Käytä resurssiavaimia, kiinteille esimerkeille merkintää =esimerkki_välilyönnein ja käyttäjän esimerkille *.
+# Lisää @locale-poikkeukset oletuksen jälkeen, jos käännöksen vaiheet tai sanajärjestys eroavat.
+manual_welcome_steps - | - | journey_continue_free
+manual_demo_steps journey_try_counter | - | -
+manual_privacy_steps - | journey_continue
+manual_first_steps tab_projects | new_project | project_name_placeholder_knitting project_name_label | craft_type_knitting craft_type_crochet | create_project
+manual_first_steps@fi tab_projects new_project | project_name_placeholder_knitting | craft_type_knitting craft_type_crochet | create_project
+manual_first_steps@de,fr,ja,ko tab_projects | new_project | project_name_label project_name_placeholder_knitting | craft_type_knitting craft_type_crochet | create_project
+manual_started_steps tab_projects | new_project | - | =24 project_start_count_label_rows craft_type_crochet =24 project_start_count_label_rounds | project_create_more_options | =60 project_target_label | create_project
+manual_started_steps@fi tab_projects | new_project | - | project_start_count_label_rows =24 craft_type_crochet project_start_count_label_rounds | project_create_more_options | project_target_label =60 | create_project
+manual_started_steps@de,ja,ko tab_projects | new_project | - | project_start_count_label_rows =24 craft_type_crochet project_start_count_label_rounds =24 | project_create_more_options | project_target_label =60 | create_project
+manual_started_steps@fr tab_projects | new_project | - | project_start_count_label_rows =24 craft_type_crochet =24 project_start_count_label_rounds | project_create_more_options | project_target_label =60 | create_project
+manual_resume_steps tab_projects | - | -
+manual_tabs_steps tab_projects tab_library | tab_tools tab_insights tab_settings
+manual_tabs_steps@fi tab_projects | tab_library | tab_tools | tab_insights | tab_settings
+manual_tabs_result tab_settings guide_entry_settings
+manual_tabs_result@nl guide_entry_settings tab_settings
+manual_local_steps tab_settings | backup_title | backup_export
+manual_edit_steps tab_projects | - | - | project_overview_edit_details | project_name_label | save
+manual_unit_steps tab_projects | - | - | project_overview_edit_details | - | main_counter_custom | * main_counter_custom_label | save
+manual_unit_steps@fi,de,fr,ja,ko tab_projects | - | - | project_overview_edit_details | - | main_counter_custom | main_counter_custom_label * | save
+manual_setup_steps tab_projects | - | project_setup_target project_setup_pattern project_setup_yarn project_setup_session
+manual_setup_result project_setup_hide
+manual_finish_steps tab_projects | - | - | complete_project | -
+manual_finish_result all_projects show_completed
+manual_finish_result@ja,ko show_completed all_projects
+manual_reopen_steps tab_projects | - | all_projects | more_options show_completed | - | - | reactivate_project
+manual_remove_steps tab_projects | - | - | delete_project | -
+manual_sort_steps tab_projects | more_options | sort_by | sort_last_updated
+manual_folder_steps tab_projects | - | folder_create | * folder_name | save
+manual_folder_steps@fi,de,fr,ja,ko tab_projects | - | folder_create | folder_name * | save
+manual_folderedit_steps tab_projects | - | - | folder_rename | -
+manual_move_steps tab_projects | - | selection_action_move | -
+manual_move_result folder_move_to
+manual_filter_steps tab_projects | - | folder_unfiled | - | all_projects
+manual_bulk_steps tab_projects | more_options | select_projects | - | selection_action_move selection_action_complete delete_project
+manual_unfolder_steps tab_projects | - | - | folder_delete | delete
+manual_count_steps tab_projects | - | - | - | -
+manual_count_steps@fi - | - | - | -
+manual_step_steps tab_projects | - | - | =2 | save
+manual_step_steps@fi - | - | =2 save
+manual_customstep_steps tab_projects | - | - | =3 counter_step_custom_amount | save
+manual_customstep_steps@fi,de,fr,ja,ko tab_projects | - | - | counter_step_custom_amount =3 | save
+manual_undo_steps tab_projects | - | - | -
+manual_target_steps tab_projects | - | - | -
+manual_target_result target_rows_remove
+manual_history_steps tab_projects | - | - | counter_history_title | count_recovery_title | count_correction_title count_correction_new_reading save
+manual_reset_steps tab_projects | - | - | reset_counter | reset
+manual_stitch_steps tab_projects | - | - | stitches_per_row =60 stitches_per_round | save | - | track_stitches
+manual_stitch_result stitches_per_row stitches_per_row_remove
+manual_secondary_steps tab_projects | - | -
+manual_choose_steps tab_projects | - | - | counters
+manual_up_steps tab_projects | - | - | add_counter | * counter_name | count_up | =1 step_size | save
+manual_up_steps@fi,de,fr,ja,ko tab_projects | - | - | add_counter | counter_name * | count_up | step_size =1 | save
+manual_repeat_steps tab_projects | - | - | add_counter | * counter_name | repeating | =4 repeat_every | - | =1 step_size | save
+manual_repeat_steps@fi - | add_counter | * repeating | repeat_every =4 | linked_counter | =1 save
+manual_repeat_steps@de,fr,ja,ko tab_projects | - | - | add_counter | counter_name * | repeating | repeat_every =4 | - | step_size =1 | save
+manual_stripes_steps repeating_counter_value_format
+manual_shape_steps tab_projects | - | - | add_counter | * counter_name | shaping | =40 starting_stitches | =2 stitch_change | =6 shape_every_n | save | -
+manual_shape_steps@fi,de,fr,ja,ko tab_projects | - | - | add_counter | counter_name * | shaping | starting_stitches =40 | stitch_change =2 | shape_every_n =6 | save | -
+manual_section_steps tab_projects | - | - | add_counter | * counter_name | repeat_section | =15 repeat_section_start_row | =22 repeat_section_end_row | =6 total_repeats | save
+manual_section_steps@fi,de,fr,ja,ko tab_projects | - | - | add_counter | counter_name * | repeat_section | repeat_section_start_row =15 | repeat_section_end_row =22 | total_repeats =6 | save
+manual_add_steps tab_projects | - | - | add_counter | counter_name | - | save
+manual_link_steps tab_projects | - | - | add_counter | - | repeat_section linked_counter | save
+manual_many_steps tab_projects | - | - | counters | -
+manual_manage_steps tab_projects | - | - | rename_counter | counter_name | save
+manual_pdf_steps tab_projects | - | - | pattern_picker_import_pdf | -
+manual_cloud_steps tab_projects | - | - | pattern_picker_import_cloud_pdf | -
+manual_attach_steps tab_library | saved_patterns_title | - | web_pattern_attach | - | -
+manual_web_steps tab_library | saved_patterns_title | web_pattern_add | web_pattern_title_label | web_pattern_url_label | save
+manual_sharelink_steps - | - | save
+manual_editlink_steps tab_library | saved_patterns_title | - | web_pattern_edit | web_pattern_title_label | web_pattern_url_label | save
+manual_editlink_result web_pattern_delete
+manual_detach_steps tab_projects | - | - | - | web_pattern_unlink_confirm | web_pattern_unlink_confirm
+manual_docs_steps tab_projects | - | project_documents_manage | project_documents_add | pattern_picker_import_pdf | -
+manual_primary_steps tab_projects | - | project_documents_manage | - | project_documents_make_primary
+manual_renamepdf_steps tab_projects | - | project_documents_manage | - | project_documents_rename | -
+manual_removedoc_steps tab_projects | - | project_documents_manage | - | project_documents_remove_action | project_documents_remove_action
+manual_camera_steps tab_projects | - | - | pattern_picker_camera_scan | - | -
+manual_gallery_steps tab_projects | - | - | pattern_picker_choose_images | - | pattern_image_straighten pattern_image_apply_adjustment | pattern_image_create_pdf
+manual_gallery_result pattern_image_cancel_conversion pattern_image_discard_action
+manual_ravelry_steps tab_tools | tool_ravelry | - | -
+manual_ravelry_result project_overview_add pattern_picker_import_from_ravelry
+manual_reading_steps tab_projects | - | - | - | -
+manual_jump_steps tab_projects | - | - | - | pattern_page_jump | =5 pattern_page_number | pattern_page_jump_go
+manual_jump_steps@fi,de,fr,ja,ko tab_projects | - | - | - | pattern_page_jump | pattern_page_number =5 | pattern_page_jump_go
+manual_line_steps tab_projects | - | - | - | pattern_show_reading_line | -
+manual_follow_steps tab_projects | - | - | - | - | pattern_follow_current_row_on
+manual_follow_steps@fi - | pattern_mark_up pattern_show_reading_line | pattern_follow_current_row_on
+manual_vertical_steps tab_projects | - | - | - | pattern_show_vertical_guide | - | -
+manual_marker_steps tab_projects | - | - | - | -
+manual_marker_result pattern_clear_row_mark
+manual_clearline_steps tab_projects | - | - | - | - | pattern_clear_page_marks delete
+manual_calibrate_steps tab_projects | - | - | - | pattern_calibrate_rows | - | =10 pattern_calibration_first_row | pattern_calibration_next | - | =18 pattern_calibration_last_row | save
+manual_calibrate_steps@fi pattern_calibrate_rows | =10 pattern_calibration_first_row =10 pattern_calibration_next | =18 pattern_calibration_last_row =18 save
+manual_calibrate_steps@de,fr,ja,ko tab_projects | - | - | - | pattern_calibrate_rows | - | pattern_calibration_first_row =10 | pattern_calibration_next | - | pattern_calibration_last_row =18 | save
+manual_bookmark_steps tab_projects | - | - | - | pattern_bookmark_add_here | * pattern_bookmark_name | save
+manual_bookmark_steps@fi,de,fr,ja,ko tab_projects | - | - | - | pattern_bookmark_add_here | pattern_bookmark_name * | save
+manual_bookmarks_steps tab_projects | - | - | pattern_bookmarks | - | -
+manual_libraryline_steps tab_library | saved_patterns_title | saved_pattern_detail_open_pattern | - | pattern_show_reading_line
+manual_pen_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_pen | - | pattern_mark_up_done
+manual_highlight_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_highlighter | pattern_annotation_color_yellow pattern_annotation_axis_vertical pattern_annotation_axis_horizontal pattern_annotation_axis_free | - | pattern_mark_up_done
+manual_erase_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_eraser | -
+manual_text_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_text | - | save | pattern_mark_up_done
+manual_text_result pattern_annotation_tool_select pattern_annotation_edit_text
+manual_callout_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_callout | - | save | pattern_mark_up_done
+manual_callout_result pattern_annotation_tool_select pattern_annotation_edit_text
+manual_shapes_steps tab_projects | - | - | pattern_mark_up | - | - | pattern_mark_up_done
+manual_select_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_select | - | pattern_mark_up_done
+manual_duplicate_steps tab_projects | - | - | pattern_mark_up | pattern_annotation_tool_select | - | pattern_annotation_duplicate | -
+manual_clearpage_steps tab_projects | - | - | pattern_mark_up | - | pattern_annotation_clear_page | - | -
+manual_chart_steps pattern_mark_up | pattern_annotation_tool_chart | pattern_annotation_tool_select pattern_annotation_link_chart | =9 pattern_annotation_chart_rows =16 pattern_annotation_chart_columns | pattern_annotation_chart_bottom_to_top pattern_annotation_chart_active_row | =1 =4 save
+manual_chart_steps@fi,de,ja,ko pattern_mark_up | pattern_annotation_tool_chart | pattern_annotation_tool_select pattern_annotation_link_chart | pattern_annotation_chart_rows =9 pattern_annotation_chart_columns =16 | pattern_annotation_chart_bottom_to_top pattern_annotation_chart_active_row | =1 =4 save
+manual_direction_steps tab_projects | - | - | pattern_mark_up | - | - | pattern_annotation_chart_active_row pattern_annotation_chart_active_column =1 pattern_annotation_chart_grid_start | save
+manual_crosshair_steps tab_projects | - | - | pattern_mark_up | - | pattern_annotation_chart_crosshair | save
+manual_c2c_steps - | pattern_annotation_chart_c2c | - | save
+manual_layers_steps tab_projects | - | - | - | pattern_annotations_layers | -
+manual_exportpdf_steps tab_projects | - | - | - | pattern_annotation_export_pdf | pattern_annotation_export_download pattern_annotation_export_share
+manual_stash_steps tab_library | my_yarn_title | add_yarn_to_my_yarn | - | color_name | color_number | dye_lot | save
+manual_card_steps tab_library | my_yarn_title | - | - | - | save
+manual_yarnphoto_steps tab_library | my_yarn_title | - | - | -
+manual_quantity_steps tab_library | my_yarn_title | - | - | -
+manual_yarnlink_steps tab_library | my_yarn_title | - | - | - | -
+manual_unlink_steps tab_projects | - | - | unlink_yarn
+manual_deletecard_steps tab_library | my_yarn_title | - | delete | -
+manual_projectyarn_steps tab_projects | - | - | add_yarn_to_project | project_yarn_name | project_yarn_description | quantity_label | save
+manual_chooseyarn_steps tab_projects | - | - | choose_from_my_yarn | -
+manual_saveyarn_steps tab_projects | - | add_yarn_to_project | save_to_my_yarn
+manual_usage_steps tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion | =200 yarn_usage_length | =100 yarn_usage_weight | =500 yarn_usage_allocated | =350 yarn_usage_used | save
+manual_usage_steps@fi project_content_yarn yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion =200 =100 | =500 =350 | save
+manual_usage_steps@de,ja,ko tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion | yarn_usage_length =200 | yarn_usage_weight =100 | yarn_usage_allocated =500 | yarn_usage_used =350 | save
+manual_usage_steps@fr tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion | yarn_usage_length =200 | yarn_usage_weight =100 | =500 yarn_usage_allocated | yarn_usage_used =350 | save
+manual_plan_steps tab_projects | - | - | yarn_usage_track yarn_usage_edit | =900 yarn_usage_planned | =800 yarn_usage_allocated | =850 yarn_usage_used | save
+manual_plan_steps@fi,de,fr,ja,ko tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_planned =900 | yarn_usage_allocated =800 | yarn_usage_used =850 | save
+manual_conversion_steps tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion | =200 yarn_usage_length | =100 yarn_usage_weight | save
+manual_conversion_steps@fi,de,fr,ja,ko tab_projects | - | - | yarn_usage_track yarn_usage_edit | yarn_usage_add_conversion | yarn_usage_length =200 | yarn_usage_weight =100 | save
+manual_noconversion_steps tab_projects | - | - | yarn_usage_edit yarn_usage_track | yarn_usage_remove_conversion | save
+manual_deleteusage_steps tab_projects | - | - | yarn_usage_edit yarn_usage_track | yarn_usage_delete | yarn_usage_delete
+manual_notes_steps tab_projects | - | - | - | -
+manual_photo_steps tab_projects | - | project_overview_add_photo | take_photo | -
+manual_rename_steps tab_projects | - | - | - | * photo_name_label | save
+manual_rename_steps@fi,de,fr,ja,ko tab_projects | - | - | - | photo_name_label * | save
+manual_sharephoto_steps tab_projects | - | - | - | share_photo | -
+manual_photos_steps tab_library | all_photos_title | - | delete
+manual_reminder_steps tab_projects | - | project_overview_add project_overview_see_all | one_time | =40 reminder_at_row | * reminder_message | save
+manual_reminder_steps@fi,de,fr,ja,ko tab_projects | - | project_overview_add project_overview_see_all | one_time | reminder_at_row =40 | reminder_message * | save
+manual_again_steps tab_projects | - | - | repeating | =10 reminder_at_row | =6 repeat_every | * reminder_message | save
+manual_again_steps@fi,de,fr,ja,ko tab_projects | - | - | repeating | reminder_at_row =10 | repeat_every =6 | reminder_message * | save
+manual_editreminder_steps tab_projects | - | - | - | save
+manual_timer_steps tab_projects | - | - | work_session_start | work_session_stop_short work_session_stop | work_session_save
+manual_timer_steps@fi - | work_session_start | work_session_stop_short work_session_stop | work_session_save
+manual_stop_steps tab_projects | - | - | work_session_stop | -
+manual_switch_steps tab_projects | - | - | work_session_start | work_session_return_to_active work_session_save_then_start work_session_discard_then_start
+manual_recovery_steps - | work_session_add_and_continue work_session_discard_pending | work_session_edit_duration work_session_save_edited_and_stop
+manual_sessions_steps tab_projects | - | session_history_title | - | -
+manual_stats_steps tab_insights | insights_this_week insights_this_month insights_all_time | - | -
+manual_graphs_steps tab_insights | insights_this_week insights_section_every_day | insights_all_time insights_section_projects_by_day
+manual_streak_steps tab_insights | insights_all_time | -
+manual_completed_steps tab_insights | insights_all_time | -
+manual_convert_steps tab_tools | tool_gauge_converter | measurement_convert | measurement_unit_inch measurement_from_unit | measurement_unit_cm measurement_to_unit | =10 measurement_value | measurement_copy
+manual_convert_steps@fi,de,ja,ko tab_tools | tool_gauge_converter | measurement_convert | measurement_from_unit measurement_unit_inch | measurement_to_unit measurement_unit_cm | measurement_value =10 | measurement_copy
+manual_convert_steps@fr tab_tools | tool_gauge_converter | measurement_convert | measurement_unit_inch measurement_from_unit | measurement_unit_cm measurement_to_unit | measurement_value =10 | measurement_copy
+manual_swatch_steps tab_tools | tool_gauge_converter | measurement_measure_gauge | measurement_per_10cm | =20 measured_width | =44 stitch_count_in_swatch | =10 measured_height | =30 row_count_in_swatch
+manual_swatch_steps@fi,de,fr,ja,ko tab_tools | tool_gauge_converter | measurement_measure_gauge | measurement_per_10cm | measured_width =20 | stitch_count_in_swatch =44 | measured_height =10 | row_count_in_swatch =30
+manual_width_steps tab_tools | tool_gauge_converter | measurement_calculate | measurement_per_10cm | measurement_count_for_size | measurement_stitches_width | enter_directly | =22 measurement_actual_stitches | =50 measurement_target_width
+manual_width_steps@fi,de,fr,ja,ko tab_tools | tool_gauge_converter | measurement_calculate | measurement_per_10cm | measurement_count_for_size | measurement_stitches_width | enter_directly | measurement_actual_stitches =22 | measurement_target_width =50
+manual_height_steps tab_tools | tool_gauge_converter | measurement_calculate | measurement_per_10cm | measurement_size_from_count | measurement_rows_height | enter_directly | =30 measurement_actual_rows | =60 measurement_row_count
+manual_height_steps@fi,de,fr,ja,ko tab_tools | tool_gauge_converter | measurement_calculate | measurement_per_10cm | measurement_size_from_count | measurement_rows_height | enter_directly | measurement_actual_rows =30 | measurement_row_count =60
+manual_adjust_steps tab_tools | tool_gauge_converter | measurement_adjust | measurement_per_10cm | enter_directly | =23 measurement_actual_stitches | =20 measurement_pattern_stitches | =100 stitches_in_pattern | measurement_copy
+manual_adjust_steps@fi,de,fr,ja,ko tab_tools | tool_gauge_converter | measurement_adjust | measurement_per_10cm | enter_directly | measurement_actual_stitches =23 | measurement_pattern_stitches =20 | stitches_in_pattern =100 | measurement_copy
+manual_increase_steps tab_tools | tool_increase_decrease | mode_increase | style_circular | =80 current_stitches | =24 increase_by
+manual_increase_steps@fi,de,fr,ja,ko tab_tools | tool_increase_decrease | mode_increase | style_circular | current_stitches =80 | increase_by =24
+manual_increase_result balanced easy_to_remember
+manual_decrease_steps tab_tools | tool_increase_decrease | mode_decrease | style_flat | =96 current_stitches | =24 decrease_by | -
+manual_decrease_steps@fi,de,fr,ja,ko tab_tools | tool_increase_decrease | mode_decrease | style_flat | current_stitches =96 | decrease_by =24 | -
+manual_decrease_result balanced easy_to_remember
+manual_cast_steps tab_tools | tool_cast_on_calculator | =50 desired_width | =22 stitch_gauge | =4 pattern_repeat_optional | =2 edge_stitches_optional
+manual_cast_steps@fi,de,fr,ja,ko tab_tools | tool_cast_on_calculator | desired_width =50 | stitch_gauge =22 | pattern_repeat_optional =4 | edge_stitches_optional =2
+manual_estimate_steps tab_tools | tool_yarn_estimator | =1250 total_yarn_needed | =210 length_per_skein | =100 weight_per_skein
+manual_estimate_steps@fi,de,fr,ja,ko tab_tools | tool_yarn_estimator | total_yarn_needed =1250 | length_per_skein =210 | weight_per_skein =100
+manual_nextstep_steps - | next_step_add | save
+manual_nextstep_result next_step_edit next_step_complete
+manual_collection_steps tab_library | - | - | delete
+manual_needles_steps tab_library | tool_needle_sizes | =4 search_size
+manual_needles_steps@fi,de,fr,ja,ko tab_library | tool_needle_sizes | search_size =4
+manual_sizes_steps tab_library | size_charts_title | - | -
+manual_abbreviations_steps tab_library | abbreviations_title | =K2tog search_abbreviation
+manual_abbreviations_steps@fi,de,fr,ja,ko tab_library | abbreviations_title | search_abbreviation =K2tog
+manual_symbols_steps tab_library | chart_symbols_title | -
+manual_pin_steps tab_projects | - | - | widget_add_row | -
+manual_backup_steps tab_settings | backup_title | backup_export | - | -
+manual_restore_steps tab_settings | backup_title | backup_restore | - | backup_restore | backup_replace
+manual_language_steps tab_settings | settings_language | -
+manual_theme_steps tab_settings | - | -
+manual_feedback_steps tab_settings | haptic_feedback | -
+manual_awake_steps tab_settings | keep_screen_awake | -
+manual_units_steps tab_settings | use_imperial_units | -
+manual_consent_steps tab_settings | - | usage_analytics | crash_reports
+manual_policy_steps tab_settings | privacy_policy_link
+manual_support_steps tab_settings | - | help_and_guide
+manual_free_steps tab_settings | knittools_pro | onboarding_pro_free_show_all
+manual_features_steps tab_settings | knittools_pro | -
+manual_trial_steps tab_settings | knittools_pro | - | pro_start_14_day_trial
+manual_journey_steps - | - | tab_settings knittools_pro
+manual_expired_steps tab_settings | knittools_pro | -
+manual_purchase_steps tab_settings | knittools_pro | pro_buy_for_price
+manual_purchases_steps - | tab_settings | restore_purchases | knittools_pro
+manual_missing_steps tab_projects | - | all_projects | more_options show_completed
+manual_stuck_steps tab_projects | - | - | - | pattern_follow_resume
+manual_silent_steps tab_projects | - | - | -
+manual_empty_steps tab_insights | insights_all_time | all_projects
+manual_wrong_steps tab_projects | - | counter_undo_last_change | -

@@ -11,7 +11,7 @@
     <!-- Esimerkin viimeisen laskurimuutoksen kumoava tekstipainike. -->
     <string name="welcome_demo_undo">Kumoa</string>
     <!-- Esimerkin saavutettavuuskuvaus. %1$d on kerros; lukuviiva liikkuu esimerkin mukana. -->
-    <string name="welcome_demo_a11y">Esimerkkilaskuri on kerroksella %1$d. Esimerkkiohjeen lukuviiva liikkuu laskurin mukana.</string>
+    <string name="welcome_demo_a11y">Esimerkkilaskuri on kerroksella %1$d. Esimerkkiohjeen lukulinja liikkuu laskurin mukana.</string>
     <!-- Esimerkin pluspainikkeen saavutettavuuskuvaus. -->
     <string name="welcome_plus_a11y">Lisää esimerkkiin yksi kerros</string>
     <!-- Aloitustilan pääotsikko; tarkoittaa työn jatkamista aiemmasta kohdasta. Englanniksi Title Case. -->
@@ -80,138 +80,14 @@
     <string name="project_setup_hide">Piilota</string>
     <!-- Sovelluksen sisäisen käyttöoppaan näyttöotsikko; englanniksi Title Case. -->
     <string name="guide_screen_title">KnitToolsin käyttöopas</string>
-    <!-- Oppaan aloitusteksti; käyttäjä voi valita nykyiseen tekemiseensä sopivan aiheen. -->
-    <string name="guide_intro">Valitse aihe sen mukaan, mitä olet tekemässä. Voit palata tänne milloin tahansa.</string>
     <!-- Asetusten linkki käyttöoppaaseen; sama nimi kuin oppaan näyttöotsikossa. -->
     <string name="guide_entry_settings">KnitToolsin käyttöopas</string>
     <!-- Projektisivun alareunan linkki projektityökalujen käyttöoppaaseen. -->
-    <string name="guide_entry_overview">Projektin työkalujen käyttö</string>
-    <!-- Oppaan toiminto avaa olemassa olevan työkalun tai näkymän. -->
-    <string name="guide_try_it">Kokeile</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin jatkaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_continue_title">Jatka projektia</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin jatkaminen. -->
-    <string name="guide_topic_continue_subtitle">Laskuri, kumoaminen ja projektisivu</string>
-    <!-- Oppaan kohdan otsikko: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_title">Laske työn edetessä</string>
-    <!-- Oppaan kohdan selitys: kerrosten laskeminen plus- ja miinuspainikkeilla. -->
-    <string name="guide_continue_count_body">Napauta +, kun kerros on valmis. Myös suuren numeron napauttaminen kasvattaa lukemaa. Miinus pienentää sitä. Muutoksen suuruus riippuu askelkoosta.</string>
-    <!-- Oppaan kohdan otsikko: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_title">Kumoa virheet</string>
-    <!-- Oppaan kohdan selitys: viimeisimpien laskurimuutosten kumoaminen. -->
-    <string name="guide_continue_undo_body">Kumoa peruu yhden muutoksen kerrallaan. Valitse laskurin valikosta Laskurihistoria → Kadotitko laskun? Vertaa edistymiskuvan lukemaa myöhempiin muutoksiin. Valitse tarvittaessa Korjaa lukema ja tarkista myös linkitetyt laskurit ennen tallennusta.</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_title">Laske useampi kerralla</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen laskurin askelkoko 1–99 ja ×1-painike. -->
-    <string name="guide_continue_step_body">Painikkeiden välissä oleva ×1-rengas määrittää, kuinka paljon yksi napautus lisää tai vähentää. Voit valita kullekin projektille oman arvon väliltä 1–99.</string>
-    <!-- Oppaan kohdan otsikko: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_title">Projektisivu ja laskuri</string>
-    <!-- Oppaan kohdan selitys: projektisivun ja laskurin ero; Continue on nykyinen Jatka-toiminto. -->
-    <string name="guide_continue_project_page_body">Projektin napauttaminen avaa projektisivun, jossa ovat ohje, langat, muistiinpanot ja kuvat. Jatka avaa laskurin.</string>
-    <!-- Oppaan kohdan otsikko: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_title">Löydä projektisi uudelleen</string>
-    <!-- Oppaan kohdan selitys: jatkettavan projektin löytäminen Projektit-näkymän yläosasta. -->
-    <string name="guide_continue_find_body">Valitse laskurissa Lisää seuraava työvaihe ja kirjoita, mistä jatkat. Kun projekti näkyy Projektit-näkymän ylimmällä kortilla, näet siinä myös Seuraavaksi-tekstin. Jos olet ottanut edistymiskuvia, kortilla näkyy uusin kuva. Napauta laskurissa kynää, niin voit muokata tekstiä tai merkitä vaiheen tehdyksi.</string>
-    <!-- Oppaan kohdan otsikko: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_title">Laske aloitusnäytöltä</string>
-    <!-- Oppaan kohdan selitys: laskeminen Androidin aloitusnäytön pienoisohjelmalla. -->
-    <string name="guide_continue_widget_body">Lisää laskuripienoisohjelma, niin voit laskea avaamatta sovellusta.</string>
-    <!-- Oppaan aiheen näyttöotsikko: ohjeen seuraaminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_pattern_title">Seuraa ohjetta</string>
+    <string name="guide_entry_overview">KnitToolsin käyttöopas</string>
     <!-- Oppaan aiheen lyhyt kuvaus: ohjeen seuraaminen. -->
-    <string name="guide_topic_pattern_subtitle">PDF:t, verkko-ohjeet ja lukuviiva</string>
-    <!-- Oppaan kohdan otsikko: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_title">Liitä ohje</string>
-    <!-- Oppaan kohdan selitys: PDF:n liittäminen tai verkko-ohjeen linkin tallentaminen; pattern on ohje. -->
-    <string name="guide_pattern_attach_body">Lisää PDF puhelimesta tai pilvitallennustilasta tai tallenna linkki verkko-ohjeeseen.</string>
-    <!-- Oppaan kohdan otsikko: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_title">Useita dokumentteja</string>
-    <!-- Oppaan kohdan selitys: projektin useat PDF-tiedostot ja kunkin oma sivu. -->
-    <string name="guide_pattern_documents_body">Projektissa voi olla useita PDF-tiedostoja. Kukin muistaa oman sivunsa.</string>
-    <!-- Oppaan kohdan otsikko: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_title">Lue ja tee merkintöjä</string>
-    <!-- Oppaan kohdan selitys: lukutilan ja merkintätilan ero; markup tarkoittaa PDF-merkintöjä. -->
-    <string name="guide_pattern_markup_body">Lukutilassa sivu täyttää näytön. Merkintätilassa käytössäsi ovat kynät, korostuskynät, teksti ja ruutupiirrostyökalut.</string>
-    <!-- Oppaan kohdan otsikko: lukuviiva ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_title">Lukuviiva</string>
-    <!-- Oppaan kohdan selitys: lukuviiva ja kalibrointi; Follow main counter on nykyisen asetuksen nimi. -->
-    <string name="guide_pattern_reading_line_body">Avaa projektin PDF ja napauta Lukuviiva-painiketta. Näytä lukuviiva ja valitse Seuraa päälaskuria. Viiva liikkuu, kun muutat laskuria. Jos viiva osuu väärään kohtaan, kohdista se kahteen tuntemaasi kohtaan kaaviossa. Kun siirrät viivaa käsin, voit jatkaa valitsemalla Jatka seurantaa.</string>
-    <!-- Oppaan kohdan otsikko: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_title">Kirjanmerkit</string>
-    <!-- Oppaan kohdan selitys: ohjeen usein tarvittavien kohtien kirjanmerkit. -->
-    <string name="guide_pattern_bookmarks_body">Merkitse kirjanmerkillä kohdat, joihin palaat usein.</string>
-    <!-- Oppaan kohdan otsikko: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_title">Ohjeita Ravelrystä</string>
-    <!-- Oppaan kohdan selitys: omat Ravelry-PDF:t ja kirjautuminen Ravelryn omalla sivulla. -->
-    <string name="guide_pattern_ravelry_body">Avaa Ravelry sovelluksessa, kirjaudu Ravelryn omalla sivulla ja lataa omistamasi PDF:t suoraan KnitToolsiin.</string>
-    <!-- Oppaan kohdan otsikko: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_title">Paperiohjeet</string>
-    <!-- Oppaan kohdan selitys: paperiohjeen valokuvaaminen PDF:ksi; älä käytä skannausilmausta. -->
-    <string name="guide_pattern_camera_body">Kuvaa ohjeen sivut tai valitse kuvat galleriasta. Järjestä sivut nuolilla. Voit jättää kuvan pois PDF:stä napauttamalla Poista sivu. Napauta kuvaa, niin voit suurentaa sitä. Jos kuva on vinossa, valitse Suorista kuva, säädä kulmaa ja napauta Käytä. Valitse lopuksi Luo ohje-PDF.</string>
-    <!-- Oppaan aiheen näyttöotsikko: lankatietojen järjestäminen. Vain englanniksi Title Case. -->
-    <string name="guide_topic_yarn_title">Pidä langat järjestyksessä</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: lankatietojen järjestäminen. -->
-    <string name="guide_topic_yarn_subtitle">Projektin langat, määrät ja Omat langat</string>
-    <!-- Oppaan kohdan otsikko: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_title">Tämän projektin langat</string>
-    <!-- Oppaan kohdan selitys: projektikohtainen lanka sekä suunniteltu, varattu ja käytetty määrä. -->
-    <string name="guide_yarn_project_body">Kirjaa projektissa käyttämäsi lanka sekä suunniteltu, varattu ja käytetty määrä.</string>
-    <!-- Oppaan kohdan otsikko: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_title">Mitä jäljellä oleva määrä tarkoittaa</string>
-    <!-- Oppaan kohdan selitys: projektille varatun langan jäljellä oleva määrä, ei automaattisesti muuttuva lankavarasto. -->
-    <string name="guide_yarn_remaining_body">Jäljellä oleva määrä tarkoittaa tähän projektiin varatun langan loppuosaa. Lankavarastosi määrät eivät muutu itsestään.</string>
-    <!-- Oppaan kohdan otsikko: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_title">Omat langat</string>
-    <!-- Oppaan kohdan selitys: lankakirjasto; My Yarn käännetään samalla nimellä kuin my_yarn_title. -->
-    <string name="guide_yarn_my_yarn_body">Tallenna langan värinumero, värjäyserä ja kuvat. Voit liittää lankakortin yhteen projektiin kerrallaan.</string>
-    <!-- Oppaan aiheen näyttöotsikko: projektin yksityiskohdat. Vain englanniksi Title Case. -->
-    <string name="guide_topic_details_title">Muista yksityiskohdat</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: projektin yksityiskohdat. -->
-    <string name="guide_topic_details_subtitle">Muistiinpanot, lisälaskurit, muistutukset ja kuvat</string>
-    <!-- Oppaan kohdan otsikko: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_title">Muistiinpanot</string>
-    <!-- Oppaan kohdan selitys: projektin puikkokoot, muutokset ja seuraavat työvaiheet. -->
-    <string name="guide_details_notes_body">Kirjaa puikkokoot, muutokset ja seuraavat työvaiheet.</string>
-    <!-- Oppaan kohdan otsikko: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_title">Lisälaskurit</string>
-    <!-- Oppaan kohdan selitys: toistojen, muotoilujen ja kerrosjakson laskeminen päälaskurin rinnalla. -->
-    <string name="guide_details_counters_body">Seuraa mallikertoja, lisäyksiä ja kavennuksia tai kerrosjaksoja päälaskurin rinnalla.</string>
-    <!-- Oppaan kohdan otsikko: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_title">Kerrosmuistutukset</string>
-    <!-- Oppaan kohdan selitys: sovelluksen sisäiset kerrosmuistutukset, eivät puhelimen ilmoitukset. -->
-    <string name="guide_details_reminders_body">Saat muistutuksen sovelluksessa, kun saavutat tietyn kerroksen, kuten seuraavan kavennuksen. Muistutukset näkyvät KnitToolsissa, eivät puhelimen ilmoituksina.</string>
-    <!-- Oppaan kohdan otsikko: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_title">Edistymiskuvat</string>
-    <!-- Oppaan kohdan selitys: edistymiskuvat ja uusimman kuvan käyttö projektikuvana. -->
-    <string name="guide_details_photos_body">Ota edistymiskuva ja anna sille halutessasi nimi. Uusimmasta kuvasta tulee projektin kuva. Näet kuvan yhteydessä päivämäärän ja kuvaushetken lukeman. Nollalukemaa ei näytetä. Avaa kuva galleriassa, niin voit jakaa tai poistaa sen. Poisto vaatii vahvistuksen.</string>
-    <!-- Oppaan aiheen näyttöotsikko: työkalut, työaika ja varmuuskopiointi. Vain englanniksi Title Case. -->
-    <string name="guide_topic_tools_title">Laske, seuraa ja varmuuskopioi</string>
-    <!-- Oppaan aiheen lyhyt kuvaus: työkalut, työaika ja varmuuskopiointi. -->
-    <string name="guide_topic_tools_subtitle">Työkalut, työaika, tilastot ja varmuuskopiointi</string>
+    <string name="guide_topic_pattern_subtitle">PDF:t, verkko-ohjeet ja lukulinja</string>
     <!-- Oppaan kohdan otsikko: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
-    <string name="guide_tools_calculators_title">Laskurit</string>
-    <!-- Oppaan kohdan selitys: ilman verkkoyhteyttä toimivat neuletiheyden, muotoilun ja lankamäärän laskurit. -->
-    <string name="guide_tools_calculators_body">Neuletiheys, lisäykset ja kavennukset, silmukoiden luominen ja lankamäärät. Laskurit toimivat ilman verkkoyhteyttä.</string>
-    <!-- Oppaan kohdan otsikko: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_title">Hakuteokset</string>
-    <!-- Oppaan kohdan selitys: kirjaston puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit. -->
-    <string name="guide_tools_reference_body">Puikkokoot, kokotaulukot, lyhenteet ja ruutupiirrosten merkit löytyvät kirjastosta.</string>
-    <!-- Oppaan kohdan otsikko: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_title">Työaika</string>
-    <!-- Oppaan kohdan selitys: käyttäjän erikseen aloittama ja lopettama työskentelyistunto. -->
-    <string name="guide_tools_work_time_body">Aloita työskentelyistunto projektin valikosta seurataksesi työaikaa. Lopeta istunto, kun olet valmis, ja tallenna tai hylkää se.</string>
-    <!-- Oppaan kohdan otsikko: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_title">Tilastot</string>
-    <!-- Oppaan kohdan selitys: tallennettu työaika sekä Pron kaaviot ja aktiivisuusputki. -->
-    <string name="guide_tools_insights_body">Tarkastele tallentamaasi työaikaa. Pro lisää päivä-, viikko- ja kuukausikaaviot sekä aktiivisuusputken.</string>
-    <!-- Oppaan kohdan otsikko: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_title">Kansiot</string>
-    <!-- Oppaan kohdan selitys: projektikansiot ja yksi maksuton työn alla oleva projekti; valmistuneita ei lasketa rajaan. -->
-    <string name="guide_tools_folders_body">Ryhmittele projektit kansioihin Projektit-otsikon kautta.</string>
-    <!-- Oppaan kohdan otsikko: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_title">Varmuuskopiointi</string>
-    <!-- Oppaan kohdan selitys: varmuuskopiotiedosto; palautus korvaa tämän laitteen tiedot. -->
-    <string name="guide_tools_backup_body">Tee varmuuskopiotiedosto ja säilytä se turvallisessa paikassa, kuten pilvitallennustilassa. Palauttaminen korvaa tämän puhelimen nykyiset KnitTools-tiedot.</string>
+    <string name="guide_tools_calculators_title">Laskimet</string>
     <!-- Lyhyt kudotun merkin teksti, joka kertoo toiminnon olevan käytössä kokeilun ajan. -->
     <string name="pro_marker_trial">KOKEILU</string>
     <!-- Projektin toimintovalikon lisälaskuririvi; repeat tarkoittaa toistoa. -->
@@ -313,7 +189,7 @@
     <!-- Maksuton päälaskuri ja säädettävä askelkoko. -->
     <string name="onboarding_pro_free_counter">Laskuri säädettävällä askelkoolla</string>
     <!-- PDF:n lukeminen, lukuviiva ja merkinnät ovat maksuttomia. -->
-    <string name="onboarding_pro_free_pdf">PDF-lukija, lukuviiva ja merkinnät</string>
+    <string name="onboarding_pro_free_pdf">PDF-lukija, lukulinja ja merkinnät</string>
     <!-- Maksuttomat verkko-ohjeet ja omien Ravelry-PDF:ien lataaminen. -->
     <string name="onboarding_pro_free_web">Verkko-ohjeet ja Ravelry-lataukset</string>
     <!-- Projektikohtaiset lankatiedot ja määrät ovat maksuttomia. -->
@@ -321,7 +197,7 @@
     <!-- Työajan tallentaminen on maksutonta. -->
     <string name="onboarding_pro_free_time">Työaika</string>
     <!-- Laskurit ja hakuteokset ovat maksuttomia. -->
-    <string name="onboarding_pro_free_tools">Laskurit ja hakuteokset</string>
+    <string name="onboarding_pro_free_tools">Laskimet ja hakuteokset</string>
     <!-- Varmuuskopiointi on maksutonta. -->
     <string name="onboarding_pro_free_backup">Varmuuskopiointi</string>
     <!-- Pro-lisäominaisuuksien projektit ja materiaalit -ryhmä. -->
@@ -335,7 +211,7 @@
     <!-- Pro-lisäominaisuuksien tilastoryhmä. -->
     <string name="onboarding_pro_group_insights_title">Tilastot</string>
     <!-- Kaaviot ja aktiivisuusputki ovat nykyisiä Pro-ominaisuuksia. -->
-    <string name="onboarding_pro_group_insights_body">Tarkastele päivä-, viikko- ja kuukausikaavioita sekä aktiivisuusputkeasi.</string>
+    <string name="onboarding_pro_group_insights_body">Tarkastele päivä-, viikko- ja kuukausikaavioita sekä päiväputkeasi.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo kokeiluaikana luoduista asioista. -->
     <string name="trial_summary_during">Lisäsit kokeilun aikana: %1$s. Kaikki säilyvät sinulla.</string>
     <!-- %1$s on kielikohtaisesti yhdistetty luettelo todellisista kokeiluaikaisista lisäyksistä. -->
@@ -355,7 +231,7 @@
     <!-- Kokeilutehtävä avaa nykyisen widgetin lisäyksen. -->
     <string name="trial_action_widget">Lisää pienoisohjelma</string>
     <!-- Kokeilutehtävä avaa lisälaskurin, jonka tyyppi on toistuva. -->
-    <string name="trial_action_counter">Lisää toistolaskuri</string>
+    <string name="trial_action_counter">Lisää toistuva laskuri</string>
     <!-- Kokeilutehtävä avaa nykyisen projektin luontilomakkeen. -->
     <string name="trial_action_project">Luo projekti</string>
     <!-- Kokeilutehtävä valitsee kuluvan viikon ja avaa tilastokaavion. -->
@@ -512,7 +388,7 @@
     <!-- Kierroslaskurin laatan hyötyrivi virkkaajalle. -->
     <string name="journey_tool_counter_body_crochet">Laske kierroksia, säädä askelkokoa ja kumoa virhepainallukset.</string>
     <!-- PDF-ohjeiden laatan hyötyrivi: lukuviiva seuraa kohtaa ohjeessa. -->
-    <string name="journey_tool_pattern_body">Lukuviiva voi seurata päälaskuria.</string>
+    <string name="journey_tool_pattern_body">Lukulinja voi seurata päälaskuria.</string>
     <!-- My Yarn -laatan hyötyrivi: lankavarasto ja projektien langankäyttö. -->
     <string name="journey_tool_yarn_body">Lankavarastosi ja jokaisen projektin langankäyttö.</string>
     <!-- Laskinten laatan hyötyrivi: neljä laskinta. -->
@@ -630,7 +506,7 @@
     <!-- Projektien paikallisesta tallennuksesta kertova ilmoitus. -->
     <string name="projects_backup_notice">Projektisi ovat vain tässä puhelimessa.</string>
     <!-- PDF-lukijan ilmoitus laskuria seuraavasta lukuviivasta. -->
-    <string name="reading_line_notice">Lukuviiva voi seurata päälaskuria.</string>
+    <string name="reading_line_notice">Lukulinja voi seurata päälaskuria.</string>
     <!-- Ohittaa ilmoituksen pysyvästi. -->
     <string name="contextual_notice_skip">Ohita</string>
     <!-- Ottaa käyttöön laskuria seuraavan lukuviivan. -->

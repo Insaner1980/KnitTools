@@ -5,6 +5,11 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+data class PhotoCounterSnapshot(
+    val rowNumber: Int,
+    val historyId: Long,
+)
+
 data class ProjectPhotoCount(
     val projectId: Long,
     val count: Int,
@@ -25,7 +30,7 @@ interface ProgressPhotoDao {
 
     @Query(
         "SELECT * FROM progress_photos WHERE projectId = :projectId " +
-            "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
+            "ORDER BY id DESC LIMIT :limit OFFSET :offset",
     )
     fun getLatestPhotos(
         projectId: Long,
@@ -50,6 +55,13 @@ interface ProgressPhotoDao {
 
     @Query("SELECT COUNT(*) FROM progress_photos")
     fun getAllPhotoCount(): Flow<Int>
+
+    @Query(
+        "SELECT count AS rowNumber, " +
+            "(SELECT COALESCE(MAX(id), 0) FROM counter_history WHERE projectId = :projectId) AS historyId " +
+            "FROM counter_projects WHERE id = :projectId",
+    )
+    suspend fun photoCounterSnapshot(projectId: Long): PhotoCounterSnapshot
 
     @Insert
     suspend fun insert(photo: ProgressPhotoEntity): Long

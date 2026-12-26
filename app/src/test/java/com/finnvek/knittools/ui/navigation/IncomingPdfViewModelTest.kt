@@ -745,6 +745,18 @@ class IncomingPdfViewModelTest : IncomingPdfTestFixture() {
 @OptIn(ExperimentalCoroutinesApi::class)
 class IncomingPdfIdentityTest : IncomingPdfTestFixture() {
     @Test
+    fun `closing an unsaved share releases its staging slot through reference aware cleanup`() =
+        runTest {
+            val file = File(File(URI(stagedUri)).parentFile, "shared-unused.pdf").apply { writeText("PDF") }
+            val uri = file.toURI().toString()
+            val model = viewModel(handle(uri))
+            assertEquals(uri, model.pending.value?.localUri)
+            models.clear()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(uri) }
+        }
+
+    @Test
     fun unknownProviderTypeStillRequiresSuccessfulPdfValidation() =
         runTest {
             val source =

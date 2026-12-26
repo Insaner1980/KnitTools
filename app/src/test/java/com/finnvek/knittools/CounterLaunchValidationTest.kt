@@ -3,6 +3,7 @@ package com.finnvek.knittools
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.BadParcelableException
 import com.finnvek.knittools.data.storage.CounterLaunchTokenStore
 import com.finnvek.knittools.ui.navigation.CounterLaunchIntentData
 import com.finnvek.knittools.ui.navigation.CounterLaunchRequest
@@ -44,8 +45,16 @@ class CounterLaunchValidationTest {
         runTest {
             val validation = CounterLaunchValidation()
             val context = mockk<Context>()
+            val unreadable = mockk<Intent>()
+            every { unreadable.getBooleanExtra(EXTRA_OPEN_COUNTER, false) } throws BadParcelableException("bad extras")
             val invalidIntents =
-                listOf(null, counterIntent("launch", opensCounter = false), counterIntent(null), counterIntent(" "))
+                listOf(
+                    null,
+                    unreadable,
+                    counterIntent("launch", opensCounter = false),
+                    counterIntent(null),
+                    counterIntent(" "),
+                )
 
             for (intent in invalidIntents) {
                 validation.activityAttempt = "prior-attempt"

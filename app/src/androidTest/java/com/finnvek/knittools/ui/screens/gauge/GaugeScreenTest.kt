@@ -249,6 +249,31 @@ class GaugeScreenTest {
     }
 
     @Test
+    fun germanAxisButtonsSwitchBetweenTheGuideExamples() {
+        render(locale = Locale.GERMAN)
+        choose("measurement_task", GaugeTask.CALCULATE.ordinal)
+        choose("measurement_source", 1)
+        val width = composeRule.onNodeWithTag("measurement_axis_option_0")
+        val height = composeRule.onNodeWithTag("measurement_axis_option_1")
+        width.assertTextEquals("Maschen & Breite").assertIsSelected()
+        edit(GaugeField.ACTUAL_STITCHES, "22")
+        edit(GaugeField.TARGET_WIDTH, "50")
+        result("stitches_calculated_count", "110")
+
+        height.assertTextEquals("Reihen & Höhe").performScrollTo().performClick()
+        height.assertIsSelected()
+        choose("measurement_operation", GaugeOperation.SIZE_FROM_COUNT.ordinal)
+        edit(GaugeField.ACTUAL_ROWS, "30")
+        edit(GaugeField.ROW_COUNT, "60")
+        result("rows_result_size", "20 cm")
+
+        width.performScrollTo().performClick()
+        width.assertIsSelected()
+        choose("measurement_operation", GaugeOperation.COUNT_FOR_SIZE.ordinal)
+        result("stitches_calculated_count", "110")
+    }
+
+    @Test
     fun targetCountAndResultingSizeWorkForBothAxes() {
         render()
         choose("measurement_task", 2)

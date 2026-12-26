@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -18,8 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -165,25 +169,32 @@ internal fun BackupContent(
                 Text(stringResource(errorMessage(error)), Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
             }
             state.preview?.let { preview ->
-                Text(
-                    stringResource(
-                        R.string.backup_preview_date,
-                        rememberLocaleDateFormat("yMMMd", includeTime = true).format(Date(preview.createdAt)),
-                    ),
-                )
-                Text(stringResource(R.string.backup_preview_version, preview.versionName))
-                Text(stringResource(R.string.backup_preview_projects, preview.projects))
-                Text(stringResource(R.string.backup_preview_patterns, preview.patterns))
-                Text(stringResource(R.string.backup_preview_yarn, preview.yarnCards))
-                Text(stringResource(R.string.backup_preview_files, preview.files))
-                Button(
-                    { confirmationSelection = previewSelectionId?.toString() },
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    enabled = previewSelectionId != null,
+                val requester = remember { BringIntoViewRequester() }
+                LaunchedEffect(previewSelectionId) { requester.bringIntoView() }
+                Column(
+                    modifier = Modifier.bringIntoViewRequester(requester),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(stringResource(R.string.backup_restore))
+                    Text(
+                        stringResource(
+                            R.string.backup_preview_date,
+                            rememberLocaleDateFormat("yMMMd", includeTime = true).format(Date(preview.createdAt)),
+                        ),
+                    )
+                    Text(stringResource(R.string.backup_preview_version, preview.versionName))
+                    Text(stringResource(R.string.backup_preview_projects, preview.projects))
+                    Text(stringResource(R.string.backup_preview_patterns, preview.patterns))
+                    Text(stringResource(R.string.backup_preview_yarn, preview.yarnCards))
+                    Text(stringResource(R.string.backup_preview_files, preview.files))
+                    Button(
+                        { confirmationSelection = previewSelectionId?.toString() },
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        enabled = previewSelectionId != null,
+                    ) {
+                        Text(stringResource(R.string.backup_restore))
+                    }
+                    CancelButton(onCancel, Modifier.heightIn(min = 48.dp))
                 }
-                CancelButton(onCancel, Modifier.heightIn(min = 48.dp))
             }
             if (state.phase == BackupPhase.EXPORTED || state.phase == BackupPhase.RESTORED) {
                 Text(

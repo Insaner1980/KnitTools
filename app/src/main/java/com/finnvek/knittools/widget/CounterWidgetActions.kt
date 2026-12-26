@@ -7,12 +7,14 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 import com.finnvek.knittools.analytics.UsageEvent
+import com.finnvek.knittools.di.AppDispatchers
 import com.finnvek.knittools.pro.ProFeature
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 class CounterWidgetActions : BroadcastReceiver() {
@@ -22,17 +24,26 @@ class CounterWidgetActions : BroadcastReceiver() {
     ) {
         val action =
             intent?.action ?: return
-        val pendingResult = goAsync()
         val appContext = context.applicationContext
+        val entryPoint = widgetEntryPoint(appContext)
+        val pendingResult = goAsync()
 
-        CoroutineScope(Dispatchers.IO).launch {
+        entryPoint.applicationScope().launch(AppDispatchers.Main) {
             try {
-                handleAction(
-                    appContext,
-                    action,
-                    intent.data?.lastPathSegment?.toLongOrNull(),
-                    intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID),
-                )
+                suspend fun dispatch() =
+                    withContext(entryPoint.ioDispatcher()) {
+                        handleAction(
+                            appContext,
+                            action,
+                            intent.data?.lastPathSegment?.toLongOrNull(),
+                            intent.getIntExtra(
+                                AppWidgetManager.EXTRA_APPWIDGET_ID,
+                                AppWidgetManager.INVALID_APPWIDGET_ID,
+                            ),
+                            entryPoint,
+                        )
+                    }
+                if (action == ACTION_RETRY) dispatch() else tapMutex.withLock { dispatch() }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -117,6 +128,7 @@ class CounterWidgetActions : BroadcastReceiver() {
         get() = this == WidgetCounterAction.Increment
 
     companion object {
+        private val tapMutex = Mutex()
         private const val RETRY_TIMEOUT_MS = 8_000L
         private const val ACTION_INCREMENT = "com.finnvek.knittools.widget.INCREMENT"
         private const val ACTION_DECREMENT = "com.finnvek.knittools.widget.DECREMENT"

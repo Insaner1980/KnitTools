@@ -202,8 +202,10 @@ abstract class PatternAnnotationDao {
         for ((location, snapshots) in expected.groupBy { it.layerId to it.page }) {
             val current = getPageBounded(location.first, location.second).associateBy { it.id }
             for (snapshot in snapshots) {
-                val stored = checkNotNull(current[snapshot.id]?.toDomain()) { "Annotation no longer exists" }
-                check(stored.copy(updatedAt = snapshot.updatedAt) == snapshot.toDomain()) { "Annotation changed" }
+                val stored = current[snapshot.id]?.toDomain()
+                if (stored == null || stored.copy(updatedAt = snapshot.updatedAt) != snapshot.toDomain()) {
+                    throw PatternAnnotationTextConflict()
+                }
             }
         }
         if (replacements.size == 1) update(replacements.single()) else restoreBatch(replacements)
@@ -253,9 +255,11 @@ abstract class PatternAnnotationDao {
     open suspend fun deleteForPage(
         layerId: Long,
         page: Int,
+        expected: List<PatternAnnotationEntity>? = null,
     ): List<PatternAnnotationEntity> {
         requireEditableLayer(layerId)
         val annotations = getPageBounded(layerId, page)
+        if (expected != null && !matchesPageSnapshot(annotations, expected)) throw PatternAnnotationTextConflict()
         deleteForPageUnchecked(layerId, page)
         return annotations
     }
@@ -275,6 +279,16 @@ abstract class PatternAnnotationDao {
         return row
     }
 }
+
+private fun matchesPageSnapshot(
+    current: List<PatternAnnotationEntity>,
+    expected: List<PatternAnnotationEntity>,
+): Boolean =
+    current.size == expected.size &&
+        current.indices.all { index ->
+            val snapshot = expected[index]
+            current[index].copy(updatedAt = snapshot.updatedAt) == snapshot
+        }
 
 private suspend fun PatternAnnotationDao.requireEditableLayer(layerId: Long) {
     val layer = checkNotNull(getTextEditLayer(layerId)) { "Annotation layer no longer exists" }

@@ -73,23 +73,37 @@ class GuideNavigationTest {
         render()
         val destinations =
             mapOf(
-                GuideAction.OpenCounterForLatestProject to Screen.Guide.route,
-                GuideAction.OpenLatestProjectPage to Screen.ProjectOverview.ROUTE,
-                GuideAction.OpenTools to Screen.Tools.route,
-                GuideAction.OpenLibrary to Screen.Library.route,
-                GuideAction.OpenMyYarn to Screen.MyYarn.route,
-                GuideAction.OpenSavedPatterns to Screen.SavedPatterns.route,
-                GuideAction.OpenInsights to Screen.Insights.route,
-                GuideAction.OpenBackup to Screen.Backup.route,
-                GuideAction.OpenRavelry to Screen.RavelryBrowser.route,
-            )
+                GuideAction.OpenProjects to Screen.ProjectList,
+                GuideAction.OpenSettings to Screen.Settings,
+                GuideAction.OpenCreate to Screen.ProjectList,
+                GuideAction.OpenGauge to Screen.Gauge,
+                GuideAction.OpenIncrease to Screen.IncreaseDecrease,
+                GuideAction.OpenCast to Screen.CastOn,
+                GuideAction.OpenYarn to Screen.Yarn,
+                GuideAction.OpenPhotos to Screen.AllPhotos,
+                GuideAction.OpenNeedles to Screen.Needles,
+                GuideAction.OpenSizes to Screen.SizeCharts,
+                GuideAction.OpenAbbreviations to Screen.Abbreviations,
+                GuideAction.OpenSymbols to Screen.ChartSymbols,
+                GuideAction.OpenPro to Screen.ProUpgrade,
+                GuideAction.OpenCounter to Screen.Counter,
+                GuideAction.OpenTools to Screen.Tools,
+                GuideAction.OpenLibrary to Screen.Library,
+                GuideAction.OpenMyYarn to Screen.MyYarn,
+                GuideAction.OpenSaved to Screen.SavedPatterns,
+                GuideAction.OpenInsights to Screen.Insights,
+                GuideAction.OpenBackup to Screen.Backup,
+                GuideAction.OpenRavelry to Screen.RavelryBrowser,
+            ).mapValues { it.value.route } + (GuideAction.OpenProject to Screen.ProjectOverview.ROUTE)
         assertEquals(GuideAction.entries.toSet(), destinations.keys)
         destinations.forEach { (action, route) ->
             openGuide(TopLevelDestination.Settings)
+            val origin = compose.runOnIdle { nav.currentBackStackEntry?.id }
             act(action, projectId = 7L)
             compose.runOnIdle {
                 assertEquals(route, nav.currentDestination?.route)
-                if (action == GuideAction.OpenLatestProjectPage) {
+                assertEquals(origin, nav.previousBackStackEntry?.id)
+                if (action == GuideAction.OpenProject) {
                     assertEquals(7L, nav.currentBackStackEntry?.arguments?.getLong("projectId"))
                     assertEquals(TopLevelDestination.Projects.route, nav.currentDestination?.parent?.route)
                 }
@@ -102,7 +116,7 @@ class GuideNavigationTest {
     fun missingProjectReturnsToProjectsFromEitherGuideGraph() {
         render()
         listOf(TopLevelDestination.Projects, TopLevelDestination.Settings).forEach { tab ->
-            listOf(GuideAction.OpenCounterForLatestProject, GuideAction.OpenLatestProjectPage).forEach { action ->
+            listOf(GuideAction.OpenCounter, GuideAction.OpenProject).forEach { action ->
                 openGuide(tab)
                 act(action, projectId = null)
                 compose.runOnIdle { assertEquals(Screen.ProjectList.route, nav.currentDestination?.route) }
@@ -120,7 +134,7 @@ class GuideNavigationTest {
         compose.runOnIdle {
             scope.launch {
                 nav.navigateFromGuide(
-                    GuideAction.OpenCounterForLatestProject,
+                    GuideAction.OpenCounter,
                     origin,
                     { resolved.await() },
                     counterLaunches::add,
@@ -180,7 +194,12 @@ class GuideNavigationTest {
     ) {
         compose.runOnIdle {
             val origin = nav.currentBackStackEntry!!.id
-            scope.launch { nav.navigateFromGuide(action, origin, { projectId }, counterLaunches::add) }
+            scope.launch {
+                nav.navigateFromGuide(action, origin, { projectId }) { id ->
+                    counterLaunches.add(id)
+                    nav.openCounterDestination(internalLaunch = true)
+                }
+            }
         }
         compose.waitForIdle()
     }
@@ -218,6 +237,7 @@ class GuideNavigationTest {
                         }
                         // CPD-OFF: Projektisivun reitti on yhteinen navigointitestien välilehtirungoille.
                         if (tab == TopLevelDestination.Projects) {
+                            composable(Screen.Counter.route) { Text("Counter") }
                             composable(
                                 Screen.ProjectOverview.ROUTE,
                                 arguments = listOf(navArgument("projectId") { type = NavType.LongType }),
@@ -229,6 +249,15 @@ class GuideNavigationTest {
                         }
                     }
                 }
+                composable(Screen.IncreaseDecrease.route) { Text("IncreaseDecrease") }
+                composable(Screen.CastOn.route) { Text("CastOn") }
+                composable(Screen.Yarn.route) { Text("Yarn") }
+                composable(Screen.AllPhotos.route) { Text("AllPhotos") }
+                composable(Screen.Needles.route) { Text("Needles") }
+                composable(Screen.SizeCharts.route) { Text("SizeCharts") }
+                composable(Screen.Abbreviations.route) { Text("Abbreviations") }
+                composable(Screen.ChartSymbols.route) { Text("ChartSymbols") }
+                composable(Screen.ProUpgrade.route) { Text("ProUpgrade") }
                 composable(Screen.RavelryBrowser.route) { Text("Ravelry") }
             }
         }

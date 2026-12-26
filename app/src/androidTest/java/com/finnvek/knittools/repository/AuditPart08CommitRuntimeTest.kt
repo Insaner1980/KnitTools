@@ -135,7 +135,7 @@ class AuditPart08CommitRuntimeTest(
                         "usage-delete" -> usageRepository.delete(owner, usageId, 1)
                         "photo-note" -> photoRepository.updatePhotoNote(photoId, "After")
                         "photo-delete" -> photoRepository.deletePhoto(beforePhoto.toDomain())
-                        "photo-save" -> photoRepository.savePhoto(owner, Uri.fromFile(source), 7)
+                        "photo-save" -> photoRepository.savePhoto(owner, Uri.fromFile(source))
                         else -> error(operation)
                     }
                 }

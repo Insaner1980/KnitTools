@@ -200,6 +200,7 @@ data class CounterUiState(
     val hasSessions: Boolean = false,
     val reminders: List<RowReminder> = emptyList(),
     val activeAlert: RowReminder? = null,
+    val reminderStartRow: Int? = null,
     val dismissedReminderTrigger: DismissedReminderTrigger? = null,
     val projectCounters: List<ProjectCounter> = emptyList(),
     val latestPhotos: List<ProgressPhoto> = emptyList(),
@@ -2675,9 +2676,9 @@ class CounterViewModel
                 markCameraPhase(context, CameraPhase.PROJECT_SAVE)
                 var handedToRepository = false
                 try {
-                    val state = restoredExternalResultState(projectId) ?: return@launchPhotoOperation
+                    restoredExternalResultState(projectId) ?: return@launchPhotoOperation
                     handedToRepository = true
-                    if (photoRepository.savePhoto(projectId, sourceUri, state.counter.count) <= 0L) {
+                    if (photoRepository.savePhoto(projectId, sourceUri) <= 0L) {
                         photoErrorsChannel.send(Unit)
                         return@launchPhotoOperation
                     }

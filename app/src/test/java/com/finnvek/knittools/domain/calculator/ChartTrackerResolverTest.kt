@@ -15,6 +15,25 @@ import org.junit.Test
 
 class ChartTrackerResolverTest {
     @Test
+    fun newRowAndColumnTrackingKeepLegacyCellProgressSeparate() {
+        val grid = tracker().region.copy(rows = 9, columns = 16)
+        val rows = tracker().copy(region = grid, counterStartValue = 20, advanceByLine = true)
+        val fourth = resolveChartTrackerHighlight(rows, 23)
+        assertEquals((0..15).map { ChartCell(5, it) }.toSet(), fourth.cells)
+        assertEquals(8, resolveChartTrackerHighlight(rows.copy(advanceByLine = false), 23).activeCell?.row)
+        assertEquals(8, resolveChartTrackerHighlight(rows.copy(wrapAtEnd = true), 29).activeCell?.row)
+        assertEquals(0, resolveChartTrackerHighlight(rows, 30).activeCell?.row)
+        val columns =
+            rows.copy(
+                trackingMode = ChartTrackingMode.ACTIVE_COLUMN,
+                region = grid.copy(columnDirection = ChartColumnDirection.RIGHT_TO_LEFT),
+                gridStartIndex = 2,
+            )
+        assertEquals((0..8).map { ChartCell(it, 12) }.toSet(), resolveChartTrackerHighlight(columns, 21).cells)
+        assertEquals(13, resolveChartTrackerHighlight(columns, 20).activeCell?.column)
+    }
+
+    @Test
     fun `row and column directions map counter value to visual cell`() {
         val tracker = tracker().copy(counterStartValue = 10, gridStartIndex = 0)
 

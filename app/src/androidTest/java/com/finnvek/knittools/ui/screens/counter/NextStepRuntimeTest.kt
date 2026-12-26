@@ -314,7 +314,7 @@ class NextStepRuntimeTest {
         if (files.all(File::isFile)) {
             val saved = mutableListOf<Long>()
             for (photo in files) {
-                saved += runBlocking { photos.savePhoto(id, photo.toUri(), 86) }
+                saved += runBlocking { photos.savePhoto(id, photo.toUri()) }
                 val latest = runBlocking { photos.getPhotosForProject(id).first().first() }
                 assertEquals(saved.last(), latest.id)
                 photoTag.assertEventuallyDisplayed()
@@ -384,7 +384,7 @@ class NextStepRuntimeTest {
                 val photo = File(app.cacheDir, "stage06-input/portrait.jpg")
                 val withPhoto = photo.isFile && locale in setOf(AppLanguage.GERMAN, AppLanguage.BRAZILIAN_PORTUGUESE)
                 if (withPhoto) {
-                    assertTrue(runBlocking { photoRepository().savePhoto(id, photo.toUri(), 86) } > 0L)
+                    assertTrue(runBlocking { photoRepository().savePhoto(id, photo.toUri()) } > 0L)
                 }
                 launch(locale, theme)
                 if (withPhoto) {

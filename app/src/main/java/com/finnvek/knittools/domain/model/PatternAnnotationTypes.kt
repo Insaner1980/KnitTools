@@ -173,6 +173,8 @@ data class ChartTrackerPayload(
     val highlightArgb: Int,
     val highlightAlpha: Float,
     val c2cOrigin: ChartCorner = ChartCorner.BOTTOM_LEFT,
+    // Vanhat seurannat tallensivat ruudun indeksin myös koko rivin tai sarakkeen seurannassa.
+    val advanceByLine: Boolean = false,
 ) : PatternAnnotationPayload
 
 data class EncodedPatternAnnotationPayload(

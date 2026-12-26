@@ -222,6 +222,7 @@ fun ProgressPhotoEntity.toDomain(): ProgressPhoto =
         rowNumber = rowNumber,
         note = note,
         createdAt = createdAt,
+        historyIdAtCapture = historyIdAtCapture,
     )
 
 fun ProgressPhoto.toEntity(): ProgressPhotoEntity =
@@ -232,6 +233,7 @@ fun ProgressPhoto.toEntity(): ProgressPhotoEntity =
         rowNumber = rowNumber,
         note = note,
         createdAt = createdAt,
+        historyIdAtCapture = historyIdAtCapture,
     )
 
 fun SavedPatternEntity.toDomain(): SavedPattern =

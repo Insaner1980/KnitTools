@@ -1,5 +1,5 @@
 <resources>
-    <string name="pattern_annotation_page_limit">Denne siden har for mange eller for komplekse markeringer til å vises trygt. Markeringene dine er bevart.</string>
+    <string name="pattern_annotation_page_limit">Denne siden har for mange eller for komplekse merknader til å vises trygt. Merknadene dine er bevart.</string>
     <string name="notes_save_failed">Kunne ikke lagre notatene. Endringene dine er fortsatt her. Prøv igjen.</string>
     <string name="notes_draft_recovery_failed">Det siste notatutkastet kunne ikke gjenopprettes.</string>
     <string name="notes_discard_title">Forkaste ulagrede notater?</string>
@@ -52,7 +52,7 @@
     <string name="empty_saved_patterns_body">Lagre en lenke til en oppskrift her. PDF-er du legger til i prosjekter eller åpner med KnitTools, vises også her.</string>
     <string name="my_yarn_title">Mitt garn</string>
     <string name="empty_my_yarn_title">Ingen lagrede garn ennå</string>
-    <string name="empty_my_yarn_body">Lagre garn med farge og innfargingsparti, og knytt det så til et prosjekt.</string>
+    <string name="empty_my_yarn_body">Lagre garn med farge og innfargingsparti, og koble det så til et prosjekt.</string>
     <string name="all_photos_title">Fremdriftsbilder</string>
 
     <!-- Hub hero text -->
@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Fortsett å hekle</string>
     <string name="section_active">Aktive</string>
     <string name="section_completed">Fullførte</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Fullført</string>
     <string name="new_project">Nytt prosjekt</string>
     <string name="new_project_name_format">Prosjekt %1$d</string>
     <string name="create_project">Opprett prosjekt</string>
@@ -73,30 +75,30 @@
     <string name="craft_type_crochet">Hekling</string>
     <string name="main_counter_label">Etikett for hovedteller</string>
     <string name="main_counter_rows">Rader</string>
-    <string name="main_counter_rounds">Runder</string>
+    <string name="main_counter_rounds">Omganger</string>
     <string name="main_counter_repeats">Repetisjoner</string>
     <string name="main_counter_custom">Egendefinert</string>
     <string name="main_counter_custom_label">Egendefinert etikett</string>
     <string name="main_counter_custom_label_error">Angi en etikett.</string>
     <plurals name="rounds_format">
-        <item quantity="one">%1$d runde</item>
-        <item quantity="other">%1$d runder</item>
+        <item quantity="one">%1$d omgang</item>
+        <item quantity="other">%1$d omganger</item>
     </plurals>
     <plurals name="repeats_format">
         <item quantity="one">%1$d repetisjon</item>
         <item quantity="other">%1$d repetisjoner</item>
     </plurals>
     <string name="main_counter_custom_count_format">%1$d %2$s</string>
-    <string name="current_round_short">Runde %1$d</string>
+    <string name="current_round_short">Omgang %1$d</string>
     <string name="current_round_inline">omgang %d</string>
     <string name="current_repeat_short">Repetisjon %1$d</string>
     <string name="current_repeat_inline">repetisjon %d</string>
-    <string name="counter_round_value_of_target_format">Runde %1$d / %2$d</string>
+    <string name="counter_round_value_of_target_format">Omgang %1$d / %2$d</string>
     <string name="counter_repeat_value_of_target_format">Repetisjon %1$d / %2$d</string>
     <string name="main_counter_custom_current_format">%1$s %2$d</string>
     <string name="counter_custom_value_of_target_format">%1$s %2$d / %3$d</string>
-    <string name="counter_add_round">Legg til runde</string>
-    <string name="counter_decrease_round">Trekk fra runde</string>
+    <string name="counter_add_round">Legg til omgang</string>
+    <string name="counter_decrease_round">Trekk fra omgang</string>
     <string name="counter_add_repeat">Legg til repetisjon</string>
     <string name="counter_decrease_repeat">Trekk fra repetisjon</string>
     <string name="counter_add_custom">Legg til %1$s</string>
@@ -146,6 +148,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Masker per rad</string>
+    <string name="stitches_per_round">Masker per omgang</string>
     <string name="stitches_in_row_label">Masker på én rad</string>
     <string name="stitches_in_round_label">Masker på én omgang</string>
     <string name="stitches_per_row_remove">Fjern</string>
@@ -161,15 +164,15 @@
     <string name="pattern_show_reading_line">Vis leselinje</string>
     <string name="pattern_hide_reading_line">Skjul leselinje</string>
     <string name="pattern_clear_row_mark">Fjern tellermarkør</string>
-    <string name="pattern_clear_page_marks">Fjern sidemarkører</string>
+    <string name="pattern_clear_page_marks">Fjern tellermarkører på siden</string>
     <string name="pattern_calibrate_rows">Juster to rader</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Nummer på første rad</string>
     <string name="pattern_calibration_last_row">Nummer på andre rad</string>
     <string name="pattern_calibration_first_round">Nummer på første omgang</string>
     <string name="pattern_calibration_last_round">Nummer på andre omgang</string>
-    <string name="pattern_calibration_first_repeat">Nummer på første gjentakelse</string>
-    <string name="pattern_calibration_last_repeat">Nummer på andre gjentakelse</string>
+    <string name="pattern_calibration_first_repeat">Nummer på første repetisjon</string>
+    <string name="pattern_calibration_last_repeat">Nummer på andre repetisjon</string>
     <string name="pattern_calibration_first_custom">Første verdi (%1$s)</string>
     <string name="pattern_calibration_last_custom">Andre verdi (%1$s)</string>
     <string name="pattern_calibration_invalid_row">Bruk to ulike tellerverdier</string>
@@ -232,6 +235,7 @@
     <string name="pattern_image_error_image_too_large">Et bilde er større enn grensen på 25 MiB.</string>
     <string name="pattern_image_error_total_too_large">De valgte bildene overskrider totalgrensen på 200 MiB.</string>
     <string name="pattern_image_error_unsupported">Fjern bildet som ikke støttes før du lager PDF-en.</string>
+    <string name="pattern_image_missing_restored_pages">Noen sider kunne ikke gjenopprettes. Legg til bildene som mangler, på nytt og sjekk siderekkefølgen før du lager PDF-filen.</string>
     <string name="pattern_image_error_unreadable">Et bilde kunne ikke leses. Det forrige utvalget ble beholdt.</string>
     <string name="pattern_image_error_animated">Animerte bilder støttes ikke.</string>
     <string name="pattern_image_error_low_storage">Ikke nok ledig lagringsplass til å lage denne PDF-en.</string>
@@ -266,7 +270,7 @@
     <string name="project_yarn_quantity_format">Antall: %d</string>
     <string name="save_to_my_yarn">Lagre i Mitt garn</string>
     <string name="saved_to_my_yarn">Lagret i Mitt garn</string>
-    <string name="save_to_my_yarn_explanation">Kopierer garnnavn, beskrivelse og antall til et garnkort i Mitt garn som knyttes til dette prosjektet. Denne oppføringen blir værende her; notatene kopieres ikke.</string>
+    <string name="save_to_my_yarn_explanation">Kopierer garnnavn, beskrivelse og antall til et garnkort i Mitt garn som kobles til dette prosjektet. Denne oppføringen blir værende her; notatene kopieres ikke.</string>
     <string name="saved_to_my_yarn_explanation">Denne prosjektoppføringen forblir separat. Notatene ble ikke kopiert til garnkortet i Mitt garn.</string>
     <string name="linked_project_label">Koblet prosjekt</string>
     <string name="remove_project_link">Fjern kobling</string>
@@ -274,8 +278,8 @@
     <string name="quantity_label">Antall</string>
     <string name="status_in_stash">På lager</string>
     <string name="status_in_use">I bruk</string>
-    <string name="status_finished">Ferdig</string>
-    <string name="yarn_not_linked">Ikke lenket</string>
+    <string name="status_finished">Brukt opp</string>
+    <string name="yarn_not_linked">Ikke koblet</string>
     <string name="yarn_card_project_format">Prosjekt: %1$s</string>
     <string name="yarn_details_title">Detaljer</string>
     <string name="yarn_details_empty_body">Merke, tykkelse, farge og innfargingsparti er valgfritt. Legg bare til det som hjelper dette prosjektet.</string>
@@ -299,7 +303,7 @@
     <string name="default_project_name">Mitt prosjekt</string>
     <string name="reset_counter">Tilbakestill teller</string>
     <string name="reset_counter_message">Telleren blir satt til 0.</string>
-    <string name="reset_counter_title">Nullstille telleren?</string>
+    <string name="reset_counter_title">Tilbakestille telleren?</string>
     <string name="notes">Notater</string>
     <string name="add_note">Legg til notat…</string>
     <string name="write_your_notes_here">Skriv notatene dine her…</string>
@@ -341,6 +345,10 @@
     <string name="tool_result_placeholder">Fyll inn feltene for å se resultatet</string>
     <string name="invalid_input">Ugyldig input</string>
     <string name="field_example_format">f.eks. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Lett å huske</string>
     <string name="balanced">Balansert</string>
     <string name="total_stitches_format">Totalt: %1$d %2$s</string>
@@ -355,7 +363,7 @@
     <string name="pattern_gauge">Oppskriftens fasthet</string>
     <string name="pattern_instructions">Instruksjoner i oppskriften</string>
     <string name="stitches_in_pattern">Masker i oppskriften</string>
-    <string name="rows_in_pattern">Rader i oppskriften</string>
+    <string name="rows_in_pattern">Pinner i oppskriften</string>
 
     <!-- Cast On Calculator -->
     <string name="desired_width">Ønsket bredde uten kantmasker</string>
@@ -375,7 +383,7 @@
     <string name="length_per_skein">Lengde per nøste</string>
     <string name="weight_per_skein">Vekt per nøste</string>
     <string name="total_weight">Vekt av hele nøster: %s g</string>
-    <string name="extra_skein_note">Kjøp ekstra garn ved behov — sjekk at innfargingspartiene er like</string>
+    <string name="extra_skein_note">Kjøp ekstra garn ved behov, og sjekk at innfargingspartiene er like.</string>
 
     <!-- Needle Sizes -->
     <string name="search_size">Søk etter størrelse…</string>
@@ -482,7 +490,7 @@
     <string name="widget_pro_required">Oppgrader til Pro for å bruke widgeten</string>
 
     <!-- Hubs -->
-    <string name="desc_increase_decrease">Fordel økninger eller fellinger jevnt over en rad</string>
+    <string name="desc_increase_decrease">Fordel økninger eller fellinger jevnt over en pinne</string>
     <string name="desc_gauge_calculator">Konverter lengder og beregn strikkefasthet, antall og mål</string>
     <string name="desc_cast_on">Beregn hvor mange masker du må legge opp for ønsket bredde</string>
     <string name="desc_needle_sizes">Pinnestørrelser i metrisk, US-, UK- og japansk system</string>
@@ -494,7 +502,7 @@
     <string name="library_my_collection">Min samling</string>
     <string name="library_reference">Oppslag</string>
     <string name="desc_saved_patterns">Lagrede oppskrifter fra nettsteder og PDF-filer</string>
-    <string name="desc_my_yarn">Garnnotater, mengder og lenkede prosjekter</string>
+    <string name="desc_my_yarn">Garnnotater, mengder og koblede prosjekter</string>
     <string name="desc_all_photos">Fremdriftsbilder fra alle prosjektene dine</string>
     <string name="empty_all_photos">Bilder du tar i prosjektene dine samles her.</string>
 
@@ -519,7 +527,7 @@
     <string name="insights_craft_verb_making">håndarbeid</string>
     <string name="insights_stat_rows">Rader</string>
     <string name="insights_stat_min_per_row">Min per rad</string>
-    <string name="insights_stat_day_streak">Dagsrekke</string>
+    <string name="insights_stat_day_streak">Dager på rad</string>
     <string name="insights_stat_best_streak">Beste rekke</string>
     <string name="insights_trend_more_week">%1$s mer enn forrige uke</string>
     <string name="insights_trend_less_week">%1$s mindre enn forrige uke</string>
@@ -566,9 +574,9 @@
     <string name="insights_nothing_yet_all_time">Ingenting ennå.</string>
     <string name="insights_no_sessions_all_time">Ingen arbeidsøkter ennå.</string>
     <string name="insights_pro_chart_title">Se aktiviteten din over tid</string>
-    <string name="insights_pro_chart_body">Pro grupperer registrert tid i daglige, ukentlige eller månedlige diagrammer og legger til aktivitetsrekken din.</string>
+    <string name="insights_pro_chart_body">Pro grupperer registrert tid i daglige, ukentlige eller månedlige diagrammer og legger til antall aktive dager på rad.</string>
     <string name="all_projects">Alle prosjekter</string>
-    <string name="insights_all_time">Hele tiden</string>
+    <string name="insights_all_time">Hele perioden</string>
     <string name="insights_this_week">Denne uken</string>
     <string name="insights_this_month">Denne måneden</string>
     <string name="relative_time_today">i dag</string>
@@ -589,10 +597,12 @@
     <string name="measured_width">Målt bredde</string>
     <string name="stitch_count_in_swatch">Masker i prøvelappen</string>
     <string name="measured_height">Målt høyde</string>
-    <string name="row_count_in_swatch">Rader i prøvelappen</string>
+    <string name="row_count_in_swatch">Pinner i prøvelappen</string>
 
     <!-- Size Charts -->
     <string name="size_charts_title">Størrelsestabeller</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Sveip til siden for å se alle målene.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Erme</string>
     <string name="size_chart_sleeve_note">Erme: fra håndledd til armhule.</string>
@@ -630,11 +640,11 @@
     <string name="reminder_message">Melding</string>
     <string name="reminder_at_row">Påminn ved rad</string>
     <string name="reminder_at_round">Påminn ved omgang</string>
-    <string name="reminder_at_repeat">Påminn ved gjentakelse</string>
+    <string name="reminder_at_repeat">Påminn ved repetisjon</string>
     <string name="reminder_at_custom">Påminn ved %1$s</string>
     <string name="reminder_message_hint">f.eks. Bytt til hælflapp</string>
     <string name="one_time">Én gang</string>
-    <string name="repeating">Gjenta</string>
+    <string name="repeating">Gjentakende</string>
     <string name="repeat_every">Gjenta hver</string>
     <string name="reminder_interval_custom">deretter hver %1$d. (%2$s)</string>
     <string name="reminder_next_format">neste: %1$s</string>
@@ -662,7 +672,7 @@
     <string name="linked_counter">Koblet teller</string>
     <string name="linked_counter_description">Følger endringer i hovedtelleren.</string>
     <string name="shaping">Forming</string>
-    <string name="repeat_section">Repeter seksjon</string>
+    <string name="repeat_section">Repetert seksjon</string>
     <string name="starting_stitches">Startantall masker</string>
     <string name="stitch_change">Masker å legge til/fjerne</string>
     <string name="shape_every_n">Form hvert N. tellersteg</string>
@@ -722,7 +732,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Krever Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">Opplysningene om oppskriften er lagret. Ingen PDF er vedlagt for lesing uten nett.</string>
     <string name="saved_pattern_detail_open_pattern">Åpne oppskrift</string>
-    <string name="saved_pattern_detail_attach_to_project">Knytt til prosjekt</string>
+    <string name="saved_pattern_detail_attach_to_project">Koble til prosjekt</string>
     <string name="saved_pattern_detail_remove_confirm">Denne lagrede oppskriften blir fjernet fra biblioteket.\n\nEventuelle PDF-merknader som er laget i biblioteket for denne oppskriften, slettes også og vises ikke lenger i prosjekter. PDF-er som allerede er vedlagt prosjekter, og PDF-merknader som er laget i prosjektene, beholdes.</string>
     <string name="free">Gratis</string>
     <string name="paid">Betalt</string>
@@ -733,9 +743,9 @@
     <string name="tip_pattern_repeat_title">Mønsterrapport</string>
     <string name="tip_pattern_repeat_desc">Hvis mønsteret ditt gjentas hver X. maske (f.eks. en flette hver 8. maske), skriver du inn tallet her. Kalkulatoren avrunder maskene i selve mønsteret, før kantmasker, til nærmeste multiplum slik at mønsteret passer.</string>
     <string name="tip_edge_stitches_title">Kantmasker</string>
-    <string name="tip_edge_stitches_desc">Kantmasker er ekstra masker utenfor mønsterrepetisjonen. Skriv inn det totale antallet kantmasker som skal legges opp; kalkulatoren legger dem til etter at ønsket bredde er beregnet, for eksempel 2 for én maske i hver side.</string>
+    <string name="tip_edge_stitches_desc">Kantmasker er ekstra masker utenfor mønsterrapporten. Skriv inn det totale antallet kantmasker som skal legges opp; kalkulatoren legger dem til etter at ønsket bredde er beregnet, for eksempel 2 for én maske i hver side.</string>
     <string name="tip_flat_vs_circular_title">Flatstrikk vs. rundstrikk</string>
-    <string name="tip_flat_vs_circular_desc">Ved flatstrikk strikker du frem og tilbake på rette eller rundpinner og snur ved slutten av hver rad.\n\nVed rundstrikk strikker du i en sammenhengende omgang. Økninger og fellinger fordeles jevnt rundt omgangen.</string>
+    <string name="tip_flat_vs_circular_desc">Ved flatstrikk strikker du frem og tilbake på rette eller rundpinner og snur ved slutten av hver pinne.\n\nVed rundstrikk strikker du i en sammenhengende omgang. Økninger og fellinger fordeles jevnt rundt omgangen.</string>
     <string name="tip_imperial_units_title">Britiske/amerikanske enheter</string>
     <string name="tip_imperial_units_desc">Angir tommer og yard som standardenheter i kalkulatorene, med strikkefasthet per 4 tommer i stedet for per 10 cm. Du kan endre enhetene i Mål og strikkefasthet.</string>
     <string name="open_notes_editor">Åpne notatredigering</string>
@@ -782,8 +792,8 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Fortsett med %1$s</string>
     <string name="pattern_annotations_layers">Merknadslag</string>
-    <string name="pattern_annotations_master">Oppskriftsnotater</string>
-    <string name="pattern_annotations_project">Prosjektnotater</string>
+    <string name="pattern_annotations_master">Merknader i biblioteket</string>
+    <string name="pattern_annotations_project">Merknader i prosjektet</string>
     <string name="pattern_annotations_read_only">Skrivebeskyttet</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Penn</string>
@@ -794,6 +804,8 @@
     <string name="pattern_annotation_color_red">Rød</string>
     <string name="pattern_annotation_color_blue">Blå</string>
     <string name="pattern_annotation_color_green">Grønn</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Lys gul</string>
     <string name="pattern_annotation_color_yellow">Gul</string>
     <string name="pattern_annotation_color_custom">Egendefinert</string>
     <string name="pattern_annotation_stroke_width">Bredde: %1$.1f</string>
@@ -811,9 +823,9 @@
     <string name="pattern_annotation_tool_callout">Notat</string>
     <string name="pattern_annotation_undo">Angre</string>
     <string name="pattern_annotation_redo">Gjør om</string>
-    <string name="pattern_annotation_clear_page">Tøm side</string>
-    <string name="pattern_annotation_clear_page_title">Tømme denne siden?</string>
-    <string name="pattern_annotation_clear_page_body">Alle merkene dine på denne siden blir fjernet. Du kan angre dette.</string>
+    <string name="pattern_annotation_clear_page">Fjern merknader på siden</string>
+    <string name="pattern_annotation_clear_page_title">Fjerne merknadene på denne siden?</string>
+    <string name="pattern_annotation_clear_page_body">Alle merknadene dine på denne siden blir fjernet. Du kan angre dette.</string>
     <string name="pattern_annotation_move_left">Venstre</string>
     <string name="pattern_annotation_move_right">Høyre</string>
     <string name="pattern_annotation_move_up">Opp</string>
@@ -831,7 +843,7 @@
     <string name="pattern_annotation_callout_description_label">Beskrivelse</string>
     <string name="pattern_annotation_tool_chart">Diagramområde</string>
     <string name="pattern_annotation_link_chart">Koble valgt diagram til en teller</string>
-    <string name="pattern_annotation_chart_setup_title">Diagramsporing</string>
+    <string name="pattern_annotation_chart_setup_title">Følg diagram</string>
     <string name="pattern_annotation_chart_rows">Rader</string>
     <string name="pattern_annotation_chart_columns">Kolonner</string>
     <string name="pattern_annotation_chart_bottom_to_top">Nedenfra og opp</string>
@@ -861,7 +873,7 @@
     <string name="pattern_annotation_edit_text">Rediger tekst</string>
     <string name="pattern_annotation_text_conflict">Teksten ble endret et annet sted. Lukk og åpne redigeringsvinduet igjen for å se den nyeste versjonen.</string>
     <string name="pattern_annotation_write_failed">Teksten kunne ikke lagres. Merknaden kan ha blitt endret. Lukk redigeringen og prøv igjen.</string>
-    <string name="pattern_annotation_command_failed">En endring av en merknad ble ikke lagret. Lukk meldingen, og prøv handlingen igjen med markeringsverktøyene.</string>
+    <string name="pattern_annotation_command_failed">En endring av en merknad ble ikke lagret. Lukk meldingen, og prøv handlingen igjen med merknadsverktøyene.</string>
 
     <string name="work_session_start">Start arbeidsøkt</string>
     <string name="work_session_stop">Stopp arbeidsøkt</string>
@@ -879,8 +891,8 @@
         <item quantity="other">%1$+d rader</item>
     </plurals>
     <plurals name="delta_rounds">
-        <item quantity="one">%1$+d runde</item>
-        <item quantity="other">%1$+d runder</item>
+        <item quantity="one">%1$+d omgang</item>
+        <item quantity="other">%1$+d omganger</item>
     </plurals>
     <plurals name="delta_repeats">
         <item quantity="one">%1$+d repetisjon</item>
@@ -946,7 +958,7 @@
     <string name="project_documents_page_standalone">Side %1$d</string>
     <string name="project_documents_unavailable">PDF er ikke tilgjengelig</string>
     <string name="project_documents_rename">Gi nytt navn</string>
-    <string name="project_documents_make_primary">Angi som hoveddokument</string>
+    <string name="project_documents_make_primary">Angi som hovedoppskrift</string>
     <string name="project_documents_remove_action">Fjern</string>
     <string name="project_documents_move_earlier">Flytt tidligere</string>
     <string name="project_documents_move_later">Flytt senere</string>
@@ -956,7 +968,7 @@
     <string name="project_documents_remove_title">Fjerne dokumentet?</string>
     <string name="project_documents_remove_message">%1$s blir fjernet fra dette prosjektet.</string>
     <string name="project_documents_error_invalid_label">Skriv inn et navn på 1–50 tegn.</string>
-    <string name="project_documents_error_duplicate">Denne PDF-en er allerede knyttet til prosjektet.</string>
+    <string name="project_documents_error_duplicate">Denne PDF-en er allerede koblet til prosjektet.</string>
     <string name="project_documents_error_unavailable">Denne PDF-en er ikke lenger tilgjengelig. Fjern den, eller legg til filen på nytt.</string>
     <string name="project_documents_error_stale">Dokumentlisten ble endret. Prøv igjen.</string>
     <string name="project_documents_error_generic">Dokumentendringen kunne ikke lagres.</string>
@@ -966,7 +978,7 @@
     <string name="project_documents_empty">Ingen dokumenter</string>
     <string name="project_documents_metadata_only">Bare metadata</string>
     <string name="project_documents_pattern_information">Oppskriftsinformasjon</string>
-    <string name="project_documents_remove_primary_message">%1$s blir fjernet. Et annet dokument blir hoveddokument.</string>
+    <string name="project_documents_remove_primary_message">%1$s blir fjernet. Et annet dokument blir hovedoppskrift.</string>
     <string name="project_documents_remove_last_message">%1$s blir fjernet. Prosjektet vil ikke lenger ha en PDF-oppskrift å lese.</string>
     <string name="folder_sheet_title">Mapper</string>
     <string name="folder_loading">Laster mapper</string>
@@ -1043,7 +1055,7 @@
     <string name="measurement_size_from_count">Mål fra et antall</string>
     <string name="measurement_axis">Retning</string>
     <string name="measurement_stitches_width">Masker og bredde</string>
-    <string name="measurement_rows_height">Rader og høyde</string>
+    <string name="measurement_rows_height">Pinner og høyde</string>
     <string name="gauge_stated_per">Strikkefasthet oppgitt</string>
     <string name="measurement_from_unit">Fra enhet</string>
     <string name="measurement_to_unit">Til enhet</string>
@@ -1058,13 +1070,17 @@
     <string name="measurement_per_10cm">per 10 centimeter</string>
     <string name="measurement_per_4in">per 4 tommer</string>
     <string name="measurement_actual_stitches">Din maskefasthet</string>
-    <string name="measurement_actual_rows">Din radfasthet</string>
+    <string name="measurement_actual_rows">Din strikkefasthet (pinner)</string>
     <string name="measurement_pattern_stitches">Oppskriftens maskefasthet</string>
-    <string name="measurement_pattern_rows">Oppskriftens radfasthet</string>
+    <string name="measurement_pattern_rows">Oppskriftens strikkefasthet (pinner)</string>
     <string name="measurement_target_width">Ønsket bredde</string>
     <string name="measurement_target_height">Ønsket høyde</string>
     <string name="measurement_stitch_count">Maskeantall</string>
-    <string name="measurement_row_count">Radantall</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Maskeantall %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
+    <string name="measurement_row_count">Antall pinner</string>
     <string name="measurement_calculated_count">Beregnet antall</string>
     <string name="measurement_nearest_count">Nærmeste hele antall</string>
     <string name="measurement_original_size">Opprinnelig mål</string>
@@ -1097,24 +1113,24 @@
         <item quantity="other">%1$d masker</item>
     </plurals>
     <plurals name="measurement_rows">
-        <item quantity="one">%1$d rad</item>
-        <item quantity="other">%1$d rader</item>
+        <item quantity="one">%1$d pinne</item>
+        <item quantity="other">%1$d pinner</item>
     </plurals>
     <string name="yarn_usage_title">Garnforbruk</string>
     <string name="yarn_usage_scope">Sporer garnmengder for dette prosjektet. Mengdene i Mitt garn endres ikke.</string>
     <string name="yarn_usage_unit">Mengdeenhet</string>
     <string name="segmented_option_pending_state">Krever opplysninger om nøstet</string>
     <string name="yarn_usage_grams">Gram</string>
-    <string name="yarn_usage_skeins">Hesper</string>
-    <string name="yarn_usage_skeins_suffix">hesper</string>
+    <string name="yarn_usage_skeins">Nøster</string>
+    <string name="yarn_usage_skeins_suffix">nøster</string>
     <string name="yarn_usage_planned">Planlagt</string>
     <string name="yarn_usage_allocated">Satt av til dette prosjektet</string>
     <string name="yarn_usage_used">Brukt</string>
-    <string name="yarn_usage_length">Lengde per hespe</string>
-    <string name="yarn_usage_weight">Vekt per hespe</string>
-    <string name="yarn_usage_add_conversion">Legg til omregning for hesper</string>
-    <string name="yarn_usage_remove_conversion">Fjern omregning for hesper</string>
-    <string name="yarn_usage_conversion_required">Oppgi både lengde og vekt per hespe som positive verdier for å bruke gram eller hesper.</string>
+    <string name="yarn_usage_length">Lengde per nøste</string>
+    <string name="yarn_usage_weight">Vekt per nøste</string>
+    <string name="yarn_usage_add_conversion">Legg til omregning for nøster</string>
+    <string name="yarn_usage_remove_conversion">Fjern omregning for nøster</string>
+    <string name="yarn_usage_conversion_required">Oppgi både lengde og vekt per nøste som positive verdier for å bruke gram eller nøster.</string>
     <string name="yarn_usage_fix_before_switch">Rett mengdefeltene før du bytter enhet.</string>
     <string name="yarn_usage_remaining_unknown">Ukjent restmengde</string>
     <string name="yarn_usage_remaining_format">Gjenstår: %1$s</string>
@@ -1138,37 +1154,37 @@
     <string name="yarn_usage_edit">Rediger forbruk</string>
     <string name="yarn_usage_track_named">Spor forbruk av %1$s</string>
     <string name="yarn_usage_edit_named">Rediger forbruk av %1$s</string>
-    <string name="yarn_usage_unlinked">Kilden er ikke lenger knyttet til dette prosjektet</string>
+    <string name="yarn_usage_unlinked">Kilden er ikke lenger koblet til dette prosjektet</string>
     <string name="yarn_usage_unavailable">Garnkilden er ikke tilgjengelig</string>
     <plurals name="yarn_usage_skeins_format">
-        <item quantity="one">%1$s hespe</item>
-        <item quantity="other">%1$s hesper</item>
+        <item quantity="one">%1$s nøste</item>
+        <item quantity="other">%1$s nøster</item>
     </plurals>
-    <string name="web_pattern_add">Legg til nettmønster</string>
-    <string name="web_pattern_label">Nettmønster</string>
+    <string name="web_pattern_add">Legg til nettoppskrift</string>
+    <string name="web_pattern_label">Nettoppskrift</string>
     <string name="pattern_source_pdf">PDF</string>
-    <string name="web_pattern_title_label">Mønsternavn</string>
+    <string name="web_pattern_title_label">Navn på oppskriften</string>
     <string name="web_pattern_designer_label">Designer</string>
     <string name="web_pattern_url_label">Nettadresse</string>
     <string name="web_pattern_website_label">Nettsted</string>
-    <string name="web_pattern_edit">Rediger nettmønster</string>
-    <string name="web_pattern_edit_title">Rediger nettmønster</string>
-    <string name="web_pattern_delete">Slett nettmønster</string>
-    <string name="web_pattern_delete_confirm_title">Slette nettmønsteret?</string>
+    <string name="web_pattern_edit">Rediger nettoppskrift</string>
+    <string name="web_pattern_edit_title">Rediger nettoppskrift</string>
+    <string name="web_pattern_delete">Slett nettoppskrift</string>
+    <string name="web_pattern_delete_confirm_title">Slette nettoppskriften?</string>
     <string name="web_pattern_delete_confirm_message">%1$s blir fjernet fra lagrede oppskrifter i biblioteket.</string>
     <string name="web_pattern_attach">Koble til prosjekt</string>
     <string name="pattern_mark_up">Merk</string>
     <string name="pattern_mark_up_done">Ferdig</string>
-    <string name="incoming_pdf_title">Lagre mønster</string>
+    <string name="incoming_pdf_title">Lagre oppskrift</string>
     <string name="incoming_pdf_other_section">Eller</string>
     <string name="incoming_pdf_new_project">Start et nytt prosjekt</string>
     <string name="incoming_pdf_library_only">Lagre bare i Biblioteket</string>
     <string name="incoming_pdf_open_failed">Kunne ikke åpne PDF-filen</string>
-    <string name="incoming_pdf_save_failed">Kunne ikke lagre mønsteret</string>
-    <string name="ravelry_browser_hint">Åpne et mønster og trykk på Download PDF for å lagre det i KnitTools.</string>
+    <string name="incoming_pdf_save_failed">Kunne ikke lagre oppskriften</string>
+    <string name="ravelry_browser_hint">Åpne en oppskrift og trykk på Download PDF for å lagre den i KnitTools.</string>
     <string name="ravelry_purchase_in_browser">Kjøp i nettleseren. Logg på Ravelry der først.</string>
-    <string name="incoming_pdf_downloading">Laster ned mønsteret…</string>
-    <string name="incoming_pdf_not_pdf">Bare PDF-mønstre kan lagres</string>
+    <string name="incoming_pdf_downloading">Laster ned oppskriften…</string>
+    <string name="incoming_pdf_not_pdf">Bare PDF-oppskrifter kan lagres</string>
     <string name="web_pattern_unlink_title">Koble fra oppskriften?</string>
     <string name="web_pattern_unlink_body">Fjerne oppskriftsopplysningene for %1$s fra prosjektet? Den lagrede oppskriften og prosjektets PDF-filer beholdes.</string>
     <string name="web_pattern_unlink_confirm">Koble fra</string>
@@ -1177,25 +1193,25 @@
     <string name="web_pattern_open_website">Åpne nettsted</string>
     <string name="web_pattern_offline_note">Åpnes på det opprinnelige nettstedet. Lagres ikke for bruk uten nett.</string>
     <string name="web_pattern_open_website_description">Åpne nettstedet for %1$s på %2$s</string>
-    <string name="web_pattern_attach_description">Koble til nettmønsteret %1$s</string>
+    <string name="web_pattern_attach_description">Koble til nettoppskriften %1$s</string>
     <string name="web_pattern_shared_link">Delt lenke</string>
-    <string name="web_pattern_confirm_details">Bekreft mønsterdetaljer</string>
-    <string name="web_pattern_error_title_required">Mønsternavn er påkrevd</string>
+    <string name="web_pattern_confirm_details">Bekreft oppskriftsopplysningene</string>
+    <string name="web_pattern_error_title_required">Navnet på oppskriften er påkrevd</string>
     <string name="web_pattern_error_title_too_long">Maksimalt 120 tegn</string>
     <string name="web_pattern_error_designer_too_long">@string/web_pattern_error_title_too_long</string>
     <string name="web_pattern_error_url_required">Nettadresse er påkrevd</string>
     <string name="web_pattern_error_url_invalid">Ugyldig nettadresse</string>
     <string name="web_pattern_error_url_web_only">Bare nettadresser støttes</string>
     <string name="web_pattern_http_warning">Denne adressen bruker HTTP. Tilkoblingen er kanskje ikke sikker.</string>
-    <string name="web_pattern_already_saved">Dette mønsteret er allerede lagret</string>
-    <string name="web_pattern_save_failed">Kunne ikke lagre nettmønsteret</string>
-    <string name="web_pattern_update_failed">Kunne ikke oppdatere nettmønsteret</string>
+    <string name="web_pattern_already_saved">Denne oppskriften er allerede lagret</string>
+    <string name="web_pattern_save_failed">Kunne ikke lagre nettoppskriften</string>
+    <string name="web_pattern_update_failed">Kunne ikke oppdatere nettoppskriften</string>
     <string name="web_pattern_review_changes">Se gjennom endringene</string>
     <string name="web_pattern_review_message">Oppskriften ble endret mens du redigerte den. Velg hvilke verdier du vil lagre.</string>
     <string name="web_pattern_draft_value">Ditt utkast</string>
     <string name="web_pattern_saved_value">Lagret verdi</string>
     <string name="web_pattern_empty_value">(tom)</string>
-    <string name="web_pattern_delete_failed">Kunne ikke slette nettmønsteret</string>
+    <string name="web_pattern_delete_failed">Kunne ikke slette nettoppskriften</string>
     <string name="web_pattern_open_failed">Kunne ikke åpne nettstedet</string>
     <string name="web_pattern_no_browser">Ingen nettleser er tilgjengelig</string>
     <string name="web_pattern_keep_current_draft">Behold gjeldende utkast</string>
@@ -1246,7 +1262,7 @@
     <string name="counter_history_empty_body">Her ser du tellerhistorikken mens du arbeider med prosjektet.</string>
     <string name="counter_history_increase">Økning</string>
     <string name="counter_history_decrease">Reduksjon</string>
-    <string name="counter_history_reset">Nullstilling</string>
+    <string name="counter_history_reset">Tilbakestilling</string>
     <string name="counter_history_changed">Tellerverdi oppdatert</string>
     <string name="counter_history_event_description">%1$s. Fra %2$s til %3$s. %4$s, %5$s.</string>
     <string name="counter_history_transition">%1$s → %2$s</string>
@@ -1274,12 +1290,12 @@
     <string name="project_overview_amount_unknown">Ukjent</string>
     <string name="counter_step_rows_title">Rader per trykk</string>
     <string name="counter_step_rounds_title">Omganger per trykk</string>
-    <string name="counter_step_repeats_title">Gjentakelser per trykk</string>
+    <string name="counter_step_repeats_title">Repetisjoner per trykk</string>
     <string name="counter_step_custom_title">%1$s per trykk</string>
     <string name="counter_step_description">Velg hvor mye ett trykk legger til eller trekker fra.</string>
     <string name="counter_step_custom_amount">Eget antall</string>
     <string name="counter_step_invalid">Skriv inn et heltall fra 1 til %1$d.</string>
-    <string name="counter_step_save_failed">Trinnstørrelsen kunne ikke lagres. Prøv igjen.</string>
+    <string name="counter_step_save_failed">Stegstørrelsen kunne ikke lagres. Prøv igjen.</string>
     <string name="counter_step_change_description">%1$s: %2$d. Endre.</string>
     <string name="counter_step_increase">Øk med %1$d. %2$s.</string>
     <string name="counter_step_decrease">Reduser med %1$d. %2$s.</string>
@@ -1290,8 +1306,4 @@
     <string name="project_yarn_edit_missing">Garnnotatet tilhører ikke lenger dette prosjektet. Lukk redigeringen.</string>
     <string name="project_yarn_edit_invalid">Skriv inn et garnnavn.</string>
     <string name="project_yarn_edit_failed">Kunne ikke lagre endringene. Utkastet ditt er fortsatt her. Prøv igjen.</string>
-    <string name="pro_demo_code">Skriv inn demokode</string>
-    <string name="pro_demo_active">Pro-demo aktiv</string>
-    <string name="pro_demo_exit">Avslutt Pro-demo</string>
-    <string name="pro_demo_failed">Kunne ikke aktivere demoen. Sjekk koden og prøv igjen.</string>
 </resources>

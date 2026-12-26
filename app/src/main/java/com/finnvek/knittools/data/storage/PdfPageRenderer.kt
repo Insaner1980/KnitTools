@@ -7,11 +7,8 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.graphics.createBitmap
-import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 import java.io.File
-import java.io.IOException
 import kotlin.math.max
 import kotlin.math.min
 
@@ -57,11 +54,7 @@ class PdfPageRenderer private constructor(
             }
             val staged = File.createTempFile("legacy-pattern-", ".pdf", context.cacheDir)
             try {
-                withTimeoutOrNull(PDF_COPY_TIMEOUT_MILLIS) {
-                    ContentResolverBackupProviderIo
-                        .forDocumentImport(context)
-                        .read(uri, staged, PATTERN_PDF_IMPORT_MAX_BYTES) {}
-                } ?: throw IOException("PDF open timed out")
+                copySharedPdf(context, uri, staged, PATTERN_PDF_IMPORT_MAX_BYTES, legacy = true)
                 return PdfPageRenderer(ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY))
             } finally {
                 if (!staged.delete()) staged.deleteOnExit()

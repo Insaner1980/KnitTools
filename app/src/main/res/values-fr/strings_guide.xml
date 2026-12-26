@@ -1,0 +1,1232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">Ouvrir Projets</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">Ouvrir Paramètres</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">Créer le projet</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">Ouvrir Outils</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">Ouvrir Sauvegarde et restauration</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">Ouvrir la page du projet</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">Ouvrir le compteur</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">Ouvrir Modèles enregistrés</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Ouvrir Ravelry</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">Ouvrir Mon fil</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">Ouvrir Photos de progression</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">Ouvrir Statistiques</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">Ouvrir Mesures et échantillon</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">Ouvrir Augmentations / diminutions</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">Ouvrir Calculateur de montage</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">Ouvrir Estimateur de fil</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">Ouvrir Bibliothèque</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">Ouvrir Tailles d’aiguilles</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">Ouvrir Tableaux de tailles</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">Ouvrir Abréviations anglaises</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">Ouvrir Symboles de grille</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">Ouvrir KnitTools Pro</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">Rechercher dans le guide</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">Effacer la recherche</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">Résultats</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">Essayez une recherche plus courte ou revenez aux thèmes.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">Tous les thèmes</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">Voir aussi</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">Suivant</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">Choisir un compteur</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">Utiliser et modifier</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">Comparez les compteurs à l’aide d’exemples</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">Comptez les carrés granny terminés</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">Suivez une répétition de quatre rangs</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">Suivez les augmentations ou les diminutions d’une manche</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">Répétez six fois les rangs 15–22</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">Une répétition de quatre rangs</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">Utilisez un compteur séparé pour les rayures. Le compteur principal continue d’afficher le nombre total de rangs.</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">Créer un compteur pour les rayures</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">Vert</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">Orange</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">Vous avez terminé deux rangs en vert. Passez à l’orange.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">Deux rangs en vert, deux en orange</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">Rang terminé</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">Valeur du compteur</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">L’icône mise en évidence ouvre les réglages de la ligne de lecture. Cette ligne vous aide à ne pas perdre votre place.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">Commencez à 18:00 et arrêtez à 18:45. Enregistrez ces 45 minutes dans vos statistiques, abandonnez la session ou laissez le temps continuer.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">Chaque pelote pèse 100 g et contient 200 m. Si vous avez utilisé trois pelotes et demie sur cinq, il vous en reste 1,5, soit 150 g ou 300 m.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">La fonction Annuler rétablit la valeur précédente, même si vous avez changé le pas.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">Comptez deux rangs d’un seul geste.</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">Comptez chaque rang terminé. L’anneau entre les boutons indique le pas.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">Liez une grille à un compteur. Dans cet exemple, vous suivez de bas en haut une grille de 9 rangs et 16 colonnes.</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">Surlignez les nombres de votre taille dans un modèle en plusieurs tailles.</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">Vérifiez l’aperçu</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">Il vous faut un projet actif. Voulez-vous en créer un maintenant ?</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">chaussette chaussettes bas talon talons rabat de talon</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">pelote pelotes écheveau écheveaux laine consommation de fil métrage combien de fil assez de fil</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">ligne lignes ligne de lecture règle repère surligner rang où j’en suis</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">photo photos image images photographie appareil photo</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">nouveau téléphone changer de téléphone portable mobile smartphone transférer sauvegarde copie</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">mauvais nombre nombre incorrect mauvais compte faux erreur de comptage trompé corriger</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">répétition répétitions répéter motif rapport</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">widget widgets écran d’accueil</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">Pourquoi ne puis-je pas créer un autre projet ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">Pourquoi le compteur ajoute-t-il deux rangs à la fois ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">Pourquoi le compteur répétitif est-il revenu à un ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">Pourquoi mon compteur supplémentaire ne suit-il pas le compteur principal ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">Pourquoi le PDF s’ouvre-t-il au mauvais endroit ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">Pourquoi ne puis-je pas modifier les anciennes annotations du PDF ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Pourquoi Ravelry me demande-t-il de me reconnecter ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">Pourquoi la quantité de fil de mon stock ne change-t-elle pas ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">J’ai oublié d’arrêter le temps. Que faire ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">Comment transférer mes projets sur un nouveau téléphone ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">Est-ce que je perds mes projets à la fin de l’essai ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">Pourquoi mon achat de Pro n’est-il pas actif ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">Puis-je utiliser KnitTools hors ligne ?</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">La version gratuite comprend un projet actif. Terminez un projet achevé avant d’en commencer un autre.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">Chaque document garde sa propre page et sa propre ligne de lecture. Vérifiez que le bon document est ouvert et allez à un signet si nécessaire.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">Ravelry peut vous demander de vous reconnecter lorsque votre session a expiré. Connectez-vous sur le site de Ravelry.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">Vous pouvez compter les rangs et lire les PDF enregistrés hors ligne. Les liens web et Ravelry nécessitent une connexion internet.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">Si vous avez oublié d’arrêter le temps, vérifiez-le avant d’enregistrer. Abandonnez une session incorrecte ou corrigez sa durée lorsque l’app vous le demande.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">Activez la liaison avant d’enregistrer le nouveau compteur.</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">Touchez le plus du compteur de rayures après chaque rang.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">Rayures</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">Commencez une manche avec 40 mailles et augmentez de deux mailles tous les six rangs. Le compteur affiche aussi le nouveau nombre de mailles.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">Chaque répétition compte huit rangs. Six répétitions font 48 rangs au total.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">Utilisez un compteur indépendant pour les carrés d’une couverture.</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">Ne supprimez un compteur que lorsque vous n’avez plus besoin de sa valeur.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">Choisissez le compteur en fonction de ce que vous voulez compter.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">Tricoter toutes les mailles à l’endroit.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">Tricoter toutes les mailles à l’envers.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">Chaussettes à rayures</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">Mailles</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">Longueur</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">Ajoute le temps et la progression à vos statistiques.</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">Arrête le temps sans enregistrer la session.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">Continuez à travailler pendant que le temps défile.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">Exemple</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">Premier rang de la répétition suivante</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">Si la ligne ne correspond plus aux rangs, vous pouvez la recaler sur deux rangs. Les deux positions sont montrées ici ensemble.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">Dans le lecteur PDF du projet, la ligne de lecture suit le compteur principal lorsque vous activez cette option.</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitTools vous aide à compter vos rangs, à lire vos modèles et à suivre votre progression.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">Créez un projet pour chaque nouvel ouvrage. Vous pourrez ajouter le modèle et le fil plus tard.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">Commencez par les rangs déjà terminés. L’objectif correspond au nombre total de rangs du projet.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">Si votre stylet détecte la pression, le trait s’épaissit lorsque vous appuyez plus fort et s’affine lorsque vous appuyez moins.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">Le modèle demande 1 250 mètres de fil. Chaque pelote de 100 g contient 210 mètres.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">Utilisez Tours lorsque vous travaillez en rond. Vous pouvez aussi donner votre propre nom à l’unité.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">Vous pouvez indiquer une partie d’une pelote. Une demi-pelote correspond à 0,5.</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">En rond, le dernier intervalle va jusqu’au début du tour. En aller-retour, vérifiez les deux bords.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">La photo de progression la plus récente vous aide à reconnaître le projet dans la liste.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">Donnez un nom à chaque compteur lorsque vous suivez deux choses à la fois.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">Choisissez le sens alterné si vous lisez les cases tantôt de droite à gauche, tantôt de gauche à droite. Si vous suivez un rang ou une colonne en entier, choisissez par lequel commencer.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">Utilisez le même modèle pour plusieurs projets. Chaque projet a ses propres annotations.</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">Premiers pas</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">Votre premier projet et le compteur de rangs</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">Bien commencer</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">Choisissez le tricot, le crochet ou les deux.\nChoisissez ce que vous voulez suivre ou passez l’introduction.\nChoisissez **Continuer avec la version gratuite**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">L’introduction ne s’affiche qu’une fois. L’essai ne commence que si vous le lancez vous-même.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">Essayer le compteur</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">Choisissez **Essayer le compteur**.\nTouchez + deux fois et voyez ce que KnitTools garde en mémoire.\nDiminuez la valeur avec le moins, puis poursuivez l’introduction.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">Cet écran ne s’affiche qu’à la première ouverture de KnitTools. Le compteur d’essai n’a aucun effet sur vos projets.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">Choisir la confidentialité au premier lancement</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">Décidez séparément si vous voulez partager les données d’utilisation et les rapports de plantage.\nChoisissez **Continuer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">La question vous est posée à la première ouverture de l’app. Vous pourrez modifier vos choix plus tard dans Paramètres.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">Créer un projet</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">Touchez **Projets**.\nTouchez **Nouveau projet**.\nDans **Nom du projet**, saisissez **Chaussettes à rayures**.\nChoisissez **Tricot** ou **Crochet**.\nTouchez **Créer le projet**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">Commencez à zéro ou indiquez les rangs que vous avez déjà faits.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">Ajouter un ouvrage déjà commencé</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">Touchez **Projets**.\nTouchez **Nouveau projet**.\nDonnez un nom au projet et choisissez le type d’ouvrage.\nDans **Rangs déjà terminés**, saisissez **24**. Pour un projet au crochet, par exemple un panier, choisissez **Crochet** et saisissez **24** dans **Tours déjà terminés**.\nChoisissez **Plus d’options**.\nDans **Objectif (facultatif)**, saisissez **60**.\nTouchez **Créer le projet**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">Continuez avec le rang ou le tour 25. Il vous en reste 36 avant l’objectif.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">Page du projet et compteur</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">Touchez **Projets**.\nTouchez le nom du projet pour voir les détails.\nTouchez le bouton de reprise pour ouvrir le compteur.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">Lorsque vous touchez un projet, sa page s’ouvre avec le modèle, le fil, les notes et les photos. Le bouton de reprise ouvre le compteur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">Les cinq onglets</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">Suivez votre travail dans **Projets** et retrouvez vos modèles, votre fil et vos photos dans **Bibliothèque**.\nLes calculateurs se trouvent dans **Outils**, le temps de travail dans **Statistiques** et les sauvegardes dans **Paramètres**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">Pour revenir à ce guide, ouvrez **Paramètres** et choisissez **Comment utiliser KnitTools**. Le guide et les calculateurs fonctionnent hors ligne.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">Où sont conservées mes données ?</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">Touchez **Paramètres**.\nChoisissez **Sauvegarde et restauration**.\nChoisissez **Exporter une sauvegarde**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">Vos projets se trouvent sur votre téléphone. Enregistrez une copie ailleurs avant de changer de téléphone.</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">Projets et dossiers</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">Organiser et terminer vos projets</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">Modifier les détails d’un projet</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez les trois points en haut à droite.\nChoisissez **Modifier les détails**.\nRemplissez **Nom du projet**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">Vous pouvez changer le type d’ouvrage de chaque projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">Libellé du compteur principal</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez les trois points en haut à droite.\nChoisissez **Modifier les détails**.\nChoisissez l’unité sous Libellé du compteur principal.\nChoisissez **Personnalisé**.\nDans **Libellé personnalisé**, saisissez **Carrés**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">Choisissez les rangs, les tours, les répétitions ou un nom de votre choix.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">Préparer votre projet</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">Touchez **Projets**.\nTouchez le nom de votre premier projet.\nChoisissez **Définir un objectif**, **Joignez votre modèle**, **Ajoutez le fil que vous utilisez** ou **Suivre le temps de travail**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">Ces étapes sont facultatives. La liste n’apparaît que dans votre premier projet. Pour la retirer, choisissez **Masquer** dans son menu.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">Terminer un projet</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez les trois points en haut à droite.\nChoisissez **Terminer**.\nConfirmez que le projet est terminé. Si le temps défile encore, choisissez si vous voulez enregistrer la session.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">Les projets terminés apparaissent en bas de la liste **Tous les projets** si l’option **Afficher les terminés** est activée.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">Réactiver un projet</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nChoisissez **Tous les projets**.\nDans **Plus d’options**, vérifiez que l’option **Afficher les terminés** est activée.\nTouchez le nom du projet.\nTouchez les trois points en haut à droite.\nChoisissez **Réactiver**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">La version gratuite comprend un projet actif. Terminez d’abord l’autre projet si nécessaire.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">Supprimer un projet</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez les trois points en haut à droite.\nChoisissez **Supprimer**.\nVérifiez le nom avant de confirmer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">Faites d’abord une sauvegarde. La suppression d’un projet efface aussi ses notes et ses sessions de travail.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">Trier les projets</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">Touchez **Projets**.\nTouchez **Plus d’options**.\nChoisissez **Trier par**.\nChoisissez **Dernière mise à jour**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">Vous pouvez aussi trier par nom ou par date de création.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">Créer un dossier</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nChoisissez **Créer un dossier**.\nDans **Nom du dossier**, saisissez **Chaussettes**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">Les nouveaux projets sont placés dans le dossier sélectionné.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">Nom et ordre des dossiers</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nOuvrez le menu à côté du dossier.\nChoisissez **Renommer le dossier**.\nSaisissez le nouveau nom et enregistrez-le.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">Le même menu propose aussi Déplacer plus haut et Déplacer plus bas.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">Déplacer vers un dossier</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">Touchez **Projets**.\nMaintenez le doigt sur le projet.\nChoisissez **Déplacer**.\nChoisissez un dossier ou sortez le projet de son dossier.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">Vous pouvez aussi déplacer un seul projet depuis le menu de sa page avec **Déplacer vers un dossier**. Sans dossier n’affiche que les projets qui ne sont dans aucun dossier.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">Afficher les projets par dossier</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nChoisissez **Sans dossier**.\nRouvrez la liste des dossiers lorsque vous voulez revoir tous les projets.\nChoisissez **Tous les projets**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">Le filtre par dossier ne concerne que l’onglet Projets. Sans dossier affiche les projets qui ne sont dans aucun dossier.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">Sélectionner des projets</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">Touchez **Projets**.\nTouchez **Plus d’options**.\nChoisissez **Sélectionner des projets**.\nTouchez les projets un par un ou sélectionnez tous ceux qui sont visibles.\nChoisissez **Déplacer**, **Terminer** ou **Supprimer**. Vérifiez la sélection avant de confirmer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">Vous ne pouvez sélectionner que les projets visibles.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">Supprimer un dossier</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nOuvrez le menu à côté du dossier.\nChoisissez **Supprimer le dossier**.\nTouchez **Supprimer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">Seul le dossier est supprimé. Ses projets sont conservés et ne sont plus dans aucun dossier.</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">Compteur de rangs et de tours</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">Pas, objectif et annulation</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">Boutons du compteur principal</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez le plus orange ou le grand nombre chaque fois que vous terminez un rang.\nLe moins vert retire un pas.\nSi vous travaillez en rond, comptez chaque tour terminé de la même façon.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">La flèche jaune annule la dernière modification.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">Compter deux rangs à la fois</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez l’anneau entre les boutons.\nChoisissez **2**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">À partir de 24, le plus donne 26 et le moins donne 22. Choisissez 1 pour compter de nouveau un par un.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">Quantité personnalisée</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez l’anneau entre les boutons.\nDans **Quantité personnalisée**, saisissez **3**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">L’anneau ×1 entre les boutons indique combien chaque appui ajoute ou retire. Vous pouvez choisir une valeur de 1 à 99 pour chaque projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">Annuler une erreur</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez la flèche jaune une fois pour chaque modification à annuler.\nVérifiez aussi les compteurs liés.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">Le moins enregistre une nouvelle diminution. La fonction Annuler rétablit la valeur précédente.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">Définir un objectif</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez l’unité au-dessus du grand nombre.\nSaisissez l’objectif et enregistrez-le.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">Lorsque vous atteignez ou dépassez l’objectif, vous pouvez terminer le projet. Pour supprimer l’objectif, touchez de nouveau l’unité et choisissez **Supprimer l’objectif**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">Historique du compteur</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Historique du compteur**.\nSi vous avez perdu le fil, ouvrez **Vous avez perdu le compte ?** et comparez votre ouvrage à la dernière photo et aux changements qui ont suivi.\nSi **Corriger le compteur** est disponible, saisissez la bonne valeur dans **Nouvelle valeur**, vérifiez les compteurs liés et touchez **Enregistrer**. Le compteur de mailles en cours revient à zéro.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">Comparez les nombres de part et d’autre de la flèche. L’historique indique l’heure et la modification.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">Réinitialiser le compteur</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Réinitialiser le compteur**.\nChoisissez **Réinitialiser**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">Le compteur revient à zéro. Les compteurs liés changent de la même valeur et le nombre de mailles comptées revient lui aussi à zéro. La flèche jaune annule cette remise à zéro.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">Compter les mailles</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Mailles par rang** et saisissez **60**. Pour compter les tours, sélectionnez **Mailles par tour**.\nTouchez **Enregistrer**.\nTouchez les trois points en haut à droite.\nChoisissez **Suivre les mailles**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">Les mailles se comptent avec leurs propres boutons plus et moins. Le compte des mailles repart de zéro à chaque changement de rang. Pour retirer le nombre de mailles défini, ouvrez **Mailles par rang** et touchez **Retirer**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">Compter les répétitions avec le petit compteur</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nComptez les répétitions terminées avec les boutons du petit compteur.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">C’est vous qui changez ce compteur. Si vous avez besoin d’un intervalle fixe, créez un compteur avec son propre nom.</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">Compteurs supplémentaires</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">Répétitions, augmentations et diminutions</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">Quel compteur choisir ?</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Compteurs**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">En plus du compteur principal, vous pouvez suivre des répétitions, des augmentations et diminutions ou une série de rangs.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">Compter vers le haut</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nDans **Nom**, saisissez **Carrés**.\nChoisissez **Compter vers le haut**.\nDans **Pas**, saisissez **1**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">Ajoutez un pour chaque carré granny terminé.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">Compteur répétitif</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nDans **Nom**, saisissez **Rayures**.\nChoisissez **Répétitif**.\nDans **Répéter tous les**, saisissez **4**.\nLaissez la liaison désactivée si vous voulez compter les rayures vous-même.\nDans **Pas**, saisissez **1**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">Le nouveau compteur apparaît sous le compteur principal.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">Comment suivre les rayures</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">Lorsque vous voyez **4 sur 4**, repassez au vert. Laissez le compteur tel quel.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">Au cinquième appui, le compteur commence de lui-même une nouvelle répétition.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">Compteur d’augmentations et de diminutions</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nDans **Nom**, saisissez **Manche**.\nChoisissez **Façonnage**.\nDans **Nombre initial de mailles**, saisissez **40**.\nDans **Mailles à ajouter/retirer**, saisissez **2**.\nDans **Façonner tous les N incréments**, saisissez **6**.\nTouchez **Enregistrer**.\nTouchez le plus du compteur Manche après chaque rang. S’il est lié au compteur principal, il suffit de changer le compteur principal.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">Lorsque vous comptez le sixième rang de la manche, le compteur affiche 6 sur 6 et 42 mailles. Augmentez de deux mailles. Après les six rangs suivants, vous en aurez 44. Pour des diminutions, saisissez un nombre négatif.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">Section répétée</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nDans **Nom**, saisissez **Manche**.\nChoisissez **Section répétée**.\nDans **Valeur initiale**, saisissez **15**.\nDans **Valeur finale**, saisissez **22**.\nDans **Nombre total de répétitions**, saisissez **6**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">La section suit directement le compteur principal. Vous n’avez pas besoin de la lier.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">Créer un compteur supplémentaire</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nRemplissez **Nom**.\nChoisissez le type de compteur et le pas.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">Donnez à chaque compteur un nom parlant.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">Lier un compteur au compteur principal</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nTouchez **Ajouter un compteur**.\nSaisissez un nom et choisissez le type de compteur.\nLe type **Section répétée** suit automatiquement le compteur principal. Pour les autres types, activez **Compteur lié**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">Lorsque le compteur principal change, le compteur lié change aussi. La fonction Annuler revient également sur ce changement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">Utiliser plusieurs compteurs à la fois</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Compteurs**.\nRevenez au compteur et ajoutez-en un autre avec son propre nom.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">Utilisez des compteurs séparés pour les manches et le corps si vous n’y avancez pas au même rythme.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">Renommer, réinitialiser ou supprimer</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points du compteur supplémentaire que vous voulez renommer. Une section répétée peut seulement être supprimée.\nChoisissez **Renommer**.\nRemplissez **Nom**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">Le menu d’un compteur supplémentaire permet aussi de le réinitialiser ou de le supprimer. La suppression est définitive.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">Modèles et documents</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">Importer un PDF</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSur la page du projet, touchez Ajouter à côté du titre de la section du modèle.\nChoisissez **Importer un PDF**.\nChoisissez un PDF sur votre téléphone.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">Un PDF s’ouvre dans KnitTools même hors ligne. Un modèle en ligne s’ouvre sur son site d’origine. Vous retrouvez les deux sous Modèles enregistrés, dans la Bibliothèque.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Importer depuis Drive ou Dropbox</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSur la page du projet, touchez Ajouter à côté du titre de la section du modèle.\nChoisissez **Importer depuis Drive ou Dropbox**.\nOuvrez le menu latéral du sélecteur de fichiers, puis choisissez le service de stockage et le PDF.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">L’app importe une copie. Les modifications ultérieures ne sont pas synchronisées automatiquement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">Partager un PDF depuis une autre app</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">Ouvrez ou partagez le PDF depuis votre gestionnaire de fichiers et choisissez KnitTools.\nVérifiez le titre, puis choisissez un projet ou la bibliothèque.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">Vous pouvez aussi y commencer un nouveau projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">Associer un modèle à un projet</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">Touchez **Bibliothèque**.\nChoisissez **Modèles enregistrés**.\nTouchez le modèle que vous voulez utiliser.\nChoisissez **Associer à un projet**.\nChoisissez un projet dans la liste.\nSi vous choisissez un nouveau modèle en ligne pour un projet qui en a déjà un, confirmez le remplacement des informations du modèle.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">Le remplacement d’un modèle en ligne ne change que les informations du modèle. Les PDF du projet sont conservés.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">Ajouter un modèle en ligne</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">Touchez **Bibliothèque**.\nChoisissez **Modèles enregistrés**.\nChoisissez **Ajouter un modèle en ligne**.\nRemplissez **Nom du modèle**.\nRemplissez **Adresse du site web**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">Un modèle en ligne est un lien. Il faut généralement une connexion internet pour le lire.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">Partager un lien avec KnitTools</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">Depuis votre navigateur, partagez une seule adresse web avec KnitTools.\nVérifiez le nom et l’adresse avant d’enregistrer.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">Si le modèle est déjà enregistré, ouvrez-le dans la bibliothèque.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">Modifier le modèle en ligne</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">Touchez **Bibliothèque**.\nChoisissez **Modèles enregistrés**.\nChoisissez un modèle en ligne et ouvrez son menu.\nChoisissez **Modifier le modèle en ligne**.\nRemplissez **Nom du modèle**.\nRemplissez **Adresse du site web**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">Pour supprimer le lien, ouvrez le menu du modèle en ligne et choisissez **Supprimer le modèle en ligne**. Vérifiez le nom avant de confirmer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">Dissocier un modèle en ligne</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le nom du modèle en ligne.\nOuvrez le menu à côté du document.\nChoisissez **Dissocier**.\nTouchez **Dissocier**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">Les PDF du projet sont conservés lorsque vous remplacez ou dissociez un modèle en ligne.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">Ajouter un autre document</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">Touchez **Projets**.\nTouchez le nom du projet.\nChoisissez **Gérer les documents**.\nChoisissez **Ajouter**.\nChoisissez **Importer un PDF**.\nChoisissez un autre fichier et ouvrez-le depuis la liste.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">Gérer les documents apparaît dès que le projet a son premier PDF. Un projet peut contenir plusieurs PDF et chacun garde sa propre page en mémoire.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">Définir comme modèle principal</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">Touchez **Projets**.\nTouchez le nom du projet.\nChoisissez **Gérer les documents**.\nOuvrez le menu à côté du document.\nChoisissez **Définir comme modèle principal**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">Ce menu permet aussi de renommer le fichier ou de changer sa position.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">Renommer un document</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">Touchez **Projets**.\nTouchez le nom du projet.\nChoisissez **Gérer les documents**.\nOuvrez le menu à côté du document.\nChoisissez **Renommer**.\nSaisissez le nouveau nom et enregistrez-le.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">Le nom ne change que dans ce projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">Retirer un document d’un projet</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">Touchez **Projets**.\nTouchez le nom du projet.\nChoisissez **Gérer les documents**.\nOuvrez le menu à côté du document.\nChoisissez **Retirer**.\nTouchez **Retirer** pour confirmer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">Si vous retirez le modèle principal, un autre document prend sa place s’il en reste un.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">Photographier un modèle</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSur la page du projet, touchez Ajouter à côté du titre de la section du modèle.\nChoisissez **Prendre une photo du modèle**.\nPhotographiez la page entière avec un bon éclairage et confirmez la photo.\nVérifiez les pages avant de créer le PDF.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">Photographiez les pages et KnitTools en fait un PDF.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">Choisir des images</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSur la page du projet, touchez Ajouter à côté du titre de la section du modèle.\nChoisissez **Choisir des images**.\nChoisissez jusqu’à 20 images. Retirez les pages inutiles ou changez leur ordre avec les flèches.\nTouchez une page pour en voir l’aperçu. Si nécessaire, sélectionnez **Redresser l’image**, réglez l’angle et touchez **Appliquer**.\nChoisissez **Créer le PDF du modèle**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">Une image peut peser au maximum 25 MiB et l’ensemble 200 MiB. Choisissez **Annuler la conversion** pour arrêter la conversion. Si vous quittez la page et choisissez **Abandonner les images**, les pages sélectionnées sont retirées du brouillon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Importer depuis Ravelry</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">Touchez **Outils**.\nChoisissez **Ravelry**.\nConnectez-vous sur le site de Ravelry et trouvez le modèle dans votre bibliothèque.\nTéléchargez le PDF, puis choisissez un projet ou la bibliothèque.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">Vous pouvez aussi partir de la section du modèle dans le projet : choisissez **Ajouter**, puis **Importer depuis Ravelry**. Si le téléchargement échoue, vérifiez que vous avez choisi un PDF. Les achats se font dans un navigateur externe. Revenez ensuite pour télécharger le PDF.</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">Lecteur PDF et ligne de lecture</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">Suivi du compteur, calibrage et signets</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">Lire un modèle</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChangez de page avec les flèches du bas. Pincez pour zoomer et touchez deux fois pour rétablir l’affichage.\nUtilisez le compteur en bas de l’écran pendant la lecture.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">Le PDF du projet garde en mémoire la dernière page ouverte.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">Aller à la page</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nTouchez les trois points en haut à droite.\nChoisissez **Aller à la page**.\nDans **Numéro de page**, saisissez **5**.\nChoisissez **Aller**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">Lorsque vous changez de page vous-même, Suivre le compteur principal est mis en pause.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">Afficher et déplacer la ligne de lecture</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Afficher la ligne de lecture**.\nFaites glisser la ligne par sa poignée jusqu’au rang que vous lisez.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">Le même menu permet de masquer la ligne.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">Comment la ligne suit-elle le compteur ?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nSi la ligne est masquée, affichez-la et rouvrez le menu.\nChoisissez **Suivre le compteur principal**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">Si vous déplacez la ligne vous-même, elle cesse de suivre le compteur. Le menu de la ligne de lecture permet de revenir à la valeur actuelle.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">Afficher le guide vertical</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Afficher le guide vertical**.\nFaites glisser le guide jusqu’à la colonne.\nRouvrez le même menu et choisissez Centrer le guide vertical si vous voulez centrer le guide.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">Le même menu permet de centrer ou de masquer le guide vertical.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">Ajouter ou retirer un repère du compteur</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nPlacez la ligne sur le rang actuel et ouvrez le menu de la ligne de lecture.\nChoisissez l’option qui marque ici la valeur actuelle.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">Si le repère est mal placé, revenez à cette page et à cette valeur. Ouvrez le menu de la ligne de lecture et choisissez **Effacer le repère du compteur**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">Effacer les repères du compteur sur la page</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nVérifiez que vous êtes sur la bonne page.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Effacer les repères du compteur sur la page**. Vérifiez la page avant de confirmer avec **Supprimer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">Cette suppression est définitive. Les repères du compteur sur les autres pages et vos annotations du PDF sont conservés.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">Calibrer la ligne de lecture avec deux points</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Aligner deux rangs**.\nPlacez la ligne sur le rang 10. Vérifiez le numéro.\nDans **Numéro du premier rang**, saisissez **10**.\nTouchez **Suivant**.\nPlacez la ligne sur le rang 18 de la même page.\nDans **Numéro du second rang**, saisissez **18**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">Si les rangs sont régulièrement espacés, KnitTools calcule les positions entre les deux repères. Si le modèle continue sur une autre page, recalez-y la ligne sur deux rangs.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">Ajouter un signet</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nTouchez l’icône de signet en bas de l’écran.\nChoisissez **Ajouter un signet**.\nDans **Nom du signet**, saisissez **Talon**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">Un signet vous amène à un endroit sans changer le compteur. Un repère du compteur indique où la ligne de lecture doit se trouver pour une valeur donnée.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">Utiliser les signets</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Signets**.\nTouchez le nom ou utilisez les flèches pour passer au signet précédent ou suivant.\nOuvrez le menu du signet pour le renommer ou le supprimer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">Lorsque vous allez à un signet, la ligne cesse de suivre le compteur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">Comment fonctionne la ligne de lecture dans la bibliothèque ?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">Touchez **Bibliothèque**.\nChoisissez **Modèles enregistrés**.\nTouchez un modèle et choisissez **Ouvrir le modèle**.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Afficher la ligne de lecture**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">Dans la bibliothèque, vous déplacez vous-même la ligne et le guide. Les signets et une ligne qui suit le compteur sont propres à un projet.</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">Annotations et grilles dans les PDF</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">Dessin, grilles et export PDF</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">Dessiner avec le stylo</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez **Stylo**.\nChoisissez la couleur et l’épaisseur. Dessinez avec le doigt ou un stylet.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">La sensibilité à la pression nécessite un stylet compatible.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">Surligner votre taille</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez **Surligneur**.\nChoisissez **Jaune**. Choisissez **Vertical** pour rester dans une colonne, **Horizontal** pour rester sur une ligne ou **Libre** pour dessiner dans tous les sens.\nPassez le surligneur sur les nombres de votre taille. Annulez le dernier trait si nécessaire.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">Pour la taille M de l’exemple, montez 44 mailles et tricotez 6 cm de côtes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">Gomme</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez **Gomme**.\nTouchez une annotation pour l’effacer. La barre supérieure permet d’annuler.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">Le menu permet d’effacer toutes vos annotations de la page.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">Ajouter du texte</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez **Texte**.\nTouchez l’endroit de la page où vous voulez placer le texte.\nSaisissez le texte et touchez **Enregistrer**.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">Pour corriger le texte plus tard, touchez **Sélectionner** en mode annotation, touchez le texte et choisissez **Modifier le texte**. Enregistrez les modifications.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">Placer une note sur la page</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez **Note**.\nTouchez l’endroit de la page où vous voulez placer la note.\nSaisissez un titre et une description. Touchez **Enregistrer**.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">Vous pourrez modifier la note plus tard. En mode annotation, touchez **Sélectionner**, touchez la note et choisissez **Modifier le texte**. Changez le titre ou la description, puis enregistrez.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">Lignes et formes</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nChoisissez une ligne, une flèche, un rectangle ou une ellipse.\nFaites glisser du point de départ au point d’arrivée.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">Si vous ne voyez pas l’outil voulu, faites défiler la barre d’outils sur le côté.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">Modifier une annotation du PDF</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nTouchez **Sélectionner**.\nTouchez votre annotation. Déplacez-la avec les flèches ou changez sa taille.\nChoisissez **Terminé**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">Vous pouvez aussi dupliquer ou supprimer la sélection, ou la placer devant ou derrière d’autres annotations.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">Dupliquer une annotation du PDF</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nTouchez **Sélectionner**.\nTouchez votre annotation.\nChoisissez **Dupliquer**.\nDéplacez la copie avec les flèches.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">Si des annotations se chevauchent, vous pouvez avancer ou reculer celle qui est sélectionnée.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">Effacer les annotations d’une page</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nOuvrez le menu des outils d’annotation.\nChoisissez **Effacer les annotations de la page**.\nVérifiez la page avant de confirmer.\nLes flèches de la barre d’outils permettent d’annuler ou de rétablir une modification.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">Toutes vos annotations de la page sont supprimées. Vous pouvez annuler cette action.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">Lier une grille à un compteur</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">Ouvrez le PDF du projet et touchez **Annoter**.\nFaites défiler la barre d’outils et choisissez **Zone de grille**. Faites glisser d’un coin à l’autre du quadrillage en laissant les numéros de rang à l’extérieur.\nTouchez **Sélectionner**, touchez la grille encadrée et choisissez **Lier la grille sélectionnée à un compteur**.\nSaisissez **9** dans **Rangs** et **16** dans **Colonnes**.\nChoisissez **De bas en haut** et **Rang actif**, puis le compteur.\nCommencez au rang **1**. Si vous avez déjà tricoté trois rangs, saisissez **4** comme rang actif. Touchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">Chaque fois que le compteur augmente de un, le surlignage avance d’un rang. Si vous commencez au rang 1 et comptez trois rangs, c’est le quatrième rang en partant du bas qui est surligné.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">Suivre une grille</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nSélectionnez la grille encadrée et liez-la à un compteur.\nChoisissez le sens des rangs et indiquez si les colonnes se lisent toujours dans le même sens ou en sens alterné.\nChoisissez **Rang actif** ou **Colonne active** et saisissez le numéro de départ. Le premier rang et la première colonne portent le numéro **1**. Si vous suivez la grille case par case, **Index de la case de départ** commence à zéro.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">Lorsque le compteur change de un, le surlignage avance d’un rang, d’une colonne ou d’une case, selon votre choix. Les liaisons existantes qui suivent la grille case par case fonctionnent comme avant.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">Réticule</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nChoisissez **Annoter**.\nSélectionnez la grille encadrée et liez-la au compteur.\nChoisissez **Réticule**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">Le réticule indique le rang et la colonne de la case actuelle. Vous pouvez aussi afficher seulement la colonne ou les cases terminées.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">Diagonale C2C</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">Sélectionnez la grille et ouvrez ses réglages.\nChoisissez **Diagonale C2C**.\nChoisissez le coin de départ et le compteur.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">Le surlignage avance case par case le long des diagonales. Si le motif se répète, vous pouvez le faire reprendre depuis le début.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">Calques d’annotations</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nTouchez les trois points en haut à droite.\nChoisissez **Calques d’annotations**.\nChoisissez les calques à afficher.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">Les annotations de la bibliothèque ne peuvent pas être modifiées dans un projet. Faites vos changements sur le calque du projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">Exporter le PDF annoté</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nTouchez les trois points en haut à droite.\nChoisissez **Exporter le PDF annoté**.\nChoisissez **Enregistrer dans Téléchargements** ou **Partager ou enregistrer dans une autre application**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">L’original ne change pas. Les signets, la ligne de lecture et le guide ne figurent pas dans la copie.</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">Fil et consommation</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">Votre stock de fil et la consommation de chaque projet</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">Ajouter du fil</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nChoisissez **Ajouter du fil**.\nSaisissez le nom du fil et vérifiez le nombre de pelotes. La marque et la grosseur du fil sont facultatives.\nRemplissez **Nom de la couleur** (facultatif).\nRemplissez **Numéro de couleur** (facultatif).\nRemplissez **Bain de teinture** (facultatif).\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">Le bain de teinture vous aide à retrouver plus tard la même nuance.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">Détails d’une fiche de fil</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nSous Détails, touchez Modifier, ou Ajouter s’il n’y a encore aucun détail.\nRelevez sur l’étiquette la composition, le poids, le métrage, la taille d’aiguilles, l’échantillon et les symboles d’entretien.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">Servez-vous des informations de la pelote pour calculer la quantité dans l’estimateur de fil.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">Ajouter une photo du fil</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nTouchez le bouton d’ajout de photo.\nChoisissez une photo sur votre téléphone.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">Pour remplacer la photo, touchez « Changer la photo du fil » sous celle-ci.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">Modifier la quantité en stock</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nChangez le nombre de pelotes avec les boutons plus et moins.\nIndiquez l’état du fil pour savoir s’il est en stock, en cours d’utilisation ou épuisé.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">La consommation de chaque projet se note séparément.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">Lier du fil à un projet</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nTouchez une fiche de fil.\nFaites défiler jusqu’à Projet lié.\nTouchez Ajouter, ou Modifier si le fil est déjà lié.\nChoisissez un projet dans la liste.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">Choisissez un autre projet pour changer le lien, ou supprimez-le.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">Délier le fil</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le nom d’une fiche de fil liée au projet.\nTouchez la croix à côté du fil (**Délier le fil**).</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">La fiche de fil et la consommation notée sont conservées.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">Supprimer des fiches de fil</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">Touchez **Bibliothèque**.\nChoisissez **Mon fil**.\nMaintenez le doigt sur une fiche de fil et sélectionnez celles que vous voulez supprimer.\nTouchez **Supprimer**.\nVérifiez la sélection avant de confirmer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">Vous pouvez aussi supprimer une seule fiche depuis son menu.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">Ajouter du fil à ce projet</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Fil, touchez Ajouter. Si vous avez déjà ajouté du fil, touchez son nom.\nChoisissez **Ajouter du fil à ce projet**.\nRemplissez **Nom du fil**.\nRemplissez **Description**.\nRemplissez **Quantité**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">Cette note de fil n’appartient qu’à ce projet. Recommencez pour chaque couleur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">Choisir dans Mon fil</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Fil, touchez Ajouter. Si vous avez déjà ajouté du fil, touchez son nom.\nChoisissez **Choisir dans Mon fil**.\nChoisissez une fiche de fil.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">Pour retirer le fil du projet, déliez-le dans le menu du fil du projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">Enregistrer dans Mon fil</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez une note de fil qui n’est pas encore enregistrée dans Mon fil. Au besoin, touchez Ajouter, choisissez **Ajouter du fil à ce projet**, saisissez un nom et enregistrez la note.\nChoisissez **Enregistrer dans Mon fil**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">La note de fil du projet est conservée et liée à la fiche de fil.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">Combien de fil me reste-t-il ?</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le nom d’un fil déjà ajouté au projet.\nChoisissez **Suivre la consommation**, ou **Modifier la consommation** si vous avez déjà enregistré des quantités.\nChoisissez **Ajouter une conversion par pelote** si nécessaire. La longueur et le poids figurent sur l’étiquette.\nDans **Longueur par pelote**, saisissez **200** m.\nDans **Poids par pelote**, saisissez **100** g.\nChoisissez les grammes et saisissez **500** g dans **Réservé à ce projet**.\nDans **Utilisé**, saisissez **350** g.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">Restant correspond à ce qui reste du fil réservé à ce projet. Les quantités de votre stock ne changent pas d’elles-mêmes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">Fil prévu, réservé et utilisé</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le nom d’un fil déjà ajouté au projet.\nChoisissez **Suivre la consommation**, ou **Modifier la consommation** si vous avez déjà enregistré des quantités. Choisissez les mètres.\nDans **Prévu**, saisissez **900** m.\nDans **Réservé à ce projet**, saisissez **800** m.\nDans **Utilisé**, saisissez **850** m.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">Vous avez utilisé 50 m de plus que la quantité réservée. Le reste est calculé à partir de la quantité réservée, et non de la quantité prévue. Un champ vide signifie que la quantité n’est pas connue.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">Ajouter une conversion par pelote</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le nom d’un fil déjà ajouté au projet.\nChoisissez **Suivre la consommation**, ou **Modifier la consommation** si vous avez déjà enregistré des quantités.\nChoisissez **Ajouter une conversion par pelote**.\nDans **Longueur par pelote**, saisissez **200** m.\nDans **Poids par pelote**, saisissez **100** g.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">Choisissez les mètres, les yards, les grammes ou les pelotes. Ici, une demi-pelote pèse 50 grammes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">Supprimer la conversion par pelote</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Fil, touchez le nom du fil dont la conversion est enregistrée.\nSous ce même fil, choisissez **Modifier la consommation**. Si vous voyez **Suivre la consommation**, aucune consommation n’est encore enregistrée pour ce fil.\nChoisissez **Supprimer la conversion par pelote**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">Vous pouvez continuer à utiliser les mètres et les yards. Ajoutez de nouveau la conversion avant de saisir des grammes ou des pelotes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">Supprimer la consommation notée</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Fil, touchez le nom du fil pour lequel vous avez noté des quantités.\nSous ce même fil, choisissez **Modifier la consommation**. Si vous voyez **Suivre la consommation**, il n’y a aucune consommation enregistrée à supprimer pour ce fil.\nChoisissez **Supprimer le suivi**.\nPour confirmer, touchez **Supprimer le suivi**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">Seul le suivi de la consommation du fil choisi est supprimé. La fiche de fil, la note de fil du projet et toutes les autres données du projet sont conservées.</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">Notes, photos et rappels</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">Notez où vous en êtes et ce qu’il reste à faire</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">Notes du projet</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Notes, touchez Ajouter ou Modifier.\nNotez la taille d’aiguilles et la prochaine étape.\nRevenez en arrière pour enregistrer les modifications. Si l’enregistrement échoue, le texte reste dans l’éditeur. Laissez-le ouvert et réessayez.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">Vous pouvez aussi ouvrir les notes du projet depuis le menu du lecteur PDF.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">Prendre une photo</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">Touchez **Projets**.\nTouchez le nom du projet.\nPour la première photo, touchez **Ajouter une photo du projet** en haut de la page du projet. Ensuite, touchez Ajouter dans la section Photos.\nChoisissez **Prendre une photo**.\nConfirmez la photo que vous avez prise.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">Prenez des photos au fil de votre ouvrage. La plus récente devient l’image du projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">Renommer une photo</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Photos, touchez une photo, ou Tout voir si cette option est affichée.\nMaintenez le doigt sur la photo dans la galerie du projet.\nDans **Nom de la photo**, saisissez **Manche**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">Pour supprimer une seule photo, ouvrez-la dans la galerie du projet, touchez la corbeille et confirmez. Cette suppression est définitive. Dans la Bibliothèque, sélectionnez des photos en maintenant le doigt sur l’une d’elles.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">Partager une photo</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">Touchez **Projets**.\nTouchez le nom du projet.\nOuvrez les photos sur la page du projet. Touchez Ajouter ou Tout voir.\nOuvrez une photo. Pincez pour zoomer ou touchez deux fois pour rétablir l’affichage.\nChoisissez **Partager**.\nChoisissez l’app avec laquelle partager la photo.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">Vérifiez la photo avant de la partager.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">Photos de progression</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">Touchez **Bibliothèque**.\nChoisissez **Photos de progression**.\nFiltrez par projet. Maintenez le doigt sur une photo et sélectionnez les autres photos à supprimer.\nTouchez **Supprimer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">Cette suppression est définitive.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">Créer un rappel pour un rang</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSous Rappels, touchez **Ajouter**. Si vous avez plusieurs rappels, ouvrez d’abord **Tout voir**.\nChoisissez **Ponctuel**.\nDans **Rappeler au rang**, saisissez **40**.\nDans **Message**, saisissez **Changer de couleur**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">Le rappel apparaît dans le compteur lorsque vous atteignez ou dépassez le rang 40. Avec un pas de 2, il se déclenche aussi lorsque vous passez de 39 à 41. Vous ne recevez pas de notification séparée sur le téléphone.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">Rappel récurrent</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Rappels, touchez Ajouter. S’il existe déjà des rappels, ouvrez d’abord la liste complète.\nChoisissez **Répétitif**.\nDans **Rappeler au rang**, saisissez **10**.\nDans **Répéter tous les**, saisissez **6**.\nDans **Message**, saisissez **Diminuer**.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">Fermez le rappel dans le compteur. Il apparaît pour la première fois au rang 10, puis tous les six rangs, par exemple aux rangs 16 et 22.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">Modifier un rappel</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">Touchez **Projets**.\nTouchez le nom du projet.\nAllez à la section Rappels. Touchez Tout voir si vous avez plusieurs rappels.\nTouchez le rappel et changez le message ou le nombre.\nTouchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">Pour supprimer un rappel, utilisez son menu ou maintenez le doigt dessus.</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">Temps et statistiques</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">Sessions de travail et progression</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">Noter votre temps de travail</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Démarrer une session de travail**.\nLe temps écoulé s’affiche en haut du compteur. Touchez **Arrêter** à cet endroit ou choisissez **Arrêter la session de travail** dans le même menu.\nChoisissez **Enregistrer la session**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">Le temps continue de défiler en arrière-plan et lorsque l’écran est éteint.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">Arrêter la session de travail</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Arrêter la session de travail**.\nEnregistrez la session dans vos statistiques, abandonnez-la ou laissez le temps continuer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">Lorsque vous terminez un projet, vous choisissez si la session en cours est enregistrée.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">Une session est déjà en cours</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Démarrer une session de travail**.\nChoisissez **Revenir au projet actif**, **Arrêter, enregistrer et commencer ici** ou **Arrêter, abandonner et commencer ici**. Si vous abandonnez l’autre session, son temps est perdu.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">Une seule session peut être en cours à la fois.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">Vérifier la durée d’une session</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">Comparez le temps confirmé et la durée de votre absence.\nSi vous avez travaillé tout ce temps, choisissez **Ajouter et continuer**. Si vous n’avez pas travaillé du tout, choisissez **Ignorer cet intervalle et terminer**.\nSi vous n’avez travaillé qu’une partie du temps, choisissez **Modifier la durée**. Indiquez la durée totale de la session et choisissez **Enregistrer la durée modifiée et arrêter**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">L’app peut vous demander une confirmation au bout de 24 heures ou après un redémarrage du téléphone.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">Historique des sessions</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">Touchez **Projets**.\nTouchez le nom du projet.\nSous Sessions de travail, choisissez **Historique des sessions**.\nVérifiez la date, la durée et l’évolution du compteur.\nNe supprimez une session incorrecte que si vous voulez aussi la retirer des statistiques.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">L’historique apparaît lorsque vous avez enregistré votre première session.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">À quoi vous avez consacré votre temps</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">Touchez **Statistiques**.\nChoisissez **Cette semaine**, **Ce mois-ci** ou **Depuis toujours**.\nFiltrez les statistiques par projet.\nComparez le temps total par projet et le temps moyen par rang.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">Il faut d’abord avoir enregistré une session de travail pendant la période choisie. Si les unités des sessions diffèrent ou manquent, l’évolution s’affiche sous forme de nombre sans unité.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">Graphiques et jours actifs</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">Touchez **Statistiques**.\nChoisissez **Cette semaine** et touchez une barre sous **Chaque jour** pour voir les détails.\nChoisissez **Depuis toujours** pour voir **Projets par jour**. Touchez un jour actif pour voir les détails.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">Consultez le temps que vous avez noté. Pro ajoute des graphiques par jour, semaine et mois, ainsi que la série de jours.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">Série de jours</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">Touchez **Statistiques**.\nChoisissez **Depuis toujours**.\nDès que votre série en cours atteint deux jours, votre plus longue série apparaît en dessous.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">Le nombre apparaît après deux jours consécutifs. Enregistrez votre temps de travail pour que la journée compte dans les statistiques.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">Achèvements de projets</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">Touchez **Statistiques**.\nChoisissez **Depuis toujours**.\nFaites défiler jusqu’à Achèvements de projets.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">Un projet réactivé peut être terminé plusieurs fois. Chaque fois est comptée.</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">Calculateurs</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">Convertir des mesures et calculer des quantités</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">Convertir des mesures</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">Touchez **Outils**.\nChoisissez **Mesures et échantillon**.\nChoisissez **Convertir des mesures**.\nChoisissez **Pouces** dans **Unité de départ**.\nChoisissez **Centimètres** dans **Unité d’arrivée**.\nDans **Valeur**, saisissez **10**.\nChoisissez **Copier le résultat**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">Dix pouces font 25,4 cm. Vous pouvez aussi convertir des mètres en yards et inversement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">Calculer la densité</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">Touchez **Outils**.\nChoisissez **Mesures et échantillon**.\nChoisissez **Calculer la densité**.\nChoisissez **pour 10 centimètres**.\nDans **Largeur mesurée**, saisissez **20**.\nDans **Mailles dans l’échantillon**, saisissez **44**.\nDans **Hauteur mesurée**, saisissez **10**.\nDans **Rangs dans l’échantillon**, saisissez **30**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">La densité est de 22 mailles et 30 rangs pour 10 cm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">Nombre à partir d’une mesure</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">Touchez **Outils**.\nChoisissez **Mesures et échantillon**.\nChoisissez **Calculer à partir de l’échantillon**.\nChoisissez **pour 10 centimètres**.\nChoisissez **Nombre à partir d’une mesure**.\nChoisissez **Mailles et largeur**.\nChoisissez **Saisir directement**.\nDans **Votre échantillon en mailles**, saisissez **22**.\nDans **Largeur souhaitée**, saisissez **50**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">Il vous faut 110 mailles.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">Mesure à partir d’un nombre</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">Touchez **Outils**.\nChoisissez **Mesures et échantillon**.\nChoisissez **Calculer à partir de l’échantillon**.\nChoisissez **pour 10 centimètres**.\nChoisissez **Mesure à partir d’un nombre**.\nChoisissez **Rangs et hauteur**.\nChoisissez **Saisir directement**.\nDans **Votre échantillon en rangs**, saisissez **30**.\nDans **Nombre de rangs**, saisissez **60**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">Soixante rangs mesurent 20 cm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">Adapter les mailles et les rangs du modèle</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">Touchez **Outils**.\nChoisissez **Mesures et échantillon**.\nChoisissez **Adapter les mailles et les rangs du modèle**.\nChoisissez **pour 10 centimètres**.\nChoisissez **Saisir directement**.\nDans **Votre échantillon en mailles**, saisissez **23**.\nDans **Échantillon du modèle en mailles**, saisissez **20**.\nDans **Mailles du modèle**, saisissez **100**.\nChoisissez **Copier le résultat**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">Il vous faut 115 mailles pour obtenir la même largeur. Vérifiez la mesure arrondie et la répétition du motif.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">Répartir les augmentations régulièrement</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">Touchez **Outils**.\nChoisissez **Augmentations / diminutions**.\nChoisissez **Augmenter**.\nChoisissez **En rond**.\nDans **Nombre actuel de mailles**, saisissez **80**.\nDans **Augmenter de**, saisissez **24**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">Tricotez le nombre de mailles indiqué, faites une augmentation et répétez autant de fois qu’indiqué. Vous obtenez 104 mailles. **Équilibré** répartit les augmentations le plus régulièrement possible. **Facile à mémoriser** regroupe les intervalles identiques.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">Répartir les diminutions régulièrement</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">Touchez **Outils**.\nChoisissez **Augmentations / diminutions**.\nChoisissez **Diminuer**.\nChoisissez **À plat**.\nDans **Nombre actuel de mailles**, saisissez **96**.\nDans **Diminuer de**, saisissez **24**.\nS’il y a trop de diminutions, vérifiez le nombre de départ et réduisez le nombre de diminutions.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">Indiquez combien de mailles vous voulez diminuer. Si vous en diminuez 24 sur 96, il en reste 72. Répétez chaque étape comme indiqué. **Équilibré** répartit les diminutions régulièrement et **Facile à mémoriser** regroupe les intervalles identiques.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">Calculateur de montage</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">Touchez **Outils**.\nChoisissez **Calculateur de montage**.\nDans **Largeur souhaitée hors mailles lisière**, saisissez **50** cm.\nDans **Échantillon en mailles**, saisissez **22** / 10 cm.\nDans **Répétition du motif (optionnel)**, saisissez **4**.\nDans **Mailles lisière au total**, saisissez **2**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">Il vous faut 108 mailles pour la largeur. Avec 2 mailles lisière, montez 110 mailles au total. La possibilité suivante est 114.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">Estimateur de fil</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">Touchez **Outils**.\nChoisissez **Estimateur de fil**.\nDans **Quantité totale de fil nécessaire**, saisissez **1250** m.\nDans **Longueur par pelote**, saisissez **210** m.\nDans **Poids par pelote**, saisissez **100** g.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">Le modèle demande environ 5,95 pelotes. Achetez six pelotes entières, soit 600 g. Cela fait 1 260 mètres et il vous en restera 10.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">Noter où reprendre le travail</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">Ouvrez le compteur du projet.\nTouchez **Ajouter la prochaine étape**.\nNotez ce que vous ferez la prochaine fois et touchez **Enregistrer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">Pour retirer cette étape, choisissez **Modifier la prochaine étape**, puis **Marquer comme faite**. Le projet reste actif.</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">Bibliothèque et références</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">Modèles enregistrés, tailles et abréviations</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">Ma collection</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">Touchez **Bibliothèque**.\nChoisissez les modèles enregistrés, le fil ou les photos.\nTouchez un élément pour voir les détails. Pour supprimer un modèle, maintenez le doigt dessus et sélectionnez-en d’autres si vous le souhaitez.\nLa suppression d’un modèle efface aussi les annotations que vous y avez faites dans la Bibliothèque. Vérifiez la sélection, touchez **Supprimer** et confirmez.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">Les PDF déjà associés à des projets et les annotations faites dans les projets sont conservés. Les annotations supprimées de la Bibliothèque disparaissent aussi de l’affichage du projet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">Tailles d’aiguilles</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">Touchez **Bibliothèque**.\nChoisissez **Tailles d’aiguilles**.\nDans **Rechercher une taille…**, saisissez **4**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">La même ligne donne la taille métrique, américaine, britannique et japonaise.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">Tableaux de tailles</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">Touchez **Bibliothèque**.\nChoisissez **Tableaux de tailles**.\nChoisissez une tranche d’âge, une taille de vêtement, un tour de tête ou une mesure de main.\nVérifiez l’unité et comparez le tableau à vos propres mesures.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">Dans les tableaux pour enfants, la longueur de manche va du poignet à l’aisselle. Vous pouvez changer l’unité dans Paramètres.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">Abréviations anglaises</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">Touchez **Bibliothèque**.\nChoisissez **Abréviations anglaises**.\nDans **Rechercher des abréviations…**, saisissez **K2tog**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2tog signifie tricoter 2 mailles ensemble à l’endroit.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">Symboles de grille</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">Touchez **Bibliothèque**.\nChoisissez **Symboles de grille**.\nChoisissez un groupe, par exemple les torsades ou les diminutions. Comparez le symbole à son explication.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">Consultez toujours la légende de votre propre modèle.</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">Widget</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">Compter depuis l’écran d’accueil</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">Ajouter un widget à l’écran d’accueil</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez les trois points en haut à droite.\nChoisissez **Ajouter un widget à l’écran d’accueil**.\nConfirmez l’ajout sur l’écran d’accueil.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">Vous pouvez aussi maintenir le doigt sur l’écran d’accueil, choisir Widgets et rechercher KnitTools.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">Compter depuis l’écran d’accueil</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">Vérifiez le nom du projet sur le widget.\nChangez le nombre avec le plus et le moins. Touchez le nom du projet pour l’ouvrir.\nOuvrez dans l’app le compteur d’un autre projet. Vérifiez le nom du projet sur l’écran d’accueil avant de continuer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">Si vous avez terminé un projet, vérifiez quel projet actif le widget affiche avant de continuer à compter.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">Actualiser le widget</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">Ouvrez le projet actif et vérifiez le nombre.\nSi le widget ne s’actualise pas, maintenez le doigt dessus, retirez-le et ajoutez-le de nouveau.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">Si le widget vous propose de passer à Pro, il nécessite Pro ou un essai en cours. Votre projet et sa valeur sont conservés.</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">Sauvegarde et restauration</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">Transférer vos projets sur un nouveau téléphone</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">Exporter une sauvegarde</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">Touchez **Paramètres**.\nChoisissez **Sauvegarde et restauration**.\nChoisissez **Exporter une sauvegarde**.\nChoisissez un emplacement sûr et attendez la confirmation.\nExportez de nouveau après des modifications. Un fichier dans le cloud n’est pas mis à jour automatiquement.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">La sauvegarde n’est pas chiffrée. Elle peut contenir des notes privées, des photos et des modèles PDF. Conservez-la dans un endroit de confiance.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">Que contient la sauvegarde ?</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">Les projets, les notes, les modèles et les photos locales sont réunis dans un seul fichier.\nLes réglages et la langue de l’appareil ne changent pas. Les essais, les achats, les connexions et les widgets ne sont pas transférés. Après la restauration, l’app vous demande de vérifier une éventuelle session de travail en cours.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">Conservez une copie ailleurs que sur le téléphone. Le fichier n’est pas mis à jour automatiquement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">Restaurer sur un nouveau téléphone</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">Touchez **Paramètres**.\nChoisissez **Sauvegarde et restauration**.\nChoisissez **Restaurer une sauvegarde**.\nChoisissez le fichier et vérifiez la date ainsi que le nombre de projets, de modèles et de fichiers.\nChoisissez **Restaurer une sauvegarde**.\nChoisissez **Remplacer et restaurer**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">Après la restauration, vérifiez vos projets et une éventuelle session de travail en cours.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">La restauration a échoué</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">Lisez le message d’erreur. Si la sauvegarde provient d’une version plus récente, mettez KnitTools à jour. Si l’espace manque, libérez de la place sur l’appareil.\nSi le fichier est illisible, vérifiez que vous y avez accès et choisissez-le de nouveau. Prenez une autre sauvegarde si le fichier n’est pas valide ou s’il est endommagé.\nSi l’écriture ou la restauration échoue toujours, gardez la sauvegarde d’origine et contactez l’assistance.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">Si KnitTools ne peut pas ouvrir vos données et vous propose une restauration, le contenu de la sauvegarde est utilisé une fois la restauration réussie. La base de données endommagée reste sur l’appareil.</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">Paramètres et confidentialité</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">Langue, apparence et données partagées</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">Langue de l’app</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">Touchez **Paramètres**.\nChoisissez **Langue de l’app**.\nChoisissez la langue voulue ou celle du système.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">La langue change immédiatement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">Thème clair et sombre</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">Touchez **Paramètres**.\nAllez à Thème.\nChoisissez le thème clair ou sombre, ou suivez le réglage du téléphone.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">Vous pouvez changer ce réglage à tout moment.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">Retour haptique</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">Touchez **Paramètres**.\nChoisissez **Retour haptique**.\nActivez ou désactivez l’option.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">Ce réglage concerne aussi la vibration lors d’un appui prolongé.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">Garder l’écran allumé</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">Touchez **Paramètres**.\nChoisissez **Garder l’écran allumé**.\nActivez ou désactivez l’option.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">Le même réglage se trouve dans le menu du compteur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">Mesures britanniques et américaines</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">Touchez **Paramètres**.\nChoisissez **Utiliser les unités impériales**.\nActivez ou désactivez l’option.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">Vérifiez toujours l’unité du calculateur avant de saisir des valeurs.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">Partager les données d’utilisation et les rapports de plantage</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">Touchez **Paramètres**.\nFaites défiler jusqu’à Confidentialité.\nActivez ou désactivez **Partager les statistiques d’utilisation**.\nActivez ou désactivez **Partager les rapports de plantage**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">Vous pouvez activer ou désactiver chaque option séparément. Les changements sont enregistrés immédiatement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">Politique de confidentialité</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">Touchez **Paramètres**.\nChoisissez **Politique de confidentialité**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">Vous pouvez modifier à tout moment les données partagées dans les paramètres.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">Aide et assistance</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">Touchez **Paramètres**.\nLa version de l’app est indiquée en bas de la page.\nChoisissez **Aide en ligne**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">L’aide en ligne s’ouvre dans un navigateur. Ce guide fonctionne aussi hors ligne.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">Fonctions gratuites, essai et achat</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">Gratuit pour toujours</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">Touchez **Paramètres**.\nChoisissez **KnitTools Pro**.\nChoisissez **Voir tout ce qui est gratuit**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">La version gratuite comprend un projet en cours. Vous pouvez garder autant de projets terminés que vous voulez.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Les avantages de Pro</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">Touchez **Paramètres**.\nChoisissez **KnitTools Pro**.\nComparez les fonctions gratuites à celles que Pro ajoute.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PRO signale une fonction verrouillée et ESSAI une fonction disponible pendant votre essai. La lecture de ce guide est gratuite.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">Commencer l’essai gratuit de 14 jours</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">Touchez **Paramètres**.\nChoisissez **KnitTools Pro**.\nNe lancez l’essai que lorsque vous voulez vous en servir.\nChoisissez **Commencer l’essai gratuit de 14 jours**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">Aucun moyen de paiement n’est nécessaire. L’essai dure 14 jours et rien n’est débité automatiquement.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Votre essai de Pro</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">Une fois l’essai lancé, vous pouvez ouvrir une tâche proposée, par exemple l’ajout d’un compteur répétitif.\nRevenez en arrière pour voir les autres suggestions. La première liste disparaît lorsque vous la fermez ou que vous avez essayé toutes les suggestions.\nPendant l’essai, vous retrouvez aussi les tâches en ouvrant **Paramètres**, puis **KnitTools Pro**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">Si vous n’avez aucun ouvrage en cours, commencez par créer un projet ou regardez le graphique de la semaine.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">Lorsque l’essai se termine</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">Touchez **Paramètres**.\nChoisissez **KnitTools Pro**.\nConsultez le temps restant ou le récapitulatif de l’essai.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">Votre contenu existant est conservé. Vous pouvez le modifier même si l’ajout de contenu demande un achat. Sans Pro, le widget et les graphiques avancés de Statistiques sont verrouillés à la fin de l’essai.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">Acheter Pro en un seul paiement</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">Touchez **Paramètres**.\nChoisissez **KnitTools Pro**.\nVérifiez le prix sur Google Play et la date de fin éventuelle de l’offre. Si vous voulez acheter Pro, touchez **Acheter Pro pour**, suivi du prix. Vérifiez le montant avant de confirmer l’achat sur Google Play.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">L’essai ne vous réserve pas le prix de l’offre. Si aucun prix ne s’affiche, vérifiez la connexion et réessayez plus tard.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">Restaurer les achats</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Vérifiez que Google Play utilise le compte avec lequel vous avez fait l’achat.\nTouchez **Paramètres**.\nChoisissez **Restaurer les achats**. L’option n’apparaît pas dans Paramètres si l’app a déjà reconnu votre achat.\nVous pouvez aussi restaurer les achats en bas de la page **KnitTools Pro**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">Les achats ne sont pas inclus dans les sauvegardes. Si aucun achat n’est trouvé, vérifiez le compte et la connexion.</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">Questions fréquentes</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">Résoudre un problème</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">Où est mon projet ?</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">Touchez **Projets**.\nTouchez le titre pour ouvrir la liste des dossiers.\nChoisissez **Tous les projets**.\nDans **Plus d’options**, vérifiez que l’option **Afficher les terminés** est activée.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">Regardez dans les dossiers et parmi les projets terminés avant d’en créer un nouveau.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">Pourquoi la ligne de lecture ne bouge-t-elle pas ?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">Touchez **Projets**.\nTouchez le nom du projet.\nTouchez le titre du PDF associé au projet.\nDans la barre supérieure, touchez l’icône de la ligne de lecture, à côté du bouton d’annotation.\nChoisissez **Reprendre le suivi**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">Activez Suivre le compteur principal pour que la ligne avance lorsque vous comptez. Si les rangs ne correspondent pas, calibrez une fois les positions du compteur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">Pourquoi n’ai-je pas reçu de notification ?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">Touchez **Projets**.\nTouchez le nom du projet.\nDans la section Rappels, touchez le rappel.\nVérifiez le rang de départ et l’intervalle éventuel. Ouvrez le compteur du même projet et vérifiez la valeur du compteur principal.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">Le rappel apparaît dans le compteur de KnitTools, même lorsqu’un pas plus grand vous fait dépasser le rang. Il ne s’affiche pas comme notification sur le téléphone.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">Pourquoi mes statistiques sont-elles vides ?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">Touchez **Statistiques**.\nChoisissez **Depuis toujours**.\nChoisissez **Tous les projets**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">Utiliser le compteur ne suffit pas à lancer le temps. Démarrez une session et enregistrez-la.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">Comment corriger un nombre erroné ?</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">Touchez **Projets**.\nOuvrez le compteur avec le bouton de reprise d’un projet actif.\nTouchez la flèche jaune (**Annuler la dernière modification**).\nVérifiez le pas avant de toucher de nouveau.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">La fonction Annuler revient sur vos dernières modifications, une à chaque appui.</string>
+</resources>

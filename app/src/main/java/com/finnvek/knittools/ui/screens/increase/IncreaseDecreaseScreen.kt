@@ -136,14 +136,17 @@ fun IncreaseDecreaseScreen(onBack: () -> Unit) {
             if (currentResult == null) {
                 ResultPlaceholder(text = stringResource(mode.resultPlaceholderRes()))
             } else {
-                IncreaseDecreaseResultSection(currentResult)
+                IncreaseDecreaseResultSection(currentResult, mode)
             }
         }
     }
 }
 
 @Composable
-private fun IncreaseDecreaseResultSection(result: IncreaseDecreaseResult) {
+private fun IncreaseDecreaseResultSection(
+    result: IncreaseDecreaseResult,
+    mode: IncreaseDecreaseMode,
+) {
     if (!result.isValid) {
         Text(
             text = result.message?.localizedMessage() ?: stringResource(R.string.invalid_input),
@@ -167,6 +170,21 @@ private fun IncreaseDecreaseResultSection(result: IncreaseDecreaseResult) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        Text(
+            text =
+                stringResource(
+                    if (mode == IncreaseDecreaseMode.INCREASE) R.string.increase_key else R.string.decrease_key,
+                    stringResource(R.string.abbr_k_meaning),
+                    stringResource(
+                        if (mode == IncreaseDecreaseMode.INCREASE) {
+                            R.string.abbr_m1_meaning
+                        } else {
+                            R.string.abbr_k2tog_meaning
+                        },
+                    ),
+                ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
         PatternResultCard(title = stringResource(R.string.easy_to_remember), pattern = result.easyPattern)
         PatternResultCard(title = stringResource(R.string.balanced), pattern = result.balancedPattern)
     }

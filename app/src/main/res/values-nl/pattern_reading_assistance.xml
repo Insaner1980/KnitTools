@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% vanaf boven. Teller volgen gepauzeerd.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Als je de hoofdteller wijzigt, verschuift de leeslijn in het patroon.</string>
+    <string name="pattern_follow_explanation">Als volgen is ingeschakeld, beweegt de leeslijn mee met de hoofdteller.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Gebruik twee bekende posities om de lijn op het telpatroon af te stemmen.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
@@ -66,7 +66,7 @@
     <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
     <string name="pattern_follow_paused_page">Het volgen is gepauzeerd omdat je van pagina bent gewisseld.</string>
     <!-- Kohdistuksen otsikko kierroslaskurille. -->
-    <string name="pattern_align_rounds">Lijn twee toeren uit</string>
+    <string name="pattern_align_rounds">Lijn twee rondes uit</string>
     <!-- Kohdistuksen otsikko toistoille ja itse nimetyille laskureille. -->
     <string name="pattern_align_counts">Lijn twee tellerstanden uit</string>
     <!-- Siirtyy ensimmäisestä kohdistuskohdasta toiseen tallentamatta vielä. -->
@@ -108,13 +108,13 @@
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Tweede waarde (%1$s) %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_row">Zet de leeslijn op een bekende rij.</string>
+    <string name="pattern_calibration_position_row">Zet de leeslijn op een bekende toer.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_other_row">Zet de leeslijn op een andere bekende rij.</string>
+    <string name="pattern_calibration_position_other_row">Zet de leeslijn op een andere bekende toer.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
-    <string name="pattern_calibration_position_round">Zet de leeslijn op een bekende toer.</string>
+    <string name="pattern_calibration_position_round">Zet de leeslijn op een bekende ronde.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
-    <string name="pattern_calibration_position_other_round">Zet de leeslijn op een andere bekende toer.</string>
+    <string name="pattern_calibration_position_other_round">Zet de leeslijn op een andere bekende ronde.</string>
     <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
     <string name="pattern_calibration_position_point">Zet de leeslijn op een bekende plek.</string>
     <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->

@@ -413,7 +413,9 @@ class BackupRepositoryFailureTest {
                     every { noBackupFilesDir } returns root
                     every { filesDir } returns files
                 }
-            val database = mockk<KnitToolsDatabase>()
+            val helper = mockk<RecoverableOpenHelper>()
+            every { helper.confirmPublication() } throws IOException("Directory sync failed") andThen Unit
+            val database = mockk<KnitToolsDatabase> { every { openHelper } returns helper }
             val yarnCards = mockk<YarnCardRepository>()
             coEvery { yarnCards.withPhotoStorageLock<Unit>(any()) } coAnswers {
                 firstArg<suspend () -> Unit>().invoke()
@@ -429,12 +431,17 @@ class BackupRepositoryFailureTest {
                     FakeProviderIo(),
                 )
 
+            assertFalse(repository.recoverInterruptedOperations())
+            assertTrue(journal.exists())
+            assertTrue(imported.exists())
             assertTrue(repository.recoverInterruptedOperations())
             assertEquals("keep", original.readText())
             assertFalse(imported.exists())
             assertFalse(candidate.exists())
             assertFalse(abandoned.exists())
-            verify(exactly = 0) { database.openHelper }
+            verify(exactly = 2) { helper.confirmPublication() }
+            verify(exactly = 0) { helper.writableDatabase }
+            verify(exactly = 0) { helper.readableDatabase }
         }
 
     @Test fun interruptedRecoveryKeepsIndependentPruningBlockedWhileJournalRemains() =

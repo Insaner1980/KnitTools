@@ -200,7 +200,8 @@ class BackupViewModel
         ) {
             val event = if (exporting) UsageEvent.BACKUP_EXPORT_FAILED else UsageEvent.BACKUP_RESTORE_FAILED
             analytics.track(event, backupErrorDetail(error))
-            mutableState.value = BackupUiState(error = error)
+            val displayError = if (exporting && error == BackupError.VALIDATION) BackupError.WRITE else error
+            mutableState.value = BackupUiState(error = displayError)
         }
 
         private suspend fun recordSuccess(phase: BackupPhase) {

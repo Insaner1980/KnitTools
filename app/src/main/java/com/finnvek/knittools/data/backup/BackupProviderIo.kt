@@ -442,11 +442,18 @@ private class AndroidBackupProviderRequest(
             } else {
                 null
             }
-        val opened = asset?.parcelFileDescriptor ?: resolver.openFileDescriptor(uri, mode, signal) ?: return null
+        // Verify the opened backup itself without truncating it based on a previous metadata query.
+        val newBackup = mode == "wt" && !useAssetForWrite && uri.scheme == ContentResolver.SCHEME_CONTENT
+        val openMode = if (newBackup) "rw" else mode
+        val opened = asset?.parcelFileDescriptor ?: resolver.openFileDescriptor(uri, openMode, signal) ?: return null
         descriptor.set(opened)
         if (cancelled.get()) {
             opened.closeWithError("Backup transfer cancelled")
             throw CancellationException("Provider operation was cancelled")
+        }
+        if (newBackup && opened.statSize != 0L) {
+            opened.close()
+            throw IOException("Cannot confirm an empty backup document")
         }
         return AndroidBackupProviderHandle(opened, asset)
     }

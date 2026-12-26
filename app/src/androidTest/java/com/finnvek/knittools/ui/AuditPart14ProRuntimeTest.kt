@@ -314,7 +314,7 @@ class AuditPart14ProRuntimeTest {
                             RowReminder(projectId = id, targetRow = 5, message = "Saved reminder"),
                         ) is ReminderMutationResult.Success,
                     )
-                    assertTrue(photos.savePhoto(id, Uri.fromFile(source), 0) > 0)
+                    assertTrue(photos.savePhoto(id, Uri.fromFile(source)) > 0)
                     app.backupRepository.get().export(Uri.fromFile(archive))
                     id
                 }

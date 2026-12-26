@@ -69,6 +69,51 @@ class ProjectYarnUsageViewModelTest {
     ) = edit(field, text, Locale.forLanguageTag("fi"))
 
     @Test
+    fun generatedFieldsUseCurrentLocaleWithoutRoundingCanonicalAmounts() {
+        val fi = Locale.forLanguageTag("fi")
+        var draft =
+            YarnUsageDraft(1, card.source, "Wool")
+                .edit(YarnUsageField.PLANNED, "1200", fi)
+                .edit(YarnUsageField.USED, "720", fi)
+                .switchUnit(YarnUsageUnit.GRAMS)
+                .edit(YarnUsageField.LENGTH, "225", fi)
+                .edit(YarnUsageField.WEIGHT, "100", fi)
+        val amounts = draft.amounts
+        repeat(5) {
+            assertEquals("533,33", draft.planned.fieldText(fi))
+            assertEquals("320", draft.used.fieldText(fi))
+            draft = draft.switchUnit(YarnUsageUnit.SKEINS)
+            assertEquals("5,33", draft.planned.fieldText(fi))
+            assertEquals("3,2", draft.used.fieldText(fi))
+            assertEquals("5.33", draft.planned.fieldText(Locale.US))
+            draft = draft.switchUnit(YarnUsageUnit.YARDS).switchUnit(YarnUsageUnit.METERS)
+            assertEquals("1200", draft.planned.fieldText(Locale.US))
+            assertEquals(amounts, draft.amounts)
+            draft = draft.switchUnit(YarnUsageUnit.GRAMS)
+        }
+        val handle = SavedStateHandle()
+        handle.saveYarnUsage(draft.edit(YarnUsageField.USED, "12,3400", fi))
+        val restored = requireNotNull(handle.restoreYarnUsage())
+        assertEquals("533,33", restored.planned.fieldText(fi))
+        assertEquals("12,3400", restored.used.fieldText(fi))
+    }
+
+    @Test
+    fun generatedYardsKeepFullPrecisionWhileEditing() {
+        val locale = Locale.forLanguageTag("fi")
+        val draft =
+            YarnUsageDraft(1, card.source, "Wool")
+                .edit(YarnUsageField.PLANNED, "0,006", locale)
+                .switchUnit(YarnUsageUnit.YARDS)
+        val raw = draft.planned.editingText(locale)
+        assertEquals("0,01", draft.planned.fieldText(locale))
+        assertEquals(draft.planned.text.replace('.', ','), raw)
+        assertEquals(0.006, draft.edit(YarnUsageField.PLANNED, raw, locale).planned.value)
+        val edited = draft.edit(YarnUsageField.PLANNED, "0,02", locale)
+        assertEquals(0.018288, requireNotNull(edited.planned.value), 1e-12)
+    }
+
+    @Test
     fun pendingUnitDoesNotReinterpretInvalidAmountAfterRatioEdit() {
         val locale = java.util.Locale.US
         var draft = YarnUsageDraft(1, YarnUsageSource(yarnCardId = 2), "Wool")

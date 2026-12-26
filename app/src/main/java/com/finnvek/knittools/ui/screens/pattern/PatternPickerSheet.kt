@@ -481,11 +481,19 @@ private fun rememberPatternPickerActions(
     val openPdfDocumentPicker: () -> Unit = {
         currentProjectId?.let { owner ->
             pendingDocumentProjectId = owner
+
+            fun launchFailed() {
+                pendingDocumentProjectId = null
+                Toast.makeText(context, R.string.generic_error_unknown, Toast.LENGTH_SHORT).show()
+            }
             try {
                 openDocumentLauncher.launch(pdfMimeTypes())
             } catch (_: ActivityNotFoundException) {
-                pendingDocumentProjectId = null
-                Toast.makeText(context, R.string.generic_error_unknown, Toast.LENGTH_SHORT).show()
+                launchFailed()
+            } catch (_: SecurityException) {
+                launchFailed()
+            } catch (_: IllegalStateException) {
+                launchFailed()
             }
         }
     }

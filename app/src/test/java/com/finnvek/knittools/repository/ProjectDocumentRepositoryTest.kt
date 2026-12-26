@@ -397,6 +397,28 @@ class ProjectDocumentRepositoryTest {
         }
 
     @Test
+    fun `reattaching identical PDF bytes recovers project marks after library deletion`() =
+        runTest {
+            val oldKey = "saved:17:v1"
+            val only = document(id = 10L, primary = true, key = oldKey)
+            val hash = "pdf-sha256:" + "a".repeat(64)
+            coEvery { documentDao.getById(10L) } returns only
+            coEvery { documentDao.getForProject(PROJECT_ID) } returns listOf(only)
+            coEvery { documentDao.getPrimary(PROJECT_ID) } returns null
+            coEvery { savedPatternRepository.pdfContentKey(only.localPdfUri) } returns hash
+            assertTrue(repository.remove(PROJECT_ID, 10L) is ProjectDocumentMutationResult.Removed)
+            coEvery { documentDao.getForProject(PROJECT_ID) } returns emptyList()
+            coEvery { documentDao.preferredImportKeys(PROJECT_ID) } returns listOf(hash)
+            coEvery { savedPatternRepository.pdfContentKey(URI_B) } returns hash
+            val result = repository.addImportedPdf(PROJECT_ID, URI_B, "Chart", "saved:85:v1")
+            assertTrue(result is ProjectDocumentMutationResult.Added)
+            coVerifyOrder {
+                layerRepository.rekeyProjectDocumentInTransaction(PROJECT_ID, oldKey, hash)
+                layerRepository.rekeyProjectDocumentInTransaction(PROJECT_ID, hash, "saved:85:v1")
+            }
+        }
+
+    @Test
     fun `legacy document removal preserves its edits for the matching library PDF before losing the URI`() =
         runTest {
             val legacyKey = "legacy-project:$PROJECT_ID"

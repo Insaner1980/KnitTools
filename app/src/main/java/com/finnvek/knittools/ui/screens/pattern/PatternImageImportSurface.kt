@@ -241,9 +241,17 @@ private fun PatternImageImportFooter(
                 .verticalScroll(footerScrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        state.error?.let { error ->
+        val errorMessage =
+            if (state.missingRestoredPages > 0 &&
+                (state.error == null || state.error == PatternImageImportError.UNREADABLE)
+            ) {
+                R.string.pattern_image_missing_restored_pages
+            } else {
+                state.error?.messageResource()
+            }
+        errorMessage?.let { message ->
             Text(
-                text = stringResource(error.messageResource()),
+                text = stringResource(message),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
@@ -281,12 +289,7 @@ private fun PatternImageImportFooter(
             Button(
                 onClick = onCreate,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                enabled =
-                    !busy &&
-                        (
-                            state.attachmentPending ||
-                                (state.selection.pages.isNotEmpty() && state.invalidPageIds.isEmpty())
-                        ),
+                enabled = state.canBeginConversion,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
                 Text(stringResource(R.string.pattern_image_create_pdf), textAlign = TextAlign.Center)

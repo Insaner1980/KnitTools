@@ -81,137 +81,13 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_screen_title">So verwendest du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_intro">Wähle aus, was du gerade machst. Du kannst jederzeit hierher zurückkommen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_entry_settings">So verwendest du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_entry_overview">So funktionieren die Projektwerkzeuge</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_try_it">Ausprobieren</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_title">An einem Projekt weiterarbeiten</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_subtitle">Zähler, Rückgängig und deine Projektseite</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_title">Zähle beim Arbeiten mit</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_body">Tippe auf +, wenn du eine Reihe fertig hast. Ein Tipp auf die große Zahl erhöht ebenfalls den Zählerstand. Minus verringert ihn. Die Änderung richtet sich nach der eingestellten Schrittweite.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_title">Fehler rückgängig machen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Mit Rückgängig nimmst du jeweils eine Änderung zurück. Wähle im Zählermenü Zählerverlauf → Verzählt? Vergleiche den beim Foto gespeicherten Zählerstand mit den späteren Änderungen. Wähle bei Bedarf Zählerstand korrigieren und prüfe vor dem Speichern die verknüpften Zähler.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_title">Mehr als eins zählen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_body">Der Ring ×1 zwischen den Tasten legt fest, wie viel jeder Tipp hinzufügt oder abzieht: von 1 bis 99, für jedes Projekt einzeln.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_title">Projektseite und Zähler</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_body">Ein Tipp auf ein Projekt öffnet die Projektseite mit Anleitung, Garn, Notizen und Fotos. Weiterstricken bzw. Weiterhäkeln öffnet den Zähler.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_title">Wiederfinden</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Tippe im Zähler auf Arbeitsschritt hinzufügen und notiere, wo du weitermachst. Steht das Projekt unter Projekte ganz oben, siehst du auf der Karte deine Notiz und, falls vorhanden, das letzte Fortschrittsfoto. Tippe im Zähler auf den Stift, um den Schritt zu bearbeiten oder als erledigt zu markieren.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_title">Vom Startbildschirm aus zählen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_body">Füge das Zähler-Widget hinzu, um zu zählen, ohne die App zu öffnen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_pattern_title">Deiner Anleitung folgen</string>
+    <string name="guide_entry_overview">So verwendest du KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_pattern_subtitle">PDFs, Webanleitungen und die Leselinie</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_title">Deine Anleitung hinzufügen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_body">Füge eine PDF von deinem Smartphone oder Cloudspeicher hinzu oder speichere einen Link zu einer Webanleitung.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_title">Mehrere Dokumente</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_body">Ein Projekt kann mehrere PDFs enthalten. Jede merkt sich ihre eigene Seite.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_title">Lesen und markieren</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_body">Im Lesemodus füllt die Seite den ganzen Bildschirm. Im Markierungsmodus stehen Stifte, Textmarker, Text und Diagrammwerkzeuge bereit.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_title">Die Leselinie</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Öffne das Projekt-PDF und tippe auf die Taste für die Leselinie. Blende die Linie ein und wähle Hauptzähler folgen. Die Linie bewegt sich beim Zählen. Wenn sie an der falschen Stelle liegt, richte sie an zwei bekannten Stellen im Diagramm aus. Nach dem Verschieben von Hand kannst du Verfolgung fortsetzen wählen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_title">Lesezeichen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_body">Setze Lesezeichen an Stellen, zu denen du immer wieder zurückkehrst.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_title">Anleitungen von Ravelry</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_body">Öffne Ravelry in der App, melde dich auf der Ravelry-Seite an und lade PDFs, die dir gehören, direkt in KnitTools herunter.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_title">Anleitungen auf Papier</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Fotografiere die Seiten der Anleitung oder wähle Bilder aus der Galerie. Sortiere die Seiten mit den Pfeilen. Tippe auf Seite entfernen, um ein Bild aus der PDF-Datei wegzulassen. Tippe zum Vergrößern auf ein Bild. Ist es schief, wähle Bild ausrichten, stelle den Winkel ein und tippe auf Anwenden. Tippe zum Schluss auf Anleitungs-PDF erstellen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_title">Garn übersichtlich verwalten</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_subtitle">Projektgarn, Mengen und Mein Garn</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_title">Garn für dieses Projekt</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_body">Notiere das Garn für dein Projekt mit den geplanten, reservierten und verbrauchten Mengen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_title">Was bedeutet verbleibend?</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_body">Verbleibend ist die Restmenge des Garns, das du für dieses Projekt reserviert hast. Die Mengen in deinem Vorrat ändern sich nicht von selbst.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_title">Mein Garn</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_body">Speichere Garn einmal mit Farbnummer, Partie und Fotos und verknüpfe es dann mit jedem beliebigen Projekt.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_title">Die Details im Blick behalten</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_subtitle">Notizen, zusätzliche Zähler, Erinnerungen und Fotos</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_title">Notizen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_body">Halte Nadelstärken, Änderungen und die nächsten Schritte fest.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_title">Zusätzliche Zähler</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_body">Behalte Musterrapporte, Zu- und Abnahmen oder Reihenabschnitte neben dem Hauptzähler im Blick.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_title">Reihenerinnerungen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_body">Erhalte in der App eine Erinnerung, wenn du eine bestimmte Reihe erreichst, etwa die nächste Abnahme. Erinnerungen erscheinen in KnitTools, nicht als Smartphone-Benachrichtigungen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_title">Fortschrittsfotos</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Gib deinem Fortschrittsfoto auf Wunsch einen Namen. Das neueste Foto wird zum Projektbild. Beim Foto siehst du das Datum und den damaligen Zählerstand, sofern er größer als null war. Öffne das Foto in der Galerie, um es zu teilen oder zu löschen. Das Löschen musst du bestätigen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_title">Berechnen, erfassen und sichern</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_subtitle">Werkzeuge, Arbeitszeit, Einblicke und Sicherung</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_tools_calculators_title">Rechner</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_calculators_body">Maschenprobe, Zu- und Abnahmen, Maschenanschlag und Garnmengen. Sie funktionieren offline.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_title">Nachschlagen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_body">Nadelstärken, Größentabellen, Abkürzungen und Diagrammsymbole findest du in der Bibliothek.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_title">Arbeitszeit</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_body">Starte über das Projektmenü eine Arbeitssitzung, um deine Zeit zu erfassen. Beende sie, wenn du fertig bist, und speichere oder verwirf sie.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_title">Einblicke</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_body">Sieh dir deine erfasste Zeit an. Pro ergänzt tägliche, wöchentliche und monatliche Diagramme sowie deine Aktivitätsserie.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_title">Ordner</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_body">Gruppiere Projekte über den Titel Projekte in Ordnern.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_title">Sicherung</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_body">Erstelle eine Sicherungsdatei und bewahre sie an einem sicheren Ort auf, etwa in deinem Cloudspeicher. Eine Wiederherstellung ersetzt deine aktuellen KnitTools-Daten auf diesem Smartphone.</string>
     <!-- Kääntäjälle: lyhyt, isoilla kirjaimilla esitettävä Pro-kokeilun merkki. -->
     <string name="pro_marker_trial">TEST</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -231,7 +107,7 @@
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_started_label">Begonnen</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
-    <string name="completed_finished_label">Fertiggestellt</string>
+    <string name="completed_finished_label">Abgeschlossen</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_next_project">Beginne dein nächstes Projekt</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
@@ -261,7 +137,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_counters_title">Zähle Wiederholungen neben deinen Reihen</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_counters_body">Füge Zähler für Musterwiederholungen, Formgebung oder einen Reihenabschnitt hinzu.</string>
+    <string name="onboarding_pro_counters_body">Füge Zähler für Rapporte, Formgebung oder einen Reihenabschnitt hinzu.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_reminders_title">Denk an die nächste Abnahme</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -279,7 +155,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_purchase_terms">Pro ist ein einmaliger Kauf. Alles, was du erstellt hast, bleibt verfügbar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_retention_projects">Fertige Projekte zählen nicht zum kostenlosen Limit. Deine bestehenden Projekte bleiben verfügbar.</string>
+    <string name="onboarding_pro_retention_projects">Abgeschlossene Projekte zählen nicht zum kostenlosen Limit. Deine bestehenden Projekte bleiben verfügbar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_retention_photos">Bereits hinzugefügte Fotos bleiben verfügbar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -301,7 +177,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_title">Für immer kostenlos</string>
     <!-- Pro-sivun tiivis yhteenveto ilmaisista ominaisuuksista yhtenä virkkeenä. -->
-    <string name="onboarding_pro_free_summary">Ein laufendes Projekt, Zähler, PDF-Leser, Rechner und Backup bleiben kostenlos.</string>
+    <string name="onboarding_pro_free_summary">Ein laufendes Projekt, Zähler, PDF-Leser, Rechner und Sicherung bleiben kostenlos.</string>
     <!-- Pro-sivun tekstipainike, joka avaa koko ilmaisten ominaisuuksien listan. -->
     <string name="onboarding_pro_free_show_all">Alles Kostenlose anzeigen</string>
     <!-- Pro-sivun tekstipainike, joka tiivistää ilmaisten ominaisuuksien listan takaisin. -->
@@ -313,7 +189,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_counter">Zähler mit Schrittweite</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_free_pdf">PDF-Leser mit Leselinie und Markierungen</string>
+    <string name="onboarding_pro_free_pdf">PDF-Leser mit Leselinie und Anmerkungen</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_web">Webanleitungen und Ravelry-Downloads</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -335,7 +211,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_insights_title">Einblicke</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_group_insights_body">Sieh dir tägliche, wöchentliche und monatliche Aktivitätsdiagramme sowie deine Aktivitätsserie an.</string>
+    <string name="onboarding_pro_group_insights_body">Sieh dir tägliche, wöchentliche und monatliche Aktivitätsdiagramme sowie deine Serie aktiver Tage an.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
     <string name="trial_summary_during">Während deiner Testphase hast du %1$s hinzugefügt. Alles bleibt dir erhalten.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
@@ -355,7 +231,7 @@
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_widget">Widget hinzufügen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_action_counter">Wiederholungszähler hinzufügen</string>
+    <string name="trial_action_counter">Wiederholenden Zähler hinzufügen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_project">Projekt erstellen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
@@ -462,7 +338,7 @@
     <!-- Aloituspolku: virkkaajan valinta, sovellus muistaa missä kierroksessa käyttäjä on menossa. -->
     <string name="journey_need_counting_crochet">In welcher Runde ich bin</string>
     <!-- Aloituspolku: valinta, sovellus muistaa kohdan ohjeessa (lukulinja). -->
-    <string name="journey_need_pattern">Meine Stelle im Muster</string>
+    <string name="journey_need_pattern">Meine Stelle in der Anleitung</string>
     <!-- Aloituspolku: valinta, sovellus muistaa mihin työ jäi edellisellä kerralla. -->
     <string name="journey_need_returning">Wo ich zuletzt aufgehört habe</string>
     <!-- Aloituspolku: valinta, sovellus auttaa arvioimaan tarvittavan lankamäärän (laskuri, ei seurantaa). -->
@@ -564,7 +440,7 @@
     <!-- Aloituspolku: otsikko heti projektin luonnin jälkeen; projekti on luotu ja käyttövalmis, ei valmistunut. -->
     <string name="journey_ready_title">Dein Projekt ist bereit</string>
     <!-- Aloituspolku: projekti on tallennettu puhelimeen ja löytyy Projektit-välilehdeltä (tab_projects). -->
-    <string name="journey_ready_body">Es ist auf diesem Telefon gespeichert. Du findest es jederzeit unter Projekte.</string>
+    <string name="journey_ready_body">Es ist auf diesem Smartphone gespeichert. Du findest es jederzeit unter Projekte.</string>
     <!-- Ready-vaiheen rivi liitetystä ohjeesta; %1$s on ohjeen siistitty nimi. -->
     <string name="journey_ready_pattern">Anleitung angehängt: %1$s</string>
     <!-- Aloituspolku: yleinen Jatka-painike. -->
@@ -584,7 +460,7 @@
     <!-- Aloituspolku: Ei maksutapaa. Ei automaattista veloitusta. -->
     <string name="journey_trial_terms">Keine Zahlungsmethode nötig. Keine automatische Abbuchung.</string>
     <!-- Aloituspolku: Näin kokeilu etenee -->
-    <string name="journey_timeline_title">So läuft dein Testzeitraum ab</string>
+    <string name="journey_timeline_title">So läuft deine Testphase ab</string>
     <!-- Aloituspolku: Tänään -->
     <string name="journey_today">Heute</string>
     <!-- Aloituspolku: Kaikki Pro-toiminnot käytössäsi. -->
@@ -596,9 +472,9 @@
     <!-- Aloituspolku: Päivä 14 -->
     <string name="journey_day_fourteen">Tag 14</string>
     <!-- Aloituspolku: Kokeilu päättyy. Mitään ei veloiteta. -->
-    <string name="journey_day_fourteen_body">Der Testzeitraum endet. Es wird nichts abgebucht.</string>
+    <string name="journey_day_fourteen_body">Die Testphase endet. Es wird nichts abgebucht.</string>
     <!-- Aloituspolku: Kaikki tekemäsi jää sinulle, myös kokeilun aikana aloitetut projektit. -->
-    <string name="journey_keep_content">Alles, was du erstellt hast, bleibt erhalten. Auch Projekte, die du während des Testzeitraums begonnen hast.</string>
+    <string name="journey_keep_content">Alles, was du erstellt hast, bleibt erhalten. Auch Projekte, die du während der Testphase begonnen hast.</string>
     <!-- Google Play -ostovahvistuksen avaava toiminto. %1$s on vahvistettu paikallinen hinta valuuttoineen. -->
     <string name="journey_buy_price">Für %1$s kaufen</string>
     <!-- Aloituspolku: Aloita ilmainen kokeilu -->
@@ -612,9 +488,9 @@
     <!-- Aloituspolku: Tarkistetaan käyttöoikeutta… -->
     <string name="journey_loading">Dein Zugang wird geprüft…</string>
     <!-- Aloituspolku: Ilmainen kokeilu on jo käytetty. -->
-    <string name="journey_trial_used">Du hast deinen kostenlosen Testzeitraum bereits genutzt.</string>
+    <string name="journey_trial_used">Du hast deine kostenlose Testphase bereits genutzt.</string>
     <!-- Aloituspolku: Kokeilua ei voi aloittaa tällä laitteella. -->
-    <string name="journey_trial_unavailable">Auf diesem Gerät ist kein Testzeitraum verfügbar.</string>
+    <string name="journey_trial_unavailable">Auf diesem Gerät ist keine Testphase verfügbar.</string>
     <!-- Aloituspolku: Tallennus ei onnistunut. Yritä uudelleen. -->
     <string name="journey_save_failed">Speichern fehlgeschlagen. Bitte versuche es erneut.</string>
     <!-- Aloituspolku: Tarkista projektin nimi, lukemat ja liitetty PDF. -->
@@ -636,5 +512,5 @@
     <!-- Ottaa käyttöön laskuria seuraavan lukulinjan. -->
     <string name="reading_line_notice_enable">Aktivieren</string>
     <!-- Avaa valmistumisvahvistuksen tavoitteen täyttäneelle projektille. -->
-    <string name="counter_mark_complete">Als fertig markieren</string>
+    <string name="counter_mark_complete">Als abgeschlossen markieren</string>
 </resources>

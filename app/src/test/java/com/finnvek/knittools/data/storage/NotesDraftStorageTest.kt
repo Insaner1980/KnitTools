@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -68,12 +69,14 @@ class NotesDraftStorageTest {
         runTest(dispatcher) {
             val storage = NotesDraftStorage(context, dispatcher)
             assertTrue(storage.write(1, id, NotesDraft("Active", "Base")))
-            assertNull(storage.claimRecoverable(1))
+            assertNull(storage.claimRecoverable(1, coroutineContext.job))
             val final = NotesDraft("Final", "Base", recoverable = true)
             assertTrue(storage.write(1, id, final))
-            val claimed = requireNotNull(NotesDraftStorage(context, dispatcher).claimRecoverable(1))
+            val other = NotesDraftStorage(context, dispatcher)
+            val claimed = requireNotNull(other.claimRecoverable(1, coroutineContext.job))
+            assertNull(storage.claimRecoverable(1, coroutineContext.job))
             assertTrue(claimed != id)
-            assertNull(storage.claimRecoverable(2))
+            assertNull(storage.claimRecoverable(2, coroutineContext.job))
             val target = File(context.noBackupFilesDir, "notes-draft-1-$claimed.json")
             every { constructedWith<AtomicFile>(EqMatcher(target)).readFully() } answers { target.readBytes() }
             assertEquals(final, storage.read(1, claimed))
@@ -81,7 +84,7 @@ class NotesDraftStorageTest {
             assertTrue(storage.write(1, claimed, edited))
             storage.delete(1, id)
             assertEquals(edited, storage.read(1, claimed))
-            assertNull(storage.claimRecoverable(1))
+            assertNull(storage.claimRecoverable(1, coroutineContext.job))
         }
 
     @Test
@@ -97,7 +100,7 @@ class NotesDraftStorageTest {
             newest.writeText("unreadable")
             every { constructedWith<AtomicFile>(EqMatcher(newest)).readFully() } throws IOException("read failed")
 
-            val claimed = requireNotNull(storage.claimRecoverable(1))
+            val claimed = requireNotNull(storage.claimRecoverable(1, coroutineContext.job))
             assertTrue(File(context.noBackupFilesDir, "notes-draft-1-$claimed.json").readText().contains("Recover me"))
             assertTrue(newest.exists())
         }

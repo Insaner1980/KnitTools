@@ -7,6 +7,7 @@ import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.local.ActiveSessionEntity
 import com.finnvek.knittools.data.local.CounterHistoryEntity
 import com.finnvek.knittools.data.local.CounterProjectDao
+import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.CounterSessionUndo
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.LinkedCounterDeltas
@@ -267,7 +268,7 @@ class CounterRepository
                 .map { project ->
                     project != null &&
                         !project.isCompleted &&
-                        dao.getLatestHistory(projectId)?.isReversibleFor(projectId, project.count) == true
+                        dao.getLatestHistory(projectId)?.canUndoFromCounter(project) == true
                 }.retryOnRepositoryReadFailure()
                 .flowOn(ioDispatcher)
 
@@ -635,7 +636,7 @@ class CounterRepository
                 val project = storedProject.toDomain()
                 val undoHistory =
                     if (change == MainCounterChange.Undo) {
-                        dao.getLatestHistory(id)?.takeIf { it.isReversibleFor(id, storedProject.count) }
+                        dao.getLatestHistory(id)?.takeIf { it.canUndoFromCounter(storedProject) }
                     } else {
                         null
                     }
@@ -766,6 +767,7 @@ class CounterRepository
                             requestedNotes = requestedNotes,
                             currentNotes = current.notes,
                         )
+                    require(notesToSave.length <= BackupLimits.MAX_ROW_CHARACTERS) { "Notes exceed backup limit" }
                     val updatedAt = System.currentTimeMillis()
                     val hasNotes = notesToSave.isNotBlank()
                     if (notesToSave != requestedNotes && notesToSave != current.notes) {
@@ -1554,6 +1556,14 @@ class CounterRepository
                 )
             }
             return true
+        }
+
+        private fun CounterHistoryEntity.canUndoFromCounter(project: CounterProjectEntity): Boolean {
+            // Uusien silmukoiden hylkäyksen voi vahvistaa vain korjausnäkymässä.
+            if (action == COUNT_CORRECTION_ACTION && project.stitchTrackingEnabled && project.currentStitch > 0) {
+                return false
+            }
+            return isReversibleFor(project.id, project.count)
         }
 
         private fun CounterHistoryEntity.isReversibleFor(

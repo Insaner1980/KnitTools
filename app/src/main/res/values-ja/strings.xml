@@ -62,6 +62,8 @@
     <string name="project_continue_content_description">%1$sを続ける</string>
     <string name="section_active">進行中</string>
     <string name="section_completed">完成</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">完成</string>
     <string name="new_project">新規プロジェクト</string>
     <string name="new_project_name_format">プロジェクト%1$d</string>
     <string name="create_project">プロジェクトを作成</string>
@@ -108,7 +110,7 @@
     <string name="delete_project">削除</string>
     <string name="delete_project_message">「%s」とそのカウンター、メモ、写真、作業履歴などの全データを削除します。元に戻せません。</string>
     <string name="delete_project_title">プロジェクトを削除しますか？</string>
-    <string name="complete_project">完成済みにする</string>
+    <string name="complete_project">完成にする</string>
     <string name="reactivate_project">進行中に戻す</string>
     <string name="complete_project_message">「%s」を完成したプロジェクトに移動します。</string>
     <string name="complete_project_title">プロジェクトを完成にしますか？</string>
@@ -144,6 +146,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">1段の目数</string>
+    <string name="stitches_per_round">1周の目数</string>
     <string name="stitches_in_row_label">1段あたりの目数</string>
     <string name="stitches_in_round_label">1周あたりの目数</string>
     <string name="stitches_per_row_remove">削除</string>
@@ -159,7 +162,7 @@
     <string name="pattern_show_reading_line">横ガイドを表示</string>
     <string name="pattern_hide_reading_line">横ガイドを非表示</string>
     <string name="pattern_clear_row_mark">カウンターの目印を消去</string>
-    <string name="pattern_clear_page_marks">このページの目印を消去</string>
+    <string name="pattern_clear_page_marks">このページのカウンターの目印を消去</string>
     <string name="pattern_calibrate_rows">2つの段の位置を合わせる</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">1か所目の段番号</string>
@@ -233,6 +236,7 @@
     <string name="pattern_image_error_image_too_large">上限の25 MiBを超える画像があります。</string>
     <string name="pattern_image_error_total_too_large">選択した画像の合計が上限の200 MiBを超えています。</string>
     <string name="pattern_image_error_unsupported">PDFを作成する前に、非対応の画像を取り除いてください。</string>
+    <string name="pattern_image_missing_restored_pages">一部のページを復元できませんでした。不足している画像をもう一度追加し、ページの順序を確認してからPDFを作成してください。</string>
     <string name="pattern_image_error_unreadable">画像を読み込めませんでした。前の選択は残っています。</string>
     <string name="pattern_image_error_animated">アニメーション画像には対応していません。</string>
     <string name="pattern_image_error_low_storage">PDFの作成に必要な空き容量がありません。</string>
@@ -340,6 +344,10 @@
     <string name="tool_result_placeholder">正しい値を入力すると結果が表示されます</string>
     <string name="invalid_input">入力内容に誤りがあります</string>
     <string name="field_example_format">例：%1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">覚えやすい配分</string>
     <string name="balanced">均等な配分</string>
     <string name="total_stitches_format">合計 %1$d%2$s</string>
@@ -590,6 +598,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">サイズ表</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">左右にスワイプすると、すべての寸法を確認できます。</string>
     <string name="size_chart_header_with_unit">%1$s（%2$s）</string>
     <string name="size_col_sleeve">袖丈</string>
     <string name="size_chart_sleeve_note">袖丈は手首から脇下までの長さです。</string>
@@ -718,8 +728,8 @@
     <string name="abbr_pu_desc">編み地の端から目を拾います</string>
     <string name="abbr_pm_meaning">目数リングを入れる</string>
     <string name="abbr_pm_desc">針に目数リングを通します</string>
-    <string name="abbr_sm_meaning">マーカーを移す</string>
-    <string name="abbr_sm_desc">マーカーを左針から右針に移します</string>
+    <string name="abbr_sm_meaning">目数リングを移す</string>
+    <string name="abbr_sm_desc">目数リングを左針から右針に移します</string>
     <string name="abbr_rep_meaning">繰り返し</string>
     <string name="abbr_rep_desc">指定された部分をもう一度編みます</string>
     <string name="abbr_rnd_meaning">周</string>
@@ -728,7 +738,7 @@
     <string name="abbr_eor_desc">指定の操作を1段おきに行います</string>
     <string name="abbr_dpn_meaning">4本針、5本針（両先針）</string>
     <string name="abbr_dpn_desc">両端がとがった短い針で、小さな輪を編むのに使います</string>
-    <string name="abbr_cn_meaning">なわあみ針</string>
+    <string name="abbr_cn_meaning">なわ編み針</string>
     <string name="abbr_cn_desc">交差編みのときに目を休める短い針です</string>
     <string name="abbr_circ_meaning">輪針</string>
     <string name="abbr_circ_desc">2本の針先をコードでつないだ針です</string>
@@ -739,13 +749,13 @@
     <string name="abbr_ptbl_meaning">裏目を向こう側から編む</string>
     <string name="abbr_ptbl_desc">裏目のねじり目です</string>
     <string name="abbr_c4f_meaning">右上2目交差（なわ編み針を手前に置く）</string>
-    <string name="abbr_c4f_desc">2目をなわあみ針に取って手前に置き、表2目を編み、休めた2目を表目で編みます</string>
+    <string name="abbr_c4f_desc">2目をなわ編み針に取って手前に置き、表2目を編み、休めた2目を表目で編みます</string>
     <string name="abbr_c4b_meaning">左上2目交差（なわ編み針を向こうに置く）</string>
-    <string name="abbr_c4b_desc">2目をなわあみ針に取って向こうに置き、表2目を編み、休めた2目を表目で編みます</string>
+    <string name="abbr_c4b_desc">2目をなわ編み針に取って向こうに置き、表2目を編み、休めた2目を表目で編みます</string>
     <string name="abbr_c6f_meaning">右上3目交差（なわ編み針を手前に置く）</string>
-    <string name="abbr_c6f_desc">3目をなわあみ針に取って手前に置き、表3目を編み、休めた3目を表目で編みます</string>
+    <string name="abbr_c6f_desc">3目をなわ編み針に取って手前に置き、表3目を編み、休めた3目を表目で編みます</string>
     <string name="abbr_c6b_meaning">左上3目交差（なわ編み針を向こうに置く）</string>
-    <string name="abbr_c6b_desc">3目をなわあみ針に取って向こうに置き、表3目を編み、休めた3目を表目で編みます</string>
+    <string name="abbr_c6b_desc">3目をなわ編み針に取って向こうに置き、表3目を編み、休めた3目を表目で編みます</string>
     <string name="abbr_wyif_meaning">糸を手前に</string>
     <string name="abbr_wyif_desc">糸を編み地の手前、自分の側に置きます</string>
     <string name="abbr_wyib_meaning">糸を向こうに</string>
@@ -860,7 +870,7 @@
     <string name="sym_cable_3_3_right_desc">手前の3目が右に傾くように3目ずつ交差させます</string>
     <string name="sym_no_stitch_name">目なし</string>
     <string name="sym_no_stitch_desc">灰色のマスは増減目のための空欄です</string>
-    <string name="sym_marker_name">マーカー</string>
+    <string name="sym_marker_name">目数リング</string>
     <string name="sym_marker_desc">目数リングをつける位置です</string>
     <string name="sym_repeat_name">繰り返し</string>
     <string name="sym_repeat_desc">模様の繰り返し範囲を示すかっこです</string>
@@ -974,7 +984,7 @@
 
     <!-- Info tips -->
     <string name="tip_pattern_repeat_title">模様の繰り返し</string>
-    <string name="tip_pattern_repeat_desc">模様を何目ごとに繰り返すかを入力します。例えば8目ごとに縄編みが入る場合は8です。模様が揃うように、端目を加える前の本体の目数を最も近い倍数に調整します。</string>
+    <string name="tip_pattern_repeat_desc">模様を何目ごとに繰り返すかを入力します。例えば8目ごとになわ編みが入る場合は8です。模様が揃うように、端目を加える前の本体の目数を最も近い倍数に調整します。</string>
     <string name="tip_edge_stitches_title">端目</string>
     <string name="tip_edge_stitches_desc">端目は模様の繰り返しに含まれない両端の目です。作り目に加える端目の合計を入力します。例えば左右1目ずつなら2です。希望の幅に必要な目数を計算した後に加えます。</string>
     <string name="tip_flat_vs_circular_title">平編みと輪編みの違い</string>
@@ -1005,6 +1015,8 @@
     <string name="pattern_annotation_color_red">赤</string>
     <string name="pattern_annotation_color_blue">青</string>
     <string name="pattern_annotation_color_green">緑</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">薄い黄色</string>
     <string name="pattern_annotation_color_yellow">黄</string>
     <string name="pattern_annotation_color_custom">カスタム</string>
     <string name="pattern_annotation_stroke_width">太さ %1$.1f</string>
@@ -1283,6 +1295,10 @@
     <string name="measurement_target_width">希望の幅</string>
     <string name="measurement_target_height">希望の高さ</string>
     <string name="measurement_stitch_count">目数</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">目数 %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s （%2$d～%3$d）</string>
     <string name="measurement_row_count">段数</string>
     <string name="measurement_calculated_count">計算値</string>
     <string name="measurement_nearest_count">最も近い整数</string>
@@ -1511,8 +1527,4 @@
     <string name="project_yarn_edit_failed">変更を保存できませんでした。下書きは残っています。もう一度お試しください。</string>
     <string name="size_row_tween">小学校高学年</string>
     <string name="pattern_annotation_command_failed">書き込みの変更を保存できませんでした。このメッセージを閉じ、書き込みツールでもう一度お試しください。</string>
-    <string name="pro_demo_code">デモコードを入力</string>
-    <string name="pro_demo_active">Proデモを利用中</string>
-    <string name="pro_demo_exit">Proデモを終了</string>
-    <string name="pro_demo_failed">デモを有効にできませんでした。コードを確認して、もう一度お試しください。</string>
 </resources>

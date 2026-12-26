@@ -48,7 +48,7 @@ class OnboardingPdfStorageTest {
     @Test fun `provider name is used for copying and trimmed for the label`() =
         runTest {
             coEvery { documents.readSharedPdfDisplayName(context, uri) } returns "  Scarf.pdf  "
-            coEvery { documents.copyPdfToInternal(context, 0L, uri, "  Scarf.pdf  ") } returns "file:///copy.pdf"
+            coEvery { documents.copyPdfToInternal(context, 0L, uri, "  Scarf.pdf  ", true) } returns "file:///copy.pdf"
             val storage = OnboardingPdfStorage(context, documents, StandardTestDispatcher(testScheduler))
             assertEquals("file:///copy.pdf" to "Scarf.pdf", storage.copy("content://provider/pattern"))
             coVerify(exactly = 1) { documents.readSharedPdfDisplayName(context, uri) }
@@ -62,14 +62,14 @@ class OnboardingPdfStorageTest {
         }
 
     private suspend fun TestScope.assertCopiesWithFallbackName() {
-        coEvery { documents.copyPdfToInternal(context, 0L, uri, "pattern.pdf") } returns "file:///copy.pdf"
+        coEvery { documents.copyPdfToInternal(context, 0L, uri, "pattern.pdf", true) } returns "file:///copy.pdf"
         val storage = OnboardingPdfStorage(context, documents, StandardTestDispatcher(testScheduler))
         assertEquals("file:///copy.pdf" to "pattern.pdf", storage.copy("content://provider/pattern"))
     }
 
     @Test fun `cancelled copy leaves temporary picker permissions untouched`() =
         runTest {
-            coEvery { documents.copyPdfToInternal(any(), any(), any(), any()) } throws
+            coEvery { documents.copyPdfToInternal(any(), any(), any(), any(), true) } throws
                 CancellationException("cancelled")
             val storage = OnboardingPdfStorage(context, documents, StandardTestDispatcher(testScheduler))
             assertTrue(
@@ -92,6 +92,6 @@ class OnboardingPdfStorageTest {
             val storage = OnboardingPdfStorage(context, documents, StandardTestDispatcher(testScheduler))
             assertNull(storage.copy("content://provider/pattern"))
             coVerify(exactly = 0) { documents.readSharedPdfDisplayName(any(), any()) }
-            coVerify(exactly = 0) { documents.copyPdfToInternal(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { documents.copyPdfToInternal(any(), any(), any(), any(), any()) }
         }
 }

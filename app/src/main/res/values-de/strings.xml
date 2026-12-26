@@ -1,5 +1,5 @@
 <resources>
-    <string name="pattern_annotation_page_limit">Diese Seite enthält zu viele oder zu komplexe Markierungen für eine sichere Anzeige. Deine Markierungen bleiben erhalten.</string>
+    <string name="pattern_annotation_page_limit">Diese Seite enthält zu viele oder zu komplexe Anmerkungen für eine sichere Anzeige. Deine Anmerkungen bleiben erhalten.</string>
     <string name="notes_save_failed">Notizen konnten nicht gespeichert werden. Deine Änderungen sind noch vorhanden. Versuche es erneut.</string>
     <string name="notes_draft_recovery_failed">Der letzte Notizentwurf konnte nicht wiederhergestellt werden.</string>
     <string name="notes_discard_title">Nicht gespeicherte Notizen verwerfen?</string>
@@ -61,7 +61,9 @@
     <string name="continue_knitting">Weiterstricken</string>
     <string name="continue_crocheting">Weiterhäkeln</string>
     <string name="section_active">Aktiv</string>
-    <string name="section_completed">Fertig</string>
+    <string name="section_completed">Abgeschlossen</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Abgeschlossen</string>
     <string name="new_project">Neues Projekt</string>
     <string name="new_project_name_format">Projekt %1$d</string>
     <string name="create_project">Projekt erstellen</string>
@@ -103,11 +105,11 @@
     <string name="counter_decrease_custom">%1$s abziehen</string>
     <string name="project_picker_empty">Noch keine Projekte. Lege eines unter Projekte an.</string>
     <string name="no_active_projects">Keine aktiven Projekte</string>
-    <string name="no_completed_projects">Noch keine fertigen Projekte</string>
+    <string name="no_completed_projects">Noch keine abgeschlossenen Projekte</string>
     <string name="delete_project">Löschen</string>
-    <string name="delete_project_message">%s wird mit allen Projektdaten gelöscht, darunter Zähler, Notizen, Fotos und der Sitzungsverlauf. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_project_message">%s wird mit allen Projektdaten gelöscht, darunter Zähler, Notizen, Fotos und der Arbeitsverlauf. Das kann nicht rückgängig gemacht werden.</string>
     <string name="delete_project_title">Projekt löschen?</string>
-    <string name="complete_project">Fertigstellen</string>
+    <string name="complete_project">Abschließen</string>
     <string name="reactivate_project">Reaktivieren</string>
     <string name="complete_project_message">%s wird zu deinen abgeschlossenen Projekten verschoben.</string>
     <string name="complete_project_title">Projekt abschließen?</string>
@@ -119,7 +121,7 @@
     <string name="sort_name">Name</string>
     <string name="sort_last_updated">Zuletzt aktualisiert</string>
     <string name="sort_created_date">Erstellt am</string>
-    <string name="show_completed">Fertige anzeigen</string>
+    <string name="show_completed">Abgeschlossene anzeigen</string>
 
     <!-- Multi-select -->
     <string name="n_selected">%d ausgewählt</string>
@@ -146,10 +148,11 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Maschen pro Reihe</string>
+    <string name="stitches_per_round">Maschen pro Runde</string>
     <string name="stitches_in_row_label">Maschen in einer Reihe</string>
     <string name="stitches_in_round_label">Maschen in einer Runde</string>
     <string name="stitches_per_row_remove">Entfernen</string>
-    <string name="track_stitches">Maschen verfolgen</string>
+    <string name="track_stitches">Maschen mitzählen</string>
     <string name="stitch_counter_compact_format">%1$d/%2$d</string>
     <string name="attach_pattern">Anleitung hinzufügen</string>
     <string name="remove_pattern">Anleitung entfernen</string>
@@ -161,7 +164,7 @@
     <string name="pattern_show_reading_line">Leselinie anzeigen</string>
     <string name="pattern_hide_reading_line">Leselinie ausblenden</string>
     <string name="pattern_clear_row_mark">Zählermarkierung entfernen</string>
-    <string name="pattern_clear_page_marks">Seitenmarkierungen entfernen</string>
+    <string name="pattern_clear_page_marks">Zählermarkierungen der Seite entfernen</string>
     <string name="pattern_calibrate_rows">Zwei Reihen ausrichten</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Erste Reihennummer</string>
@@ -232,6 +235,7 @@
     <string name="pattern_image_error_image_too_large">Ein Bild überschreitet die Grenze von 25 MiB.</string>
     <string name="pattern_image_error_total_too_large">Die ausgewählten Bilder überschreiten insgesamt 200 MiB.</string>
     <string name="pattern_image_error_unsupported">Entferne das nicht unterstützte Bild, bevor du die PDF erstellst.</string>
+    <string name="pattern_image_missing_restored_pages">Einige Seiten konnten nicht wiederhergestellt werden. Füge die fehlenden Bilder erneut hinzu und prüfe die Seitenreihenfolge, bevor du die PDF-Datei erstellst.</string>
     <string name="pattern_image_error_unreadable">Ein Bild konnte nicht gelesen werden. Die vorherige Auswahl wurde beibehalten.</string>
     <string name="pattern_image_error_animated">Animierte Bilder werden nicht unterstützt.</string>
     <string name="pattern_image_error_low_storage">Nicht genügend freier Speicher zum Erstellen dieser PDF.</string>
@@ -262,7 +266,7 @@
     <string name="close_yarn_photo">Garnfoto schließen</string>
     <string name="yarn_photo_unavailable">Das Garnfoto konnte nicht geöffnet werden.</string>
     <string name="yarn_card_retry_save">Tippe erneut auf Speichern, um dieses Garn zu speichern.</string>
-    <string name="manual_yarn_optional_details">Beginne mit einem Namen. Marke, Stärke, Farbe und Partie sind optional.</string>
+    <string name="manual_yarn_optional_details">Beginne mit einem Namen. Marke, Stärke, Farbe und Farbpartie sind optional.</string>
     <string name="project_yarn_quantity_format">Menge: %d</string>
     <string name="save_to_my_yarn">In meinem Garn speichern</string>
     <string name="saved_to_my_yarn">In meinem Garn gespeichert</string>
@@ -278,7 +282,7 @@
     <string name="yarn_not_linked">Nicht verknüpft</string>
     <string name="yarn_card_project_format">Projekt: %1$s</string>
     <string name="yarn_details_title">Details</string>
-    <string name="yarn_details_empty_body">Marke, Garnstärke, Farbe und Partie sind optional. Füge nur hinzu, was diesem Projekt hilft.</string>
+    <string name="yarn_details_empty_body">Marke, Garnstärke, Farbe und Farbpartie sind optional. Füge nur hinzu, was diesem Projekt hilft.</string>
     <string name="delete_yarn_card_message">Das kann nicht rückgängig gemacht werden. Die eigenen Garnnotizen der Projekte, die dieses Garn verwenden, bleiben erhalten.</string>
     <string name="delete_yarn_card_title">Garnkarte löschen?</string>
     <string name="delete_yarn_cards_title">Garnkarten löschen?</string>
@@ -329,8 +333,8 @@
     <string name="style_flat">Flach</string>
     <string name="style_circular">Rund</string>
     <string name="current_stitches">Aktuelle Maschenzahl</string>
-    <string name="increase_by">Erhöhen um</string>
-    <string name="decrease_by">Verringern um</string>
+    <string name="increase_by">Zunehmen um</string>
+    <string name="decrease_by">Abnehmen um</string>
     <string name="increase_result_placeholder">Gib deine Maschenzahlen ein, um zu sehen, wo du zunimmst</string>
     <string name="decrease_result_placeholder">Gib deine Maschenzahlen ein, um zu sehen, wo du abnimmst</string>
     <string name="cast_on_result_placeholder">Breite und Maschenprobe ergeben die Anschlagmaschen</string>
@@ -341,6 +345,10 @@
     <string name="tool_result_placeholder">Fülle die Felder aus, um das Ergebnis zu sehen</string>
     <string name="invalid_input">Ungültige Eingabe</string>
     <string name="field_example_format">z. B. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Leicht zu merken</string>
     <string name="balanced">Ausgewogen</string>
     <string name="total_stitches_format">Gesamt: %1$d %2$s</string>
@@ -375,7 +383,7 @@
     <string name="length_per_skein">Länge pro Knäuel</string>
     <string name="weight_per_skein">Gewicht pro Knäuel</string>
     <string name="total_weight">Gewicht ganzer Knäuel: %s g</string>
-    <string name="extra_skein_note">Kaufe bei Bedarf ein zusätzliches Knäuel — Farbpartien können variieren</string>
+    <string name="extra_skein_note">Plane bei Bedarf zusätzliches Garn ein und prüfe, ob die Farbpartien übereinstimmen.</string>
 
     <!-- Needle Sizes -->
     <string name="search_size">Größe suchen…</string>
@@ -477,8 +485,8 @@
     <string name="yarn_card_fallback_name">Garnkarte</string>
 
     <!-- Widget -->
-    <string name="widget_name">Reihenzähler</string>
-    <string name="widget_description">Reihenzähler-Widget für das aktive Projekt</string>
+    <string name="widget_name">Projektzähler</string>
+    <string name="widget_description">Zähler-Widget für das aktive Projekt</string>
     <string name="widget_pro_required">Upgrade auf Pro, um das Widget zu verwenden</string>
 
     <!-- Hubs -->
@@ -488,7 +496,7 @@
     <string name="desc_needle_sizes">Nadelstärken in metrischen, US-, UK- und japanischen Systemen</string>
     <string name="desc_size_charts">Standard-Körpermaße für Kleidergrößen</string>
     <string name="desc_abbreviations">Nachschlagewerk für gängige englische Strickabkürzungen</string>
-    <string name="desc_chart_symbols">Leitfaden für gängige Strickchart-Symbole</string>
+    <string name="desc_chart_symbols">Leitfaden für gängige Diagrammsymbole</string>
 
     <!-- Library — My Collection -->
     <string name="library_my_collection">Meine Sammlung</string>
@@ -519,7 +527,7 @@
     <string name="insights_craft_verb_making">mit Handarbeit</string>
     <string name="insights_stat_rows">Reihen</string>
     <string name="insights_stat_min_per_row">Min pro Reihe</string>
-    <string name="insights_stat_day_streak">Tage-Serie</string>
+    <string name="insights_stat_day_streak">Aktuelle Serie</string>
     <string name="insights_stat_best_streak">Beste Serie</string>
     <string name="insights_trend_more_week">%1$s mehr als letzte Woche</string>
     <string name="insights_trend_less_week">%1$s weniger als letzte Woche</string>
@@ -557,7 +565,7 @@
     <string name="insights_chart_a11y_monthly">Monatlich verbrachte Zeit %1$s, %2$s, %3$s, am längsten %4$s</string>
     <string name="insights_chart_a11y_next">Nächster Balken</string>
     <string name="insights_chart_a11y_previous">Vorheriger Balken</string>
-    <string name="insights_empty_title">Noch keine Zeit an den Nadeln.</string>
+    <string name="insights_empty_title">Noch keine Zeit erfasst.</string>
     <string name="insights_empty_body">Öffne ein Projekt und starte eine Arbeitssitzung, um deine Zeit hier zu erfassen.</string>
     <string name="insights_nothing_yet_week">Diese Woche noch nichts.</string>
     <string name="insights_no_sessions_week">Keine Arbeitssitzungen diese Woche.</string>
@@ -566,7 +574,7 @@
     <string name="insights_nothing_yet_all_time">Noch nichts.</string>
     <string name="insights_no_sessions_all_time">Noch keine Arbeitssitzungen.</string>
     <string name="insights_pro_chart_title">Sieh deine Aktivität im Zeitverlauf</string>
-    <string name="insights_pro_chart_body">Pro gruppiert deine erfasste Zeit in Tages-, Wochen- oder Monatsdiagrammen und ergänzt deine Aktivitätsserie.</string>
+    <string name="insights_pro_chart_body">Pro gruppiert deine erfasste Zeit in Tages-, Wochen- oder Monatsdiagrammen und ergänzt deine Serie aktiver Tage.</string>
     <string name="all_projects">Alle Projekte</string>
     <string name="insights_all_time">Gesamte Zeit</string>
     <string name="insights_this_week">Diese Woche</string>
@@ -593,6 +601,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">Größentabellen</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Wische zur Seite, um alle Maße zu sehen.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Ärmel</string>
     <string name="size_chart_sleeve_note">Ärmel: vom Handgelenk bis zur Achsel.</string>
@@ -609,8 +619,8 @@
     <string name="no_results_found">Keine Ergebnisse gefunden</string>
 
     <!-- Chart Symbols -->
-    <string name="chart_symbols_title">Chart-Symbole</string>
-    <string name="chart_symbols_disclaimer">Die Symbole zeigen die Ansicht von der rechten Seite der Arbeit. Die Beschreibungen gelten für diese Seite, sofern nichts anderes angegeben ist. Prüfe immer die Zeichenerklärung deiner Anleitung.</string>
+    <string name="chart_symbols_title">Diagrammsymbole</string>
+    <string name="chart_symbols_disclaimer">Die Symbole zeigen die Ansicht von der Vorderseite der Arbeit. Die Beschreibungen gelten für diese Seite, sofern nichts anderes angegeben ist. Prüfe immer die Zeichenerklärung deiner Anleitung.</string>
     <string name="category_basic">Grundmaschen</string>
     <string name="category_decreases">Abnahmen</string>
     <string name="category_increases">Zunahmen</string>
@@ -722,7 +732,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Benötigt Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">Die Angaben zur Anleitung sind gespeichert. Es ist keine PDF zum Lesen ohne Internetverbindung angehängt.</string>
     <string name="saved_pattern_detail_open_pattern">Anleitung öffnen</string>
-    <string name="saved_pattern_detail_attach_to_project">An Projekt anhängen</string>
+    <string name="saved_pattern_detail_attach_to_project">Mit Projekt verknüpfen</string>
     <string name="saved_pattern_detail_remove_confirm">Diese gespeicherte Anleitung wird aus der Bibliothek entfernt.\n\nFalls für diese Anleitung PDF-Anmerkungen in der Bibliothek erstellt wurden, werden sie ebenfalls gelöscht und nicht mehr in Projekten angezeigt. Bereits an Projekte angehängte PDFs und innerhalb von Projekten erstellte PDF-Anmerkungen bleiben erhalten.</string>
     <string name="free">Kostenlos</string>
     <string name="paid">Kostenpflichtig</string>
@@ -782,8 +792,8 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Weiter mit %1$s</string>
     <string name="pattern_annotations_layers">Anmerkungsebenen</string>
-    <string name="pattern_annotations_master">Anleitungshinweise</string>
-    <string name="pattern_annotations_project">Projekthinweise</string>
+    <string name="pattern_annotations_master">Bibliotheksanmerkungen</string>
+    <string name="pattern_annotations_project">Projektanmerkungen</string>
     <string name="pattern_annotations_read_only">Schreibgeschützt</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Stift</string>
@@ -794,6 +804,8 @@
     <string name="pattern_annotation_color_red">Rot</string>
     <string name="pattern_annotation_color_blue">Blau</string>
     <string name="pattern_annotation_color_green">Grün</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Hellgelb</string>
     <string name="pattern_annotation_color_yellow">Gelb</string>
     <string name="pattern_annotation_color_custom">Benutzerdefiniert</string>
     <string name="pattern_annotation_stroke_width">Breite: %1$.1f</string>
@@ -811,9 +823,9 @@
     <string name="pattern_annotation_tool_callout">Notiz</string>
     <string name="pattern_annotation_undo">Rückgängig</string>
     <string name="pattern_annotation_redo">Wiederholen</string>
-    <string name="pattern_annotation_clear_page">Seite leeren</string>
-    <string name="pattern_annotation_clear_page_title">Diese Seite leeren?</string>
-    <string name="pattern_annotation_clear_page_body">Alle deine Markierungen auf dieser Seite werden entfernt. Du kannst das rückgängig machen.</string>
+    <string name="pattern_annotation_clear_page">Anmerkungen der Seite löschen</string>
+    <string name="pattern_annotation_clear_page_title">Anmerkungen auf dieser Seite löschen?</string>
+    <string name="pattern_annotation_clear_page_body">Alle deine Anmerkungen auf dieser Seite werden gelöscht. Du kannst das rückgängig machen.</string>
     <string name="pattern_annotation_move_left">Links</string>
     <string name="pattern_annotation_move_right">Rechts</string>
     <string name="pattern_annotation_move_up">Nach oben</string>
@@ -831,7 +843,7 @@
     <string name="pattern_annotation_callout_description_label">Beschreibung</string>
     <string name="pattern_annotation_tool_chart">Diagrammbereich</string>
     <string name="pattern_annotation_link_chart">Ausgewähltes Diagramm mit einem Zähler verknüpfen</string>
-    <string name="pattern_annotation_chart_setup_title">Diagramm verfolgen</string>
+    <string name="pattern_annotation_chart_setup_title">Diagramm folgen</string>
     <string name="pattern_annotation_chart_rows">Reihen</string>
     <string name="pattern_annotation_chart_columns">Spalten</string>
     <string name="pattern_annotation_chart_bottom_to_top">Von unten nach oben</string>
@@ -861,7 +873,7 @@
     <string name="pattern_annotation_edit_text">Text bearbeiten</string>
     <string name="pattern_annotation_text_conflict">Der Text wurde an anderer Stelle geändert. Schließe den Editor und öffne ihn erneut, um die aktuelle Version zu sehen.</string>
     <string name="pattern_annotation_write_failed">Der Text konnte nicht gespeichert werden. Die Anmerkung wurde möglicherweise geändert. Schließe den Editor und versuche es erneut.</string>
-    <string name="pattern_annotation_command_failed">Eine Änderung an einer Anmerkung wurde nicht gespeichert. Schließe diese Meldung und versuche die Aktion mit den Markierungswerkzeugen erneut.</string>
+    <string name="pattern_annotation_command_failed">Eine Änderung an einer Anmerkung wurde nicht gespeichert. Schließe diese Meldung und versuche die Aktion mit den Anmerkungswerkzeugen erneut.</string>
 
     <string name="work_session_start">Arbeitssitzung starten</string>
     <string name="work_session_stop">Arbeitssitzung beenden</string>
@@ -926,7 +938,7 @@
     <string name="work_session_active_description">Arbeitssitzung für %1$s, %2$s vergangen</string>
     <string name="work_session_could_not_start">Sitzung konnte nicht gestartet werden</string>
     <string name="work_session_could_not_save">Sitzung konnte nicht gespeichert werden</string>
-    <string name="work_session_history_full">Der Sitzungsverlauf ist voll. Deine bisherigen Sitzungen bleiben erhalten.</string>
+    <string name="work_session_history_full">Der Arbeitsverlauf ist voll. Deine bisherigen Sitzungen bleiben erhalten.</string>
     <string name="work_session_could_not_discard">Sitzung konnte nicht verworfen werden</string>
     <string name="work_session_recovery_already_handled">Diese Sitzungsprüfung wurde bereits erledigt.</string>
     <string name="work_session_retry">Erneut versuchen</string>
@@ -946,7 +958,7 @@
     <string name="project_documents_page_standalone">Seite %1$d</string>
     <string name="project_documents_unavailable">PDF nicht verfügbar</string>
     <string name="project_documents_rename">Umbenennen</string>
-    <string name="project_documents_make_primary">Als primär festlegen</string>
+    <string name="project_documents_make_primary">Als Hauptanleitung festlegen</string>
     <string name="project_documents_remove_action">Entfernen</string>
     <string name="project_documents_move_earlier">Nach oben verschieben</string>
     <string name="project_documents_move_later">Nach unten verschieben</string>
@@ -966,7 +978,7 @@
     <string name="project_documents_empty">Keine Dokumente</string>
     <string name="project_documents_metadata_only">Nur Metadaten</string>
     <string name="project_documents_pattern_information">Anleitungsinformationen</string>
-    <string name="project_documents_remove_primary_message">%1$s wird entfernt. Ein anderes Dokument wird zum Hauptdokument.</string>
+    <string name="project_documents_remove_primary_message">%1$s wird entfernt. Ein anderes Dokument wird zur Hauptanleitung.</string>
     <string name="project_documents_remove_last_message">%1$s wird entfernt. Dieses Projekt hat danach keine PDF-Anleitung zum Lesen mehr.</string>
     <string name="folder_sheet_title">Ordner</string>
     <string name="folder_loading">Ordner werden geladen</string>
@@ -1035,15 +1047,15 @@
     <string name="measurement_title">Maße und Maschenprobe</string>
     <string name="measurement_task">Aufgabe</string>
     <string name="measurement_convert">Maße umrechnen</string>
-    <string name="measurement_measure_gauge">Maschenprobe messen</string>
+    <string name="measurement_measure_gauge">Maschenprobe auswerten</string>
     <string name="measurement_calculate">Mit Maschenprobe berechnen</string>
     <string name="measurement_adjust">Maschen und Reihen der Anleitung anpassen</string>
     <string name="measurement_operation">Berechnung</string>
     <string name="measurement_count_for_size">Anzahl aus einem Maß</string>
     <string name="measurement_size_from_count">Maß aus einer Anzahl</string>
     <string name="measurement_axis">Richtung</string>
-    <string name="measurement_stitches_width">Maschen und Breite</string>
-    <string name="measurement_rows_height">Reihen und Höhe</string>
+    <string name="measurement_stitches_width">Maschen &amp; Breite</string>
+    <string name="measurement_rows_height">Reihen &amp; Höhe</string>
     <string name="gauge_stated_per">Maschenprobe angegeben</string>
     <string name="measurement_from_unit">Ausgangseinheit</string>
     <string name="measurement_to_unit">Zieleinheit</string>
@@ -1064,6 +1076,10 @@
     <string name="measurement_target_width">Gewünschte Breite</string>
     <string name="measurement_target_height">Gewünschte Höhe</string>
     <string name="measurement_stitch_count">Maschenzahl</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Maschenzahl %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Reihenzahl</string>
     <string name="measurement_calculated_count">Berechnete Anzahl</string>
     <string name="measurement_nearest_count">Nächste ganze Zahl</string>
@@ -1105,16 +1121,16 @@
     <string name="yarn_usage_unit">Mengeneinheit</string>
     <string name="segmented_option_pending_state">Knäuelangaben erforderlich</string>
     <string name="yarn_usage_grams">Gramm</string>
-    <string name="yarn_usage_skeins">Stränge</string>
-    <string name="yarn_usage_skeins_suffix">Stränge</string>
+    <string name="yarn_usage_skeins">Knäuel</string>
+    <string name="yarn_usage_skeins_suffix">Knäuel</string>
     <string name="yarn_usage_planned">Geplant</string>
     <string name="yarn_usage_allocated">Für dieses Projekt reserviert</string>
     <string name="yarn_usage_used">Verbraucht</string>
-    <string name="yarn_usage_length">Länge pro Strang</string>
-    <string name="yarn_usage_weight">Gewicht pro Strang</string>
-    <string name="yarn_usage_add_conversion">Strangumrechnung hinzufügen</string>
-    <string name="yarn_usage_remove_conversion">Strangumrechnung entfernen</string>
-    <string name="yarn_usage_conversion_required">Gib Länge und Gewicht pro Strang als positive Werte ein, um Gramm oder Stränge zu verwenden.</string>
+    <string name="yarn_usage_length">Länge pro Knäuel</string>
+    <string name="yarn_usage_weight">Gewicht pro Knäuel</string>
+    <string name="yarn_usage_add_conversion">Knäuelumrechnung hinzufügen</string>
+    <string name="yarn_usage_remove_conversion">Knäuelumrechnung entfernen</string>
+    <string name="yarn_usage_conversion_required">Gib Länge und Gewicht pro Knäuel als positive Werte ein, um Gramm oder Knäuel zu verwenden.</string>
     <string name="yarn_usage_fix_before_switch">Korrigiere die Mengenfelder, bevor du die Einheit wechselst.</string>
     <string name="yarn_usage_remaining_unknown">Restmenge unbekannt</string>
     <string name="yarn_usage_remaining_format">Verbleibend: %1$s</string>
@@ -1141,13 +1157,13 @@
     <string name="yarn_usage_unlinked">Quelle nicht mehr mit diesem Projekt verknüpft</string>
     <string name="yarn_usage_unavailable">Garnquelle nicht verfügbar</string>
     <plurals name="yarn_usage_skeins_format">
-        <item quantity="one">%1$s Strang</item>
-        <item quantity="other">%1$s Stränge</item>
+        <item quantity="one">%1$s Knäuel</item>
+        <item quantity="other">%1$s Knäuel</item>
     </plurals>
     <string name="web_pattern_add">Webanleitung hinzufügen</string>
     <string name="web_pattern_label">Webanleitung</string>
     <string name="pattern_source_pdf">PDF</string>
-    <string name="web_pattern_title_label">Mustername</string>
+    <string name="web_pattern_title_label">Name der Anleitung</string>
     <string name="web_pattern_designer_label">Designer</string>
     <string name="web_pattern_url_label">Website-Adresse</string>
     <string name="web_pattern_website_label">Website</string>
@@ -1179,15 +1195,15 @@
     <string name="web_pattern_open_website_description">Website für %1$s unter %2$s öffnen</string>
     <string name="web_pattern_attach_description">Webanleitung %1$s verknüpfen</string>
     <string name="web_pattern_shared_link">Geteilter Link</string>
-    <string name="web_pattern_confirm_details">Musterdetails bestätigen</string>
-    <string name="web_pattern_error_title_required">Mustername erforderlich</string>
+    <string name="web_pattern_confirm_details">Angaben zur Anleitung bestätigen</string>
+    <string name="web_pattern_error_title_required">Name der Anleitung erforderlich</string>
     <string name="web_pattern_error_title_too_long">Höchstens 120 Zeichen</string>
     <string name="web_pattern_error_designer_too_long">@string/web_pattern_error_title_too_long</string>
     <string name="web_pattern_error_url_required">Website-Adresse erforderlich</string>
     <string name="web_pattern_error_url_invalid">Ungültige Website-Adresse</string>
     <string name="web_pattern_error_url_web_only">Nur Website-Adressen werden unterstützt</string>
     <string name="web_pattern_http_warning">Diese Adresse verwendet HTTP. Die Verbindung ist möglicherweise nicht sicher.</string>
-    <string name="web_pattern_already_saved">Dieses Muster ist bereits gespeichert</string>
+    <string name="web_pattern_already_saved">Diese Anleitung ist bereits gespeichert</string>
     <string name="web_pattern_save_failed">Webanleitung konnte nicht gespeichert werden</string>
     <string name="web_pattern_update_failed">Webanleitung konnte nicht aktualisiert werden</string>
     <string name="web_pattern_review_changes">Änderungen prüfen</string>
@@ -1215,7 +1231,7 @@
     <string name="backup_recovery">KnitTools konnte deine Daten nicht öffnen. Beim Wiederherstellen werden die Daten aus der Sicherung verwendet. Die beschädigte Datenbank bleibt auf diesem Gerät.</string>
     <string name="backup_description">Speichere Projekte, Notizen, Anleitungen und lokale Fotos in einer Sicherungsdatei.</string>
     <string name="backup_privacy">Die Sicherung ist nicht verschlüsselt. Sie kann private Notizen, Fotos und PDF-Anleitungen enthalten. Speichere sie an einem vertrauenswürdigen Ort.</string>
-    <string name="backup_exclusions">Geräteeinstellungen und Sprache bleiben unverändert. Testzeiträume, Käufe, Anmeldungen und Widgets werden nicht übertragen. Eine aktive Arbeitssitzung muss nach der Wiederherstellung überprüft werden.</string>
+    <string name="backup_exclusions">Geräteeinstellungen und Sprache bleiben unverändert. Testphasen, Käufe, Anmeldungen und Widgets werden nicht übertragen. Eine aktive Arbeitssitzung muss nach der Wiederherstellung überprüft werden.</string>
     <string name="backup_export">Sicherung exportieren</string>
     <string name="backup_restore">Sicherung wiederherstellen</string>
     <string name="backup_preview_date">Sicherungsdatum: %1$s</string>
@@ -1279,7 +1295,7 @@
     <string name="counter_step_description">Wähle, wie viel einmaliges Tippen hinzufügt oder abzieht.</string>
     <string name="counter_step_custom_amount">Eigene Anzahl</string>
     <string name="counter_step_invalid">Gib eine ganze Zahl zwischen 1 und %1$d ein.</string>
-    <string name="counter_step_save_failed">Die Schrittgröße konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="counter_step_save_failed">Die Schrittweite konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="counter_step_change_description">%1$s: %2$d. Ändern.</string>
     <string name="counter_step_increase">Um %1$d erhöhen. %2$s.</string>
     <string name="counter_step_decrease">Um %1$d verringern. %2$s.</string>
@@ -1290,8 +1306,4 @@
     <string name="project_yarn_edit_missing">Diese Garnnotiz gehört nicht mehr zu diesem Projekt. Schließe den Editor.</string>
     <string name="project_yarn_edit_invalid">Gib einen Garnnamen ein.</string>
     <string name="project_yarn_edit_failed">Die Änderungen konnten nicht gespeichert werden. Dein Entwurf bleibt erhalten. Versuche es erneut.</string>
-    <string name="pro_demo_code">Democode eingeben</string>
-    <string name="pro_demo_active">Pro-Demo aktiv</string>
-    <string name="pro_demo_exit">Pro-Demo beenden</string>
-    <string name="pro_demo_failed">Demo konnte nicht aktiviert werden. Prüfe den Code und versuche es erneut.</string>
 </resources>

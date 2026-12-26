@@ -116,7 +116,7 @@
     <string name="abbr_sm_desc">Flytta markören från vänster till höger sticka</string>
     <string name="abbr_rep_meaning">Upprepa</string>
     <string name="abbr_rep_desc">Arbeta den angivna sektionen igen</string>
-    <string name="abbr_rnd_meaning">Varv runt</string>
+    <string name="abbr_rnd_meaning">Varv</string>
     <string name="abbr_rnd_desc">Ett helt varv vid rundstickning</string>
     <string name="abbr_eor_meaning">Vartannat varv</string>
     <string name="abbr_eor_desc">Arbeta på vartannat varv</string>
@@ -196,7 +196,7 @@
     <string name="abbr_ufo_desc">Ett övergivet eller pausat projekt</string>
     <string name="abbr_frog_meaning">Repa upp</string>
     <string name="abbr_frog_desc">Dra i garnet för att repa upp stickningen; det engelska uttrycket anspelar på ljudet av en groda</string>
-    <string name="abbr_tink_meaning">Tink</string>
+    <string name="abbr_tink_meaning">Sticka baklänges en maska i taget</string>
     <string name="abbr_tink_desc">Repa upp maska för maska; «tink» är det engelska ordet «knit» baklänges</string>
     <string name="abbr_lys_meaning">Lokal garnbutik</string>
     <string name="abbr_lys_desc">En garnbutik i kvarteret</string>

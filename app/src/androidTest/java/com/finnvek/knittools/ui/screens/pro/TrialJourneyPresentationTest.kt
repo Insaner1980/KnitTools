@@ -174,7 +174,7 @@ class TrialJourneyPresentationTest {
         compose.onNodeWithText("Visible").assertExists()
         compose.runOnIdle {
             assertEquals(0, consumed)
-            presentation.value = presentation.value.copy(status = ProStatus.DEMO)
+            presentation.value = presentation.value.copy(status = ProStatus.PRO_PURCHASED)
         }
         advance(100)
         compose.onNodeWithText("Hidden").assertExists()

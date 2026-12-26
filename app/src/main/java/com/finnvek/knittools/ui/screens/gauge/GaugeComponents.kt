@@ -30,6 +30,7 @@ import com.finnvek.knittools.ui.components.ResultPlaceholder
 import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.SegmentedToggle
 import com.finnvek.knittools.ui.theme.ComponentDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import java.util.Locale
 
 /**
@@ -171,6 +172,7 @@ internal fun GaugeResults(
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = {
                     onCopy(presentation.copyText)
                     focusManager.clearFocus()

@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -255,11 +254,15 @@ class YarnCardPhotoReplacementTest {
             val updateStarted = CompletableDeferred<Unit>()
             val allowUpdate = CompletableDeferred<Unit>()
             var pruneCalled = false
+            val allowCopy = CompletableDeferred<Unit>()
             val dispatcher = StandardTestDispatcher(testScheduler)
             every { context.filesDir } returns filesDir
             val cards = MutableStateFlow(listOf(YarnCardEntity(id = 5L, photoUri = oldPhotoUri)))
             coEvery { yarnDao.getCard(5L) } answers { cards.value.single() }
-            coEvery { storage.copyPhoto(context, 5L, sourceUri) } returns copiedPhotoUri
+            coEvery { storage.copyPhoto(context, 5L, sourceUri) } coAnswers {
+                allowCopy.await()
+                copiedPhotoUri
+            }
             coEvery { yarnDao.updatePhotoUri(5L, copiedPhotoUri) } coAnswers {
                 updateStarted.complete(Unit)
                 allowUpdate.await()
@@ -283,13 +286,14 @@ class YarnCardPhotoReplacementTest {
             withParsedFileUri(oldPhotoUri, oldPhoto.absolutePath) {
                 val updateJob = launch(dispatcher) { repository.updatePhotoUri(5L, sourceUri) }
                 runCurrent()
+                assertTrue(repository.withPhotoStorageLock { true })
+                allowCopy.complete(Unit)
                 updateStarted.await()
                 val pruneJob = launch(dispatcher) { repository.pruneUnreferencedPhotoFiles() }
                 runCurrent()
 
                 assertFalse(pruneCalled)
                 allowUpdate.complete(Unit)
-                advanceUntilIdle()
                 updateJob.join()
                 pruneJob.join()
                 assertTrue(pruneCalled)

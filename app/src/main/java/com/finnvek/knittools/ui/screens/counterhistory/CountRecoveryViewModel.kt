@@ -60,6 +60,8 @@ internal fun presentCountRecovery(
     val laterEvents =
         if (latest == null) {
             emptyList()
+        } else if (latest.historyIdAtCapture != null) {
+            events.filter { it.id > latest.historyIdAtCapture }.sortedBy { it.id }
         } else {
             events
                 .filter { it.timestamp > latest.createdAt }

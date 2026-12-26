@@ -6,6 +6,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.core.net.toUri
 import java.io.File
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -17,8 +18,10 @@ class ProgressPhotoStorage
         fun createPhotoFile(
             context: Context,
             projectId: Long,
+            pending: Boolean = false,
         ): Pair<File, Uri> {
-            val dir = File(context.filesDir, "progress_photos/$projectId")
+            val project = File(context.filesDir, "progress_photos/$projectId")
+            val dir = if (pending) File(project, "pending") else project
             dir.mkdirs()
             val file = createUniquePhotoFile(dir)
             val uri = AppFileStorage.fileProviderUri(context, file)
@@ -153,9 +156,24 @@ class ProgressPhotoStorage
                 }
             }.getOrNull()
 
-        private companion object {
-            const val MAX_DIMENSION = 1920
-            const val JPEG_QUALITY = 80
+        companion object {
+            internal fun pruneAbandonedCaptures(context: Context) {
+                val root = File(context.filesDir.canonicalFile, "progress_photos")
+                val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+                for (project in root.listFiles().orEmpty()) {
+                    if (project.name.toLongOrNull() == null) continue
+                    val pending = File(project, "pending")
+                    if (pending.canonicalFile != pending.absoluteFile) continue
+                    pending.listFiles().orEmpty().forEach { file ->
+                        if (file.extension == "jpg" && file.isFile && file.lastModified() in 1L until cutoff) {
+                            AppFileStorage.deleteFile(file)
+                        }
+                    }
+                }
+            }
+
+            private const val MAX_DIMENSION = 1920
+            private const val JPEG_QUALITY = 80
         }
 
         private fun File.isInside(root: File): Boolean {

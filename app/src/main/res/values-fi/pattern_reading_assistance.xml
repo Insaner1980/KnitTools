@@ -23,7 +23,7 @@
     <string name="pattern_bookmark_save_failed">Kirjanmerkin tallennus epäonnistui.</string>
     <string name="pattern_bookmark_rename_failed">Kirjanmerkin nimeäminen uudelleen epäonnistui.</string>
     <string name="pattern_bookmark_delete_failed">Kirjanmerkin poistaminen epäonnistui.</string>
-    <string name="pattern_horizontal_reading_line">Lukuviiva</string>
+    <string name="pattern_horizontal_reading_line">Vaakasuuntainen lukulinja</string>
     <string name="pattern_show_vertical_guide">Näytä pystyohjain</string>
     <string name="pattern_hide_vertical_guide">Piilota pystyohjain</string>
     <string name="pattern_center_vertical_guide">Keskitä pystyohjain</string>
@@ -33,12 +33,12 @@
     <string name="pattern_follow_resumed">Seuranta jatkuu.</string>
     <string name="pattern_follow_resumed_uncalibrated">Seuranta jatkuu nykyisestä kohdasta.</string>
     <string name="pattern_set_row_marker_here">Merkitse tähän %1$s</string>
-    <string name="pattern_follow_page_announcement">Lukema %1$d siirsi lukuviivan sivulle %2$d/%3$d.</string>
+    <string name="pattern_follow_page_announcement">Lukema %1$d siirsi lukulinjan sivulle %2$d/%3$d.</string>
     <string name="pattern_bookmark_jump_announcement">%1$s, sivu %2$d/%3$d.</string>
     <!-- Kirjanmerkki avattu ja seuranta keskeytyi. %1$s on nimi, %2$d sivu ja %3$d sivumäärä. -->
     <string name="pattern_bookmark_jump_paused">%1$s, sivu %2$d/%3$d. Seuranta keskeytetty.</string>
-    <string name="pattern_reading_line_move_up">Siirrä lukuviivaa ylöspäin</string>
-    <string name="pattern_reading_line_move_down">Siirrä lukuviivaa alaspäin</string>
+    <string name="pattern_reading_line_move_up">Siirrä lukulinjaa ylöspäin</string>
+    <string name="pattern_reading_line_move_down">Siirrä lukulinjaa alaspäin</string>
     <string name="pattern_vertical_guide_move_left">Siirrä pystyohjainta vasemmalle</string>
     <string name="pattern_vertical_guide_move_right">Siirrä pystyohjainta oikealle</string>
     <string name="pattern_reading_line_position_state">%1$d %% yläreunasta</string>
@@ -52,17 +52,17 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d %% yläreunasta. Seuranta keskeytetty.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Kun muutat päälaskuria, lukuviiva siirtyy ohjeessa.</string>
+    <string name="pattern_follow_explanation">Kun seuranta on käytössä, lukulinja siirtyy päälaskurin mukana.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Kaksi tunnettua kohtaa auttaa kohdistamaan viivan kaavioon.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
-    <string name="pattern_following_line_hidden">Seuranta päällä, lukuviiva piilossa</string>
+    <string name="pattern_following_line_hidden">Seuranta päällä, lukulinja piilossa</string>
     <!-- Seuranta keskeytyi PDF:n lukutoiminnon vuoksi. -->
     <string name="pattern_row_following_paused">Seuranta keskeytetty</string>
     <!-- Jatkaa lukutoiminnon vuoksi keskeytynyttä lukuviivan seurantaa. -->
     <string name="pattern_follow_resume">Jatka seurantaa</string>
     <!-- Palaute, kun käsin siirretty lukuviiva keskeyttää seurannan. -->
-    <string name="pattern_follow_paused_move">Seuranta keskeytetty, koska siirsit lukuviivaa.</string>
+    <string name="pattern_follow_paused_move">Seuranta keskeytetty, koska siirsit lukulinjaa.</string>
     <!-- Palaute, kun käsin vaihdettu sivu keskeyttää seurannan. -->
     <string name="pattern_follow_paused_page">Seuranta keskeytetty, koska vaihdoit sivua.</string>
     <!-- Kohdistuksen otsikko kierroslaskurille. -->
@@ -74,22 +74,22 @@
     <!-- Kohdistus tallentui ja näkyvä lukuviiva seuraa päälaskuria. -->
     <string name="pattern_calibration_saved_following">Kohdistus tallennettu. Seuranta on päällä.</string>
     <!-- Kohdistus tallentui, mutta lukuviiva on piilossa. -->
-    <string name="pattern_calibration_saved_hidden">Kohdistus tallennettu. Lukuviiva on piilossa.</string>
+    <string name="pattern_calibration_saved_hidden">Kohdistus tallennettu. Lukulinja on piilossa.</string>
     <!-- Kohdistus tallentui ja aiemmin käytössä ollut seuranta on keskeytynyt. -->
     <string name="pattern_calibration_saved_paused">Kohdistus tallennettu. Seuranta on keskeytetty.</string>
     <!-- Kohdistus tallentui, kun seuranta oli pois päältä. -->
     <string name="pattern_calibration_saved_inactive">Kohdistus tallennettu. Seuranta on pois päältä.</string>
     <!-- Kohdistusohjeen ensimmäinen ja toinen vaihe. Syötetään viivan osoittaman ohjeen kohdan numero. -->
-    <string name="pattern_calibration_step_first">1. vaihe. Siirrä lukuviiva kaaviossa tunnetulle kerrokselle ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
-    <string name="pattern_calibration_step_last">2. vaihe. Siirrä lukuviiva toiselle tunnetulle kerrokselle ja syötä sen numero.</string>
-    <string name="pattern_calibration_step_first_round">1. vaihe. Siirrä lukuviiva tunnetulle kierrokselle ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
-    <string name="pattern_calibration_step_last_round">2. vaihe. Siirrä lukuviiva toiselle tunnetulle kierrokselle ja syötä sen numero.</string>
-    <string name="pattern_calibration_step_first_position">1. vaihe. Siirrä lukuviiva ohjeessa tunnettuun kohtaan ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
-    <string name="pattern_calibration_step_last_position">2. vaihe. Siirrä lukuviiva toiseen tunnettuun kohtaan ja syötä sen numero.</string>
+    <string name="pattern_calibration_step_first">1. vaihe. Siirrä lukulinja kaaviossa tunnetulle kerrokselle ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
+    <string name="pattern_calibration_step_last">2. vaihe. Siirrä lukulinja toiselle tunnetulle kerrokselle ja syötä sen numero.</string>
+    <string name="pattern_calibration_step_first_round">1. vaihe. Siirrä lukulinja tunnetulle kierrokselle ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
+    <string name="pattern_calibration_step_last_round">2. vaihe. Siirrä lukulinja toiselle tunnetulle kierrokselle ja syötä sen numero.</string>
+    <string name="pattern_calibration_step_first_position">1. vaihe. Siirrä lukulinja ohjeessa tunnettuun kohtaan ja syötä sen numero. Päälaskurin lukema ei muutu.</string>
+    <string name="pattern_calibration_step_last_position">2. vaihe. Siirrä lukulinja toiseen tunnettuun kohtaan ja syötä sen numero.</string>
     <!-- Virhe, kun kahdelle eri luvulle yritetään tallentaa sama lukuviivan kohta samalla PDF-sivulla. -->
-    <string name="pattern_calibration_same_row_position">Siirrä lukuviiva toiselle kerrokselle ennen tallentamista.</string>
-    <string name="pattern_calibration_same_round_position">Siirrä lukuviiva toiselle kierrokselle ennen tallentamista.</string>
-    <string name="pattern_calibration_same_position">Siirrä lukuviiva toiseen kohtaan ennen tallentamista.</string>
+    <string name="pattern_calibration_same_row_position">Siirrä lukulinja toiselle kerrokselle ennen tallentamista.</string>
+    <string name="pattern_calibration_same_round_position">Siirrä lukulinja toiselle kierrokselle ennen tallentamista.</string>
+    <string name="pattern_calibration_same_position">Siirrä lukulinja toiseen kohtaan ennen tallentamista.</string>
 
     <!-- Vaakakohdistuksen ensimmäisen vaiheen tunniste. -->
     <string name="pattern_calibration_landscape_first">1. vaihe</string>
@@ -108,17 +108,17 @@
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Toinen lukema (%1$s) %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_row">Siirrä lukuviiva tunnetulle kerrokselle.</string>
+    <string name="pattern_calibration_position_row">Siirrä lukulinja tunnetulle kerrokselle.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_other_row">Siirrä lukuviiva toiselle tunnetulle kerrokselle.</string>
+    <string name="pattern_calibration_position_other_row">Siirrä lukulinja toiselle tunnetulle kerrokselle.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
-    <string name="pattern_calibration_position_round">Siirrä lukuviiva tunnetulle kierrokselle.</string>
+    <string name="pattern_calibration_position_round">Siirrä lukulinja tunnetulle kierrokselle.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->
-    <string name="pattern_calibration_position_other_round">Siirrä lukuviiva toiselle tunnetulle kierrokselle.</string>
+    <string name="pattern_calibration_position_other_round">Siirrä lukulinja toiselle tunnetulle kierrokselle.</string>
     <!-- Ensimmäinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
-    <string name="pattern_calibration_position_point">Siirrä lukuviiva tunnettuun kohtaan.</string>
+    <string name="pattern_calibration_position_point">Siirrä lukulinja tunnettuun kohtaan.</string>
     <!-- Toinen vaakakohdistus toistolaskurille tai omalle nimikkeelle. -->
-    <string name="pattern_calibration_position_other_point">Siirrä lukuviiva toiseen tunnettuun kohtaan.</string>
+    <string name="pattern_calibration_position_other_point">Siirrä lukulinja toiseen tunnettuun kohtaan.</string>
     <!-- Kohdistus ei muuta päälaskurin lukemaa. -->
     <string name="pattern_calibration_counter_unchanged">Päälaskurin lukema ei muutu.</string>
 </resources>

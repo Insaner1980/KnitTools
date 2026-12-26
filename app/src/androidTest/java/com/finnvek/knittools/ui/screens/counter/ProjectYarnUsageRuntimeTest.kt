@@ -18,11 +18,14 @@ import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.local.ProjectYarnNoteEntity
 import com.finnvek.knittools.data.local.RoomDatabaseTransactionRunner
 import com.finnvek.knittools.domain.model.YarnCard
+import com.finnvek.knittools.domain.model.YarnUsageAmounts
+import com.finnvek.knittools.domain.model.YarnUsageSource
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.repository.CounterRepository
 import com.finnvek.knittools.repository.ProjectCreationResult
 import com.finnvek.knittools.repository.ProjectYarnUsageRepository
 import com.finnvek.knittools.repository.YarnCardRepository
+import com.finnvek.knittools.repository.YarnUsageResult
 import com.finnvek.knittools.ui.captureClosedTestingEvidence
 import com.finnvek.knittools.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
@@ -126,6 +129,57 @@ class ProjectYarnUsageRuntimeTest {
         sentinel?.delete()
         if (ProPolicyTestControl.isActive) ProPolicyTestControl.setPurchased(false)
     }
+
+    @Test
+    fun guideOpensUsageFromOverviewYarnNameToRemoveConversionThenTracking() {
+        clickDescription(text(R.string.yarn_usage_track_named, noteName))
+        clickText(text(R.string.yarn_usage_add_conversion))
+        edit(YarnUsageField.LENGTH, "200")
+        edit(YarnUsageField.WEIGHT, "100")
+        edit(YarnUsageField.USED, "350")
+        save()
+        val saved = currentUsage()
+        assertEquals(200.0, saved.amounts.metersPerSkein)
+        assertEquals(100.0, saved.amounts.gramsPerSkein)
+        val otherYarn = addSecondTrackedYarn()
+
+        pressBack()
+        clickText(projectName)
+        clickText(noteName)
+        waitForManagement()
+        val editUsage = text(R.string.yarn_usage_edit_named, noteName)
+        clickDescription(editUsage)
+        clickText(text(R.string.yarn_usage_remove_conversion))
+        save()
+        val updated = runBlocking { requireNotNull(database.projectYarnUsageDao().getById(saved.id)).toDomain() }
+        assertEquals(saved.amounts.copy(metersPerSkein = null, gramsPerSkein = null), updated.amounts)
+        assertEquals(otherYarn, runBlocking { database.projectYarnUsageDao().getById(otherYarn.id)?.toDomain() })
+
+        pressBack()
+        clickText(noteName)
+        waitForManagement()
+        clickDescription(editUsage)
+        clickDescription(text(R.string.yarn_usage_delete_named, noteName))
+        clickText(text(R.string.yarn_usage_delete))
+        waitForManagement()
+        assertNull(runBlocking { database.projectYarnUsageDao().getById(saved.id) })
+        assertNotNull(runBlocking { database.projectYarnNoteDao().getById(noteId) })
+        assertEquals(otherYarn, currentUsage())
+    }
+
+    private fun addSecondTrackedYarn() =
+        runBlocking(Dispatchers.IO) {
+            val name = "Runtime wool"
+            val id = database.projectYarnNoteDao().upsert(ProjectYarnNoteEntity(projectId = projectId, name = name))
+            val created =
+                usage.create(
+                    projectId,
+                    YarnUsageSource(projectYarnNoteId = id),
+                    YarnUsageAmounts(usedMeters = 80.0, metersPerSkein = 150.0, gramsPerSkein = 50.0),
+                    name,
+                )
+            (created as YarnUsageResult.Created).usage
+        }
 
     @Test
     fun realCounterYarnFlowPreservesPairAcrossRecreationCompletionAndSourceDeletion() {
@@ -293,7 +347,13 @@ class ProjectYarnUsageRuntimeTest {
     ) {
         val label =
             text(
-                if (field == YarnUsageField.ALLOCATED) R.string.yarn_usage_allocated else R.string.yarn_usage_used,
+                when (field) {
+                    YarnUsageField.PLANNED -> R.string.yarn_usage_planned
+                    YarnUsageField.ALLOCATED -> R.string.yarn_usage_allocated
+                    YarnUsageField.USED -> R.string.yarn_usage_used
+                    YarnUsageField.LENGTH -> R.string.yarn_usage_length
+                    YarnUsageField.WEIGHT -> R.string.yarn_usage_weight
+                },
             )
         var node: AccessibilityNodeInfo? = scrollToNode(label) { it.contentDescription?.toString() == label }
         while (node != null && !node.isEditable) node = node.parent

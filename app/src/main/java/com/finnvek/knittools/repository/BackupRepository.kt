@@ -81,7 +81,7 @@ class BackupRepository
         ) = withContext(ioDispatcher) {
             val coroutine = currentCoroutineContext()
             val check = { coroutine.ensureActive() }
-            IncompleteDestination.writeWithCleanup(context, destination) { transfer ->
+            IncompleteDestination.writeWithCleanup(context, destination, requireNewDocument = true) { transfer ->
                 val directory =
                     operation.withLock {
                         newDirectory().also { activeDirectories += it }
@@ -610,12 +610,13 @@ class BackupRepository
                         directory.deleteRecursively()
                         return@withContentLocks
                     }
+                    // Varmista julkaisu tai sen peruminen ennen lokiin kirjattujen liitteiden poistamista.
+                    (database.openHelper as? RecoverableOpenHelper)?.confirmPublication()
                     if (candidate.isFile) {
                         // An unpublished recovery candidate only journals new files. The old DB may still be unreadable.
                         if (BackupRestoreFiles.cleanup(context, payload, emptySet())) directory.deleteRecursively()
                         return@withContentLocks
                     }
-                    (database.openHelper as? RecoverableOpenHelper)?.confirmPublication()
                     // WAL NORMAL can lose a recent commit after a power loss.
                     // Keep the journal and both file sets if SQLite cannot complete the checkpoint.
                     val checkpointed =

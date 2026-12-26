@@ -93,6 +93,7 @@ internal data class PatternAnnotationInputActions(
     val onEraseStroke: (NormalizedPatternPoint) -> Unit,
     val onSelectAnnotation: (NormalizedPatternPoint) -> Unit,
     val onCommitErase: () -> Unit = {},
+    val onPlaceAnnotation: (NormalizedPatternPoint) -> Unit = {},
 )
 
 @Composable
@@ -239,6 +240,7 @@ private fun beginAnnotationPointerGesture(
     when (gestureTool) {
         PatternAnnotationTool.ERASER -> actions.onEraseStroke(point)
         PatternAnnotationTool.SELECT -> actions.onSelectAnnotation(point)
+        PatternAnnotationTool.TEXT, PatternAnnotationTool.CALLOUT -> Unit
         else -> actions.onBeginStroke(point, coordinateTransform.pageWidth / coordinateTransform.pageHeight)
     }
     down.consume()
@@ -276,7 +278,7 @@ private fun updateAnnotationPointerGesture(
     val point = change.toNormalizedPoint(coordinateTransform, pressureEnabled) ?: return state
     when (state.gestureTool) {
         PatternAnnotationTool.ERASER -> if (change.position != change.previousPosition) actions.onEraseStroke(point)
-        PatternAnnotationTool.SELECT -> Unit
+        PatternAnnotationTool.SELECT, PatternAnnotationTool.TEXT, PatternAnnotationTool.CALLOUT -> Unit
         else -> actions.onAppendStrokePoint(point)
     }
     change.consume()
@@ -292,6 +294,12 @@ private fun PointerInputChange.commitAnnotationGesture(
 ) {
     val moved = position != previousPosition
     when (tool) {
+        PatternAnnotationTool.TEXT, PatternAnnotationTool.CALLOUT -> {
+            if (coordinateTransform.contains(position)) {
+                toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onPlaceAnnotation)
+            }
+        }
+
         PatternAnnotationTool.ERASER -> {
             if (moved && coordinateTransform.contains(position)) {
                 toNormalizedPoint(coordinateTransform, pressureEnabled)?.let(actions.onEraseStroke)

@@ -19,6 +19,7 @@ internal object IncompleteDestination {
     class Transfer(
         private val context: Context,
         private val destination: Uri,
+        private val requireNewDocument: Boolean,
     ) {
         var initiallyEmpty: Boolean? = null
             private set
@@ -38,8 +39,11 @@ internal object IncompleteDestination {
         private suspend fun verifyEmptyBeforeWrite(): Boolean {
             if (destination.scheme != "content") return initiallyEmpty == true && isEmpty(context, destination)
             val size = providerSize(context, destination) ?: throw IOException("Cannot verify export destination")
-            if (initiallyEmpty == true && size > 0) throw IOException("Export destination changed")
-            return size == 0L && initiallyEmpty != false
+            val empty = size == 0L && initiallyEmpty != false
+            if ((requireNewDocument && !empty) || (initiallyEmpty == true && size > 0)) {
+                throw IOException("Export destination changed or is not empty")
+            }
+            return empty
         }
 
         suspend fun copy(
@@ -64,9 +68,10 @@ internal object IncompleteDestination {
     suspend fun writeWithCleanup(
         context: Context,
         destination: Uri,
+        requireNewDocument: Boolean = false,
         write: suspend (Transfer) -> Unit,
     ) {
-        val transfer = Transfer(context, destination)
+        val transfer = Transfer(context, destination, requireNewDocument)
         val failure =
             runCatching {
                 transfer.prepare()
@@ -79,7 +84,9 @@ internal object IncompleteDestination {
             val cleanupFailure =
                 withContext(NonCancellable) {
                     runCatching {
-                        if (transfer.writingEmptyDestination == true) {
+                        // Tiedoston käyttöoikeus ei anna yksinoikeutta keskeneräiseen varmuuskopioon.
+                        val sharedBackup = requireNewDocument && destination.scheme == "content"
+                        if (transfer.writingEmptyDestination == true && !sharedBackup) {
                             deleteBounded(context, destination)
                         } else {
                             deleteUnwritten(context, destination)

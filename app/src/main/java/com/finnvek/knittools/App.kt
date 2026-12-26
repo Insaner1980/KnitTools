@@ -16,6 +16,8 @@ import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.data.remote.PatternThumbnailNetwork
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PatternPdfExporter
+import com.finnvek.knittools.data.storage.ProgressPhotoStorage
+import com.finnvek.knittools.data.storage.isPdfReaderProcess
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.pro.ProFeature
@@ -104,6 +106,7 @@ class App :
 
     override fun onCreate() {
         super.onCreate()
+        if (isPdfReaderProcess()) return
         SentryInit.init(this)
         observePrivacyChoices()
         applicationScope.launch {
@@ -142,6 +145,7 @@ class App :
                 // Kaavakuvien best-effort-siivous ei saa kaataa sovellusta.
             }
             runCatching { PatternPdfExporter.pruneAbandonedExports(this@App) }
+            runCatching { ProgressPhotoStorage.pruneAbandonedCaptures(this@App) }
         }
         DemoDataSeeder.seedIfNeeded(
             applicationScope,

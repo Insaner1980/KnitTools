@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% fra toppen. Følgning sat på pause.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Når du ændrer hovedtælleren, flytter læselinjen sig i opskriften.</string>
+    <string name="pattern_follow_explanation">Når sporing er slået til, flytter læselinjen sig, når du ændrer hovedtælleren.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Brug to kendte steder til at placere linjen i diagrammet.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
@@ -108,9 +108,9 @@
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Anden værdi for %1$s er %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_row">Flyt læselinjen til en kendt pind.</string>
+    <string name="pattern_calibration_position_row">Flyt læselinjen til en kendt række.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle neulekerrokselle. -->
-    <string name="pattern_calibration_position_other_row">Flyt læselinjen til en anden kendt pind.</string>
+    <string name="pattern_calibration_position_other_row">Flyt læselinjen til en anden kendt række.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle kierrokselle. -->
     <string name="pattern_calibration_position_round">Flyt læselinjen til en kendt omgang.</string>
     <!-- Vaakakohdistuksessa asetetaan viiva toiselle kierrokselle. -->

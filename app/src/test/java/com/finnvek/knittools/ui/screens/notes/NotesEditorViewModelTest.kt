@@ -98,7 +98,7 @@ abstract class NotesEditorTestFixture {
         draftStorage: NotesDraftStorage = mockk(relaxed = true),
         recoverableId: UUID? = null,
     ): NotesEditorViewModel {
-        coEvery { draftStorage.claimRecoverable(1L) } returns recoverableId
+        coEvery { draftStorage.claimRecoverable(1L, any()) } returns recoverableId
         return NotesEditorViewModel(repository, proManager, applicationScope, savedStateHandle, draftStorage)
             .also(editors::add)
     }
@@ -898,6 +898,30 @@ class NotesEditorDraftRecoveryTest : NotesEditorTestFixture() {
             runCurrent()
 
             assertEquals(edited, restored.uiState.value.notes)
+        }
+
+    @Test
+    fun `newer patch can recover against the disk base when another editor changed the project`() =
+        runTest {
+            val fileId = UUID.randomUUID()
+            val handle =
+                SavedStateHandle(
+                    mapOf(
+                        "projectId" to 1L,
+                        "notesDraftFileId" to fileId.toString(),
+                        "notesDraftRevision" to 2L,
+                        "notesDraftPatch" to requireNotNull(encodeNotesDraftPatch("Base", "Newest edit", 16_384)),
+                    ),
+                )
+            every { repository.observeProject(1L) } returns
+                flowOf(CounterProject(id = 1L, name = "Test", notes = "External edit", notesCreated = true))
+            val storage = mockk<NotesDraftStorage>(relaxed = true)
+            coEvery { storage.read(1L, fileId) } returns NotesDraft("Older edit", "Base", revision = 1L)
+            val editor = createEditor(handle, storage)
+            advanceUntilIdle()
+
+            assertEquals("Newest edit", editor.uiState.value.notes)
+            assertTrue(editor.uiState.value.saveFailed)
         }
 
     @Test

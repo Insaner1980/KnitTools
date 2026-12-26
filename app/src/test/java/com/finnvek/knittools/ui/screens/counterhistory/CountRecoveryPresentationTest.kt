@@ -185,6 +185,13 @@ class CountRecoveryPresentationTest {
         opened: Long? = null,
     ) = presentCountRecovery(current, events, photos, opened, format)
 
+    @Test
+    fun `history boundary survives a clock rollback after capture`() {
+        val rows = listOf(event(4, 42, 45, -2), event(3, 40, 42, 3))
+        val result = present(rows, project, listOf(photo.copy(historyIdAtCapture = 3L)))
+        assertEquals("3", result.recordedIncrease)
+    }
+
     private fun event(
         id: Long,
         before: Int,

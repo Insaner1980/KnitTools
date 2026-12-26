@@ -180,6 +180,7 @@ import com.finnvek.knittools.ui.platform.openExternalWebLink
 import com.finnvek.knittools.ui.screens.counter.CounterViewModel
 import com.finnvek.knittools.ui.screens.counter.CounterViewerEvent
 import com.finnvek.knittools.ui.theme.PatternViewerDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import com.finnvek.knittools.ui.theme.rememberPatternAnnotationRenderStyle
 import kotlinx.coroutines.NonCancellable
@@ -313,6 +314,26 @@ fun PatternViewerScreen(
     val hasCurrentRowMarker =
         rowMarkers.any { marker -> marker.row == counterState.counter.count && marker.page == currentPage }
     val hasPageRowMarkers = rowMarkers.any { marker -> marker.page == currentPage }
+    var confirmPageMarkerRemoval by remember(selectedDocument?.id, currentPage, selectedDocument?.rowMapping) {
+        mutableStateOf(false)
+    }
+    if (confirmPageMarkerRemoval && hasPageRowMarkers) {
+        ConfirmationDialog(
+            title = stringResource(R.string.pattern_clear_page_marks),
+            message = stringResource(R.string.delete_photo_confirm),
+            confirmText = stringResource(R.string.delete),
+            isDestructive = true,
+            onDismiss = { confirmPageMarkerRemoval = false },
+            onConfirm = {
+                confirmPageMarkerRemoval = false
+                counterViewModel.removePatternRowMarkersForPage(
+                    page = currentPage,
+                    documentId = selectedDocument?.id,
+                    documentRowMapping = selectedDocument?.rowMapping,
+                )
+            },
+        )
+    }
     val renderState =
         rememberPatternRenderState(
             patternUri = patternUri,
@@ -474,8 +495,8 @@ fun PatternViewerScreen(
     LaunchedEffect(documentState.isLoading, selectedDocument?.id, selectedDocument?.rowMapping) {
         if (!documentState.isLoading && activeCalibration == null) rowCalibrationState = null
     }
-    val landscapeCalibration =
-        activeCalibration != null && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val landscapeCalibration = activeCalibration != null && landscape
     val landscapeEntry = landscapeCalibration && activeCalibration.enteringNumber
     val imeOpen = landscapeEntry && WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var requestCalibrationFocus by remember { mutableStateOf(false) }
@@ -697,13 +718,7 @@ fun PatternViewerScreen(
                                 documentRowMapping = selectedDocument?.rowMapping,
                             )
                         },
-                        onClearReadingLinePageMarkers = {
-                            counterViewModel.removePatternRowMarkersForPage(
-                                page = currentPage,
-                                documentId = selectedDocument?.id,
-                                documentRowMapping = selectedDocument?.rowMapping,
-                            )
-                        },
+                        onClearReadingLinePageMarkers = { confirmPageMarkerRemoval = true },
                         onStartRowCalibration = {
                             readerFeedback = null
                             counterViewModel.setReadingLineEnabled(true, selectedDocument?.id)
@@ -832,7 +847,7 @@ fun PatternViewerScreen(
                         verticalReadingGuideXFraction = verticalGuidePreviewXFraction,
                         currentPage = currentPage,
                         viewportFocusRequest = viewportFocusRequest,
-                        revealReadingLineOnResize = landscapeEntry,
+                        revealReadingLineOnResize = landscape && selectedDocument?.readingLineEnabled == true,
                         annotationState = annotationState,
                         exportContext = exportContext,
                         annotationMode = annotationMode.active,
@@ -1305,6 +1320,7 @@ internal fun ProjectDocumentsSheet(
             },
             confirmButton = {
                 TextButton(
+                    colors = actionTextButtonColors(),
                     onClick = {
                         // Kenttään esitäytetään siistitty nimi; muuttamaton tallennus säilyttää alkuperäisen nimikkeen.
                         if (isDocumentRenameChange(renameText, prefilledLabel)) {
@@ -2544,6 +2560,7 @@ private fun PatternPageJumpDialog(
         },
         confirmButton = {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = { onConfirm((parsedPage ?: 1) - 1) },
                 enabled = isValidPage,
             ) {
@@ -2660,12 +2677,7 @@ private fun PatternViewerContent(
     val viewportFocusRequester = remember { FocusRequester() }
     val viewportStates = rememberSaveableStateHolder()
     BoxWithConstraints(modifier = modifier) {
-        val toolsMaxHeight =
-            if (state.annotationState.activeTool == PatternAnnotationTool.HIGHLIGHTER) {
-                maxHeight * PatternViewerDimens.HIGHLIGHTER_PALETTE_WINDOW_FRACTION
-            } else {
-                maxHeight / 2
-            }
+        val toolsMaxHeight = maxHeight / 2
         Column(modifier = Modifier.fillMaxSize()) {
             // Lukutilassa ohje täyttää näytön; työkalut näkyvät vain merkintätilassa.
             if (state.patternUri != null && state.annotationMode && annotationPageMatches) {
@@ -2926,6 +2938,7 @@ private fun PatternAnnotationViewModel.patternInputActions() =
         onEraseStroke = ::collectEraseHit,
         onSelectAnnotation = ::selectAnnotationAt,
         onCommitErase = ::commitEraseGesture,
+        onPlaceAnnotation = ::placeAnnotation,
     )
 
 internal fun PatternAnnotationViewModel.patternToolbarActions() =
@@ -2943,10 +2956,10 @@ internal fun PatternAnnotationViewModel.patternToolbarActions() =
         onDeleteSelected = ::deleteSelected,
         onBringSelectedForward = ::bringSelectedForward,
         onSendSelectedBackward = ::sendSelectedBackward,
-        onAddTextBox = { text, draftId -> addTextBox(text, draftId = draftId) },
-        onAddCallout = { title, description, symbol, draftId ->
-            addCallout(title, description, symbol, draftId = draftId)
-        },
+        onAddTextBox = { text, draftId -> savePlacement(draftId, text) },
+        onAddCallout = { title, description, draftId -> savePlacement(draftId, title, description) },
+        onCancelPlacement = ::cancelPlacement,
+        onSaveCalloutEdit = ::saveCalloutEdit,
         onAddChartTracker = ::addChartTrackerFromSelected,
         onEditText = ::editSelectedText,
         onCancelTextEdit = ::cancelTextEdit,

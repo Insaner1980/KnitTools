@@ -5,6 +5,7 @@ import android.icu.text.BreakIterator
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,6 +37,7 @@ import com.finnvek.knittools.ui.theme.KnitToolsTheme
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
 import com.finnvek.knittools.ui.theme.SizeChartDimens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,6 +69,40 @@ class SegmentedToggleTest {
 
         composeRule.onNodeWithText("Metric").assertIsSelected()
         composeRule.onNodeWithText("Imperial").assertIsNotSelected()
+    }
+
+    @Test
+    fun chartDirectionsDoNotBreakInsideWordsInNarrowDialog() {
+        val directions =
+            listOf(
+                R.string.pattern_annotation_chart_left_to_right,
+                R.string.pattern_annotation_chart_right_to_left,
+                R.string.pattern_annotation_chart_alternating,
+            )
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var labels by mutableStateOf(listOf("1", "2", "3"))
+        composeRule.setContent {
+            KnitToolsTheme {
+                Box(Modifier.widthIn(max = 246.dp)) {
+                    SegmentedToggle(options = labels, selectedIndex = 0, onSelect = {}, maxPillOptions = 2)
+                }
+            }
+        }
+        for (locale in listOf("en", "da", "de", "es", "fi", "fr", "it", "nb", "nl", "pt", "pt-BR", "sv", "ja", "ko")) {
+            val options = directions.map(context.localizedTestContext(locale)::getString)
+            composeRule.runOnIdle { labels = options }
+            for (title in options) {
+                val layouts = mutableListOf<TextLayoutResult>()
+                composeRule
+                    .onNodeWithText(title, useUnmergedTree = true)
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
+                val layout = layouts.single()
+                for (line in 0 until layout.lineCount - 1) {
+                    val end = layout.getLineEnd(line, visibleEnd = true)
+                    assertFalse("$locale: $title", title[end - 1].isLetter() && title[end].isLetter())
+                }
+            }
+        }
     }
 
     @Test

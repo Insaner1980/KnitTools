@@ -118,6 +118,22 @@ class CounterRepositoryMainCounterChangeTest {
         }
 
     @Test
+    fun `main undo cannot discard stitches added after a correction`() =
+        runTest {
+            val fixture = CorrectionFixture()
+            val repository = fixture.repository
+            val source = requireNotNull(fixture.snapshot()?.correctionSource)
+            assertTrue(repository.correctMainCounter(source, 4))
+            assertTrue(repository.observeCanUndo(7L).first())
+            fixture.project = fixture.project?.copy(stitchTrackingEnabled = true, stitchCount = 8, currentStitch = 3)
+            assertFalse(repository.observeCanUndo(7L).first())
+            assertFalse(repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+            assertEquals(4, fixture.project?.count)
+            assertEquals(3, fixture.project?.currentStitch)
+            assertTrue(repository.undoCountCorrection(7L, 9L, fixture.history.single().id, 4, confirmedStitches = 3))
+        }
+
+    @Test
     fun `undo rejects stale stitches invalid identities and damaged correction history`() =
         runTest {
             val fixture = CorrectionFixture()

@@ -99,8 +99,10 @@ class AuditPart12PhotoNoteUiTest(
                         .RoomDatabaseTransactionRunner(db),
                 )
             runBlocking {
-                db.counterProjectDao().insert(CounterProjectEntity(id = projectId, name = "Synthetic photo"))
-                repository.savePhoto(projectId, source.toUri(), 42, "a".repeat(99) + "\uD83D\uDE00")
+                db.counterProjectDao().insert(
+                    CounterProjectEntity(id = projectId, name = "Synthetic photo", count = 42),
+                )
+                repository.savePhoto(projectId, source.toUri(), "a".repeat(99) + "\uD83D\uDE00")
             }
             var photo by mutableStateOf(
                 runBlocking {

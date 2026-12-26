@@ -1,6 +1,7 @@
 package com.finnvek.knittools.ui.screens.pattern
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -17,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -48,12 +48,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.model.CalloutPayload
 import com.finnvek.knittools.domain.model.ChartColumnDirection
 import com.finnvek.knittools.domain.model.ChartCorner
 import com.finnvek.knittools.domain.model.ChartRowDirection
 import com.finnvek.knittools.domain.model.ChartTrackingMode
 import com.finnvek.knittools.domain.model.PatternAnnotationLimits
-import com.finnvek.knittools.domain.model.PatternCalloutSymbol
 import com.finnvek.knittools.domain.model.TextBoxPayload
 import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.LabeledTextField
@@ -85,7 +85,9 @@ internal data class PatternAnnotationToolbarActions(
     val onBringSelectedForward: () -> Unit,
     val onSendSelectedBackward: () -> Unit,
     val onAddTextBox: (String, String) -> Unit,
-    val onAddCallout: (String, String, PatternCalloutSymbol, String) -> Unit,
+    val onAddCallout: (String, String, String) -> Unit,
+    val onCancelPlacement: () -> Unit,
+    val onSaveCalloutEdit: (PatternAnnotationTextEdit, String, String) -> Unit,
     val onAddChartTracker: (PatternChartTrackerDraft, String) -> Unit,
     val onEditText: () -> Unit,
     val onCancelTextEdit: (PatternAnnotationTextEdit) -> Unit,
@@ -100,14 +102,6 @@ internal fun PatternAnnotationToolbar(
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    var showTextEditor by
-        rememberSaveable(state.owner, state.editableLayerId, state.currentPage, state.editableLayerVisible) {
-            mutableStateOf(false)
-        }
-    var showCalloutEditor by
-        rememberSaveable(state.owner, state.editableLayerId, state.currentPage, state.editableLayerVisible) {
-            mutableStateOf(false)
-        }
     var showChartTrackerEditor by rememberSaveable(
         state.owner,
         state.editableLayerId,
@@ -121,8 +115,6 @@ internal fun PatternAnnotationToolbar(
     }
     LaunchedEffect(state.savedDraftId, editorDraftId) {
         if (state.savedDraftId == editorDraftId) {
-            showTextEditor = false
-            showCalloutEditor = false
             showChartTrackerEditor = false
         }
     }
@@ -167,44 +159,28 @@ internal fun PatternAnnotationToolbar(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
             TOOL_ITEMS.forEach { item ->
-                val onClick: () -> Unit = {
-                    when (item.tool) {
-                        PatternAnnotationTool.TEXT -> {
-                            editorDraftId = UUID.randomUUID().toString()
-                            showTextEditor = true
-                        }
-
-                        PatternAnnotationTool.CALLOUT -> {
-                            editorDraftId = UUID.randomUUID().toString()
-                            showCalloutEditor = true
-                        }
-
-                        else -> {
-                            actions.onToolSelected(item.tool)
-                        }
-                    }
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                }
-                if (item.tool == PatternAnnotationTool.TEXT || item.tool == PatternAnnotationTool.CALLOUT) {
-                    AssistChip(
-                        onClick = onClick,
-                        enabled = state.editableLayerVisible,
-                        label = { Text(stringResource(item.labelRes)) },
-                        modifier = Modifier.heightIn(min = PatternAnnotationTokens.TOOL_TOUCH_TARGET),
-                    )
-                } else {
-                    FilterChip(
-                        selected = state.activeTool == item.tool,
-                        onClick = onClick,
-                        colors =
-                            FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.knitToolsColors.cardContainer,
-                                selectedContainerColor = cardContainerColor(selected = true),
-                            ),
-                        label = { Text(stringResource(item.labelRes)) },
-                        modifier = Modifier.heightIn(min = PatternAnnotationTokens.TOOL_TOUCH_TARGET),
-                    )
-                }
+                val needsPage = item.tool == PatternAnnotationTool.TEXT || item.tool == PatternAnnotationTool.CALLOUT
+                FilterChip(
+                    selected = state.activeTool == item.tool,
+                    border =
+                        if (state.activeTool == item.tool) {
+                            BorderStroke(2.dp, MaterialTheme.knitToolsColors.primaryReadable)
+                        } else {
+                            null
+                        },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.knitToolsColors.cardContainer,
+                            selectedContainerColor = cardContainerColor(selected = true),
+                        ),
+                    enabled = !needsPage || state.editableLayerVisible,
+                    onClick = {
+                        actions.onToolSelected(item.tool)
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    label = { Text(stringResource(item.labelRes)) },
+                    modifier = Modifier.heightIn(min = PatternAnnotationTokens.TOOL_TOUCH_TARGET),
+                )
             }
         }
         when (state.activeTool) {
@@ -221,6 +197,7 @@ internal fun PatternAnnotationToolbar(
 
             PatternAnnotationTool.HIGHLIGHTER -> {
                 PatternStrokeStyleControls(
+                    swatches = PatternAnnotationTokens.HIGHLIGHTER_PALETTE_ARGB,
                     selectedArgb = state.highlighterArgb,
                     strokeWidth = state.highlighterStrokeWidth,
                     pressureEnabled = false,
@@ -259,39 +236,57 @@ internal fun PatternAnnotationToolbar(
             AnnotationSelectionControls(actions)
         }
     }
-    if (showTextEditor) {
-        PatternTextEditorDialog(
-            isSaving = state.isSaving,
-            writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
-            writeFailureRes = R.string.pattern_annotation_write_failed,
-            onDismiss = { showTextEditor = false },
-            onConfirm = { text ->
-                actions.onAddTextBox(text, editorDraftId)
-            },
-        )
+    state.placement?.let { placement ->
+        key(placement.id) {
+            if (state.activeTool == PatternAnnotationTool.TEXT) {
+                PatternTextEditorDialog(
+                    isSaving = state.isSaving,
+                    writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
+                    writeFailureRes = R.string.pattern_annotation_write_failed,
+                    onDismiss = actions.onCancelPlacement,
+                    onConfirm = { actions.onAddTextBox(it, placement.id) },
+                )
+            } else if (state.activeTool == PatternAnnotationTool.CALLOUT) {
+                PatternCalloutEditorDialog(
+                    isSaving = state.isSaving,
+                    writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
+                    onDismiss = actions.onCancelPlacement,
+                    onConfirm = { title, description -> actions.onAddCallout(title, description, placement.id) },
+                )
+            }
+        }
     }
     state.textEdit?.let { edit ->
         key(edit) {
-            PatternTextEditorDialog(
-                initialText = (edit.annotation.payload as TextBoxPayload).text,
-                titleRes = R.string.pattern_annotation_edit_text,
-                isSaving = state.isSaving,
-                writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
-                textConflict = state.writeError == PatternAnnotationWriteError.TEXT_CONFLICT,
-                onDismiss = { actions.onCancelTextEdit(edit) },
-                onConfirm = { text -> actions.onSaveTextEdit(edit, text) },
-            )
+            when (val payload = edit.annotation.payload) {
+                is TextBoxPayload -> {
+                    PatternTextEditorDialog(
+                        initialText = payload.text,
+                        titleRes = R.string.pattern_annotation_edit_text,
+                        isSaving = state.isSaving,
+                        writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
+                        textConflict = state.writeError == PatternAnnotationWriteError.TEXT_CONFLICT,
+                        onDismiss = { actions.onCancelTextEdit(edit) },
+                        onConfirm = { text -> actions.onSaveTextEdit(edit, text) },
+                    )
+                }
+
+                is CalloutPayload -> {
+                    PatternCalloutEditorDialog(
+                        initial = payload,
+                        isSaving = state.isSaving,
+                        writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
+                        textConflict = state.writeError == PatternAnnotationWriteError.TEXT_CONFLICT,
+                        onDismiss = { actions.onCancelTextEdit(edit) },
+                        onConfirm = { title, description -> actions.onSaveCalloutEdit(edit, title, description) },
+                    )
+                }
+
+                else -> {
+                    Unit
+                }
+            }
         }
-    }
-    if (showCalloutEditor) {
-        PatternCalloutEditorDialog(
-            isSaving = state.isSaving,
-            writeFailed = state.writeError == PatternAnnotationWriteError.WRITE_FAILED,
-            onDismiss = { showCalloutEditor = false },
-            onConfirm = { title, description ->
-                actions.onAddCallout(title, description, PatternCalloutSymbol.NOTE, editorDraftId)
-            },
-        )
     }
     if (showChartTrackerEditor && state.chartCounterOptions.isNotEmpty()) {
         PatternChartTrackerDialog(
@@ -393,12 +388,26 @@ private fun PatternCalloutEditorDialog(
     onConfirm: (String, String) -> Unit,
     isSaving: Boolean,
     writeFailed: Boolean,
+    initial: CalloutPayload? = null,
+    textConflict: Boolean = false,
 ) {
-    var title by rememberSaveableText()
-    var description by rememberSaveableText()
+    var title by rememberSaveableText(initial?.title.orEmpty())
+    var description by rememberSaveableText(initial?.description.orEmpty())
     ScrollableFormDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
-        title = { Text(stringResource(R.string.pattern_annotation_callout_editor_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (initial ==
+                        null
+                    ) {
+                        R.string.pattern_annotation_callout_editor_title
+                    } else {
+                        R.string.pattern_annotation_edit_text
+                    },
+                ),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabeledTextField(
@@ -415,13 +424,17 @@ private fun PatternCalloutEditorDialog(
                     singleLine = false,
                     enabled = !isSaving,
                 )
-                if (writeFailed) Text(stringResource(R.string.pattern_annotation_write_failed))
+                if (textConflict) {
+                    Text(stringResource(R.string.pattern_annotation_text_conflict))
+                } else if (writeFailed) {
+                    Text(stringResource(R.string.pattern_annotation_write_failed))
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(title, description) },
-                enabled = (title.isNotBlank() || description.isNotBlank()) && !isSaving,
+                enabled = (title.isNotBlank() || description.isNotBlank()) && !isSaving && !textConflict,
             ) {
                 Text(stringResource(R.string.save))
             }
@@ -431,6 +444,29 @@ private fun PatternCalloutEditorDialog(
         },
     )
 }
+
+private fun ChartTrackingMode.firstIndex(): Int =
+    if (this == ChartTrackingMode.ACTIVE_ROW || this == ChartTrackingMode.ACTIVE_COLUMN) 1 else 0
+
+private fun ChartTrackingMode.indexCount(
+    rows: Int?,
+    columns: Int?,
+): Int {
+    if (rows == null || columns == null || !PatternAnnotationLimits.isValidChartDimensions(rows, columns)) return 0
+    return when (this) {
+        ChartTrackingMode.ACTIVE_ROW -> rows
+        ChartTrackingMode.ACTIVE_COLUMN -> columns
+        else -> rows * columns
+    }
+}
+
+@StringRes
+private fun ChartTrackingMode.indexLabel(): Int =
+    when (this) {
+        ChartTrackingMode.ACTIVE_ROW -> R.string.pattern_annotation_chart_active_row
+        ChartTrackingMode.ACTIVE_COLUMN -> R.string.pattern_annotation_chart_active_column
+        else -> R.string.pattern_annotation_chart_grid_start
+    }
 
 @Composable
 private fun PatternChartTrackerDialog(
@@ -442,7 +478,7 @@ private fun PatternChartTrackerDialog(
 ) {
     var rows by rememberSaveableText(DEFAULT_CHART_DIMENSION.toString())
     var columns by rememberSaveableText(DEFAULT_CHART_DIMENSION.toString())
-    var gridStartIndex by rememberSaveableText("0")
+    var gridStartIndex by rememberSaveableText("1")
     var rowDirection by rememberSaveable { mutableStateOf(ChartRowDirection.BOTTOM_TO_TOP) }
     var columnDirection by rememberSaveable { mutableStateOf(ChartColumnDirection.LEFT_TO_RIGHT) }
     var trackingMode by rememberSaveable { mutableStateOf(ChartTrackingMode.ACTIVE_ROW) }
@@ -451,14 +487,21 @@ private fun PatternChartTrackerDialog(
     var c2cOrigin by rememberSaveable { mutableStateOf(ChartCorner.BOTTOM_LEFT) }
     val validRows = rows.toIntOrNull()?.takeIf { it in 1..PatternAnnotationLimits.MAX_CHART_DIMENSION }
     val validColumns = columns.toIntOrNull()?.takeIf { it in 1..PatternAnnotationLimits.MAX_CHART_DIMENSION }
-    val validDimensions =
-        validRows != null &&
-            validColumns != null &&
-            PatternAnnotationLimits.isValidChartDimensions(validRows, validColumns)
-    val validGridStart = gridStartIndex.toIntOrNull()
+    val first = trackingMode.firstIndex()
+    val length = trackingMode.indexCount(validRows, validColumns)
+    val validDimensions = length > 0
+    val startLabel = stringResource(trackingMode.indexLabel())
+    val indexLabel =
+        if (validDimensions) {
+            stringResource(R.string.pattern_chart_index_range, startLabel, first, first + length - 1)
+        } else {
+            startLabel
+        }
+    val validGridStart = gridStartIndex.toIntOrNull()?.takeIf { it in first until first + length }?.minus(first)
     val dimensionError = if (validDimensions) null else stringResource(R.string.measurement_invalid_number)
     ScrollableFormDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
+        pinActions = true,
         title = { Text(stringResource(R.string.pattern_annotation_chart_setup_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -504,7 +547,12 @@ private fun PatternChartTrackerDialog(
                     choices = ChartTrackingMode.entries,
                     selected = trackingMode,
                     label = { mode -> stringResource(mode.trackingModeLabel()) },
-                    onSelected = { if (!isSaving) trackingMode = it },
+                    onSelected = {
+                        if (!isSaving && trackingMode != it) {
+                            trackingMode = it
+                            gridStartIndex = it.firstIndex().toString()
+                        }
+                    },
                 )
                 ChartChoiceRow(
                     choices = counterOptions.indices.toList(),
@@ -516,11 +564,9 @@ private fun PatternChartTrackerDialog(
                     value = gridStartIndex,
                     enabled = !isSaving,
                     onValueChange = { gridStartIndex = it },
-                    label = stringResource(R.string.pattern_annotation_chart_grid_start),
+                    label = indexLabel,
                     errorMessage =
-                        if (validGridStart ==
-                            null
-                        ) {
+                        if (validGridStart == null) {
                             stringResource(R.string.measurement_invalid_number)
                         } else {
                             null
@@ -587,6 +633,8 @@ private fun <T> ChartChoiceRow(
         options = choices.map { label(it) },
         selectedIndex = choices.indexOf(selected),
         onSelect = { onSelected(choices[it]) },
+        // Kolme pitkää nimeä rinnakkain katkaisi sanat keskeltä kapeassa dialogissa.
+        maxPillOptions = 2,
     )
 }
 
@@ -598,6 +646,7 @@ private fun PatternStrokeStyleControls(
     onArgbChange: (Int) -> Unit,
     onStrokeWidthChange: (Float) -> Unit,
     onPressureEnabledChange: (Boolean) -> Unit,
+    swatches: List<Int> = PatternAnnotationTokens.COLOR_PALETTE_ARGB,
     showPressureToggle: Boolean = true,
 ) {
     Row(
@@ -605,7 +654,7 @@ private fun PatternStrokeStyleControls(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.horizontalScroll(rememberScrollState()),
     ) {
-        PatternAnnotationTokens.COLOR_PALETTE_ARGB.forEach { argb ->
+        swatches.forEach { argb ->
             val selected = selectedArgb.rgbOnly() == argb.rgbOnly()
             val colorDescription =
                 stringResource(
@@ -617,17 +666,17 @@ private fun PatternStrokeStyleControls(
                     Modifier
                         .size(PatternAnnotationTokens.TOOL_TOUCH_TARGET)
                         .clip(CircleShape)
-                        .background(Color(argb))
                         .border(
                             width = if (selected) 3.dp else 1.dp,
                             color =
                                 if (selected) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onSurface
                                 } else {
                                     MaterialTheme.colorScheme.outline
                                 },
                             shape = CircleShape,
-                        ).selectable(
+                        ).background(Color(argb))
+                        .selectable(
                             selected = selected,
                             onClick = { onArgbChange(argb) },
                             role = Role.RadioButton,
@@ -700,6 +749,7 @@ private fun annotationColorLabel(argb: Int): Int =
         0x00D32F2F -> R.string.pattern_annotation_color_red
         0x001976D2 -> R.string.pattern_annotation_color_blue
         0x00388E3C -> R.string.pattern_annotation_color_green
+        PatternAnnotationTokens.HIGHLIGHTER_DEFAULT_ARGB.rgbOnly() -> R.string.pattern_annotation_color_light_yellow
         0x00FFC107 -> R.string.pattern_annotation_color_yellow
         else -> R.string.pattern_annotation_color_custom
     }

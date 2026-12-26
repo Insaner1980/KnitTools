@@ -22,7 +22,6 @@ import com.finnvek.knittools.domain.model.parseYarnCardIdsWithinLimits
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -31,8 +30,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private const val PHOTO_STAGING_TIMEOUT_MS = 120_000L
 
 @Singleton
 class YarnCardRepository
@@ -47,6 +50,7 @@ class YarnCardRepository
         private val proManager: ProManager? = null,
     ) {
         private val photoStorageMutex = Mutex()
+        private val photoStagingMutex = Mutex()
 
         internal suspend fun <T> withPhotoStorageLock(block: suspend () -> T): T =
             photoStorageMutex.withLock { block() }
@@ -166,47 +170,62 @@ class YarnCardRepository
             id: Long,
             sourceUri: Uri,
         ): Boolean =
-            photoStorageMutex.withLock {
-                val currentCard = dao.getCard(id) ?: return@withLock false
-                var unpublishedPhotoUri: String? = null
-                val copiedPhotoUri =
-                    try {
-                        withContext(ioDispatcher) {
-                            yarnPhotoStorage.copyPhoto(context, id, sourceUri).also { unpublishedPhotoUri = it }
-                        }
-                    } catch (failure: CancellationException) {
-                        unpublishedPhotoUri?.let { deleteAppOwnedPhoto(it) }
-                        throw failure
+            photoStagingMutex.withLock {
+                if (dao.getCard(id) == null) return@withLock false
+                var unpublished: String? = null
+                try {
+                    val copied =
+                        withTimeoutOrNull(PHOTO_STAGING_TIMEOUT_MS) {
+                            withContext(ioDispatcher) {
+                                yarnPhotoStorage.copyPhoto(context, id, sourceUri).also { unpublished = it }
+                            }
+                        } ?: throw IOException("Yarn photo transfer timed out")
+                    photoStorageMutex.withLock publish@{
+                        val current = dao.getCard(id) ?: return@publish false
+                        unpublished = null
+                        publishPhoto(id, copied, current.photoUri)
                     }
-                val updateResult = runCatching { dao.updatePhotoUri(id, copiedPhotoUri) }
-                updateResult.exceptionOrNull()?.let { failure ->
-                    withContext(ioDispatcher + NonCancellable) {
-                        val isUnreferenced =
-                            runCatching { dao.getCard(id)?.photoUri != copiedPhotoUri }.getOrDefault(false)
-                        if (isUnreferenced) deleteAppOwnedPhoto(copiedPhotoUri)
-                    }
-                    throw failure
+                } finally {
+                    unpublished?.let { deleteAppOwnedPhoto(it) }
                 }
-                val updated = updateResult.getOrThrow() > 0
-                if (updated) {
-                    deleteAppOwnedPhoto(currentCard.photoUri)
-                } else {
-                    deleteAppOwnedPhoto(copiedPhotoUri)
-                }
-                updated
             }
 
+        private suspend fun publishPhoto(
+            id: Long,
+            copiedPhotoUri: String,
+            previousPhotoUri: String,
+        ): Boolean {
+            val updateResult = runCatching { dao.updatePhotoUri(id, copiedPhotoUri) }
+            updateResult.exceptionOrNull()?.let { failure ->
+                withContext(ioDispatcher + NonCancellable) {
+                    val isUnreferenced =
+                        runCatching { dao.getCard(id)?.photoUri != copiedPhotoUri }.getOrDefault(false)
+                    if (isUnreferenced) deleteAppOwnedPhoto(copiedPhotoUri)
+                }
+                throw failure
+            }
+            val updated = updateResult.getOrThrow() > 0
+            if (updated) {
+                deleteAppOwnedPhoto(previousPhotoUri)
+            } else {
+                deleteAppOwnedPhoto(copiedPhotoUri)
+            }
+            return updated
+        }
+
         suspend fun pruneUnreferencedPhotoFiles(keepUris: Set<String> = emptySet()) {
-            photoStorageMutex.withLock {
-                val referencedPhotoUris =
-                    dao
-                        .getAllCards()
-                        .first()
-                        .map { card -> card.photoUri }
-                        .filter { photoUri -> photoUri.isNotBlank() }
-                        .toSet()
-                withContext(ioDispatcher) {
-                    yarnPhotoStorage.pruneUnreferencedPhotos(context, referencedPhotoUris + keepUris)
+            photoStagingMutex.withLock {
+                photoStorageMutex.withLock {
+                    val referencedPhotoUris =
+                        dao
+                            .getAllCards()
+                            .first()
+                            .map { card -> card.photoUri }
+                            .filter { photoUri -> photoUri.isNotBlank() }
+                            .toSet()
+                    withContext(ioDispatcher) {
+                        yarnPhotoStorage.pruneUnreferencedPhotos(context, referencedPhotoUris + keepUris)
+                    }
                 }
             }
         }

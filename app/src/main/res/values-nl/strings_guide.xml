@@ -1,0 +1,1232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">Projecten openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">Instellingen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">Project maken</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">Tools openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">Back-up en herstel openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">Projectpagina openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">Teller openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">Opgeslagen patronen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Ravelry openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">Mijn garen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">Voortgangsfoto\'s openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">Inzichten openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">Maten en stekenproef openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">Meerderen / minderen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">Opzetcalculator openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">Garencalculator openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">Bibliotheek openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">Naaldmaten openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">Maattabellen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">Afkortingen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">Diagramsymbolen openen</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">KnitTools Pro openen</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">Zoeken in de handleiding</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">Zoekopdracht wissen</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">Zoekresultaten</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">Probeer een kortere zoekterm of ga terug naar de onderwerpen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">Alle onderwerpen</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">Zie ook</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">Volgende</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">Kies een teller</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">Gebruiken en bewerken</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">Vergelijk de tellers aan de hand van voorbeelden</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">Tel je afgemaakte granny squares</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">Volg een herhaling van vier toeren</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">Volg het meerderen of minderen bij een mouw</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">Herhaal toer 15–22 zes keer</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">Een herhaling van vier toeren</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">Gebruik voor de strepen een aparte teller. De hoofdteller blijft het totale aantal toeren bijhouden.</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">Maak een teller voor strepen</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">Groen</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">Oranje</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">Je hebt twee groene toeren af. Ga verder met oranje.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">Twee toeren in groen, twee in oranje</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">Afgemaakte toer</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">Tellerstand</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">Het gemarkeerde pictogram opent de instellingen van de leeslijn. Met de lijn houd je bij waar je bent.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">Start om 18.00 uur en stop om 18.45 uur. Sla de 45 minuten op in je statistieken, verwerp de sessie of laat de tijd doorlopen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">Elke bol weegt 100 g en bevat 200 m. Als je drieënhalf van de vijf bollen hebt gebruikt, heb je nog 1,5 bol over: 150 g of 300 m.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">Met Ongedaan maken krijg je de vorige waarde terug, ook als je de stapgrootte hebt gewijzigd.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">Tel twee toeren met één tik.</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">Tel elke afgemaakte toer. De ring tussen de knoppen toont de stapgrootte.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">Koppel een diagram aan een teller. In dit voorbeeld volg je een diagram van 9 rijen en 16 kolommen van onder naar boven.</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">Markeer in een patroon met meerdere maten de aantallen voor jouw maat.</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">Bekijk het voorbeeld</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">Je hebt een actief project nodig. Wil je er nu een maken?</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">sok sokken kous kousen hiel hielen hielflap hielpand</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">bol bollen bolletje streng strengen knot wol garenverbruik hoeveel garen genoeg garen looplengte</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">lijn lijnen leeslijn liniaal leesliniaal regel toer markeren plek in patroon</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">foto foto’s fotos afbeelding afbeeldingen plaatje plaatjes camera</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">nieuwe telefoon andere telefoon mobiel toestel overstappen overzetten verhuizen back-up backup reservekopie</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">fout aantal verkeerd getal verkeerde stand verkeerd geteld vergist telfout corrigeren herstellen</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">herhaling herhalingen herhalen patroonherhaling rapport</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">widget widgets startscherm beginscherm</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">Waarom kan ik geen tweede project maken?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">Waarom telt de teller twee toeren tegelijk?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">Waarom staat de herhalende teller weer op één?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">Waarom volgt mijn extra teller de hoofdteller niet?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">Waarom gaat de pdf op de verkeerde plek open?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">Waarom kan ik eerdere aantekeningen in de pdf niet bewerken?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Waarom moet ik opnieuw inloggen bij Ravelry?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">Waarom verandert de hoeveelheid in mijn garenvoorraad niet?</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">Ik ben vergeten de tijd te stoppen. Wat nu?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">Hoe zet ik mijn projecten over naar een nieuwe telefoon?</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">Raak ik mijn projecten kwijt als de proefperiode afloopt?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">Waarom is mijn Pro-aankoop niet actief?</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">Kan ik KnitTools offline gebruiken?</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">De gratis versie heeft plaats voor één actief project. Voltooi een project dat klaar is voordat je aan een nieuw project begint.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">Elk document heeft zijn eigen pagina en leeslijn. Controleer of je het juiste document hebt geopend en spring zo nodig naar een bladwijzer.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">Als je sessie is verlopen, kan Ravelry je vragen opnieuw in te loggen. Doe dat op de website van Ravelry.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">Toeren tellen en opgeslagen pdf’s lezen kan ook offline. Voor weblinks en Ravelry heb je internet nodig.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">Ben je vergeten te stoppen, controleer dan de tijd voordat je opslaat. Verwijder een onjuiste sessie of verbeter de duur als ernaar wordt gevraagd.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">Zet de koppeling aan voordat je de nieuwe teller opslaat.</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">Tik na elke toer op plus bij de streepteller.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">Strepen</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">Begin een mouw met 40 steken en meerder elke zesde toer twee steken. De teller laat ook het nieuwe aantal steken zien.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">Elke herhaling telt acht toeren. Zes herhalingen zijn samen 48 toeren.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">Tel de vierkantjes van een deken met een losse teller.</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">Verwijder een teller pas als je de stand niet meer nodig hebt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">Kies een teller die past bij wat je wilt tellen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">Brei alle steken recht.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">Brei alle steken averecht.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">Gestreepte sokken</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">Steken</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">Lengte</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">Voegt de tijd en voortgang toe aan je statistieken.</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">Stopt de tijd zonder de sessie op te slaan.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">Je werkt verder terwijl de tijd doorloopt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">Voorbeeld</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">Eerste toer van de volgende herhaling</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">Loopt de lijn niet meer gelijk met de toeren, stel hem dan af op twee toeren. Hier zie je beide posities samen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">De leeslijn volgt de hoofdteller in de pdf-lezer van het project zodra je dat hebt aangezet.</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitTools helpt je toeren te tellen, patronen te lezen en je voortgang bij te houden.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">Maak voor elk nieuw werk een project. Patroon en garen kun je later toevoegen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">Begin met de toeren die al klaar zijn. Het doel is het totale aantal toeren van het project.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">Als je stylus drukgevoelig is, wordt de lijn dikker als je harder drukt en dunner als je zachter drukt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">Voor het patroon heb je 1.250 meter garen nodig. Elke bol van 100 g bevat 210 meter.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">Gebruik Rondes als je in het rond breit of haakt. Je kunt de eenheid ook zelf een naam geven.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">Je kunt ook een deel van een bol invullen. Een halve bol is 0,5.</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">Werk je in het rond, dan loopt de laatste tussenruimte door tot het begin van de ronde. Werk je heen en weer, controleer dan beide kanten.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">Aan je nieuwste voortgangsfoto herken je het project in de lijst.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">Geef elke teller een naam als je twee dingen tegelijk bijhoudt.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">Kies afwisselende richting als je de vakjes om en om van rechts naar links en van links naar rechts leest. Volg je een hele rij of kolom, dan kies je bij welke je begint.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">Gebruik hetzelfde patroon voor meerdere projecten. Elk project heeft zijn eigen aantekeningen.</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">Aan de slag</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">Je eerste project en de toerenteller</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">Zo begin je</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">Kies breien, haken of allebei.\nKies wat je wilt bijhouden of sla de introductie over.\nKies **Verder met de gratis versie**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">Je ziet de introductie maar één keer. De proefperiode begint alleen als je daar zelf voor kiest.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">Probeer de teller uit</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">Kies **Probeer de teller**.\nTik twee keer op + en kijk wat KnitTools onthoudt.\nVerlaag de stand met min en ga verder met de introductie.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">Je ziet dit alleen als je KnitTools voor het eerst opent. De proefteller verandert niets aan je eigen projecten.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">Privacy instellen bij het eerste gebruik</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">Kies apart of je gebruiksgegevens en crashrapporten wilt delen.\nKies **Doorgaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">Dit wordt gevraagd als je de app voor het eerst opent. Je kunt je keuzes later aanpassen bij Instellingen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">Project maken</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">Tik op **Projecten**.\nTik op **Nieuw project**.\nVul **Gestreepte sokken** in bij **Projectnaam**.\nKies **Breien** of **Haken**.\nTik op **Project maken**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">Begin bij nul of vul in hoeveel toeren je al hebt gemaakt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">Een werk toevoegen waaraan je al bezig bent</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">Tik op **Projecten**.\nTik op **Nieuw project**.\nGeef het project een naam en kies de techniek.\nVul **24** in bij **Al gemaakte toeren**. Kies bij een haakproject, bijvoorbeeld een mandje, **Haken** en vul **24** in bij **Al gemaakte rondes**.\nKies **Meer opties**.\nVul **60** in bij **Doel (optioneel)**.\nTik op **Project maken**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">Ga verder met toer of ronde 25. Je hebt er nog 36 te gaan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">Projectpagina en teller</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">Tik op **Projecten**.\nTik op de naam van het project om de details te bekijken.\nTik op de knop om verder te gaan als je de teller wilt openen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">Als je op een project tikt, opent de projectpagina met je patroon, garen, notities en foto’s. De knop om verder te gaan opent de teller.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">De vijf tabbladen</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">Bij **Projecten** volg je je werk en bij **Bibliotheek** vind je patronen, garen en foto’s.\nRekenhulpen vind je bij **Tools**, je werktijd bij **Inzichten** en back-ups bij **Instellingen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">Kies **Zo gebruik je KnitTools** bij **Instellingen** om terug te gaan naar deze handleiding. De handleiding en de rekenhulpen werken offline.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">Waar worden mijn gegevens bewaard?</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">Tik op **Instellingen**.\nKies **Back-up en herstel**.\nKies **Back-up exporteren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">Je projecten staan op je telefoon. Bewaar een kopie op een andere plek voordat je van telefoon wisselt.</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">Projecten en mappen</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">Projecten ordenen en voltooien</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">Projectdetails bewerken</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik rechtsboven op de drie puntjes.\nKies **Details bewerken**.\nVul **Projectnaam** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">Je kunt per project de techniek wijzigen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">Label hoofdteller</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik rechtsboven op de drie puntjes.\nKies **Details bewerken**.\nKies de eenheid bij Label hoofdteller.\nKies **Aangepast**.\nVul **Vierkantjes** in bij **Aangepast label**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">Kies toeren, rondes, herhalingen of een eigen naam.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">Je project inrichten</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">Tik op **Projecten**.\nTik op de naam van je eerste project.\nKies **Stel een doel in**, **Voeg je patroon toe**, **Voeg het garen toe dat je gebruikt** of **Houd werktijd bij**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">De stappen zijn niet verplicht. De lijst verschijnt alleen bij je eerste project. Kies **Verbergen** in het menu van de lijst om hem weg te halen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">Een project voltooien</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik rechtsboven op de drie puntjes.\nKies **Voltooien**.\nBevestig dat het project klaar is. Loopt de tijd nog, kies dan of je de sessie wilt opslaan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">Voltooide projecten staan onderaan in **Alle projecten** als **Voltooide tonen** aanstaat.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">Een project opnieuw activeren</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nKies **Alle projecten**.\nControleer bij **Meer opties** of **Voltooide tonen** aanstaat.\nTik op de naam van het project.\nTik rechtsboven op de drie puntjes.\nKies **Opnieuw activeren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">De gratis versie heeft plaats voor één actief project. Voltooi zo nodig eerst je andere project.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">Een project verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik rechtsboven op de drie puntjes.\nKies **Verwijderen**.\nControleer de naam voordat je bevestigt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">Maak eerst een back-up. Als je een project verwijdert, raak je ook de notities en werksessies ervan kwijt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">Projecten sorteren</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">Tik op **Projecten**.\nTik op **Meer opties**.\nKies **Sorteren op**.\nKies **Laatst bijgewerkt**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">Je kunt ook sorteren op naam of aanmaakdatum.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">Map maken</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nKies **Map maken**.\nVul **Sokken** in bij **Mapnaam**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">Nieuwe projecten komen in de gekozen map.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">Naam en volgorde van mappen</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nOpen het menu naast de map.\nKies **Map hernoemen**.\nTyp de nieuwe naam en sla die op.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">In hetzelfde menu kun je ook Eerder verplaatsen of Later verplaatsen kiezen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">Naar map verplaatsen</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">Tik op **Projecten**.\nHoud het project ingedrukt.\nKies **Verplaatsen**.\nKies een map of haal het project uit de map.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">Je kunt één project ook verplaatsen via het menu op de projectpagina: kies **Naar map verplaatsen**. Zonder map toont alleen projecten die niet in een map staan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">Projecten per map bekijken</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nKies **Zonder map**.\nOpen de mappenlijst opnieuw als je weer alle projecten wilt zien.\nKies **Alle projecten**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">Het mapfilter geldt alleen voor het tabblad Projecten. Zonder map toont projecten die niet in een map staan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">Projecten selecteren</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">Tik op **Projecten**.\nTik op **Meer opties**.\nKies **Projecten selecteren**.\nTik op losse projecten of selecteer alle zichtbare projecten.\nKies **Verplaatsen**, **Voltooien** of **Verwijderen**. Controleer je selectie voordat je bevestigt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">Je kunt alleen zichtbare projecten selecteren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">Map verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nOpen het menu naast de map.\nKies **Map verwijderen**.\nTik op **Verwijderen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">Alleen de map wordt verwijderd. De projecten blijven bestaan en staan daarna niet meer in een map.</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">Toeren- en rondeteller</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">Stapgrootte, doel en ongedaan maken</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">Knoppen van de hoofdteller</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de oranje plus of op het grote getal als je een toer af hebt.\nDe groene min trekt één stap af.\nWerk je in het rond, dan tel je een afgemaakte ronde op dezelfde manier.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">Met de gele pijl maak je de laatste wijziging ongedaan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">Twee toeren tegelijk</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de ring tussen de knoppen.\nKies **2**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">Vanaf 24 ga je met plus naar 26 en met min naar 22. Kies 1 om weer per toer te tellen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">Eigen aantal</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de ring tussen de knoppen.\nVul **3** in bij **Eigen aantal**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">De ring ×1 tussen de knoppen bepaalt hoeveel er per tik bij komt of af gaat. Je kunt per project een waarde van 1 tot en met 99 kiezen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">Fouten ongedaan maken</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik voor elke wijziging die je wilt terugdraaien één keer op de gele pijl.\nControleer ook de gekoppelde tellers.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">Min legt een nieuwe verlaging vast. Ongedaan maken zet de vorige waarde terug.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">Stel een doel in</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de eenheid boven het grote getal.\nVul je doel in en sla het op.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">Als je het doel haalt of voorbijgaat, kun je het project voltooien. Wil je het doel weghalen, tik dan opnieuw op de eenheid en kies **Doel verwijderen**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">Tellergeschiedenis</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Tellergeschiedenis**.\nBen je de tel kwijt? Open **De tel kwijt?** en vergelijk je werk met de laatste foto en de wijzigingen sindsdien.\nAls je **Tellerstand corrigeren** ziet, vul je bij **Nieuwe tellerstand** de juiste waarde in. Controleer de gekoppelde tellers en tik op **Opslaan**. De huidige stekenteller gaat terug naar nul.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">Vergelijk de getallen aan weerszijden van de pijl. De geschiedenis toont het tijdstip en de wijziging.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">Teller resetten</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Teller resetten**.\nKies **Resetten**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">De teller gaat terug naar nul. Gekoppelde tellers veranderen met hetzelfde aantal en ook het aantal getelde steken gaat naar nul. Met de gele pijl draai je dit terug.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">Steken tellen</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Steken per toer** en vul **60** in. Tel je rondes, kies dan **Steken per ronde**.\nTik op **Opslaan**.\nTik rechtsboven op de drie puntjes.\nKies **Steken bijhouden**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">Voor het tellen van steken zijn er aparte plus- en minknoppen. Bij elke nieuwe toer begint de stekentelling opnieuw. Wil je het ingestelde aantal weghalen, open dan **Steken per toer** en tik op **Verwijderen**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">Herhalingen tellen met de kleine teller</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTel je afgemaakte herhalingen met de knoppen van de kleine teller.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">Deze teller verander je zelf. Maak een teller met een eigen naam als je een vaste tussenafstand nodig hebt.</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">Extra tellers</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">Herhalen, meerderen en minderen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">Welke teller heb ik nodig?</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Tellers**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">Houd naast de hoofdteller herhalingen, meerderingen en minderingen of een reeks toeren bij.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">Optellen</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul **Vierkantjes** in bij **Naam**.\nKies **Optellen**.\nVul **1** in bij **Stapgrootte**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">Tel er één bij op voor elke granny square die af is.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">Herhalende teller</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul **Strepen** in bij **Naam**.\nKies **Herhalend**.\nVul **4** in bij **Herhaal elke**.\nLaat de koppeling uit als je de strepen zelf wilt tellen.\nVul **1** in bij **Stapgrootte**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">De nieuwe teller staat onder de hoofdteller.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">Zo houd je de strepen bij</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">Zie je **4 van 4**, ga dan weer verder met groen. Laat de teller staan zoals hij staat.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">Bij de vijfde tik begint de teller vanzelf aan een nieuwe herhaling.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">Meerderen en minderen</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul **Mouw** in bij **Naam**.\nKies **Vormgeven**.\nVul **40** in bij **Beginaantal steken**.\nVul **2** in bij **Te meerderen/minderen steken**.\nVul **6** in bij **Meerderen/minderen elke N telstappen**.\nTik op **Opslaan**.\nTik na elke toer op plus bij de teller Mouw. Is die aan de hoofdteller gekoppeld, dan hoef je alleen de hoofdteller te veranderen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">Tel je de zesde toer van de mouw, dan toont de teller 6 van 6 en 42 steken. Meerder twee steken. Na de volgende zes toeren zijn het er 44. Vul een negatief getal in als je wilt minderen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">Herhaalde sectie</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul **Mouw** in bij **Naam**.\nKies **Herhaalde sectie**.\nVul **15** in bij **Beginstand**.\nVul **22** in bij **Eindstand**.\nVul **6** in bij **Totaal aantal herhalingen**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">De sectie volgt de hoofdteller rechtstreeks. Je hoeft hem niet te koppelen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">Een extra teller maken</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul **Naam** in.\nKies het soort teller en de stapgrootte.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">Geef elke teller een duidelijke naam.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">Een teller aan de hoofdteller koppelen</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nTik op **Teller toevoegen**.\nVul een naam in en kies het soort teller.\n**Herhaalde sectie** volgt de hoofdteller automatisch. Schakel bij andere typen **Gekoppelde teller** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">Verandert de hoofdteller, dan verandert de gekoppelde teller mee. Ongedaan maken draait ook die wijziging terug.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">Meerdere tellers tegelijk gebruiken</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Tellers**.\nGa terug naar de teller en voeg er nog een toe met een eigen naam.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">Gebruik voor de mouwen en het lijf aparte tellers als je daar niet even snel mee opschiet.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">Naam wijzigen, resetten of verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de drie puntjes bij de extra teller waarvan je de naam wilt wijzigen. Een herhaalde sectie kun je alleen verwijderen.\nKies **Naam wijzigen**.\nVul **Naam** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">In het menu van een extra teller kun je hem ook resetten of verwijderen. Verwijderen kun je niet ongedaan maken.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">Patronen en documenten</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">PDF importeren</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de projectpagina op Toevoegen naast de kop voor het patroon.\nKies **PDF importeren**.\nKies een pdf op je telefoon.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">Een pdf open je in KnitTools ook offline. Een webpatroon opent op de oorspronkelijke website. Je vindt ze allebei bij Opgeslagen patronen in de Bibliotheek.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Importeren uit Drive of Dropbox</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de projectpagina op Toevoegen naast de kop voor het patroon.\nKies **Importeren uit Drive of Dropbox**.\nOpen het zijmenu van de bestandskiezer en kies de cloudopslag en de pdf.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">De app importeert een kopie. Latere wijzigingen worden niet automatisch gesynchroniseerd.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">Een pdf delen vanuit een andere app</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">Open of deel de pdf in je bestandsbeheerder en kies KnitTools.\nControleer de titel en kies een project of de bibliotheek.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">Je kunt daar ook meteen een nieuw project beginnen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">Een patroon aan een project koppelen</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">Tik op **Bibliotheek**.\nKies **Opgeslagen patronen**.\nTik op het patroon dat je wilt gebruiken.\nKies **Aan project koppelen**.\nKies een project uit de lijst.\nKies je een nieuw webpatroon voor een project dat al een patroon heeft, bevestig dan dat je de patroongegevens wilt vervangen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">Als je een webpatroon vervangt, veranderen alleen de patroongegevens. De pdf’s van het project blijven staan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">Webpatroon toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">Tik op **Bibliotheek**.\nKies **Opgeslagen patronen**.\nKies **Webpatroon toevoegen**.\nVul **Patroonnaam** in.\nVul **Websiteadres** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">Een webpatroon is een link. Om het te lezen heb je meestal internet nodig.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">Een link delen met KnitTools</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">Deel vanuit je browser één webadres met KnitTools.\nControleer de naam en het adres voordat je opslaat.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">Is het patroon al opgeslagen, open het dan in de bibliotheek.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">Webpatroon bewerken</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">Tik op **Bibliotheek**.\nKies **Opgeslagen patronen**.\nKies een webpatroon en open het menu ervan.\nKies **Webpatroon bewerken**.\nVul **Patroonnaam** in.\nVul **Websiteadres** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">Wil je de link verwijderen, open dan het menu van het webpatroon en kies **Webpatroon verwijderen**. Controleer de naam voordat je bevestigt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">Een webpatroon loskoppelen</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de naam van het webpatroon.\nOpen het menu naast het document.\nKies **Ontkoppelen**.\nTik op **Ontkoppelen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">De pdf’s van het project blijven staan als je een webpatroon vervangt of loskoppelt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">Nog een document toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">Tik op **Projecten**.\nTik op de naam van het project.\nKies **Documenten beheren**.\nKies **Toevoegen**.\nKies **PDF importeren**.\nKies nog een bestand en open het vanuit de lijst.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">Documenten beheren verschijnt zodra het project een eerste pdf heeft. Een project kan meerdere pdf’s hebben en elke pdf onthoudt zijn eigen pagina.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">Als hoofdpatroon instellen</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">Tik op **Projecten**.\nTik op de naam van het project.\nKies **Documenten beheren**.\nOpen het menu naast het document.\nKies **Als hoofdpatroon instellen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">In het menu kun je ook de naam of de plaats van het bestand wijzigen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">De naam van een document wijzigen</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">Tik op **Projecten**.\nTik op de naam van het project.\nKies **Documenten beheren**.\nOpen het menu naast het document.\nKies **Naam wijzigen**.\nTyp de nieuwe naam en sla die op.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">De naam verandert alleen in dit project.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">Een document uit een project verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">Tik op **Projecten**.\nTik op de naam van het project.\nKies **Documenten beheren**.\nOpen het menu naast het document.\nKies **Verwijderen**.\nTik op **Verwijderen** om te bevestigen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">Verwijder je het hoofdpatroon, dan komt er een ander document voor in de plaats als er nog een is.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">Patroonfoto maken</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de projectpagina op Toevoegen naast de kop voor het patroon.\nKies **Patroonfoto maken**.\nFotografeer de hele pagina bij goed licht en bevestig de foto.\nBekijk de pagina’s voordat je de pdf maakt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">Fotografeer de pagina’s, dan maakt KnitTools er een pdf van.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">Afbeeldingen kiezen</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de projectpagina op Toevoegen naast de kop voor het patroon.\nKies **Afbeeldingen kiezen**.\nKies maximaal 20 afbeeldingen. Verwijder pagina’s die je niet nodig hebt of wijzig de volgorde met de pijlen.\nTik op een pagina voor een voorbeeld. Kies zo nodig **Afbeelding rechtzetten**, pas de hoek aan en tik op **Toepassen**.\nKies **Patroon-PDF maken**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">Een afbeelding mag maximaal 25 MiB groot zijn en alle afbeeldingen samen maximaal 200 MiB. Kies **Conversie annuleren** om het omzetten te stoppen. Verlaat je de pagina en kies je **Afbeeldingen verwijderen**, dan worden de gekozen pagina’s uit het concept verwijderd.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Importeren uit Ravelry</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">Tik op **Tools**.\nKies **Ravelry**.\nLog in op de website van Ravelry en zoek het patroon op in je bibliotheek.\nDownload de pdf en kies een project of de bibliotheek.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">Je kunt ook beginnen in het patroongedeelte van het project: kies **Toevoegen** en dan **Importeren uit Ravelry**. Mislukt het downloaden, controleer dan of je een pdf hebt gekozen. Kopen doe je in een externe browser. Ga daarna terug en download de pdf.</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">Pdf-lezer en leeslijn</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">De teller volgen, kalibreren en bladwijzers</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">Een patroon lezen</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nBlader met de pijlen onderaan. Knijp om te zoomen en dubbeltik om de weergave te herstellen.\nGebruik tijdens het lezen de teller onderaan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">De pdf van het project onthoudt welke pagina je het laatst open had.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">Ga naar pagina</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik rechtsboven op de drie puntjes.\nKies **Ga naar pagina**.\nVul **5** in bij **Paginanummer**.\nKies **Ga**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">Als je zelf bladert, wordt Volg hoofdteller gepauzeerd.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">De leeslijn tonen en verplaatsen</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Leeslijn tonen**.\nSleep de lijn aan de greep naar de toer die je leest.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">In hetzelfde menu kun je de lijn verbergen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">Hoe volgt de lijn de teller?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nIs de lijn verborgen, toon hem dan en open het menu opnieuw.\nKies **Volg hoofdteller**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">Verplaats je de lijn zelf, dan volgt hij de teller niet meer. In het menu van de leeslijn kun je terug naar de huidige stand.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">Verticale hulplijn tonen</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Verticale hulplijn tonen**.\nSleep de hulplijn naar de kolom.\nOpen hetzelfde menu opnieuw en kies Verticale hulplijn centreren als je de hulplijn in het midden wilt zetten.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">In hetzelfde menu kun je de verticale hulplijn centreren of verbergen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">Een tellermarkering toevoegen of verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nZet de lijn bij de huidige toer en open het menu van de leeslijn.\nKies de optie waarmee je de huidige stand hier markeert.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">Staat de markering verkeerd, ga dan terug naar die pagina en die stand. Open het menu van de leeslijn en kies **Tellermarkering wissen**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">Tellermarkeringen op pagina wissen</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nControleer of je op de juiste pagina bent.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Tellermarkeringen op pagina wissen**. Controleer de pagina voordat je met **Verwijderen** bevestigt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">Je kunt dit niet ongedaan maken. Tellermarkeringen op andere pagina’s en je aantekeningen in de pdf blijven staan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">De leeslijn op twee punten kalibreren</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Lijn twee toeren uit**.\nZet de lijn op toer 10. Controleer het getal.\nVul **10** in bij **Nummer van de eerste toer**.\nTik op **Volgende**.\nZet de lijn op dezelfde pagina op toer 18.\nVul **18** in bij **Nummer van de tweede toer**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">Staan de toeren op gelijke afstand, dan berekent KnitTools de posities tussen de twee markeringen. Loopt het patroon door op een andere pagina, stel de lijn daar dan opnieuw af op twee toeren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">Bladwijzer toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik onderaan op het bladwijzerpictogram.\nKies **Bladwijzer toevoegen**.\nVul **Hiel** in bij **Naam van bladwijzer**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">Een bladwijzer brengt je naar een plek zonder de teller te veranderen. Een tellermarkering bepaalt waar de leeslijn bij een bepaalde stand moet staan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">Bladwijzers gebruiken</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Bladwijzers**.\nTik op de naam of ga met de pijlen naar de vorige of volgende bladwijzer.\nIn het menu van de bladwijzer kun je de naam wijzigen of hem verwijderen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">Spring je naar een bladwijzer, dan volgt de lijn de teller niet meer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">Hoe werkt de leeslijn in de bibliotheek?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">Tik op **Bibliotheek**.\nKies **Opgeslagen patronen**.\nTik op een patroon en kies **Patroon openen**.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Leeslijn tonen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">In de bibliotheek verplaats je de lijn en de hulplijn zelf. Bladwijzers en een lijn die de teller volgt, horen bij een project.</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">Aantekeningen en diagrammen in pdf’s</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">Tekenen, diagrammen en pdf’s exporteren</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">Tekenen met de pen</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies **Pen**.\nKies de kleur en de lijndikte. Teken met je vinger of een stylus.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">Voor drukgevoeligheid heb je een geschikte stylus nodig.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">Jouw maat markeren</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies **Markeerstift**.\nKies **Geel**. Met **Verticaal** blijft de streep in één kolom, met **Horizontaal** in één rij. Met **Vrij** teken je in elke richting.\nVeeg over de aantallen voor jouw maat. Maak de laatste streep zo nodig ongedaan.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">Voor maat M in het voorbeeld zet je 44 steken op en brei je 6 cm boordsteek.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">Gum</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies **Gum**.\nRaak een aantekening aan om hem uit te gummen. In de bovenste balk kun je dit ongedaan maken.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">In het menu kun je al je aantekeningen op de pagina verwijderen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">Tekst toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies **Tekst**.\nTik op de plek op de pagina waar je de tekst wilt hebben.\nTyp de tekst en tik op **Opslaan**.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">Wil je de tekst later aanpassen, tik dan in de markeermodus op **Selecteren**, tik op de tekst en kies **Tekst bewerken**. Sla je wijzigingen op.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">Een notitie op de pagina zetten</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies **Notitie**.\nTik op de plek op de pagina waar je de notitie wilt hebben.\nVul een titel en een beschrijving in. Tik op **Opslaan**.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">Je kunt de notitie later bewerken. Tik in de markeermodus op **Selecteren**, tik op de notitie en kies **Tekst bewerken**. Pas de titel of beschrijving aan en sla op.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">Lijnen en vormen</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nKies een lijn, pijl, rechthoek of ellips.\nSleep van het beginpunt naar het eindpunt.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">Zie je het gereedschap dat je zoekt niet, veeg dan zijwaarts over de werkbalk.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">Een aantekening in de pdf bewerken</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nTik op **Selecteren**.\nTik op je aantekening. Verplaats hem met de pijlen of wijzig de grootte.\nKies **Klaar**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">Je kunt de selectie ook dupliceren, verwijderen of voor of achter andere aantekeningen zetten.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">Een aantekening in de pdf dupliceren</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nTik op **Selecteren**.\nTik op je aantekening.\nKies **Dupliceren**.\nVerplaats de kopie met de pijlknoppen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">Overlappen aantekeningen elkaar, dan kun je de geselecteerde naar voren of naar achteren zetten.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">Alle aantekeningen op een pagina wissen</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nOpen het menu met aantekengereedschap.\nKies **Aantekeningen op pagina wissen**.\nControleer de pagina voordat je bevestigt.\nMet de pijlen op de werkbalk maak je een wijziging ongedaan of voer je hem opnieuw uit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">Al je aantekeningen op de pagina worden verwijderd. Je kunt dit ongedaan maken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">Een diagram aan een teller koppelen</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">Open de pdf van het project en tik op **Markeren**.\nVeeg over de werkbalk en kies **Diagramgebied**. Sleep van hoek naar hoek over het raster, zodat de rijnummers erbuiten vallen.\nTik op **Selecteren**, tik op het omkaderde diagram en kies **Geselecteerd diagram aan een teller koppelen**.\nVul **9** in bij **Rijen** en **16** bij **Kolommen**.\nKies **Van onder naar boven** en **Actieve rij** en daarna de teller.\nBegin bij rij **1**. Heb je al drie toeren gebreid, vul dan **4** in als actieve rij. Tik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">Telkens als de teller één omhooggaat, schuift de markering één rij op. Begin je bij rij 1 en tel je drie toeren, dan is de vierde rij van onderen gemarkeerd.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">Een diagram volgen</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nSelecteer het omkaderde diagram en koppel het aan een teller.\nKies de richting van de rijen en of je de kolommen steeds in dezelfde richting of afwisselend leest.\nKies **Actieve rij** of **Actieve kolom** en vul het beginnummer in. De eerste is **1**. Volg je vakje voor vakje, dan begint **Index van startvakje** bij nul.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">Verandert de teller met één, dan schuift de markering één rij, kolom of vakje op, afhankelijk van je keuze. Bestaande koppelingen die vakje voor vakje volgen, werken zoals voorheen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">Dradenkruis</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nKies **Markeren**.\nSelecteer het omkaderde diagram en koppel het aan de teller.\nKies **Dradenkruis**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">Het dradenkruis toont de rij en de kolom van het huidige vakje. Je kunt ook alleen de kolom of de afgewerkte vakjes laten zien.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">C2C-diagonaal</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">Selecteer het diagram en open de instellingen ervan.\nKies **C2C-diagonaal**.\nKies de beginhoek en de teller.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">De markering schuift vakje voor vakje over de diagonalen. Herhaalt het motief zich, dan kun je instellen dat het weer van voren af aan begint.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">Lagen met aantekeningen</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik rechtsboven op de drie puntjes.\nKies **Lagen met aantekeningen**.\nKies welke lagen je wilt zien.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">Aantekeningen uit de bibliotheek kun je in een project niet bewerken. Maak je wijzigingen op de laag van het project.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">PDF met aantekeningen exporteren</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik rechtsboven op de drie puntjes.\nKies **PDF met aantekeningen exporteren**.\nKies **Opslaan in Downloads** of **Delen of opslaan in een andere app**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">Het origineel verandert niet. Bladwijzers, de leeslijn en de hulplijn komen niet in de kopie.</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">Garen en verbruik</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">Je garenvoorraad en het verbruik per project</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">Garen toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nKies **Garen toevoegen**.\nVul de garennaam in en controleer het aantal bollen. Merk en garendikte zijn optioneel.\nVul **Kleurnaam** in (optioneel).\nVul **Kleurnummer** in (optioneel).\nVul **Verfbad** in (optioneel).\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">Met het verfbad vind je later dezelfde kleur terug.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">Details van een garenkaart</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nTik bij Details op Bewerken, of op Toevoegen als er nog geen details zijn.\nOp het label vind je de samenstelling, het gewicht, de looplengte, de naalddikte, de stekenproef en de wasvoorschriften.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">Met deze gegevens kun je in de garencalculator uitrekenen hoeveel je nodig hebt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">Een garenfoto toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nTik op de knop om een foto toe te voegen.\nKies een foto op je telefoon.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">Tik onder de foto op ‘Garenfoto wijzigen’ om de foto te vervangen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">De hoeveelheid in je voorraad wijzigen</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nWijzig het aantal bollen met de plus- en minknoppen.\nKies de status, zodat je ziet of het garen op voorraad, in gebruik of op is.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">Het verbruik per project houd je apart bij.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">Garen aan een project koppelen</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nTik op een garenkaart.\nScrol naar Gekoppeld project.\nTik op Toevoegen, of op Bewerken als het garen al gekoppeld is.\nKies een project uit de lijst.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">Kies een ander project om de koppeling te verplaatsen, of haal de koppeling weg.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">Garen ontkoppelen</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de naam van een garenkaart die aan het project is gekoppeld.\nTik op het kruisje naast het garen (**Garen ontkoppelen**).</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">De garenkaart en het bijgehouden verbruik blijven bewaard.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">Garenkaarten verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">Tik op **Bibliotheek**.\nKies **Mijn garen**.\nHoud een garenkaart ingedrukt en selecteer de kaarten die je wilt verwijderen.\nTik op **Verwijderen**.\nControleer je selectie voordat je bevestigt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">Eén kaart kun je ook via het menu ervan verwijderen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">Garen aan dit project toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Garen op Toevoegen. Heb je al garen toegevoegd, tik dan op de naam van het garen.\nKies **Garen aan dit project toevoegen**.\nVul **Garennaam** in.\nVul **Beschrijving** in.\nVul **Aantal** in.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">Deze notitie hoort alleen bij dit project. Herhaal dit voor elke kleur.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">Kiezen uit Mijn garen</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Garen op Toevoegen. Heb je al garen toegevoegd, tik dan op de naam van het garen.\nKies **Kiezen uit Mijn garen**.\nKies een garenkaart.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">Wil je het garen uit het project halen, ontkoppel het dan in het menu van het projectgaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">Opslaan in Mijn garen</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op een garennotitie die je nog niet in Mijn garen hebt opgeslagen. Heb je nog geen notitie, tik dan op Toevoegen, kies **Garen aan dit project toevoegen**, vul een naam in en sla de notitie op.\nKies **Opslaan in Mijn garen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">De garennotitie van het project blijft bewaard en wordt aan de garenkaart gekoppeld.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">Hoeveel garen heb ik nog over?</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de naam van een garen dat al aan het project is toegevoegd.\nKies **Verbruik bijhouden**, of **Verbruik bewerken** als je al hoeveelheden hebt opgeslagen.\nKies zo nodig **Omrekening per bol toevoegen**. De lengte en het gewicht staan op het label.\nVul **200** m in bij **Lengte per bol**.\nVul **100** g in bij **Gewicht per bol**.\nKies gram en vul **500** g in bij **Gereserveerd voor dit project**.\nVul **350** g in bij **Gebruikt**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">Resterend is wat je nog overhebt van het garen dat je voor dit project hebt gereserveerd. De hoeveelheden in je garenvoorraad veranderen niet vanzelf.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">Gepland, gereserveerd en gebruikt garen</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de naam van een garen dat al aan het project is toegevoegd.\nKies **Verbruik bijhouden**, of **Verbruik bewerken** als je al hoeveelheden hebt opgeslagen. Kies meter.\nVul **900** m in bij **Gepland**.\nVul **800** m in bij **Gereserveerd voor dit project**.\nVul **850** m in bij **Gebruikt**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">Je hebt 50 m meer gebruikt dan je had gereserveerd. Wat er over is, wordt berekend op basis van de gereserveerde hoeveelheid, niet van de geplande. Een leeg veld betekent dat de hoeveelheid niet bekend is.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">Omrekening per bol toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de naam van een garen dat al aan het project is toegevoegd.\nKies **Verbruik bijhouden**, of **Verbruik bewerken** als je al hoeveelheden hebt opgeslagen.\nKies **Omrekening per bol toevoegen**.\nVul **200** m in bij **Lengte per bol**.\nVul **100** g in bij **Gewicht per bol**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">Kies meter, yard, gram of bollen. Een halve bol weegt hier 50 gram.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">Omrekening per bol verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Garen op de naam van het garen met de opgeslagen omrekening.\nKies bij hetzelfde garen **Verbruik bewerken**. Zie je **Verbruik bijhouden**, dan heb je voor dit garen nog geen verbruik opgeslagen.\nKies **Omrekening per bol verwijderen**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">Meter en yard kun je blijven gebruiken. Voeg de omrekening weer toe voordat je gram of bollen invult.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">Bijgehouden verbruik verwijderen</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Garen op de naam van het garen waarvoor je hoeveelheden hebt bijgehouden.\nKies bij hetzelfde garen **Verbruik bewerken**. Zie je **Verbruik bijhouden**, dan is er voor dit garen geen opgeslagen verbruik om te verwijderen.\nKies **Verbruik verwijderen**.\nTik op **Verbruik verwijderen** om te bevestigen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">Alleen het bijgehouden verbruik van het gekozen garen wordt verwijderd. De garenkaart, de garennotitie en alle andere projectgegevens blijven bewaard.</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">Notities, foto’s en herinneringen</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">Schrijf op waar je bent en wat de volgende stap is</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">Projectnotities</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Notities op Toevoegen of Bewerken.\nNoteer de naalddikte en de volgende stap.\nGa terug om je wijzigingen op te slaan. Lukt het opslaan niet, dan blijft de tekst in de editor staan. Laat hem open en probeer het nog eens.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">Je kunt de projectnotities ook openen via het menu van de pdf-lezer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">Foto maken</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik voor de eerste foto boven aan de projectpagina op **Projectfoto toevoegen**. Daarna tik je bij Foto’s op Toevoegen.\nKies **Foto maken**.\nBevestig de foto die je hebt gemaakt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">Leg met foto’s vast hoe je project groeit. De nieuwste wordt de projectfoto.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">De naam van een foto wijzigen</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Foto’s op een foto, of op Alles bekijken als je dat ziet.\nHoud de foto in de projectgalerij ingedrukt.\nVul **Mouw** in bij **Naam van foto**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">Wil je één foto verwijderen, open hem dan in de projectgalerij, tik op de prullenbak en bevestig. Je kunt dit niet ongedaan maken. In de Bibliotheek selecteer je foto’s door er een ingedrukt te houden.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">Een foto delen</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">Tik op **Projecten**.\nTik op de naam van het project.\nOpen de foto’s op de projectpagina. Tik op Toevoegen of Alles bekijken.\nOpen een foto. Knijp om te zoomen of dubbeltik om de weergave te herstellen.\nKies **Delen**.\nKies de app waarmee je de foto wilt delen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">Controleer de foto voordat je hem deelt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">Voortgangsfoto\'s</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">Tik op **Bibliotheek**.\nKies **Voortgangsfoto\'s**.\nFilter op project. Houd een foto ingedrukt en selecteer eventueel andere foto’s die je wilt verwijderen.\nTik op **Verwijderen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">Je kunt dit niet ongedaan maken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">Een herinnering bij een toer instellen</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Herinneringen op **Toevoegen**. Heb je meerdere herinneringen, open dan eerst **Alles bekijken**.\nKies **Eenmalig**.\nVul **40** in bij **Herinner bij toer**.\nVul **Wissel van kleur** in bij **Bericht**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">De herinnering verschijnt in de teller als je toer 40 bereikt of voorbijgaat. Met stapgrootte 2 gebeurt dat ook als je van 39 naar 41 springt. Je krijgt geen aparte melding op je telefoon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">Terugkerende herinnering</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Herinneringen op Toevoegen. Zijn er al herinneringen, open dan eerst de volledige lijst.\nKies **Herhalend**.\nVul **10** in bij **Herinner bij toer**.\nVul **6** in bij **Herhaal elke**.\nVul **Minderen** in bij **Bericht**.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">Sluit de herinnering in de teller. Hij verschijnt voor het eerst bij toer 10 en daarna om de zes toeren, bijvoorbeeld bij toer 16 en 22.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">Een herinnering bewerken</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">Tik op **Projecten**.\nTik op de naam van het project.\nGa naar Herinneringen. Tik op Alles bekijken als je meerdere herinneringen hebt.\nTik op de herinnering en wijzig het bericht of het getal.\nTik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">Je verwijdert een herinnering via het menu ervan of door hem ingedrukt te houden.</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">Tijd en statistieken</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">Werksessies en voortgang</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">Je werktijd bijhouden</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Werksessie starten**.\nDe verstreken tijd staat bovenaan de teller. Tik daar op **Stoppen** of kies **Werksessie stoppen** in hetzelfde menu.\nKies **Sessie opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">De tijd loopt door op de achtergrond en als het scherm uit is.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">Werksessie stoppen</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Werksessie stoppen**.\nSla de sessie op in je statistieken, verwerp hem of laat de tijd doorlopen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">Voltooi je een project, dan kies je of de lopende sessie wordt opgeslagen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">Er loopt al een sessie</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Werksessie starten**.\nKies **Terug naar actief project**, **Stoppen, opslaan en hier starten** of **Stoppen, verwerpen en hier starten**. Verwerp je de andere sessie, dan ben je die tijd kwijt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">Er kan maar één sessie tegelijk lopen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">De duur van een sessie controleren</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">Vergelijk de bevestigde tijd met de tijd dat je weg was.\nHeb je de hele tijd gewerkt, kies dan **Toevoegen en doorgaan**. Heb je intussen helemaal niet gewerkt, kies dan **Interval overslaan en stoppen**.\nHeb je een deel van de tijd gewerkt, kies dan **Duur bewerken**. Vul de totale duur van de sessie in en kies **Bewerkte duur opslaan en stoppen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">De app kan om bevestiging vragen na 24 uur of nadat je telefoon opnieuw is opgestart.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">Sessiegeschiedenis</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">Tik op **Projecten**.\nTik op de naam van het project.\nKies **Sessiegeschiedenis** bij Werksessies.\nBekijk de datum, de duur en de verandering van de teller.\nVerwijder een onjuiste sessie alleen als hij ook uit je statistieken moet verdwijnen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">De geschiedenis verschijnt zodra je je eerste sessie hebt opgeslagen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">Waar je je tijd aan hebt besteed</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">Tik op **Inzichten**.\nKies **Deze week**, **Deze maand** of **Gehele periode**.\nFilter de statistieken op project.\nVergelijk de totale tijd per project en de gemiddelde tijd per toer.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">Daarvoor moet je in de gekozen periode een werksessie hebben opgeslagen. Verschillen de eenheden van de sessies of ontbreken ze, dan zie je de verandering als getal zonder eenheid.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">Grafieken en actieve dagen</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">Tik op **Inzichten**.\nKies **Deze week** en tik bij **Elke dag** op een staaf voor details.\nKies **Gehele periode** om **Projecten per dag** te zien. Tik op een actieve dag voor details.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">Bekijk de tijd die je hebt bijgehouden. Pro voegt grafieken per dag, week en maand toe en ook je dagenreeks.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">Dagenreeks</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">Tik op **Inzichten**.\nKies **Gehele periode**.\nZodra je huidige reeks minstens twee dagen duurt, zie je daaronder je langste reeks.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">Het getal verschijnt na twee dagen op rij. Sla je werktijd op, zodat de dag meetelt in je statistieken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">Voltooide projecten</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">Tik op **Inzichten**.\nKies **Gehele periode**.\nScrol naar Voltooide projecten.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">Een opnieuw geactiveerd project kun je vaker voltooien. Elke keer telt mee.</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">Rekenhulpen</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">Maten omrekenen en aantallen berekenen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">Maten omrekenen</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">Tik op **Tools**.\nKies **Maten en stekenproef**.\nKies **Maten omrekenen**.\nKies **Inches** bij **Van eenheid**.\nKies **Centimeters** bij **Naar eenheid**.\nVul **10** in bij **Waarde**.\nKies **Resultaat kopiëren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">Tien inch is 25,4 cm. Je kunt ook tussen meter en yard omrekenen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">Stekenverhouding bepalen</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">Tik op **Tools**.\nKies **Maten en stekenproef**.\nKies **Stekenverhouding bepalen**.\nKies **per 10 centimeter**.\nVul **20** in bij **Gemeten breedte**.\nVul **44** in bij **Steken in proeflap**.\nVul **10** in bij **Gemeten hoogte**.\nVul **30** in bij **Toeren in proeflap**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">De stekenverhouding is 22 steken en 30 toeren op 10 cm.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">Aantal bij een afmeting</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">Tik op **Tools**.\nKies **Maten en stekenproef**.\nKies **Berekenen met de stekenproef**.\nKies **per 10 centimeter**.\nKies **Aantal bij een afmeting**.\nKies **Steken en breedte**.\nKies **Direct invoeren**.\nVul **22** in bij **Jouw stekenverhouding**.\nVul **50** in bij **Gewenste breedte**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">Je hebt 110 steken nodig.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">Afmeting bij een aantal</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">Tik op **Tools**.\nKies **Maten en stekenproef**.\nKies **Berekenen met de stekenproef**.\nKies **per 10 centimeter**.\nKies **Afmeting bij een aantal**.\nKies **Toeren en hoogte**.\nKies **Direct invoeren**.\nVul **30** in bij **Jouw toerenverhouding**.\nVul **60** in bij **Aantal toeren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">Zestig toeren zijn 20 cm hoog.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">Aantallen uit het patroon aanpassen</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">Tik op **Tools**.\nKies **Maten en stekenproef**.\nKies **Aantallen uit het patroon aanpassen**.\nKies **per 10 centimeter**.\nKies **Direct invoeren**.\nVul **23** in bij **Jouw stekenverhouding**.\nVul **20** in bij **Stekenverhouding van het patroon**.\nVul **100** in bij **Steken in patroon**.\nKies **Resultaat kopiëren**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">Voor dezelfde breedte heb je 115 steken nodig. Controleer de afgeronde maat en de patroonherhaling.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">Gelijkmatig meerderen</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">Tik op **Tools**.\nKies **Meerderen / minderen**.\nKies **Meerderen**.\nKies **Rond**.\nVul **80** in bij **Huidig aantal steken**.\nVul **24** in bij **Meerderen met**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">Brei het aangegeven aantal steken, meerder één steek en herhaal dat zo vaak als er staat. Je komt uit op 104 steken. **Gebalanceerd** verdeelt de meerderingen zo gelijkmatig mogelijk. **Makkelijk te onthouden** groepeert gelijke tussenruimtes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">Gelijkmatig minderen</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">Tik op **Tools**.\nKies **Meerderen / minderen**.\nKies **Minderen**.\nKies **Heen en weer**.\nVul **96** in bij **Huidig aantal steken**.\nVul **24** in bij **Minderen met**.\nZijn het te veel minderingen, controleer dan het beginaantal en verlaag het aantal minderingen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">Vul in hoeveel steken je wilt minderen. Minder je er 24 van de 96, dan houd je er 72 over. Herhaal elke stap zoals aangegeven. **Gebalanceerd** verdeelt de minderingen gelijkmatig en **Makkelijk te onthouden** groepeert gelijke tussenruimtes.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">Opzetcalculator</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">Tik op **Tools**.\nKies **Opzetcalculator**.\nVul **50** cm in bij **Gewenste breedte zonder kantsteken**.\nVul **22** / 10 cm in bij **Stekenverhouding**.\nVul **4** in bij **Patroonherhaling (optioneel)**.\nVul **2** in bij **Kantsteken totaal**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">Voor de breedte heb je 108 steken nodig. Met 2 kantsteken zet je in totaal 110 steken op. De volgende mogelijkheid is 114.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">Garencalculator</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">Tik op **Tools**.\nKies **Garencalculator**.\nVul **1250** m in bij **Totaal benodigd garen**.\nVul **210** m in bij **Lengte per bol**.\nVul **100** g in bij **Gewicht per bol**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">Je hebt voor het patroon ongeveer 5,95 bol nodig. Koop zes hele bollen, dus 600 g. Dat is 1.260 meter, zodat je 10 meter overhoudt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">Noteer waar je verdergaat</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">Open de teller van je project.\nTik op **Volgende stap toevoegen**.\nSchrijf op wat je de volgende keer wilt doen en tik op **Opslaan**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">Kies **Volgende stap bewerken** en daarna **Markeren als gedaan** om de stap te verwijderen. Je project blijft actief.</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">Bibliotheek en naslag</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">Opgeslagen patronen, maten en afkortingen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">Mijn verzameling</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">Tik op **Bibliotheek**.\nKies opgeslagen patronen, garen of foto’s.\nTik op een item om de details te bekijken. Wil je een patroon verwijderen, houd het dan ingedrukt en selecteer eventueel nog andere patronen.\nMet het patroon verdwijnen ook de aantekeningen die je er in de Bibliotheek op hebt gemaakt. Controleer je selectie, tik op **Verwijderen** en bevestig.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">Pdf’s die al aan een project zijn gekoppeld en aantekeningen die je in projecten hebt gemaakt, blijven bewaard. Aantekeningen die uit de Bibliotheek worden verwijderd, verdwijnen ook uit de projectweergave.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">Naaldmaten</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">Tik op **Bibliotheek**.\nKies **Naaldmaten**.\nVul **4** in bij **Zoek maat…**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">Op dezelfde regel staan de metrische, Amerikaanse, Britse en Japanse maat.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">Maattabellen</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">Tik op **Bibliotheek**.\nKies **Maattabellen**.\nKies een leeftijdsgroep, kledingmaat, hoofdmaat of handmaat.\nControleer de eenheid en vergelijk de tabel met je eigen maten.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">In de kindertabellen is de mouwlengte gemeten van de pols tot de oksel. De eenheid wijzig je bij Instellingen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">Afkortingen</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">Tik op **Bibliotheek**.\nKies **Afkortingen**.\nVul **K2tog** in bij **Afkortingen zoeken…**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2tog betekent 2 steken recht samenbreien.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">Diagramsymbolen</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">Tik op **Bibliotheek**.\nKies **Diagramsymbolen**.\nKies een groep, bijvoorbeeld kabels of minderingen. Vergelijk het symbool met de uitleg.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">Kijk altijd in de legenda van je eigen patroon.</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">Widget</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">Tellen vanaf het startscherm</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">Widget aan startscherm toevoegen</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik rechtsboven op de drie puntjes.\nKies **Widget aan startscherm toevoegen**.\nBevestig op het startscherm dat je de widget wilt toevoegen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">Je kunt ook het startscherm ingedrukt houden, Widgets kiezen en KnitTools zoeken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">Tellen vanaf het startscherm</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">Controleer de projectnaam in de widget.\nWijzig het getal met plus en min. Tik op de projectnaam om het project te openen.\nOpen in de app de teller van een ander project. Controleer op het startscherm de projectnaam voordat je verdergaat.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">Heb je een project voltooid, kijk dan eerst welk actief project de widget toont voordat je verder telt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">De widget bijwerken</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">Open het actieve project en controleer het getal.\nWordt de widget niet bijgewerkt, houd hem dan ingedrukt, verwijder hem en voeg hem opnieuw toe.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">Vraagt de widget om een upgrade, dan heb je Pro of een lopende proefperiode nodig. Je project en de stand blijven bewaard.</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">Back-up en herstel</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">Je projecten overzetten naar een nieuwe telefoon</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">Back-up exporteren</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">Tik op **Instellingen**.\nKies **Back-up en herstel**.\nKies **Back-up exporteren**.\nKies een veilige plek en wacht op de bevestiging.\nExporteer opnieuw als je iets hebt gewijzigd. Een bestand in de cloud wordt niet automatisch bijgewerkt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">De back-up is niet versleuteld. Er kunnen privénotities, foto’s en pdf-patronen in staan. Bewaar hem op een plek die je vertrouwt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">Wat zit er in de back-up?</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">Projecten, notities, patronen en lokale foto’s komen in één back-upbestand.\nDe instellingen en de taal van het apparaat veranderen niet. Proefperiodes, aankopen, aanmeldingen en widgets gaan niet mee. Na het herstellen word je gevraagd een lopende werksessie te controleren.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">Bewaar een kopie buiten je telefoon. Het bestand wordt niet automatisch bijgewerkt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">Herstellen op een nieuwe telefoon</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">Tik op **Instellingen**.\nKies **Back-up en herstel**.\nKies **Back-up herstellen**.\nKies het bestand en controleer de datum en het aantal projecten, patronen en bestanden.\nKies **Back-up herstellen**.\nKies **Vervangen en herstellen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">Bekijk na het herstellen je projecten en controleer een eventuele lopende werksessie.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">Herstellen is mislukt</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">Lees de foutmelding. Komt de back-up uit een nieuwere versie, werk KnitTools dan bij. Is er te weinig ruimte, maak dan ruimte vrij op je apparaat.\nKan het bestand niet worden gelezen, controleer dan of je er toegang toe hebt en kies het opnieuw. Neem een andere back-up als het bestand ongeldig of beschadigd is.\nLukt het opslaan of herstellen nog steeds niet, bewaar dan de oorspronkelijke back-up en neem contact op met de klantenservice.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">Kan KnitTools je gegevens niet openen en wordt herstel aangeboden, dan wordt de inhoud van de back-up gebruikt zodra het herstellen is gelukt. De beschadigde database blijft op je apparaat staan.</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">Instellingen en privacy</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">Taal, uiterlijk en gegevens delen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">App-taal</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">Tik op **Instellingen**.\nKies **App-taal**.\nKies de gewenste taal of de systeemtaal.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">De taal verandert meteen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">Licht en donker thema</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">Tik op **Instellingen**.\nGa naar Thema.\nKies het lichte of donkere thema of volg de instelling van je telefoon.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">Je kunt dit altijd weer wijzigen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">Haptische feedback</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">Tik op **Instellingen**.\nKies **Haptische feedback**.\nZet de schakelaar aan of uit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">De instelling geldt ook voor de trilling bij lang indrukken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">Scherm actief houden</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">Tik op **Instellingen**.\nKies **Scherm actief houden**.\nZet de schakelaar aan of uit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">Dezelfde instelling staat in het menu van de teller.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">Britse en Amerikaanse maten</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">Tik op **Instellingen**.\nKies **Imperiale eenheden gebruiken**.\nZet de schakelaar aan of uit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">Controleer in de rekenhulp altijd de eenheid voordat je waarden invult.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">Gebruiksgegevens en crashrapporten delen</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">Tik op **Instellingen**.\nScrol naar Privacy.\nZet **Gebruiksstatistieken delen** aan of uit.\nZet **Crashrapporten delen** aan of uit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">Je kunt elke optie apart aan- of uitzetten. Wijzigingen worden meteen opgeslagen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">Privacybeleid</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">Tik op **Instellingen**.\nKies **Privacybeleid**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">Welke gegevens je deelt, kun je altijd wijzigen bij de instellingen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">Hulp en ondersteuning</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">Tik op **Instellingen**.\nOnder aan de pagina staat de versie van de app.\nKies **Online hulp**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">De online hulp opent in een browser. Deze handleiding werkt ook offline.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">Gratis functies, proefperiode en aankoop</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">Voor altijd gratis</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">Tik op **Instellingen**.\nKies **KnitTools Pro**.\nKies **Bekijk alles wat gratis is**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">De gratis versie heeft plaats voor één lopend project. Voltooide projecten kun je onbeperkt bewaren.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Dit krijg je met Pro</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">Tik op **Instellingen**.\nKies **KnitTools Pro**.\nVergelijk de gratis functies met wat Pro toevoegt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PRO betekent dat een functie vergrendeld is, PROEF dat hij tijdens je proefperiode beschikbaar is. Deze handleiding lezen is gratis.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">Gratis proefperiode van 14 dagen starten</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">Tik op **Instellingen**.\nKies **KnitTools Pro**.\nStart de proefperiode pas als je hem ook wilt gebruiken.\nKies **Gratis proefperiode van 14 dagen starten**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">Je hebt geen betaalmethode nodig. De proefperiode duurt 14 dagen en er wordt niets automatisch afgeschreven.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Je Pro-proefperiode</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">Als je de proefperiode hebt gestart, kun je een voorgestelde taak openen, bijvoorbeeld een herhalende teller toevoegen.\nGa terug om de andere voorstellen te zien. De eerste lijst verdwijnt als je hem sluit of alle voorstellen hebt geprobeerd.\nTijdens de proefperiode vind je de taken ook door **Instellingen** te openen en **KnitTools Pro** te kiezen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">Ben je nergens mee bezig, maak dan eerst een project of bekijk de weekgrafiek.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">Als de proefperiode is afgelopen</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">Tik op **Instellingen**.\nKies **KnitTools Pro**.\nKijk hoeveel tijd je nog hebt of bekijk het overzicht van je proefperiode.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">Wat je al hebt gemaakt, blijft bewaard. Je kunt het blijven bewerken, ook als je voor iets nieuws een aankoop nodig hebt. Zonder Pro worden de widget en de uitgebreide grafieken bij Inzichten na de proefperiode vergrendeld.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">Pro kopen met een eenmalige betaling</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">Tik op **Instellingen**.\nKies **KnitTools Pro**.\nControleer de prijs in Google Play en of de aanbieding een einddatum heeft. Wil je Pro kopen, tik dan op **Pro kopen voor**, gevolgd door de prijs. Controleer het bedrag voordat je de aankoop in Google Play bevestigt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">Een proefperiode houdt de aanbiedingsprijs niet voor je vast. Zie je geen prijs, controleer dan je verbinding en probeer het later opnieuw.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">Aankopen herstellen</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Controleer of Google Play het account gebruikt waarmee je hebt gekocht.\nTik op **Instellingen**.\nKies **Aankopen herstellen**. Je ziet deze optie niet bij Instellingen als de app je aankoop al heeft herkend.\nJe kunt aankopen ook onder aan de pagina **KnitTools Pro** herstellen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">Aankopen zitten niet in een back-up. Wordt er geen aankoop gevonden, controleer dan je account en netwerk.</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">Veelgestelde vragen</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">Problemen oplossen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">Waar is mijn project?</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">Tik op **Projecten**.\nTik op de kop om de mappenlijst te openen.\nKies **Alle projecten**.\nControleer bij **Meer opties** of **Voltooide tonen** aanstaat.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">Kijk in de mappen en bij de voltooide projecten voordat je een nieuw project maakt.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">Waarom beweegt de leeslijn niet?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik op de titel van de pdf die aan het project is gekoppeld.\nTik in de bovenste balk op het leeslijnpictogram naast de markeerknop.\nKies **Teller weer volgen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">Zet Volg hoofdteller aan, dan schuift de lijn mee als je telt. Kloppen de toeren niet, kalibreer de tellerposities dan één keer.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">Waarom kreeg ik geen melding?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">Tik op **Projecten**.\nTik op de naam van het project.\nTik bij Herinneringen op de herinnering.\nControleer de begintoer en een eventuele tussenafstand. Open de teller van hetzelfde project en controleer de stand van de hoofdteller.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">De herinnering verschijnt in de teller van KnitTools, ook als je de toer met een grotere stap voorbijgaat. Je krijgt geen melding op je telefoon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">Waarom zijn mijn statistieken leeg?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">Tik op **Inzichten**.\nKies **Gehele periode**.\nKies **Alle projecten**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">De tijd gaat niet lopen doordat je de teller gebruikt. Start een sessie en sla hem op.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">Hoe verbeter ik een verkeerde stand?</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">Tik op **Projecten**.\nOpen de teller met de knop om verder te gaan bij een actief project.\nTik op de gele pijl (**Laatste wijziging ongedaan maken**).\nControleer de stapgrootte voordat je weer tikt.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">Ongedaan maken draait je laatste wijzigingen één voor één terug.</string>
+</resources>

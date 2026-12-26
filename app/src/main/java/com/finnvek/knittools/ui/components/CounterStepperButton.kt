@@ -6,8 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,9 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.finnvek.knittools.ui.theme.CounterDimens
 import com.finnvek.knittools.ui.theme.knitToolsColors
@@ -73,16 +78,6 @@ fun CounterStepperButton(
     prominent: Boolean = true,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val colors =
-        extraCounterStepperColors(
-            isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f,
-            isIncrement = isIncrement,
-            primaryReadable = MaterialTheme.knitToolsColors.primaryReadable,
-            neutralContent = MaterialTheme.colorScheme.onSurfaceVariant,
-            surfaceVariant = MaterialTheme.colorScheme.surfaceVariant,
-            surfaceContainerHighest = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
-
     Box(
         modifier =
             modifier
@@ -99,20 +94,68 @@ fun CounterStepperButton(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        CounterStepButtonFace(
-            symbol = symbol,
-            contentDescription = contentDescription,
-            appearance =
-                CounterStepButtonFaceAppearance(
-                    visualSize = CounterDimens.ExtraCounterStepperVisualSize,
-                    symbolSize = CounterDimens.ExtraCounterStepperIconSize,
-                    containerColor = colors.container,
-                    contentColor = colors.content,
-                ),
-            enabled = enabled,
-            prominent = prominent,
+        ExtraCounterStepFace(symbol, isIncrement, contentDescription, enabled, prominent)
+    }
+}
+
+@Composable
+internal fun MainCounterStepFace(
+    stepSize: Int,
+    text: String,
+    size: Dp,
+) {
+    val ringColor = if (stepSize > 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = if (stepSize > 1) MaterialTheme.knitToolsColors.primaryReadable else ringColor
+    CounterStepButtonFace(
+        appearance =
+            CounterStepButtonFaceAppearance(
+                visualSize = size,
+                symbolSize = CounterDimens.CounterRepeatIconSize,
+                containerColor = Color.Transparent,
+                contentColor = ringColor,
+            ),
+    ) {
+        BasicText(
+            text = text,
+            style = MaterialTheme.typography.labelLarge.copy(color = textColor, textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(),
+            modifier = Modifier.padding(CounterDimens.StepRingTextPadding).clearAndSetSemantics {},
         )
     }
+}
+
+@Composable
+internal fun ExtraCounterStepFace(
+    symbol: CounterStepSymbol,
+    isIncrement: Boolean,
+    contentDescription: String? = null,
+    enabled: Boolean = true,
+    prominent: Boolean = true,
+) {
+    val colors =
+        extraCounterStepperColors(
+            isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f,
+            isIncrement = isIncrement,
+            primaryReadable = MaterialTheme.knitToolsColors.primaryReadable,
+            neutralContent = MaterialTheme.colorScheme.onSurfaceVariant,
+            surfaceVariant = MaterialTheme.colorScheme.surfaceVariant,
+            surfaceContainerHighest = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+
+    CounterStepButtonFace(
+        symbol = symbol,
+        contentDescription = contentDescription,
+        appearance =
+            CounterStepButtonFaceAppearance(
+                visualSize = CounterDimens.ExtraCounterStepperVisualSize,
+                symbolSize = CounterDimens.ExtraCounterStepperIconSize,
+                containerColor = colors.container,
+                contentColor = colors.content,
+            ),
+        enabled = enabled,
+        prominent = prominent,
+    )
 }
 
 @Composable

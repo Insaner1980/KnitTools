@@ -52,7 +52,7 @@
     <string name="empty_saved_patterns_body">Enregistrez ici un lien vers un modèle. Les PDF joints à des projets ou ouverts avec KnitTools apparaissent aussi ici.</string>
     <string name="my_yarn_title">Mon fil</string>
     <string name="empty_my_yarn_title">Aucun fil enregistré</string>
-    <string name="empty_my_yarn_body">Enregistrez le fil avec sa couleur et son bain, puis associez-le à n’importe quel projet.</string>
+    <string name="empty_my_yarn_body">Enregistrez le fil avec sa couleur et son bain, puis liez-le à n’importe quel projet.</string>
     <string name="all_photos_title">Photos de progression</string>
 
     <!-- Hub hero text -->
@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Continuer le crochet</string>
     <string name="section_active">Actifs</string>
     <string name="section_completed">Terminés</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Terminé</string>
     <string name="new_project">Nouveau projet</string>
     <string name="new_project_name_format">Projet %1$d</string>
     <string name="create_project">Créer le projet</string>
@@ -151,6 +153,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Mailles par rang</string>
+    <string name="stitches_per_round">Mailles par tour</string>
     <string name="stitches_in_row_label">Mailles dans un rang</string>
     <string name="stitches_in_round_label">Mailles dans un tour</string>
     <string name="stitches_per_row_remove">Retirer</string>
@@ -166,7 +169,7 @@
     <string name="pattern_show_reading_line">Afficher la ligne de lecture</string>
     <string name="pattern_hide_reading_line">Masquer la ligne de lecture</string>
     <string name="pattern_clear_row_mark">Effacer le repère du compteur</string>
-    <string name="pattern_clear_page_marks">Effacer les repères de la page</string>
+    <string name="pattern_clear_page_marks">Effacer les repères du compteur sur la page</string>
     <string name="pattern_calibrate_rows">Aligner deux rangs</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Numéro du premier rang</string>
@@ -230,14 +233,15 @@
     <string name="pattern_image_conversion_progress">Création de la page %1$d sur %2$d</string>
     <string name="pattern_image_attaching">Ajout du PDF du modèle</string>
     <string name="pattern_image_cancel_conversion">Annuler la conversion</string>
-    <string name="pattern_image_discard_title">Ignorer les images sélectionnées ?</string>
+    <string name="pattern_image_discard_title">Abandonner les images sélectionnées ?</string>
     <string name="pattern_image_discard_message">Les pages sélectionnées seront supprimées.</string>
-    <string name="pattern_image_discard_action">Ignorer les images</string>
+    <string name="pattern_image_discard_action">Abandonner les images</string>
     <plurals name="pattern_image_duplicates_ignored"><item quantity="one">%1$d image en double ignorée</item><item quantity="many">%1$d images en double ignorées</item><item quantity="other">%1$d images en double ignorées</item></plurals>
     <string name="pattern_image_error_max_count">Vous pouvez sélectionner jusqu’à 20 images.</string>
     <string name="pattern_image_error_image_too_large">Une image dépasse la limite de 25 Mio.</string>
     <string name="pattern_image_error_total_too_large">Les images sélectionnées dépassent la limite totale de 200 Mio.</string>
     <string name="pattern_image_error_unsupported">Supprimez l’image non prise en charge avant de créer le PDF.</string>
+    <string name="pattern_image_missing_restored_pages">Certaines pages n’ont pas pu être restaurées. Ajoutez à nouveau les images manquantes et vérifiez l’ordre des pages avant de créer le PDF.</string>
     <string name="pattern_image_error_unreadable">Une image n’a pas pu être lue. Votre sélection précédente a été conservée.</string>
     <string name="pattern_image_error_animated">Les images animées ne sont pas prises en charge.</string>
     <string name="pattern_image_error_low_storage">Espace libre insuffisant pour créer ce PDF.</string>
@@ -267,7 +271,7 @@
     <string name="open_yarn_photo">Ouvrir la photo du fil</string>
     <string name="close_yarn_photo">Fermer la photo du fil</string>
     <string name="yarn_photo_unavailable">Impossible d\'ouvrir la photo du fil.</string>
-    <string name="yarn_card_retry_save">Appuyez de nouveau sur Enregistrer pour enregistrer ce fil.</string>
+    <string name="yarn_card_retry_save">Pour enregistrer ce fil, touchez de nouveau Enregistrer.</string>
     <string name="manual_yarn_optional_details">Commencez par un nom. La marque, la grosseur, la couleur et le bain sont facultatifs.</string>
     <string name="project_yarn_quantity_format">Quantité : %d</string>
     <string name="save_to_my_yarn">Enregistrer dans Mon fil</string>
@@ -295,7 +299,7 @@
     </plurals>
 
     <!-- Session History -->
-    <string name="session_history_title">Historique des séances</string>
+    <string name="session_history_title">Historique des sessions</string>
     <string name="no_sessions">Aucune session enregistrée pour le moment. Ouvrez un projet et démarrez une session de travail pour enregistrer votre temps ici.</string>
     <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Supprimer la session ?</string>
@@ -340,7 +344,7 @@
     <string name="decrease_by">Diminuer de</string>
     <string name="increase_result_placeholder">Saisissez vos nombres de mailles pour voir où augmenter</string>
     <string name="decrease_result_placeholder">Saisissez vos nombres de mailles pour voir où diminuer</string>
-    <string name="cast_on_result_placeholder">Indiquez la largeur et la jauge pour calculer le montage</string>
+    <string name="cast_on_result_placeholder">Indiquez la largeur et l’échantillon pour calculer le montage</string>
     <string name="yarn_result_placeholder">Remplissez les champs pour voir combien de pelotes il vous faut</string>
     <string name="yarn_estimator_card_missing_values">Ce fil n’a pas encore de longueur ni de poids par pelote.</string>
     <string name="yarn_picker_empty_action">Ajouter du fil dans Mon fil</string>
@@ -348,6 +352,10 @@
     <string name="tool_result_placeholder">Remplissez les champs pour voir le résultat</string>
     <string name="invalid_input">Saisie invalide</string>
     <string name="field_example_format">p. ex. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Facile à mémoriser</string>
     <string name="balanced">Équilibré</string>
     <string name="total_stitches_format">Total : %1$d %2$s</string>
@@ -366,7 +374,7 @@
 
     <!-- Cast On Calculator -->
     <string name="desired_width">Largeur souhaitée hors mailles lisière</string>
-    <string name="stitch_gauge">Densité en mailles</string>
+    <string name="stitch_gauge">Échantillon en mailles</string>
     <string name="pattern_repeat_optional">Répétition du motif (optionnel)</string>
     <string name="edge_stitches_optional">Mailles lisière au total</string>
     <plurals name="stitches_result">
@@ -383,7 +391,7 @@
     <string name="length_per_skein">Longueur par pelote</string>
     <string name="weight_per_skein">Poids par pelote</string>
     <string name="total_weight">Poids des pelotes entières : %s g</string>
-    <string name="extra_skein_note">Prévoyez une marge selon votre projet ; les bains de teinture peuvent varier.</string>
+    <string name="extra_skein_note">Prévoyez du fil supplémentaire si nécessaire et vérifiez que les bains de teinture correspondent.</string>
 
     <!-- Needle Sizes -->
     <string name="search_size">Rechercher une taille…</string>
@@ -580,7 +588,7 @@
     <string name="insights_nothing_yet_all_time">Rien encore.</string>
     <string name="insights_no_sessions_all_time">Pas encore de session de travail.</string>
     <string name="insights_pro_chart_title">Suivez votre activité au fil du temps</string>
-    <string name="insights_pro_chart_body">Pro regroupe votre temps enregistré dans des graphiques quotidiens, hebdomadaires ou mensuels et ajoute votre série d’activité.</string>
+    <string name="insights_pro_chart_body">Pro regroupe votre temps enregistré dans des graphiques quotidiens, hebdomadaires ou mensuels et ajoute votre série de jours.</string>
     <string name="all_projects">Tous les projets</string>
     <string name="insights_all_time">Depuis toujours</string>
     <string name="insights_this_week">Cette semaine</string>
@@ -608,6 +616,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">Tableaux de tailles</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Balayez horizontalement pour voir toutes les mesures.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Manche</string>
     <string name="size_chart_sleeve_note">Manche : du poignet à l’aisselle.</string>
@@ -625,7 +635,7 @@
 
     <!-- Chart Symbols -->
     <string name="chart_symbols_title">Symboles de grille</string>
-    <string name="chart_symbols_disclaimer">Les symboles suivent les conventions du Craft Yarn Council, vus sur l’endroit de l’ouvrage. Vérifiez toujours la légende de votre modèle.</string>
+    <string name="chart_symbols_disclaimer">Les symboles représentent les mailles vues sur l’endroit de l’ouvrage. Vérifiez toujours la légende de votre modèle.</string>
     <string name="category_basic">Mailles de base</string>
     <string name="category_decreases">Diminutions</string>
     <string name="category_increases">Augmentations</string>
@@ -743,7 +753,7 @@
     <string name="saved_pattern_detail_requires_ravelry">Nécessite Ravelry</string>
     <string name="saved_pattern_detail_no_pdf_explanation">Les informations du modèle sont enregistrées. Aucun PDF n’est joint pour la lecture hors ligne.</string>
     <string name="saved_pattern_detail_open_pattern">Ouvrir le modèle</string>
-    <string name="saved_pattern_detail_attach_to_project">Joindre au projet</string>
+    <string name="saved_pattern_detail_attach_to_project">Associer à un projet</string>
     <string name="saved_pattern_detail_remove_confirm">Ce modèle enregistré sera retiré de la bibliothèque.\n\nLes éventuelles annotations PDF créées dans la bibliothèque pour ce modèle seront aussi supprimées et ne seront plus visibles dans les projets. Les PDF déjà joints aux projets et les annotations PDF créées dans les projets seront conservés.</string>
     <string name="free">Gratuit</string>
     <string name="paid">Payant</string>
@@ -803,8 +813,8 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Continuer avec %1$s</string>
     <string name="pattern_annotations_layers">Calques d’annotations</string>
-    <string name="pattern_annotations_master">Notes du patron</string>
-    <string name="pattern_annotations_project">Notes du projet</string>
+    <string name="pattern_annotations_master">Annotations de la bibliothèque</string>
+    <string name="pattern_annotations_project">Annotations du projet</string>
     <string name="pattern_annotations_read_only">Lecture seule</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Stylo</string>
@@ -815,6 +825,8 @@
     <string name="pattern_annotation_color_red">Rouge</string>
     <string name="pattern_annotation_color_blue">Bleu</string>
     <string name="pattern_annotation_color_green">Vert</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Jaune clair</string>
     <string name="pattern_annotation_color_yellow">Jaune</string>
     <string name="pattern_annotation_color_custom">Personnalisée</string>
     <string name="pattern_annotation_stroke_width">Largeur : %1$.1f</string>
@@ -832,9 +844,9 @@
     <string name="pattern_annotation_tool_callout">Note</string>
     <string name="pattern_annotation_undo">Annuler</string>
     <string name="pattern_annotation_redo">Rétablir</string>
-    <string name="pattern_annotation_clear_page">Effacer la page</string>
-    <string name="pattern_annotation_clear_page_title">Effacer cette page ?</string>
-    <string name="pattern_annotation_clear_page_body">Tous vos repères sur cette page seront effacés. Vous pouvez annuler cette action.</string>
+    <string name="pattern_annotation_clear_page">Effacer les annotations de la page</string>
+    <string name="pattern_annotation_clear_page_title">Effacer les annotations de cette page ?</string>
+    <string name="pattern_annotation_clear_page_body">Toutes vos annotations sur cette page seront effacées. Vous pouvez annuler cette action.</string>
     <string name="pattern_annotation_move_left">Gauche</string>
     <string name="pattern_annotation_move_right">Droite</string>
     <string name="pattern_annotation_move_up">Haut</string>
@@ -852,7 +864,7 @@
     <string name="pattern_annotation_callout_description_label">Description</string>
     <string name="pattern_annotation_tool_chart">Zone de grille</string>
     <string name="pattern_annotation_link_chart">Lier la grille sélectionnée à un compteur</string>
-    <string name="pattern_annotation_chart_setup_title">Suivi de grille</string>
+    <string name="pattern_annotation_chart_setup_title">Suivre la grille</string>
     <string name="pattern_annotation_chart_rows">Rangs</string>
     <string name="pattern_annotation_chart_columns">Colonnes</string>
     <string name="pattern_annotation_chart_bottom_to_top">De bas en haut</string>
@@ -877,7 +889,7 @@
     <string name="pattern_annotation_export_download">Enregistrer dans Téléchargements</string>
     <string name="pattern_annotation_export_share">Partager ou enregistrer dans une autre application</string>
     <string name="pattern_annotation_export_saved">PDF enregistré dans Téléchargements</string>
-    <string name="pattern_annotation_export_default_name">patron</string>
+    <string name="pattern_annotation_export_default_name">modèle</string>
     <string name="pattern_annotation_export_filename">%1$s-annoté.pdf</string>
     <string name="pattern_annotation_edit_text">Modifier le texte</string>
     <string name="pattern_annotation_text_conflict">Le texte a été modifié ailleurs. Fermez puis rouvrez l’éditeur pour voir la dernière version.</string>
@@ -923,14 +935,14 @@
     <string name="work_session_conflict_body">La session active appartient à %1$s. Choisissez une action avant de commencer ici.</string>
     <string name="work_session_return_to_active">Revenir au projet actif</string>
     <string name="work_session_save_then_start">Arrêter, enregistrer et commencer ici</string>
-    <string name="work_session_discard_then_start">Arrêter, ignorer et commencer ici</string>
+    <string name="work_session_discard_then_start">Arrêter, abandonner et commencer ici</string>
     <string name="work_session_complete_project_title">Terminer le projet avec une session active ?</string>
-    <string name="work_session_complete_project_body">Enregistrez ou ignorez la session active avant de terminer le projet.</string>
+    <string name="work_session_complete_project_body">Enregistrez ou abandonnez la session active avant de terminer le projet.</string>
     <string name="work_session_save_and_complete">Enregistrer la session et terminer</string>
-    <string name="work_session_discard_and_complete">Ignorer la session et terminer</string>
-    <string name="work_session_delete_project_title">Ignorer la session active et supprimer le projet ?</string>
-    <string name="work_session_delete_project_body">La suppression du projet supprime aussi ses sessions enregistrées. La session active doit d’abord être ignorée.</string>
-    <string name="work_session_discard_and_delete">Ignorer la session et supprimer</string>
+    <string name="work_session_discard_and_complete">Abandonner la session et terminer</string>
+    <string name="work_session_delete_project_title">Abandonner la session active et supprimer le projet ?</string>
+    <string name="work_session_delete_project_body">La suppression du projet supprime aussi ses sessions enregistrées. La session active doit d’abord être abandonnée.</string>
+    <string name="work_session_discard_and_delete">Abandonner la session et supprimer</string>
     <string name="work_session_duration_format">Durée : %1$s</string>
     <string name="work_session_confirmed_time_format">Temps confirmé : %1$s</string>
     <string name="work_session_time_while_away_format">Temps pendant l’absence : %1$s</string>
@@ -946,12 +958,12 @@
     <string name="work_session_stop_summary_title">Arrêter la session de travail ?</string>
     <string name="work_session_keep_running">Laisser en cours</string>
     <string name="work_session_save">Enregistrer la session</string>
-    <string name="work_session_discard">Ignorer la session</string>
+    <string name="work_session_discard">Abandonner la session</string>
     <string name="work_session_active_description">Session de travail pour %1$s, %2$s écoulé</string>
     <string name="work_session_could_not_start">Impossible de démarrer la session</string>
     <string name="work_session_could_not_save">Impossible d’enregistrer la session</string>
     <string name="work_session_history_full">L’historique des sessions est plein. Vos sessions existantes sont conservées.</string>
-    <string name="work_session_could_not_discard">Impossible d’ignorer la session</string>
+    <string name="work_session_could_not_discard">Impossible d’abandonner la session</string>
     <string name="work_session_recovery_already_handled">Cette vérification de session a déjà été traitée.</string>
     <string name="work_session_retry">Réessayer</string>
     <string name="project_documents_title">Documents</string>
@@ -971,7 +983,7 @@
     <string name="project_documents_page_standalone">Page %1$d</string>
     <string name="project_documents_unavailable">PDF indisponible</string>
     <string name="project_documents_rename">Renommer</string>
-    <string name="project_documents_make_primary">Définir comme principal</string>
+    <string name="project_documents_make_primary">Définir comme modèle principal</string>
     <string name="project_documents_remove_action">Retirer</string>
     <string name="project_documents_move_earlier">Déplacer plus haut</string>
     <string name="project_documents_move_later">Déplacer plus bas</string>
@@ -991,7 +1003,7 @@
     <string name="project_documents_empty">Aucun document</string>
     <string name="project_documents_metadata_only">Métadonnées uniquement</string>
     <string name="project_documents_pattern_information">Informations du modèle</string>
-    <string name="project_documents_remove_primary_message">%1$s sera retiré. Un autre document deviendra le document principal.</string>
+    <string name="project_documents_remove_primary_message">%1$s sera retiré. Un autre document deviendra le modèle principal.</string>
     <string name="project_documents_remove_last_message">%1$s sera retiré. Ce projet n’aura plus de modèle PDF à lire.</string>
     <string name="folder_sheet_title">Dossiers</string>
     <string name="folder_loading">Chargement des dossiers</string>
@@ -1064,7 +1076,7 @@
     <string name="measurement_title">Mesures et échantillon</string>
     <string name="measurement_task">Tâche</string>
     <string name="measurement_convert">Convertir des mesures</string>
-    <string name="measurement_measure_gauge">Mesurer l’échantillon</string>
+    <string name="measurement_measure_gauge">Calculer la densité</string>
     <string name="measurement_calculate">Calculer à partir de l’échantillon</string>
     <string name="measurement_adjust">Adapter les mailles et les rangs du modèle</string>
     <string name="measurement_operation">Calcul</string>
@@ -1093,6 +1105,10 @@
     <string name="measurement_target_width">Largeur souhaitée</string>
     <string name="measurement_target_height">Hauteur souhaitée</string>
     <string name="measurement_stitch_count">Nombre de mailles</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Nombre de mailles %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Nombre de rangs</string>
     <string name="measurement_calculated_count">Nombre calculé</string>
     <string name="measurement_nearest_count">Nombre entier le plus proche</string>
@@ -1132,21 +1148,21 @@
         <item quantity="many">%1$d rangs</item>
         <item quantity="other">%1$d rangs</item>
     </plurals>
-    <string name="yarn_usage_title">Utilisation du fil</string>
-    <string name="yarn_usage_scope">Suit uniquement l’utilisation du fil pour ce projet. Les quantités dans Mon fil restent inchangées.</string>
+    <string name="yarn_usage_title">Consommation de fil</string>
+    <string name="yarn_usage_scope">Suit uniquement la consommation de fil pour ce projet. Les quantités dans Mon fil restent inchangées.</string>
     <string name="yarn_usage_unit">Unité de quantité</string>
     <string name="segmented_option_pending_state">Nécessite les caractéristiques de la pelote</string>
     <string name="yarn_usage_grams">Grammes</string>
-    <string name="yarn_usage_skeins">Écheveaux</string>
-    <string name="yarn_usage_skeins_suffix">écheveaux</string>
+    <string name="yarn_usage_skeins">Pelotes</string>
+    <string name="yarn_usage_skeins_suffix">pelotes</string>
     <string name="yarn_usage_planned">Prévu</string>
     <string name="yarn_usage_allocated">Réservé à ce projet</string>
     <string name="yarn_usage_used">Utilisé</string>
-    <string name="yarn_usage_length">Longueur par écheveau</string>
-    <string name="yarn_usage_weight">Poids par écheveau</string>
-    <string name="yarn_usage_add_conversion">Ajouter une conversion par écheveau</string>
-    <string name="yarn_usage_remove_conversion">Supprimer la conversion par écheveau</string>
-    <string name="yarn_usage_conversion_required">Saisissez une longueur et un poids positifs par écheveau pour utiliser les grammes ou les écheveaux.</string>
+    <string name="yarn_usage_length">Longueur par pelote</string>
+    <string name="yarn_usage_weight">Poids par pelote</string>
+    <string name="yarn_usage_add_conversion">Ajouter une conversion par pelote</string>
+    <string name="yarn_usage_remove_conversion">Supprimer la conversion par pelote</string>
+    <string name="yarn_usage_conversion_required">Saisissez une longueur et un poids positifs par pelote pour utiliser les grammes ou les pelotes.</string>
     <string name="yarn_usage_fix_before_switch">Corrigez les quantités avant de changer d’unité.</string>
     <string name="yarn_usage_remaining_unknown">Quantité restante inconnue</string>
     <string name="yarn_usage_remaining_format">Restant : %1$s</string>
@@ -1158,24 +1174,24 @@
     <string name="yarn_usage_delete">Supprimer le suivi</string>
     <string name="yarn_usage_delete_named">Supprimer le suivi de %1$s</string>
     <string name="yarn_usage_delete_title">Supprimer le suivi ?</string>
-    <string name="yarn_usage_delete_body">Seul le suivi d’utilisation de %1$s sera supprimé. La fiche de fil, la note de fil du projet et les autres données du projet seront conservées.</string>
+    <string name="yarn_usage_delete_body">Seul le suivi de consommation de %1$s sera supprimé. La fiche de fil, la note de fil du projet et les autres données du projet seront conservées.</string>
     <string name="yarn_usage_invalid_amount">Saisissez une quantité valide.</string>
     <string name="yarn_usage_nonnegative">La quantité ne peut pas être négative.</string>
     <string name="yarn_usage_positive">Saisissez une valeur supérieure à zéro.</string>
-    <string name="yarn_usage_save_failed">Impossible d’enregistrer l’utilisation. Vos saisies sont conservées. Réessayez.</string>
+    <string name="yarn_usage_save_failed">Impossible d’enregistrer la consommation. Vos saisies sont conservées. Réessayez.</string>
     <string name="yarn_usage_delete_failed">Impossible de supprimer le suivi. Réessayez.</string>
     <string name="yarn_usage_exists">Un suivi existe déjà pour ce fil. Fermez l’éditeur et ouvrez le suivi enregistré.</string>
     <string name="yarn_usage_stale">Le projet, la source du fil ou le suivi a changé. Fermez l’éditeur, puis ouvrez-le à nouveau.</string>
-    <string name="yarn_usage_track">Suivre l’utilisation</string>
-    <string name="yarn_usage_edit">Modifier l’utilisation</string>
-    <string name="yarn_usage_track_named">Suivre l’utilisation de %1$s</string>
-    <string name="yarn_usage_edit_named">Modifier l’utilisation de %1$s</string>
+    <string name="yarn_usage_track">Suivre la consommation</string>
+    <string name="yarn_usage_edit">Modifier la consommation</string>
+    <string name="yarn_usage_track_named">Suivre la consommation de %1$s</string>
+    <string name="yarn_usage_edit_named">Modifier la consommation de %1$s</string>
     <string name="yarn_usage_unlinked">Source non liée à ce projet</string>
     <string name="yarn_usage_unavailable">Source du fil indisponible</string>
     <plurals name="yarn_usage_skeins_format">
-        <item quantity="one">%1$s écheveau</item>
-        <item quantity="many">%1$s écheveaux</item>
-        <item quantity="other">%1$s écheveaux</item>
+        <item quantity="one">%1$s pelote</item>
+        <item quantity="many">%1$s pelotes</item>
+        <item quantity="other">%1$s pelotes</item>
     </plurals>
     <string name="web_pattern_add">Ajouter un modèle en ligne</string>
     <string name="web_pattern_label">Modèle en ligne</string>
@@ -1289,7 +1305,7 @@
     <string name="project_overview_add">Ajouter</string>
     <string name="project_overview_see_all">Tout voir</string>
     <string name="project_overview_section_pattern">Modèle et documents</string>
-    <string name="project_overview_section_sessions">Séances de travail</string>
+    <string name="project_overview_section_sessions">Sessions de travail</string>
     <string name="project_overview_total_time">Temps total</string>
     <string name="project_overview_yarn_planned">Prévu</string>
     <string name="project_overview_yarn_allocated">Réservé</string>
@@ -1304,7 +1320,7 @@
     <string name="project_overview_open_photos">Ouvrir les photos</string>
     <string name="project_overview_yarn_add_amounts">Ajouter les quantités</string>
     <string name="project_actions_overview_subtitle">Fil, modèle, notes et détails</string>
-    <string name="project_actions_section_work_session">Séance de travail</string>
+    <string name="project_actions_section_work_session">Session de travail</string>
     <string name="project_overview_amount_unknown">Inconnu</string>
     <string name="counter_step_rows_title">Rangs par appui</string>
     <string name="counter_step_rounds_title">Tours par appui</string>
@@ -1324,8 +1340,4 @@
     <string name="project_yarn_edit_missing">Cette note de fil ne fait plus partie de ce projet. Fermez cet écran.</string>
     <string name="project_yarn_edit_invalid">Saisissez un nom de fil.</string>
     <string name="project_yarn_edit_failed">Impossible d’enregistrer les modifications. Votre brouillon est conservé. Réessayez.</string>
-    <string name="pro_demo_code">Saisir le code de démo</string>
-    <string name="pro_demo_active">Démo Pro active</string>
-    <string name="pro_demo_exit">Quitter la démo Pro</string>
-    <string name="pro_demo_failed">Impossible d’activer la démo. Vérifiez le code et réessayez.</string>
 </resources>

@@ -62,6 +62,8 @@
     <string name="project_continue_content_description">%1$s 이어서 하기</string>
     <string name="section_active">진행 중</string>
     <string name="section_completed">완료</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">완료</string>
     <string name="new_project">새 프로젝트</string>
     <string name="new_project_name_format">프로젝트 %1$d</string>
     <string name="create_project">프로젝트 만들기</string>
@@ -144,6 +146,7 @@
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">한 단의 코 수</string>
+    <string name="stitches_per_round">한 바퀴의 코 수</string>
     <string name="stitches_in_row_label">한 단에 들어가는 코 수</string>
     <string name="stitches_in_round_label">한 바퀴에 들어가는 코 수</string>
     <string name="stitches_per_row_remove">제거</string>
@@ -159,7 +162,7 @@
     <string name="pattern_show_reading_line">가로 안내선 표시</string>
     <string name="pattern_hide_reading_line">가로 안내선 숨기기</string>
     <string name="pattern_clear_row_mark">카운터 표시 지우기</string>
-    <string name="pattern_clear_page_marks">이 페이지의 표시 지우기</string>
+    <string name="pattern_clear_page_marks">이 페이지의 카운터 표시 지우기</string>
     <string name="pattern_calibrate_rows">두 단의 위치 맞추기</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">첫 번째 단 번호</string>
@@ -233,6 +236,7 @@
     <string name="pattern_image_error_image_too_large">제한 용량인 25 MiB를 초과한 이미지가 있어요.</string>
     <string name="pattern_image_error_total_too_large">선택한 이미지의 총용량이 200 MiB를 초과해요.</string>
     <string name="pattern_image_error_unsupported">PDF를 만들기 전에 지원하지 않는 이미지를 제거해 주세요.</string>
+    <string name="pattern_image_missing_restored_pages">일부 페이지를 복원하지 못했어요. 누락된 이미지를 다시 추가하고 페이지 순서를 확인한 후 PDF를 만드세요.</string>
     <string name="pattern_image_error_unreadable">이미지를 읽지 못했어요. 이전 선택은 유지돼요.</string>
     <string name="pattern_image_error_animated">움직이는 이미지는 지원하지 않아요.</string>
     <string name="pattern_image_error_low_storage">PDF를 만들 저장 공간이 부족해요.</string>
@@ -340,6 +344,10 @@
     <string name="tool_result_placeholder">올바른 값을 입력하면 결과가 표시돼요</string>
     <string name="invalid_input">입력값이 올바르지 않아요</string>
     <string name="field_example_format">예: %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">기억하기 쉬운 배분</string>
     <string name="balanced">고른 배분</string>
     <string name="total_stitches_format">합계 %1$d%2$s</string>
@@ -590,6 +598,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">치수표</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">모든 치수를 보려면 좌우로 밀어 보세요.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">소매 길이</string>
     <string name="size_chart_sleeve_note">소매 길이는 손목부터 겨드랑이까지예요.</string>
@@ -660,7 +670,7 @@
     <string name="abbr_sts_desc">바늘에 걸린 고리 한 개 이상</string>
     <string name="abbr_rs_meaning">겉면</string>
     <string name="abbr_rs_desc">완성한 작품에서 바깥으로 보이는 면</string>
-    <string name="abbr_ws_meaning">안면</string>
+    <string name="abbr_ws_meaning">안쪽 면</string>
     <string name="abbr_ws_desc">작품의 안쪽이나 뒷면</string>
     <string name="abbr_yo_meaning">바늘비우기</string>
     <string name="abbr_yo_desc">바늘에 실을 감아 한 코를 늘리고 무늬에 구멍을 만들어요</string>
@@ -717,7 +727,7 @@
     <string name="abbr_pu_meaning">코 줍기</string>
     <string name="abbr_pu_desc">편물 가장자리에서 코를 주워요</string>
     <string name="abbr_pm_meaning">마커 걸기</string>
-    <string name="abbr_pm_desc">바늘에 코수링을 걸어요</string>
+    <string name="abbr_pm_desc">바늘에 마커를 걸어요</string>
     <string name="abbr_sm_meaning">마커 옮기기</string>
     <string name="abbr_sm_desc">마커를 왼쪽 바늘에서 오른쪽 바늘로 옮겨요</string>
     <string name="abbr_rep_meaning">반복</string>
@@ -755,7 +765,7 @@
     <string name="abbr_st_st_meaning">메리야스뜨기</string>
     <string name="abbr_st_st_desc">겉면은 겉뜨기, 안쪽 면은 안뜨기로 떠요. 원형뜨기는 매 바퀴 겉뜨기해요</string>
     <string name="abbr_rev_st_st_meaning">안메리야스뜨기</string>
-    <string name="abbr_rev_st_st_desc">겉면은 안뜨기, 안면은 겉뜨기로 떠요</string>
+    <string name="abbr_rev_st_st_desc">겉면은 안뜨기, 안쪽 면은 겉뜨기로 떠요</string>
     <string name="abbr_g_st_meaning">가터뜨기</string>
     <string name="abbr_g_st_desc">매 단 겉뜨기해요. 원형뜨기는 한 바퀴씩 겉뜨기와 안뜨기를 번갈아 해요</string>
     <string name="abbr_seed_st_meaning">멍석뜨기</string>
@@ -861,7 +871,7 @@
     <string name="sym_no_stitch_name">코 없음</string>
     <string name="sym_no_stitch_desc">회색 칸은 코 늘림이나 줄임을 위해 비워 둔 자리예요</string>
     <string name="sym_marker_name">마커</string>
-    <string name="sym_marker_desc">코수링을 거는 위치예요</string>
+    <string name="sym_marker_desc">마커를 거는 위치예요</string>
     <string name="sym_repeat_name">반복</string>
     <string name="sym_repeat_desc">무늬 반복 구간을 나타내는 괄호예요</string>
     <!-- In-App Updates -->
@@ -1005,6 +1015,8 @@
     <string name="pattern_annotation_color_red">빨강</string>
     <string name="pattern_annotation_color_blue">파랑</string>
     <string name="pattern_annotation_color_green">초록</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">연노랑</string>
     <string name="pattern_annotation_color_yellow">노랑</string>
     <string name="pattern_annotation_color_custom">사용자 지정</string>
     <string name="pattern_annotation_stroke_width">굵기 %1$.1f</string>
@@ -1024,7 +1036,7 @@
     <string name="pattern_annotation_redo">다시 실행</string>
     <string name="pattern_annotation_clear_page">페이지 주석 지우기</string>
     <string name="pattern_annotation_clear_page_title">이 페이지의 주석을 지울까요?</string>
-    <string name="pattern_annotation_clear_page_body">이 페이지에 직접 추가한 표시를 모두 지워요. 실행 취소할 수 있어요.</string>
+    <string name="pattern_annotation_clear_page_body">이 페이지에 직접 추가한 주석을 모두 지워요. 실행을 취소할 수 있어요.</string>
     <string name="pattern_annotation_move_left">왼쪽</string>
     <string name="pattern_annotation_move_right">오른쪽</string>
     <string name="pattern_annotation_move_up">위</string>
@@ -1283,6 +1295,10 @@
     <string name="measurement_target_width">목표 너비</string>
     <string name="measurement_target_height">목표 높이</string>
     <string name="measurement_stitch_count">코 수</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">코 수 %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">단수</string>
     <string name="measurement_calculated_count">계산값</string>
     <string name="measurement_nearest_count">가장 가까운 정수</string>
@@ -1502,7 +1518,7 @@
     <string name="counter_step_multiplier">×%1$d</string>
     <string name="counter_step_delta">%1$+d</string>
     <string name="pattern_annotation_edit_text">텍스트 수정</string>
-    <string name="pattern_annotation_text_conflict">다른 곳에서 텍스트가 변경되었습니다. 최신 버전을 보려면 편집기를 닫았다가 다시 여세요.</string>
+    <string name="pattern_annotation_text_conflict">다른 곳에서 텍스트가 변경됐어요. 최신 버전을 보려면 편집기를 닫았다가 다시 여세요.</string>
     <string name="pattern_annotation_write_failed">텍스트를 저장하지 못했어요. 주석이 바뀌었을 수 있어요. 편집기를 닫고 다시 시도해 주세요.</string>
     <string name="project_yarn_edit_title">프로젝트 실 수정</string>
     <string name="project_yarn_edit_conflict">수정 중에 실 메모가 바뀌었어요. 닫았다가 다시 열어 최신 내용을 확인하세요.</string>
@@ -1511,8 +1527,4 @@
     <string name="project_yarn_edit_failed">수정 내용을 저장하지 못했어요. 초안은 남아 있어요. 다시 시도해 주세요.</string>
     <string name="size_row_tween">초등 고학년</string>
     <string name="pattern_annotation_command_failed">주석 변경 사항을 저장하지 못했어요. 이 메시지를 닫고 주석 도구로 다시 시도해 주세요.</string>
-    <string name="pro_demo_code">데모 코드 입력</string>
-    <string name="pro_demo_active">Pro 데모 사용 중</string>
-    <string name="pro_demo_exit">Pro 데모 종료</string>
-    <string name="pro_demo_failed">데모를 활성화하지 못했어요. 코드를 확인하고 다시 시도해 주세요.</string>
 </resources>

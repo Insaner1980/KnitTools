@@ -28,6 +28,7 @@ internal object PatternAnnotationTokens {
             0xFF388E3C.toInt(),
             0xFFFFC107.toInt(),
         )
+    val HIGHLIGHTER_PALETTE_ARGB = COLOR_PALETTE_ARGB + (HIGHLIGHTER_DEFAULT_ARGB or 0xFF000000.toInt())
     const val REFERENCE_PAGE_SIZE = 1_000f
     const val HIGHLIGHTER_DEFAULT_ALPHA = 96
     const val CALLOUT_BACKGROUND_ALPHA = 0.16f

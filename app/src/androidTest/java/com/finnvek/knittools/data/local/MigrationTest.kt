@@ -31,6 +31,32 @@ class MigrationTest {
     private val latestVersion = KNITTOOLS_DATABASE_VERSION
 
     @Test
+    fun migrate32to33PreservesPhotosWithoutGuessingAHistoryBoundary() {
+        val name = "migration-test-photo-history"
+        helper.createDatabase(name, 32).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO counter_projects
+                    (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName)
+                VALUES (1, 'Hat', 8, 0, 1, '', 1000, 2000, '')
+                """.trimIndent(),
+            )
+            db.execSQL(
+                "INSERT INTO progress_photos (id, projectId, photoUri, rowNumber, createdAt) " +
+                    "VALUES (3, 1, 'file:///hat.jpg', 8, 1500)",
+            )
+        }
+        helper.runMigrationsAndValidate(name, 33, true, *allMigrations).use { db ->
+            db.query("SELECT photoUri, rowNumber, historyIdAtCapture FROM progress_photos WHERE id = 3").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("file:///hat.jpg", it.getString(0))
+                assertEquals(8, it.getInt(1))
+                assertTrue(it.isNull(2))
+            }
+        }
+    }
+
+    @Test
     fun migrate31to32KeepsProjectAndReminderDataWithNoNextStep() {
         val name = "migration-test-next-step"
         helper.createDatabase(name, 31).use { db ->

@@ -52,7 +52,7 @@
     <string name="empty_saved_patterns_body">Tallenna tänne ohjeen verkkolinkki. Myös projekteihin liittämäsi ja KnitToolsilla avaamasi PDF-ohjeet näkyvät täällä.</string>
     <string name="my_yarn_title">Omat langat</string>
     <string name="empty_my_yarn_title">Ei vielä tallennettuja lankoja</string>
-    <string name="empty_my_yarn_body">Tallenna langan väri ja värjäyserä kerran. Voit sitten liittää langan mihin tahansa projektiin.</string>
+    <string name="empty_my_yarn_body">Tallenna langan väri ja värjäyserä kerran. Voit sitten linkittää langan mihin tahansa projektiin.</string>
     <string name="all_photos_title">Edistymiskuvat</string>
 
     <!-- Viiteosion hero-teksti -->
@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Jatka virkkaamista</string>
     <string name="section_active">Aktiiviset</string>
     <string name="section_completed">Valmiit</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Valmis</string>
     <string name="new_project">Uusi projekti</string>
     <string name="new_project_name_format">Projekti %1$d</string>
     <string name="create_project">Luo projekti</string>
@@ -107,7 +109,7 @@
     <string name="delete_project">Poista</string>
     <string name="delete_project_message">%s ja kaikki sen tiedot, mukaan lukien laskurit, muistiinpanot, kuvat ja työskentelyistuntojen historia, poistetaan. Tätä ei voi kumota.</string>
     <string name="delete_project_title">Poistetaanko projekti?</string>
-    <string name="complete_project">Merkitse valmistuneeksi</string>
+    <string name="complete_project">Merkitse valmiiksi</string>
     <string name="reactivate_project">Aktivoi uudelleen</string>
     <string name="complete_project_message">%s siirtyy valmistuneisiin projekteihisi.</string>
     <string name="complete_project_title">Merkitäänkö projekti valmiiksi?</string>
@@ -146,6 +148,7 @@
 
     <!-- Laskurinäkymä -->
     <string name="stitches_per_row">Silmukkaa per kerros</string>
+    <string name="stitches_per_round">Silmukkaa per kierros</string>
     <string name="stitches_in_row_label">Silmukoita yhdessä kerroksessa</string>
     <string name="stitches_in_round_label">Silmukoita yhdessä kierroksessa</string>
     <string name="stitches_per_row_remove">Poista</string>
@@ -158,8 +161,8 @@
     <string name="pattern_pdf_fallback_name">Ohjeen PDF</string>
     <string name="pattern_loading">Ladataan ohjetta…</string>
     <string name="pattern_open_failed">Ohjetta ei voitu avata.</string>
-    <string name="pattern_show_reading_line">Näytä lukuviiva</string>
-    <string name="pattern_hide_reading_line">Piilota lukuviiva</string>
+    <string name="pattern_show_reading_line">Näytä lukulinja</string>
+    <string name="pattern_hide_reading_line">Piilota lukulinja</string>
     <string name="pattern_clear_row_mark">Poista laskurimerkki</string>
     <string name="pattern_clear_page_marks">Poista sivun laskurimerkit</string>
     <string name="pattern_calibrate_rows">Kohdista kaksi kerrosta</string>
@@ -232,6 +235,7 @@
     <string name="pattern_image_error_image_too_large">Yksi kuvista ylittää 25 MiB:n rajan.</string>
     <string name="pattern_image_error_total_too_large">Valitut kuvat ylittävät 200 MiB:n kokonaisrajan.</string>
     <string name="pattern_image_error_unsupported">Poista tiedostomuodoltaan sopimaton kuva ennen PDF:n luontia.</string>
+    <string name="pattern_image_missing_restored_pages">Kaikkia sivuja ei voitu palauttaa. Lisää puuttuvat kuvat uudelleen ja tarkista sivujärjestys ennen PDF:n luomista.</string>
     <string name="pattern_image_error_unreadable">Yhtä kuvaa ei voitu lukea. Aiempi valinta säilytettiin.</string>
     <string name="pattern_image_error_animated">Animoituja kuvia ei tueta.</string>
     <string name="pattern_image_error_low_storage">Vapaa tallennustila ei riitä tämän PDF:n luomiseen.</string>
@@ -241,10 +245,10 @@
     <string name="pattern_picker_continue_without_pattern">Jatka ilman ohjetta</string>
     <string name="current_row_short">Kerros %1$d</string>
     <string name="current_row_inline">kerros %d</string>
-    <string name="unlink_yarn">Poista lankalinkki</string>
+    <string name="unlink_yarn">Poista langan linkitys</string>
     <string name="select_yarn_card">Valitse lankakortti</string>
-    <string name="linked_yarn_title">Liitetty lanka</string>
-    <string name="no_linked_yarn">Lankaa ei ole vielä liitetty</string>
+    <string name="linked_yarn_title">Linkitetty lanka</string>
+    <string name="no_linked_yarn">Lankaa ei ole vielä linkitetty</string>
     <string name="choose_from_my_yarn">Valitse omista langoista</string>
     <string name="choose_from_my_yarn_body">Valitse jo tallennettu lanka</string>
     <string name="add_yarn_to_project">Lisää lanka tähän projektiin</string>
@@ -268,17 +272,17 @@
     <string name="saved_to_my_yarn">Tallennettu omiin lankoihin</string>
     <string name="save_to_my_yarn_explanation">Kopioi langan nimen, kuvauksen ja määrän projektiin linkitetylle Omat langat -lankakortille. Tämä kirjaus jää tänne, eikä sen muistiinpanoja kopioida.</string>
     <string name="saved_to_my_yarn_explanation">Tämä projektin lankakirjaus säilyy erillisenä. Sen muistiinpanoja ei kopioitu Omat langat -lankakortille.</string>
-    <string name="linked_project_label">Liitetty projekti</string>
-    <string name="remove_project_link">Poista linkki</string>
+    <string name="linked_project_label">Linkitetty projekti</string>
+    <string name="remove_project_link">Poista linkitys</string>
     <string name="select_project">Valitse projekti</string>
     <string name="quantity_label">Määrä</string>
     <string name="status_in_stash">Varastossa</string>
     <string name="status_in_use">Käytössä</string>
-    <string name="status_finished">Valmis</string>
+    <string name="status_finished">Käytetty loppuun</string>
     <string name="yarn_not_linked">Ei linkitetty</string>
     <string name="yarn_card_project_format">Projekti: %1$s</string>
     <string name="yarn_details_title">Tiedot</string>
-    <string name="yarn_details_empty_body">Merkki, vahvuus, väri ja värjäyserä ovat valinnaisia. Lisää vain se, mikä auttaa tätä projektia.</string>
+    <string name="yarn_details_empty_body">Merkki, paksuus, väri ja värjäyserä ovat valinnaisia. Lisää vain se, mikä auttaa tätä projektia.</string>
     <string name="delete_yarn_card_message">Tätä ei voi kumota. Tätä lankaa käyttävien projektien omat lankamuistiinpanot säilyvät.</string>
     <string name="delete_yarn_card_title">Poistetaanko lankakortti?</string>
     <string name="delete_yarn_cards_title">Poistetaanko lankakortit?</string>
@@ -341,6 +345,10 @@
     <string name="tool_result_placeholder">Syötä kelvolliset arvot, niin näet tuloksen</string>
     <string name="invalid_input">Virheellinen syöte</string>
     <string name="field_example_format">esim. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Helppo muistaa</string>
     <string name="balanced">Tasainen</string>
     <string name="total_stitches_format">Yhteensä: %1$d %2$s</string>
@@ -375,7 +383,7 @@
     <string name="length_per_skein">Pituus / kerä</string>
     <string name="weight_per_skein">Paino / kerä</string>
     <string name="total_weight">Kokonaisten kerien paino: %s g</string>
-    <string name="extra_skein_note">Harkitse ylimääräistä kerää — värjäyserät voivat vaihdella</string>
+    <string name="extra_skein_note">Varaa tarvittaessa ylimääräistä lankaa ja tarkista, että värjäyserät täsmäävät.</string>
 
     <!-- Puikkokoot -->
     <string name="search_size">Etsi kokoa…</string>
@@ -430,7 +438,7 @@
     <string name="billing_price_refreshing">Tarkistetaan nykyistä hintaa. Yritä ostoa hetken kuluttua uudelleen.</string>
     <string name="billing_purchase_unavailable">Tätä ostoa ei voi tehdä Google Playssa juuri nyt.</string>
     <string name="billing_purchase_network_error">Google Playhin ei saatu yhteyttä. Tarkista internetyhteys ja yritä uudelleen.</string>
-    <string name="billing_purchase_failed">Ostoa ei voitu viimeistellä. Yritä uudelleen.</string>
+    <string name="billing_purchase_failed">Ostoa ei voitu suorittaa. Yritä uudelleen.</string>
     <string name="billing_already_owned_restore_failed">Google Playn mukaan omistat jo tämän oston, mutta sitä ei voitu palauttaa. Kokeile Palauta ostot -toimintoa.</string>
 
     <!-- Lankakortti -->
@@ -478,8 +486,8 @@
 
     <!-- Widget -->
     <string name="widget_name">Projektilaskuri</string>
-    <string name="widget_description">Laskuriwidget aktiiviselle projektille</string>
-    <string name="widget_pro_required">Päivitä Prohon käyttääksesi widgetiä</string>
+    <string name="widget_description">Laskuripienoisohjelma aktiiviselle projektille</string>
+    <string name="widget_pro_required">Päivitä Prohon käyttääksesi pienoisohjelmaa</string>
     <string name="target_rows_dialog_title">Aseta tavoite</string>
     <string name="target_rows_remove">Poista tavoite</string>
 
@@ -568,7 +576,7 @@
     <string name="insights_nothing_yet_all_time">Ei vielä mitään.</string>
     <string name="insights_no_sessions_all_time">Ei vielä työskentelyistuntoja.</string>
     <string name="insights_pro_chart_title">Näe aktiivisuutesi ajan mittaan</string>
-    <string name="insights_pro_chart_body">Pro ryhmittelee tallennetun ajan päivä-, viikko- tai kuukausikaavioihin ja lisää aktiivisuusputkesi.</string>
+    <string name="insights_pro_chart_body">Pro ryhmittelee tallennetun ajan päivä-, viikko- tai kuukausikaavioihin ja lisää päiväputkesi.</string>
     <string name="all_projects">Kaikki projektit</string>
     <string name="insights_all_time">Koko ajalta</string>
     <string name="insights_this_week">Tämä viikko</string>
@@ -595,6 +603,8 @@
 
     <!-- Kokotaulukot -->
     <string name="size_charts_title">Kokotaulukot</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Näet kaikki mitat pyyhkäisemällä sivulle.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Hiha</string>
     <string name="size_chart_sleeve_note">Hiha: ranteesta kainaloon.</string>
@@ -726,7 +736,7 @@
     <string name="abbr_sm_meaning">Siirrä merkki</string>
     <string name="abbr_sm_desc">Siirrä merkki vasemmalta puikolta oikealle</string>
     <string name="abbr_rep_meaning">Toista</string>
-    <string name="abbr_rep_desc">Neulo ilmoitettu osio uudelleen</string>
+    <string name="abbr_rep_desc">Neulo ilmoitettu jakso uudelleen</string>
     <string name="abbr_rnd_meaning">Kierros</string>
     <string name="abbr_rnd_desc">Yksi täysi kierros pyöröneuleessa</string>
     <string name="abbr_eor_meaning">Joka toinen kerros</string>
@@ -807,7 +817,7 @@
     <string name="abbr_ufo_desc">Hylätty tai pysäytetty projekti</string>
     <string name="abbr_frog_meaning">Purku (frogaus)</string>
     <string name="abbr_frog_desc">Työn purkaminen — englanninkielinen nimi tulee sammakon kurnutuksesta \"rip-it\"</string>
-    <string name="abbr_tink_meaning">Takaisin purkaminen</string>
+    <string name="abbr_tink_meaning">Pura neuletta silmukka kerrallaan</string>
     <string name="abbr_tink_desc">Silmukka kerrallaan takaisin purkaminen (knit takaperin = tink)</string>
     <string name="abbr_lys_meaning">Paikallinen lankaliike</string>
     <string name="abbr_lys_desc">Oman naapuruston lankakauppa</string>
@@ -915,7 +925,7 @@
     <string name="linked_counter">Linkitetty laskuri</string>
     <string name="linked_counter_description">Seuraa päälaskurin muutoksia.</string>
     <string name="shaping">Muotoilu</string>
-    <string name="repeat_section">Toisto-osio</string>
+    <string name="repeat_section">Toistojakso</string>
     <string name="starting_stitches">Aloitussilmukkamäärä</string>
     <string name="stitch_change">Lisättävät/poistettavat silmukat</string>
     <string name="shape_every_n">Muotoile N lukeman välein</string>
@@ -937,7 +947,7 @@
     <string name="counters_list_empty">Lisälaskureita ei ole</string>
     <string name="photo_count_label_format">Lukema %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
-    <string name="progress_photo_browse_hint">Avaa kuva napauttamalla. Voit jakaa tai poistaa sen.</string>
+    <string name="progress_photo_browse_hint">Napauta kuvaa. Voit jakaa tai poistaa sen.</string>
     <string name="share_photo">Jaa</string>
     <string name="photo_share_failed">Kuvan jakaminen epäonnistui.</string>
     <string name="delete_photo">Poista kuva</string>
@@ -985,13 +995,13 @@
 
     <!-- Infovinkit -->
     <string name="tip_pattern_repeat_title">Mallikerta</string>
-    <string name="tip_pattern_repeat_desc">Jos mallikertasi on X silmukan levyinen (esim. 8 silmukkaa), syötä luku tähän. Laskuri pyöristää rungon silmukat ennen reunasilmukoita lähimpään sopivaan monikertaan, jotta kuvio asettuu oikein.</string>
+    <string name="tip_pattern_repeat_desc">Jos mallikertasi on X silmukan levyinen (esim. 8 silmukkaa), syötä luku tähän. Laskin pyöristää rungon silmukat ennen reunasilmukoita lähimpään sopivaan monikertaan, jotta kuvio asettuu oikein.</string>
     <string name="tip_edge_stitches_title">Reunasilmukat</string>
-    <string name="tip_edge_stitches_desc">Reunasilmukat ovat mallikerran ulkopuolisia lisäsilmukoita. Syötä luotavien reunasilmukoiden kokonaismäärä; laskuri lisää ne halutun leveyden laskemisen jälkeen. Esimerkiksi 2 tarkoittaa yhtä silmukkaa kummassakin reunassa.</string>
+    <string name="tip_edge_stitches_desc">Reunasilmukat ovat mallikerran ulkopuolisia lisäsilmukoita. Syötä luotavien reunasilmukoiden kokonaismäärä; laskin lisää ne halutun leveyden laskemisen jälkeen. Esimerkiksi 2 tarkoittaa yhtä silmukkaa kummassakin reunassa.</string>
     <string name="tip_flat_vs_circular_title">Tasoneule vs. pyöröneule</string>
     <string name="tip_flat_vs_circular_desc">Tasoneule: neulot edestakaisin suorilla tai pyöröpuikoilla ja käännät työn jokaisen kerroksen lopussa.\n\nPyöröneule: neulot jatkuvaa kierrosta. Lisäykset ja kavennukset jaetaan tasaisesti koko kierrokselle.\n\nLaskurin merkinnät: K = neulo oikein, M1 = lisää silmukoiden välisestä langasta kiertäen, K2tog = neulo 2 oikein yhteen, × = toista.</string>
     <string name="tip_imperial_units_title">Imperiaaliset yksiköt</string>
-    <string name="tip_imperial_units_desc">Kun asetus on käytössä, pituuslaskureiden oletusyksikköinä ovat tuumat ja jaardit senttimetrien ja metrien sijaan. Tiheyden oletus on silloin 4 tuumaa kohti 10 cm:n sijaan. Mitat ja tiheys -työkalussa voit vaihtaa yksiköitä erikseen.</string>
+    <string name="tip_imperial_units_desc">Kun asetus on käytössä, pituuslaskinten oletusyksikköinä ovat tuumat ja jaardit senttimetrien ja metrien sijaan. Tiheyden oletus on silloin 4 tuumaa kohti 10 cm:n sijaan. Mitat ja tiheys -työkalussa voit vaihtaa yksiköitä erikseen.</string>
 
     <!-- Laskurinäytön redesign: bottom sheet -->
     <string name="project_actions_title">Projektin toiminnot</string>
@@ -1066,7 +1076,7 @@
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Jatka: %1$s</string>
     <string name="pattern_annotations_layers">Merkintätasot</string>
-    <string name="pattern_annotations_master">Ohjeen merkinnät</string>
+    <string name="pattern_annotations_master">Kirjaston merkinnät</string>
     <string name="pattern_annotations_project">Projektin merkinnät</string>
     <string name="pattern_annotations_read_only">Vain luku</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
@@ -1078,6 +1088,8 @@
     <string name="pattern_annotation_color_red">Punainen</string>
     <string name="pattern_annotation_color_blue">Sininen</string>
     <string name="pattern_annotation_color_green">Vihreä</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Vaaleankeltainen</string>
     <string name="pattern_annotation_color_yellow">Keltainen</string>
     <string name="pattern_annotation_color_custom">Mukautettu</string>
     <string name="pattern_annotation_stroke_width">Leveys: %1$.1f</string>
@@ -1095,8 +1107,8 @@
     <string name="pattern_annotation_tool_callout">Muistilappu</string>
     <string name="pattern_annotation_undo">Kumoa</string>
     <string name="pattern_annotation_redo">Tee uudelleen</string>
-    <string name="pattern_annotation_clear_page">Tyhjennä sivu</string>
-    <string name="pattern_annotation_clear_page_title">Tyhjennetäänkö tämä sivu?</string>
+    <string name="pattern_annotation_clear_page">Poista sivun merkinnät</string>
+    <string name="pattern_annotation_clear_page_title">Poistetaanko tämän sivun merkinnät?</string>
     <string name="pattern_annotation_clear_page_body">Kaikki merkintäsi tällä sivulla poistetaan. Voit kumota tämän.</string>
     <string name="pattern_annotation_move_left">Vasemmalle</string>
     <string name="pattern_annotation_move_right">Oikealle</string>
@@ -1184,10 +1196,10 @@
     <string name="work_session_return_to_active">Palaa aktiiviseen projektiin</string>
     <string name="work_session_save_then_start">Lopeta, tallenna ja aloita tässä</string>
     <string name="work_session_discard_then_start">Lopeta, hylkää ja aloita tässä</string>
-    <string name="work_session_complete_project_title">Viimeistelläänkö projekti aktiivisen istunnon kanssa?</string>
-    <string name="work_session_complete_project_body">Tallenna tai hylkää aktiivinen istunto ennen projektin viimeistelyä.</string>
-    <string name="work_session_save_and_complete">Tallenna istunto ja viimeistele</string>
-    <string name="work_session_discard_and_complete">Hylkää istunto ja viimeistele</string>
+    <string name="work_session_complete_project_title">Merkitäänkö projekti valmiiksi, vaikka istunto on käynnissä?</string>
+    <string name="work_session_complete_project_body">Tallenna tai hylkää aktiivinen istunto ennen projektin merkitsemistä valmiiksi.</string>
+    <string name="work_session_save_and_complete">Tallenna istunto ja merkitse valmiiksi</string>
+    <string name="work_session_discard_and_complete">Hylkää istunto ja merkitse valmiiksi</string>
     <string name="work_session_delete_project_title">Hylätäänkö aktiivinen istunto ja poistetaanko projekti?</string>
     <string name="work_session_delete_project_body">Projektin poistaminen poistaa myös sen tallennetut istunnot. Aktiivinen istunto on hylättävä ensin.</string>
     <string name="work_session_discard_and_delete">Hylkää istunto ja poista</string>
@@ -1230,7 +1242,7 @@
     <string name="project_documents_page_standalone">Sivu %1$d</string>
     <string name="project_documents_unavailable">PDF ei ole saatavilla</string>
     <string name="project_documents_rename">Nimeä uudelleen</string>
-    <string name="project_documents_make_primary">Aseta ensisijaiseksi</string>
+    <string name="project_documents_make_primary">Aseta pääohjeeksi</string>
     <string name="project_documents_remove_action">Poista</string>
     <string name="project_documents_move_earlier">Siirrä aiemmaksi</string>
     <string name="project_documents_move_later">Siirrä myöhemmäksi</string>
@@ -1250,7 +1262,7 @@
     <string name="project_documents_empty">Ei dokumentteja</string>
     <string name="project_documents_metadata_only">Vain metatiedot</string>
     <string name="project_documents_pattern_information">Ohjeen tiedot</string>
-    <string name="project_documents_remove_primary_message">%1$s poistetaan. Toinen dokumentti asetetaan ensisijaiseksi.</string>
+    <string name="project_documents_remove_primary_message">%1$s poistetaan. Toisesta dokumentista tulee pääohje.</string>
     <string name="project_documents_remove_last_message">%1$s poistetaan. Projektissa ei tämän jälkeen ole avattavaa PDF-ohjetta.</string>
     <string name="folder_sheet_title">Kansiot</string>
     <string name="folder_loading">Ladataan kansioita</string>
@@ -1348,6 +1360,10 @@
     <string name="measurement_target_width">Tavoiteleveys</string>
     <string name="measurement_target_height">Tavoitekorkeus</string>
     <string name="measurement_stitch_count">Silmukkamäärä</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Silmukkamäärä %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Kerrosmäärä</string>
     <string name="measurement_calculated_count">Laskennallinen määrä</string>
     <string name="measurement_nearest_count">Lähin kokonaismäärä</string>
@@ -1422,7 +1438,7 @@
     <string name="yarn_usage_edit">Muokkaa seurantaa</string>
     <string name="yarn_usage_track_named">Seuraa langan %1$s käyttöä</string>
     <string name="yarn_usage_edit_named">Muokkaa langan %1$s seurantaa</string>
-    <string name="yarn_usage_unlinked">Lankaa ei enää ole liitetty tähän projektiin</string>
+    <string name="yarn_usage_unlinked">Lankaa ei enää ole linkitetty tähän projektiin</string>
     <string name="yarn_usage_unavailable">Langan lähdetiedot eivät ole saatavilla</string>
     <plurals name="yarn_usage_skeins_format">
         <item quantity="one">%1$s kerä</item>
@@ -1499,7 +1515,7 @@
     <string name="backup_recovery">KnitTools ei voinut avata tietojasi. Kun palautat varmuuskopion, sen sisältö otetaan käyttöön ja vioittunut tietokanta säilyy tällä laitteella.</string>
     <string name="backup_description">Tallenna projektit, muistiinpanot, ohjeet ja paikalliset kuvat yhteen varmuuskopiotiedostoon.</string>
     <string name="backup_privacy">Varmuuskopiota ei salata. Se voi sisältää yksityisiä muistiinpanoja, kuvia ja PDF-ohjeita. Tallenna se luotettavaan paikkaan.</string>
-    <string name="backup_exclusions">Laitteen asetukset ja kieli säilyvät ennallaan. Kokeilua, ostoja, kirjautumisia ja widgettejä ei siirretä. Aktiivinen työistunto on tarkistettava palautuksen jälkeen.</string>
+    <string name="backup_exclusions">Laitteen asetukset ja kieli säilyvät ennallaan. Kokeilua, ostoja, kirjautumisia ja pienoisohjelmia ei siirretä. Aktiivinen työskentelyistunto on tarkistettava palautuksen jälkeen.</string>
     <string name="backup_export">Vie varmuuskopio</string>
     <string name="backup_restore">Palauta varmuuskopio</string>
     <string name="backup_preview_date">Varmuuskopion ajankohta: %1$s</string>
@@ -1575,8 +1591,4 @@
     <string name="project_yarn_edit_invalid">Kirjoita langan nimi.</string>
     <string name="project_yarn_edit_failed">Muutoksia ei voitu tallentaa. Luonnoksesi on yhä tässä. Yritä uudelleen.</string>
     <string name="size_row_tween">Varhaisnuori</string>
-    <string name="pro_demo_code">Syötä demokoodi</string>
-    <string name="pro_demo_active">Pro-demo käytössä</string>
-    <string name="pro_demo_exit">Lopeta Pro-demo</string>
-    <string name="pro_demo_failed">Demon avaaminen epäonnistui. Tarkista koodi ja yritä uudelleen.</string>
 </resources>

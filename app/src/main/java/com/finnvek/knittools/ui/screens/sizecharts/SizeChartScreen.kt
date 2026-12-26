@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +32,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -107,14 +107,13 @@ fun SizeChartScreen(
                         val minimums =
                             headerCells
                                 .mapIndexed { index, header ->
+                                    val measured = measurer.measure(header, headerStyle)
                                     val headerWidth =
-                                        measurer
-                                            .measure(
-                                                header,
-                                                headerStyle,
-                                                softWrap = false,
-                                                maxLines = 1,
-                                            ).size.width
+                                        if (index == 0) {
+                                            measured.size.width
+                                        } else {
+                                            kotlin.math.ceil(measured.multiParagraph.minIntrinsicWidth).toInt()
+                                        }
                                     val bodyWidth =
                                         bodyCells.maxOf { row ->
                                             measurer
@@ -159,14 +158,23 @@ fun SizeChartScreen(
                     )
                 }
                 stickyHeader(key = "size-table-header") {
-                    SizeChartRow(
-                        cells = headerCells,
-                        columnWidths = columnWidths,
-                        scroll = tableScroll,
-                        header = true,
-                        sleeveDescription =
-                            sleeveDescription.takeIf { selectedCategory == SizeChartData.Category.CHILD_YOUTH },
-                    )
+                    Column {
+                        if (tableScroll.canScrollForward || tableScroll.canScrollBackward) {
+                            Text(
+                                stringResource(R.string.size_chart_scroll_hint),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.knitToolsColors.primaryReadable,
+                            )
+                        }
+                        SizeChartRow(
+                            cells = headerCells,
+                            columnWidths = columnWidths,
+                            scroll = tableScroll,
+                            header = true,
+                            sleeveDescription =
+                                sleeveDescription.takeIf { selectedCategory == SizeChartData.Category.CHILD_YOUTH },
+                        )
+                    }
                 }
                 items(bodyCells) { cells ->
                     SizeChartRow(cells = cells, columnWidths = columnWidths, scroll = tableScroll)
@@ -205,8 +213,6 @@ private fun SizeChartRow(
             modifier = Modifier.width(columnWidths.first()).padding(horizontal = SizeChartDimens.CellPadding),
             style = style,
             textAlign = TextAlign.Center,
-            maxLines = if (header) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
         )
         Row(modifier = Modifier.weight(1f).horizontalScroll(scroll)) {
             for (index in 1..cells.lastIndex) {
@@ -225,7 +231,7 @@ private fun SizeChartRow(
                         ),
                     style = style,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
+                    softWrap = header,
                 )
             }
         }

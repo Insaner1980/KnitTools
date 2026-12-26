@@ -282,6 +282,23 @@ class BackupTablesTest {
             }
         }
 
+    @Test fun recoveryImportAcceptsZeroAndRebasedPhotoHistory() {
+        val db = database()
+        val folder = temporary.newFolder()
+        BackupTables.export(db, folder, { _, _ -> }) {}
+        val boundary = (1L shl 40) + 1
+        every { db.query("PRAGMA table_info(`progress_photos`)") } answers {
+            backupCursor(listOf(listOf(0, "historyIdAtCapture", "INTEGER", 0)))
+        }
+        File(folder, "tables/progress_photos.jsonl").writeText("[\"historyIdAtCapture\"]\n[0]\n[$boundary]\n[null]\n")
+        BackupTables.import(db, folder)
+        verifyOrder {
+            statement.bindLong(1, 0L)
+            statement.bindLong(1, boundary)
+            statement.bindNull(1)
+        }
+    }
+
     @Test fun exportAndImportPreserveTypesNullsAndTransformations() {
         val db = database()
         val folder = temporary.newFolder()
@@ -520,6 +537,19 @@ class BackupTablesTest {
         val table = File(folder, "tables/counter_projects.jsonl")
         assertTrue(table.isFile)
         assertEquals(0L, table.length())
+    }
+
+    @Test fun escapedNotesCanFillTheDecodedBudgetWithoutConsumingTheRestOfTheRow() {
+        val folder = temporary.newFolder()
+        val file = File(folder, "tables/counter_projects.jsonl").apply { requireNotNull(parentFile).mkdirs() }
+        val limits = BackupLimits(maxFieldCharacters = 4, maxRowCharacters = 40)
+        val note = "\u0001".repeat(40)
+        file.writeText("[\"notes\",\"name\"]\n[${JsonPrimitive(note)},\"Test\"]\n")
+        val restored = mutableListOf<String>()
+        BackupTables.read(folder, "counter_projects", listOf("notes", "name"), budget = BackupBudget(limits)) {
+            restored += it.getValue("notes").jsonPrimitive.content
+        }
+        assertEquals(listOf(note), restored)
     }
 
     @Test fun restoreAllowsLongNotesOnlyForProjectsAndTheirYarnNotes() {

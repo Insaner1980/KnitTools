@@ -114,7 +114,7 @@ class ProjectDocumentsSheetTest {
         }
 
         awaitDocumentsSheet()
-        composeRule.onNodeWithText("Set as primary").assertDoesNotExist()
+        composeRule.onNodeWithText("Set as main pattern").assertDoesNotExist()
         composeRule.onNodeWithText("Open PDF").assertDoesNotExist()
         val moreOptions = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.more_options)
         composeRule.onNodeWithContentDescription(moreOptions).performScrollTo().performClick()
@@ -408,7 +408,7 @@ class ProjectDocumentsSheetTest {
 
         assertEquals(2, composeRule.onAllNodesWithText("Chart").fetchSemanticsNodes().size)
         composeRule.onAllNodesWithContentDescription("Actions for Chart")[1].performClick()
-        composeRule.onNodeWithText("Set as primary").performClick()
+        composeRule.onNodeWithText("Set as main pattern").performClick()
         composeRule.runOnIdle { assertEquals(2L, primaryId) }
     }
 

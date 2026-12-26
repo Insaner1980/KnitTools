@@ -69,9 +69,10 @@ sealed interface PatternAnnotationCommand {
     data class ClearPage(
         val layerId: Long,
         val page: Int,
+        val expected: DeletedPatternAnnotations? = null,
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
-            val removed = repository.clearPage(layerId, page)
+            val removed = repository.clearPage(layerId, page, expected)
             return RestorePage(layerId, page, removed)
         }
     }
@@ -83,7 +84,7 @@ sealed interface PatternAnnotationCommand {
     ) : PatternAnnotationCommand {
         override suspend fun apply(repository: PatternAnnotationRepository): PatternAnnotationCommand {
             repository.restoreDeleted(annotations)
-            return ClearPage(layerId, page)
+            return ClearPage(layerId, page, annotations)
         }
     }
 }

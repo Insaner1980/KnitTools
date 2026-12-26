@@ -8,7 +8,7 @@
     <string name="pattern_bookmark_rename_title">Renomear marcador</string>
     <string name="pattern_bookmark_delete_title">Excluir marcador?</string>
     <string name="pattern_bookmark_delete_message">O marcador “%1$s” será excluído.</string>
-    <string name="pattern_bookmark_empty">Ainda não existem marcadores.</string>
+    <string name="pattern_bookmark_empty">Ainda não há marcadores.</string>
     <string name="pattern_bookmark_loading">Carregando marcadores…</string>
     <string name="pattern_bookmark_previous">Marcador anterior</string>
     <string name="pattern_bookmark_next">Próximo marcador</string>
@@ -19,7 +19,7 @@
     <string name="pattern_bookmark_name_too_long">Máximo de 50 caracteres.</string>
     <string name="pattern_bookmark_invalid_location">A localização deste marcador não é válida.</string>
     <string name="pattern_bookmark_stale_document">Este marcador não pertence mais a esta receita.</string>
-    <string name="pattern_bookmark_not_found">Este marcador já não existe.</string>
+    <string name="pattern_bookmark_not_found">Este marcador não existe mais.</string>
     <string name="pattern_bookmark_save_failed">Não foi possível salvar o marcador.</string>
     <string name="pattern_bookmark_rename_failed">Não foi possível renomear o marcador.</string>
     <string name="pattern_bookmark_delete_failed">Não foi possível excluir o marcador.</string>
@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% a partir do topo. Acompanhamento pausado.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Quando você altera o contador principal, a linha de leitura se move na receita.</string>
+    <string name="pattern_follow_explanation">Com o acompanhamento ativado, a linha de leitura se move quando você altera o contador principal.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Use duas posições conhecidas para alinhar a linha ao gráfico.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

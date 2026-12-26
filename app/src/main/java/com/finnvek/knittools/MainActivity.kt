@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.os.BadParcelableException
 import android.os.Build
 import android.os.Bundle
 import android.view.animation.LinearInterpolator
@@ -106,6 +107,7 @@ import com.finnvek.knittools.ui.screens.pro.toMessageRes
 import com.finnvek.knittools.ui.screens.pro.trialSummaryText
 import com.finnvek.knittools.ui.theme.ComponentDimens
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -725,10 +727,14 @@ class MainActivity : AppCompatActivity() {
         if (intent.type != MIME_TYPE_TEXT_PLAIN) return false
 
         val payload =
-            parseWebPatternSharedText(
-                text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT),
-                subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
-            ).toPatternSharePayload()
+            try {
+                parseWebPatternSharedText(
+                    text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT),
+                    subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
+                ).toPatternSharePayload()
+            } catch (_: BadParcelableException) {
+                return false
+            }
         when (patternShareCoordinator.offer(payload)) {
             is PatternShareOfferResult.Accepted,
             is PatternShareOfferResult.Queued,
@@ -975,6 +981,7 @@ internal fun TrialEndedDialog(
         },
         confirmButton = {
             TextButton(
+                colors = actionTextButtonColors(),
                 onClick = { if (canBuy) onPurchase(offer) else onSeePro() },
                 enabled = !purchaseInFlight,
             ) {

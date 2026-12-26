@@ -9,6 +9,7 @@ import android.os.CancellationSignal
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import com.finnvek.knittools.data.backup.ContentResolverBackupProviderIo
+import com.finnvek.knittools.data.local.SavedPatternDao
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.ui.screens.pattern.PatternImageImportLimits
 import com.finnvek.knittools.ui.screens.pattern.PatternImageSelection
@@ -34,6 +35,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
 
 internal const val PDF_COPY_TIMEOUT_MILLIS = 120_000L
+internal const val WEB_PDF_CACHE = "web_pdf_downloads"
 
 private const val PATTERN_CAPTURE_ROOT = "pattern_captures"
 internal const val PATTERN_PDF_IMPORT_MAX_BYTES = 100L * 1024L * 1024L
@@ -79,8 +81,10 @@ class PatternDocumentStorage
     @Inject
     constructor(
         @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+        private val savedPatterns: SavedPatternDao? = null,
     ) {
         private val pdfCopyMutex = Mutex()
+        private val sharedCopyMutex = Mutex()
 
         fun createCaptureImageFile(
             context: Context,
@@ -448,25 +452,19 @@ class PatternDocumentStorage
             projectId: Long,
             sourceUri: Uri,
             fileName: String,
+            fromPicker: Boolean = false,
         ): String? {
             var undeliveredCopy: File? = null
             try {
                 val copiedUri =
                     withContext(ioDispatcher) {
                         if (AppFileStorage.isInternalUri(context, sourceUri)) return@withContext null
-                        pdfCopyMutex.withLock {
-                            val maxCopyBytes = availablePdfCopyBytes(context) ?: return@withLock null
+                        val shared = isIncomingShare(projectId, sourceUri, fromPicker)
+                        val mutex = if (shared) sharedCopyMutex else pdfCopyMutex
+                        mutex.withLock {
+                            if (shared && sharedStagingFull(context, savedPatterns)) return@withLock null
                             val copiedFile =
-                                PatternDocumentFiles.writeUniquePdfOrThrow(
-                                    directory = File(context.filesDir, "pattern_pdfs/$projectId"),
-                                    // A discarded share must not make its URI available to a later request.
-                                    fileName = if (projectId == 0L) "${UUID.randomUUID()}.pdf" else fileName,
-                                ) { targetFile ->
-                                    copyPdfSource(context, sourceUri, targetFile, maxCopyBytes)
-                                    coroutineContext.ensureActive()
-                                    requireReadablePdf(context, targetFile)
-                                    coroutineContext.ensureActive()
-                                }
+                                stagePdf(context, projectId, sourceUri, fileName, shared) ?: return@withLock null
                             undeliveredCopy = copiedFile
                             copiedFile.toUri().toString()
                         }
@@ -483,6 +481,32 @@ class PatternDocumentStorage
                         if (!file.delete() && file.exists()) file.deleteOnExit()
                     }
                 }
+            }
+        }
+
+        private suspend fun stagePdf(
+            context: Context,
+            projectId: Long,
+            sourceUri: Uri,
+            fileName: String,
+            shared: Boolean,
+        ): File? {
+            val download = pendingWebDownload(context, projectId, sourceUri)
+            val maxCopyBytes = download?.length() ?: availablePdfCopyBytes(context) ?: return null
+            return PatternDocumentFiles.writeUniquePdfOrThrow(
+                directory = File(context.filesDir, "pattern_pdfs/$projectId"),
+                // Hylätyn jaon osoitetta ei saa käyttää myöhemmässä pyynnössä.
+                fileName = importFileName(projectId, shared, fileName),
+                existingTemp = download,
+            ) { targetFile ->
+                if (shared) {
+                    copySharedPdf(context, sourceUri, targetFile, maxCopyBytes)
+                } else if (download == null) {
+                    copyPdfSource(context, sourceUri, targetFile, maxCopyBytes)
+                }
+                coroutineContext.ensureActive()
+                requireReadablePdf(context, targetFile)
+                coroutineContext.ensureActive()
             }
         }
 
@@ -528,18 +552,6 @@ class PatternDocumentStorage
             if (!isReadablePdf(context, file)) throw IOException("Pattern PDF is not readable")
         }
 
-        private fun availablePdfCopyBytes(context: Context): Long? =
-            try {
-                val storageManager = context.getSystemService(StorageManager::class.java)
-                val storageUuid = storageManager.getUuidForPath(context.filesDir)
-                (
-                    minOf(context.filesDir.usableSpace, storageManager.getAllocatableBytes(storageUuid)) -
-                        PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
-                ).coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES).takeIf { it > 0L }
-            } catch (_: IOException) {
-                null
-            }
-
         private fun isReadablePdf(
             context: Context,
             file: File,
@@ -554,6 +566,75 @@ class PatternDocumentStorage
             const val STALE_CAPTURE_MAX_AGE_MILLIS = 7L * 24L * 60L * 60L * 1000L
         }
     }
+
+private fun availablePdfCopyBytes(context: Context): Long? =
+    try {
+        val storageManager = context.getSystemService(StorageManager::class.java)
+        val storageUuid = storageManager.getUuidForPath(context.filesDir)
+        (
+            minOf(context.filesDir.usableSpace, storageManager.getAllocatableBytes(storageUuid)) -
+                PatternImageImportLimits.MIN_FREE_SPACE_RESERVE_BYTES
+        ).coerceAtMost(PATTERN_PDF_IMPORT_MAX_BYTES).takeIf { it > 0L }
+    } catch (_: IOException) {
+        null
+    }
+
+private fun isIncomingShare(
+    projectId: Long,
+    source: Uri,
+    fromPicker: Boolean,
+): Boolean = !fromPicker && projectId == 0L && source.scheme == ContentResolver.SCHEME_CONTENT
+
+internal fun pendingWebDownload(
+    context: Context,
+    projectId: Long,
+    source: Uri,
+): File? {
+    if (projectId != 0L || source.scheme != ContentResolver.SCHEME_FILE) return null
+    val file = File(source.path ?: return null).canonicalFile
+    return file.takeIf {
+        it.parentFile == File(context.cacheDir, WEB_PDF_CACHE).canonicalFile &&
+            it.name.startsWith("pattern-") && it.extension == "pdf" &&
+            it.isFile && it.length() in 1L..PATTERN_PDF_IMPORT_MAX_BYTES
+    }
+}
+
+internal const val SHARED_FILE_PREFIX = "shared-"
+private const val MAX_STAGED_SHARES = 2
+
+private fun importFileName(
+    projectId: Long,
+    shared: Boolean,
+    original: String,
+): String =
+    when {
+        shared -> "$SHARED_FILE_PREFIX${UUID.randomUUID()}.pdf"
+        projectId == 0L -> "${UUID.randomUUID()}.pdf"
+        else -> original
+    }
+
+private suspend fun sharedStagingFull(
+    context: Context,
+    savedPatterns: SavedPatternDao?,
+): Boolean {
+    val directory = File(context.filesDir, "pattern_pdfs/0")
+    val saved =
+        savedPatterns
+            ?.getReferencedPdfUris()
+            .orEmpty()
+            .mapNotNull { it.toUri().path }
+            .toSet()
+    return sharedPdfSlotsFull(directory.listFiles().orEmpty(), saved)
+}
+
+// Lukko suojaa paikan varaamisesta julkaisuun asti. Yksittäinen jako saa olla enintään 100 MiB.
+internal fun sharedPdfSlotsFull(
+    files: Array<out File>,
+    saved: Set<String>,
+): Boolean =
+    files.count { file ->
+        file.name.startsWith(SHARED_FILE_PREFIX) && file.extension == "pdf" && file.absolutePath !in saved
+    } >= MAX_STAGED_SHARES
 
 private suspend fun copyProviderPdf(
     context: Context,
@@ -655,7 +736,7 @@ internal object PatternDocumentFiles {
         write: (File) -> Unit,
     ): File? =
         try {
-            writeUniquePdfOrThrow(directory, fileName, write)
+            writeUniquePdfOrThrow(directory, fileName, write = write)
         } catch (failure: CancellationException) {
             throw failure
         } catch (_: Exception) {
@@ -665,6 +746,7 @@ internal object PatternDocumentFiles {
     inline fun writeUniquePdfOrThrow(
         directory: File,
         fileName: String,
+        existingTemp: File? = null,
         write: (File) -> Unit,
     ): File {
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
@@ -672,7 +754,7 @@ internal object PatternDocumentFiles {
         }
         prepareUnassignedDirectory(directory)
         val safeFileName = safePdfFileName(fileName)
-        val tempFile = createTempFile(directory, safeFileName)
+        val tempFile = existingTemp ?: createTempFile(directory, safeFileName)
         return try {
             write(tempFile)
             moveToUniquePdf(tempFile, directory, safeFileName)

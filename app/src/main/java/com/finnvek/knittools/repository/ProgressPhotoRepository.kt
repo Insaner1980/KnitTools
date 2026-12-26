@@ -66,7 +66,12 @@ class ProgressPhotoRepository
                 .retryOnRepositoryReadFailure()
 
         internal suspend fun comparisonPhotosOnce(projectId: Long): List<ProgressPhoto> =
-            dao.getPhotosForProject(projectId).first().mapNotNull(::availableComparisonPhoto)
+            dao
+                .getPhotosForProject(projectId)
+                .first()
+                .sortedByDescending { it.id }
+                .mapNotNull(::availableComparisonPhoto)
+                .dropWhile { !isDecodableComparisonPhoto(it) }
 
         // The recent-photo list can be empty even with an available photo beyond its window.
         internal suspend fun findLatestComparisonPhoto(projectId: Long): ProgressPhoto? =
@@ -77,7 +82,10 @@ class ProgressPhotoRepository
                         var selected: ProgressPhoto?
                         do {
                             val page = dao.getLatestPhotos(projectId, offset = offset).first()
-                            selected = page.firstNotNullOfOrNull(::availableComparisonPhoto)
+                            selected =
+                                page.firstNotNullOfOrNull { row ->
+                                    availableComparisonPhoto(row)?.takeIf(::isDecodableComparisonPhoto)
+                                }
                             offset += page.size
                         } while (selected == null && page.isNotEmpty())
                         selected
@@ -111,7 +119,7 @@ class ProgressPhotoRepository
             try {
                 val target =
                     withContext(ioDispatcher) {
-                        storage.createPhotoFile(context, projectId).also { unclaimedFile = it.first }
+                        storage.createPhotoFile(context, projectId, pending = true).also { unclaimedFile = it.first }
                     }
                 unclaimedFile = null
                 return target
@@ -133,11 +141,11 @@ class ProgressPhotoRepository
         suspend fun savePhoto(
             projectId: Long,
             sourceUri: Uri,
-            rowNumber: Int,
             note: String? = null,
         ): Long =
             try {
                 withContext(ioDispatcher) {
+                    val snapshot = dao.photoCounterSnapshot(projectId)
                     val (file, _) = storage.createPhotoFile(context, projectId)
                     val targetUri = Uri.fromFile(file).toString()
                     val saved =
@@ -156,7 +164,8 @@ class ProgressPhotoRepository
                             ProgressPhotoEntity(
                                 projectId = projectId,
                                 photoUri = targetUri,
-                                rowNumber = rowNumber,
+                                rowNumber = snapshot.rowNumber,
+                                historyIdAtCapture = snapshot.historyId,
                                 note = note?.takeWithoutSplittingSurrogatePair(100),
                             ),
                         )

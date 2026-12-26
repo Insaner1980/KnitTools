@@ -54,7 +54,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">위에서 %1$d%%. 따라가기 일시 중지됨.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">기본 카운터 값을 바꾸면 도안의 가로 안내선이 움직여요.</string>
+    <string name="pattern_follow_explanation">따라가기를 켜면 기본 카운터 값에 맞춰 가로 안내선이 움직여요.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">차트에서 번호를 아는 두 곳에 선을 맞추세요.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

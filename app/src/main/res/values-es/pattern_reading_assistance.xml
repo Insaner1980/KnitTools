@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% desde arriba. Seguimiento en pausa.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Al cambiar el contador principal, la línea de lectura se mueve en el patrón.</string>
+    <string name="pattern_follow_explanation">Con el seguimiento activado, la línea de lectura se mueve al cambiar el contador principal.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Usa dos posiciones conocidas para ajustar la línea al gráfico.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

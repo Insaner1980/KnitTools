@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% fra toppen. Tellerfølging satt på pause.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Når du endrer hovedtelleren, flytter leselinjen seg i oppskriften.</string>
+    <string name="pattern_follow_explanation">Når følging er slått på, flyttes leselinjen når du endrer hovedtelleren.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Bruk to kjente steder for å justere linjen etter diagrammet.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->
@@ -104,7 +104,7 @@
     <!-- Virheen jälkeen säilynyt toisen kierroksen numero. %1$s on käyttäjän syöte. -->
     <string name="pattern_calibration_retained_round">Nummeret på andre omgang er %1$s</string>
     <!-- Virheen jälkeen säilynyt toisen toiston numero. %1$s on käyttäjän syöte. -->
-    <string name="pattern_calibration_retained_repeat">Nummeret på andre gjentakelse er %1$s</string>
+    <string name="pattern_calibration_retained_repeat">Nummeret på andre repetisjon er %1$s</string>
     <!-- Virheen jälkeen säilynyt toinen lukema. %1$s on laskurin oma nimike, %2$s käyttäjän syöte. -->
     <string name="pattern_calibration_retained_custom">Andre verdi for %1$s er %2$s</string>
     <!-- Vaakakohdistuksessa asetetaan viiva ensimmäiselle neulekerrokselle. -->

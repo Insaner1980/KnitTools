@@ -96,7 +96,7 @@
     <string name="abbr_kfb_desc">Dieselbe Masche zuerst rechts und dann rechts verschränkt abstricken, erst danach von der Nadel gleiten lassen</string>
     <string name="abbr_pfb_meaning">Vorne und hinten links stricken</string>
     <string name="abbr_pfb_desc">Dieselbe Masche zuerst links und dann links verschränkt abstricken, erst danach von der Nadel gleiten lassen</string>
-    <string name="abbr_inc_meaning">Zunehmen</string>
+    <string name="abbr_inc_meaning">Zunahme</string>
     <string name="abbr_inc_desc">Füge der Arbeit Maschen hinzu</string>
     <string name="abbr_sl_meaning">Abheben</string>
     <string name="abbr_sl_desc">Die Masche von der linken auf die rechte Nadel nehmen, ohne sie zu stricken</string>
@@ -115,7 +115,7 @@
     <string name="abbr_sm_meaning">Markierer versetzen</string>
     <string name="abbr_sm_desc">Bewege den Markierer von der linken zur rechten Nadel</string>
     <string name="abbr_rep_meaning">Wiederholen</string>
-    <string name="abbr_rep_desc">Den angegebenen Abschnitt noch einmal bearbeiten</string>
+    <string name="abbr_rep_desc">Den angegebenen Abschnitt noch einmal arbeiten</string>
     <string name="abbr_rnd_meaning">Runde</string>
     <string name="abbr_rnd_desc">Eine komplette Runde im Rundstricken</string>
     <string name="abbr_eor_meaning">Jede zweite Reihe</string>
@@ -125,7 +125,7 @@
     <string name="abbr_cn_meaning">Zopfnadel</string>
     <string name="abbr_cn_desc">Kurze Nadel zum Halten von Maschen beim Arbeiten mit Zopfmustern</string>
     <string name="abbr_circ_meaning">Rundstricknadel</string>
-    <string name="abbr_circ_desc">Zwei durch ein Kabel verbundene Nadelspitzen</string>
+    <string name="abbr_circ_desc">Zwei durch ein Seil verbundene Nadelspitzen</string>
     <string name="abbr_tbl_meaning">Durch die hintere Schlaufe</string>
     <string name="abbr_tbl_desc">Arbeite durch das hintere Maschenglied</string>
     <string name="abbr_ktbl_meaning">Rechts verschränkt stricken</string>
@@ -149,7 +149,7 @@
     <string name="abbr_st_st_meaning">Glatt rechts</string>
     <string name="abbr_st_st_desc">Von der Vorderseite rechts stricken, von der Rückseite links stricken (oder in Runden alle Maschen rechts stricken)</string>
     <string name="abbr_rev_st_st_meaning">Glatt links</string>
-    <string name="abbr_rev_st_st_desc">Links auf der Hin-R stricken, rechts auf der Rückseite stricken</string>
+    <string name="abbr_rev_st_st_desc">Von der Vorderseite links stricken, von der Rückseite rechts stricken</string>
     <string name="abbr_g_st_meaning">Kraus rechts</string>
     <string name="abbr_g_st_desc">Jede Reihe rechts stricken (oder abwechselnde Runden rechts/links im Kreis stricken)</string>
     <string name="abbr_seed_st_meaning">Perlmuster</string>
@@ -203,7 +203,7 @@
     <string name="sym_knit_name">Rechte Masche</string>
     <string name="sym_knit_desc">Von der Vorderseite rechts stricken, von der Rückseite links stricken</string>
     <string name="sym_purl_name">Linke Masche</string>
-    <string name="sym_purl_desc">Links auf der Hin-R stricken, rechts auf der Rückseite stricken</string>
+    <string name="sym_purl_desc">Von der Vorderseite links stricken, von der Rückseite rechts stricken</string>
     <string name="sym_yarn_over_name">Umschlag</string>
     <string name="sym_yarn_over_desc">Wickle den Faden um die Nadel, sodass ein Loch entsteht</string>
     <string name="sym_knit_tbl_name">Rechts verschränkt</string>
@@ -247,6 +247,6 @@
     <string name="sym_marker_name">Markierung</string>
     <string name="sym_marker_desc">Position des Maschenmarkierers</string>
     <string name="sym_repeat_name">Wiederholen</string>
-    <string name="sym_repeat_desc">Musterwiederholungsklammer</string>
+    <string name="sym_repeat_desc">Klammer, die den Rapport markiert</string>
     <string name="size_row_tween">Kind vor der Pubertät</string>
 </resources>

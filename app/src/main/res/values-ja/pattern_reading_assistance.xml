@@ -54,7 +54,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">上から%1$d%%。追従は一時停止中です。</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">メインカウンターの値を変えると、編み図の横ガイドが移動します。</string>
+    <string name="pattern_follow_explanation">追従がオンのとき、メインカウンターの値に合わせて横ガイドが移動します。</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">編み図でカウンターの値がわかる2か所に、横ガイドを順に合わせます。</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

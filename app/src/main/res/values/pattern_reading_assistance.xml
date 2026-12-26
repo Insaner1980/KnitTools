@@ -54,7 +54,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% from the top. Following paused.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">When you change the main counter, the reading line moves on the pattern.</string>
+    <string name="pattern_follow_explanation">With following on, the reading line moves when the main counter changes.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Use two known positions to align the line with your chart.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

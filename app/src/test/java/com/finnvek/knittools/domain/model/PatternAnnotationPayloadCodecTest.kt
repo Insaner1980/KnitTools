@@ -325,6 +325,22 @@ class PatternAnnotationPayloadCodecTest {
             columnDirection = ChartColumnDirection.ALTERNATING,
         )
 
+    @Test
+    fun rowTrackingPersistsAndMissingFlagKeepsLegacyCellProgress() {
+        val kind = PatternAnnotationKind.CHART_TRACKER
+        val tracker =
+            chartTracker(
+                chartRegion(),
+            ).copy(trackingMode = ChartTrackingMode.ACTIVE_ROW, advanceByLine = true)
+        assertRoundTrips(listOf(kind to tracker))
+        val encoded = requireNotNull(PatternAnnotationPayloadCodec.encode(kind, tracker))
+        val legacy = encoded.payloadJson.replace(Regex(""",\s*"advanceByLine"\s*:\s*true"""), "")
+        assertEquals(
+            tracker.copy(advanceByLine = false),
+            PatternAnnotationPayloadCodec.decode(kind, encoded.payloadVersion, legacy),
+        )
+    }
+
     private fun chartTracker(region: ChartRegionPayload) =
         ChartTrackerPayload(
             region = region,

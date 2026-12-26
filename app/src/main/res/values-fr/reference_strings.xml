@@ -81,10 +81,10 @@
     <string name="abbr_sk2p_meaning">Glisser 1, tricoter 2 ensemble à l\'endroit, passer la maille glissée par-dessus</string>
     <string name="abbr_sk2p_desc">Double diminution à gauche</string>
     <string name="abbr_cdd_meaning">Double diminution centrale</string>
-    <string name="abbr_cdd_desc">Glisser 2 ensemble à l\'endroit, 1 m end, passer les mailles glissées par-dessus</string>
+    <string name="abbr_cdd_desc">Glisser 2 mailles ensemble à l’endroit, tricoter 1 maille à l’endroit, passer les mailles glissées par-dessus</string>
     <string name="abbr_psso_meaning">Passer la maille glissée par-dessus</string>
     <string name="abbr_psso_desc">Relever la maille glissée par-dessus la dernière maille tricotée</string>
-    <string name="abbr_dec_meaning">Diminuer</string>
+    <string name="abbr_dec_meaning">Diminution</string>
     <string name="abbr_dec_desc">Réduire le nombre de mailles</string>
     <string name="abbr_m1_meaning">Augmenter d’une maille</string>
     <string name="abbr_m1_desc">Relever le fil entre les mailles de l’avant vers l’arrière, puis le tricoter à l’endroit par le brin arrière pour augmenter</string>
@@ -140,7 +140,7 @@
     <string name="abbr_c6f_desc">Glisser 3 mailles sur l’aiguille à torsades et les maintenir devant, tricoter 3 mailles à l’endroit, puis les 3 mailles de l’aiguille à torsades à l’endroit</string>
     <string name="abbr_c6b_meaning">Torsade sur 6 mailles, derrière</string>
     <string name="abbr_c6b_desc">Glisser 3 mailles sur l’aiguille à torsades et les maintenir derrière, tricoter 3 mailles à l’endroit, puis les 3 mailles de l’aiguille à torsades à l’endroit</string>
-    <string name="abbr_wyif_meaning">Avec du fil devant</string>
+    <string name="abbr_wyif_meaning">Avec le fil devant</string>
     <string name="abbr_wyif_desc">Tenir le fil devant l’ouvrage, du côté qui vous fait face</string>
     <string name="abbr_wyib_meaning">Avec le fil derrière</string>
     <string name="abbr_wyib_desc">Tenir le fil derrière l’ouvrage, du côté opposé à vous</string>
@@ -170,8 +170,8 @@
     <string name="abbr_foll_desc">Le rang, le tour ou l’instruction qui suit</string>
     <string name="abbr_prev_meaning">Précédent</string>
     <string name="abbr_prev_desc">Le rang, le tour ou la maille précédant celui en cours</string>
-    <string name="abbr_patt_meaning">Modèle</string>
-    <string name="abbr_patt_desc">Continuer selon le modèle établi</string>
+    <string name="abbr_patt_meaning">Motif</string>
+    <string name="abbr_patt_desc">Continuer le motif établi</string>
     <string name="abbr_sk_meaning">Sauter</string>
     <string name="abbr_sk_desc">Sauter la maille suivante</string>
     <string name="abbr_selvage_meaning">Maille lisière</string>
@@ -186,13 +186,13 @@
     <string name="abbr_cc_desc">La couleur du fil secondaire</string>
     <string name="abbr_wpi_meaning">Tours de fil par pouce</string>
     <string name="abbr_wpi_desc">Mesure de l’épaisseur du fil : nombre de tours de fil côte à côte sur un pouce de règle</string>
-    <string name="abbr_gauge_meaning">Jauge/tension</string>
+    <string name="abbr_gauge_meaning">Échantillon</string>
     <string name="abbr_gauge_desc">Nombre de mailles et de rangs par unité de mesure</string>
-    <string name="abbr_fo_meaning">Objet fini</string>
+    <string name="abbr_fo_meaning">Ouvrage fini</string>
     <string name="abbr_fo_desc">Un projet de tricot terminé</string>
-    <string name="abbr_wip_meaning">Travaux en cours</string>
+    <string name="abbr_wip_meaning">Ouvrage en cours</string>
     <string name="abbr_wip_desc">Un projet en cours de tricotage</string>
-    <string name="abbr_ufo_meaning">Objet inachevé</string>
+    <string name="abbr_ufo_meaning">Ouvrage inachevé</string>
     <string name="abbr_ufo_desc">Un projet abandonné ou mis en pause</string>
     <string name="abbr_frog_meaning">Détricoter l’ouvrage</string>
     <string name="abbr_frog_desc">Défaire le tricot en tirant sur le fil ; le terme anglais évoque le croassement d’une grenouille</string>
@@ -206,7 +206,7 @@
     <string name="sym_purl_desc">Tricoter à l\'envers sur l\'endroit, tricoter à l\'endroit sur l\'envers</string>
     <string name="sym_yarn_over_name">Jeté</string>
     <string name="sym_yarn_over_desc">Enroulez le fil autour de l\'aiguille pour créer un trou</string>
-    <string name="sym_knit_tbl_name">Tricoter TBL</string>
+    <string name="sym_knit_tbl_name">Maille endroit torse</string>
     <string name="sym_knit_tbl_desc">Tricoter à l’endroit dans le brin arrière</string>
     <string name="sym_purl_tbl_name">Env. TBL</string>
     <string name="sym_purl_tbl_desc">Tricoter à l’envers dans le brin arrière</string>
@@ -223,7 +223,7 @@
     <string name="sym_k3tog_name">K3tog</string>
     <string name="sym_k3tog_desc">Tricoter 3 mailles ensemble à l’endroit – double diminution</string>
     <string name="sym_sk2p_name">SK2P</string>
-    <string name="sym_sk2p_desc">Glisser 1, 2 m ens à l\'end, passer la maille glissée par-dessus</string>
+    <string name="sym_sk2p_desc">Glisser 1 maille, tricoter 2 mailles ensemble à l’endroit, passer la maille glissée par-dessus</string>
     <string name="sym_m1l_name">M1L</string>
     <string name="sym_m1l_desc">Augmentation intercalaire inclinée à gauche</string>
     <string name="sym_m1r_name">M1R</string>
@@ -246,7 +246,7 @@
     <string name="sym_no_stitch_desc">Case grise sans maille à travailler</string>
     <string name="sym_marker_name">Marqueur</string>
     <string name="sym_marker_desc">Position du marqueur de mailles</string>
-    <string name="sym_repeat_name">Répéter</string>
+    <string name="sym_repeat_name">Répétition</string>
     <string name="sym_repeat_desc">Crochet délimitant la répétition du motif</string>
     <string name="size_row_tween">Préadolescent</string>
 </resources>

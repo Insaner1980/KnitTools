@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.screens.onboarding
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -151,6 +152,7 @@ internal fun JourneyWelcome(
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
+        PrivacyPolicyLink()
         PrivacyChoiceRow(
             label = stringResource(R.string.usage_analytics),
             description = stringResource(R.string.usage_analytics_description),
@@ -174,7 +176,6 @@ internal fun JourneyWelcome(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
-        PrivacyPolicyLink()
     }
 }
 
@@ -394,9 +395,8 @@ internal fun JourneyCounter(
                 ),
     ) {
         val requester = remember { BringIntoViewRequester() }
-        LaunchedEffect(Unit) {
-            delay(IllustrationDimens.ENTER_MILLIS.toLong())
-            requester.bringIntoView()
+        LaunchedEffect(transition.currentState) {
+            if (transition.currentState == EnterExitState.Visible) requester.bringIntoView()
         }
         Column(
             Modifier.bringIntoViewRequester(requester).testTag("onboarding_demo_return"),

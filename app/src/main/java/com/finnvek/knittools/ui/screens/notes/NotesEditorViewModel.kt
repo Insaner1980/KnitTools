@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -556,7 +557,7 @@ class NotesEditorViewModel
             val patchRevision = savedStateHandle.get<Long>(NOTES_DRAFT_REVISION_KEY) ?: 0L
             val draftKeys = listOf(NOTES_DRAFT_FILE_ID_KEY, NOTES_DRAFT_PATCH_KEY, NOTES_DRAFT_KEY)
             if (draftKeys.none(savedStateHandle::contains)) {
-                draftStorage.claimRecoverable(loadedProjectId)?.let {
+                draftStorage.claimRecoverable(loadedProjectId, viewModelScope.coroutineContext.job)?.let {
                     savedStateHandle[NOTES_DRAFT_FILE_ID_KEY] = it.toString()
                 }
             }
@@ -575,10 +576,7 @@ class NotesEditorViewModel
                 restoreNotesDraftPatch(patch, storedNotes)?.let { return it }
                 restoredDraftNeedsReview = true
             }
-            val draft =
-                diskDraft ?: savedStateHandle.get<String>(NOTES_DRAFT_KEY)?.let {
-                    NotesDraft(it, savedStateHandle[NOTES_DRAFT_BASE_KEY])
-                }
+            val draft = savedStateHandle.fallbackDraft(patch, diskDraft)
             if (draft == null && savedStateHandle.contains(NOTES_DRAFT_FILE_ID_KEY)) restoredDraftNeedsReview = true
             return draft
         }
@@ -709,6 +707,16 @@ class NotesEditorViewModel
             private const val NOTES_DRAFT_PATCH_KEY = "notesDraftPatch"
             private const val NOTES_DRAFT_REVISION_KEY = "notesDraftRevision"
             private const val NOTES_CREATION_AUTHORIZED_KEY = "notesCreationAuthorized"
+
+            private fun SavedStateHandle.fallbackDraft(
+                patch: String?,
+                diskDraft: NotesDraft?,
+            ): NotesDraft? {
+                if (patch != null && diskDraft?.baseNotes != null) {
+                    return restoreNotesDraftPatch(patch, diskDraft.baseNotes) ?: diskDraft
+                }
+                return diskDraft ?: get<String>(NOTES_DRAFT_KEY)?.let { NotesDraft(it, get(NOTES_DRAFT_BASE_KEY)) }
+            }
 
             private fun fitsSavedState(
                 notes: String,

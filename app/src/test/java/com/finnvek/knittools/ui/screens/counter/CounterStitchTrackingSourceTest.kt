@@ -1,6 +1,9 @@
 package com.finnvek.knittools.ui.screens.counter
 
 import com.finnvek.knittools.ProjectSourceFiles
+import com.finnvek.knittools.R
+import com.finnvek.knittools.domain.model.MainCounterLabelType
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +22,10 @@ class CounterStitchTrackingSourceTest {
         assertTrue(workspace.contains("StitchCounter("))
         assertTrue(counterScreen.contains("showStitchDialog = true"))
         assertTrue(projectActions.contains("val stitchCount: Int?"))
-        assertTrue(projectActions.contains("label = stringResource(R.string.stitches_per_row)"))
+        assertTrue(projectActions.contains("label = stringResource(stitchCountTitle(state.mainCounterLabelType))"))
+        assertTrue(counterScreen.contains("title = { Text(stringResource(stitchCountTitle(labelType))) }"))
+        assertEquals(R.string.stitches_per_row, stitchCountTitle(MainCounterLabelType.ROWS))
+        assertEquals(R.string.stitches_per_round, stitchCountTitle(MainCounterLabelType.ROUNDS))
     }
 
     @Test

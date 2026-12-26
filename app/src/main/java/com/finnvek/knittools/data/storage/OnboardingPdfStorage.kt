@@ -27,7 +27,9 @@ class OnboardingPdfStorage
                         val uri = source.toUri()
                         if (uri.scheme != "content") return@withContext null
                         val name = documents.readSharedPdfDisplayName(context, uri) ?: "pattern.pdf"
-                        val copied = documents.copyPdfToInternal(context, 0L, uri, name) ?: return@withContext null
+                        val copied =
+                            documents.copyPdfToInternal(context, 0L, uri, name, fromPicker = true)
+                                ?: return@withContext null
                         undeliveredUri = copied
                         copied to name.trim().takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
                     }

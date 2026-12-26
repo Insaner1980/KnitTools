@@ -3,7 +3,6 @@ package com.finnvek.knittools.ui.screens.project
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,7 +50,6 @@ import com.finnvek.knittools.domain.model.YarnUsageUnit
 import com.finnvek.knittools.pro.ProActionAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.proActionAccess
-import com.finnvek.knittools.ui.components.BadgePill
 import com.finnvek.knittools.ui.components.ContinueProjectCard
 import com.finnvek.knittools.ui.components.FabricKind
 import com.finnvek.knittools.ui.components.FabricPhotoPlaceholder
@@ -320,20 +318,11 @@ private fun ProjectOverviewName(state: CounterUiState) {
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(ProjectOverviewDimens.ContentGap),
-            verticalArrangement = Arrangement.spacedBy(ProjectOverviewDimens.ContentGap),
-        ) {
-            Text(
-                craftTypeLabel(state.craftType),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            // Aktiivisuus on projektin oletustila, joten merkki kertoo vain valmistumisesta.
-            if (state.isCompleted) {
-                BadgePill(text = stringResource(R.string.section_completed))
-            }
-        }
+        Text(
+            craftTypeLabel(state.craftType),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

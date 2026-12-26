@@ -14,6 +14,7 @@ import com.finnvek.knittools.analytics.markCameraPhase
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.PatternImageFailureReason
 import com.finnvek.knittools.data.storage.PatternImageInsufficientSpaceException
+import com.finnvek.knittools.data.storage.PatternImageStageBatch
 import com.finnvek.knittools.data.storage.PatternImageStageException
 import com.finnvek.knittools.data.storage.PatternImageStageFailure
 import com.finnvek.knittools.data.storage.PatternImageValidationException
@@ -266,23 +267,7 @@ internal class PatternImageImportViewModel
                                 sourceUris = sourceUris,
                             )
                         }
-                    val result = state.selection.append(batch.pages)
-                    val selection: PatternImageSelection
-                    val duplicateCount: Int
-                    if (result is PatternImageAppendResult.Accepted) {
-                        selection = result.selection
-                        duplicateCount = batch.duplicatesIgnored + result.duplicatesIgnored
-                    } else {
-                        selection = state.selection
-                        duplicateCount = batch.duplicatesIgnored
-                    }
-                    updateOperation(operationId) {
-                        it.copy(
-                            selection = selection,
-                            phase = selectionPhase(selection.pages),
-                            duplicatesIgnored = duplicateCount,
-                        )
-                    }
+                    updateOperation(operationId) { it.withGalleryBatch(batch) }
                     persistState()
                 } catch (failure: CancellationException) {
                     finishCancelled(projectId, sessionId, operationId)
@@ -337,6 +322,8 @@ internal class PatternImageImportViewModel
                     updateOperation(operationId) {
                         it.copy(
                             selection = PatternImageSelection(listOf(page)),
+                            missingRestoredPages = 0,
+                            error = null,
                             phase = PatternImageImportPhase.READY,
                         )
                     }
@@ -786,6 +773,7 @@ private fun recordTrialPhotoPdfCreated(
 private const val KEY_PROJECT_ID = "pattern_image_project_id"
 private const val KEY_SESSION_ID = "pattern_image_session_id"
 private const val KEY_PAGES = "pattern_image_pages"
+private const val KEY_MISSING_RESTORED_PAGES = "pattern_image_missing_restored_pages"
 private const val KEY_ORIGIN = "pattern_image_origin"
 private const val KEY_PICKER_REQUEST_ID = "pattern_image_picker_request_id"
 private const val KEY_PICKER_LAUNCHED = "pattern_image_picker_launched"
@@ -799,6 +787,7 @@ private fun SavedStateHandle.savePatternImageImport(
 ) {
     this[KEY_PROJECT_ID] = state.projectId
     this[KEY_SESSION_ID] = state.sessionId
+    this[KEY_MISSING_RESTORED_PAGES] = state.missingRestoredPages
     if (savePages) this[KEY_PAGES] = encodeStagedPatternPages(state.selection.pages)
     this[KEY_ORIGIN] = state.origin.name
     this[KEY_PICKER_REQUEST_ID] = state.pickerRequestId
@@ -809,6 +798,7 @@ private fun SavedStateHandle.savePatternImageImport(
 private fun SavedStateHandle.clearPatternImageImport() {
     remove<Long>(KEY_PROJECT_ID)
     remove<String>(KEY_SESSION_ID)
+    remove<Int>(KEY_MISSING_RESTORED_PAGES)
     remove<String>(KEY_PAGES)
     remove<String>(KEY_ORIGIN)
     remove<String>(KEY_PICKER_REQUEST_ID)
@@ -823,6 +813,14 @@ private fun restoredState(handle: SavedStateHandle): PatternImageImportUiState {
     val sessionId = handle.get<String>(KEY_SESSION_ID)
     val pages = decodeStagedPatternPages(handle.get<String>(KEY_PAGES).orEmpty())
     val attachmentPending = handle.get<ArrayList<String>>(KEY_PENDING_OUTPUT)?.size == 2
+    val missingPages =
+        (handle.get<Int>(KEY_MISSING_RESTORED_PAGES) ?: 0).coerceIn(0, PatternImageImportLimits.MAX_PAGES)
+    val error =
+        when {
+            attachmentPending -> PatternImageImportError.ATTACHMENT
+            missingPages > 0 -> PatternImageImportError.UNREADABLE
+            else -> null
+        }
     val origin =
         runCatching {
             PatternImageImportOrigin.valueOf(handle.get<String>(KEY_ORIGIN).orEmpty())
@@ -838,9 +836,10 @@ private fun restoredState(handle: SavedStateHandle): PatternImageImportUiState {
             handle.get<Boolean>(KEY_CAMERA_PENDING)
                 ?: (origin == PatternImageImportOrigin.CAMERA && pages.isEmpty()),
         selection = PatternImageSelection(pages),
-        phase = if (attachmentPending) PatternImageImportPhase.ERROR else selectionPhase(pages),
-        error = PatternImageImportError.ATTACHMENT.takeIf { attachmentPending },
+        phase = if (error == null) selectionPhase(pages) else PatternImageImportPhase.ERROR,
+        error = error,
         attachmentPending = attachmentPending,
+        missingRestoredPages = missingPages,
     )
 }
 
@@ -861,14 +860,16 @@ private fun PatternImageImportUiState.withRestoredSelection(
     expectedPageCount: Int,
 ): PatternImageImportUiState {
     val selection = restoredSelection ?: PatternImageSelection()
-    val rejectedPages = selection.pages.size != expectedPageCount
-    val restoredError = if (rejectedPages && !attachmentPending) PatternImageImportError.UNREADABLE else this.error
+    val newlyMissing = (expectedPageCount - selection.pages.size).coerceAtLeast(0)
+    val missingPages = if (attachmentPending) 0 else missingRestoredPages + newlyMissing
+    val restoredError = if (missingPages > 0) PatternImageImportError.UNREADABLE else this.error
     return copy(
         selection = selection,
         sessionId = if (restoredSelection != null || attachmentPending) sessionId else UUID.randomUUID().toString(),
         cameraCapturePending = restoredSelection != null && cameraCapturePending,
         phase = if (restoredError != null) PatternImageImportPhase.ERROR else selectionPhase(selection.pages),
         error = restoredError,
+        missingRestoredPages = missingPages,
     )
 }
 
@@ -909,3 +910,20 @@ private fun PatternImageFailureReason.toImportError(): PatternImageImportError =
         PatternImageFailureReason.INVALID_DIMENSIONS,
         -> PatternImageImportError.UNSUPPORTED
     }
+
+private fun PatternImageImportUiState.withGalleryBatch(batch: PatternImageStageBatch): PatternImageImportUiState {
+    val accepted = selection.append(batch.pages) as? PatternImageAppendResult.Accepted
+    val next = accepted?.selection ?: selection
+    val addedPages = next.pages.size - selection.pages.size
+    val updated =
+        copy(
+            selection = next,
+            duplicatesIgnored = batch.duplicatesIgnored + (accepted?.duplicatesIgnored ?: 0),
+            missingRestoredPages = (missingRestoredPages - addedPages).coerceAtLeast(0),
+        )
+    val error = updated.selectionError
+    return updated.copy(
+        phase = if (error == null) selectionPhase(next.pages) else PatternImageImportPhase.ERROR,
+        error = error,
+    )
+}

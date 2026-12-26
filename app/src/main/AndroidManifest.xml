@@ -28,6 +28,16 @@
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             tools:node="remove" />
 
+        <service
+            android:name=".data.storage.SharedPdfReaderService"
+            android:exported="false"
+            android:process=":shared_pdf" />
+
+        <service
+            android:name=".data.storage.LegacyPdfReaderService"
+            android:exported="false"
+            android:process=":legacy_pdf" />
+
         <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery">
             <meta-data
                 android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"

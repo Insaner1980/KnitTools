@@ -352,6 +352,16 @@ class BackupViewModelTest {
             assertEquals(BackupUiState(BackupPhase.RESTORED), viewModel.state.value)
         }
 
+    @Test fun failedExportValidationDoesNotBlameAnImportFile() =
+        runTest(dispatcher) {
+            coEvery { repository.export(uri, any()) } throws BackupException(BackupError.VALIDATION)
+            val viewModel = BackupViewModel(repository, onboarding)
+            store.put("backup", viewModel)
+            viewModel.export(uri)
+            runCurrent()
+            assertEquals(BackupError.WRITE, viewModel.state.value.error)
+        }
+
     @Test fun writeFailureStillRequiresDeliberateRetryAndCanSucceed() =
         runTest(dispatcher) {
             coEvery { repository.export(uri, any()) } throws BackupException(BackupError.WRITE)

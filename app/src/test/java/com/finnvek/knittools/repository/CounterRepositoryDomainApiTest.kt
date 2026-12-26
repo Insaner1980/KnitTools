@@ -527,6 +527,17 @@ class CounterRepositoryDomainApiTest {
         }
 
     @Test
+    fun `unexportable merged notes are rejected without replacing stored notes`() =
+        runTest {
+            val original = "existing"
+            coEvery { projectDao.getProject(7L) } returns CounterProjectEntity(id = 7L, name = "P", notes = original)
+            val maximum = com.finnvek.knittools.data.backup.BackupLimits.MAX_ROW_CHARACTERS
+            val result = repository.saveProjectNotes(7L, original, "a".repeat(maximum + 1))
+            assertEquals(ProjectNotesSaveResult.PersistenceFailure, result)
+            coVerify(exactly = 0) { projectDao.updateNotes(any(), any(), any(), any()) }
+        }
+
+    @Test
     fun `saveProjectNotes allows existing notes and preserves monotonic use flag when blanked`() =
         runTest {
             every { proManager.hasCurrentFeature(ProFeature.NOTES) } returns false

@@ -60,6 +60,7 @@ import com.finnvek.knittools.ui.components.localizedUppercase
 import com.finnvek.knittools.ui.components.mainCounterDeltaText
 import com.finnvek.knittools.ui.components.rememberCurrentLocale
 import com.finnvek.knittools.ui.theme.InsightsDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import com.finnvek.knittools.ui.theme.insightsEmptyBody
 import com.finnvek.knittools.ui.theme.insightsEmptyRangeTitle
 import com.finnvek.knittools.ui.theme.insightsEmptyTitle
@@ -691,7 +692,7 @@ internal fun InsightsProChartPrompt(onProUpgrade: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = InsightsDimens.ProCardBodyTopMargin),
         )
-        TextButton(onClick = onProUpgrade, contentPadding = PaddingValues(0.dp)) {
+        TextButton(colors = actionTextButtonColors(), onClick = onProUpgrade, contentPadding = PaddingValues(0.dp)) {
             Text(text = stringResource(R.string.upgrade_to_pro))
         }
         HorizontalDivider(

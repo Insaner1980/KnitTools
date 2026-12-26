@@ -53,7 +53,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -176,7 +175,6 @@ internal fun readingFits(
     val countStyle = MaterialTheme.typography.photoCount
     val gap = with(LocalDensity.current) { ComponentDimens.CompactSpacing.roundToPx() }
     return measurer.measure(count, countStyle, softWrap = false).size.width +
-        measurer.measure("·", body).size.width +
         measurer.measure(date, body, softWrap = false).size.width +
         gap * 2 <= width
 }
@@ -193,8 +191,7 @@ private fun ProgressPhotoReadingAndDate(
     val dateStyle = MaterialTheme.typography.bodyLarge
     val countStyle = MaterialTheme.typography.photoCount
     val alignment = if (centered) TextAlign.Center else TextAlign.Start
-    val separator = "·"
-    val gap = ComponentDimens.CompactSpacing
+    val gap = ComponentDimens.CompactSpacing * 2
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measurer = rememberTextMeasurer()
@@ -210,12 +207,6 @@ private fun ProgressPhotoReadingAndDate(
                     color = countColor,
                     style = countStyle,
                     softWrap = false,
-                )
-                Text(
-                    separator,
-                    Modifier.alignByBaseline().clearAndSetSemantics {},
-                    color = dateColor,
-                    style = dateStyle,
                 )
                 Text(date, Modifier.alignByBaseline(), color = dateColor, style = dateStyle, softWrap = false)
             }

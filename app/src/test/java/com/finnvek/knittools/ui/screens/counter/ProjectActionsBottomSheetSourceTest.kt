@@ -16,7 +16,7 @@ class ProjectActionsBottomSheetSourceTest {
                 "R.string.counters",
                 "R.string.add_counter",
                 "R.string.counter_history_title",
-                "R.string.stitches_per_row",
+                "stitchCountTitle(state.mainCounterLabelType)",
                 "R.string.track_stitches",
                 "R.string.measurement_title",
                 "R.string.reset_counter",

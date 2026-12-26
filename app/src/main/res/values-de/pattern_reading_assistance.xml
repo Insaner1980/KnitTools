@@ -52,7 +52,7 @@
     <!-- Lukuviivan sijainti ja keskeytynyt seuranta ruudunlukijalle. -->
     <string name="pattern_reading_line_paused_state">%1$d%% vom oberen Rand. Zählerverfolgung pausiert.</string>
     <!-- Selite, joka yhdistää päälaskurin muuttamisen lukuviivan liikkeeseen. -->
-    <string name="pattern_follow_explanation">Wenn du den Hauptzähler änderst, bewegt sich die Leselinie in der Anleitung.</string>
+    <string name="pattern_follow_explanation">Bei aktivierter Verfolgung bewegt sich die Leselinie mit dem Hauptzähler.</string>
     <!-- Valikon lyhyt johdanto kahden kohdan kohdistukseen. -->
     <string name="pattern_calibrate_explanation">Richte die Leselinie an zwei bekannten Stellen im Diagramm aus.</string>
     <!-- Seuranta on käytössä, mutta lukuviiva on piilotettu. -->

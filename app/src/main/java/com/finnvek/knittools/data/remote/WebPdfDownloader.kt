@@ -1,6 +1,8 @@
 package com.finnvek.knittools.data.remote
 
 import android.content.Context
+import com.finnvek.knittools.data.storage.PatternImageStagingFiles
+import com.finnvek.knittools.data.storage.WEB_PDF_CACHE
 import com.finnvek.knittools.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -15,11 +17,14 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.Proxy
+import java.net.ProxySelector
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.net.ssl.SSLException
 import kotlin.coroutines.coroutineContext
 
 /** Sovelluksen oman Ravelry-selaimen lataus: osoite, selaimen tunniste ja evästeet osoitekohtaisesti. */
@@ -87,15 +92,16 @@ class WebPdfDownloader
             var url = download.url
             repeat(MAX_REDIRECTS + 1) {
                 coroutineContext.ensureActive()
-                if (!url.startsWith("https://", ignoreCase = true)) return null
-                val connection = open(url, download)
-                current.set(connection)
+                if (!url.startsWith("https://", ignoreCase = true) || !URL(url).isPdfDownloadOrigin()) return null
+                val target = URL(url)
+                val routes = ProxySelector.getDefault()?.select(target.toURI()) ?: listOf(Proxy.NO_PROXY)
                 Closeable { current.getAndSet(null)?.disconnect() }.use {
+                    val connection = connectPdfRoute(routes, current) { proxy -> open(url, download, proxy) }
                     coroutineContext.ensureActive()
                     when (connection.responseCode) {
                         in HttpURLConnection.HTTP_MULT_CHOICE..HTTP_LAST_REDIRECT -> {
                             val location = connection.getHeaderField("Location") ?: return null
-                            url = URL(URL(url), location).toString()
+                            url = URL(target, location).toString()
                         }
 
                         in HttpURLConnection.HTTP_OK until HttpURLConnection.HTTP_MULT_CHOICE -> {
@@ -114,22 +120,25 @@ class WebPdfDownloader
         private fun open(
             url: String,
             download: WebPdfDownload,
+            proxy: Proxy,
         ): HttpURLConnection =
-            (URL(url).openConnection() as HttpURLConnection).apply {
+            URL(url).openPdfConnection(proxy).apply {
                 instanceFollowRedirects = false
                 connectTimeout = TIMEOUT_MILLIS
                 readTimeout = TIMEOUT_MILLIS
                 setRequestProperty("User-Agent", download.userAgent)
-                download.cookieFor(url)?.takeIf(String::isNotBlank)?.let { setRequestProperty("Cookie", it) }
+                if (this.url.host.lowercase() in setOf("ravelry.com", "www.ravelry.com")) {
+                    download.cookieFor(url)?.takeIf(String::isNotBlank)?.let { setRequestProperty("Cookie", it) }
+                }
             }
 
         private suspend fun writeToTempFile(connection: HttpURLConnection): File {
-            val directory = File(context.cacheDir, TEMP_DIRECTORY).apply { mkdirs() }
+            val directory = File(context.cacheDir, WEB_PDF_CACHE).apply { mkdirs() }
             val target = File.createTempFile("pattern-", ".pdf", directory)
             var completed = false
             try {
                 connection.inputStream.use { input ->
-                    target.outputStream().use { output ->
+                    PatternImageStagingFiles.openSpaceCheckedOutput(target).use { output ->
                         val buffer = ByteArray(BUFFER_BYTES)
                         var total = 0L
                         while (true) {
@@ -159,6 +168,29 @@ class WebPdfDownloader
 
             // Neuleohjeet ovat muutamia megatavuja; raja estää selaimen kautta tulevan jättitiedoston.
             const val MAX_DOWNLOAD_BYTES = 100L * 1024 * 1024
-            const val TEMP_DIRECTORY = "web_pdf_downloads"
         }
     }
+
+internal suspend fun connectPdfRoute(
+    routes: List<Proxy>,
+    current: AtomicReference<HttpURLConnection?>,
+    open: (Proxy) -> HttpURLConnection,
+): HttpURLConnection {
+    var failure: IOException? = null
+    for (route in routes) {
+        coroutineContext.ensureActive()
+        try {
+            val connection = open(route)
+            current.set(connection)
+            coroutineContext.ensureActive()
+            connection.connect()
+            return connection
+        } catch (error: IOException) {
+            runCatching { current.getAndSet(null)?.disconnect() }
+            coroutineContext.ensureActive()
+            if (error is SSLException) throw error
+            failure = error
+        }
+    }
+    throw failure ?: IOException("No configured route for PDF download")
+}

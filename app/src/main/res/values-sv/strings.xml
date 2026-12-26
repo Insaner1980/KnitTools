@@ -1,5 +1,5 @@
 <resources>
-    <string name="pattern_annotation_page_limit">Den här sidan har för många eller för komplexa markeringar för att visas säkert. Dina markeringar har bevarats.</string>
+    <string name="pattern_annotation_page_limit">Den här sidan har för många eller för komplexa anteckningar för att visas säkert. Dina anteckningar har bevarats.</string>
     <string name="notes_save_failed">Det gick inte att spara anteckningarna. Dina ändringar finns kvar. Försök igen.</string>
     <string name="notes_draft_recovery_failed">Det gick inte att återställa det senaste anteckningsutkastet.</string>
     <string name="notes_discard_title">Kasta osparade anteckningar?</string>
@@ -32,7 +32,7 @@
     <!-- Home screen -->
     <string name="tool_increase_decrease">Ökningar / minskningar</string>
     <string name="tool_gauge_converter">Mått och stickfasthet</string>
-    <string name="tool_cast_on_calculator">Uppläggningsräknare</string>
+    <string name="tool_cast_on_calculator">Uppläggningskalkylator</string>
     <string name="tool_yarn_estimator">Garnberäknare</string>
     <string name="tool_needle_sizes">Stickstorlekar</string>
     <string name="desc_yarn_estimator_card">Beräkna garnåtgång och antal nystan</string>
@@ -52,7 +52,7 @@
     <string name="empty_saved_patterns_body">Spara en länk till ett mönster här. PDF-filer som du bifogar till projekt eller öppnar med KnitTools visas också här.</string>
     <string name="my_yarn_title">Mitt garn</string>
     <string name="empty_my_yarn_title">Inget garn sparat än</string>
-    <string name="empty_my_yarn_body">Spara garnet med färg och färgbad och koppla det sedan till valfritt projekt.</string>
+    <string name="empty_my_yarn_body">Spara garnet med färg och färgbad och länka det sedan till valfritt projekt.</string>
     <string name="all_photos_title">Framstegsbilder</string>
 
     <!-- Hub hero text -->
@@ -62,6 +62,8 @@
     <string name="continue_crocheting">Fortsätt virka</string>
     <string name="section_active">Aktiva</string>
     <string name="section_completed">Färdiga</string>
+    <!-- Yhden projektin tila. -->
+    <string name="project_status_completed">Färdigt</string>
     <string name="new_project">Nytt projekt</string>
     <string name="new_project_name_format">Projekt %1$d</string>
     <string name="create_project">Skapa projekt</string>
@@ -88,7 +90,7 @@
     </plurals>
     <string name="main_counter_custom_count_format">%1$d %2$s</string>
     <string name="current_round_short">Omgång %1$d</string>
-    <string name="current_round_inline">runda %d</string>
+    <string name="current_round_inline">omgång %d</string>
     <string name="current_repeat_short">Upprepning %1$d</string>
     <string name="current_repeat_inline">upprepning %d</string>
     <string name="counter_round_value_of_target_format">Omgång %1$d / %2$d</string>
@@ -140,14 +142,15 @@
         <item quantity="other">%1$d varv</item>
     </plurals>
     <string name="counter_unit_rows">varv</string>
-    <string name="counter_unit_rounds">rundor</string>
+    <string name="counter_unit_rounds">omgångar</string>
     <string name="counter_unit_repeats">upprepningar</string>
     <string name="just_now">just nu</string>
 
     <!-- Counter Screen -->
     <string name="stitches_per_row">Maskor per varv</string>
-    <string name="stitches_in_row_label">Maskor på en rad</string>
-    <string name="stitches_in_round_label">Maskor på ett varv</string>
+    <string name="stitches_per_round">Maskor per omgång</string>
+    <string name="stitches_in_row_label">Maskor på ett varv</string>
+    <string name="stitches_in_round_label">Maskor på en omgång</string>
     <string name="stitches_per_row_remove">Ta bort</string>
     <string name="track_stitches">Följ maskor</string>
     <string name="stitch_counter_compact_format">%1$d/%2$d</string>
@@ -161,13 +164,13 @@
     <string name="pattern_show_reading_line">Visa läslinje</string>
     <string name="pattern_hide_reading_line">Dölj läslinje</string>
     <string name="pattern_clear_row_mark">Ta bort räknarmarkering</string>
-    <string name="pattern_clear_page_marks">Ta bort sidans markeringar</string>
+    <string name="pattern_clear_page_marks">Ta bort sidans räknarmarkeringar</string>
     <string name="pattern_calibrate_rows">Passa in två varv</string>
     <!-- Ohjeesta valitun ensimmäisen ja toisen kohdan numero. %1$s on laskurin oma nimike. -->
     <string name="pattern_calibration_first_row">Nummer på första varvet</string>
     <string name="pattern_calibration_last_row">Nummer på andra varvet</string>
-    <string name="pattern_calibration_first_round">Nummer på första virkvarvet</string>
-    <string name="pattern_calibration_last_round">Nummer på andra virkvarvet</string>
+    <string name="pattern_calibration_first_round">Nummer på första omgången</string>
+    <string name="pattern_calibration_last_round">Nummer på andra omgången</string>
     <string name="pattern_calibration_first_repeat">Nummer på första upprepningen</string>
     <string name="pattern_calibration_last_repeat">Nummer på andra upprepningen</string>
     <string name="pattern_calibration_first_custom">Första värdet (%1$s)</string>
@@ -232,6 +235,7 @@
     <string name="pattern_image_error_image_too_large">En bild är större än gränsen på 25 MiB.</string>
     <string name="pattern_image_error_total_too_large">De valda bilderna överskrider totalgränsen på 200 MiB.</string>
     <string name="pattern_image_error_unsupported">Ta bort bilden som inte stöds innan PDF-filen skapas.</string>
+    <string name="pattern_image_missing_restored_pages">Alla sidor kunde inte återställas. Lägg till de saknade bilderna igen och kontrollera sidordningen innan du skapar PDF-filen.</string>
     <string name="pattern_image_error_unreadable">En bild kunde inte läsas. Ditt tidigare val behölls.</string>
     <string name="pattern_image_error_animated">Animerade bilder stöds inte.</string>
     <string name="pattern_image_error_low_storage">Det finns inte tillräckligt med ledigt utrymme för att skapa PDF-filen.</string>
@@ -289,7 +293,7 @@
 
     <!-- Session History -->
     <string name="session_history_title">Arbetspasshistorik</string>
-    <string name="no_sessions">Inga sessioner registrerade ännu. Öppna ett projekt och starta en arbetssession för att registrera din tid här.</string>
+    <string name="no_sessions">Inga arbetspass registrerade ännu. Öppna ett projekt och starta ett arbetspass för att registrera din tid här.</string>
     <string name="session_reading_number">%1$d</string>
     <string name="delete_session_title">Ta bort pass?</string>
     <string name="delete_session_message">Det här passet tas bort från historiken. Det går inte att ångra.</string>
@@ -341,6 +345,10 @@
     <string name="tool_result_placeholder">Fyll i fälten för att se resultatet</string>
     <string name="invalid_input">Ogiltig inmatning</string>
     <string name="field_example_format">t.ex. %1$s</string>
+    <!-- Neulemerkintöjen selite. Parametrit ovat lyhenneluettelon paikalliset merkitykset. -->
+    <string name="increase_key">K = %1$s\nM1 = %2$s</string>
+    <!-- Kavennuksen merkintöjen selite kuten yllä. -->
+    <string name="decrease_key">K = %1$s\nK2tog = %2$s</string>
     <string name="easy_to_remember">Lätt att komma ihåg</string>
     <string name="balanced">Jämn</string>
     <string name="total_stitches_format">Totalt: %1$d %2$s</string>
@@ -375,7 +383,7 @@
     <string name="length_per_skein">Längd per nystan</string>
     <string name="weight_per_skein">Vikt per nystan</string>
     <string name="total_weight">Vikt för hela nystan: %s g</string>
-    <string name="extra_skein_note">Överväg ett extra nystan — färgbad kan variera</string>
+    <string name="extra_skein_note">Räkna med extra garn vid behov och kontrollera att färgbaden stämmer överens.</string>
 
     <!-- Needle Sizes -->
     <string name="search_size">Sök storlek…</string>
@@ -558,7 +566,7 @@
     <string name="insights_chart_a11y_next">Nästa stapel</string>
     <string name="insights_chart_a11y_previous">Föregående stapel</string>
     <string name="insights_empty_title">Ingen registrerad tid än.</string>
-    <string name="insights_empty_body">Öppna ett projekt och starta en arbetssession för att registrera din tid här.</string>
+    <string name="insights_empty_body">Öppna ett projekt och starta ett arbetspass för att registrera din tid här.</string>
     <string name="insights_nothing_yet_week">Inget än den här veckan.</string>
     <string name="insights_no_sessions_week">Inga arbetspass den här veckan.</string>
     <string name="insights_nothing_yet_month">Inget än den här månaden.</string>
@@ -566,7 +574,7 @@
     <string name="insights_nothing_yet_all_time">Inget än.</string>
     <string name="insights_no_sessions_all_time">Inga arbetspass än.</string>
     <string name="insights_pro_chart_title">Se din aktivitet över tid</string>
-    <string name="insights_pro_chart_body">Pro grupperar din registrerade tid i dagliga, veckovisa eller månatliga diagram och lägger till din aktivitetssvit.</string>
+    <string name="insights_pro_chart_body">Pro grupperar din registrerade tid i dagliga, veckovisa eller månatliga diagram och lägger till din dagssvit.</string>
     <string name="all_projects">Alla projekt</string>
     <string name="insights_all_time">All tid</string>
     <string name="insights_this_week">Den här veckan</string>
@@ -593,6 +601,8 @@
 
     <!-- Size Charts -->
     <string name="size_charts_title">Storlekstabeller</string>
+    <!-- Vaakavierityksen ohje mittataulukon yläpuolella. -->
+    <string name="size_chart_scroll_hint">Svep i sidled för att se alla mått.</string>
     <string name="size_chart_header_with_unit">%1$s (%2$s)</string>
     <string name="size_col_sleeve">Ärm</string>
     <string name="size_chart_sleeve_note">Ärm: från handleden till armhålan.</string>
@@ -628,8 +638,8 @@
     <string name="delete_reminder_title">Ta bort påminnelse?</string>
     <string name="delete_reminder_confirm">Påminnelsen ”%1$s” tas bort.</string>
     <string name="reminder_message">Meddelande</string>
-    <string name="reminder_at_row">Påminn vid rad</string>
-    <string name="reminder_at_round">Påminn vid varv</string>
+    <string name="reminder_at_row">Påminn vid varv</string>
+    <string name="reminder_at_round">Påminn vid omgång</string>
     <string name="reminder_at_repeat">Påminn vid upprepning</string>
     <string name="reminder_at_custom">Påminn vid %1$s</string>
     <string name="reminder_message_hint">t.ex. Byt till hällapp</string>
@@ -643,8 +653,8 @@
         <item quantity="other">därefter med %d varvs mellanrum</item>
     </plurals>
     <plurals name="reminder_interval_rounds">
-        <item quantity="one">därefter varje runda</item>
-        <item quantity="other">därefter med %d rundors mellanrum</item>
+        <item quantity="one">därefter varje omgång</item>
+        <item quantity="other">därefter var %d:e omgång</item>
     </plurals>
     <plurals name="reminder_interval_repeats">
         <item quantity="one">därefter varje upprepning</item>
@@ -731,11 +741,11 @@
 
     <!-- Info tips -->
     <string name="tip_pattern_repeat_title">Mönsterrapport</string>
-    <string name="tip_pattern_repeat_desc">Om ditt mönster upprepas var X:e maska (t.ex. en fläta var 8:e maska), ange det talet här. Räknaren avrundar maskorna i själva mönstret, före kantmaskor, till närmaste passande multipel så att mönstret stämmer.</string>
+    <string name="tip_pattern_repeat_desc">Om ditt mönster upprepas var X:e maska (t.ex. en fläta var 8:e maska), ange det talet här. Kalkylatorn avrundar maskorna i själva mönstret, före kantmaskor, till närmaste passande multipel så att mönstret stämmer.</string>
     <string name="tip_edge_stitches_title">Kantmaskor</string>
-    <string name="tip_edge_stitches_desc">Kantmaskor är extra maskor utanför mönsterrapporten. Ange det totala antalet kantmaskor som ska läggas upp; räknaren lägger till dem efter att önskad bredd har beräknats, till exempel 2 för en maska i varje sida.</string>
+    <string name="tip_edge_stitches_desc">Kantmaskor är extra maskor utanför mönsterrapporten. Ange det totala antalet kantmaskor som ska läggas upp; kalkylatorn lägger till dem efter att önskad bredd har beräknats, till exempel 2 för en maska i varje sida.</string>
     <string name="tip_flat_vs_circular_title">Platt vs. runt</string>
-    <string name="tip_flat_vs_circular_desc">Platt stickning: du stickar fram och tillbaka på raka stickor eller rundstickor och vänder i slutet av varje varv.\n\nRundstickning: du stickar i ett kontinuerligt varv. Ökningar/minskningar fördelas jämnt runt varvet.\n\nRäknarens beteckningar: K = sticka rätt, M1 = öka en maska genom att sticka tråden mellan maskorna vridet rätt, K2tog = sticka 2 maskor rätt tillsammans, × = upprepa.</string>
+    <string name="tip_flat_vs_circular_desc">Platt stickning: du stickar fram och tillbaka på raka stickor eller rundstickor och vänder i slutet av varje varv.\n\nRundstickning: du stickar i ett kontinuerligt varv. Ökningar/minskningar fördelas jämnt runt varvet.\n\nKalkylatorns beteckningar: K = sticka rätt, M1 = öka en maska genom att sticka tråden mellan maskorna vridet rätt, K2tog = sticka 2 maskor rätt tillsammans, × = upprepa.</string>
     <string name="tip_imperial_units_title">Brittiska/amerikanska mått</string>
     <string name="tip_imperial_units_desc">När detta är aktiverat är tum och yard standardenheter i längdberäkningar i stället för centimeter och meter. Stickfasthet anges som standard per 4 tum i stället för per 10 cm. I Mått och stickfasthet kan du byta enhet separat.</string>
     <string name="open_notes_editor">Öppna anteckningsredigeraren</string>
@@ -795,12 +805,12 @@
 
     <string name="pro_page_purchased">Pro köpt</string><string name="pro_buy_for_price">Köp Pro för %1$s</string><string name="pro_price_unavailable">Priset är inte tillgängligt</string><string name="billing_purchase_pending">Ditt köp väntar. Pro blir tillgängligt när Google Play har slutfört betalningen.</string>
     <string name="project_updated_format">Uppdaterat %1$s</string>
-    <string name="project_completed_format">Avslutat %1$s</string>
+    <string name="project_completed_format">Slutfört %1$s</string>
     <string name="project_section_count_format">%1$s %2$d</string>
     <string name="project_continue_content_description">Fortsätt med %1$s</string>
     <string name="pattern_annotations_layers">Anteckningslager</string>
-    <string name="pattern_annotations_master">Mönsteranteckningar</string>
-    <string name="pattern_annotations_project">Projektanteckningar</string>
+    <string name="pattern_annotations_master">Bibliotekets PDF-anteckningar</string>
+    <string name="pattern_annotations_project">Projektets PDF-anteckningar</string>
     <string name="pattern_annotations_read_only">Skrivskyddad</string>
     <string name="pattern_annotations_count">%1$s (%2$d)</string>
     <string name="pattern_annotation_tool_pen">Penna</string>
@@ -811,6 +821,8 @@
     <string name="pattern_annotation_color_red">Röd</string>
     <string name="pattern_annotation_color_blue">Blå</string>
     <string name="pattern_annotation_color_green">Grön</string>
+    <!-- Korostuskynän alkuperäinen, vaaleampi keltainen. -->
+    <string name="pattern_annotation_color_light_yellow">Ljusgul</string>
     <string name="pattern_annotation_color_yellow">Gul</string>
     <string name="pattern_annotation_color_custom">Anpassad</string>
     <string name="pattern_annotation_stroke_width">Bredd: %1$.1f</string>
@@ -828,9 +840,9 @@
     <string name="pattern_annotation_tool_callout">Anteckning</string>
     <string name="pattern_annotation_undo">Ångra</string>
     <string name="pattern_annotation_redo">Gör om</string>
-    <string name="pattern_annotation_clear_page">Rensa sida</string>
-    <string name="pattern_annotation_clear_page_title">Rensa den här sidan?</string>
-    <string name="pattern_annotation_clear_page_body">Alla dina markeringar på den här sidan tas bort. Du kan ångra detta.</string>
+    <string name="pattern_annotation_clear_page">Ta bort sidans anteckningar</string>
+    <string name="pattern_annotation_clear_page_title">Ta bort anteckningarna på den här sidan?</string>
+    <string name="pattern_annotation_clear_page_body">Alla dina anteckningar på den här sidan tas bort. Du kan ångra detta.</string>
     <string name="pattern_annotation_move_left">Vänster</string>
     <string name="pattern_annotation_move_right">Höger</string>
     <string name="pattern_annotation_move_up">Upp</string>
@@ -848,7 +860,7 @@
     <string name="pattern_annotation_callout_description_label">Beskrivning</string>
     <string name="pattern_annotation_tool_chart">Diagramområde</string>
     <string name="pattern_annotation_link_chart">Koppla valt diagram till en räknare</string>
-    <string name="pattern_annotation_chart_setup_title">Diagramspårning</string>
+    <string name="pattern_annotation_chart_setup_title">Följ diagram</string>
     <string name="pattern_annotation_chart_rows">Rader</string>
     <string name="pattern_annotation_chart_columns">Kolumner</string>
     <string name="pattern_annotation_chart_bottom_to_top">Nedifrån och upp</string>
@@ -910,7 +922,7 @@
     <string name="work_session_minutes">Minuter</string>
     <string name="work_session_add_and_continue">Lägg till och fortsätt</string>
     <string name="work_session_skip_interval_explanation">Om du hoppar över intervallet sparas endast bekräftad tid och bekräftade framsteg. Projekträknaren behåller sitt aktuella värde.</string>
-    <string name="work_session_discard_pending">Hoppa över intervallet och avsluta</string>
+    <string name="work_session_discard_pending">Hoppa över intervallet och stoppa</string>
     <string name="work_session_another_project">ett annat projekt</string>
     <string name="work_session_conflict_title">Ett pass är redan aktivt</string>
     <string name="work_session_conflict_body">Det aktiva passet tillhör %1$s. Välj vad du vill göra innan du startar här.</string>
@@ -930,21 +942,21 @@
     <string name="work_session_time_unavailable">Tiden under frånvaron kunde inte uppskattas.</string>
     <string name="work_session_edit_total_duration">Redigera passets totala längd. När du sparar avslutas passet.</string>
     <string name="work_session_invalid_duration">Ogiltig längd. Ange minst noll timmar och minuter mellan 0 och 59.</string>
-    <string name="work_session_save_edited_and_stop">Spara redigerad längd och avsluta</string>
+    <string name="work_session_save_edited_and_stop">Spara redigerad längd och stoppa</string>
     <string name="work_session_edit_duration">Redigera längd</string>
     <string name="work_session_reason_restarted">Enheten startades om. Granska tiden sedan den senaste bekräftelsen.</string>
     <string name="work_session_reason_long_running">Passet har pågått länge. Bekräfta det senaste intervallet.</string>
     <string name="work_session_reason_clock_unavailable">KnitTools kunde inte bekräfta om enheten startades om.</string>
     <string name="work_session_reason_clock_changed">KnitTools kunde inte verifiera det senaste tidsintervallet.</string>
-    <string name="work_session_stop_summary_title">Avsluta arbetspasset?</string>
+    <string name="work_session_stop_summary_title">Stoppa arbetspasset?</string>
     <string name="work_session_keep_running">Låt fortsätta</string>
     <string name="work_session_save">Spara pass</string>
-    <string name="work_session_discard">Kassera pass</string>
+    <string name="work_session_discard">Kasta pass</string>
     <string name="work_session_active_description">Arbetspass för %1$s, %2$s har gått</string>
     <string name="work_session_could_not_start">Passet kunde inte startas</string>
     <string name="work_session_could_not_save">Passet kunde inte sparas</string>
     <string name="work_session_history_full">Passhistoriken är full. Dina befintliga pass finns kvar.</string>
-    <string name="work_session_could_not_discard">Passet kunde inte kasseras</string>
+    <string name="work_session_could_not_discard">Passet kunde inte kastas</string>
     <string name="work_session_recovery_already_handled">Passet har redan granskats.</string>
     <string name="work_session_retry">Försök igen</string>
     <string name="project_documents_title">Dokument</string>
@@ -963,7 +975,7 @@
     <string name="project_documents_page_standalone">Sida %1$d</string>
     <string name="project_documents_unavailable">PDF-filen är inte tillgänglig</string>
     <string name="project_documents_rename">Byt namn</string>
-    <string name="project_documents_make_primary">Ange som huvuddokument</string>
+    <string name="project_documents_make_primary">Ange som huvudmönster</string>
     <string name="project_documents_remove_action">Ta bort</string>
     <string name="project_documents_move_earlier">Flytta tidigare</string>
     <string name="project_documents_move_later">Flytta senare</string>
@@ -983,7 +995,7 @@
     <string name="project_documents_empty">Inga dokument</string>
     <string name="project_documents_metadata_only">Endast metadata</string>
     <string name="project_documents_pattern_information">Mönsterinformation</string>
-    <string name="project_documents_remove_primary_message">%1$s tas bort. Ett annat dokument blir huvuddokument.</string>
+    <string name="project_documents_remove_primary_message">%1$s tas bort. Ett annat dokument blir huvudmönster.</string>
     <string name="project_documents_remove_last_message">%1$s tas bort. Projektet har därefter inget PDF-mönster att läsa.</string>
     <string name="folder_sheet_title">Mappar</string>
     <string name="folder_loading">Läser in mappar</string>
@@ -1081,6 +1093,10 @@
     <string name="measurement_target_width">Önskad bredd</string>
     <string name="measurement_target_height">Önskad höjd</string>
     <string name="measurement_stitch_count">Maskantal</string>
+    <!-- Muotoiltu silmukkamäärä lisälaskurissa. -->
+    <string name="shaping_stitch_count">Maskantal %1$s</string>
+    <!-- Kentän otsikko ja sallittu lukuväli. -->
+    <string name="pattern_chart_index_range">%1$s (%2$d–%3$d)</string>
     <string name="measurement_row_count">Varvantal</string>
     <string name="measurement_calculated_count">Beräknat antal</string>
     <string name="measurement_nearest_count">Närmaste heltal</string>
@@ -1122,16 +1138,16 @@
     <string name="yarn_usage_unit">Mängdenhet</string>
     <string name="segmented_option_pending_state">Kräver uppgifter om nystanet</string>
     <string name="yarn_usage_grams">Gram</string>
-    <string name="yarn_usage_skeins">Härvor</string>
-    <string name="yarn_usage_skeins_suffix">härvor</string>
+    <string name="yarn_usage_skeins">Nystan</string>
+    <string name="yarn_usage_skeins_suffix">nystan</string>
     <string name="yarn_usage_planned">Planerat</string>
     <string name="yarn_usage_allocated">Avsatt för det här projektet</string>
     <string name="yarn_usage_used">Använt</string>
-    <string name="yarn_usage_length">Längd per härva</string>
-    <string name="yarn_usage_weight">Vikt per härva</string>
-    <string name="yarn_usage_add_conversion">Lägg till omräkning för härvor</string>
-    <string name="yarn_usage_remove_conversion">Ta bort omräkning för härvor</string>
-    <string name="yarn_usage_conversion_required">Ange både längd och vikt per härva som positiva värden för att använda gram eller härvor.</string>
+    <string name="yarn_usage_length">Längd per nystan</string>
+    <string name="yarn_usage_weight">Vikt per nystan</string>
+    <string name="yarn_usage_add_conversion">Lägg till omräkning för nystan</string>
+    <string name="yarn_usage_remove_conversion">Ta bort omräkning för nystan</string>
+    <string name="yarn_usage_conversion_required">Ange både längd och vikt per nystan som positiva värden för att använda gram eller nystan.</string>
     <string name="yarn_usage_fix_before_switch">Rätta mängdfälten innan du byter enhet.</string>
     <string name="yarn_usage_remaining_unknown">Återstående mängd okänd</string>
     <string name="yarn_usage_remaining_format">Kvar: %1$s</string>
@@ -1158,8 +1174,8 @@
     <string name="yarn_usage_unlinked">Källan är inte längre kopplad till det här projektet</string>
     <string name="yarn_usage_unavailable">Garnkällan är inte tillgänglig</string>
     <plurals name="yarn_usage_skeins_format">
-        <item quantity="one">%1$s härva</item>
-        <item quantity="other">%1$s härvor</item>
+        <item quantity="one">%1$s nystan</item>
+        <item quantity="other">%1$s nystan</item>
     </plurals>
     <string name="web_pattern_add">Lägg till webbmönster</string>
     <string name="web_pattern_label">Webbmönster</string>
@@ -1232,7 +1248,7 @@
     <string name="backup_recovery">KnitTools kunde inte öppna dina data. När du återställer en säkerhetskopia tas innehållet i bruk och den skadade databasen sparas på den här enheten.</string>
     <string name="backup_description">Spara projekt, anteckningar, mönster och lokala foton i en säkerhetskopia.</string>
     <string name="backup_privacy">Säkerhetskopian är inte krypterad. Den kan innehålla privata anteckningar, foton och PDF-mönster. Spara den på en betrodd plats.</string>
-    <string name="backup_exclusions">Enhetens inställningar och språk förblir oförändrade. Provperioder, köp, inloggningar och widgetar överförs inte. En aktiv arbetssession måste granskas efter återställning.</string>
+    <string name="backup_exclusions">Enhetens inställningar och språk förblir oförändrade. Provperioder, köp, inloggningar och widgetar överförs inte. Ett aktivt arbetspass måste granskas efter återställning.</string>
     <string name="backup_export">Exportera säkerhetskopia</string>
     <string name="backup_restore">Återställ säkerhetskopia</string>
     <string name="backup_preview_date">Datum för säkerhetskopian: %1$s</string>
@@ -1290,7 +1306,7 @@
     <string name="project_actions_section_work_session">Arbetspass</string>
     <string name="project_overview_amount_unknown">Okänt</string>
     <string name="counter_step_rows_title">Varv per tryck</string>
-    <string name="counter_step_rounds_title">Rundvarv per tryck</string>
+    <string name="counter_step_rounds_title">Omgångar per tryck</string>
     <string name="counter_step_repeats_title">Upprepningar per tryck</string>
     <string name="counter_step_custom_title">%1$s per tryck</string>
     <string name="counter_step_description">Välj hur mycket ett tryck lägger till eller drar ifrån.</string>
@@ -1307,8 +1323,4 @@
     <string name="project_yarn_edit_missing">Garnanteckningen tillhör inte längre detta projekt. Stäng redigeraren.</string>
     <string name="project_yarn_edit_invalid">Ange ett garnnamn.</string>
     <string name="project_yarn_edit_failed">Det gick inte att spara ändringarna. Ditt utkast finns kvar. Försök igen.</string>
-    <string name="pro_demo_code">Ange demokod</string>
-    <string name="pro_demo_active">Pro-demo aktiv</string>
-    <string name="pro_demo_exit">Avsluta Pro-demot</string>
-    <string name="pro_demo_failed">Demot kunde inte aktiveras. Kontrollera koden och försök igen.</string>
 </resources>

@@ -30,10 +30,11 @@ import com.finnvek.knittools.ui.theme.proMarkerLabel
 fun ProMarker(
     access: ProActionAccess,
     modifier: Modifier = Modifier,
+    filled: Boolean = false,
 ) {
     val description = proMarkerDescription(access) ?: return
     val colors = MaterialTheme.knitToolsColors
-    val background = if (access == ProActionAccess.Locked) colors.proMarkerContainer else Color.Transparent
+    val background = if (filled || access == ProActionAccess.Locked) colors.proMarkerContainer else Color.Transparent
     Box(
         modifier =
             modifier

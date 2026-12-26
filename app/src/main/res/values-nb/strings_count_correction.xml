@@ -17,7 +17,7 @@
     <string name="count_correction_changed">Sammenligningsdataene har endret seg. Kontroller de nye verdiene før du korrigerer.</string>
     <string name="count_correction_save_failed">Kunne ikke lagre korrigeringen. Prøv igjen.</string>
     <string name="count_correction_undo_failed">Kunne ikke angre korrigeringen. Prøv igjen.</string>
-    <string name="count_correction_stitches">Når du lagrer, nullstilles masketelleren for omgangen du holder på med.</string>
+    <string name="count_correction_stitches">Når du lagrer, nullstilles det nåværende masketallet.</string>
     <!-- %1$s on nykyinen silmukkalukema, joka nollautuu vain vahvistettaessa. -->
     <string name="count_correction_undo_stitches">Hvis du angrer korrigeringen, nullstilles det nåværende masketallet (%1$s).</string>
 </resources>

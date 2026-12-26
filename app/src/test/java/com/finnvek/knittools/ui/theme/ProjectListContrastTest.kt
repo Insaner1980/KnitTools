@@ -23,8 +23,10 @@ class ProjectListContrastTest {
 
     @Test
     fun `readable accent supports small text on background and buttons`() {
-        listOf(Background, ActionContainer).forEach { assertTrue(contrastRatio(PrimaryReadable, it) >= 4.5) }
-        listOf(LightBackground, LightActionContainer).forEach {
+        listOf(Background, Surface, SurfaceHigh, SurfaceHighest, ActionContainer).forEach {
+            assertTrue(contrastRatio(PrimaryReadable, it) >= 4.5)
+        }
+        listOf(LightBackground, LightSurface, LightSurfaceHigh, LightActionContainer).forEach {
             assertTrue(
                 contrastRatio(LightPrimaryReadable, it) >= 4.5,
             )
@@ -39,6 +41,16 @@ class ProjectListContrastTest {
                 val ratio = contrastRatio(colors.titleAccent(role), colors.cardContainer)
                 assertTrue("$role title contrast is $ratio on ${colors.cardContainer}", ratio >= 4.5)
             }
+        }
+    }
+
+    @Test
+    fun selectedSegmentHasReadableTextAndAnOutlineAgainstBothTracks() {
+        assertTrue(contrastRatio(OnPrimary, Primary) >= 4.5)
+        listOf(KnitToolsDarkColorScheme, KnitToolsLightColorScheme).forEach { scheme ->
+            assertTrue(contrastRatio(scheme.onSurfaceVariant, scheme.surfaceVariant) >= 4.5)
+            assertTrue(contrastRatio(scheme.onSurface, scheme.surfaceVariant) >= MINIMUM_GRAPHICAL_CONTRAST)
+            assertTrue(contrastRatio(scheme.onSurface, scheme.primary) >= MINIMUM_GRAPHICAL_CONTRAST)
         }
     }
 

@@ -81,137 +81,13 @@
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_screen_title">Zo gebruik je KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_intro">Kies wat je nu aan het doen bent. Je kunt hier altijd terugkomen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_entry_settings">Zo gebruik je KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_entry_overview">Zo werken de projecttools</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_try_it">Probeer het</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_title">Verder met een project</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_continue_subtitle">Teller, Ongedaan maken en je projectpagina</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_title">Tel terwijl je werkt</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_count_body">Tik op + als je een toer af hebt. Tikken op het grote getal verhoogt ook de tellerstand. Min verlaagt die. De wijziging hangt af van de ingestelde stapgrootte.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_title">Fouten ongedaan maken</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_undo_body">Met Ongedaan maken draai je één wijziging per keer terug. Kies in het tellermenu Tellergeschiedenis → De tel kwijt? Vergelijk de tellerstand bij de foto met de latere wijzigingen. Kies zo nodig Tellerstand corrigeren en controleer de gekoppelde tellers voordat je opslaat.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_title">Meer dan één tellen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_step_body">Met de ring ×1 tussen de knoppen stel je in hoeveel elke tik optelt of aftrekt, van 1 tot 99, voor elk project apart.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_title">Projectpagina en teller</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_project_page_body">Tik op een project om de projectpagina met patroon, garen, notities en foto\'s te openen. Verder opent de teller.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_title">Vind het terug</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_find_body">Tik bij de teller op Volgende stap toevoegen en schrijf op waar je verdergaat. Als je project bovenaan in Projecten staat, zie je op de kaart je tekst en de laatste voortgangsfoto, als die er is. Tik bij de teller op het potlood om de stap te bewerken of als voltooid te markeren.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_title">Tellen vanaf je startscherm</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_continue_widget_body">Voeg de tellerwidget toe om te tellen zonder de app te openen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_pattern_title">Volg je patroon</string>
+    <string name="guide_entry_overview">Zo gebruik je KnitTools</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_topic_pattern_subtitle">PDF\'s, webpatronen en de leeslijn</string>
     <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_title">Je patroon toevoegen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_attach_body">Voeg een PDF toe vanaf je telefoon of cloudopslag, of sla een link naar een webpatroon op.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_title">Meerdere documenten</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_documents_body">Een project kan meerdere PDF\'s bevatten. Elk document onthoudt zijn eigen pagina.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_title">Lezen en markeren</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_markup_body">In de leesmodus vult de pagina het hele scherm. In de markeermodus krijg je pennen, markeerstiften, tekst en hulpmiddelen voor telpatronen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_title">De leeslijn</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_reading_line_body">Open de project-pdf en tik op de knop voor de leeslijn. Toon de lijn en kies Volg hoofdteller. De leeslijn verschuift als je telt. Staat de lijn verkeerd, lijn hem dan uit op twee bekende plekken in het telpatroon. Kies Teller weer volgen nadat je de lijn met de hand hebt verplaatst.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_title">Bladwijzers</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_bookmarks_body">Maak bladwijzers voor de plekken waar je steeds naar terugkeert.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_title">Patronen van Ravelry</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_ravelry_body">Open Ravelry in de app, meld je aan op Ravelry\'s eigen pagina en download PDF\'s die je bezit rechtstreeks naar KnitTools.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_title">Papieren patronen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_pattern_camera_body">Fotografeer de pagina’s van het patroon of kies afbeeldingen uit de galerij. Zet de pagina’s met de pijlen in de juiste volgorde. Tik op Pagina verwijderen om een afbeelding uit de pdf te laten. Tik op een afbeelding om in te zoomen. Staat de afbeelding scheef? Kies Afbeelding rechtzetten, pas de hoek aan en tik op Toepassen. Tik ten slotte op Patroon-PDF maken.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_title">Houd je garen op orde</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_yarn_subtitle">Projectgaren, hoeveelheden en Mijn garen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_title">Garen voor dit project</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_project_body">Noteer het garen dat je in dit project gebruikt, met de geplande, gereserveerde en gebruikte hoeveelheden.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_title">Wat betekent resterend?</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_remaining_body">Resterend is wat over is van het garen dat je voor dit project hebt gereserveerd. De hoeveelheden in je voorraad veranderen niet vanzelf.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_title">Mijn garen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_yarn_my_yarn_body">Sla garen één keer op met kleurnummer, verfbad en foto\'s en koppel het daarna aan elk gewenst project.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_title">Onthoud de details</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_details_subtitle">Notities, extra tellers, herinneringen en foto\'s</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_title">Notities</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_notes_body">Bewaar naalddiktes, aanpassingen en wat je hierna moet doen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_title">Extra tellers</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_counters_body">Houd patroonherhalingen, meerderingen en minderingen of groepen toeren bij naast de hoofdteller.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_title">Toerherinneringen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_reminders_body">Krijg in de app een herinnering als je een bepaalde toer bereikt, zoals de volgende mindering. Herinneringen verschijnen in KnitTools, niet als telefoonmeldingen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_title">Voortgangsfoto\'s</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_details_photos_body">Je kunt elke voortgangsfoto een naam geven. De nieuwste foto wordt de projectfoto. Bij de foto zie je de datum en de tellerstand op dat moment als die hoger was dan nul. Open de foto in de galerij om deze te delen of te verwijderen. Je moet de verwijdering bevestigen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_title">Berekenen, bijhouden en back-ups maken</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_topic_tools_subtitle">Tools, werktijd, Inzichten en back-up</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
     <string name="guide_tools_calculators_title">Rekenhulpen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_calculators_body">Stekenverhouding, meerderen en minderen, steken opzetten en garenhoeveelheden. Ze werken offline.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_title">Naslagwerk</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_reference_body">Naalddiktes, maattabellen, afkortingen en telpatroonsymbolen staan in de Bibliotheek.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_title">Werktijd</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_work_time_body">Start een werksessie vanuit het projectmenu om je tijd bij te houden. Stop als je klaar bent om de sessie op te slaan of te verwijderen.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_title">Inzichten</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_insights_body">Bekijk de tijd die je hebt bijgehouden. Pro voegt dagelijkse, wekelijkse en maandelijkse grafieken en je activiteitsreeks toe.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_title">Mappen</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_folders_body">Groepeer projecten in mappen via de titel Projecten.</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_title">Back-up</string>
-    <!-- Kääntäjälle: paikallinen käyttöopas. Toimintojen ja välilehtien nimet vastaavat muuta käyttöliittymää. -->
-    <string name="guide_tools_backup_body">Maak een back-upbestand en bewaar het op een veilige plek, zoals je clouddrive. Terugzetten vervangt je huidige KnitTools-gegevens op deze telefoon.</string>
     <!-- Kääntäjälle: lyhyt, isoilla kirjaimilla esitettävä Pro-kokeilun merkki. -->
     <string name="pro_marker_trial">PROEF</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -231,7 +107,7 @@
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_started_label">Gestart</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
-    <string name="completed_finished_label">Afgerond</string>
+    <string name="completed_finished_label">Voltooid</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
     <string name="completed_next_project">Begin je volgende project</string>
     <!-- Kääntäjälle: valmistuneen projektin yhteenveto. Otsikko käyttää käsityölle luontevaa päättelytermiä. -->
@@ -279,7 +155,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_purchase_terms">Pro koop je met een eenmalige betaling. Alles wat je hebt gemaakt, blijft beschikbaar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_retention_projects">Afgeronde projecten tellen niet mee voor de gratis limiet. Je bestaande projecten blijven beschikbaar.</string>
+    <string name="onboarding_pro_retention_projects">Voltooide projecten tellen niet mee voor de gratis limiet. Je bestaande projecten blijven beschikbaar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_retention_photos">Foto\'s die je al hebt toegevoegd, blijven beschikbaar.</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -313,7 +189,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_counter">Teller met stapgrootte</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_free_pdf">PDF-lezer met leeslijn en markeringen</string>
+    <string name="onboarding_pro_free_pdf">PDF-lezer met leeslijn en aantekeningen</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_free_web">Webpatronen en Ravelry-downloads</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
@@ -335,7 +211,7 @@
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
     <string name="onboarding_pro_group_insights_title">Inzichten</string>
     <!-- Kääntäjälle: Pro-ominaisuuden hyöty tai käyttöoikeuden kuvaus. Pro on kertamaksu; kokeilu ei muutu veloitukseksi. -->
-    <string name="onboarding_pro_group_insights_body">Bekijk dagelijkse, wekelijkse en maandelijkse activiteitengrafieken en je activiteitsreeks.</string>
+    <string name="onboarding_pro_group_insights_body">Bekijk dagelijkse, wekelijkse en maandelijkse activiteitengrafieken en je dagenreeks.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
     <string name="trial_summary_during">Tijdens je proefperiode heb je %1$s toegevoegd. Alles blijft van jou.</string>
     <!-- Kääntäjälle: kokeilun aikana lisättyjen tietojen yhteenveto. Tiedot säilyvät kokeilun jälkeen. Säilytä paikkamerkit %1$s muuttumattomina. -->
@@ -355,7 +231,7 @@
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_widget">Widget toevoegen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
-    <string name="trial_action_counter">Een herhalingsteller toevoegen</string>
+    <string name="trial_action_counter">Een herhalende teller toevoegen</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->
     <string name="trial_action_project">Project maken</string>
     <!-- Kääntäjälle: käyttäjän käynnistämä 14 päivän Pro-kokeilu tai sen suora kokeilutoiminto. -->

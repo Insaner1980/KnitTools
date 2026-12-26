@@ -1,0 +1,1232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">プロジェクトを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">設定を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">プロジェクトを作成</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">ツールを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">バックアップと復元を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">プロジェクトの詳細を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">カウンターを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">保存した編み図を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Ravelryを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">手持ちの糸を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">経過写真を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">統計を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">寸法とゲージを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">増し目・減らし目を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">作り目の計算を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">必要な糸量の計算を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">ライブラリを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">針のサイズを開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">サイズ表を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">略語集を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">編み目記号を開く</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">KnitTools Proを開く</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">使い方を検索</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">検索欄をクリア</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">検索結果</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">短い言葉で検索するか、項目一覧に戻ってください。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">すべての項目</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">関連項目</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">次へ</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">カウンターを選ぶ</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">使い方と編集</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">例で比べるカウンターの使い方</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">完成したグラニースクエアを数える</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">4段ごとの模様を数える</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">袖の増し目や減らし目を数える</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">15〜22段目を6回繰り返す</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">4段で1模様</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">ボーダー用に別のカウンターを使います。メインカウンターには全体の段数が表示されます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">ボーダー用のカウンターを作る</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">緑</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">オレンジ</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">緑で2段編めました。オレンジに替えましょう。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">緑2⁠段、オレンジ2⁠段</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">編み終えた段</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">カウンターの値</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">強調したアイコンでガイドの設定を開きます。線を合わせて編んでいる位置を示します。</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">18:00に開始し、18:45に終了した例です。45分を統計に記録するか、破棄するか、計測を続けます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">1玉は100 g、200 mです。5玉のうち3玉半を使うと、残りは1.5玉で、150 g、300 mです。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">増減幅を変えても、元に戻す操作で直前の値に戻れます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">1回のタップで2段記録します。</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">編み終えるたびに段を数えます。ボタンの間の円に増減幅が表示されます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">編み図をカウンターに連動させます。ここでは縦9段、横16目の図を下から上へ読みます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">複数サイズの編み図で、自分のサイズの数字に色を付けます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">プレビューを確認</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">進行中のプロジェクトが必要です。今作成しますか？</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">靴下 くつした ソックス</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">糸 毛糸 玉 かせ 必要量 見積もり</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">線 定規 ハイライト 段 位置</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">写真 撮影</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">機種変更 スマホ 引き継ぎ</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">数え間違い カウント 修正</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">繰り返し リピート</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">ウィジェット ホーム画面 ランチャー</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">新しいプロジェクトを作成できないのはなぜですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">1回で2段増えるのはなぜですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">繰り返しカウンターが1に戻るのはなぜですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">追加カウンターがメインカウンターに連動しません</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">PDFが違う位置で開くのはなぜですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">以前のPDFの書き込みを編集できません</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Ravelryで再度ログインを求められました</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">手持ちの糸の量が減らないのはなぜですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">タイマーを止め忘れたらどうすればいいですか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">新しいスマホにプロジェクトを移すには？</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">無料体験が終わるとプロジェクトは消えますか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">購入したProが有効になりません</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">KnitToolsはオフラインでも使えますか？</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">無料版で進行できるプロジェクトは1件です。編み終えたものを完成にしてから次を始めてください。</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">ページとガイドの位置はドキュメントごとに保存されます。ドキュメントを確認し、必要ならしおりで移動してください。</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">ログインの有効期限が切れた場合は、Ravelryのサイトで再度ログインしてください。</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">段数の記録や保存済みPDFの閲覧はオフラインでできます。ウェブリンクとRavelryには通信が必要です。</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">保存前に時間を確認します。誤った記録を破棄するか、確認画面で時間を修正します。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">新しいカウンターを保存する前に連動をオンにします。</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">1段編むごとにボーダーのカウンターのプラスをタップします。</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">ボーダー</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">袖を40目で始め、6段ごとに2目増やします。増やした後の目数も表示されます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">1回分は8段です。6回で合計48段になります。</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">ブランケットのモチーフを独立したカウンターで数えます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">記録がもう必要ない場合にだけ削除してください。</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">数えたいものに合うカウンターを選びます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">すべて表目で編みます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">すべて裏目で編みます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">ボーダー柄の靴下</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">目数</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">長さ</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">時間と進み具合を統計に加えます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">記録を保存せずにタイマーを止めます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">計測を続けながら作業に戻ります。</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">例</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">次の模様の1段目</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">線がずれるときは2つの段に合わせます。図では両方の位置を一緒に示しています。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">追従をオンにすると、プロジェクトのPDFの横ガイドがメインカウンターに合わせて動きます。</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitToolsで段を数え、編み図を読み、進み具合を記録できます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">作品ごとにプロジェクトを作ります。編み図や糸の情報は後で追加できます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">編み終えた段数から始めます。目標には作品全体の段数を指定します。</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">筆圧対応のペンなら、押す強さで線の太さを変えられます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">必要な糸は1,250 mで、1玉100 gの糸が210 mあるとします。</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">輪編みやかぎ針の輪編みでは周を選びます。単位に好きな名前も付けられます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">1玉未満も入力できます。半玉なら0.5です。</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">輪編みの最後の間隔は次の周の始めにつながります。平編みでは両端を確認します。</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">一覧では最新の経過写真が作品の目印になります。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">2つの項目を数えるときは各カウンターに名前を付けます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">マスを右から左、次に左から右と読む場合は交互を選びます。段や列を丸ごと追う場合は開始する段や列を選びます。</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">同じ編み図を複数の作品で使えます。書き込みは作品ごとに残ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">ここから始める</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">最初のプロジェクトと段数カウンター</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">はじめに</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">棒針編み、かぎ針編み、または両方を選びます。\n記録する項目を選ぶか、案内をスキップします。\n**無料版で続ける**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">案内は初回だけ表示されます。無料体験は自分で選んだときだけ始まります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">カウンターを試す</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">**カウンターを試す**を選びます。\n＋を2回タップし、何が記録されるか確認します。\nマイナスで数を減らし、案内の続きを見ます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">初回のみ表示されます。お試しのカウントは自分の作品に影響しません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">初回のプライバシー設定</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">利用統計とクラッシュレポートを共有するか、それぞれ選びます。\n**続ける**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">初回に確認されます。後から設定で変更できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">プロジェクトを作成</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">**プロジェクト**をタップします。\n**新規プロジェクト**をタップします。\n**プロジェクト名**に**ボーダー柄の靴下**を入力します。\n**棒針編み**か**かぎ針編み**を選びます。\n**プロジェクトを作成**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">0から始めるか、編み終えた段数を入力します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">編みかけの作品を追加する</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">**プロジェクト**をタップします。\n**新規プロジェクト**をタップします。\n作品に名前を付け、編み方を選びます。\n**編み終えた段数**に**24**を入力します。かぎ針編みのかごなら**かぎ針編み**を選び、**編み終えた周数**に**24**を入力します。\n**その他の設定**を選びます。\n**目標（任意）**に**60**を入力します。\n**プロジェクトを作成**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">25段目または25周目から再開します。目標まであと36です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">プロジェクトの詳細とカウンター</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">**プロジェクト**をタップします。\nプロジェクト名をタップして詳細を見ます。\n続けるボタンでカウンターを開きます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">作品の詳細には編み図、糸、メモ、写真があります。続けるボタンはカウンターを開きます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">5つのタブ</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">**プロジェクト**で作業を記録し、**ライブラリ**で編み図、糸、写真を見ます。\n計算は**ツール**、作業時間は**統計**、バックアップは**設定**にあります。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">この案内には**設定**の**KnitToolsの使い方**から戻れます。案内と計算機はオフラインで使えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">データの保存先はどこですか？</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">**設定**をタップします。\n**バックアップと復元**を選びます。\n**バックアップを書き出す**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">作品はスマホに保存されます。機種変更の前に別の場所にコピーを保存してください。</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">プロジェクトとフォルダ</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">作品の整理と完成</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">詳細を編集</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n右上のメニューをタップします。\n**詳細を編集**を選びます。\n**プロジェクト名**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">編み方は作品ごとに変更できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">メインカウンターの単位</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n右上のメニューをタップします。\n**詳細を編集**を選びます。\nメインカウンターの単位を選びます。\n**カスタム**を選びます。\n**任意の単位**に**モチーフ**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">段、周、繰り返し、または好きな単位を選べます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">プロジェクトを自分向けに設定</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">**プロジェクト**をタップします。\n最初のプロジェクト名をタップします。\n**目標を設定**、**編み図を添付**、**使っている糸を追加**、**作業時間を記録**のいずれかを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">どれも任意です。最初の作品にだけ表示されます。メニューの**非表示**で一覧を隠せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">作品を完成にする</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n右上のメニューをタップします。\n**完成にする**を選びます。\n完成を確定します。計測中なら記録を保存するか選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">**完成したプロジェクトも表示**がオンのとき、完成した作品は**すべてのプロジェクト**の末尾に表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">進行中に戻す</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\n**すべてのプロジェクト**を選びます。\n**その他のオプション**で**完成したプロジェクトも表示**がオンになっていることを確認します。\nプロジェクト名をタップします。\n右上のメニューをタップします。\n**進行中に戻す**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">無料版で進行できるのは1件です。必要なら先に別の作品を完成にします。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">プロジェクトを削除する</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n右上のメニューをタップします。\n**削除**を選びます。\n確定する前に名前を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">先にバックアップしてください。作品を削除するとメモや作業記録も消えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">並べ替え</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">**プロジェクト**をタップします。\n**その他のオプション**をタップします。\n**並べ替え**を選びます。\n**最終更新日**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">名前や作成日でも並べ替えられます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">フォルダを作成</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\n**フォルダを作成**を選びます。\n**フォルダ名**に**靴下**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">新しい作品は選択中のフォルダに入ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">フォルダ名と順序</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\nフォルダの横のメニューを開きます。\n**フォルダ名を変更**を選びます。\n新しい名前を入力して保存します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">同じメニューで前後に移動できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">フォルダに移動</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">**プロジェクト**をタップします。\nプロジェクトを長押しします。\n**移動**を選びます。\n移動先を選ぶか、フォルダから出します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">作品の詳細のメニューで**フォルダに移動**を選んでも移動できます。未分類にはフォルダに入っていない作品だけが表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">フォルダで絞り込む</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\n**未分類**を選びます。\n全件を見るにはフォルダ一覧を開き直します。\n**すべてのプロジェクト**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">絞り込みはプロジェクトタブだけに適用されます。未分類にはフォルダ外の作品が表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">プロジェクトを選択</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">**プロジェクト**をタップします。\n**その他のオプション**をタップします。\n**プロジェクトを選択**を選びます。\n作品を個別にタップするか、表示中の全件を選択します。\n**移動**、**完成にする**、**削除**のいずれかを選び、確定前に対象を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">表示中の作品だけを選択できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">フォルダを削除</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\nフォルダの横のメニューを開きます。\n**フォルダを削除**を選びます。\n**削除**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">フォルダだけが削除され、作品は未分類に残ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">段数と周数のカウンター</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">増減幅、目標、元に戻す操作</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">メインカウンターのボタン</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n1段編み終えたらオレンジのプラスか大きな数字をタップします。\n緑のマイナスで増減幅の分だけ減ります。\n輪編みでも1周編むごとに同じように数えます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">黄色い矢印で直前の変更を取り消します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">2段ずつ数える</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\nボタンの間の円をタップします。\n**2**を選びます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">24からプラスで26、マイナスで22になります。1ずつに戻すには1を選びます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">数値を指定</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\nボタンの間の円をタップします。\n**数値を指定**に**3**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">ボタンの間の×1で、1回の増減幅を作品ごとに1〜99の範囲で設定します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">数え間違いを取り消す</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n取り消す回数だけ黄色い矢印をタップします。\n連動中のカウンターも確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">マイナスは新たな減算を記録します。元に戻すと前の値に戻ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">目標を設定</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n大きな数字の上の単位をタップします。\n目標を入力して保存します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">目標に達するか超えると完成にできます。目標を消すには単位をもう一度タップして**目標を削除**を選びます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">カウンター履歴</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンター履歴**を選びます。\nどこまで編んだか迷ったら**どこまで編んだか忘れましたか？**を開き、最新の写真と撮影後の変更を作品と見比べます。\n**カウントを修正**が表示されたら、**新しいカウント**に正しい値を入力します。連動するカウンターを確認し、**保存**をタップします。現在の目数は0に戻ります。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">矢印の両側の数字を比べます。履歴で時刻と変更内容がわかります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">カウンターをリセット</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターをリセット**を選びます。\n**リセット**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">値が0に戻り、連動中のカウンターも同じ分だけ変わります。目数もリセットされます。黄色い矢印で取り消せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">目数を数える</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**1段の目数**を選び、**60**を入力します。周を数えるときは**1周の目数**を選びます。\n**保存**をタップします。\n右上のメニューをタップします。\n**目数を数える**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">目数専用のプラスとマイナスで数えます。段が変わると目数は0に戻ります。設定値を消すには**1段の目数**を開いて**削除**をタップします。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">小さなカウンターで繰り返しを数える</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n繰り返しが終わるたびに小さなカウンターのボタンで数えます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">この値は手動で変えます。間隔を指定するには名前付きのカウンターを作ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">追加カウンター</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">繰り返しと増し目・減らし目</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">どのカウンターを使えばいいですか？</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンター**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">メインカウンターと並べて模様の繰り返し、増減目、段の区間を管理します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">カウントアップ</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n**名前**に**モチーフ**を入力します。\n**カウントアップ**を選びます。\n**増減幅**に**1**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">グラニースクエアが1枚完成するごとに1を足します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">繰り返しカウンター</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n**名前**に**ボーダー**を入力します。\n**繰り返し**を選びます。\n**繰り返し間隔**に**4**を入力します。\nボーダーを手動で数える場合は連動をオフのままにします。\n**増減幅**に**1**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">新しいカウンターはメインカウンターの下に表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">ボーダーの数え方</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">**4 / 4**になったら緑に戻します。カウンターはそのままにします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">5回目のタップで自動的に次の模様が始まります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">増減目</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n**名前**に**袖**を入力します。\n**増減目**を選びます。\n**開始時の目数**に**40**を入力します。\n**増減する目数**に**2**を入力します。\n**増減する間隔（カウント数）**に**6**を入力します。\n**保存**をタップします。\n1段ごとに袖のプラスをタップします。連動中ならメインカウンターだけを進めます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">袖の6段目で6 / 6、42目と表示されます。2目増やします。次の6段で44目になります。減らし目は負の数で入力します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">繰り返し区間</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n**名前**に**袖**を入力します。\n**繰り返し区間**を選びます。\n**開始値**に**15**を入力します。\n**終了値**に**22**を入力します。\n**繰り返しの合計回数**に**6**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">区間はメインカウンターに従います。別途連動させる必要はありません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">追加カウンターを作る</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n**名前**を入力します。\n種類と増減幅を選びます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">用途がわかる名前を付けます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">メインカウンターに連動させる</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンターを追加**をタップします。\n名前を入力し、種類を選びます。\n**繰り返し区間**は自動的にメインカウンターに連動します。それ以外の種類では**連動カウンター**をオンにします。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">メインの値が変わると連動先も変わります。取り消すと連動先も戻ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">複数のカウンターを使う</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**カウンター**を選びます。\nカウンターに戻り、別の名前でもう1つ追加します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">袖と身頃の進み方が違う場合は別々に数えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">名前の変更、リセット、削除</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n名前を変えたいカウンターのメニューを開きます。繰り返し区間では削除だけができます。\n**名前を変更**を選びます。\n**名前**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">メニューからリセットや削除もできます。削除は取り消せません。</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">編み図とドキュメント</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">PDFを読み込む</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品の詳細で編み図の見出しの横にある追加をタップします。\n**PDFを読み込む**を選びます。\nスマホ内のPDFを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">PDFはオフラインでもKnitToolsで開けます。ウェブの編み図は元のサイトで開きます。どちらもライブラリの保存した編み図にあります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Google ドライブまたはDropboxから読み込む</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品の詳細で編み図の見出しの横にある追加をタップします。\n**Google ドライブまたはDropboxから読み込む**を選びます。\nファイル選択画面のサイドバーで保存先とPDFを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">コピーを読み込みます。後の変更は自動で同期されません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">別のアプリからPDFを共有する</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">ファイル管理アプリでPDFを開くか共有し、KnitToolsを選びます。\n名前を確認し、作品かライブラリを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">同じ画面で新しい作品も始められます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">プロジェクトに添付</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">**ライブラリ**をタップします。\n**保存した編み図**を選びます。\n使いたい編み図をタップします。\n**プロジェクトに添付**を選びます。\n一覧からプロジェクトを選びます。\nすでに編み図がある作品に新しいウェブの編み図を選んだら、情報の置き換えを確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">ウェブの編み図を替えると情報が更新されます。作品のPDFは残ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">ウェブの編み図を追加</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">**ライブラリ**をタップします。\n**保存した編み図**を選びます。\n**ウェブの編み図を追加**を選びます。\n**編み図名**を入力します。\n**ウェブサイトのアドレス**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">ウェブの編み図はリンクです。通常は閲覧に通信が必要です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">共有されたリンク</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">ブラウザからアドレスを1件だけKnitToolsに共有します。\n保存前に名前とアドレスを確認します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">保存済みならライブラリで開きます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">ウェブの編み図を編集</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">**ライブラリ**をタップします。\n**保存した編み図**を選びます。\nウェブの編み図を選び、メニューを開きます。\n**ウェブの編み図を編集**を選びます。\n**編み図名**を入力します。\n**ウェブサイトのアドレス**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">リンクを削除するにはメニューで**ウェブの編み図を削除**を選びます。確定前に編み図名を確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">ウェブの編み図の紐づけを解除する</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nウェブの編み図の名前をタップします。\nドキュメントの横のメニューを開きます。\n**紐づけを解除**を選びます。\n**紐づけを解除**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">ウェブの編み図を替えたり紐づけを解除したりしても、作品のPDFは残ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">ドキュメントを追加</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n**ドキュメントを管理**を選びます。\n**追加**を選びます。\n**PDFを読み込む**を選びます。\n2つ目のファイルを選び、一覧から開きます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">最初のPDFを追加すると「ドキュメントを管理」が表示されます。複数のPDFを追加でき、ページはそれぞれに保存されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">メインに設定</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n**ドキュメントを管理**を選びます。\nドキュメントの横のメニューを開きます。\n**メインに設定**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">メニューから名前や順番も変えられます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">ドキュメント名を変更</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n**ドキュメントを管理**を選びます。\nドキュメントの横のメニューを開きます。\n**名前を変更**を選びます。\n新しい名前を入力して保存します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">名前はこの作品内でだけ変わります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">作品からドキュメントを外す</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n**ドキュメントを管理**を選びます。\nドキュメントの横のメニューを開きます。\n**外す**を選びます。\n**外す**をタップして確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">メインの編み図を外すと、ほかのドキュメントがあればメインになります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">編み図を撮影</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品の詳細で編み図の見出しの横にある追加をタップします。\n**編み図を撮影**を選びます。\n明るい場所でページ全体を撮影し、写真を確定します。\nPDFを作る前にページを確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">ページを撮影するとKnitToolsがPDFに変換します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">画像を選択</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品の詳細で編み図の見出しの横にある追加をタップします。\n**画像を選択**を選びます。\n写真を20枚まで選びます。不要なページは削除し、矢印で順番を変えます。\nページをタップしてプレビューを開きます。必要なら**傾きを補正**を選び、角度を調整して**適用**をタップします。\n**編み図PDFを作成**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">画像は1枚25 MiB、合計200 MiBまでです。中止するには**変換をキャンセル**を選びます。終了時に**画像を破棄**を選ぶと下書きから選択したページが消えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Ravelryから読み込む</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">**ツール**をタップします。\n**Ravelry**を選びます。\nRavelryにログインし、サイトのライブラリで編み図を探します。\nPDFをダウンロードし、作品かライブラリを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">作品の編み図欄で**追加**、**Ravelryから読み込む**の順に選んでも始められます。失敗したらPDFを選んだか確認します。購入は外部ブラウザで済ませ、戻ってPDFをダウンロードします。</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">PDFの閲覧と横ガイド</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">追従、位置合わせ、しおり</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">編み図ビューア</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n下の矢印でページをめくります。2本指で拡大縮小し、ダブルタップで表示を戻します。\n読みながら下部のカウンターを使います。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">作品のPDFは最後に開いたページを記憶します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">ページ移動</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n右上のメニューをタップします。\n**ページ移動**を選びます。\n**ページ番号**に**5**を入力します。\n**移動**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">手動でページを変えると追従が一時停止します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">横ガイドを表示して動かす</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**横ガイドを表示**を選びます。\n線の取っ手を読んでいる段までドラッグします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">同じメニューで線を隠せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">カウンターに合わせて線を動かすには？</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n線が非表示なら表示してからメニューを開き直します。\n**メインカウンターに追従**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">手動で線を動かすと追従が一時停止します。ガイドのメニューから追従を再開できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">縦ガイドを表示</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**縦ガイドを表示**を選びます。\nガイドを列までドラッグします。\n中央に戻すには同じメニューで中央に配置する項目を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">同じメニューで縦ガイドを中央に戻すか隠せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">カウンターの目印を追加・削除する</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n線を今の段に合わせ、ガイドのメニューを開きます。\n今のカウントをこの位置に記録する項目を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">位置が違う場合はそのページとカウントに戻り、ガイドのメニューで**カウンターの目印を消去**を選びます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">このページのカウンターの目印を消去</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n正しいページか確認します。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**このページのカウンターの目印を消去**を選び、ページを確認してから**削除**で確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">削除は取り消せません。別のページの目印やPDFの書き込みは残ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">2点で横ガイドの位置を合わせる</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**2つの段の位置を合わせる**を選びます。\n線を10段目に移し、番号を確認します。\n**1か所目の段番号**に**10**を入力します。\n**次へ**をタップします。\n同じページの18段目に線を移します。\n**2か所目の段番号**に**18**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">段の間隔が均等なら、2つの目印の間の位置を計算できます。次のページではそのページの2段で合わせ直します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">しおりを追加</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n下部のしおりアイコンをタップします。\n**しおりを追加**を選びます。\n**しおりの名前**に**かかと**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">しおりはカウントを変えずに移動します。目印はカウントに対応する線の位置を指定します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">しおり</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**しおり**を選びます。\n名前をタップするか、矢印で前後のしおりに移動します。\nしおりのメニューで名前の変更や削除ができます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">しおりに移動すると追従が一時停止します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">ライブラリでのガイドの使い方</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">**ライブラリ**をタップします。\n**保存した編み図**を選びます。\n編み図をタップして**編み図を開く**を選びます。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**横ガイドを表示**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">ライブラリでは手動で線を動かします。追従としおりは作品内で使えます。</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">PDFの書き込みと編み図の追跡</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">描画、図の追跡、PDFの書き出し</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">ペン</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**ペン**を選びます。\n色と線の太さを選び、指かペンで描きます。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">筆圧を使うには対応ペンが必要です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">自分のサイズに色を付ける</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**蛍光ペン**を選びます。\n**黄**を選びます。列に沿うなら**垂直**、段なら**水平**、好きな方向に動かすなら**自由**を選びます。\n自分のサイズの数字をなぞります。必要なら直前の線を取り消します。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">この例のMサイズは44目作り、ゴム編みを6 cm編みます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">消しゴム</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**消しゴム**を選びます。\n消したい書き込みに触れます。上部のバーで取り消せます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">ページ全体の自分の書き込みはメニューから消せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">テキスト</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**テキスト**を選びます。\nページ上で文字を置く位置をタップします。\n文字を入力して**保存**をタップします。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">書き込みモードで**選択**、文字、**テキストを編集**の順にタップして修正し、保存します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">メモ</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**メモ**を選びます。\nページ上でメモを置く位置をタップします。\nタイトルと説明を入力し、**保存**をタップします。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">後から直すには書き込みモードで**選択**、メモ、**テキストを編集**の順にタップします。タイトルや説明を変えて保存します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">線と図形</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n線、矢印、長方形、楕円から選びます。\n始点から終点までドラッグします。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">ツールが見つからなければツールバーを横にスクロールします。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">書き込みを編集する</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**選択**をタップします。\n自分の書き込みをタップし、矢印で動かすかサイズを変えます。\n**完了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">複製、削除のほか、ほかの書き込みの手前や奥に移動できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">複製</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n**選択**をタップします。\n自分の書き込みをタップします。\n**複製**を選びます。\n矢印ボタンでコピーを動かします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">重なっている場合は手前か奥に移します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">ページの書き込みを消去</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n書き込みツールのメニューを開きます。\n**ページの書き込みを消去**を選びます。\n確定前にページを確認します。\nツールバーの矢印で取り消しややり直しができます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">このページに自分で加えた書き込みをすべて消去します。元に戻せます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">選択した編み図の範囲をカウンターに連動</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">作品のPDFを開き、**書き込み**をタップします。\nツールバーを横に送り**編み図の範囲**を選びます。段番号を含めず、格子の隅から対角の隅までドラッグします。\n**選択**をタップし、囲んだ図をタップして**選択した編み図の範囲をカウンターに連動**を選びます。\n**段数**に**9**、**目数**に**16**を入力します。\n**下から上へ**と**現在の段**を選び、カウンターを指定します。\n**1**段目から始めます。3段編んであれば、現在の段に**4**を入力します。**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">1増えると強調表示が1段進みます。1段目から3段数えると下から4段目が示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">編み図の追跡</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n囲んだ図を選んでカウンターに連動させます。\n段の進む向きと、列を一方向に読むか交互に読むかを選びます。\n**現在の段**か**現在の目**を選び、開始番号を入力します。最初は**1**です。マスごとに進む場合、**開始マスの番号**は0から数えます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">1増えると設定に応じて1段、1列、または1マス進みます。既存のマス単位の連動は変わりません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">十字線</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n**書き込み**を選びます。\n囲んだ図を選び、使うカウンターに連動させます。\n**十字線**を選びます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">十字線は現在のマスの段と列を示します。列だけや編み終えたマスも表示できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">C2Cの対角線</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">図を選び、追跡の設定を開きます。\n**C2Cの対角線**を選びます。\n開始する隅とカウンターを選びます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">対角線に沿って1マスずつ進みます。模様を繰り返す場合は先頭に戻るよう設定できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">書き込みレイヤー</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n右上のメニューをタップします。\n**書き込みレイヤー**を選びます。\n表示するレイヤーを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">ライブラリの書き込みは作品内では閲覧専用です。変更は作品のレイヤーに加えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">書き込み付きPDFを書き出す</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n右上のメニューをタップします。\n**書き込み付きPDFを書き出す**を選びます。\n**ダウンロードに保存**か**共有または他のアプリに保存**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">元のPDFは変わりません。しおりやガイドはコピーに含まれません。</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">糸と使用量</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">手持ちの糸と作品ごとの使用量</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">糸を追加</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n**糸を追加**を選びます。\n糸の名前を入力し、玉数を確認します。ブランドと糸の太さは任意です。\n**色名**を入力します（任意）。\n**色番号**を入力します（任意）。\n**ロット番号**を入力します（任意）。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">ロット番号があると後で色を合わせやすくなります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">糸カードの詳細</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\n詳細で編集をタップします。空欄なら追加をタップします。\n糸のラベルで素材、重さ、長さ、針のサイズ、ゲージ、洗濯表示を確認します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">1玉の情報を使って必要な糸量を計算できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">糸の写真を追加</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\n写真追加ボタンをタップします。\nスマホから写真を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">写真を差し替えるには、写真の下の「糸の写真を変更」をタップします。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">手持ちの糸の量を変える</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\nプラスとマイナスで玉数を調整します。\n保管中、使用中、使い切りの状態を設定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">作品で使った量は別に記録します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">紐づけたプロジェクト</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードをタップします。\n紐づけたプロジェクトの欄までスクロールします。\n追加をタップします。紐づけ済みなら編集をタップします。\n一覧からプロジェクトを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">別の作品を選んで紐づけを移すか、解除します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">糸の紐づけを解除</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nプロジェクトにリンク済みの糸カードの名前をタップします。\n糸の横の×（**糸の紐づけを解除**）をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">糸カードと使用量の記録は残ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">糸カードを削除する</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">**ライブラリ**をタップします。\n**手持ちの糸**を選びます。\n糸カードを長押しし、削除するカードを選びます。\n**削除**をタップします。\n確定前に選択内容を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">カードのメニューから1枚だけ削除することもできます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">このプロジェクトに糸を追加</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n糸の欄で追加をタップします。追加済みなら糸の名前をタップします。\n**このプロジェクトに糸を追加**を選びます。\n**糸の名前**を入力します。\n**説明**を入力します。\n**数量**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">メモはこの作品専用です。色ごとに繰り返します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">手持ちの糸から選択</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n糸の欄で追加をタップします。追加済みなら糸の名前をタップします。\n**手持ちの糸から選択**を選びます。\n糸カードを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">糸を外すには作品の糸のメニューから紐づけを解除します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">手持ちの糸に保存</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n手持ちの糸に未保存の糸メモの名前をタップします。メモがない場合は、追加をタップして**このプロジェクトに糸を追加**を選び、名前を入力して保存します。\n**手持ちの糸に保存**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">プロジェクトの糸のメモは残り、糸カードに紐づきます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">糸の残りはどれくらいですか？</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nプロジェクトに追加済みの糸の名前をタップします。\n**使用量を記録**を選びます。すでに量を保存してあれば**使用量を編集**を選びます。\n必要なら**玉数換算を追加**を選び、ラベルの長さと重さを使います。\n**1玉の長さ**に**200** mを入力します。\n**1玉の重さ**に**100** gを入力します。\nグラムを選び、**このプロジェクトの確保量**に**500** gを入力します。\n**使用量**に**350** gを入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">残量はこの作品用に確保した糸の残りです。手持ちの糸の量は自動では変わりません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">糸の予定量、確保量、使用量</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nプロジェクトに追加済みの糸の名前をタップします。\n**使用量を記録**を選びます。保存済みなら**使用量を編集**を選びます。単位はメートルにします。\n**予定量**に**900** mを入力します。\n**このプロジェクトの確保量**に**800** mを入力します。\n**使用量**に**850** mを入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">確保量を50 m超えています。残量は確保量から使用量を引いた値です。空欄は不明を表します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">玉数換算を追加</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nプロジェクトに追加済みの糸の名前をタップします。\n**使用量を記録**を選びます。すでに保存してあれば**使用量を編集**を選びます。\n**玉数換算を追加**を選びます。\n**1玉の長さ**に**200** mを入力します。\n**1玉の重さ**に**100** gを入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">メートル、ヤード、グラム、玉から選びます。ここでは半玉が50 gです。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">玉数換算を解除</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n糸の欄で玉数換算を保存した糸の名前をタップします。\n同じ糸の欄で**使用量を編集**を選びます。**使用量を記録**と表示される場合はまだ使用量を保存していません。\n**玉数換算を解除**を選びます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">メートルとヤードは引き続き使えます。グラムや玉で入力する前に換算を追加し直します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">使用量の記録を削除</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n糸の欄で量を記録した糸の名前をタップします。\n同じ糸の欄で**使用量を編集**を選びます。**使用量を記録**と表示される場合は削除できる使用量の記録がありません。\n**使用量の記録を削除**を選びます。\n確認画面で**使用量の記録を削除**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">選んだ糸の使用量の記録だけが消えます。糸カード、プロジェクトの糸のメモ、ほかのデータは残ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">メモ、写真、リマインダー</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">進み具合と次の作業を記録する</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">メモ</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nメモ欄の追加または編集をタップします。\n針のサイズや次の作業を書きます。\n戻ると保存されます。失敗しても文章は編集画面に残ります。閉じずにもう一度保存してください。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">PDFのメニューからも作品のメモを開けます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">写真を撮る</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n初回は作品の詳細の上部で**プロジェクトの写真を追加**をタップします。次からは写真欄の追加を使います。\n**写真を撮る**を選びます。\n撮影した写真を確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">進み具合を撮影します。最新の写真が作品の画像になります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">写真名を変更</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n写真欄の写真か、表示されていればすべて見るをタップします。\n作品のギャラリーで写真を長押しします。\n**写真名**に**袖**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">1枚削除するには作品のギャラリーで開き、ごみ箱をタップして確定します。取り消せません。ライブラリでは長押しで選択を始めます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">写真を共有する</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品の詳細の写真欄で追加かすべて見るをタップします。\n写真を開きます。2本指で拡大縮小し、ダブルタップで戻します。\n**共有**を選びます。\n共有先のアプリを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">共有前に写真を確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">経過写真</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">**ライブラリ**をタップします。\n**経過写真**を選びます。\n作品で絞り込みます。写真を長押しし、ほかにも削除する写真があれば選びます。\n**削除**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">元に戻せません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">特定の段で知らせる</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nリマインダー欄で**追加**をタップします。複数ある場合は先に**すべて見る**を開きます。\n**1回のみ**を選びます。\n**通知する段**に**40**を入力します。\n**メッセージ**に**色を替える**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">40段目に達するか通過するとカウンターに表示されます。増減幅が2で39から41に進んでも表示されます。スマホへの別の通知はありません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">繰り返すリマインダー</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nリマインダー欄の追加をタップします。登録済みのものがあれば先に一覧を開きます。\n**繰り返し**を選びます。\n**通知する段**に**10**を入力します。\n**繰り返し間隔**に**6**を入力します。\n**メッセージ**に**減らし目**を入力します。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">カウンターで表示を閉じます。10段目に初めて表示され、その後は16段目、22段目のように6段ごとに表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">リマインダーを編集</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nリマインダー欄を探します。複数ある場合はすべて見るをタップします。\nリマインダーをタップしてメッセージや数値を変えます。\n**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">メニューか長押しで削除できます。</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">時間と統計</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">作業セッションと進み具合</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">作業時間を記録する</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**作業セッションを開始**を選びます。\nカウンター上部に経過時間が表示されます。そこの**終了**をタップするか、同じメニューから**作業セッションを終了**を選びます。\n**セッションを保存**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">ほかのアプリの使用中や画面が消えている間も計測が続きます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">作業セッションを終了</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**作業セッションを終了**を選びます。\n統計に保存するか、破棄するか、計測を続けるかを選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">作品の完成時に計測中の記録を保存するか選びます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">すでに作業セッションが進行中です</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**作業セッションを開始**を選びます。\n**作業中のプロジェクトに戻る**、**終了して保存し、ここで開始**、**終了して破棄し、ここで開始**から選びます。破棄すると前のセッションの時間は失われます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">同時に計測できるのは1件だけです。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">作業時間を確認</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">確認済みの時間と離れていた時間を比べます。\nずっと作業していたら**追加して続ける**、作業していなければ**この区間をスキップして終了**を選びます。\n一部だけ作業したら**作業時間を編集**を選びます。作業時間の合計を入力し、**編集した時間を保存して終了**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">24時間後やスマホの再起動後に確認を求められることがあります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">作業履歴</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作業セッションで**作業履歴**を選びます。\n日付、作業時間、カウントの変化を確認します。\n誤った記録を統計からも除きたい場合にだけ削除します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">初めて記録を保存すると履歴が表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">時間の内訳</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">**統計**をタップします。\n**今週**、**今月**、**全期間**から選びます。\n作品で統計を絞り込みます。\n作品ごとの合計時間と1段あたりの平均時間を比べます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">選んだ期間の作業をまず保存します。単位が混在または不明の場合は数値だけが表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">グラフと作業日</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">**統計**をタップします。\n**今週**を選び、**日別**の棒をタップして詳細を見ます。\n**全期間**で**日別のプロジェクト**を表示します。作業日をタップして詳細を見ます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">記録した時間を確認できます。Proでは日、週、月別のグラフと連続作業日数も表示されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">連続日数</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">**統計**をタップします。\n**全期間**を選びます。\n現在の連続日数が2日以上になると、その下に最長の連続日数が表示されます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">2日連続で作業すると表示されます。統計に反映するには作業時間を保存します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">プロジェクトの完成記録</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">**統計**をタップします。\n**全期間**を選びます。\nプロジェクトの完成記録までスクロールします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">再開した作品は再び完成にできます。完成のたびに1件と数えます。</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">計算機とツール</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">寸法の換算と数量の見積もり</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">寸法を換算</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">**ツール**をタップします。\n**寸法とゲージ**を選びます。\n**寸法を換算**を選びます。\n**変換前の単位**で**インチ**を選びます。\n**変換後の単位**で**センチメートル**を選びます。\n**値**に**10**を入力します。\n**結果をコピー**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">10インチは25.4 cmです。メートルとヤードも換算できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">ゲージを測る</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">**ツール**をタップします。\n**寸法とゲージ**を選びます。\n**ゲージを測る**を選びます。\n**10 cmあたり**を選びます。\n**測った幅**に**20**を入力します。\n**スワッチの目数**に**44**を入力します。\n**測った高さ**に**10**を入力します。\n**スワッチの段数**に**30**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">10 cmあたり22目、30段です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">寸法から目数・段数を計算</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">**ツール**をタップします。\n**寸法とゲージ**を選びます。\n**ゲージから計算**を選びます。\n**10 cmあたり**を選びます。\n**寸法から目数・段数を計算**を選びます。\n**目数と幅**を選びます。\n**直接入力**を選びます。\n**自分の横ゲージ**に**22**を入力します。\n**希望の幅**に**50**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">110目になります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">目数・段数から寸法を計算</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">**ツール**をタップします。\n**寸法とゲージ**を選びます。\n**ゲージから計算**を選びます。\n**10 cmあたり**を選びます。\n**目数・段数から寸法を計算**を選びます。\n**段数と高さ**を選びます。\n**直接入力**を選びます。\n**自分の縦ゲージ**に**30**を入力します。\n**段数**に**60**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">60段で20 cmになります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">目数・段数の換算</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">**ツール**をタップします。\n**寸法とゲージ**を選びます。\n**目数・段数の換算**を選びます。\n**10 cmあたり**を選びます。\n**直接入力**を選びます。\n**自分の横ゲージ**に**23**を入力します。\n**編み図の横ゲージ**に**20**を入力します。\n**編み図の目数**に**100**を入力します。\n**結果をコピー**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">同じ幅には115目必要です。丸めた後の寸法と模様の繰り返しを確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">均等に増し目をする</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">**ツール**をタップします。\n**増し目・減らし目**を選びます。\n**増し目**を選びます。\n**輪編み**を選びます。\n**現在の目数**に**80**を入力します。\n**増やす目数**に**24**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">指定の目数を編んで1目増やし、表示回数だけ繰り返すと104目になります。**均等な配分**は間隔をできるだけ均等にし、**覚えやすい配分**は似た間隔をまとめます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">均等に減らし目をする</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">**ツール**をタップします。\n**増し目・減らし目**を選びます。\n**減らし目**を選びます。\n**平編み**を選びます。\n**現在の目数**に**96**を入力します。\n**減らす目数**に**24**を入力します。\n減らす目が多すぎる場合は開始時の目数を確認し、減らす数を小さくします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">減らす数を入力します。96目から24目減らすと72目です。各手順を指定回数繰り返します。**均等な配分**は間隔をそろえ、**覚えやすい配分**は似た間隔をまとめます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">作り目の計算</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">**ツール**をタップします。\n**作り目の計算**を選びます。\n**希望の幅（端目を除く）**に**50** cmを入力します。\n**横ゲージ**に**22** / 10 cmを入力します。\n**1模様の目数（任意）**に**4**を入力します。\n**両端の端目の合計**に**2**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">幅には108目必要です。端目2目を足して110目作ります。次の候補は114目です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">必要な糸量の計算</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">**ツール**をタップします。\n**必要な糸量の計算**を選びます。\n**必要な糸の全長**に**1250** mを入力します。\n**1玉の長さ**に**210** mを入力します。\n**1玉の重さ**に**100** gを入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">約5.95玉必要です。6玉、計600 gを買うと1,260 mになり、10 m余ります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">再開する位置をメモする</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">作品のカウンターを開きます。\n**次の作業を追加**をタップします。\n次にすることを書き、**保存**をタップします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">消すには**次の作業を編集**を開いて**完了にする**を選びます。作品は進行中のままです。</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">ライブラリと資料</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">保存した編み図、サイズ、略語</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">マイコレクション</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">**ライブラリ**をタップします。\n保存した編み図、糸、写真から選びます。\n項目をタップすると詳細が開きます。編み図を削除するには長押しし、ほかに削除するものも選びます。\n編み図を削除するとライブラリでの書き込みも消えます。選択を確認し、**削除**をタップして確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">作品に添付済みのPDFと作品内の書き込みは残ります。ライブラリから消した書き込みは作品でも見えなくなります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">針のサイズ</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">**ライブラリ**をタップします。\n**針のサイズ**を選びます。\n**サイズを検索…**に**4**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">同じ行でミリ、米国、英国、日本のサイズを見比べます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">サイズ表</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">**ライブラリ**をタップします。\n**サイズ表**を選びます。\n年齢層、服のサイズ、頭や手の寸法を選びます。\n単位を確認し、自分の寸法と比べます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">子ども用の袖丈は手首から脇下までです。単位は設定で変えられます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">略語集</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">**ライブラリ**をタップします。\n**略語集**を選びます。\n**略語を検索…**に**K2tog**を入力します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2togは2目を一緒に表編みすることです。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">編み目記号</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">**ライブラリ**をタップします。\n**編み目記号**を選びます。\n交差編みや減らし目などを選び、記号と説明を見比べます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">使う編み図の凡例も必ず確認してください。</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">ウィジェット</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">ホーム画面で数える</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">ホーム画面にウィジェットを追加</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n右上のメニューをタップします。\n**ホーム画面にウィジェットを追加**を選びます。\nホーム画面への追加を確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">ホーム画面を長押しし、「ウィジェット」を選んでKnitToolsを探してください。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">ホーム画面で数える</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">ウィジェットのプロジェクト名を確認します。\nプラスとマイナスで数を変えます。作品名をタップして開きます。\nアプリで別の作品のカウンターを開きます。続ける前にホーム画面の作品名を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">作品が完成したら次に進行中の作品を確認してから数えます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">ウィジェットを更新する</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">進行中の作品を開いて値を確認します。\n更新されなければ長押ししてウィジェットを外し、もう一度追加します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">アップグレードを求められたらProか有効な無料体験が必要です。作品と値は残ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">バックアップと復元</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">新しいスマホに作品を移す</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">バックアップを書き出す</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">**設定**をタップします。\n**バックアップと復元**を選びます。\n**バックアップを書き出す**を選びます。\n安全な保存先を選び、完了を待ちます。\n変更後は再度書き出します。クラウドに保存したファイルも自動更新されません。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">バックアップは暗号化されません。個人のメモ、写真、編み図のPDFが含まれる場合があります。信頼できる場所に保存してください。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">バックアップの対象は？</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">作品、メモ、編み図、端末の写真を1つのファイルに保存します。\n端末の設定と言語は変わりません。無料体験、購入、ログイン、ウィジェットは移りません。計測中の記録は復元後に確認を求められます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">スマホ以外にもコピーを残します。ファイルは自動更新されません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">新しいスマホで復元する</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">**設定**をタップします。\n**バックアップと復元**を選びます。\n**バックアップを復元**を選びます。\nファイルを選び、日付と作品、編み図、ファイルの件数を確認します。\n**バックアップを復元**を選びます。\n**置き換えて復元**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">復元後、作品と計測中の記録を確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">復元できないとき</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">エラーを読みます。新しい版で作ったバックアップならKnitToolsを更新します。容量不足なら空きを増やします。\n読み込めなければファイルが利用できるか確認して選び直します。無効または破損していれば別のバックアップを選びます。\n書き出しや復元に再び失敗したら元のファイルを残し、サポートに連絡してください。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">データを開けず復旧を案内された場合、復元に成功するとバックアップの内容が使われます。破損したデータベースは端末に残ります。</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">設定とプライバシー</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">言語、外観、データ共有</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">アプリの言語</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">**設定**をタップします。\n**アプリの言語**を選びます。\n使いたい言語かシステムの言語を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">言語はすぐに変わります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">ライトとダークのテーマ</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">**設定**をタップします。\nテーマの項目を探します。\nライト、ダーク、またはスマホの設定に合わせる方法を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">いつでも変更できます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">触覚フィードバック</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">**設定**をタップします。\n**触覚フィードバック**を選びます。\nスイッチを切り替えます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">長押しの振動にも反映されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">画面を常にオンにする</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">**設定**をタップします。\n**画面を常にオンにする**を選びます。\nスイッチを切り替えます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">カウンターのメニューにも同じ設定があります。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">ヤード・ポンド法</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">**設定**をタップします。\n**ヤード・ポンド法を使う**を選びます。\nスイッチを切り替えます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">数値を入力する前に計算機の単位を確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">利用統計とクラッシュレポートを共有する</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">**設定**をタップします。\nプライバシーの項目までスクロールします。\n**利用統計を共有**をオンまたはオフにします。\n**クラッシュレポートを共有**をオンまたはオフにします。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">項目ごとに共有の可否を選びます。変更はすぐに保存されます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">プライバシーポリシー</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">**設定**をタップします。\n**プライバシーポリシー**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">共有はいつでも設定で変えられます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">ヘルプとサポート</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">**設定**をタップします。\nページ下部でアプリのバージョンを確認します。\n**オンラインヘルプ**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">オンラインヘルプはブラウザで開きます。この案内はオフラインでも読めます。</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">無料機能、無料体験、購入</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">ずっと無料</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\n**無料の機能をすべて見る**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">無料版では進行中の作品は1件までです。完成済みの件数に制限はありません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Proで使える追加機能</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\n無料の機能と追加機能を比べます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PROはロック中、「体験中」はお試し期間中に使える機能です。この案内は無料です。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">14日間の無料体験を開始</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\n今使いたい場合にだけ無料体験を始めます。\n**14日間の無料体験を開始**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">支払い方法の登録は不要です。14日間の体験後に自動請求されることはありません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Proの無料体験</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">体験を始めたら、繰り返しカウンターの追加などのおすすめを開きます。\n戻ると残りのおすすめが表示されます。閉じるかすべて試すと最初の一覧は消えます。\n体験中は**設定**の**KnitTools Pro**からも作業を開けます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">進行中の作品がなければ新規作成か週のグラフの表示から始めます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">無料体験終了</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\n残り時間か体験のまとめを確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">作成済みの内容は引き続き閲覧・編集できます。新規追加に購入が必要な場合も同じです。Proがないと体験終了後にウィジェットと統計の詳細グラフがロックされます。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">1回の支払いでProを購入する</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">**設定**をタップします。\n**KnitTools Pro**を選びます。\nGoogle Playの価格と割引期限を確認します。購入する場合は価格に**でProを購入**と続くボタンをタップし、Google Playで金額を確認してから確定します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">体験で割引価格は確保されません。価格が出なければ接続を確認し、後で再試行してください。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">購入を復元</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Google Playで購入時のアカウントを使っているか確認します。\n**設定**をタップします。\n**購入を復元**を選びます。購入が認識済みなら設定には表示されません。\n**KnitTools Pro**のページ下部からも購入を復元できます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">購入はバックアップでは移りません。見つからなければアカウントと接続を確認します。</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">よくある質問</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">困ったときは</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">作品が見つかりません</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">**プロジェクト**をタップします。\n見出しをタップしてフォルダ一覧を開きます。\n**すべてのプロジェクト**を選びます。\n**その他のオプション**で**完成したプロジェクトも表示**がオンになっていることを確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">新しく作る前にフォルダと完成済みの作品を確認します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">横ガイドが動かないのはなぜですか？</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\n作品に添付したPDFのタイトルをタップします。\n上部の書き込みボタンの横にあるガイドのアイコンをタップします。\n**追従を再開**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">「メインカウンターに追従」をオンにすると、値に合わせて動きます。段がずれるときは位置合わせをします。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">リマインダーが出ません</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">**プロジェクト**をタップします。\nプロジェクト名をタップします。\nリマインダー欄で対象をタップします。\n開始する段と繰り返し間隔を確認します。同じ作品のカウンターを開き、メインの値を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">増減幅が大きく指定した段を通過してもKnitToolsのカウンター内に表示されます。スマホの通知には出ません。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">統計が空なのはなぜですか？</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">**統計**をタップします。\n**全期間**を選びます。\n**すべてのプロジェクト**を選びます。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">カウンターを使うだけでは計測は始まりません。作業セッションを開始して保存します。</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">数え間違いを直すには？</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">**プロジェクト**をタップします。\n進行中の作品の続けるボタンでカウンターを開きます。\n黄色の矢印ボタン（**直前の変更を元に戻す**）をタップします。\n次にタップする前に増減幅を確認します。</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">1回タップするごとに直近の変更から1つずつ取り消します。</string>
+</resources>

@@ -64,6 +64,7 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
         latestPhotos = emptyList(),
         showCountRecoveryHint = false,
         activeAlert = null,
+        reminderStartRow = null,
         dismissedReminderTrigger = null,
         sessionSeconds = 0,
         sessionStartConflict = sessionStartConflict?.takeIf { it.requestedProjectId == project.id },
@@ -77,6 +78,7 @@ internal fun CounterUiState.withObservedProject(
 ): CounterUiState {
     val observedCounter = CounterState(count = project.count, stepSize = project.stepSize)
     val projectReminders = reminders.filter { it.projectId == project.id }
+    val start = if (project.id == projectId) reminderStart(project.count) else null
     val dismissal =
         dismissedReminderTrigger?.takeIf {
             confirmedCount == null || it.row == confirmedCount ||
@@ -105,9 +107,17 @@ internal fun CounterUiState.withObservedProject(
         totalRows = project.totalRows,
         targetRows = project.targetRows,
         dismissedReminderTrigger = dismissal,
-        activeAlert = activeReminder(projectReminders, project.count, dismissal),
+        reminderStartRow = start,
+        activeAlert = activeReminder(projectReminders, project.count, dismissal, start),
     )
 }
+
+private fun CounterUiState.reminderStart(next: Int): Int? =
+    when {
+        next > counter.count -> counter.count
+        next == counter.count -> reminderStartRow
+        else -> null
+    }
 
 internal fun CounterUiState.withCounterChange(
     updatedCounter: CounterState,
@@ -115,11 +125,13 @@ internal fun CounterUiState.withCounterChange(
     confirmedCount: Int? = updatedCounter.count,
 ): CounterUiState {
     val dismissal = dismissedReminderTrigger?.takeIf { confirmedCount == null || it.row == confirmedCount }
+    val start = reminderStart(updatedCounter.count)
     return copy(
         counter = updatedCounter,
         currentStitch = if (resetStitch) 0 else currentStitch,
         dismissedReminderTrigger = dismissal,
-        activeAlert = activeReminder(selectedProjectReminders(reminders), updatedCounter.count, dismissal),
+        reminderStartRow = start,
+        activeAlert = activeReminder(selectedProjectReminders(reminders), updatedCounter.count, dismissal, start),
     )
 }
 
@@ -127,7 +139,7 @@ internal fun CounterUiState.withReminderList(reminders: List<RowReminder>): Coun
     val projectReminders = selectedProjectReminders(reminders)
     return copy(
         reminders = reminders,
-        activeAlert = activeReminder(projectReminders, counter.count, dismissedReminderTrigger),
+        activeAlert = activeReminder(projectReminders, counter.count, dismissedReminderTrigger, reminderStartRow),
     )
 }
 
@@ -138,7 +150,7 @@ internal fun CounterUiState.withDismissedReminder(
     val dismissedIds = dismissedReminderTrigger?.takeIf { it.row == counter.count }?.reminderIds.orEmpty()
     val dismissal = DismissedReminderTrigger(dismissedIds + reminderId, counter.count, pendingAction)
     return copy(
-        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, dismissal),
+        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, dismissal, reminderStartRow),
         dismissedReminderTrigger = dismissal,
     )
 }
@@ -147,7 +159,7 @@ internal fun CounterUiState.withCommittedCounterAction(actionVersion: Long): Cou
     val pendingAtDismissal = dismissedReminderTrigger?.pendingActionAtDismissal ?: return this
     if (actionVersion <= pendingAtDismissal) return this
     return copy(
-        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, null),
+        activeAlert = activeReminder(selectedProjectReminders(reminders), counter.count, null, reminderStartRow),
         dismissedReminderTrigger = null,
     )
 }
@@ -159,11 +171,13 @@ private fun activeReminder(
     reminders: List<RowReminder>,
     currentRow: Int,
     dismissedReminderTrigger: DismissedReminderTrigger?,
+    previousRow: Int?,
 ): RowReminder? =
-    ReminderLogic
-        .activeReminders(reminders, currentRow)
-        .firstOrNull { reminder ->
-            dismissedReminderTrigger == null ||
-                reminder.id !in dismissedReminderTrigger.reminderIds ||
-                dismissedReminderTrigger.row != currentRow
-        }
+    reminders.firstOrNull { reminder ->
+        ReminderLogic.reached(reminder, previousRow, currentRow) &&
+            (
+                dismissedReminderTrigger == null ||
+                    reminder.id !in dismissedReminderTrigger.reminderIds ||
+                    dismissedReminderTrigger.row != currentRow
+            )
+    }

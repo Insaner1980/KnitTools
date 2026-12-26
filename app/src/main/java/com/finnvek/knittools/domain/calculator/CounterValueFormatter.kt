@@ -133,6 +133,15 @@ object CounterValueFormatter {
         return if (remainder == 0) length else remainder
     }
 
+    fun shapingStitches(counter: ProjectCounter): Long? {
+        if (counter.counterType != ProjectCounterType.SHAPING) return null
+        val start = counter.startingStitches?.takeIf { it >= 0 } ?: return null
+        val interval = counter.shapeEveryN?.takeIf { it > 0 } ?: return null
+        val change = counter.stitchChange ?: return null
+        val intervals = counter.count.coerceAtLeast(0) / interval
+        return (start + intervals.toLong() * change).coerceAtLeast(0L)
+    }
+
     /** Näyttömalli lisälaskurille (COUNT_UP, REPEATING tai SHAPING). */
     fun forExtraCounter(counter: ProjectCounter): CounterValueDisplay {
         val length =

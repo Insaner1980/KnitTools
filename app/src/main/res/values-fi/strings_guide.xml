@@ -1,0 +1,1232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Projects. -->
+    <string name="manual_open_projects">Avaa projektit</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Settings. -->
+    <string name="manual_open_settings">Avaa asetukset</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Create. -->
+    <string name="manual_open_create">Luo projekti</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Tools. -->
+    <string name="manual_open_tools">Avaa työkalut</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Backup. -->
+    <string name="manual_open_backup">Avaa varmuuskopiointi</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Project. -->
+    <string name="manual_open_project">Avaa projektin tiedot</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Counter. -->
+    <string name="manual_open_counter">Avaa laskuri</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Saved. -->
+    <string name="manual_open_saved">Avaa tallennetut ohjeet</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Ravelry. -->
+    <string name="manual_open_ravelry">Avaa Ravelry</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen MyYarn. -->
+    <string name="manual_open_myyarn">Avaa omat langat</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Photos. -->
+    <string name="manual_open_photos">Avaa edistymiskuvat</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Insights. -->
+    <string name="manual_open_insights">Avaa tilastot</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Gauge. -->
+    <string name="manual_open_gauge">Avaa Mitat ja tiheys</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Increase. -->
+    <string name="manual_open_increase">Avaa lisäys- ja kavennuslaskuri</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Cast. -->
+    <string name="manual_open_cast">Avaa luomislaskuri</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Yarn. -->
+    <string name="manual_open_yarn">Avaa lankalaskuri</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Library. -->
+    <string name="manual_open_library">Avaa kirjasto</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Needles. -->
+    <string name="manual_open_needles">Avaa puikkokoot</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Sizes. -->
+    <string name="manual_open_sizes">Avaa kokotaulukot</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Abbreviations. -->
+    <string name="manual_open_abbreviations">Avaa lyhenteet</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Symbols. -->
+    <string name="manual_open_symbols">Avaa kaaviomerkit</string>
+    <!-- Käyttöopas. Toimintolinkki kohteeseen Pro. -->
+    <string name="manual_open_pro">Avaa KnitTools Pro</string>
+    <!-- Käyttöopas. Ohjeteksti (Etsi ohjeista). -->
+    <string name="manual_search">Etsi ohjeista</string>
+    <!-- Käyttöopas. Ohjeteksti (Tyhjennä haku). -->
+    <string name="manual_clear">Tyhjennä haku</string>
+    <!-- Käyttöopas. Ohjeteksti (Hakutulokset). -->
+    <string name="manual_results">Hakutulokset</string>
+    <!-- Käyttöopas. Ohjeteksti (Kokeile lyhyempää hakusanaa tai palaa aiheisiin.). -->
+    <string name="manual_empty">Kokeile lyhyempää hakusanaa tai palaa aiheisiin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaikki aiheet). -->
+    <string name="manual_topics">Kaikki aiheet</string>
+    <!-- Käyttöopas. Ohjeteksti (Katso myös). -->
+    <string name="manual_also">Katso myös</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraavaksi). -->
+    <string name="manual_next">Seuraavaksi</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri). -->
+    <string name="manual_choose">Valitse laskuri</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä ja muokkaa). -->
+    <string name="manual_manage">Käytä ja muokkaa</string>
+    <!-- Käyttöopas. Ohjeteksti (Vertaa laskureita esimerkkien avulla). -->
+    <string name="manual_sub_choose">Vertaa laskureita esimerkkien avulla</string>
+    <!-- Käyttöopas. Ohjeteksti (Laske valmiit isoäidinneliöt). -->
+    <string name="manual_sub_up">Laske valmiit isoäidinneliöt</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa neljän kerroksen mallikertaa). -->
+    <string name="manual_sub_repeat">Seuraa neljän kerroksen mallikertaa</string>
+    <!-- Käyttöopas. Ohjeteksti (Seuraa hihan lisäyksiä tai kavennuksia). -->
+    <string name="manual_sub_shape">Seuraa hihan lisäyksiä tai kavennuksia</string>
+    <!-- Käyttöopas. Ohjeteksti (Toista kerrokset 15–22 kuusi kertaa). -->
+    <string name="manual_sub_section">Toista kerrokset 15–22 kuusi kertaa</string>
+    <!-- Käyttöopas. Ohjeteksti (Neljän kerroksen mallikerta). -->
+    <string name="manual_heading_repeat">Neljän kerroksen mallikerta</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun neulot raitoja, voit seurata raidan kerroksia omal). -->
+    <string name="manual_intro_repeat">Kun neulot raitoja, voit seurata raidan kerroksia omalla laskurilla. Päälaskuri näyttää koko työn kerrosmäärän.</string>
+    <!-- Käyttöopas. Ohjeteksti (Luo laskuri raidoille). -->
+    <string name="manual_create_repeat">Luo laskuri raidoille</string>
+    <!-- Käyttöopas. Ohjeteksti (Vihreä). -->
+    <string name="manual_green">vihreä kerros</string>
+    <!-- Käyttöopas. Ohjeteksti (Oranssi). -->
+    <string name="manual_orange">oranssi kerros</string>
+    <!-- Käyttöopas. Ohjeteksti (Olet neulonut kaksi vihreää kerrosta. Vaihda nyt orans). -->
+    <string name="manual_change">Olet neulonut kaksi vihreää kerrosta. Vaihda nyt oranssiin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kaksi kerrosta vihreää, kaksi oranssia). -->
+    <string name="manual_swatch">Kaksi kerrosta vihreää, kaksi oranssia</string>
+    <!-- Käyttöopas. Ohjeteksti (Valmis kerros). -->
+    <string name="manual_row">Valmis kerros</string>
+    <!-- Käyttöopas. Ohjeteksti (Laskurin lukema). -->
+    <string name="manual_reading">Laskurin lukema</string>
+    <!-- Käyttöopas. Ohjeteksti (Korostettu kuvake avaa lukulinjan asetukset. Viiva aut). -->
+    <string name="manual_intro_line">Korostettu kuvake avaa lukulinjan asetukset. Viiva auttaa pitämään paikan ohjeessa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tall). -->
+    <string name="manual_intro_timer">Esimerkissä aloitat kello 18.00 ja lopetat 18.45. Tallenna 45 minuuttia tilastoihin, hylkää istunto tai jatka ajanottoa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi kerä painaa 100 g. Viidestä kerästä on käytetty k). -->
+    <string name="manual_intro_usage">Yksi kerä painaa 100 g ja siinä on 200 m lankaa. Viidestä kerästä on käytetty kolme ja puoli. Jäljellä on 1,5 kerää eli 150 g ja 300 m.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kumoaminen palauttaa edellisen lukeman, vaikka olisit). -->
+    <string name="manual_intro_undo">Kumoaminen palauttaa edellisen lukeman, vaikka olisit vaihtanut askelkokoa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun teet kaksi kerrosta kerralla, voit merkitä ne yhde). -->
+    <string name="manual_intro_step">Kun teet kaksi kerrosta kerralla, voit merkitä ne yhdellä napautuksella.</string>
+    <!-- Käyttöopas. Ohjeteksti (Merkitse jokainen valmis kerros laskuriin. Painikkeide). -->
+    <string name="manual_intro_count">Merkitse jokainen valmis kerros laskuriin. Painikkeiden välissä näkyy askelkoko.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yhdistä ruutupiirros laskuriin, kun haluat seurata kaa). -->
+    <string name="manual_intro_chart">Yhdistä kaavio eli ruutupiirros laskuriin. Tässä esimerkissä seuraat yhdeksän rivin ja 16 sarakkeen kaaviota alhaalta ylöspäin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Korosta oman kokosi luvut, kun samassa ohjeessa on mon). -->
+    <string name="manual_intro_highlight">Korosta oman kokosi luvut, kun samassa ohjeessa on monta kokoa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarkista esikatselu). -->
+    <string name="manual_preview">Tarkista esikatselu</string>
+    <!-- Käyttöopas. Ohjeteksti (Tarvitset ensin keskeneräisen projektin. Haluatko luod). -->
+    <string name="manual_no_project">Tarvitset ensin keskeneräisen projektin. Haluatko luoda uuden?</string>
+    <!-- Käyttöopas. Hakusanat (sukka). -->
+    <string name="manual_kw_sock">sukka sukat sukan sukkia villasukan kantapää</string>
+    <!-- Käyttöopas. Hakusanat (kerä). -->
+    <string name="manual_kw_ball">kerä kerät kerän kerää lankakerä vyyhti vyyhdit menekki riittää paljonko</string>
+    <!-- Käyttöopas. Hakusanat (viiva). -->
+    <string name="manual_kw_line">viiva viivaa viivan lukulinja lukulinjan pystyviiva viivoitin korostus rivi kohta</string>
+    <!-- Käyttöopas. Hakusanat (kuva). -->
+    <string name="manual_kw_image">kuva kuvat kuvien valokuva kuvaaminen kamera</string>
+    <!-- Käyttöopas. Hakusanat (puhelimen vaihto). -->
+    <string name="manual_kw_device">puhelimen vaihto uusi puhelin puhelinta vaihdan siirto varmuuskopiointi</string>
+    <!-- Käyttöopas. Hakusanat (väärä lukema). -->
+    <string name="manual_kw_wrong">väärä lukema väärän lukeman virhe korjaus vähennä kumoa</string>
+    <!-- Käyttöopas. Hakusanat (toisto). -->
+    <string name="manual_kw_repeat">toisto toistot toistolaskuri toistuva mallikerta mallikerran</string>
+    <!-- Käyttöopas. Hakusanat (pienoisohjelma). -->
+    <string name="manual_kw_widget">widget widgetti pienoisohjelma pienoisohjelman</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi luoda toista projektia?). -->
+    <string name="manual_faq_free">Miksi en voi luoda toista projektia?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi laskuri lisää kaksi kerrosta kerrallaan?). -->
+    <string name="manual_faq_step">Miksi laskuri lisää kaksi kerrosta kerrallaan?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi toistolaskuri näyttää taas yhtä?). -->
+    <string name="manual_faq_stripes">Miksi toistuva laskuri näyttää taas yhtä?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi lisälaskuri ei seuraa päälaskuria?). -->
+    <string name="manual_faq_link">Miksi lisälaskuri ei seuraa päälaskuria?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi PDF avautuu väärästä kohdasta?). -->
+    <string name="manual_faq_reading">Miksi PDF avautuu väärästä kohdasta?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi en voi muokata aikaisempia PDF-merkintöjä?). -->
+    <string name="manual_faq_layers">Miksi en voi muokata aikaisempia PDF-merkintöjä?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi Ravelry pyytää kirjautumaan uudelleen?). -->
+    <string name="manual_faq_ravelry">Miksi Ravelry pyytää kirjautumaan uudelleen?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi langan määrä ei vähene varastossa?). -->
+    <string name="manual_faq_usage">Miksi langan määrä ei vähene varastossa?</string>
+    <!-- Käyttöopas. Ohjeteksti (Unohdin lopettaa ajanoton. Mitä teen?). -->
+    <string name="manual_faq_stop">Unohdin lopettaa ajanoton. Mitä teen?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miten saan projektini uuteen puhelimeen?). -->
+    <string name="manual_faq_restore">Miten saan projektini uuteen puhelimeen?</string>
+    <!-- Käyttöopas. Ohjeteksti (Menetänkö projektini kokeilun päättyessä?). -->
+    <string name="manual_faq_expired">Menetänkö projektini kokeilun päättyessä?</string>
+    <!-- Käyttöopas. Ohjeteksti (Miksi ostamani Pro ei ole käytössä?). -->
+    <string name="manual_faq_purchases">Miksi ostamani Pro ei ole käytössä?</string>
+    <!-- Käyttöopas. Ohjeteksti (Voinko käyttää KnitToolsia ilman internetyhteyttä?). -->
+    <string name="manual_faq_local">Voinko käyttää KnitToolsia ilman internetyhteyttä?</string>
+    <!-- Käyttöopas. Ohjeteksti (Maksutta voit pitää yhtä projektia työn alla. Merkitse). -->
+    <string name="manual_intro_free">Maksutta voit pitää yhtä projektia työn alla. Merkitse valmis työ valmiiksi ennen uuden aloittamista.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jokaisella dokumentilla on oma sivu ja lukulinja. Tark). -->
+    <string name="manual_intro_reading">Jokaisella dokumentilla on oma sivu ja lukulinja. Tarkista dokumentti ja siirry tarvittaessa kirjanmerkkiin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ravelry voi pyytää kirjautumaan uudelleen istunnon pää). -->
+    <string name="manual_intro_ravelry">Ravelry voi pyytää kirjautumaan uudelleen istunnon päätyttyä. Kirjaudu Ravelryn omalla sivulla.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit laskea kerroksia ja lukea tallennettuja PDF-tiedo). -->
+    <string name="manual_intro_local">Voit laskea kerroksia ja lukea tallennettuja PDF-tiedostoja ilman verkkoa. Verkkolinkit ja Ravelry tarvitsevat yhteyden.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos unohdit pysäyttää kellon, tarkista kesto ennen tal). -->
+    <string name="manual_intro_stop">Jos unohdit pysäyttää kellon, tarkista kesto ennen tallentamista. Hylkää virheellinen istunto tai korjaa aika, jos sovellus pyytää tarkistusta.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun luot laskurin, ota linkitys käyttöön ennen tallent). -->
+    <string name="manual_intro_link">Kun luot laskurin, ota linkitys käyttöön ennen tallentamista.</string>
+    <!-- Käyttöopas. Ohjeteksti (Napauta Raidat-laskurin pluspainiketta aina, kun olet). -->
+    <string name="manual_intro_stripes">Napauta Raidat-laskurin pluspainiketta aina, kun olet neulonut yhden kerroksen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raidat). -->
+    <string name="manual_stripes">Raidat</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat 40 silmukasta ja lisäät kuudennella kerrok). -->
+    <string name="manual_intro_shape">Aloita hiha 40 silmukalla ja lisää kaksi silmukkaa joka kuudennella kerroksella. Laskuri näyttää myös uuden silmukkamäärän.</string>
+    <!-- Käyttöopas. Ohjeteksti (Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee y). -->
+    <string name="manual_intro_section">Yksi jakso on kahdeksan kerrosta. Kuusi jaksoa tekee yhteensä 48 kerrosta.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä itsenäistä laskuria, kun kokoat peiton irrallisi). -->
+    <string name="manual_intro_up">Käytä itsenäistä laskuria, kun kokoat peiton irrallisista ruuduista.</string>
+    <!-- Käyttöopas. Ohjeteksti (Poista laskuri vain, jos et enää tarvitse sen lukemaa.). -->
+    <string name="manual_intro_manage">Poista laskuri vain, jos et enää tarvitse sen lukemaa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse laskuri sen mukaan, mitä haluat laskea.). -->
+    <string name="manual_intro_choose">Valitse laskuri sen mukaan, mitä haluat laskea.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat oikein.). -->
+    <string name="manual_sample_knit">Neulo kaikki silmukat oikein.</string>
+    <!-- Käyttöopas. Ohjeteksti (Neulo kaikki silmukat nurin.). -->
+    <string name="manual_sample_purl">Neulo kaikki silmukat nurin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Raitasukat). -->
+    <string name="manual_sample_socks">Raitasukat</string>
+    <!-- Käyttöopas. Ohjeteksti (Silmukat). -->
+    <string name="manual_stitches">Silmukat</string>
+    <!-- Käyttöopas. Ohjeteksti (Pituus). -->
+    <string name="manual_length">Pituus</string>
+    <!-- Käyttöopas. Ohjeteksti (Lisää ajan ja etenemisen tilastoihin.). -->
+    <string name="manual_time_saved">Lisää ajan ja etenemisen tilastoihin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Lopettaa ajanoton tallentamatta istuntoa.). -->
+    <string name="manual_time_discarded">Lopettaa ajanoton tallentamatta istuntoa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Voit jatkaa työtäsi ja ajanottoa.). -->
+    <string name="manual_time_continue">Voit jatkaa työtäsi ja ajanottoa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Esimerkki). -->
+    <string name="manual_example">Esimerkki</string>
+    <!-- Korostusesimerkin koot pienimmästä suurimpaan. Toinen sarake on valittu. -->
+    <string-array name="manual_example_sizes">
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kerros uudessa mallikerrassa). -->
+    <string name="manual_row_one">Ensimmäinen kerros uudessa mallikerrassa</string>
+    <!-- Käyttöopas. Ohjeteksti (Kohdista viiva kahteen kerrokseen, jos se alkaa vähite). -->
+    <string name="manual_intro_calibrate">Kalibroi laskurin sijainnit kohdistamalla lukulinja kahteen kerrokseen, jos viiva alkaa siirtyä väärälle riville. Kuvassa näkyvät molemmat kohdat yhtä aikaa.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun seuranta on käytössä, viiva siirtyy päälaskurin mu). -->
+    <string name="manual_intro_follow">Kun seuranta on käytössä, viiva siirtyy päälaskurin mukana. Seuranta toimii projektin PDF-lukijassa.</string>
+    <!-- Käyttöopas. Ohjeteksti (KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita). -->
+    <string name="manual_intro_welcome">KnitTools auttaa laskemaan kerroksia, lukemaan ohjeita ja seuraamaan töiden edistymistä.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun aloitat uuden työn, luo sille projekti. Voit liitt). -->
+    <string name="manual_intro_first">Kun aloitat uuden työn, luo sille projekti. Voit liittää ohjeen tai lisätä lankatiedot myöhemmin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Valitse aloituslukemaksi jo tehtyjen kerrosten määrä.). -->
+    <string name="manual_intro_started">Valitse aloituslukemaksi jo tehtyjen kerrosten määrä. Tavoite tarkoittaa koko työn kerrosmäärää.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos kynä tukee paineentunnistusta, voit vaihdella viiv). -->
+    <string name="manual_intro_pen">Jos kynä tukee paineentunnistusta, voit vaihdella viivan leveyttä painamalla kevyemmin tai voimakkaammin.</string>
+    <!-- Käyttöopas. Ohjeteksti (Jos tarvitset 1 250 metriä ja yhdessä kerässä on 210 m). -->
+    <string name="manual_intro_estimate">Ohjeeseen tarvitaan 1 250 metriä lankaa. Yhdessä 100 gramman kerässä on 210 metriä.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit). -->
+    <string name="manual_intro_unit">Käytä pyöröneuleessa ja virkkauksessa kierroksia. Voit myös kirjoittaa oman yksikön nimen.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.). -->
+    <string name="manual_intro_conversion">Kirjaa myös vajaa kerä. Puolikas kerä on 0,5 kerää.</string>
+    <!-- Käyttöopas. Ohjeteksti (Suljetussa neuleessa myös viimeinen väli jatkuu kerrok). -->
+    <string name="manual_intro_increase">Suljetussa neuleessa myös viimeinen väli jatkuu kerroksen alkuun. Tasoneuleessa tarkista molemmat reunat.</string>
+    <!-- Käyttöopas. Ohjeteksti (Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnis). -->
+    <string name="manual_intro_photo">Ensimmäinen kuva tai uusin edistymiskuva auttaa tunnistamaan projektin työlistalla.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun haluat seurata kahta asiaa, anna kummallekin lasku). -->
+    <string name="manual_intro_many">Kun haluat seurata kahta asiaa, anna kummallekin laskurille oma nimi.</string>
+    <!-- Käyttöopas. Ohjeteksti (Kun vaihdat suuntaa joka rivillä, valitse vuorotteleva). -->
+    <string name="manual_intro_direction">Kun luet ruutuja vuorotellen oikealta ja vasemmalta, valitse vuorotteleva lukusuunta. Rivin ja sarakkeen seurannassa valitset ensin aloituskohdan.</string>
+    <!-- Käyttöopas. Ohjeteksti (Käytä samaa ohjetta useassa projektissa. Jokaisen proj). -->
+    <string name="manual_intro_layers">Käytä samaa ohjetta useassa projektissa. Jokaisen projektin omat merkinnät pysyvät erillään.</string>
+    <!-- Käyttöopas. Aiheen otsikko (start). -->
+    <string name="manual_topic_start">Aloita tästä</string>
+    <!-- Käyttöopas. Aiheen kuvaus (start). -->
+    <string name="manual_desc_start">Ensimmäinen projekti ja laskurin käyttö</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_title">Ensimmäinen käyttökerta</string>
+    <!-- Käyttöopas. Vaiheet (Ensimmäinen käyttökerta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_welcome_steps">Valitse neulonta, virkkaus tai molemmat.\nValitse, mitä haluat seurata. Voit myös ohittaa esittelyn.\nValitse **Jatka ilmaisella versiolla**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Ensimmäinen käyttökerta). -->
+    <string name="manual_welcome_result">Esittely näytetään kerran. Kokeilu alkaa vain omasta valinnastasi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (demo). -->
+    <string name="manual_demo_title">Kokeile laskuria</string>
+    <!-- Käyttöopas. Vaiheet (demo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_demo_steps">Valitse **Kokeile laskuria**.\nNapauta + kahdesti ja katso, mitä KnitTools muistaa.\nPienennä lukemaa miinuspainikkeella ja jatka esittelyä.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (demo). -->
+    <string name="manual_demo_result">Tämä näkyy vain, kun avaat KnitToolsin ensimmäisen kerran. Esittelyn laskuri ei muuta omia projektejasi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (privacy). -->
+    <string name="manual_privacy_title">Tietosuoja ensimmäisellä käyttökerralla</string>
+    <!-- Käyttöopas. Vaiheet (privacy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_privacy_steps">Päätä erikseen, jaatko käyttötietoja ja kaatumisraportteja.\nValitse **Jatka**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (privacy). -->
+    <string name="manual_privacy_result">Tätä kysytään ensimmäisellä käyttökerralla. Voit muuttaa valintoja myöhemmin Asetuksissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (first). -->
+    <string name="manual_first_title">Luo projekti</string>
+    <!-- Käyttöopas. Vaiheet (first). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_first_steps">Avaa **Projektit** ja napauta **Uusi projekti**.\nKirjoita projektin nimeksi esimerkiksi **Raitasukat**.\nValitse käsityötyypiksi **Neulonta** tai **Virkkaus**.\nNapauta **Luo projekti**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (first). -->
+    <string name="manual_first_result">Aloita nollasta tai kirjaa jo tekemäsi kerrokset.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_title">Keskeneräisen työn lisääminen</string>
+    <!-- Käyttöopas. Vaiheet (Keskeneräisen työn lisääminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_started_steps">Napauta **Projektit**.\nNapauta **Uusi projekti**.\nAnna työlle nimi ja valitse käsityötyyppi.\nKirjoita kohtaan **Valmiit kerrokset** luku **24**. Jos virkkaat esimerkiksi koria ja valitsit **Virkkaus**, kirjoita luku kohtaan **Valmiit kierrokset**.\nValitse **Lisävalinnat**.\nSyötä kenttään **Tavoite (valinnainen)** arvo **60**.\nNapauta **Luo projekti**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Keskeneräisen työn lisääminen). -->
+    <string name="manual_started_result">Jatka kerrokselta tai kierrokselta 25. Tavoitteeseen on vielä 36.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (resume). -->
+    <string name="manual_resume_title">Projektisivu ja laskuri</string>
+    <!-- Käyttöopas. Vaiheet (resume). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_resume_steps">Napauta **Projektit**.\nNapauta projektin nimeä nähdäksesi sen tiedot.\nNapauta jatkamispainiketta avataksesi laskurin.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (resume). -->
+    <string name="manual_resume_result">Projektin napauttaminen avaa projektisivun, jossa ovat ohje, langat, muistiinpanot ja kuvat. Jatka avaa laskurin.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_title">Sovelluksen viisi välilehteä</string>
+    <!-- Käyttöopas. Vaiheet (Sovelluksen viisi välilehteä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_tabs_steps">**Projektit** näyttää työsi. Pääset tästä myös laskuriin.\n**Kirjasto** kokoaa ohjeet, langat, kuvat ja tietopankin.\n**Työkalut** sisältää laskimet.\n**Tilastot** näyttää tallennetun työajan ja edistymisen.\n**Asetukset** sisältää käyttöoppaan ja varmuuskopioinnin.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Sovelluksen viisi välilehteä). -->
+    <string name="manual_tabs_result">Voit avata oppaan myöhemmin valitsemalla **Asetukset** ja **KnitToolsin käyttöopas**. Ohjeet ja laskimet toimivat ilman verkkoa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Missä tietoni ovat?). -->
+    <string name="manual_local_title">Missä tietoni ovat?</string>
+    <!-- Käyttöopas. Vaiheet (Missä tietoni ovat?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_local_steps">Napauta **Asetukset**.\nValitse **Varmuuskopiointi ja palautus**.\nValitse **Vie varmuuskopio**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Missä tietoni ovat?). -->
+    <string name="manual_local_result">Projektit ovat puhelimessasi. Tallenna kopio myös muualle ennen laitteen vaihtoa.</string>
+    <!-- Käyttöopas. Aiheen otsikko (projects). -->
+    <string name="manual_topic_projects">Projektit ja kansiot</string>
+    <!-- Käyttöopas. Aiheen kuvaus (projects). -->
+    <string name="manual_desc_projects">Järjestä töitä ja merkitse ne valmiiksi</string>
+    <!-- Käyttöopas. Ohjeen otsikko (edit). -->
+    <string name="manual_edit_title">Muokkaa tietoja</string>
+    <!-- Käyttöopas. Vaiheet (edit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_edit_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Muokkaa tietoja**.\nTäytä kenttä **Projektin nimi**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (edit). -->
+    <string name="manual_edit_result">Voit vaihtaa käsityötyyppiä erikseen jokaisessa projektissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unit). -->
+    <string name="manual_unit_title">Kerrokset, kierrokset vai oma yksikkö</string>
+    <!-- Käyttöopas. Vaiheet (unit). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unit_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Muokkaa tietoja**.\nValitse yksikkö kohdasta Päälaskurin nimi.\nValitse **Oma**.\nSyötä kenttään **Oma nimi** arvo **Ruudut**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unit). -->
+    <string name="manual_unit_result">Valitse kerrokset, kierrokset, toistot tai oma nimi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (setup). -->
+    <string name="manual_setup_title">Tee projektista omasi</string>
+    <!-- Käyttöopas. Vaiheet (setup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_setup_steps">Napauta **Projektit**.\nNapauta ensimmäisen projektisi nimeä.\nValitse ensimmäinen tehtäväsi. Vaihtoehdot ovat **Aseta tavoite**, **Liitä ohje**, **Lisää käyttämäsi lanka** ja **Seuraa työskentelyaikaa**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (setup). -->
+    <string name="manual_setup_result">Tehtävät ovat vapaaehtoisia. Luettelo näkyy vain ensimmäisessä projektissa. Voit sulkea sen valitsemalla valikosta **Piilota**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (finish). -->
+    <string name="manual_finish_title">Merkitse valmiiksi</string>
+    <!-- Käyttöopas. Vaiheet (finish). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_finish_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Merkitse valmiiksi**.\nVahvista valmistuminen. Jos työaika on käynnissä, päätä, tallennatko istunnon.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (finish). -->
+    <string name="manual_finish_result">Valmiit työt näkyvät luettelon **Kaikki projektit** lopussa, kun **Näytä valmiit** on käytössä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reopen). -->
+    <string name="manual_reopen_title">Aktivoi uudelleen</string>
+    <!-- Käyttöopas. Vaiheet (reopen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reopen_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nValitse **Kaikki projektit**.\nTarkista valikosta **Lisää vaihtoehtoja**, että **Näytä valmiit** on käytössä.\nNapauta projektin nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Aktivoi uudelleen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reopen). -->
+    <string name="manual_reopen_result">Ilmaisversiossa voit pitää yhden työn aktiivisena. Merkitse tarvittaessa toinen työ ensin valmiiksi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Projektin poistaminen). -->
+    <string name="manual_remove_title">Projektin poistaminen</string>
+    <!-- Käyttöopas. Vaiheet (Projektin poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_remove_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Poista**.\nTarkista nimi ennen vahvistamista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Projektin poistaminen). -->
+    <string name="manual_remove_result">Tee ensin varmuuskopio. Poistaminen hävittää myös projektin muistiinpanot ja istunnot.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sort). -->
+    <string name="manual_sort_title">Järjestä</string>
+    <!-- Käyttöopas. Vaiheet (sort). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sort_steps">Napauta **Projektit**.\nNapauta **Lisää vaihtoehtoja**.\nValitse **Järjestä**.\nValitse **Viimeksi päivitetty**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sort). -->
+    <string name="manual_sort_result">Voit järjestää myös nimen tai luontipäivän mukaan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (folder). -->
+    <string name="manual_folder_title">Luo kansio</string>
+    <!-- Käyttöopas. Vaiheet (folder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folder_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nValitse **Luo kansio**.\nSyötä kenttään **Kansion nimi** arvo **Sukat**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (folder). -->
+    <string name="manual_folder_result">Uudet työt tallentuvat valittuun kansioon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_title">Kansion nimi ja järjestys</string>
+    <!-- Käyttöopas. Vaiheet (Kansion nimi ja järjestys). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_folderedit_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nAvaa kansion vieressä oleva valikko.\nValitse **Nimeä kansio uudelleen**.\nKirjoita uusi nimi ja tallenna se.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kansion nimi ja järjestys). -->
+    <string name="manual_folderedit_result">Samasta valikosta voit valita myös Siirrä aiemmaksi tai Siirrä myöhemmäksi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (move). -->
+    <string name="manual_move_title">Siirrä kansioon</string>
+    <!-- Käyttöopas. Vaiheet (move). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_move_steps">Napauta **Projektit**.\nPaina projektia pitkään.\nValitse **Siirrä**.\nValitse kohdekansio tai poista työ kansiosta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (move). -->
+    <string name="manual_move_result">Voit siirtää yksittäisen työn myös avaamalla projektisivun valikon ja valitsemalla **Siirrä kansioon**. Kansiottomissa näkyvät vain työt, joille et ole valinnut kansiota.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (filter). -->
+    <string name="manual_filter_title">Projektien rajaaminen kansion mukaan</string>
+    <!-- Käyttöopas. Vaiheet (filter). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_filter_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nValitse **Kansiottomat**.\nAvaa kansioluettelo uudelleen nähdäksesi kaikki työt.\nValitse **Kaikki projektit**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (filter). -->
+    <string name="manual_filter_result">Kansiosuodatin rajaa vain Projektit-välilehteä. Kansiottomat sisältää työt, joita et ole siirtänyt kansioon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bulk). -->
+    <string name="manual_bulk_title">Valitse projektit</string>
+    <!-- Käyttöopas. Vaiheet (bulk). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bulk_steps">Napauta **Projektit**.\nNapauta **Lisää vaihtoehtoja**.\nValitse **Valitse projektit**.\nNapauta haluamiasi töitä tai valitse kaikki näkyvät työt.\nValitse **Siirrä**, **Valmis** tai **Poista**. Tarkista valinta ennen vahvistamista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bulk). -->
+    <string name="manual_bulk_result">Valinta koskee vain näkyviä projekteja.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unfolder). -->
+    <string name="manual_unfolder_title">Poista kansio</string>
+    <!-- Käyttöopas. Vaiheet (unfolder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unfolder_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nAvaa kansion vieressä oleva valikko.\nValitse **Poista kansio**.\nNapauta **Poista**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unfolder). -->
+    <string name="manual_unfolder_result">Vain kansio poistetaan. Sen projektit säilyvät ja siirtyvät kansiottomiin.</string>
+    <!-- Käyttöopas. Aiheen otsikko (continue). -->
+    <string name="manual_topic_continue">Kerros- ja kierroslaskuri</string>
+    <!-- Käyttöopas. Aiheen kuvaus (continue). -->
+    <string name="manual_desc_continue">Askelkoko, tavoite ja kumoaminen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Päälaskurin painikkeet). -->
+    <string name="manual_count_title">Päälaskurin painikkeet</string>
+    <!-- Käyttöopas. Vaiheet (Päälaskurin painikkeet). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_count_steps">Avaa keskeneräisen työn laskuri jatkamispainikkeesta.\nKun kerros on valmis, napauta oranssia pluspainiketta tai suurta lukemaa.\nJos haluat vähentää askelkoon verran, napauta vihreää miinuspainiketta.\nJos työsi etenee kierroksina, merkitse valmis kierros samalla tavalla.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Päälaskurin painikkeet). -->
+    <string name="manual_count_result">Keltainen nuoli peruu viimeisimmän muutoksen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_title">Kaksi kerrosta kerrallaan</string>
+    <!-- Käyttöopas. Vaiheet (Kaksi kerrosta kerrallaan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_step_steps">Avaa projektisi laskuri.\nNapauta miinus- ja pluspainikkeiden välissä olevaa rengasta.\nValitse **2** ja napauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Kaksi kerrosta kerrallaan). -->
+    <string name="manual_step_result">Kun lukema on 24, plus antaa 26 ja miinus 22. Palaa yhden kerroksen askelkokoon valitsemalla 1.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (customstep). -->
+    <string name="manual_customstep_title">Oma määrä</string>
+    <!-- Käyttöopas. Vaiheet (customstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_customstep_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta painikkeiden välissä olevaa rengasta.\nSyötä kenttään **Oma määrä** arvo **3**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (customstep). -->
+    <string name="manual_customstep_result">Painikkeiden välissä oleva ×1-rengas määrittää, kuinka paljon yksi napautus lisää tai vähentää. Voit valita kullekin projektille oman arvon väliltä 1–99.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (undo). -->
+    <string name="manual_undo_title">Kumoa virheet</string>
+    <!-- Käyttöopas. Vaiheet (undo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_undo_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta keltaista nuolta kerran kutakin peruttavaa muutosta kohti.\nTarkista myös linkitetyt laskurit.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (undo). -->
+    <string name="manual_undo_result">Miinus tekee uuden vähennyksen. Kumoa palauttaa edellisen lukeman.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (target). -->
+    <string name="manual_target_title">Aseta tavoite</string>
+    <!-- Käyttöopas. Vaiheet (target). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_target_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta laskurin yksikköä suuren numeron yläpuolella.\nAnna tavoite ja tallenna se.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (target). -->
+    <string name="manual_target_result">Kun saavutat tai ylität tavoitteen, voit merkitä työn valmiiksi. Voit poistaa tavoitteen napauttamalla yksikköä uudelleen ja valitsemalla **Poista tavoite**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (history). -->
+    <string name="manual_history_title">Laskurihistoria</string>
+    <!-- Käyttöopas. Vaiheet (history). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_history_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Laskurihistoria**.\nJos olet epävarma lukemasta, avaa **Kadotitko laskun?** Vertaa työtäsi viimeisimpään kuvaan ja sen jälkeisiin laskurin muutoksiin.\nJos **Korjaa lukema** on käytettävissä, syötä oikea arvo kenttään **Uusi lukema**, tarkista linkitetyt laskurit ja napauta **Tallenna**. Nykyinen silmukkalaskuri nollautuu.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (history). -->
+    <string name="manual_history_result">Vertaa nuolen molemmilla puolilla näkyviä lukemia. Historia näyttää ajan ja muutoksen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reset). -->
+    <string name="manual_reset_title">Nollaa laskuri</string>
+    <!-- Käyttöopas. Vaiheet (reset). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reset_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Nollaa laskuri**.\nValitse **Nollaa**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reset). -->
+    <string name="manual_reset_result">Lukema palaa nollaan. Linkitetyt laskurit muuttuvat saman verran, ja silmukkalaskuri nollautuu. Voit kumota nollauksen keltaisella nuolella.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stitch). -->
+    <string name="manual_stitch_title">Seuraa silmukoita</string>
+    <!-- Käyttöopas. Vaiheet (stitch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stitch_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Silmukkaa per kerros** ja kirjoita **60**. Kun lasket kierroksia, valitse **Silmukkaa per kierros**.\nNapauta **Tallenna**.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Seuraa silmukoita**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stitch). -->
+    <string name="manual_stitch_result">Laske silmukoita omilla plus- ja miinuspainikkeilla. Kerroksen vaihtuessa silmukkalaskuri nollautuu. Jos haluat poistaa asettamasi määrän, avaa **Silmukkaa per kerros** ja napauta **Poista**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (secondary). -->
+    <string name="manual_secondary_title">Mallikertojen laskeminen pienellä laskurilla</string>
+    <!-- Käyttöopas. Vaiheet (secondary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_secondary_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nKäytä pienen laskurin omia painikkeita valmiiden mallikertojen laskemiseen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (secondary). -->
+    <string name="manual_secondary_result">Tämä luku muuttuu käsin. Luo nimetty laskuri, jos tarvitset toistovälin.</string>
+    <!-- Käyttöopas. Aiheen otsikko (extra). -->
+    <string name="manual_topic_extra">Lisälaskurit</string>
+    <!-- Käyttöopas. Aiheen kuvaus (extra). -->
+    <string name="manual_desc_extra">Mallikerrat, lisäykset ja kavennukset</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_title">Minkä laskurin valitsen?</string>
+    <!-- Käyttöopas. Vaiheet (Minkä laskurin valitsen?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_choose_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Laskurit**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Minkä laskurin valitsen?). -->
+    <string name="manual_choose_result">Seuraa mallikertoja, lisäyksiä ja kavennuksia tai kerrosjaksoja päälaskurin rinnalla.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laske ylöspäin). -->
+    <string name="manual_up_title">Laske ylöspäin</string>
+    <!-- Käyttöopas. Vaiheet (Laske ylöspäin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_up_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nNapauta **Lisää laskuri**.\nSyötä kenttään **Nimi** arvo **Ruudut**.\nValitse **Laske ylöspäin**.\nSyötä kenttään **Askelkoko** arvo **1**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laske ylöspäin). -->
+    <string name="manual_up_result">Lisää yksi jokaisesta valmiista isoäidinneliöstä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva laskuri). -->
+    <string name="manual_repeat_title">Toistuva laskuri</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva laskuri). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_repeat_steps">Avaa keskeneräisen projektisi laskuri.\nNapauta oikean yläkulman kolmea pistettä ja valitse **Lisää laskuri**.\nKirjoita nimeksi **Raidat** ja valitse **Toistuva**.\nSyötä **Toistoväli**-kenttään **4**.\nJätä **Linkitetty laskuri** pois käytöstä, jos haluat laskea raidat itse.\nValitse askelkooksi **1** ja napauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva laskuri). -->
+    <string name="manual_repeat_result">Uusi laskuri näkyy päälaskurin alapuolella.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Näin seuraat raitoja). -->
+    <string name="manual_stripes_title">Näin seuraat raitoja</string>
+    <!-- Käyttöopas. Vaiheet (Näin seuraat raitoja). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stripes_steps">Kun lukema on **4 / 4**, vaihda takaisin vihreään. Älä nollaa laskuria.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Näin seuraat raitoja). -->
+    <string name="manual_stripes_result">Viidennellä napautuksella laskuri aloittaa uuden mallikerran automaattisesti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (shape). -->
+    <string name="manual_shape_title">Muotoilu</string>
+    <!-- Käyttöopas. Vaiheet (shape). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shape_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nNapauta **Lisää laskuri**.\nSyötä kenttään **Nimi** arvo **Hiha**.\nValitse **Muotoilu**.\nSyötä kenttään **Aloitussilmukkamäärä** arvo **40**.\nSyötä kenttään **Lisättävät/poistettavat silmukat** arvo **2**.\nSyötä kenttään **Muotoile N lukeman välein** arvo **6**.\nNapauta **Tallenna**.\nKun saat kerroksen valmiiksi, napauta Hiha-laskurin pluspainiketta. Jos linkitit laskurin päälaskuriin, riittää, että muutat päälaskurin lukemaa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (shape). -->
+    <string name="manual_shape_result">Kun lasket hihan kuudennen kerroksen, lukema on 6 / 6 ja silmukkamäärä 42. Tee kaksi lisäystä. Seuraavan kuuden kerroksen jälkeen silmukoita on 44. Käytä kavennuksiin negatiivista lukua.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (section). -->
+    <string name="manual_section_title">Toistojakso</string>
+    <!-- Käyttöopas. Vaiheet (section). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_section_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nNapauta **Lisää laskuri**.\nSyötä kenttään **Nimi** arvo **Hiha**.\nValitse **Toistojakso**.\nSyötä kenttään **Alkulukema** arvo **15**.\nSyötä kenttään **Loppulukema** arvo **22**.\nSyötä kenttään **Toistoja yhteensä** arvo **6**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (section). -->
+    <string name="manual_section_result">Jakso laskee sijainnin suoraan päälaskurista. Erillistä linkitystä ei tarvita.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lisälaskurin luominen). -->
+    <string name="manual_add_title">Lisälaskurin luominen</string>
+    <!-- Käyttöopas. Vaiheet (Lisälaskurin luominen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_add_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nNapauta **Lisää laskuri**.\nTäytä kenttä **Nimi**.\nValitse laskurityyppi ja askelkoko.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lisälaskurin luominen). -->
+    <string name="manual_add_result">Anna jokaiselle laskurille kuvaava nimi.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_title">Laskurin linkittäminen päälaskuriin</string>
+    <!-- Käyttöopas. Vaiheet (Laskurin linkittäminen päälaskuriin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_link_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nNapauta **Lisää laskuri**.\nAnna nimi ja valitse laskurityyppi.\n**Toistojakso** seuraa päälaskuria automaattisesti. Muilla tyypeillä ota käyttöön **Linkitetty laskuri**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurin linkittäminen päälaskuriin). -->
+    <string name="manual_link_result">Kun päälaskurin lukema muuttuu, myös linkitetyn laskurin lukema muuttuu. Kumoaminen peruu linkitetyn muutoksen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_title">Usean laskurin käyttäminen yhtä aikaa</string>
+    <!-- Käyttöopas. Vaiheet (Usean laskurin käyttäminen yhtä aikaa). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_many_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Laskurit**.\nPalaa laskuriin ja lisää toinen laskuri omalla nimellä.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Usean laskurin käyttäminen yhtä aikaa). -->
+    <string name="manual_many_result">Pidä hihojen ja vartalon laskurit erillään, jos ne etenevät eri tahtiin.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_title">Nimeäminen, nollaaminen ja poistaminen</string>
+    <!-- Käyttöopas. Vaiheet (Nimeäminen, nollaaminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_manage_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta nimettävän lisälaskurin kolmea pistettä. Toistojakson valikossa on vain poistaminen.\nValitse **Nimeä uudelleen**.\nTäytä kenttä **Nimi**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Nimeäminen, nollaaminen ja poistaminen). -->
+    <string name="manual_manage_result">Voit myös nollata tai poistaa lisälaskurin sen valikosta. Poisto on pysyvä.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pattern). -->
+    <string name="manual_topic_pattern">Ohjeet ja dokumentit</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pdf). -->
+    <string name="manual_pdf_title">Tuo PDF</string>
+    <!-- Käyttöopas. Vaiheet (pdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pdf_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse projektisivun Ohje-otsikon vierestä Lisää.\nValitse **Tuo PDF**.\nValitse PDF puhelimen tiedostoista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pdf). -->
+    <string name="manual_pdf_result">PDF avautuu KnitToolsissa myös ilman verkkoyhteyttä. Verkko-ohje avautuu alkuperäisellä sivustolla. Löydät molemmat kirjaston tallennetuista ohjeista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cloud). -->
+    <string name="manual_cloud_title">Tuo Drivesta tai Dropboxista</string>
+    <!-- Käyttöopas. Vaiheet (cloud). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cloud_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse projektisivun Ohje-otsikon vierestä Lisää.\nValitse **Tuo Drivesta tai Dropboxista**.\nAvaa tiedostovalikon sivupalkki ja valitse tallennuspalvelu sekä PDF.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cloud). -->
+    <string name="manual_cloud_result">Tiedostosta tuodaan kopio. Myöhemmät muutokset eivät päivity automaattisesti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_title">PDF toisesta sovelluksesta</string>
+    <!-- Käyttöopas. Vaiheet (PDF toisesta sovelluksesta). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharepdf_steps">Avaa tai jaa PDF puhelimen tiedostosovelluksesta ja valitse KnitTools.\nTarkista nimi ja valitse projekti tai kirjasto.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (PDF toisesta sovelluksesta). -->
+    <string name="manual_sharepdf_result">Voit myös aloittaa uuden projektin samasta näkymästä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (attach). -->
+    <string name="manual_attach_title">Liitä projektiin</string>
+    <!-- Käyttöopas. Vaiheet (attach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_attach_steps">Napauta **Kirjasto**.\nValitse **Tallennetut ohjeet**.\nNapauta haluamaasi ohjetta.\nValitse **Liitä projektiin**.\nValitse projekti luettelosta.\nJos valitset uuden verkko-ohjeen aiemman tilalle, vahvista ohjetietojen korvaaminen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (attach). -->
+    <string name="manual_attach_result">Verkko-ohjeen vaihtaminen korvaa ohjeen tiedot. Projektin PDF-tiedostot säilyvät.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (web). -->
+    <string name="manual_web_title">Lisää verkko-ohje</string>
+    <!-- Käyttöopas. Vaiheet (web). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_web_steps">Napauta **Kirjasto**.\nValitse **Tallennetut ohjeet**.\nValitse **Lisää verkko-ohje**.\nTäytä kenttä **Ohjeen nimi**.\nTäytä kenttä **Verkkosivun osoite**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (web). -->
+    <string name="manual_web_result">Verkko-ohje on linkki. Sen lukemiseen tarvitaan yleensä verkkoyhteys.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharelink). -->
+    <string name="manual_sharelink_title">Jaettu linkki</string>
+    <!-- Käyttöopas. Vaiheet (sharelink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharelink_steps">Jaa selaimesta yksi verkkosivun osoite KnitToolsiin.\nTarkista nimi ja osoite ennen tallennusta.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharelink). -->
+    <string name="manual_sharelink_result">Jos sama ohje on jo tallennettu, avaa se Kirjastosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editlink). -->
+    <string name="manual_editlink_title">Muokkaa verkko-ohjetta</string>
+    <!-- Käyttöopas. Vaiheet (editlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editlink_steps">Napauta **Kirjasto**.\nValitse **Tallennetut ohjeet**.\nValitse verkko-ohje ja avaa sen valikko.\nValitse **Muokkaa verkko-ohjetta**.\nTäytä kenttä **Ohjeen nimi**.\nTäytä kenttä **Verkkosivun osoite**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editlink). -->
+    <string name="manual_editlink_result">Jos haluat poistaa linkin, avaa verkko-ohjeen valikko ja valitse **Poista verkko-ohje**. Tarkista ohjeen nimi ennen poiston vahvistamista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (detach). -->
+    <string name="manual_detach_title">Verkko-ohjeen irrottaminen projektista</string>
+    <!-- Käyttöopas. Vaiheet (detach). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_detach_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta verkko-ohjeen nimeä.\nAvaa dokumentin vieressä oleva valikko.\nValitse **Irrota**.\nNapauta **Irrota**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (detach). -->
+    <string name="manual_detach_result">Verkko-ohjeen vaihtaminen tai irrottaminen säilyttää projektin PDF-tiedostot.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (docs). -->
+    <string name="manual_docs_title">Lisää dokumentti</string>
+    <!-- Käyttöopas. Vaiheet (docs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_docs_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse **Hallitse dokumentteja**.\nValitse **Lisää**.\nValitse **Tuo PDF**.\nValitse toinen tiedosto ja avaa se luettelosta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (docs). -->
+    <string name="manual_docs_result">Hallitse dokumentteja näkyy, kun projektissa on ensimmäinen PDF. Projektissa voi olla useita PDF-tiedostoja, ja kukin muistaa oman sivunsa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (primary). -->
+    <string name="manual_primary_title">Aseta pääohjeeksi</string>
+    <!-- Käyttöopas. Vaiheet (primary). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_primary_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse **Hallitse dokumentteja**.\nAvaa dokumentin vieressä oleva valikko.\nValitse **Aseta pääohjeeksi**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (primary). -->
+    <string name="manual_primary_result">Voit myös nimetä tiedoston uudelleen ja muuttaa sen järjestystä valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (renamepdf). -->
+    <string name="manual_renamepdf_title">Nimeä dokumentti uudelleen</string>
+    <!-- Käyttöopas. Vaiheet (renamepdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_renamepdf_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse **Hallitse dokumentteja**.\nAvaa dokumentin vieressä oleva valikko.\nValitse **Nimeä uudelleen**.\nKirjoita uusi nimi ja tallenna se.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (renamepdf). -->
+    <string name="manual_renamepdf_result">Nimi muuttuu vain tässä projektissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (removedoc). -->
+    <string name="manual_removedoc_title">Dokumentin poistaminen projektista</string>
+    <!-- Käyttöopas. Vaiheet (removedoc). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_removedoc_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse **Hallitse dokumentteja**.\nAvaa dokumentin vieressä oleva valikko.\nValitse **Poista**.\nVahvista napauttamalla **Poista**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (removedoc). -->
+    <string name="manual_removedoc_result">Jos poistat pääohjeen, sen tilalle tulee toinen dokumentti, jos sellainen on jäljellä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (camera). -->
+    <string name="manual_camera_title">Ota ohjekuva</string>
+    <!-- Käyttöopas. Vaiheet (camera). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_camera_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse projektisivun Ohje-otsikon vierestä Lisää.\nValitse **Ota ohjekuva**.\nKuvaa koko sivu hyvässä valossa ja hyväksy kuva.\nTarkista sivut ennen PDF-tiedoston luomista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (camera). -->
+    <string name="manual_camera_result">Valokuvaa sivut, niin KnitTools tekee niistä PDF:n.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (gallery). -->
+    <string name="manual_gallery_title">Valitse kuvia</string>
+    <!-- Käyttöopas. Vaiheet (gallery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_gallery_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse projektisivun Ohje-otsikon vierestä Lisää.\nValitse **Valitse kuvia**.\nValitse enintään 20 kuvaa. Poista väärät sivut tai vaihda järjestystä nuolilla.\nAvaa esikatselu napauttamalla sivua. Jos kuva on vinossa, valitse **Suorista kuva**, säädä kulmaa ja napauta **Käytä**.\nValitse **Luo ohje-PDF**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (gallery). -->
+    <string name="manual_gallery_result">Yksi kuva voi olla enintään 25 MiB ja kaikki yhteensä 200 MiB. Voit keskeyttää muunnoksen valitsemalla **Peru muunnos**. Jos poistut ja valitset **Hylkää kuvat**, valitsemasi sivut poistuvat luonnoksesta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (ravelry). -->
+    <string name="manual_ravelry_title">Tuo Ravelrysta</string>
+    <!-- Käyttöopas. Vaiheet (ravelry). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_ravelry_steps">Napauta **Työkalut**.\nValitse **Ravelry**.\nKirjaudu Ravelryn sivulla ja etsi ohje kirjastostasi.\nLataa PDF ja valitse projekti tai kirjasto.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (ravelry). -->
+    <string name="manual_ravelry_result">Voit aloittaa myös projektin Ohje-osiosta valitsemalla **Lisää** ja **Tuo Ravelrysta**. Jos lataus ei onnistu, tarkista, että valitsit PDF-tiedoston. Tee ostokset ulkoisessa selaimessa ja palaa sitten lataamaan PDF.</string>
+    <!-- Käyttöopas. Aiheen otsikko (reader). -->
+    <string name="manual_topic_reader">PDF-lukija ja lukulinja</string>
+    <!-- Käyttöopas. Aiheen kuvaus (reader). -->
+    <string name="manual_desc_reader">Seuranta, kalibrointi ja kirjanmerkit</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reading). -->
+    <string name="manual_reading_title">Ohjeen lukija</string>
+    <!-- Käyttöopas. Vaiheet (reading). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reading_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nVaihda sivua alapalkin nuolilla. Suurenna kahdella sormella ja palauta näkymä kaksoisnapautuksella.\nKäytä alareunan laskuria ohjetta lukiessasi.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reading). -->
+    <string name="manual_reading_result">Projektin PDF muistaa viimeksi avatun sivun.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (jump). -->
+    <string name="manual_jump_title">Siirry sivulle</string>
+    <!-- Käyttöopas. Vaiheet (jump). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_jump_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Siirry sivulle**.\nSyötä kenttään **Sivunumero** arvo **5**.\nValitse **Siirry**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (jump). -->
+    <string name="manual_jump_result">Käsin tehty sivunvaihto keskeyttää seurannan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_title">Lukulinjan näyttäminen ja siirtäminen</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan näyttäminen ja siirtäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_line_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta yläpalkin lukulinjakuvaketta merkintäpainikkeen vieressä.\nValitse **Näytä lukulinja**.\nVedä viivan kahvaa seurattavan rivin kohdalle.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan näyttäminen ja siirtäminen). -->
+    <string name="manual_line_result">Voit piilottaa viivan samasta valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_title">Miten lukulinja seuraa laskuria?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja seuraa laskuria?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_follow_steps">Avaa PDF-ohje projektista. Kirjaston lukijassa ei ole projektin päälaskuria.\nNapauta yläpalkin lukulinjakuvaketta **Merkitse**-painikkeen vasemmalla puolella. Jos viiva on piilossa, valitse **Näytä lukulinja** ja avaa valikko uudelleen.\nValitse **Seuraa päälaskuria**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja seuraa laskuria?). -->
+    <string name="manual_follow_result">Kun siirrät viivaa käsin, seuranta keskeytyy. Palaa nykyiseen lukemaan lukulinjan valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (vertical). -->
+    <string name="manual_vertical_title">Näytä pystyohjain</string>
+    <!-- Käyttöopas. Vaiheet (vertical). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_vertical_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta yläpalkin lukulinjakuvaketta merkintäpainikkeen vieressä.\nValitse **Näytä pystyohjain**.\nVedä ohjain sarakkeen kohdalle.\nKeskitä ohjain avaamalla sama valikko ja valitsemalla keskitys.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (vertical). -->
+    <string name="manual_vertical_result">Voit keskittää tai piilottaa pystyohjaimen samasta valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_title">Laskurimerkin lisääminen ja poistaminen</string>
+    <!-- Käyttöopas. Vaiheet (Laskurimerkin lisääminen ja poistaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_marker_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nKohdista viiva nykyiseen kerrokseen ja avaa lukulinjan valikko.\nValitse nykyisen lukeman merkitseminen tähän kohtaan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Laskurimerkin lisääminen ja poistaminen). -->
+    <string name="manual_marker_result">Jos merkki on väärässä kohdassa, palaa samalle sivulle ja samaan lukemaan. Avaa lukulinjan valikko ja valitse **Poista laskurimerkki**.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearline). -->
+    <string name="manual_clearline_title">Poista sivun laskurimerkit</string>
+    <!-- Käyttöopas. Vaiheet (clearline). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearline_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nTarkista, että olet oikealla sivulla.\nNapauta yläpalkin lukulinjakuvaketta merkintäpainikkeen vieressä.\nValitse **Poista sivun laskurimerkit**. Tarkista sivu ennen kuin vahvistat poiston painikkeella **Poista**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearline). -->
+    <string name="manual_clearline_result">Vahvistettua poistoa ei voi kumota. Muiden sivujen laskurimerkit ja PDF-merkinnät säilyvät.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_title">Lukulinjan kohdistaminen kahdella pisteellä</string>
+    <!-- Käyttöopas. Vaiheet (Lukulinjan kohdistaminen kahdella pisteellä). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_calibrate_steps">Avaa projektin PDF ja napauta lukulinjan kuvaketta. Valitse **Kohdista kaksi kerrosta**.\nSiirrä viiva kerrokselle **10**. Syötä kenttään **Ensimmäisen kerroksen numero** arvo **10** ja napauta **Seuraava**.\nSiirrä viiva kerrokselle **18** samalla sivulla. Syötä kenttään **Toisen kerroksen numero** arvo **18** ja napauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Lukulinjan kohdistaminen kahdella pisteellä). -->
+    <string name="manual_calibrate_result">Sovellus laskee kahden merkityn kerroksen väliin jäävien rivien paikat, kun riviväli on tasainen. Kun ohje jatkuu seuraavalla sivulla, kohdista viiva siellä uudelleen kahden saman sivun kerroksen avulla.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmark). -->
+    <string name="manual_bookmark_title">Lisää kirjanmerkki</string>
+    <!-- Käyttöopas. Vaiheet (bookmark). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmark_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta alapalkin kirjanmerkkikuvaketta.\nValitse **Lisää kirjanmerkki**.\nSyötä kenttään **Kirjanmerkin nimi** arvo **Kantapää**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmark). -->
+    <string name="manual_bookmark_result">Kirjanmerkki vie valitsemaasi kohtaan muuttamatta laskurin lukemaa. Laskurimerkki taas kertoo, missä kohdassa tiettyä lukemaa vastaava kerros on.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (bookmarks). -->
+    <string name="manual_bookmarks_title">Kirjanmerkit</string>
+    <!-- Käyttöopas. Vaiheet (bookmarks). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_bookmarks_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Kirjanmerkit**.\nNapauta nimeä tai siirry edelliseen tai seuraavaan merkkiin nuolilla.\nAvaa merkin valikko nimetäksesi sen uudelleen tai poistaaksesi sen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (bookmarks). -->
+    <string name="manual_bookmarks_result">Kirjanmerkkiin siirtyminen keskeyttää seurannan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_title">Miten lukulinja toimii Kirjastossa?</string>
+    <!-- Käyttöopas. Vaiheet (Miten lukulinja toimii Kirjastossa?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_libraryline_steps">Napauta **Kirjasto**.\nValitse **Tallennetut ohjeet**.\nNapauta ohjetta ja valitse **Avaa ohje**.\nNapauta yläpalkin lukulinjakuvaketta merkintäpainikkeen vieressä.\nValitse **Näytä lukulinja**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten lukulinja toimii Kirjastossa?). -->
+    <string name="manual_libraryline_result">Kirjastossa voit siirtää ohjaimia käsin. Laskurin seuranta ja kirjanmerkit kuuluvat projektiin.</string>
+    <!-- Käyttöopas. Aiheen otsikko (markup). -->
+    <string name="manual_topic_markup">PDF-merkinnät ja kaaviot</string>
+    <!-- Käyttöopas. Aiheen kuvaus (markup). -->
+    <string name="manual_desc_markup">Piirtäminen, kaaviot ja PDF-vienti</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pen). -->
+    <string name="manual_pen_title">Kynä</string>
+    <!-- Käyttöopas. Vaiheet (pen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pen_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse **Kynä**.\nValitse väri ja viivan leveys. Piirrä sormella tai kynällä.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pen). -->
+    <string name="manual_pen_result">Paineentunnistus edellyttää yhteensopivaa kynää.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Korosta oma kokosi). -->
+    <string name="manual_highlight_title">Korosta oma kokosi</string>
+    <!-- Käyttöopas. Vaiheet (Korosta oma kokosi). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_highlight_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse **Korostuskynä**.\nValitse **Keltainen**. Lukitse veto sarakkeen suuntaan valitsemalla **Pystysuora**. Rivillä käytä valintaa **Vaakasuora** ja vapaaseen vetoon valintaa **Vapaa**.\nVedä sormella oman kokosi lukujen yli. Kumoa tarvittaessa viimeisin veto.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Korosta oma kokosi). -->
+    <string name="manual_highlight_result">Esimerkin M-koossa luot 44 silmukkaa ja neulot 6 cm joustinta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (erase). -->
+    <string name="manual_erase_title">Pyyhekumi</string>
+    <!-- Käyttöopas. Vaiheet (erase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_erase_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse **Pyyhekumi**.\nKosketa poistettavaa merkintää. Voit kumota poiston yläpalkista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (erase). -->
+    <string name="manual_erase_result">Voit tyhjentää omat merkintäsi koko sivulta valikon kautta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (text). -->
+    <string name="manual_text_title">Teksti</string>
+    <!-- Käyttöopas. Vaiheet (text). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_text_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse **Teksti**.\nNapauta sivua kohdassa, johon haluat tekstin.\nKirjoita teksti ja napauta **Tallenna**.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (text). -->
+    <string name="manual_text_result">Jos haluat korjata tekstiä, napauta merkintätilassa **Valitse**, napauta tekstiä ja valitse **Muokkaa tekstiä**. Tallenna muutos.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (callout). -->
+    <string name="manual_callout_title">Muistilappu</string>
+    <!-- Käyttöopas. Vaiheet (callout). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_callout_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse **Muistilappu**.\nNapauta sivua kohdassa, johon haluat muistilapun.\nKirjoita otsikko ja kuvaus. Napauta **Tallenna**.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (callout). -->
+    <string name="manual_callout_result">Voit muokata muistilappua myöhemmin. Napauta merkintätilassa **Valitse**, napauta lappua ja valitse **Muokkaa tekstiä**. Korjaa otsikko tai kuvaus ja tallenna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Viivat ja muodot). -->
+    <string name="manual_shapes_title">Viivat ja muodot</string>
+    <!-- Käyttöopas. Vaiheet (Viivat ja muodot). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_shapes_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse viiva, nuoli, suorakulmio tai ellipsi.\nVedä aloituskohdasta loppukohtaan.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Viivat ja muodot). -->
+    <string name="manual_shapes_result">Vieritä työkaluriviä sivulle, jos et näe haluamaasi työkalua.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Merkinnän muokkaaminen). -->
+    <string name="manual_select_title">Merkinnän muokkaaminen</string>
+    <!-- Käyttöopas. Vaiheet (Merkinnän muokkaaminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_select_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nNapauta **Valitse**.\nNapauta omaa merkintääsi. Siirrä sitä nuolilla tai muuta sen kokoa.\nValitse **Valmis**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Merkinnän muokkaaminen). -->
+    <string name="manual_select_result">Valinnan voi myös monistaa, poistaa tai siirtää muiden merkintöjen eteen tai taakse.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (duplicate). -->
+    <string name="manual_duplicate_title">Monista</string>
+    <!-- Käyttöopas. Vaiheet (duplicate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_duplicate_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nNapauta **Valitse**.\nNapauta omaa merkintääsi.\nValitse **Monista**.\nSiirrä kopiota nuolipainikkeilla.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (duplicate). -->
+    <string name="manual_duplicate_result">Jos merkinnät menevät päällekkäin, siirrä valinta eteen tai taakse.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (clearpage). -->
+    <string name="manual_clearpage_title">Poista sivun merkinnät</string>
+    <!-- Käyttöopas. Vaiheet (clearpage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_clearpage_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nAvaa merkintätyökalujen valikko.\nValitse **Poista sivun merkinnät**.\nTarkista sivu ennen vahvistamista.\nVoit kumota muutoksen ja tehdä sen uudelleen työkalurivin nuolilla.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (clearpage). -->
+    <string name="manual_clearpage_result">Kaikki merkintäsi tällä sivulla poistetaan. Voit kumota tämän.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chart). -->
+    <string name="manual_chart_title">Yhdistä valittu kaavio laskuriin</string>
+    <!-- Käyttöopas. Vaiheet (chart). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chart_steps">Avaa projektin PDF ja napauta **Merkitse**.\nVieritä työkaluja sivulle ja valitse **Kaavioalue**. Rajaa ruudukko kulmasta kulmaan. Jätä rivinumerot rajauksen ulkopuolelle.\nNapauta **Valitse**, napauta rajaamaasi kaaviota ja valitse **Yhdistä valittu kaavio laskuriin**.\nKirjoita **Rivit**-kenttään **9** ja **Sarakkeet**-kenttään **16**.\nValitse **Alhaalta ylös** ja **Aktiivinen rivi**. Valitse sitten laskuri.\nAloita riviltä **1**. Jos olet jo neulonut kolme riviä, valitse aloitusriviksi **4**. Napauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chart). -->
+    <string name="manual_chart_result">Kun laskurin lukema kasvaa yhdellä, korostus siirtyy yhden rivin. Jos aloitit riviltä 1, kolmen lisäyksen jälkeen korostuu neljäs rivi alhaalta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (direction). -->
+    <string name="manual_direction_title">Kaavion seuranta</string>
+    <!-- Käyttöopas. Vaiheet (direction). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_direction_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse rajattu kaavio ja yhdistä se laskuriin.\nValitse rivien suunta ja lue sarakkeet samaan suuntaan tai vuorotellen.\nValitse **Aktiivinen rivi** tai **Aktiivinen sarake** ja kirjoita aloitusnumero. Ensimmäinen on **1**. Ruutu kerrallaan seuratessa **Aloitusruudun indeksi** alkaa nollasta.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (direction). -->
+    <string name="manual_direction_result">Lukeman muutos yhdellä siirtää korostusta yhden rivin, sarakkeen tai ruudun valintasi mukaan. Aiemmin tallennettu ruutukohtainen seuranta etenee edelleen ruuduittain.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (crosshair). -->
+    <string name="manual_crosshair_title">Ristikkäisosoitin</string>
+    <!-- Käyttöopas. Vaiheet (crosshair). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_crosshair_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nValitse **Merkitse**.\nValitse rajattu kaavio ja yhdistä se laskuriin.\nValitse **Ristikkäisosoitin**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (crosshair). -->
+    <string name="manual_crosshair_result">Ristikkäisosoitin näyttää nykyisen ruudun rivin ja sarakkeen. Voit valita myös pelkän sarakkeen tai valmiit ruudut.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (c2c). -->
+    <string name="manual_c2c_title">C2C-vinorivi</string>
+    <!-- Käyttöopas. Vaiheet (c2c). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_c2c_steps">Valitse kaavio ja avaa seurannan asetukset.\nValitse **C2C-vinorivi**.\nValitse aloituskulma ja laskuri.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (c2c). -->
+    <string name="manual_c2c_result">Korostus siirtyy ruutu kerrallaan vinorivejä pitkin. Jos kuvio toistuu, voit valita jatkamisen lopusta alkuun.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (layers). -->
+    <string name="manual_layers_title">Merkintätasot</string>
+    <!-- Käyttöopas. Vaiheet (layers). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_layers_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Merkintätasot**.\nValitse näkyvät tasot.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (layers). -->
+    <string name="manual_layers_result">Kirjaston merkinnät näkyvät projektissa vain luettavina. Tee omat muutokset projektin tasolle.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (exportpdf). -->
+    <string name="manual_exportpdf_title">Vie merkitty PDF</string>
+    <!-- Käyttöopas. Vaiheet (exportpdf). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_exportpdf_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Vie merkitty PDF**.\nValitse **Tallenna Lataukset-kansioon** tai **Jaa tai tallenna toiseen sovellukseen**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (exportpdf). -->
+    <string name="manual_exportpdf_result">Alkuperäinen säilyy. Kirjanmerkit ja lukuohjaimet eivät siirry kopioon.</string>
+    <!-- Käyttöopas. Aiheen otsikko (yarn). -->
+    <string name="manual_topic_yarn">Langat ja langankäyttö</string>
+    <!-- Käyttöopas. Aiheen kuvaus (yarn). -->
+    <string name="manual_desc_yarn">Lankavarasto ja projektin menekki</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stash). -->
+    <string name="manual_stash_title">Lisää lanka</string>
+    <!-- Käyttöopas. Vaiheet (stash). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stash_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nValitse **Lisää lanka**.\nAnna langan nimi ja tarkista kerien määrä. Merkki ja paksuusluokka ovat valinnaisia.\nVoit täyttää kentän **Värin nimi**.\nVoit täyttää kentän **Värinumero**.\nVoit täyttää kentän **Värjäyserä**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stash). -->
+    <string name="manual_stash_result">Värjäyserän avulla löydät samaa sävyä myöhemmin.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (card). -->
+    <string name="manual_card_title">Lankakortin tiedot</string>
+    <!-- Käyttöopas. Vaiheet (card). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_card_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nNapauta lankakorttia.\nNapauta Tiedot-osion Muokkaa-painiketta. Jos tietoja ei ole, napauta Lisää.\nTarkista koostumus, kerän paino ja pituus, puikkokoko, tiheys sekä hoitomerkit vyötteestä.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (card). -->
+    <string name="manual_card_result">Kerän tiedoilla voit laskea tarvittavan määrän lankalaskurissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnphoto). -->
+    <string name="manual_yarnphoto_title">Lisää lankakuva</string>
+    <!-- Käyttöopas. Vaiheet (yarnphoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnphoto_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nNapauta lankakorttia.\nNapauta kuvan lisäyspainiketta.\nValitse kuva puhelimesta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnphoto). -->
+    <string name="manual_yarnphoto_result">Voit korvata kuvan napauttamalla sen alla olevaa painiketta ”Vaihda lankakuva”.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (quantity). -->
+    <string name="manual_quantity_title">Lankavaraston määrän muuttaminen</string>
+    <!-- Käyttöopas. Vaiheet (quantity). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_quantity_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nNapauta lankakorttia.\nMuuta kerien määrää plus- ja miinuspainikkeilla.\nValitse langan tila sen mukaan, onko se varastossa, käytössä vai käytetty loppuun.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (quantity). -->
+    <string name="manual_quantity_result">Projektin kulutus kirjataan erikseen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (yarnlink). -->
+    <string name="manual_yarnlink_title">Liitetty projekti</string>
+    <!-- Käyttöopas. Vaiheet (yarnlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_yarnlink_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nNapauta lankakorttia.\nVieritä kohtaan Linkitetty projekti.\nNapauta Lisää. Jos lanka on jo liitetty, napauta Muokkaa.\nValitse projekti luettelosta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (yarnlink). -->
+    <string name="manual_yarnlink_result">Vaihda valintaa siirtääksesi linkin toiseen projektiin tai poista linkki.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (unlink). -->
+    <string name="manual_unlink_title">Poista langan linkitys</string>
+    <!-- Käyttöopas. Vaiheet (unlink). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_unlink_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta projektiin linkitetyn lankakortin nimeä.\nNapauta langan vieressä olevaa rastia (**Poista langan linkitys**).</string>
+    <!-- Käyttöopas. Tulos tai huomautus (unlink). -->
+    <string name="manual_unlink_result">Lankakortti ja aiemmin kirjatut käyttömäärät säilyvät.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deletecard). -->
+    <string name="manual_deletecard_title">Lankakorttien poistaminen</string>
+    <!-- Käyttöopas. Vaiheet (deletecard). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deletecard_steps">Napauta **Kirjasto**.\nValitse **Omat langat**.\nPaina lankakorttia pitkään ja valitse poistettavat kortit.\nNapauta **Poista**.\nTarkista valinta ennen vahvistamista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deletecard). -->
+    <string name="manual_deletecard_result">Voit poistaa myös yksittäisen kortin sen valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (projectyarn). -->
+    <string name="manual_projectyarn_title">Lisää lanka tähän projektiin</string>
+    <!-- Käyttöopas. Vaiheet (projectyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_projectyarn_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Lanka-osion Lisää-painiketta. Jos olet jo lisännyt langan, napauta sen nimeä.\nValitse **Lisää lanka tähän projektiin**.\nTäytä kenttä **Langan nimi**.\nTäytä kenttä **Kuvaus**.\nTäytä kenttä **Määrä**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (projectyarn). -->
+    <string name="manual_projectyarn_result">Muistiinpano kuuluu vain tähän projektiin. Toista vaiheet jokaiselle värille.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (chooseyarn). -->
+    <string name="manual_chooseyarn_title">Valitse omista langoista</string>
+    <!-- Käyttöopas. Vaiheet (chooseyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_chooseyarn_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Lanka-osion Lisää-painiketta. Jos olet jo lisännyt langan, napauta sen nimeä.\nValitse **Valitse omista langoista**.\nValitse lankakortti.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (chooseyarn). -->
+    <string name="manual_chooseyarn_result">Voit irrottaa langan poistamalla linkin projektin lankavalikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (saveyarn). -->
+    <string name="manual_saveyarn_title">Tallenna omiin lankoihin</string>
+    <!-- Käyttöopas. Vaiheet (saveyarn). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_saveyarn_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta sellaisen lankamuistiinpanon nimeä, jota et ole vielä tallentanut omiin lankoihin. Jos muistiinpano puuttuu, napauta Lisää, valitse **Lisää lanka tähän projektiin**, anna nimi ja tallenna muistiinpano.\nValitse **Tallenna omiin lankoihin**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (saveyarn). -->
+    <string name="manual_saveyarn_result">Projektin lankamuistiinpano säilyy ja linkittyy lankakorttiin.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_title">Paljonko lankaa on jäljellä?</string>
+    <!-- Käyttöopas. Vaiheet (Paljonko lankaa on jäljellä?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_usage_steps">Avaa projektin **Lanka**-osio ja napauta langan nimeä. Valitse **Seuraa käyttöä** tai aiemmin tallennetuille määrille **Muokkaa seurantaa**.\nJos muunnos puuttuu, valitse **Lisää kerämuunnos**. Anna kerän pituudeksi **200** m ja painoksi **100** g. Valitse yksiköksi grammat.\nKirjaa varatuksi määräksi **500** g ja käytetyksi **350** g.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Paljonko lankaa on jäljellä?). -->
+    <string name="manual_usage_result">Jäljellä oleva määrä tarkoittaa tähän projektiin varatun langan loppuosaa. Lankavarastosi määrät eivät muutu itsestään.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (plan). -->
+    <string name="manual_plan_title">Suunniteltu, varattu ja käytetty lanka</string>
+    <!-- Käyttöopas. Vaiheet (plan). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_plan_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta projektiin jo lisätyn langan nimeä.\nValitse **Seuraa käyttöä**. Jos olet jo tallentanut määriä, valitse **Muokkaa seurantaa**. Valitse yksiköksi metrit.\nSyötä kenttään **Suunniteltu** arvo **900** m.\nSyötä kenttään **Varattu tähän projektiin** arvo **800** m.\nSyötä kenttään **Käytetty** arvo **850** m.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (plan). -->
+    <string name="manual_plan_result">Ylitys on 50 m. Jäljellä oleva määrä lasketaan varatusta, ei suunnitellusta määrästä. Tyhjä tarkoittaa tuntematonta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (conversion). -->
+    <string name="manual_conversion_title">Lisää kerämuunnos</string>
+    <!-- Käyttöopas. Vaiheet (conversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_conversion_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta projektiin jo lisätyn langan nimeä.\nValitse **Seuraa käyttöä**. Jos olet jo tallentanut määriä, valitse **Muokkaa seurantaa**.\nValitse **Lisää kerämuunnos**.\nSyötä kenttään **Kerän pituus** arvo **200** m.\nSyötä kenttään **Kerän paino** arvo **100** g.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (conversion). -->
+    <string name="manual_conversion_result">Voit valita metrit, jaardit, grammat tai kerät. Puolikas kerä vastaa tässä 50 grammaa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (noconversion). -->
+    <string name="manual_noconversion_title">Poista kerämuunnos</string>
+    <!-- Käyttöopas. Vaiheet (noconversion). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_noconversion_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Lanka-osiossa sen langan nimeä, jonka käyttöön olet tallentanut kerämuunnoksen.\nValitse saman langan kohdalta **Muokkaa seurantaa**. Jos näet **Seuraa käyttöä**, et ole vielä tallentanut tämän langan seurantaa.\nValitse **Poista kerämuunnos**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (noconversion). -->
+    <string name="manual_noconversion_result">Voit edelleen käyttää metrejä ja jaardeja. Lisää muunnos takaisin ennen grammojen tai kerien kirjaamista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (deleteusage). -->
+    <string name="manual_deleteusage_title">Poista seuranta</string>
+    <!-- Käyttöopas. Vaiheet (deleteusage). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_deleteusage_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Lanka-osiossa sen langan nimeä, jolle olet jo kirjannut määriä.\nValitse saman langan kohdalta **Muokkaa seurantaa**. Jos näet **Seuraa käyttöä**, langalla ei vielä ole poistettavaa seurantaa.\nValitse **Poista seuranta**.\nVahvista napauttamalla **Poista seuranta**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (deleteusage). -->
+    <string name="manual_deleteusage_result">Vain valitun langan käyttöseuranta poistetaan. Lankakortti, projektin lankamuistiinpano ja muut projektitiedot säilyvät.</string>
+    <!-- Käyttöopas. Aiheen otsikko (details). -->
+    <string name="manual_topic_details">Muistiinpanot, kuvat ja muistutukset</string>
+    <!-- Käyttöopas. Aiheen kuvaus (details). -->
+    <string name="manual_desc_details">Tallenna työn vaiheet ja seuraavat tehtävät</string>
+    <!-- Käyttöopas. Ohjeen otsikko (notes). -->
+    <string name="manual_notes_title">Muistiinpanot</string>
+    <!-- Käyttöopas. Vaiheet (notes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_notes_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Muistiinpanot-osion Lisää- tai Muokkaa-painiketta.\nKirjoita esimerkiksi puikkokoko ja seuraava työvaihe.\nPalaa takaisin tallentaaksesi muutokset. Jos tallennus epäonnistuu, teksti säilyy muokkausnäkymässä. Pidä se auki ja yritä tallentaa uudelleen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (notes). -->
+    <string name="manual_notes_result">Voit avata projektin muistiinpanot myös PDF-lukijan valikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photo). -->
+    <string name="manual_photo_title">Ota kuva</string>
+    <!-- Käyttöopas. Vaiheet (photo). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photo_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nLisää ensimmäinen kuva projektisivun yläosasta kohdasta **Lisää projektikuva**. Sen jälkeen napauta Kuvat-osion Lisää-painiketta.\nValitse **Ota kuva**.\nHyväksy ottamasi kuva.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photo). -->
+    <string name="manual_photo_result">Ota kuvia työn edetessä. Uusimmasta tulee projektin kuva.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (rename). -->
+    <string name="manual_rename_title">Nimeä kuva uudelleen</string>
+    <!-- Käyttöopas. Vaiheet (rename). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_rename_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa kuvat projektisivun Kuvat-osiosta. Napauta Näytä kaikki, jos se näkyy.\nPaina kuvaa pitkään projektin kuvagalleriassa.\nSyötä kenttään **Kuvan nimi** arvo **Hiha**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (rename). -->
+    <string name="manual_rename_result">Jos haluat poistaa yksittäisen kuvan, avaa se projektin kuvagalleriassa, napauta roskakoria ja vahvista poisto. Poistoa ei voi kumota. Kirjastossa pitkä painallus aloittaa kuvien valinnan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sharephoto). -->
+    <string name="manual_sharephoto_title">Kuvan jakaminen</string>
+    <!-- Käyttöopas. Vaiheet (sharephoto). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sharephoto_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa kuvat projektisivulta. Napauta Lisää tai Näytä kaikki.\nAvaa kuva. Suurenna kahdella sormella tai palauta koko kaksoisnapautuksella.\nValitse **Jaa**.\nValitse vastaanottava sovellus.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sharephoto). -->
+    <string name="manual_sharephoto_result">Tarkista kuva ennen jakamista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (photos). -->
+    <string name="manual_photos_title">Edistymiskuvat</string>
+    <!-- Käyttöopas. Vaiheet (photos). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_photos_steps">Napauta **Kirjasto**.\nValitse **Edistymiskuvat**.\nRajaa kuvat projektiin. Paina kuvaa pitkään ja valitse muut poistettavat kuvat.\nNapauta **Poista**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (photos). -->
+    <string name="manual_photos_result">Tätä ei voi kumota.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (reminder). -->
+    <string name="manual_reminder_title">Muistutus tulevasta kerroksesta</string>
+    <!-- Käyttöopas. Vaiheet (reminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_reminder_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Muistutukset-osiossa **Lisää**. Jos muistutuksia on useita, avaa ensin **Näytä kaikki**.\nValitse **Kertaluonteinen**.\nSyötä kenttään **Muistuta kerroksella** arvo **40**.\nSyötä kenttään **Viesti** arvo **Vaihda väriä**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (reminder). -->
+    <string name="manual_reminder_result">Muistutus näkyy laskurissa, kun saavutat kerroksen 40 tai ohitat sen. Jos askelkoko on 2 ja lukema vaihtuu 39:stä 41:een, saat silti muistutuksen. Puhelimeen ei tule erillistä ilmoitusta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Toistuva muistutus). -->
+    <string name="manual_again_title">Toistuva muistutus</string>
+    <!-- Käyttöopas. Vaiheet (Toistuva muistutus). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_again_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta Muistutukset-osion Lisää-painiketta. Jos luettelossa on jo muistutuksia, avaa ensin koko luettelo.\nValitse **Toistuva**.\nSyötä kenttään **Muistuta kerroksella** arvo **10**.\nSyötä kenttään **Toistoväli** arvo **6**.\nSyötä kenttään **Viesti** arvo **Kavenna**.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Toistuva muistutus). -->
+    <string name="manual_again_result">Kuittaa muistutus laskurissa. Saat sen ensimmäisen kerran kerroksella 10 ja sen jälkeen kuuden kerroksen välein, esimerkiksi kerroksilla 16 ja 22.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (editreminder). -->
+    <string name="manual_editreminder_title">Muokkaa muistutusta</string>
+    <!-- Käyttöopas. Vaiheet (editreminder). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_editreminder_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nEtsi Muistutukset-osio. Napauta Näytä kaikki, jos muistutuksia on useita.\nNapauta muistutusta ja muuta viestiä tai lukemaa.\nNapauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (editreminder). -->
+    <string name="manual_editreminder_result">Voit poistaa muistutuksen sen valikosta tai pitkällä painalluksella.</string>
+    <!-- Käyttöopas. Aiheen otsikko (time). -->
+    <string name="manual_topic_time">Työaika ja tilastot</string>
+    <!-- Käyttöopas. Aiheen kuvaus (time). -->
+    <string name="manual_desc_time">Työskentelyistunnot ja edistyminen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Tallenna työskentelyaika). -->
+    <string name="manual_timer_title">Tallenna työskentelyaika</string>
+    <!-- Käyttöopas. Vaiheet (Tallenna työskentelyaika). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_timer_steps">Avaa projektisi laskuri ja napauta oikean yläkulman kolmea pistettä.\nValitse **Aloita työskentelyistunto**.\nKesto näkyy laskurin yläosassa. Napauta siellä **Lopeta** tai valitse samasta valikosta **Lopeta työskentelyistunto**.\nValitse **Tallenna istunto**, jos haluat ajan tilastoihin.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Tallenna työskentelyaika). -->
+    <string name="manual_timer_result">Ajanotto jatkuu taustalla ja näytön ollessa sammuksissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stop). -->
+    <string name="manual_stop_title">Lopeta työskentelyistunto</string>
+    <!-- Käyttöopas. Vaiheet (stop). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stop_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Lopeta työskentelyistunto**.\nTallenna istunto tilastoihin, hylkää se tai jatka ajanottoa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stop). -->
+    <string name="manual_stop_result">Kun merkitset työn valmiiksi, päätä, tallennatko aktiivisen istunnon.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (switch). -->
+    <string name="manual_switch_title">Istunto on jo käynnissä</string>
+    <!-- Käyttöopas. Vaiheet (switch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_switch_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Aloita työskentelyistunto**.\nValitse **Palaa aktiiviseen projektiin**, **Lopeta, tallenna ja aloita tässä** tai **Lopeta, hylkää ja aloita tässä**. Hylkääminen poistaa toisen istunnon ajan.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (switch). -->
+    <string name="manual_switch_result">Vain yksi istunto voi olla käynnissä kerrallaan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (recovery). -->
+    <string name="manual_recovery_title">Tarkista istunnon aika</string>
+    <!-- Käyttöopas. Vaiheet (recovery). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_recovery_steps">Vertaa vahvistettua aikaa ja poissaoloaikaa.\nJos työskentelit koko ajan, valitse **Lisää ja jatka**. Jos et työskennellyt poissa ollessasi, valitse **Ohita aikaväli ja lopeta**.\nJos työskentelit vain osan ajasta, valitse **Muokkaa kestoa**. Anna istunnon kokonaiskesto ja valitse **Tallenna muokattu kesto ja lopeta**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (recovery). -->
+    <string name="manual_recovery_result">Sovellus voi pyytää tarkistusta vuorokauden jälkeen tai puhelimen käynnistyttyä uudelleen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sessions). -->
+    <string name="manual_sessions_title">Työskentelyhistoria</string>
+    <!-- Käyttöopas. Vaiheet (sessions). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sessions_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nValitse Työskentelyistunnot-osiosta **Työskentelyhistoria**.\nTarkista päivä, kesto ja lukeman muutos.\nPoista virheellinen istunto vain, jos haluat sen pois tilastoista.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sessions). -->
+    <string name="manual_sessions_result">Historia tulee näkyviin ensimmäisen tallennetun istunnon jälkeen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (stats). -->
+    <string name="manual_stats_title">Mihin aika meni</string>
+    <!-- Käyttöopas. Vaiheet (stats). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stats_steps">Napauta **Tilastot**.\nValitse **Tämä viikko**, **Tämä kuukausi** tai **Koko ajalta**.\nRajaa tilastot haluamaasi projektiin.\nVertaa projektien kokonaisaikoja ja keskimääräistä aikaa kerrosta kohti.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (stats). -->
+    <string name="manual_stats_result">Tallenna ensin työskentelyistunto valitulle ajalle. Jos istunnoissa on eri yksiköitä tai yksikkö puuttuu, muutos näkyy pelkkänä lukuna.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (graphs). -->
+    <string name="manual_graphs_title">Kaaviot ja aktiiviset päivät</string>
+    <!-- Käyttöopas. Vaiheet (graphs). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_graphs_steps">Napauta **Tilastot**.\nValitse **Tämä viikko** ja napauta pylvästä kohdassa **Joka päivä**.\nValitse **Koko ajalta**, niin näet kaavion **Projektit päivittäin**. Napauta aktiivista päivää nähdäksesi sen tiedot.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (graphs). -->
+    <string name="manual_graphs_result">Tarkastele tallentamaasi työaikaa. Pro lisää päivä-, viikko- ja kuukausikaaviot sekä päiväputken.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (streak). -->
+    <string name="manual_streak_title">Päiväputki</string>
+    <!-- Käyttöopas. Vaiheet (streak). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_streak_steps">Napauta **Tilastot**.\nValitse **Koko ajalta**.\nKun nykyinen päiväputki on kestänyt vähintään kaksi päivää, näet sen alla pisimmän päiväputkesi.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (streak). -->
+    <string name="manual_streak_result">Päiväputki näkyy, kun olet tehnyt käsitöitä kahtena peräkkäisenä päivänä. Tallenna työskentelyaika, jotta päivä näkyy tilastoissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (completed). -->
+    <string name="manual_completed_title">Projektien valmistumiset</string>
+    <!-- Käyttöopas. Vaiheet (completed). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_completed_steps">Napauta **Tilastot**.\nValitse **Koko ajalta**.\nVieritä kohtaan Projektien valmistumiset.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (completed). -->
+    <string name="manual_completed_result">Uudelleen aktivoitu työ voi valmistua useita kertoja. Jokainen valmistuminen lasketaan.</string>
+    <!-- Käyttöopas. Aiheen otsikko (tools). -->
+    <string name="manual_topic_tools">Laskimet ja työkalut</string>
+    <!-- Käyttöopas. Aiheen kuvaus (tools). -->
+    <string name="manual_desc_tools">Muunna mittoja ja laske menekki</string>
+    <!-- Käyttöopas. Ohjeen otsikko (convert). -->
+    <string name="manual_convert_title">Muunna mittoja</string>
+    <!-- Käyttöopas. Vaiheet (convert). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_convert_steps">Napauta **Työkalut**.\nValitse **Mitat ja tiheys**.\nValitse **Muunna mittoja**.\nValitse kohtaan **Lähtöyksikkö** vaihtoehto **Tuumat**.\nValitse kohtaan **Kohdeyksikkö** vaihtoehto **Senttimetrit**.\nSyötä kenttään **Arvo** arvo **10**.\nValitse **Kopioi tulos**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (convert). -->
+    <string name="manual_convert_result">Kymmenen tuumaa on 25,4 cm. Voit muuntaa myös metrejä ja jaardeja.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (swatch). -->
+    <string name="manual_swatch_title">Mittaa tiheys</string>
+    <!-- Käyttöopas. Vaiheet (swatch). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_swatch_steps">Napauta **Työkalut**.\nValitse **Mitat ja tiheys**.\nValitse **Mittaa tiheys**.\nValitse **10 senttimetriä kohti**.\nSyötä kenttään **Mitattu leveys** arvo **20**.\nSyötä kenttään **Silmukoita mallitilkussa** arvo **44**.\nSyötä kenttään **Mitattu korkeus** arvo **10**.\nSyötä kenttään **Kerroksia mallitilkussa** arvo **30**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (swatch). -->
+    <string name="manual_swatch_result">Tiheys on 22 silmukkaa ja 30 kerrosta kymmenellä sentillä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (width). -->
+    <string name="manual_width_title">Määrä mitan perusteella</string>
+    <!-- Käyttöopas. Vaiheet (width). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_width_steps">Napauta **Työkalut**.\nValitse **Mitat ja tiheys**.\nValitse **Laske tiheyden avulla**.\nValitse **10 senttimetriä kohti**.\nValitse **Määrä mitan perusteella**.\nValitse **Silmukat ja leveys**.\nValitse **Syötä suoraan**.\nSyötä kenttään **Oma silmukkatiheys** arvo **22**.\nSyötä kenttään **Tavoiteleveys** arvo **50**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (width). -->
+    <string name="manual_width_result">Saat 110 silmukkaa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (height). -->
+    <string name="manual_height_title">Mitta määrän perusteella</string>
+    <!-- Käyttöopas. Vaiheet (height). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_height_steps">Napauta **Työkalut**.\nValitse **Mitat ja tiheys**.\nValitse **Laske tiheyden avulla**.\nValitse **10 senttimetriä kohti**.\nValitse **Mitta määrän perusteella**.\nValitse **Kerrokset ja korkeus**.\nValitse **Syötä suoraan**.\nSyötä kenttään **Oma kerrostiheys** arvo **30**.\nSyötä kenttään **Kerrosmäärä** arvo **60**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (height). -->
+    <string name="manual_height_result">Kuusikymmentä kerrosta vastaa 20 senttimetriä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (adjust). -->
+    <string name="manual_adjust_title">Sovita ohjeen määrät</string>
+    <!-- Käyttöopas. Vaiheet (adjust). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_adjust_steps">Napauta **Työkalut**.\nValitse **Mitat ja tiheys**.\nValitse **Sovita ohjeen määrät**.\nValitse **10 senttimetriä kohti**.\nValitse **Syötä suoraan**.\nSyötä kenttään **Oma silmukkatiheys** arvo **23**.\nSyötä kenttään **Ohjeen silmukkatiheys** arvo **20**.\nSyötä kenttään **Ohjeen silmukkamäärä** arvo **100**.\nValitse **Kopioi tulos**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (adjust). -->
+    <string name="manual_adjust_result">Samalle leveydelle tarvitset 115 silmukkaa. Tarkista myös pyöristetty mitta ja mallikerta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (increase). -->
+    <string name="manual_increase_title">Lisäysten jakaminen kerrokselle</string>
+    <!-- Käyttöopas. Vaiheet (increase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_increase_steps">Napauta **Työkalut**.\nValitse **Lisäykset / kavennukset**.\nValitse **Lisäys**.\nValitse **Pyöröneule**.\nSyötä kenttään **Nykyinen silmukkamäärä** arvo **80**.\nSyötä kenttään **Lisättävät silmukat** arvo **24**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (increase). -->
+    <string name="manual_increase_result">Neulo kussakin vaiheessa ilmoitettu määrä silmukoita, tee lisäys ja toista vaihe ilmoitetut kerrat. Saat 104 silmukkaa. **Tasainen** jakaa lisäykset mahdollisimman tasaisesti. **Helppo muistaa** ryhmittelee samanlaiset välit.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (decrease). -->
+    <string name="manual_decrease_title">Kavennusten jakaminen kerrokselle</string>
+    <!-- Käyttöopas. Vaiheet (decrease). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_decrease_steps">Napauta **Työkalut**.\nValitse **Lisäykset / kavennukset**.\nValitse **Kavennus**.\nValitse **Tasoneule**.\nSyötä kenttään **Nykyinen silmukkamäärä** arvo **96**.\nSyötä kenttään **Kavennettavat silmukat** arvo **24**.\nJos kavennuksia on liikaa, tarkista lähtömäärä ja pienennä kavennusten määrää.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (decrease). -->
+    <string name="manual_decrease_result">Syötä vähennettävä määrä. Kun kavennat 96 silmukasta 24, jäljelle jää 72. Toista kukin vaihe ilmoitetut kerrat. **Tasainen** jakaa kavennukset tasaisesti ja **Helppo muistaa** ryhmittelee samanlaiset välit.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (cast). -->
+    <string name="manual_cast_title">Luomislaskuri</string>
+    <!-- Käyttöopas. Vaiheet (cast). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_cast_steps">Napauta **Työkalut**.\nValitse **Luomislaskuri**.\nSyötä kenttään **Haluttu leveys ilman reunasilmukoita** arvo **50** cm.\nSyötä kenttään **Silmukkatiheys** arvo **22** / 10 cm.\nSyötä kenttään **Mallikerta (valinnainen)** arvo **4**.\nSyötä kenttään **Reunasilmukat yhteensä** arvo **2**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (cast). -->
+    <string name="manual_cast_result">Tarvitset leveyttä varten 108 silmukkaa. Kun lisäät 2 reunasilmukkaa, luot yhteensä 110 silmukkaa. Seuraava vaihtoehto on 114.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (estimate). -->
+    <string name="manual_estimate_title">Lankalaskuri</string>
+    <!-- Käyttöopas. Vaiheet (estimate). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_estimate_steps">Napauta **Työkalut**.\nValitse **Lankalaskuri**.\nSyötä kenttään **Tarvittava lankamäärä yhteensä** arvo **1250** m.\nSyötä kenttään **Pituus / kerä** arvo **210** m.\nSyötä kenttään **Paino / kerä** arvo **100** g.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (estimate). -->
+    <string name="manual_estimate_result">Lankaa tarvitaan noin 5,95 kerää. Osta kuusi kokonaista kerää eli 600 g. Saat 1 260 metriä, joista jää 10 metriä yli.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (nextstep). -->
+    <string name="manual_nextstep_title">Kirjaa seuraava työvaihe</string>
+    <!-- Käyttöopas. Vaiheet (nextstep). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_nextstep_steps">Avaa projektin laskuri.\nNapauta **Lisää seuraava työvaihe**.\nKirjoita, mistä jatkat seuraavalla kerralla, ja napauta **Tallenna**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (nextstep). -->
+    <string name="manual_nextstep_result">Poista työvaihe valitsemalla **Muokkaa seuraavaa työvaihetta** ja **Merkitse tehdyksi**. Projekti pysyy keskeneräisenä.</string>
+    <!-- Käyttöopas. Aiheen otsikko (library). -->
+    <string name="manual_topic_library">Kirjasto ja tietopankki</string>
+    <!-- Käyttöopas. Aiheen kuvaus (library). -->
+    <string name="manual_desc_library">Tallennetut ohjeet, koot ja lyhenteet</string>
+    <!-- Käyttöopas. Ohjeen otsikko (collection). -->
+    <string name="manual_collection_title">Oma kokoelma</string>
+    <!-- Käyttöopas. Vaiheet (collection). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_collection_steps">Napauta **Kirjasto**.\nValitse tallennetut ohjeet, langat tai kuvat.\nNapauta kohdetta, jos haluat nähdä sen tiedot. Jos haluat poistaa ohjeen, paina sitä pitkään ja valitse tarvittaessa muut poistettavat ohjeet.\nPoisto hävittää myös kirjastossa tekemäsi PDF-merkinnät. Tarkista valinta, napauta **Poista** ja vahvista poisto.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (collection). -->
+    <string name="manual_collection_result">Projekteihin liitetyt PDF:t ja projekteissa tehdyt merkinnät säilyvät. Kirjastosta poistetut merkinnät katoavat myös projektinäkymästä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (needles). -->
+    <string name="manual_needles_title">Puikkokoot</string>
+    <!-- Käyttöopas. Vaiheet (needles). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_needles_steps">Napauta **Kirjasto**.\nValitse **Puikkokoot**.\nSyötä kenttään **Etsi kokoa…** arvo **4**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (needles). -->
+    <string name="manual_needles_result">Lue samalta riviltä millimetrit ja vastaavat amerikkalaiset, brittiläiset sekä japanilaiset koot.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (sizes). -->
+    <string name="manual_sizes_title">Kokotaulukot</string>
+    <!-- Käyttöopas. Vaiheet (sizes). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_sizes_steps">Napauta **Kirjasto**.\nValitse **Kokotaulukot**.\nValitse ikäryhmä, vaatekoko tai pään tai käden mitat.\nTarkista yksikkö ja vertaa omiin mittoihisi.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (sizes). -->
+    <string name="manual_sizes_result">Lasten taulukoissa hihan pituus mitataan ranteesta kainaloon. Vaihda yksikkö Asetuksissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (abbreviations). -->
+    <string name="manual_abbreviations_title">Lyhenteet</string>
+    <!-- Käyttöopas. Vaiheet (abbreviations). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_abbreviations_steps">Napauta **Kirjasto**.\nValitse **Lyhenteet**.\nSyötä kenttään **Etsi lyhennettä…** arvo **K2tog**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (abbreviations). -->
+    <string name="manual_abbreviations_result">K2tog tarkoittaa kahden silmukan neulomista oikein yhteen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (symbols). -->
+    <string name="manual_symbols_title">Kaaviomerkit</string>
+    <!-- Käyttöopas. Vaiheet (symbols). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_symbols_steps">Napauta **Kirjasto**.\nValitse **Kaaviomerkit**.\nValitse ryhmä, kuten palmikot tai kavennukset. Vertaa merkkiä selitteeseen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (symbols). -->
+    <string name="manual_symbols_result">Tarkista aina myös oman ohjeesi merkkien selitykset.</string>
+    <!-- Käyttöopas. Aiheen otsikko (widget). -->
+    <string name="manual_topic_widget">Pienoisohjelma</string>
+    <!-- Käyttöopas. Aiheen kuvaus (widget). -->
+    <string name="manual_desc_widget">Laske puhelimen aloitusnäytöltä</string>
+    <!-- Käyttöopas. Ohjeen otsikko (pin). -->
+    <string name="manual_pin_title">Lisää pienoisohjelma aloitusnäyttöön</string>
+    <!-- Käyttöopas. Vaiheet (pin). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_pin_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta oikean yläkulman kolmea pistettä.\nValitse **Lisää pienoisohjelma aloitusnäyttöön**.\nHyväksy lisäys puhelimen aloitusnäytöllä.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (pin). -->
+    <string name="manual_pin_result">Paina aloitusnäyttöä pitkään, valitse Pienoisohjelmat ja etsi KnitTools.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (widget). -->
+    <string name="manual_widget_title">Laske aloitusnäytöltä</string>
+    <!-- Käyttöopas. Vaiheet (widget). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widget_steps">Tarkista pienoisohjelmassa näkyvä projektin nimi.\nMuuta lukemaa plus- ja miinuspainikkeilla. Avaa projekti napauttamalla sen nimeä.\nAvaa toisen työn laskuri sovelluksessa. Tarkista projektin nimi aloitusnäytöltä ennen kuin jatkat.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (widget). -->
+    <string name="manual_widget_result">Kun työ valmistuu, tarkista seuraava aktiivinen projekti ennen laskemista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_title">Pienoisohjelman päivittäminen</string>
+    <!-- Käyttöopas. Vaiheet (Pienoisohjelman päivittäminen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_widgethelp_steps">Avaa aktiivinen projekti ja tarkista laskurin lukema.\nJos päivitys ei onnistu, poista pienoisohjelma pitkällä painalluksella ja lisää se uudelleen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Pienoisohjelman päivittäminen). -->
+    <string name="manual_widgethelp_result">Jos pienoisohjelma pyytää päivittämään Prohon, sen käyttö vaatii Pron tai käynnissä olevan kokeilun. Projekti ja lukema säilyvät.</string>
+    <!-- Käyttöopas. Aiheen otsikko (backup). -->
+    <string name="manual_topic_backup">Varmuuskopiointi ja palautus</string>
+    <!-- Käyttöopas. Aiheen kuvaus (backup). -->
+    <string name="manual_desc_backup">Siirrä työt uuteen puhelimeen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (backup). -->
+    <string name="manual_backup_title">Vie varmuuskopio</string>
+    <!-- Käyttöopas. Vaiheet (backup). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_backup_steps">Napauta **Asetukset**.\nValitse **Varmuuskopiointi ja palautus**.\nValitse **Vie varmuuskopio**.\nValitse turvallinen tallennuspaikka ja odota onnistumisilmoitusta.\nVie uusi kopio muutosten jälkeen. Pilvikansioon tallennettu tiedosto ei päivity automaattisesti.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (backup). -->
+    <string name="manual_backup_result">Varmuuskopiota ei salata. Se voi sisältää yksityisiä muistiinpanoja, kuvia ja PDF-ohjeita. Tallenna se luotettavaan paikkaan.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_title">Mitä varmuuskopio sisältää?</string>
+    <!-- Käyttöopas. Vaiheet (Mitä varmuuskopio sisältää?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_contents_steps">Tallenna projektit, muistiinpanot, ohjeet ja paikalliset kuvat yhteen varmuuskopiotiedostoon.\nLaitteen asetukset ja kieli säilyvät ennallaan. Kokeilua, ostoja, kirjautumisia ja pienoisohjelmia ei siirretä. Aktiivinen työskentelyistunto on tarkistettava palautuksen jälkeen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mitä varmuuskopio sisältää?). -->
+    <string name="manual_contents_result">Säilytä kopio myös puhelimen ulkopuolella. Tiedosto ei päivity automaattisesti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_title">Palauta tiedot uuteen puhelimeen</string>
+    <!-- Käyttöopas. Vaiheet (Palauta tiedot uuteen puhelimeen). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_restore_steps">Napauta **Asetukset**.\nValitse **Varmuuskopiointi ja palautus**.\nValitse **Palauta varmuuskopio**.\nValitse tiedosto ja tarkista päivä sekä projektien, ohjeiden ja tiedostojen määrät.\nValitse **Palauta varmuuskopio**.\nValitse **Korvaa ja palauta**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palauta tiedot uuteen puhelimeen). -->
+    <string name="manual_restore_result">Tarkista palautuksen jälkeen projektit ja mahdollinen keskeneräinen työskentelyistunto.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Palautus epäonnistui). -->
+    <string name="manual_badbackup_title">Palautus epäonnistui</string>
+    <!-- Käyttöopas. Vaiheet (Palautus epäonnistui). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_badbackup_steps">Lue virheilmoitus. Jos varmuuskopio on tehty uudemmalla versiolla, päivitä KnitTools. Jos tila ei riitä, vapauta laitteelta tilaa.\nJos tiedostoa ei voi lukea, tarkista, että se on saatavilla, ja valitse se uudelleen. Valitse toinen varmuuskopio, jos tiedosto on väärä tai vioittunut.\nJos kirjoitus tai palautus epäonnistuu edelleen, säilytä alkuperäinen varmuuskopio ja ota yhteyttä tukeen.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Palautus epäonnistui). -->
+    <string name="manual_badbackup_result">Jos KnitTools ei pysty avaamaan tietojasi ja tarjoaa palautustilaa, onnistunut palautus ottaa varmuuskopion sisällön käyttöön. Vioittunut tietokanta säilyy laitteella.</string>
+    <!-- Käyttöopas. Aiheen otsikko (settings). -->
+    <string name="manual_topic_settings">Asetukset ja tietosuoja</string>
+    <!-- Käyttöopas. Aiheen kuvaus (settings). -->
+    <string name="manual_desc_settings">Kieli, ulkoasu ja tiedon jakaminen</string>
+    <!-- Käyttöopas. Ohjeen otsikko (language). -->
+    <string name="manual_language_title">Sovelluksen kieli</string>
+    <!-- Käyttöopas. Vaiheet (language). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_language_steps">Napauta **Asetukset**.\nValitse **Sovelluksen kieli**.\nValitse haluamasi kieli tai järjestelmän kieli.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (language). -->
+    <string name="manual_language_result">Kieli vaihtuu heti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (theme). -->
+    <string name="manual_theme_title">Vaalea ja tumma teema</string>
+    <!-- Käyttöopas. Vaiheet (theme). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_theme_steps">Napauta **Asetukset**.\nEtsi kohta Teema.\nValitse vaalea tai tumma teema tai seuraa puhelimen asetusta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (theme). -->
+    <string name="manual_theme_result">Voit vaihtaa asetusta milloin tahansa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (feedback). -->
+    <string name="manual_feedback_title">Haptinen palaute</string>
+    <!-- Käyttöopas. Vaiheet (feedback). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_feedback_steps">Napauta **Asetukset**.\nValitse **Haptinen palaute**.\nVaihda kytkimen asentoa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (feedback). -->
+    <string name="manual_feedback_result">Tämä valinta vaikuttaa myös pitkien painallusten värinään.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (awake). -->
+    <string name="manual_awake_title">Pidä näyttö hereillä</string>
+    <!-- Käyttöopas. Vaiheet (awake). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_awake_steps">Napauta **Asetukset**.\nValitse **Pidä näyttö hereillä**.\nVaihda kytkimen asentoa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (awake). -->
+    <string name="manual_awake_result">Sama valinta löytyy laskurin toimintovalikosta.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (units). -->
+    <string name="manual_units_title">Imperiaaliset yksiköt</string>
+    <!-- Käyttöopas. Vaiheet (units). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_units_steps">Napauta **Asetukset**.\nValitse **Käytä imperiaalisia mittayksiköitä**.\nVaihda kytkimen asentoa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (units). -->
+    <string name="manual_units_result">Tarkista laskimen mittayksikkö aina ennen lukujen syöttämistä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (consent). -->
+    <string name="manual_consent_title">Käyttötietojen ja kaatumisraporttien jakaminen</string>
+    <!-- Käyttöopas. Vaiheet (consent). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_consent_steps">Napauta **Asetukset**.\nVieritä kohtaan Tietosuoja.\nOta **Jaa käyttötilastoja** käyttöön tai pois käytöstä.\nOta **Jaa kaatumisraportteja** käyttöön tai pois käytöstä.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (consent). -->
+    <string name="manual_consent_result">Voit sallia tai estää kummankin erikseen. Muutokset tallentuvat heti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (policy). -->
+    <string name="manual_policy_title">Tietosuojaseloste</string>
+    <!-- Käyttöopas. Vaiheet (policy). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_policy_steps">Napauta **Asetukset**.\nValitse **Tietosuojaseloste**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (policy). -->
+    <string name="manual_policy_result">Voit muuttaa tietojen jakamista milloin tahansa asetuksissa.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (support). -->
+    <string name="manual_support_title">Ohje ja tuki</string>
+    <!-- Käyttöopas. Vaiheet (support). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_support_steps">Napauta **Asetukset**.\nTarkista sovelluksen versio sivun alareunasta.\nValitse **Tuki verkossa**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (support). -->
+    <string name="manual_support_result">Verkkotuki avautuu selaimeen. Käyttöopas toimii myös ilman verkkoyhteyttä.</string>
+    <!-- Käyttöopas. Aiheen otsikko (pro). -->
+    <string name="manual_topic_pro">KnitTools Pro</string>
+    <!-- Käyttöopas. Aiheen kuvaus (pro). -->
+    <string name="manual_desc_pro">Maksuttomat ominaisuudet, kokeilu ja ostot</string>
+    <!-- Käyttöopas. Ohjeen otsikko (free). -->
+    <string name="manual_free_title">Aina maksutta</string>
+    <!-- Käyttöopas. Vaiheet (free). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_free_steps">Napauta **Asetukset**.\nValitse **KnitTools Pro**.\nValitse **Katso kaikki ilmaiset ominaisuudet**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (free). -->
+    <string name="manual_free_result">Ilmaisversiossa on yksi työn alla oleva projekti. Valmiiden projektien määrää ei ole rajattu.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (features). -->
+    <string name="manual_features_title">Pron lisäominaisuudet</string>
+    <!-- Käyttöopas. Vaiheet (features). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_features_steps">Napauta **Asetukset**.\nValitse **KnitTools Pro**.\nVertaa maksuttomia ominaisuuksia lisätoimintoihin.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (features). -->
+    <string name="manual_features_result">PRO tarkoittaa lukittua toimintoa ja KOKEILU kokeilun aikana avattua toimintoa. Oppaan lukeminen on ilmaista.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (trial). -->
+    <string name="manual_trial_title">Aloita 14 päivän ilmainen kokeilu</string>
+    <!-- Käyttöopas. Vaiheet (trial). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_trial_steps">Napauta **Asetukset**.\nValitse **KnitTools Pro**.\nAloita kokeilu vain, jos haluat käyttää sen nyt.\nValitse **Aloita 14 päivän ilmainen kokeilu**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (trial). -->
+    <string name="manual_trial_result">Maksutapaa ei tarvita. Kokeilu kestää 14 päivää eikä siitä veloiteta automaattisesti.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (journey). -->
+    <string name="manual_journey_title">Pro-kokeilusi</string>
+    <!-- Käyttöopas. Vaiheet (journey). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_journey_steps">Avaa kokeilun alettua jokin ehdotetuista tehtävistä, kuten toistuvan laskurin lisääminen.\nPalaa takaisin nähdäksesi jäljellä olevat ehdotukset. Aloitusikkuna sulkeutuu, kun suljet sen tai olet kokeillut kaikkia ehdotuksia.\nKokeilun aikana löydät tehtävät myös avaamalla **Asetukset** ja valitsemalla **KnitTools Pro**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (journey). -->
+    <string name="manual_journey_result">Jos sinulla ei ole keskeneräistä työtä, aloita luomalla projekti tai katsomalla viikon kaavio.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (expired). -->
+    <string name="manual_expired_title">Kokeilu päättynyt</string>
+    <!-- Käyttöopas. Vaiheet (expired). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_expired_steps">Napauta **Asetukset**.\nValitse **KnitTools Pro**.\nTarkista jäljellä oleva aika tai kokeilun yhteenveto.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (expired). -->
+    <string name="manual_expired_result">Aiempi sisältö säilyy. Voit muokata sitä, vaikka uusien kohteiden lisääminen edellyttäisi ostoa. Ilman Prota pienoisohjelma ja tilastojen Pro-kaaviot lukittuvat kokeilun päättyessä.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchase). -->
+    <string name="manual_purchase_title">Pron ostaminen</string>
+    <!-- Käyttöopas. Vaiheet (purchase). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchase_steps">Napauta **Asetukset**.\nValitse **KnitTools Pro**.\nTarkista hinta ja mahdollisen tarjouksen päättymisaika. Jos haluat ostaa Pron, napauta painiketta, jossa lukee **Osta Pro hintaan** ja ostoksen hinta. Vahvista ostos Google Playssa.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchase). -->
+    <string name="manual_purchase_result">Kokeilu ei varaa tarjoushintaa. Jos hintaa ei näy, tarkista verkkoyhteys ja yritä myöhemmin uudelleen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (purchases). -->
+    <string name="manual_purchases_title">Palauta ostot</string>
+    <!-- Käyttöopas. Vaiheet (purchases). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_purchases_steps">Tarkista, että Google Playssa on käytössä ostoon käytetty tili.\nNapauta **Asetukset**.\nValitse **Palauta ostot**. Jos sovellus tunnistaa jo ostoksesi, tätä valintaa ei näy Asetuksissa.\nVoit palauttaa ostot myös **KnitTools Pro** -sivun alareunasta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (purchases). -->
+    <string name="manual_purchases_result">Ostot eivät siirry varmuuskopiossa. Jos ostosta ei löydy, tarkista tili ja verkkoyhteys.</string>
+    <!-- Käyttöopas. Aiheen otsikko (faq). -->
+    <string name="manual_topic_faq">Usein kysytyt kysymykset</string>
+    <!-- Käyttöopas. Aiheen kuvaus (faq). -->
+    <string name="manual_desc_faq">Apua ongelmatilanteisiin</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Mihin projekti katosi?). -->
+    <string name="manual_missing_title">Mihin projekti katosi?</string>
+    <!-- Käyttöopas. Vaiheet (Mihin projekti katosi?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_missing_steps">Napauta **Projektit**.\nNapauta otsikkoa avataksesi kansioluettelon.\nValitse **Kaikki projektit**.\nTarkista valikosta **Lisää vaihtoehtoja**, että **Näytä valmiit** on käytössä.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Mihin projekti katosi?). -->
+    <string name="manual_missing_result">Tarkista ensin kansio ja valmiit työt ennen kuin luot uuden projektin.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_title">Miksi lukulinja ei liiku?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi lukulinja ei liiku?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_stuck_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nAvaa projektiin liitetty PDF napauttamalla sen nimeä.\nNapauta yläpalkin lukulinjakuvaketta merkintäpainikkeen vieressä.\nValitse **Jatka seurantaa**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi lukulinja ei liiku?). -->
+    <string name="manual_stuck_result">Ota Seuraa päälaskuria käyttöön, niin lukulinja liikkuu laskurin mukana. Kalibroi laskurin sijainnit kerran, jos kerrokset eivät osu kohdalleen.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_title">Miksi ilmoitusta ei tullut?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi ilmoitusta ei tullut?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_silent_steps">Napauta **Projektit**.\nNapauta projektin nimeä.\nNapauta muistutusta Muistutukset-osiossa.\nTarkista aloituskerros ja mahdollinen toistoväli. Avaa saman projektin laskuri ja tarkista päälaskurin lukema.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi ilmoitusta ei tullut?). -->
+    <string name="manual_silent_result">Hälytys näkyy KnitToolsin laskurissa myös silloin, kun suurempi askel vie lukeman muistutuskerroksen yli. Se ei ole puhelimen ilmoitus.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_title">Miksi tilastot ovat tyhjät?</string>
+    <!-- Käyttöopas. Vaiheet (Miksi tilastot ovat tyhjät?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_empty_steps">Napauta **Tilastot**.\nValitse **Koko ajalta**.\nValitse **Kaikki projektit**.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miksi tilastot ovat tyhjät?). -->
+    <string name="manual_empty_result">Laskurin käyttö yksin ei käynnistä työajan seurantaa. Aloita ja tallenna istunto.</string>
+    <!-- Käyttöopas. Ohjeen otsikko (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_title">Miten korjaan väärän lukeman?</string>
+    <!-- Käyttöopas. Vaiheet (Miten korjaan väärän lukeman?). Rivinvaihto erottaa vaiheet, ** rajaa korostuksen. -->
+    <string name="manual_wrong_steps">Napauta **Projektit**.\nAvaa keskeneräisen työn laskuri jatkamispainikkeesta.\nNapauta keltaista nuolipainiketta (**Peru viimeisin muutos**).\nTarkista askelkoko ennen seuraavaa napautusta.</string>
+    <!-- Käyttöopas. Tulos tai huomautus (Miten korjaan väärän lukeman?). -->
+    <string name="manual_wrong_result">Kumoa peruu viimeisimpiä muutoksia napautus kerrallaan.</string>
+</resources>

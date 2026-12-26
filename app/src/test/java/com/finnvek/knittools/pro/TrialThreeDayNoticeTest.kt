@@ -112,6 +112,18 @@ class TrialThreeDayNoticeTest {
         }
 
     @Test
+    fun `widget trial check observes expiry before the scheduled refresh after sleep`() =
+        runBlocking {
+            val time = TrialClock()
+            val manager = TrialManager(store(), Dispatchers.IO, time)
+            assertEquals(TrialStartResult.Started, manager.startTrial())
+            assertTrue(manager.currentTrialState().isActive)
+            time.advanceDays(14L)
+            assertTrue(manager.trialState.value.isActive)
+            assertFalse(manager.currentTrialState().isActive)
+        }
+
+    @Test
     fun `starting after a pretrial clock correction establishes a fresh rollback baseline`() =
         runBlocking {
             val store = store()

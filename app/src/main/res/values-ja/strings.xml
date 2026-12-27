@@ -1527,4 +1527,8 @@
     <string name="project_yarn_edit_failed">変更を保存できませんでした。下書きは残っています。もう一度お試しください。</string>
     <string name="size_row_tween">小学校高学年</string>
     <string name="pattern_annotation_command_failed">書き込みの変更を保存できませんでした。このメッセージを閉じ、書き込みツールでもう一度お試しください。</string>
+    <string name="pro_demo_code">デモコードを入力</string>
+    <string name="pro_demo_active">Proデモを利用中</string>
+    <string name="pro_demo_exit">Proデモを終了</string>
+    <string name="pro_demo_failed">デモを有効にできませんでした。コードを確認して、もう一度お試しください。</string>
 </resources>

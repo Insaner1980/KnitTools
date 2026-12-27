@@ -296,6 +296,10 @@ private fun ProState.settingsStatusText(): String =
             stringResource(R.string.pro_status_trial_ended)
         }
 
+        ProStatus.DEMO -> {
+            stringResource(R.string.pro_demo_active)
+        }
+
         ProStatus.PRO_PURCHASED -> {
             stringResource(R.string.pro_status_purchased)
         }

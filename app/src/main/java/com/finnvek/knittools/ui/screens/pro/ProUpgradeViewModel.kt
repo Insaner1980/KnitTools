@@ -11,6 +11,7 @@ import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProState
 import com.finnvek.knittools.pro.TrialStartResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +60,10 @@ class ProUpgradeViewModel
                 }
             }
         }
+
+        fun activateDemo(code: String) = viewModelScope.async { proManager.activateDemo(code) }
+
+        fun deactivateDemo() = viewModelScope.async { proManager.deactivateDemo() }
 
         fun retryPurchaseState() = billingManager.refreshPurchasesOnResume()
 

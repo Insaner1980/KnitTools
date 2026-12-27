@@ -152,6 +152,7 @@ fun ProUpgradeScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ProFreeForeverSection()
             if (proStateReady) ProRestoreButton(isRestoring = isRestoring, onRestore = viewModel::restorePurchases)
+            ProDemoControl(proState.status, viewModel::activateDemo, viewModel::deactivateDemo)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
@@ -197,6 +198,10 @@ private fun ProStatusPill(proState: ProState) {
 
             ProStatus.TRIAL_EXPIRED -> {
                 stringResource(R.string.pro_status_trial_ended)
+            }
+
+            ProStatus.DEMO -> {
+                stringResource(R.string.pro_demo_active)
             }
 
             ProStatus.PRO_PURCHASED -> {

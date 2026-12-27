@@ -8,6 +8,7 @@ enum class ProStatus {
     TRIAL_ACTIVE,
     TRIAL_EXPIRED,
     PRO_PURCHASED,
+    DEMO,
 }
 
 enum class ProFeature {
@@ -33,7 +34,7 @@ data class ProState(
     val trialStartTimestamp: Long = 0L,
 ) {
     val hasPermanentAccess: Boolean
-        get() = status == ProStatus.PRO_PURCHASED
+        get() = status == ProStatus.PRO_PURCHASED || status == ProStatus.DEMO
 
     val isPro: Boolean
         get() = hasPermanentAccess || status == ProStatus.TRIAL_ACTIVE

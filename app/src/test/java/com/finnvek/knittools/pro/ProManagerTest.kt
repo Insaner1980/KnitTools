@@ -28,6 +28,8 @@ import org.junit.Test
 class ProManagerTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
+    private fun inactiveDemo(): ProDemoAccess = mockk { every { active } returns MutableStateFlow(false) }
+
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
@@ -42,7 +44,7 @@ class ProManagerTest {
     }
 
     @Test
-    fun `only confirmed Play ownership grants permanent access after the trial`() =
+    fun `without a demo only confirmed Play ownership grants access after the trial`() =
         runTest {
             val ready = MutableStateFlow(false)
             val trial =
@@ -56,7 +58,7 @@ class ProManagerTest {
                     every { purchaseStateReady } returns ready
                     every { purchaseQueryFailed } returns MutableStateFlow(false)
                 }
-            val manager = ProManager(trial, billing)
+            val manager = ProManager(trial, billing, inactiveDemo())
             manager.initialize()
             assertFalse(manager.isPro())
             assertFalse(manager.initialStateReady.value)
@@ -70,6 +72,49 @@ class ProManagerTest {
             purchased.value = false
             assertEquals(ProStatus.TRIAL_EXPIRED, manager.proState.value.status)
             assertFalse(manager.hasFeature(ProFeature.WIDGET))
+        }
+
+    @Test
+    fun `demo opens every feature with an expired trial and unavailable billing and can be exited`() =
+        runTest {
+            val demoEnabled = MutableStateFlow(false)
+            val recordedTrial = MutableStateFlow(TrialState(hasStarted = true))
+            val trial =
+                mockk<TrialManager>(relaxed = true) {
+                    every { trialState } returns recordedTrial
+                }
+            val purchased = MutableStateFlow(false)
+            val billing =
+                mockk<BillingManager> {
+                    every { isProPurchased } returns purchased
+                    every { purchaseStateReady } returns MutableStateFlow(false)
+                    every { purchaseQueryFailed } returns MutableStateFlow(true)
+                }
+            val manager = ProManager(trial, billing, mockk { every { active } returns demoEnabled })
+            manager.initialize()
+            demoEnabled.value = true
+            assertEquals(ProStatus.DEMO, manager.proState.value.status)
+            assertTrue(ProFeature.entries.all { manager.hasFeatureAfterInitialLoad(it) })
+            assertFalse(purchased.value)
+            purchased.value = true
+            assertEquals(ProStatus.PRO_PURCHASED, manager.proState.value.status)
+            val startedAt = currentTime
+            assertTrue(manager.hasFeatureAfterInitialLoad(ProFeature.WIDGET))
+            assertEquals(startedAt, currentTime)
+            every { ProPolicyTestControl.currentPurchased(true) } returns false
+            assertTrue(manager.hasCurrentFeature(ProFeature.UNLIMITED_YARN))
+            purchased.value = false
+            demoEnabled.value = false
+            assertEquals(ProStatus.TRIAL_EXPIRED, manager.proState.value.status)
+            assertFalse(manager.hasFeature(ProFeature.WIDGET))
+            recordedTrial.value = TrialState(hasStarted = true, isActive = true, daysRemaining = 6, startTimestamp = 42L)
+            val beforeDemo = manager.proState.value
+            assertEquals(ProStatus.TRIAL_ACTIVE, beforeDemo.status)
+            demoEnabled.value = true
+            assertEquals(ProStatus.DEMO, manager.proState.value.status)
+            demoEnabled.value = false
+            assertEquals(beforeDemo, manager.proState.value)
+            coVerify(exactly = 0) { trial.startTrial() }
         }
 
     @Test
@@ -93,6 +138,7 @@ class ProManagerTest {
                 ProManager(
                     trial,
                     billing,
+                    inactiveDemo(),
                 )
             manager.initialize()
             assertFalse(manager.initialControlsReady.value)
@@ -130,6 +176,7 @@ class ProManagerTest {
                 ProManager(
                     trial,
                     billing,
+                    inactiveDemo(),
                 )
             manager.initialize()
             val startedAt = currentTime
@@ -150,6 +197,7 @@ class ProManagerTest {
             ProManager(
                 trialManager,
                 billingManager,
+                inactiveDemo(),
             )
 
         manager.initialize()
@@ -168,6 +216,7 @@ class ProManagerTest {
                 ProManager(
                     trialManager,
                     mockk(relaxed = true),
+                    inactiveDemo(),
                 )
 
             val result = manager.startTrial()
@@ -201,6 +250,7 @@ class ProManagerTest {
             ProManager(
                 trialManager,
                 billingManager,
+                inactiveDemo(),
             )
 
         manager.initialize()

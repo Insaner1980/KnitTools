@@ -107,7 +107,8 @@ class ProManagerTest {
             demoEnabled.value = false
             assertEquals(ProStatus.TRIAL_EXPIRED, manager.proState.value.status)
             assertFalse(manager.hasFeature(ProFeature.WIDGET))
-            recordedTrial.value = TrialState(hasStarted = true, isActive = true, daysRemaining = 6, startTimestamp = 42L)
+            recordedTrial.value =
+                TrialState(hasStarted = true, isActive = true, daysRemaining = 6, startTimestamp = 42L)
             val beforeDemo = manager.proState.value
             assertEquals(ProStatus.TRIAL_ACTIVE, beforeDemo.status)
             demoEnabled.value = true

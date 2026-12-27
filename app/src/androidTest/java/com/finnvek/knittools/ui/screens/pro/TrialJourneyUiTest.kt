@@ -34,6 +34,7 @@ import com.finnvek.knittools.ui.components.ProPromptRequest
 import com.finnvek.knittools.ui.components.ProPromptSheet
 import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -78,6 +79,34 @@ class TrialJourneyUiTest {
     private fun resetDemo() {
         assertTrue(runBlocking { manager.deactivateDemo() })
         compose.waitUntil(5_000) { manager.proState.value.status != ProStatus.DEMO }
+    }
+
+    @Test
+    fun editingPendingDemoCodeIgnoresStaleErrorsButStillClosesOnSuccess() {
+        val rejected = CompletableDeferred<Boolean>()
+        val accepted = CompletableDeferred<Boolean>()
+        compose.setContent {
+            KnitToolsTheme {
+                ProDemoControl(
+                    status = ProStatus.TRIAL_NOT_STARTED,
+                    activate = { if (it == "1") rejected else accepted },
+                    deactivate = { error("Unexpected deactivation") },
+                )
+            }
+        }
+        compose.onNodeWithText(app.getString(R.string.pro_demo_code)).performClick()
+        val input = compose.onNode(hasSetTextAction())
+        val confirm = compose.onNodeWithText(app.getString(R.string.confirm))
+        input.performTextInput("1")
+        confirm.performClick()
+        input.performTextClearance()
+        rejected.complete(false)
+        compose.onNodeWithText(app.getString(R.string.pro_demo_failed)).assertDoesNotExist()
+        input.performTextInput("2")
+        confirm.performClick()
+        input.performTextClearance()
+        accepted.complete(true)
+        compose.onNode(isDialog()).assertDoesNotExist()
     }
 
     @Test

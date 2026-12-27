@@ -28,9 +28,9 @@ internal fun ProDemoControl(
 ) {
     if (status == ProStatus.PRO_PURCHASED) return
     val scope = rememberCoroutineScope()
-    var open by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
     val active = status == ProStatus.DEMO
+    var open by remember(active) { mutableStateOf(false) }
+    var failed by remember(active) { mutableStateOf(false) }
     val action = stringResource(if (active) R.string.pro_demo_exit else R.string.pro_demo_code)
     TextButton(colors = actionTextButtonColors(), onClick = {
         failed = false
@@ -59,9 +59,10 @@ internal fun ProDemoControl(
                     dialogScope.launch {
                         try {
                             val accepted = activate(submittedCode).await()
-                            if (open && code.text.toString() == submittedCode) {
-                                failed = !accepted
-                                if (accepted) open = false
+                            if (accepted) {
+                                open = false
+                            } else if (open && code.text.toString() == submittedCode) {
+                                failed = true
                             }
                         } finally {
                             pending = false

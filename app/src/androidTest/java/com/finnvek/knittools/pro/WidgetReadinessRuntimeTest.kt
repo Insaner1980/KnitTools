@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import com.finnvek.knittools.App
 import com.finnvek.knittools.billing.BillingManager
+import com.finnvek.knittools.repository.MemoryOnboardingPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -72,6 +73,7 @@ class WidgetReadinessRuntimeTest {
         val app = ApplicationProvider.getApplicationContext<App>()
         // Do not initialize a BillingClient: its real response would race the synthetic delay.
         val billing = BillingManager(app, CoroutineScope(Dispatchers.Main.immediate))
-        return ProManager(TrialManager(app, Dispatchers.IO), billing).also { it.initialize() }
+        val demo = ProDemoAccess(MemoryOnboardingPreferences(), "unused")
+        return ProManager(TrialManager(app, Dispatchers.IO), billing, demo).also { it.initialize() }
     }
 }

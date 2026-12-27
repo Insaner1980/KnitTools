@@ -13,11 +13,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
 import com.finnvek.knittools.R
+import com.finnvek.knittools.pro.ProDemoAccess
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.pro.ProPolicyTestControl
@@ -31,9 +34,12 @@ import com.finnvek.knittools.ui.components.ProPromptRequest
 import com.finnvek.knittools.ui.components.ProPromptSheet
 import com.finnvek.knittools.ui.components.ProPromptSource
 import com.finnvek.knittools.ui.theme.KnitToolsTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,6 +60,7 @@ class TrialJourneyUiTest {
         org.junit.Assume.assumeTrue(ProPolicyTestControl.isActive)
         ProPolicyTestControl.reset()
         setTestProStatus(ProStatus.TRIAL_NOT_STARTED)
+        resetDemo()
     }
 
     @After
@@ -61,12 +68,53 @@ class TrialJourneyUiTest {
         testScope.cancel()
         store.clear()
         if (ProPolicyTestControl.isActive) {
-            ProPolicyTestControl.reset()
+            try {
+                resetDemo()
+            } finally {
+                ProPolicyTestControl.reset()
+            }
         }
     }
 
+    private fun resetDemo() {
+        assertTrue(runBlocking { manager.deactivateDemo() })
+        compose.waitUntil(5_000) { manager.proState.value.status != ProStatus.DEMO }
+    }
+
     @Test
-    fun proPageDoesNotAcceptLocalCodes() {
+    fun editingPendingDemoCodeIgnoresStaleErrorsButStillClosesOnSuccess() {
+        val rejected = CompletableDeferred<Boolean>()
+        val accepted = CompletableDeferred<Boolean>()
+        compose.setContent {
+            KnitToolsTheme {
+                ProDemoControl(
+                    status = ProStatus.TRIAL_NOT_STARTED,
+                    activate = { if (it == "1") rejected else accepted },
+                    deactivate = { error("Unexpected deactivation") },
+                )
+            }
+        }
+        compose.onNodeWithText(app.getString(R.string.pro_demo_code)).performClick()
+        val input = compose.onNode(hasSetTextAction())
+        val confirm = compose.onNodeWithText(app.getString(R.string.confirm))
+        input.performTextInput("1")
+        confirm.performClick()
+        input.performTextClearance()
+        rejected.complete(false)
+        compose.onNodeWithText(app.getString(R.string.pro_demo_failed)).assertDoesNotExist()
+        input.performTextInput("2")
+        confirm.performClick()
+        input.performTextClearance()
+        accepted.complete(true)
+        compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun demoCodeUnlocksRealFeaturesAndExitsWithoutRecordingAPurchase() {
+        val codeFile = File(app.noBackupFilesDir, "test-demo-code")
+        org.junit.Assume.assumeTrue("Run with a private demo credential fixture", codeFile.isFile)
+        val code = codeFile.readText().trim()
+        assertTrue(codeFile.delete())
         val viewModel = ProUpgradeViewModel(manager, app.billingManager.get(), TrialJourneyCoordinator())
         store.put("upgrade", viewModel)
         compose.setContent {
@@ -78,7 +126,19 @@ class TrialJourneyUiTest {
                 )
             }
         }
-        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.pro_demo_code)).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("0".repeat(32))
+        compose.onNodeWithText(app.getString(R.string.confirm)).performClick()
+        compose.onNodeWithText(app.getString(R.string.pro_demo_failed)).assertExists()
+        assertTrue(!manager.isPro())
+        compose.onNode(hasSetTextAction()).performTextClearance()
+        compose.onNode(hasSetTextAction()).performTextInput(code)
+        compose.onNodeWithText(app.getString(R.string.confirm)).performClick()
+        compose.waitUntil(5_000) { manager.proState.value.status == ProStatus.DEMO }
+        assertTrue(ProFeature.entries.all(manager::hasFeature))
+        assertTrue(kotlinx.coroutines.runBlocking { ProDemoAccess(app).active.first() })
+        compose.onNodeWithText(app.getString(R.string.pro_demo_exit)).performScrollTo().performClick()
+        compose.waitUntil(5_000) { manager.proState.value.status == ProStatus.TRIAL_NOT_STARTED }
         assertTrue(!manager.hasFeature(ProFeature.WIDGET))
     }
 
@@ -87,7 +147,7 @@ class TrialJourneyUiTest {
         val coordinator = TrialJourneyCoordinator()
         val trialManager = TrialManager(app, Dispatchers.IO, applicationScope = testScope)
         val billingManager = app.billingManager.get()
-        val delayedManager = ProManager(trialManager, billingManager, testScope)
+        val delayedManager = ProManager(trialManager, billingManager, ProDemoAccess(app), testScope)
         val viewModel = ProPromptViewModel(delayedManager, trialManager, coordinator, billingManager)
         store.put("prompt", viewModel)
         val visible = mutableStateOf(true)

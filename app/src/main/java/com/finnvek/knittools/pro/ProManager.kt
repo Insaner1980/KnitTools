@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -25,6 +26,7 @@ class ProManager
     constructor(
         private val trialManager: TrialManager,
         private val billingManager: BillingManager,
+        private val demoAccess: ProDemoAccess,
         @param:ApplicationScope private val scope: CoroutineScope =
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     ) {
@@ -34,6 +36,9 @@ class ProManager
         val initialStateReady: StateFlow<Boolean> = _initialStateReady.asStateFlow()
         private val _initialControlsReady = MutableStateFlow(false)
         val initialControlsReady: StateFlow<Boolean> = _initialControlsReady.asStateFlow()
+
+        @Volatile
+        private var currentDemoActive = false
 
         private var initialized = false
 
@@ -53,13 +58,14 @@ class ProManager
                         ProPolicyTestControl.purchased(billingManager.isProPurchased),
                         ProPolicyTestControl.purchaseStateReady(billingManager.purchaseStateReady),
                         billingManager.purchaseQueryFailed,
-                    ) { trial, isPurchased, purchaseStateReady, purchaseQueryFailed ->
-                        val state = resolveProState(trial, isPurchased)
+                        demoAccess.active.onEach { currentDemoActive = it },
+                    ) { trial, isPurchased, purchaseStateReady, purchaseQueryFailed, demoActive ->
+                        val state = resolveProState(trial, isPurchased, demoActive)
                         val entitlementAvailable = trial.isAvailable || isPurchased
                         Triple(
                             state,
-                            entitlementAvailable && purchaseStateReady,
-                            entitlementAvailable && (purchaseStateReady || purchaseQueryFailed),
+                            demoActive || (entitlementAvailable && purchaseStateReady),
+                            demoActive || (entitlementAvailable && (purchaseStateReady || purchaseQueryFailed)),
                         )
                     }.collect { (state, purchaseStateReady, controlsReady) ->
                         _proState.value = state
@@ -79,6 +85,7 @@ class ProManager
         private fun resolveProState(
             trial: TrialState,
             isPurchased: Boolean,
+            demoActive: Boolean,
         ): ProState =
             when {
                 isPurchased -> {
@@ -87,6 +94,10 @@ class ProManager
                         trialDaysRemaining = 0,
                         trialStartTimestamp = trial.startTimestamp,
                     )
+                }
+
+                demoActive -> {
+                    ProState(status = ProStatus.DEMO)
                 }
 
                 trial.isActive -> {
@@ -118,6 +129,7 @@ class ProManager
             resolveProState(
                 ProPolicyTestControl.currentTrialState(trial),
                 ProPolicyTestControl.currentPurchased(billingManager.isProPurchased.value),
+                currentDemoActive,
             )
 
         suspend fun startTrial(): TrialStartResult =
@@ -138,7 +150,9 @@ class ProManager
         suspend fun featureAccessAfterInitialLoad(feature: ProFeature): ProActionAccess {
             withTimeoutOrNull(INITIAL_STATE_WAIT_TIMEOUT_MS) {
                 initialStateReady.first { it }
-                if (!ProPolicyTestControl.currentPurchaseStateReady(billingManager.purchaseStateReady.value)) {
+                if (!currentDemoActive &&
+                    !ProPolicyTestControl.currentPurchaseStateReady(billingManager.purchaseStateReady.value)
+                ) {
                     ProPolicyTestControl.purchaseStateReady(billingManager.purchaseStateReady).first { it }
                 }
             }
@@ -164,6 +178,10 @@ class ProManager
             proState
                 .map { it.hasFeature(feature) }
                 .distinctUntilChanged()
+
+        suspend fun activateDemo(code: String): Boolean = demoAccess.activate(code)
+
+        suspend fun deactivateDemo(): Boolean = demoAccess.deactivate()
 
         fun isPro(): Boolean = _proState.value.isPro
 

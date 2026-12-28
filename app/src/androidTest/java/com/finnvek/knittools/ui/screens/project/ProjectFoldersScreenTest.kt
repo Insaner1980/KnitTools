@@ -2,8 +2,6 @@ package com.finnvek.knittools.ui.screens.project
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.view.View
-import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -99,8 +97,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class ProjectFoldersScreenTest {
@@ -1031,31 +1027,5 @@ class ProjectFoldersScreenTest {
                     .compress(Bitmap.CompressFormat.PNG, 100, output),
             )
         }
-    }
-
-    private fun awaitCommittedFrame(instrumentation: android.app.Instrumentation) {
-        var frameCommitted: CountDownLatch? = null
-        instrumentation.runOnMainSync {
-            val roots =
-                WindowInspector
-                    .getGlobalWindowViews()
-                    .filter { view ->
-                        view.isAttachedToWindow &&
-                            view.windowVisibility == View.VISIBLE &&
-                            view.isHardwareAccelerated &&
-                            view.viewTreeObserver.isAlive
-                    }
-            if (roots.isNotEmpty()) {
-                val latch = CountDownLatch(roots.size)
-                frameCommitted = latch
-                roots.forEach { view ->
-                    view.viewTreeObserver.registerFrameCommitCallback { latch.countDown() }
-                    view.invalidate()
-                }
-            }
-        }
-        val latch = frameCommitted
-        assertTrue("Expected an attached hardware-rendered window root", latch != null)
-        assertEquals(true, requireNotNull(latch).await(5, TimeUnit.SECONDS))
     }
 }

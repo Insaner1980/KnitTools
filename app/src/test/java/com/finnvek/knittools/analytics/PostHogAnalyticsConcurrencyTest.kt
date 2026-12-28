@@ -1,5 +1,3 @@
-@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
-
 package com.finnvek.knittools.analytics
 
 import androidx.lifecycle.LifecycleOwner

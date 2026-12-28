@@ -307,7 +307,9 @@ class PatternViewerViewModel
 
         fun handleDocumentAddResult(result: ProjectDocumentMutationResult) {
             if (result !is ProjectDocumentMutationResult.Added) {
-                documentOperationState.setDocumentError(result.documentError() ?: ProjectDocumentError.STALE_ACTION)
+                documentOperationState.setDocumentError(
+                    result.toProjectDocumentError() ?: ProjectDocumentError.STALE_ACTION,
+                )
             }
         }
 
@@ -564,7 +566,7 @@ private fun MutableStateFlow<ProjectDocumentOperationState>.publishMutationResul
     onSuccess: (ProjectDocumentMutationResult) -> Unit,
     onUnavailable: () -> Unit,
 ) {
-    when (val error = result.documentError()) {
+    when (val error = result.toProjectDocumentError()) {
         null -> onSuccess(result)
         ProjectDocumentError.UNAVAILABLE -> onUnavailable()
         else -> setDocumentError(error)
@@ -575,7 +577,7 @@ private fun MutableStateFlow<ProjectDocumentOperationState>.setDocumentError(err
     update { it.copy(error = error) }
 }
 
-private fun ProjectDocumentMutationResult.documentError(): ProjectDocumentError? =
+internal fun ProjectDocumentMutationResult.toProjectDocumentError(): ProjectDocumentError? =
     when (this) {
         is ProjectDocumentMutationResult.Added,
         ProjectDocumentMutationResult.PrimaryChanged,

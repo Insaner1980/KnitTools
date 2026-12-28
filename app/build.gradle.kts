@@ -655,6 +655,11 @@ androidComponents {
         }
     }
     onVariants(selector().withBuildType("debug")) { variant ->
+        // The MockK test agent ships pre-stripped for every ABI.
+        variant.deviceTests.values.forEach { test ->
+            test.packaging.jniLibs.keepDebugSymbols
+                .add("**/libmockkjvmtiagent.so")
+        }
         val buildConfigFields =
             variant.buildConfigFields
                 ?: error("Debug BuildConfig -kenttiä ei voi määrittää, koska BuildConfig ei ole käytössä.")
@@ -1225,7 +1230,6 @@ dependencies {
     implementation(composeBom)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.animation)
@@ -1239,13 +1243,12 @@ dependencies {
 
     // Lifecycle
     implementation(libs.lifecycle.process)
-    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.runtime)
     implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(libs.lifecycle.viewmodel)
 
     // Room
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
     // Hilt
@@ -1327,5 +1330,6 @@ dependencies {
     androidTestImplementation(libs.window.testing)
     androidTestImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.mockk.android)
     debugImplementation(libs.compose.ui.test.manifest)
 }

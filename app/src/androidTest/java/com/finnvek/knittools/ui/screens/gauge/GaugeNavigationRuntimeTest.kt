@@ -22,6 +22,7 @@ import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import com.finnvek.knittools.data.local.KnitToolsDatabase
 import com.finnvek.knittools.domain.model.MainCounterChange
 import com.finnvek.knittools.repository.CounterRepository
+import com.finnvek.knittools.ui.isCheckedCompat
 import com.finnvek.knittools.widget.WidgetEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
@@ -285,7 +286,7 @@ class GaugeNavigationRuntimeTest {
         scrollToText(text(selectorResource))
         val option = scrollToText(text(optionResource))
         // Valitulla RadioButton-vaihtoehdolla ei ole klikkaustoimintoa, joten valmiiksi valittua ei napauteta.
-        if (generateSequence(option) { it.parent }.none { it.isChecked }) clickText(text(optionResource))
+        if (generateSequence(option) { it.parent }.none { it.isCheckedCompat }) clickText(text(optionResource))
     }
 
     private fun assertAdjustmentSelected() {
@@ -301,8 +302,10 @@ class GaugeNavigationRuntimeTest {
             } else {
                 // Alanavigaation välilehti on selected; segmenttivalitsimen RadioButton-vaihtoehto on checked.
                 var node: AccessibilityNodeInfo? = candidate
-                while (node != null && !node.isSelected && !node.isChecked && !node.isClickable) node = node.parent
-                node?.isSelected == true || node?.isChecked == true
+                while (node != null && !node.isSelected && !node.isCheckedCompat && !node.isClickable) {
+                    node = node.parent
+                }
+                node?.isSelected == true || node?.isCheckedCompat == true
             }
         }
     }

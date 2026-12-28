@@ -730,19 +730,6 @@ internal object PatternDocumentFiles {
         return pdfName.truncatePdfFileName()
     }
 
-    fun writeUniquePdf(
-        directory: File,
-        fileName: String,
-        write: (File) -> Unit,
-    ): File? =
-        try {
-            writeUniquePdfOrThrow(directory, fileName, write = write)
-        } catch (failure: CancellationException) {
-            throw failure
-        } catch (_: Exception) {
-            null
-        }
-
     inline fun writeUniquePdfOrThrow(
         directory: File,
         fileName: String,

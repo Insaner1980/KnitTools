@@ -6,24 +6,16 @@ import org.junit.Test
 
 class ReadingLinePersistenceSourceTest {
     @Test
-    fun `counter repository persists clamped reading line state through active document`() {
-        val repository = ProjectSourceFiles.read(REPOSITORY)
-
-        assertTrue(repository.contains("suspend fun updateReadingLine("))
-        assertTrue(repository.contains("val sanitizedYFraction ="))
-        assertTrue(repository.contains("sanitizeReadingLineYFraction(yFraction)"))
-        assertTrue(repository.contains("projectDocumentRepository.getActiveDocument(id)"))
-        assertTrue(repository.contains("projectDocumentRepository.updateViewerStateInTransaction("))
-    }
-
-    @Test
     fun `project document dao has focused viewer state update query`() {
         val dao = ProjectSourceFiles.read(DAO)
 
-        assertTrue(dao.contains("UPDATE project_documents SET"))
-        assertTrue(dao.contains("readingLineEnabled = :readingLineEnabled,"))
-        assertTrue(dao.contains("readingLineYFraction = :readingLineYFraction,"))
-        assertTrue(dao.contains("suspend fun updateViewerState("))
+        val declaration = "suspend fun updateViewerState("
+        assertTrue(dao.contains(declaration))
+        val query = dao.substringBefore(declaration).substringAfterLast("@Query(")
+        assertTrue(query.contains("UPDATE project_documents SET"))
+        assertTrue(query.contains("readingLineEnabled = :readingLineEnabled,"))
+        assertTrue(query.contains("readingLineYFraction = :readingLineYFraction,"))
+        assertTrue(query.contains("WHERE id = :documentId AND projectId = :projectId"))
     }
 
     @Test
@@ -37,7 +29,6 @@ class ReadingLinePersistenceSourceTest {
     }
 
     private companion object {
-        const val REPOSITORY = "app/src/main/java/com/finnvek/knittools/repository/CounterRepository.kt"
         const val DAO = "app/src/main/java/com/finnvek/knittools/data/local/ProjectDocumentDao.kt"
         const val VIEW_MODEL = "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt"
     }

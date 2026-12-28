@@ -121,9 +121,7 @@ class InAppUpdateManager
             }
         }
 
-        fun onUpdateFlowResult(
-            @Suppress("UNUSED_PARAMETER") resultCode: Int,
-        ) {
+        fun onUpdateFlowResult() {
             updateFlowInProgress = false
         }
 

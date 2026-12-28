@@ -529,8 +529,6 @@ class ProgressPhotoRepositoryDomainApiTest {
 
         override suspend fun getAllPhotosOnce(): List<ProgressPhotoEntity> = progressPhotos.toList()
 
-        override fun getAllPhotoCount(): Flow<Int> = flowOf(progressPhotos.size)
-
         override suspend fun getPhotoCountsByProjectIds(projectIds: List<Long>): List<ProjectPhotoCount> {
             lastCountProjectIds = projectIds
             return progressPhotos

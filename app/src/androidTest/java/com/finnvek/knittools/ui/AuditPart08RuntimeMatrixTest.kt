@@ -933,7 +933,7 @@ class AuditPart08RuntimeMatrixTest {
             nodes().any { node ->
                 node.isVisibleToUser &&
                     matches(node, s("pattern_annotation_tool_highlighter")) &&
-                    generateSequence(node) { it.parent }.any { it.isSelected || it.isChecked }
+                    generateSequence(node) { it.parent }.any { it.isSelected || it.isCheckedCompat }
             }
         }
         assertEquals(bookmarkY, round2PatternControlBounds("pattern_bookmarks").centerY())
@@ -1293,7 +1293,7 @@ class AuditPart08RuntimeMatrixTest {
         listOf("measurement_per_10cm", "enter_directly").forEach { name ->
             seek(s(name))
             val option = nodes().first { it.isVisibleToUser && matches(it, s(name)) }
-            if (generateSequence(option) { it.parent }.none { it.isChecked || it.isSelected }) tap(name)
+            if (generateSequence(option) { it.parent }.none { it.isCheckedCompat || it.isSelected }) tap(name)
         }
         listOf(
             "measurement_actual_stitches" to "22",

@@ -15,7 +15,6 @@ import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.repository.ProjectDocumentRepository
 import com.finnvek.knittools.repository.ProjectFolderRepository
 import com.finnvek.knittools.repository.SavedPatternRepository
-import com.finnvek.knittools.repository.YarnCardRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -31,13 +30,12 @@ import org.junit.Before
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ProjectListViewModelFixture {
-    private val viewModels = ViewModelStore()
+    protected val viewModels = ViewModelStore()
     private var modelIndex = 0
     protected val testDispatcher = UnconfinedTestDispatcher()
 
     protected lateinit var repository: CounterRepository
     protected lateinit var proManager: ProManager
-    protected lateinit var yarnCardRepository: YarnCardRepository
     protected lateinit var photoRepository: ProgressPhotoRepository
     protected lateinit var savedPatternRepository: SavedPatternRepository
     protected lateinit var projectDocumentRepository: ProjectDocumentRepository
@@ -61,7 +59,6 @@ abstract class ProjectListViewModelFixture {
                 com.finnvek.knittools.pro
                     .ProState(),
             )
-        yarnCardRepository = mockk(relaxed = true)
         photoRepository = mockk(relaxed = true)
         every { photoRepository.observeLatestPhotoUris() } returns flowOf(emptyMap())
         savedPatternRepository = mockk(relaxed = true)

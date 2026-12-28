@@ -361,7 +361,6 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
                 )
             every { preferencesManager.preferences } returns flowOf(AppPreferences())
             every { repository.getActiveProjects(ProjectSortOrder.UPDATED) } returns flowOf(listOf(project))
-            coEvery { photoRepository.getPhotoCountsByProjectIds(listOf(project.id)) } returns emptyMap()
 
             val vm = createViewModel()
 
@@ -376,7 +375,7 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
                     mainCounterLabelType = project.mainCounterLabelType,
                     mainCounterCustomLabel = project.mainCounterCustomLabel,
                 ),
-                vm.continueKnittingProject.value,
+                vm.content.value.continueKnitting,
             )
             coVerify(exactly = 0) { repository.getTotalMinutesForProject(any()) }
         }
@@ -393,8 +392,6 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
                         CounterProject(id = 3L, name = "Huivi", linkedPatternId = 9L, patternName = "Tallennettu"),
                     ),
                 )
-            coEvery { photoRepository.getPhotoCountsByProjectIds(listOf(1L, 2L, 3L)) } returns emptyMap()
-            coEvery { yarnCardRepository.getCards(any()) } returns emptyList()
             coEvery { savedPatternRepository.getByIds(listOf(7L, 8L)) } returns
                 listOf(
                     savedPattern(7L, "Palmikot"),
@@ -417,8 +414,6 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
             every { projectDocumentRepository.observeDocuments(listOf(1L)) } returns
                 flowOf(mapOf(1L to listOf(projectDocument())))
             coEvery { projectDocumentRepository.isAvailable(any()) } returns true
-            coEvery { photoRepository.getPhotoCountsByProjectIds(listOf(1L)) } returns emptyMap()
-            coEvery { yarnCardRepository.getCards(any()) } returns emptyList()
 
             val vm = createViewModel()
 
@@ -434,21 +429,20 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
             every { preferencesManager.preferences } returns preferences
             every { repository.getActiveProjects(ProjectSortOrder.UPDATED) } returns flowOf(emptyList())
             every { repository.getCompletedProjects(ProjectSortOrder.UPDATED) } returns flowOf(listOf(completedProject))
-            coEvery { photoRepository.getPhotoCountsByProjectIds(emptyList()) } returns emptyMap()
 
             val vm = createViewModel()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                vm.completedProjects.collect()
+                vm.content.collect()
             }
             runCurrent()
 
-            assertEquals(emptyList<CounterProject>(), vm.completedProjects.value)
+            assertEquals(emptyList<CounterProject>(), vm.content.value.completed)
             verify(exactly = 0) { repository.getCompletedProjects(any()) }
 
             preferences.value = AppPreferences(showCompletedProjects = true)
             runCurrent()
 
-            assertEquals(listOf(completedProject), vm.completedProjects.value)
+            assertEquals(listOf(completedProject), vm.content.value.completed)
             verify(exactly = 1) { repository.getCompletedProjects(ProjectSortOrder.UPDATED) }
         }
 
@@ -462,7 +456,7 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
             every { repository.getActiveProjects(ProjectSortOrder.UPDATED) } returns flowOf(listOf(active))
             every { repository.getCompletedProjects(ProjectSortOrder.UPDATED) } returns flowOf(listOf(completed))
             val vm = createViewModel()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.completedProjects.collect() }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.content.collect() }
 
             vm.enterMultiSelectMode()
             vm.selectAllProjects()
@@ -484,7 +478,7 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
             coEvery { repository.completeProjectWithSessionChoice(any(), any()) } returns
                 ProjectCompletionResult.Completed
             val vm = createViewModel()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.completedProjects.collect() }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.content.collect() }
 
             vm.enterMultiSelectMode(1L)
             vm.toggleProjectSelection(2L)

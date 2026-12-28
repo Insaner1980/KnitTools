@@ -69,12 +69,6 @@ class YarnCardRepository
 
         suspend fun getCard(id: Long): YarnCard? = dao.getCard(id)?.toDomain()
 
-        suspend fun getCards(ids: List<Long>): List<YarnCard> =
-            ids
-                .distinctSqliteQueryChunks()
-                .flatMap { chunk -> dao.getCards(chunk) }
-                .map { it.toDomain() }
-
         suspend fun saveCard(card: YarnCard): Long? {
             if (card.id == 0L) awaitNewCardAccess()
             return transactionRunner.run {

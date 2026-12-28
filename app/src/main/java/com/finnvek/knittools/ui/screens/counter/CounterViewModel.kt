@@ -1244,9 +1244,7 @@ class CounterViewModel
                     is StartSessionResult.Started,
                     StartSessionResult.ProjectCompleted,
                     StartSessionResult.ProjectMissing,
-                    -> {
-                        Unit
-                    }
+                    -> {}
 
                     StartSessionResult.PersistenceFailure -> {
                         showWorkSessionError(R.string.work_session_could_not_start) {
@@ -1409,9 +1407,7 @@ class CounterViewModel
                         refreshRejectedStopSummary(summary, active, selectionVersion)
                     }
 
-                    StopSessionResult.Discarded -> {
-                        Unit
-                    }
+                    StopSessionResult.Discarded -> {}
 
                     StopSessionResult.PersistenceFailure -> {
                         showWorkSessionError(R.string.work_session_could_not_save) { saveStoppedWorkSession(summary) }
@@ -1492,9 +1488,7 @@ class CounterViewModel
 
                     is StopSessionResult.NeedsRecoveryReview,
                     is StopSessionResult.Saved,
-                    -> {
-                        Unit
-                    }
+                    -> {}
 
                     StopSessionResult.PersistenceFailure -> {
                         showWorkSessionError(R.string.work_session_could_not_discard) {
@@ -1502,9 +1496,7 @@ class CounterViewModel
                         }
                     }
 
-                    StopSessionResult.HistoryLimitReached -> {
-                        Unit
-                    }
+                    StopSessionResult.HistoryLimitReached -> {}
                 }
             }
         }
@@ -1604,19 +1596,7 @@ class CounterViewModel
                     )
                 ) {
                     is RecoveryResolutionResult.Continued -> {
-                        _uiState.update {
-                            if (
-                                it.activeSession == null ||
-                                (
-                                    it.activeSession.sessionToken == active.sessionToken &&
-                                        it.activeSession.recoveryIntervalToken == intervalToken
-                                )
-                            ) {
-                                it.copy(showSessionRecoveryPrompt = false)
-                            } else {
-                                it
-                            }
-                        }
+                        closeResolvedRecoveryPrompt(active, intervalToken)
                     }
 
                     RecoveryResolutionResult.InvalidDuration -> {
@@ -1633,15 +1613,11 @@ class CounterViewModel
                         }
                     }
 
-                    RecoveryResolutionResult.HistoryLimitReached -> {
-                        Unit
-                    }
+                    RecoveryResolutionResult.HistoryLimitReached -> {}
 
                     is RecoveryResolutionResult.DiscardedAndStopped,
                     is RecoveryResolutionResult.EditedAndStopped,
-                    -> {
-                        Unit
-                    }
+                    -> {}
                 }
             }
         }
@@ -1683,9 +1659,7 @@ class CounterViewModel
                     is RecoveryResolutionResult.Continued,
                     is RecoveryResolutionResult.EditedAndStopped,
                     RecoveryResolutionResult.InvalidDuration,
-                    -> {
-                        Unit
-                    }
+                    -> {}
                 }
             }
         }
@@ -1695,6 +1669,13 @@ class CounterViewModel
             intervalToken: String,
         ) {
             loadTotalSessionMinutes(active.projectId)
+            closeResolvedRecoveryPrompt(active, intervalToken)
+        }
+
+        private fun closeResolvedRecoveryPrompt(
+            active: ActiveWorkSession,
+            intervalToken: String,
+        ) {
             _uiState.update {
                 if (
                     it.activeSession == null ||
@@ -1755,9 +1736,7 @@ class CounterViewModel
 
                     is RecoveryResolutionResult.Continued,
                     is RecoveryResolutionResult.DiscardedAndStopped,
-                    -> {
-                        Unit
-                    }
+                    -> {}
                 }
             }
         }
@@ -1860,9 +1839,7 @@ class CounterViewModel
                     }
                 }
 
-                ProjectCompletionResult.ProjectUnavailable -> {
-                    Unit
-                }
+                ProjectCompletionResult.ProjectUnavailable -> {}
 
                 ProjectCompletionResult.HistoryLimitReached -> {
                     showWorkSessionError(R.string.work_session_history_full)
@@ -2109,9 +2086,7 @@ class CounterViewModel
                     }
                 }
 
-                ProjectDeletionResult.ProjectUnavailable -> {
-                    Unit
-                }
+                ProjectDeletionResult.ProjectUnavailable -> {}
 
                 ProjectDeletionResult.PersistenceFailure -> {
                     showWorkSessionError(R.string.work_session_could_not_discard) { deleteProject(id) }
@@ -2153,24 +2128,11 @@ class CounterViewModel
 
         fun increment() {
             val state = _uiState.value
-            state.projectId ?: return
-            // CPD-OFF: Ruudun paikallinen Compose-rakenne pidetaan vastuun yhteydessa.
+            val projectId = state.projectId ?: return
             val updatedCounter = CounterLogic.increment(state.counter)
             analytics.track(UsageEvent.COUNTER_INCREMENTED)
-            if (updatedCounter.count == state.counter.count) return
-            if (state.counter.stepSize > 1) {
-                _stepFeedback.tryEmit(
-                    MainCounterStepFeedback(
-                        state.projectId,
-                        updatedCounter.count - state.counter.count,
-                    ),
-                )
-            }
-            val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
+            if (!applyLocalCounterChange(projectId, state, updatedCounter)) return
             persistCount(MainCounterChange.Increment)
-            // CPD-ON
         }
 
         fun dismissReadingLineNotice() {
@@ -2222,27 +2184,14 @@ class CounterViewModel
             }
         }
 
-        // CPD-OFF: Laskuritoiminnon paikallinen tila- ja tallennusketju pidetaan yhtenaisena.
         fun decrement() {
             val state = _uiState.value
-            state.projectId ?: return
+            val projectId = state.projectId ?: return
             val updatedCounter = CounterLogic.decrement(state.counter)
             analytics.track(UsageEvent.COUNTER_DECREMENTED)
-            if (updatedCounter.count == state.counter.count) return
-            if (state.counter.stepSize > 1) {
-                _stepFeedback.tryEmit(
-                    MainCounterStepFeedback(
-                        state.projectId,
-                        updatedCounter.count - state.counter.count,
-                    ),
-                )
-            }
-            val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
+            if (!applyLocalCounterChange(projectId, state, updatedCounter)) return
             persistCount(MainCounterChange.Decrement)
         }
-        // CPD-ON
 
         fun undo() {
             analytics.track(UsageEvent.COUNTER_UNDO_REQUESTED)
@@ -2305,21 +2254,26 @@ class CounterViewModel
 
         fun reset() {
             val state = _uiState.value
-            state.projectId ?: return
+            val projectId = state.projectId ?: return
             val updatedCounter = CounterLogic.reset(state.counter)
-            if (updatedCounter.count == state.counter.count) return
-            if (state.counter.stepSize > 1) {
-                _stepFeedback.tryEmit(
-                    MainCounterStepFeedback(
-                        state.projectId,
-                        updatedCounter.count - state.counter.count,
-                    ),
-                )
-            }
-            val resetStitch = state.stitchTrackingEnabled && updatedCounter.count != state.counter.count
-            _uiState.update { it.withCounterChange(updatedCounter, resetStitch, confirmedCount = null) }
-            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
+            if (!applyLocalCounterChange(projectId, state, updatedCounter)) return
             persistCount(MainCounterChange.Reset)
+        }
+
+        private fun applyLocalCounterChange(
+            projectId: Long,
+            state: CounterUiState,
+            updatedCounter: CounterState,
+        ): Boolean {
+            if (updatedCounter.count == state.counter.count) return false
+            if (state.counter.stepSize > 1) {
+                _stepFeedback.tryEmit(MainCounterStepFeedback(projectId, updatedCounter.count - state.counter.count))
+            }
+            _uiState.update {
+                it.withCounterChange(updatedCounter, resetStitch = state.stitchTrackingEnabled, confirmedCount = null)
+            }
+            syncRepeatSectionCounters(updatedCounter.count, state.projectCounters, persist = false)
+            return true
         }
 
         fun incrementSecondary() {

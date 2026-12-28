@@ -684,7 +684,6 @@ Source: [OnboardingDimens.kt](app/src/main/java/com/finnvek/knittools/ui/theme/O
 | `JourneyDemoUndoSize` | `48.dp` |
 | `JourneyDemoUndoTouchSize` | `56.dp` |
 | `DemoPatternRowGap` | `20.dp` |
-| `JourneyDemoCounterSize` | `80.dp` |
 | `JourneySectionGap` | `24.dp` |
 | `ShortContentHeight` | `480.dp` |
 | `ShortSectionGap` | `12.dp` |

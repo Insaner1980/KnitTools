@@ -139,7 +139,11 @@ class ProjectFoldersViewModelTest {
             vm.selectFolder(ProjectFolderFilter.Unfiled)
             assertEquals(listOf(4L), vm.activeProjects.value.map(CounterProject::id))
             vm.toggleShowCompleted()
-            assertEquals(listOf(7L), vm.completedProjects.value.map(CounterProject::id))
+            assertEquals(
+                listOf(7L),
+                vm.content.value.completed
+                    .map(CounterProject::id),
+            )
         }
 
     @Test
@@ -157,8 +161,23 @@ class ProjectFoldersViewModelTest {
             val vm = viewModel()
             vm.selectFolder(ProjectFolderFilter.Unfiled)
             assertEquals(listOf(4L), vm.activeProjects.value.map(CounterProject::id))
-            organization.emit(snapshot.copy(memberships = snapshot.memberships.filterNot { it.projectId == 4L }))
+            val remaining = snapshot.memberships.filterNot { it.projectId == 4L }
+            organization.emit(snapshot.copy(memberships = remaining))
             assertTrue(vm.activeProjects.value.isEmpty())
+            assertNull(vm.content.value.continueKnitting)
+            assertEquals(4, vm.content.value.activeProjectCount)
+
+            vm.toggleShowCompleted()
+            assertEquals(
+                listOf(7L),
+                vm.content.value.completed
+                    .map(CounterProject::id),
+            )
+            organization.emit(snapshot.copy(memberships = remaining.filterNot { it.projectId == 7L }))
+            assertTrue(
+                vm.content.value.completed
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -167,15 +186,27 @@ class ProjectFoldersViewModelTest {
             val vm = viewModel()
             vm.selectFolder(ProjectFolderFilter.Folder(1))
             assertEquals(listOf(2L, 1L), vm.activeProjects.value.map(CounterProject::id))
-            assertEquals(2L, vm.continueKnittingProject.value?.projectId)
+            assertEquals(
+                2L,
+                vm.content.value.continueKnitting
+                    ?.projectId,
+            )
             vm.setSortOrder(ProjectSortOrder.NAME)
             assertEquals(listOf(1L, 2L), vm.activeProjects.value.map(CounterProject::id))
-            assertEquals(1L, vm.continueKnittingProject.value?.projectId)
+            assertEquals(
+                1L,
+                vm.content.value.continueKnitting
+                    ?.projectId,
+            )
             vm.setSortOrder(ProjectSortOrder.CREATED)
             assertEquals(listOf(2L, 1L), vm.activeProjects.value.map(CounterProject::id))
             verify { repository.getActiveProjects(ProjectSortOrder.CREATED) }
             vm.toggleShowCompleted()
-            assertEquals(listOf(5L), vm.completedProjects.value.map(CounterProject::id))
+            assertEquals(
+                listOf(5L),
+                vm.content.value.completed
+                    .map(CounterProject::id),
+            )
         }
 
     @Test
@@ -187,7 +218,7 @@ class ProjectFoldersViewModelTest {
             assertTrue(vm.activeProjects.value.isEmpty())
             assertEquals(4, vm.content.value.activeProjectCount)
             assertTrue(vm.content.value.showBackupNotice)
-            assertNull(vm.continueKnittingProject.value)
+            assertNull(vm.content.value.continueKnitting)
             assertFalse(vm.hasHiddenCompletedProjects.value)
             assertEquals(ProjectFolderFilter.Folder(3), vm.selectedFolderFilter.value)
             organization.emit(
@@ -210,7 +241,11 @@ class ProjectFoldersViewModelTest {
             assertTrue(vm.hasHiddenCompletedProjects.value)
             vm.toggleShowCompleted()
             assertFalse(vm.hasHiddenCompletedProjects.value)
-            assertEquals(listOf(6L), vm.completedProjects.value.map(CounterProject::id))
+            assertEquals(
+                listOf(6L),
+                vm.content.value.completed
+                    .map(CounterProject::id),
+            )
         }
 
     @Test
@@ -219,6 +254,10 @@ class ProjectFoldersViewModelTest {
             val vm = viewModel(SavedStateHandle(mapOf("project_folder_filter" to "folder:1")), emitSnapshot = false)
             assertEquals(ProjectFolderFilter.Folder(1), vm.selectedFolderFilter.value)
             assertTrue(vm.folderState.value.isLoading)
+            assertTrue(
+                vm.content.value.active
+                    .isEmpty(),
+            )
             organization.emit(snapshot)
             assertEquals(ProjectFolderFilter.Folder(1), vm.selectedFolderFilter.value)
             assertFalse(vm.folderState.value.isLoading)
@@ -609,7 +648,7 @@ class ProjectFoldersViewModelTest {
             it.put("folders", vm)
             stores += it
         }
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.completedProjects.collect() }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.content.collect() }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.hasHiddenCompletedProjects.collect() }
         runCurrent()
         return vm

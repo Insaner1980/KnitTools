@@ -45,10 +45,12 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
@@ -57,6 +59,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -134,7 +137,12 @@ class ProjectListViewModel
 
         val content: StateFlow<ProjectListContent> =
             observeProjectListContent(
-                preferences = preferencesManager.preferences,
+                preferences =
+                    preferencesManager.preferences.shareIn(
+                        viewModelScope,
+                        SharingStarted.WhileSubscribed(),
+                        replay = 1,
+                    ),
                 repository = repository,
                 organization = combine(folderState, selectedFolderFilter, ::Pair),
                 initialSessionRefreshFinished = initialSessionRefreshFinished,
@@ -163,18 +171,10 @@ class ProjectListViewModel
                 .map { it.preferences.showCompletedProjects }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-        val sortOrder: StateFlow<ProjectSortOrder> =
-            content
-                .map { it.preferences.projectSortOrder }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProjectSortOrder.DEFAULT)
-
         // === Lajittelutietoiset projektilistaukset ===
 
         val activeProjects: StateFlow<List<CounterProject>> =
             content.map { it.active }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-        val completedProjects: StateFlow<List<CounterProject>> =
-            content.map { it.completed }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         val hasHiddenCompletedProjects: StateFlow<Boolean> =
             combine(folderState, selectedFolderFilter, showCompleted) { folders, filter, show ->
@@ -224,11 +224,6 @@ class ProjectListViewModel
         private val _pendingDeletionSessionAction = MutableStateFlow<PendingProjectListSessionAction?>(null)
         val pendingDeletionSessionAction: StateFlow<PendingProjectListSessionAction?> =
             _pendingDeletionSessionAction.asStateFlow()
-
-        // === Jatka neulomista ===
-
-        val continueKnittingProject: StateFlow<ContinueKnittingProject?> =
-            content.map { it.continueKnitting }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
         private val _projectPatternNames = MutableStateFlow<Map<Long, String>>(emptyMap())
         val projectPatternNames: StateFlow<Map<Long, String>> = _projectPatternNames.asStateFlow()
@@ -478,9 +473,7 @@ class ProjectListViewModel
                             PendingProjectListSessionAction(result.session, setOf(id))
                     }
 
-                    ProjectDeletionResult.Deleted, ProjectDeletionResult.ProjectUnavailable -> {
-                        Unit
-                    }
+                    ProjectDeletionResult.Deleted, ProjectDeletionResult.ProjectUnavailable -> {}
 
                     ProjectDeletionResult.PersistenceFailure -> {
                         sessionErrorChannel.trySend(R.string.generic_error_unknown)
@@ -898,9 +891,12 @@ private fun restoreFolderFilter(value: String?): ProjectFolderFilter =
         }
     }
 
+private fun AppPreferences.sameProjectQuery(other: AppPreferences): Boolean =
+    projectSortOrder == other.projectSortOrder && showCompletedProjects == other.showCompletedProjects
+
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun observeProjectListContent(
-    preferences: Flow<AppPreferences>,
+    preferences: SharedFlow<AppPreferences>,
     repository: CounterRepository,
     organization: Flow<Pair<ProjectFoldersState, ProjectFolderFilter>>,
     initialSessionRefreshFinished: Flow<Boolean>,
@@ -908,6 +904,7 @@ private fun observeProjectListContent(
     backupNoticeDay: Flow<Long>,
 ): Flow<ProjectListContent> =
     preferences
+        .distinctUntilChanged(AppPreferences::sameProjectQuery)
         .flatMapLatest { prefs ->
             combine(
                 repository.getActiveProjects(prefs.projectSortOrder),
@@ -931,7 +928,17 @@ private fun observeProjectListContent(
                 val (folders, filter) = organization
                 val (sessionRefreshed, hasAnyProject, onboarding) = readiness
                 val (welcomeDismissed, showBackupNotice) = onboarding
-                val waitingForFolders = folders.isLoading && filter != ProjectFolderFilter.AllProjects
+                val showAll = filter == ProjectFolderFilter.AllProjects
+                val waitingForFolders = folders.isLoading && !showAll
+                val assignments =
+                    if (showAll) null else folders.snapshot?.memberships?.associate { it.projectId to it.folderId }
+
+                fun filterProjects(projects: List<CounterProject>): List<CounterProject> {
+                    if (showAll) return projects
+                    if (assignments == null) return emptyList()
+                    return projects.filter { assignments.containsKey(it.id) && filter.includes(assignments[it.id]) }
+                }
+
                 val completedIds = buildSet(completed.size) { completed.forEach { add(it.id) } }
                 val currentActive = active.filterNot { it.id in completedIds }.distinctBy { it.id }
                 ProjectListContent(
@@ -941,20 +948,12 @@ private fun observeProjectListContent(
                     welcomeDismissed = welcomeDismissed,
                     showBackupNotice = showBackupNotice,
                     preferences = prefs,
-                    active = filterProjects(currentActive, folders, filter),
-                    completed = filterProjects(completed, folders, filter),
+                    active = filterProjects(currentActive),
+                    completed = filterProjects(completed),
                     activeSession = session,
                 )
+            }.combineTransform(preferences) { content, current ->
+                // Keep the previous snapshot until both lists match the new sort and visibility.
+                if (prefs.sameProjectQuery(current)) emit(content.copy(preferences = current))
             }
         }
-
-private fun filterProjects(
-    projects: List<CounterProject>,
-    folders: ProjectFoldersState,
-    filter: ProjectFolderFilter,
-): List<CounterProject> {
-    if (filter == ProjectFolderFilter.AllProjects) return projects
-    val snapshot = folders.snapshot ?: return emptyList()
-    val assignments = snapshot.memberships.associate { it.projectId to it.folderId }
-    return projects.filter { assignments.containsKey(it.id) && filter.includes(assignments[it.id]) }
-}

@@ -534,9 +534,7 @@ private fun PatternImageProgress(state: PatternImageImportUiState) {
             )
         }
 
-        else -> {
-            Unit
-        }
+        else -> {}
     }
 }
 

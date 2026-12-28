@@ -8,11 +8,15 @@ import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.DatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ProjectCounterDao
 import com.finnvek.knittools.data.local.ProjectCounterEntity
+import com.finnvek.knittools.data.local.ProjectDocumentDao
 import com.finnvek.knittools.data.local.SessionDao
+import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.ProgressPhotoStorage
 import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.domain.model.PatternAnnotationLayer
+import com.finnvek.knittools.domain.model.PatternAnnotationOwner
 import com.finnvek.knittools.domain.model.ProgressPhoto
 import com.finnvek.knittools.domain.model.ProjectDocument
 import io.mockk.coEvery
@@ -833,6 +837,103 @@ class CounterRepositoryReadingGuideTest {
                     active.copy(readingLineEnabled = false, readingLineYFraction = 0.4f),
                 )
             }
+        }
+
+    @Test
+    fun `reading line persists the active document and preserves its other viewer settings in the transaction`() =
+        runTest {
+            val transaction = MainCounterRecordingTransactionRunner()
+            val projects = mockk<CounterProjectDao>()
+            val documents = mockk<ProjectDocumentDao>()
+            val layers = mockk<PatternAnnotationLayerRepository>()
+            val active =
+                projectDocument(currentPage = 3, rowMapping = "1:3:0.2").copy(
+                    verticalReadingGuideEnabled = true,
+                    verticalReadingGuideXFraction = 0.7f,
+                )
+            coEvery { layers.getActiveProjectLayer(7L) } returns null
+            coEvery { documents.getPrimary(7L) } returns active.toEntity()
+            coEvery {
+                documents.updateViewerState(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            } answers {
+                assertEquals(1, transaction.activeTransaction)
+                1
+            }
+            val repository =
+                buildRepository(
+                    projects,
+                    linkedCounterDao(7L, 0, 0),
+                    transaction,
+                    ProjectDocumentRepository(documents, projects, mockk(), layers, transaction, mockk()),
+                )
+
+            repository.updateReadingLine(7L, true, -1f)
+
+            coVerify(exactly = 1) {
+                documents.updateViewerState(
+                    documentId = active.id,
+                    projectId = active.projectId,
+                    currentPage = active.currentPage,
+                    rowMapping = active.rowMapping,
+                    readingLineEnabled = true,
+                    readingLineYFraction = 0.05f,
+                    readingLineFollowCurrentRow = true,
+                    verticalReadingGuideEnabled = true,
+                    verticalReadingGuideXFraction = 0.7f,
+                    updatedAt = any(),
+                )
+            }
+        }
+
+    @Test
+    fun `reading line visibility and a delayed drag stay on the selected secondary document`() =
+        runTest {
+            val transaction = MainCounterRecordingTransactionRunner()
+            val projects = mockk<CounterProjectDao>()
+            val documents = mockk<ProjectDocumentDao>()
+            val layers = mockk<PatternAnnotationLayerRepository>()
+            val secondary =
+                projectDocument(currentPage = 4, rowMapping = "2:4:0.3", readingLineYFraction = 0.3f).copy(
+                    id = 22L,
+                    documentKey = "import:22",
+                    isPrimary = false,
+                    sortOrder = 1,
+                    verticalReadingGuideEnabled = true,
+                    verticalReadingGuideXFraction = 0.7f,
+                )
+            coEvery { layers.getActiveProjectLayer(7L) } returns
+                PatternAnnotationLayer(
+                    owner = PatternAnnotationOwner.Project(7L, secondary.documentKey),
+                    isActive = true,
+                    createdAt = 1L,
+                    updatedAt = 1L,
+                )
+            coEvery { documents.getPrimary(7L) } returns projectDocument().toEntity()
+            coEvery { documents.getByDocumentKey(7L, secondary.documentKey) } returns secondary.toEntity()
+            coEvery {
+                documents.updateViewerState(22L, 7L, 4, secondary.rowMapping, true, any(), any(), true, 0.7f, any())
+            } answers {
+                assertTrue(transaction.activeTransaction != null)
+                1
+            }
+            val repository =
+                buildRepository(
+                    projects,
+                    linkedCounterDao(7L, 0, 0),
+                    transaction,
+                    ProjectDocumentRepository(documents, projects, mockk(), layers, transaction, mockk()),
+                )
+
+            repository.updateReadingLineVisibility(7L, true)
+            coEvery { layers.getActiveProjectLayer(7L) } returns null
+            coEvery { documents.getById(22L) } returns secondary.copy(readingLineEnabled = true).toEntity()
+            assertTrue(repository.commitManualReadingLinePosition(7L, 1.2f, secondary.id))
+
+            coVerify(exactly = 1) {
+                documents.updateViewerState(22L, 7L, 4, secondary.rowMapping, true, 0.3f, true, true, 0.7f, any())
+                documents.updateViewerState(22L, 7L, 4, secondary.rowMapping, true, 0.95f, false, true, 0.7f, any())
+            }
+            coVerify(exactly = 0) { documents.getPrimary(7L) }
         }
 
     @Test

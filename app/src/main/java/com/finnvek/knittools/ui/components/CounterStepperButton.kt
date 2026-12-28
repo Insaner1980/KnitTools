@@ -241,9 +241,7 @@ fun CounterStepSymbolIcon(
                 )
             }
 
-            CounterStepSymbol.Minus -> {
-                Unit
-            }
+            CounterStepSymbol.Minus -> {}
         }
     }
 }

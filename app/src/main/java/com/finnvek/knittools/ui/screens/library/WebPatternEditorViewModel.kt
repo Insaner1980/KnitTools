@@ -183,9 +183,7 @@ class WebPatternEditorViewModel
                     }
                 }
 
-                savedStateHandle.get<Boolean>(KEY_INITIALIZED) == true -> {
-                    Unit
-                }
+                savedStateHandle.get<Boolean>(KEY_INITIALIZED) == true -> {}
 
                 route.origin == WebPatternEditorOrigin.Edit -> {
                     loadPatternForEdit(requireNotNull(route.patternId))

@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Process;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Collections;
 
 /** A separate-UID recipient with no dependency on the target APK runtime. */
 public class AuditPart16ShareReceiver extends Activity {
@@ -20,9 +21,16 @@ public class AuditPart16ShareReceiver extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         try {
-            Uri uri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                ? getIntent().getParcelableExtra(Intent.EXTRA_STREAM, Uri.class)
-                : getIntent().getParcelableExtra(Intent.EXTRA_STREAM);
+            Intent request = getIntent();
+            Uri uri = request.getClipData().getItemAt(0).getUri();
+            // This separate test process cannot use the target app's AndroidX compatibility helpers.
+            @SuppressWarnings("deprecation")
+            Object stream = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ? request.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class)
+                    : request.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (!uri.equals(stream)) {
+                throw new IllegalArgumentException("Expected a matching shared stream");
+            }
             input = getContentResolver().openInputStream(uri);
             if (getIntent().getBooleanExtra("hold", false)) {
                 BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -71,8 +79,13 @@ public class AuditPart16ShareReceiver extends Activity {
     }
 
     private void reply(String stage, byte[] bytes, String failure, boolean otherDenied, boolean writeDenied) {
+        // Return only the delivered stream so the test can check it across UIDs even before API 33.
+        Bundle stream = getIntent().getExtras();
+        if (stream == null) return;
+        stream.keySet().retainAll(Collections.singleton(Intent.EXTRA_STREAM));
         sendBroadcast(new Intent(getIntent().getStringExtra("replyAction"))
             .setPackage(getIntent().getStringExtra("owner"))
+            .putExtras(stream)
             .putExtra("stage", stage).putExtra("bytes", bytes).putExtra("failure", failure)
             .putExtra("uid", Process.myUid()).putExtra("otherDenied", otherDenied).putExtra("writeDenied", writeDenied));
     }

@@ -8,8 +8,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 class ProjectDocumentLocalizationTest {
     @Test
     fun `all fourteen locales contain every project document string`() {
-        assertEquals(14, localeDirectories.size)
-        localeDirectories.forEach { directory ->
+        assertEquals(14, ProjectSourceFiles.expectedResourceDirectories.size)
+        ProjectSourceFiles.expectedResourceDirectories.forEach { directory ->
             val names = stringNames(directory)
             requiredNames.forEach { name ->
                 assertTrue("$directory is missing $name", name in names)
@@ -36,23 +36,6 @@ class ProjectDocumentLocalizationTest {
     }
 
     private companion object {
-        val localeDirectories =
-            listOf(
-                "values",
-                "values-fi",
-                "values-sv",
-                "values-de",
-                "values-fr",
-                "values-es",
-                "values-pt",
-                "values-pt-rBR",
-                "values-it",
-                "values-nb",
-                "values-da",
-                "values-nl",
-                "values-ja",
-                "values-ko",
-            )
         val requiredNames =
             setOf(
                 "pattern_open_project_notes",

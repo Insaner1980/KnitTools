@@ -53,9 +53,6 @@ interface ProgressPhotoDao {
     @Query("SELECT * FROM progress_photos")
     suspend fun getAllPhotosOnce(): List<ProgressPhotoEntity>
 
-    @Query("SELECT COUNT(*) FROM progress_photos")
-    fun getAllPhotoCount(): Flow<Int>
-
     @Query(
         "SELECT count AS rowNumber, " +
             "(SELECT COALESCE(MAX(id), 0) FROM counter_history WHERE projectId = :projectId) AS historyId " +

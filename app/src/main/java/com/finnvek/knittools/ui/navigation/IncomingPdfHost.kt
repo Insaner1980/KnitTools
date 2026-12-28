@@ -33,9 +33,7 @@ internal fun NavHostController.openIncomingPdfOutcome(outcome: IncomingPdfOutcom
         IncomingPdfOutcome.SaveFailed,
         IncomingPdfOutcome.Downloading,
         IncomingPdfOutcome.NotPdf,
-        -> {
-            Unit
-        }
+        -> {}
     }
 }
 

@@ -312,6 +312,64 @@ class MainCounterStepRoomTest {
             }
         }
 
+    @Test fun widgetIncrementBeforePendingAppTapPreservesBothStepsInRoomAndOnScreen() =
+        runBlocking {
+            withTimeout(15_000) {
+                val id =
+                    database.counterProjectDao().insert(
+                        CounterProjectEntity(name = "Concurrent count", count = 12, stepSize = 2),
+                    )
+                database.projectCounterDao().insert(
+                    ProjectCounterEntity(projectId = id, name = "Linked", count = 4, linkedToMainCounter = true),
+                )
+                val entered = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val armed = AtomicBoolean(false)
+                val transactions =
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            if (armed.compareAndSet(true, false)) {
+                                entered.complete(Unit)
+                                release.await()
+                            }
+                            return fixture.transactionRunner.run(block)
+                        }
+                    }
+                val model = createModel(transactions)
+                model.awaitState { it.projectId == id && it.initialSessionRefreshFinished && it.counter.count == 12 }
+                try {
+                    withContext(Dispatchers.Main) {
+                        armed.set(true)
+                        model.increment()
+                        assertEquals(14, model.uiState.value.counter.count)
+                    }
+                    entered.await()
+                    assertEquals(12, readCommittedProject(id).count)
+                    assertTrue(fixture.counterRepository().applyWidgetCountChange(id, increment = true))
+                    assertEquals(14, readCommittedProject(id).count)
+                } finally {
+                    release.complete(Unit)
+                }
+
+                model.awaitState { it.projectId == id && it.counter.count == 16 }
+                assertEquals(16, readCommittedProject(id).count)
+                val history =
+                    database
+                        .counterProjectDao()
+                        .observeCounterHistory(id)
+                        .first()
+                        .sortedBy { it.id }
+                assertEquals(listOf(12 to 14, 14 to 16), history.map { it.previousValue to it.newValue })
+                val linked =
+                    database
+                        .projectCounterDao()
+                        .getCountersForProject(id)
+                        .first()
+                        .single()
+                assertEquals(8, linked.count)
+            }
+        }
+
     @Test fun widgetCommitBeforeStepTransactionRetainsCountAndAllWidgetSideEffects() =
         runBlocking {
             withTimeout(15_000) {

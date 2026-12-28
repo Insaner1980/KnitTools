@@ -1118,7 +1118,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
         override val activityResultRegistry: ActivityResultRegistry get() = this
 
         override fun <I, O> onLaunch(
-            code: Int,
+            requestCode: Int,
             contract: ActivityResultContract<I, O>,
             input: I,
             options: ActivityOptionsCompat?,
@@ -1131,7 +1131,7 @@ class ExternalActivityResultOwnershipTest : CounterActivityTestFixture() {
                     is ActivityResultContracts.CreateDocument -> "export"
                     else -> error("Unexpected external contract ${contract.javaClass.simpleName}")
                 }
-            launches += Launch(code, kind, input)
+            launches += Launch(requestCode, kind, input)
             if (kind == "camera") cameraFailure?.let { throw it }
         }
 

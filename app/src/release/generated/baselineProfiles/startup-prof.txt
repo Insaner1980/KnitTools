@@ -22520,7 +22520,6 @@ SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$get_fo
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$get_selectedProjectIds$p(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;)Lkotlinx/coroutines/flow/MutableStateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$updatePatternNames(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getActiveProjects()Lkotlinx/coroutines/flow/StateFlow;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getCompletedProjects()Lkotlinx/coroutines/flow/StateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getContent()Lkotlinx/coroutines/flow/StateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getFolderEvents()Lkotlinx/coroutines/flow/Flow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getFolderState()Lkotlinx/coroutines/flow/StateFlow;
@@ -22668,9 +22667,7 @@ SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$special$$inline
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$updatePatternNames$1;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$updatePatternNames$1;-><init>(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;Lkotlin/coroutines/Continuation;)V
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->access$filterProjects(Ljava/util/List;Lcom/finnvek/knittools/ui/screens/project/ProjectFoldersState;Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;)Ljava/util/List;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->access$restoreFolderFilter(Ljava/lang/String;)Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->filterProjects(Ljava/util/List;Lcom/finnvek/knittools/ui/screens/project/ProjectFoldersState;Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;)Ljava/util/List;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->restoreFolderFilter(Ljava/lang/String;)Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel_HiltModules$KeyModule;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel_HiltModules$KeyModule;->provide()Z

@@ -39,12 +39,6 @@ interface SessionDao {
     @Query("DELETE FROM sessions WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("DELETE FROM sessions WHERE projectId = :projectId AND startedAt < :before")
-    suspend fun deleteSessionsBefore(
-        projectId: Long,
-        before: Long,
-    )
-
     @Query(
         """
         SELECT CAST(MIN(2147483647, (TOTAL(durationSeconds) + 59) / 60) AS INTEGER)
@@ -150,9 +144,6 @@ interface SessionDao {
 
     @Query("SELECT * FROM sessions WHERE projectId = :projectId ORDER BY endedAt DESC LIMIT 1")
     suspend fun getLatestSession(projectId: Long): SessionEntity?
-
-    @Query("SELECT COUNT(*) FROM counter_projects WHERE isCompleted = 1")
-    fun getCompletedProjectCount(): Flow<Int>
 }
 
 // Säilyttää SessionMetricsin vanhan kesto- ja rivivaralaskennan ennen aikarajausta.

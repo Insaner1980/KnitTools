@@ -128,6 +128,7 @@ import com.finnvek.knittools.ui.screens.pattern.PatternPickerSheet
 import com.finnvek.knittools.ui.screens.pattern.ProjectDocumentError
 import com.finnvek.knittools.ui.screens.pattern.ProjectDocumentUiState
 import com.finnvek.knittools.ui.screens.pattern.ProjectDocumentsSheet
+import com.finnvek.knittools.ui.screens.pattern.toProjectDocumentError
 import com.finnvek.knittools.ui.screens.project.MoveProjectToFolderSheet
 import com.finnvek.knittools.ui.screens.project.ProjectOverviewContentActions
 import com.finnvek.knittools.ui.screens.project.ProjectOverviewRouteContent
@@ -151,36 +152,6 @@ private enum class PendingCounterProAction {
 }
 
 private const val CONTENT_ERROR_BLOCK_MILLIS = 3_500L
-
-private fun ProjectDocumentMutationResult.toProjectDocumentError(): ProjectDocumentError? =
-    when (this) {
-        is ProjectDocumentMutationResult.Added,
-        ProjectDocumentMutationResult.PrimaryChanged,
-        ProjectDocumentMutationResult.Reordered,
-        ProjectDocumentMutationResult.Renamed,
-        ProjectDocumentMutationResult.Selected,
-        is ProjectDocumentMutationResult.Removed,
-        ProjectDocumentMutationResult.ViewerStateUpdated,
-        -> null
-
-        ProjectDocumentMutationResult.InvalidLabel -> ProjectDocumentError.INVALID_LABEL
-
-        ProjectDocumentMutationResult.AlreadyAttached,
-        ProjectDocumentMutationResult.DuplicateUri,
-        ProjectDocumentMutationResult.DuplicateDocumentKey,
-        -> ProjectDocumentError.DUPLICATE
-
-        ProjectDocumentMutationResult.PdfUnavailable -> ProjectDocumentError.UNAVAILABLE
-
-        ProjectDocumentMutationResult.MissingProject,
-        ProjectDocumentMutationResult.MissingDocument,
-        ProjectDocumentMutationResult.MissingSavedPattern,
-        ProjectDocumentMutationResult.MetadataOnlyPattern,
-        ProjectDocumentMutationResult.StaleAction,
-        -> ProjectDocumentError.STALE_ACTION
-
-        ProjectDocumentMutationResult.PersistenceFailure -> ProjectDocumentError.MUTATION_FAILURE
-    }
 
 data class CounterScreenActions(
     val onBack: () -> Unit = {},
@@ -1081,9 +1052,7 @@ fun ProjectContentHost(
                         viewModel.retrySaveProjectYarnNoteToMyYarn()
                     }
 
-                    PendingCounterProAction.OpenSecondary -> {
-                        Unit
-                    }
+                    PendingCounterProAction.OpenSecondary -> {}
 
                     PendingCounterProAction.PinWidget -> {
                         pinWidget()
@@ -1259,9 +1228,7 @@ fun ProjectContentHost(
                     openPatternPicker()
                 }
 
-                else -> {
-                    Unit
-                }
+                else -> {}
             }
         },
     )

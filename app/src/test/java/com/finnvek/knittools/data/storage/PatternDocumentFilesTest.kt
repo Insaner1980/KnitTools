@@ -1,8 +1,10 @@
 package com.finnvek.knittools.data.storage
 
+import kotlinx.coroutines.CancellationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,13 +59,13 @@ class PatternDocumentFilesTest {
         val existing = File(directory, "pattern.pdf").apply { writeText("old") }
 
         val written =
-            PatternDocumentFiles.writeUniquePdf(directory, "pattern.pdf") { file ->
+            PatternDocumentFiles.writeUniquePdfOrThrow(directory, "pattern.pdf") { file ->
                 file.writeText("new")
             }
 
         assertEquals("old", existing.readText())
-        assertEquals("pattern-1.pdf", written?.name)
-        assertEquals("new", written?.readText())
+        assertEquals("pattern-1.pdf", written.name)
+        assertEquals("new", written.readText())
     }
 
     @Test
@@ -73,12 +75,12 @@ class PatternDocumentFilesTest {
         File(directory, existingName).writeText("old")
 
         val written =
-            PatternDocumentFiles.writeUniquePdf(directory, "${"a".repeat(300)}.pdf") { file ->
+            PatternDocumentFiles.writeUniquePdfOrThrow(directory, "${"a".repeat(300)}.pdf") { file ->
                 file.writeText("new")
             }
 
-        assertEquals("${"a".repeat(174)}-1.pdf", written?.name)
-        assertTrue(written?.name.orEmpty().length <= 180)
+        assertEquals("${"a".repeat(174)}-1.pdf", written.name)
+        assertTrue(written.name.length <= 180)
     }
 
     @Test
@@ -87,27 +89,32 @@ class PatternDocumentFilesTest {
         val target = File(directory, "pattern.pdf")
 
         val written =
-            PatternDocumentFiles.writeUniquePdf(directory, "pattern.pdf") { file ->
+            PatternDocumentFiles.writeUniquePdfOrThrow(directory, "pattern.pdf") { file ->
                 target.writeText("raced")
                 file.writeText("new")
             }
 
-        assertEquals("pattern-1.pdf", written?.name)
+        assertEquals("pattern-1.pdf", written.name)
         assertEquals("raced", target.readText())
-        assertEquals("new", written?.readText())
+        assertEquals("new", written.readText())
     }
 
     @Test
-    fun `write unique PDF removes temporary file when writing fails`() {
+    fun `failed and cancelled PDF writes propagate the failure and remove the temporary file`() {
         val directory = tempDirectory()
 
-        val written =
-            PatternDocumentFiles.writeUniquePdf(directory, "broken.pdf") {
-                error("copy failed")
-            }
-
-        assertNull(written)
-        assertTrue(directory.listFiles().orEmpty().isEmpty())
+        val failures = listOf(IOException("copy failed"), IllegalStateException("copy failed"), CancellationException())
+        for (failure in failures) {
+            val thrown =
+                assertThrows(failure.javaClass) {
+                    PatternDocumentFiles.writeUniquePdfOrThrow(directory, "broken.pdf") { file ->
+                        file.writeText("partial")
+                        throw failure
+                    }
+                }
+            assertSame(failure, thrown)
+            assertTrue(requireNotNull(directory.listFiles()).isEmpty())
+        }
     }
 
     @Test
@@ -117,15 +124,16 @@ class PatternDocumentFilesTest {
         val saved = File(directory, "saved.pdf").apply { writeText("saved") }
 
         val first =
-            PatternDocumentFiles.writeUniquePdf(directory, "first.pdf") { activeCopy ->
+            PatternDocumentFiles.writeUniquePdfOrThrow(directory, "first.pdf") { activeCopy ->
                 assertFalse(interrupted.exists())
-                val second = PatternDocumentFiles.writeUniquePdf(directory, "second.pdf") { it.writeText("second") }
-                assertEquals("second", second?.readText())
+                val second =
+                    PatternDocumentFiles.writeUniquePdfOrThrow(directory, "second.pdf") { it.writeText("second") }
+                assertEquals("second", second.readText())
                 assertTrue(activeCopy.isFile)
                 activeCopy.writeText("first")
             }
 
-        assertEquals("first", first?.readText())
+        assertEquals("first", first.readText())
         assertEquals("saved", saved.readText())
     }
 

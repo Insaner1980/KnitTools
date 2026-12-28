@@ -260,9 +260,7 @@ fun CounterWorkspace(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             when (heroLayout.supportingControlsPlacement) {
-                                SupportingControlsPlacement.InHero -> {
-                                    Unit
-                                }
+                                SupportingControlsPlacement.InHero -> {}
 
                                 SupportingControlsPlacement.StitchTrackerBelowHero -> {
                                     CounterStitchTracker(

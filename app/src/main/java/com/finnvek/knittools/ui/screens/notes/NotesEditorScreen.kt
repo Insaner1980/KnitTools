@@ -252,9 +252,7 @@ fun NotesEditorScreen(
                                     showProPrompt = true
                                 }
 
-                                ProActionAccess.Unknown -> {
-                                    Unit
-                                }
+                                ProActionAccess.Unknown -> {}
                             }
                         },
                         enabled = notesAccess != ProActionAccess.Unknown,

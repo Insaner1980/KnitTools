@@ -9,7 +9,6 @@ object OnboardingDimens {
     val JourneyDemoUndoSize = 48.dp
     val JourneyDemoUndoTouchSize = 56.dp
     val DemoPatternRowGap = 20.dp
-    val JourneyDemoCounterSize = 80.dp
     val JourneySectionGap = 24.dp
     val ShortContentHeight = 480.dp
     val ShortSectionGap = 12.dp

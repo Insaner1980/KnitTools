@@ -229,8 +229,6 @@ class ReminderRepositoryTest {
             return 1
         }
 
-        override suspend fun deleteAllForProject(projectId: Long) = Unit
-
         fun reminder(id: Long): RowReminderEntity = checkNotNull(stored[id])
     }
 }

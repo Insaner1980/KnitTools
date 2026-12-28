@@ -285,11 +285,7 @@ class CounterRepository
                 .map { projects -> projects.map { it.toDomain() } }
                 .retryOnRepositoryReadFailure()
 
-        fun getActiveProjects(): Flow<List<CounterProject>> =
-            dao
-                .getActiveProjects()
-                .map { projects -> projects.map { it.toDomain() } }
-                .retryOnRepositoryReadFailure()
+        fun getActiveProjects(): Flow<List<CounterProject>> = getActiveProjects(ProjectSortOrder.UPDATED)
 
         fun getActiveProjects(sortOrder: ProjectSortOrder): Flow<List<CounterProject>> =
             when (sortOrder) {
@@ -297,12 +293,6 @@ class CounterRepository
                 ProjectSortOrder.CREATED -> dao.getActiveProjectsByCreated()
                 ProjectSortOrder.UPDATED -> dao.getActiveProjects()
             }.map { projects -> projects.map { it.toDomain() } }
-                .retryOnRepositoryReadFailure()
-
-        fun getCompletedProjects(): Flow<List<CounterProject>> =
-            dao
-                .getCompletedProjects()
-                .map { projects -> projects.map { it.toDomain() } }
                 .retryOnRepositoryReadFailure()
 
         fun getCompletedProjects(sortOrder: ProjectSortOrder): Flow<List<CounterProject>> =
@@ -908,20 +898,6 @@ class CounterRepository
                 dao.updateCurrentStitch(id, nextStitch, System.currentTimeMillis())
                 true
             }
-
-        suspend fun updatePattern(
-            id: Long,
-            patternUri: String?,
-            patternName: String?,
-            currentPatternPage: Int,
-            patternRowMapping: String?,
-        ) {
-            if (patternUri == null) {
-                detachPattern(id)
-            } else {
-                attachPattern(id, patternUri, patternName.orEmpty(), currentPatternPage, patternRowMapping)
-            }
-        }
 
         suspend fun attachPattern(
             id: Long,
@@ -2169,8 +2145,6 @@ class CounterRepository
         fun getAllSessions(projectId: Long?): Flow<List<KnitSession>> =
             sessionDao.getAllSessions(projectId).toDomainSessions()
 
-        fun getCompletedProjectCount(): Flow<Int> = sessionDao.getCompletedProjectCount().retryOnRepositoryReadFailure()
-
         /** Koostaa yhden eheän tilannekuvan säilyttämättä istuntohistoriaa muistissa. */
         @OptIn(ExperimentalCoroutinesApi::class)
         fun <T> observeSessionsForInsights(
@@ -2264,11 +2238,6 @@ class CounterRepository
 
         suspend fun deleteSession(id: Long) = sessionDao.deleteById(id)
 
-        suspend fun deleteSessionsBefore(
-            projectId: Long,
-            before: Long,
-        ) = sessionDao.deleteSessionsBefore(projectId, before)
-
         suspend fun getTotalMinutesForProject(projectId: Long): Int = sessionDao.getTotalMinutes(projectId)
 
         fun observeHasSessionsForProject(projectId: Long): Flow<Boolean> =
@@ -2277,8 +2246,6 @@ class CounterRepository
                 .map { sessionDao.hasSessions(projectId) }
                 .retryOnRepositoryReadFailure()
                 .flowOn(ioDispatcher)
-
-        suspend fun getLatestSession(projectId: Long): KnitSession? = sessionDao.getLatestSession(projectId)?.toDomain()
 
         private suspend fun synchronizeActiveSession(
             now: SessionTimeSnapshot,

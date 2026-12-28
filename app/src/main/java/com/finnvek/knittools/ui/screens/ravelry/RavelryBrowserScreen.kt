@@ -199,9 +199,7 @@ internal fun WebView.configureRavelryBrowser(
                         openOutside(url.toString(), null)
                     }
 
-                    RavelryNavigation.InApp, RavelryNavigation.Blocked -> {
-                        Unit
-                    }
+                    RavelryNavigation.InApp, RavelryNavigation.Blocked -> {}
                 }
                 return navigation != RavelryNavigation.InApp
             }

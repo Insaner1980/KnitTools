@@ -90,9 +90,7 @@ internal fun CounterHistoryContent(
                     item { CircularProgressIndicator() }
                 }
 
-                state.projectMissing -> {
-                    Unit
-                }
+                state.projectMissing -> {}
 
                 else -> {
                     // Projektin nimi samana osiomerkkinä kuin istuntohistoriassa, ei omana roosana otsikkona.

@@ -231,9 +231,7 @@ class GuideNavigationTest {
                                 composable(Screen.Gauge.route) { Text("Gauge") }
                             }
 
-                            TopLevelDestination.Insights -> {
-                                Unit
-                            }
+                            TopLevelDestination.Insights -> {}
                         }
                         // CPD-OFF: Projektisivun reitti on yhteinen navigointitestien välilehtirungoille.
                         if (tab == TopLevelDestination.Projects) {

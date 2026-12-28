@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import com.finnvek.knittools.ChartIntegration
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -198,6 +199,7 @@ data class CounterScreenActions(
     val onUpgradeToPro: () -> Unit = {},
     val onOpenCounterWithWorkSessionActions: (Long) -> Unit = {},
     val onGuide: () -> Unit = {},
+    val onOpenChart: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -272,6 +274,10 @@ fun ProjectContentHost(
     }
 
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
+    var chartProject by rememberSaveable { mutableStateOf<Long?>(null) }
+    if (ChartIntegration.enabled && chartProject != null && state.projectId == chartProject) {
+        ChartIntegration.Reader(checkNotNull(chartProject), viewModel) { chartProject = null }
+    }
     var showProjectActionsSheet by rememberSaveable { mutableStateOf(false) }
     var focusWorkSession by rememberSaveable { mutableStateOf(false) }
     var showMoveFolderSheet by rememberSaveable { mutableStateOf(false) }
@@ -344,6 +350,7 @@ fun ProjectContentHost(
     val savedPatterns by viewModel.savedPatterns.collectAsStateWithLifecycle()
 
     fun hideProjectScopedOverlays() {
+        chartProject = null
         showResetDialog = false
         showProjectActionsSheet = false
         showMoveFolderSheet = false
@@ -875,6 +882,10 @@ fun ProjectContentHost(
             ),
         callbacks =
             ProjectActionsSheetCallbacks(
+                onOpenChart = {
+                    showProjectActionsSheet = false
+                    chartProject = state.projectId
+                },
                 onOpenOverview = {
                     showProjectActionsSheet = false
                     state.projectId?.let(actions.onProjectOverview)
@@ -1272,7 +1283,7 @@ fun ProjectContentHost(
         ProjectOverviewRouteContent(
             state = state,
             yarnCards = savedYarnCards,
-            actions = actions,
+            actions = actions.copy(onOpenChart = { chartProject = state.projectId }),
             snackbarHostState = snackbarHostState,
             onBlockingSurfaceChanged = { overviewMenuOpen = it },
             projectSetup = {

@@ -1,5 +1,6 @@
 package com.finnvek.knittools.billing
 
+import com.finnvek.knittools.ChartIntegration
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.AcknowledgePurchaseParams
@@ -119,6 +120,10 @@ class BillingManager
             get() = purchaseFlowGeneration.takeIf { purchaseHostReturned && !purchaseHostPaused }
 
         fun initialize() {
+            if (ChartIntegration.enabled) {
+                _purchaseStateReady.value = true
+                return
+            }
             if (billingClient != null) destroy()
             _purchaseStateReady.value = false
             _purchaseQueryFailed.value = false
@@ -282,6 +287,7 @@ class BillingManager
         }
 
         private fun refreshPurchaseOwnership() {
+            if (ChartIntegration.enabled) return
             if (!_purchaseStateReady.value &&
                 !_purchaseQueryFailed.value &&
                 returnedDisconnectedPurchaseFlow == null

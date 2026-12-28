@@ -141,7 +141,7 @@ class App :
                 // Kaavakuvien best-effort-siivous ei saa kaataa sovellusta.
             }
         }
-        DemoDataSeeder.seedIfNeeded(
+        if (!ChartIntegration.enabled) DemoDataSeeder.seedIfNeeded(
             applicationScope,
             ioDispatcher,
             database,

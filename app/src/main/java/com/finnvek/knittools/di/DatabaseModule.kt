@@ -1,5 +1,6 @@
 package com.finnvek.knittools.di
 
+import com.finnvek.knittools.ChartIntegration
 import android.content.Context
 import androidx.room.Room
 import com.finnvek.knittools.data.local.ActiveSessionSchemaConstraints
@@ -49,6 +50,7 @@ object DatabaseModule {
             .addCallback(PatternAnnotationSchemaConstraints.callback)
             .addCallback(ActiveSessionSchemaConstraints.callback)
             .addCallback(ProjectDocumentSchemaConstraints.callback)
+            .let { ChartIntegration.configure(it) }
             .build()
 
     @Provides

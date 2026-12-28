@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.backup
 
+import com.finnvek.knittools.ChartIntegration
 import android.database.Cursor
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.finnvek.knittools.data.local.CounterSessionUndo
@@ -66,6 +67,14 @@ internal object BackupTables {
                     add(BackupColumn(cursor.getString(1), cursor.getString(2), cursor.getInt(3) == 1))
                 }
             }.sortedBy { it.name }
+        }
+    }
+
+    // Only materialise tables absent by definition in a verified older archive.
+    fun addEmptyChartTables(db: SupportSQLiteDatabase, directory: File, version: Int) {
+        BackupFormat.absentChartTables(version).forEach { table ->
+            val header = JsonArray(columns(db, table).map { JsonPrimitive(it.name) })
+            File(directory, "tables/$table.jsonl").writeText("$header\n")
         }
     }
 
@@ -241,6 +250,7 @@ internal object BackupTables {
     }
 
     fun verify(db: SupportSQLiteDatabase) {
+        ChartIntegration.verify(db)
         db.query("SELECT 1 FROM sessions LIMIT 1 OFFSET ${BackupLimits.MAX_SESSION_ROWS}").use {
             BackupFormat.requireValid(!it.moveToFirst(), BackupError.VALIDATION)
         }
@@ -410,8 +420,15 @@ internal object BackupTables {
         row: Map<String, JsonElement>,
         budget: BackupBudget,
     ) {
-        row.values.forEach { value ->
-            if (value is JsonPrimitive && value.isString) budget.requireFieldLength(value.content.length)
+        ChartIntegration.validate(table, row)
+        row.forEach { (column, value) ->
+            if (value is JsonPrimitive && value.isString) {
+                // The Lab validates the bounded binary design above. Keep the normal field limit everywhere else.
+                if (ChartIntegration.enabled && column == "payload" &&
+                    (table == "colourwork_designs" || table == "colourwork_revisions" || table == "colourwork_profiles")) {
+                    BackupFormat.requireValid(value.content.length <= 1_333_336, BackupError.VALIDATION)
+                } else budget.requireFieldLength(value.content.length)
+            }
         }
         if (table == "counter_history") {
             row["sessionUndoJson"]?.takeUnless { it == JsonNull }?.let { value ->

@@ -2,6 +2,7 @@ package com.finnvek.knittools.data.backup
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteStatement
+import com.finnvek.knittools.ChartIntegration
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import com.finnvek.knittools.data.local.MAX_COMPLETED_SESSIONS
 import com.finnvek.knittools.domain.model.YARN_CARD_IDS_MAX_CHARACTERS
@@ -260,6 +261,10 @@ class BackupTablesTest {
                         backupCursor(listOf(listOf("ok")))
                     }
 
+                    firstArg<String>().startsWith("SELECT") && firstArg<String>().contains("colourwork_") -> {
+                        backupCursor(emptyList())
+                    }
+
                     firstArg<String>() == "SELECT * FROM `pattern_annotations`" -> {
                         backupCursor(emptyList())
                     }
@@ -291,11 +296,12 @@ class BackupTablesTest {
             File(folder, "tables/sessions.jsonl").readText(),
         )
         BackupTables.import(db, folder)
-        verify(exactly = BackupFormat.tables.size - 1) { statement.bindDouble(1, 2.5) }
-        verify(exactly = BackupFormat.tables.size - 1) { statement.bindLong(2, 1) }
-        verify(exactly = BackupFormat.tables.size - 1) { statement.bindString(3, "Renamed") }
-        verify(exactly = BackupFormat.tables.size - 1) { statement.bindNull(4) }
-        verify(exactly = BackupFormat.tables.size - 1) { statement.executeInsert() }
+        val populatedTables = (BackupFormat.tables - ChartIntegration.tables - "pattern_annotations").size
+        verify(exactly = populatedTables) { statement.bindDouble(1, 2.5) }
+        verify(exactly = populatedTables) { statement.bindLong(2, 1) }
+        verify(exactly = populatedTables) { statement.bindString(3, "Renamed") }
+        verify(exactly = populatedTables) { statement.bindNull(4) }
+        verify(exactly = populatedTables) { statement.executeInsert() }
         assertEquals(setOf("files/shared.bin"), BackupTables.references(db))
         BackupTables.clear(db)
         verifyOrder {
@@ -451,9 +457,7 @@ class BackupTablesTest {
             File(folder, "tables/$it.jsonl").apply {
                 requireNotNull(parentFile).mkdirs()
                 writeText(
-                    if (it ==
-                        "pattern_annotations"
-                    ) {
+                    if (it == "pattern_annotations" || it in ChartIntegration.tables) {
                         "[\"timestamp\"]\n"
                     } else {
                         "[\"timestamp\"]\n[9223372036854775807]\n[null]\n"

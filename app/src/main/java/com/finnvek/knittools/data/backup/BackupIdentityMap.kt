@@ -75,6 +75,8 @@ internal class BackupIdentityMap(
         remap(row, "savedYarnCardId", "yarn_cards", optional = true)
         remap(row, "yarnCardId", "yarn_cards")
         remap(row, "projectYarnNoteId", "project_yarn_notes")
+        remap(row, "designId", "colourwork_designs")
+        if (table == "colourwork_revision_yarns") remap(row, "revisionId", "colourwork_revisions")
         remap(row, "layerId", "pattern_annotation_layers")
         remap(row, "folderId", "project_folders")
         yarnCardIds?.let { sourceIds ->

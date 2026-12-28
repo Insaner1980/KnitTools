@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.project
 
+import com.finnvek.knittools.ChartIntegration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -211,6 +212,9 @@ internal fun ProjectOverviewPattern(
         R.string.project_overview_add,
         content.onAddPattern,
     )
+    if (ChartIntegration.enabled) {
+        OverviewLinkRow(ChartIntegration.title(), null, CrossStitchGlyph.PATTERN, actions.onOpenChart)
+    }
     val metadata =
         state.linkedPattern?.takeIf { pattern ->
             state.projectDocuments.none { it.savedPatternId == pattern.id }

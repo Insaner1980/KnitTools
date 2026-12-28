@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import com.finnvek.knittools.ChartIntegration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,7 @@ data class ProjectActionsSheetCallbacks(
     val onOpenSecondary: () -> Unit = {},
     val onPinWidget: () -> Unit = {},
     val onToggleKeepScreenAwake: (Boolean) -> Unit = {},
+    val onOpenChart: () -> Unit = {},
 )
 
 data class ProjectActionsSheetState(
@@ -172,6 +174,7 @@ private fun CounterToolActions(
         )
     val widgetAccess = proActionAccess(state.proState, state.proAccessReady, ProFeature.WIDGET)
     ProjectActionsSection(title = stringResource(R.string.project_actions_section_counter_tools)) {
+        if (ChartIntegration.enabled) ActionRow(label = ChartIntegration.title(), onClick = callbacks.onOpenChart)
         ActionRow(
             label = stringResource(R.string.counters),
             trailingCount = state.projectCounterCount + 1,

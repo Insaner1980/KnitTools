@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.backup
 
+import com.finnvek.knittools.ChartIntegration
 import com.finnvek.knittools.ProjectSourceFiles
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import kotlinx.serialization.json.jsonArray
@@ -34,7 +35,20 @@ class BackupCoverageTest {
         val installationLocalTables = setOf("onboarding_projects", "project_creation_receipts")
         val backupTables = BackupFormat.tables.toSet()
         assertEquals(installationLocalTables, tables - backupTables)
-        assertEquals(tables - installationLocalTables, backupTables)
+        val chartTables =
+            if (ChartIntegration.enabled) {
+                setOf(
+                    "colourwork_designs",
+                    "colourwork_yarns",
+                    "colourwork_revisions",
+                    "colourwork_revision_yarns",
+                    "colourwork_details",
+                    "colourwork_profiles",
+                )
+            } else {
+                emptySet()
+            }
+        assertEquals(tables - installationLocalTables + chartTables, backupTables)
         installationLocalTables.forEach { table ->
             assertFalse(BackupFormat.allowedPath("tables/$table.jsonl"))
         }

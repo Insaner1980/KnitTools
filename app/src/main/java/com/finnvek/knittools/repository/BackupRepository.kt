@@ -1,5 +1,6 @@
 package com.finnvek.knittools.repository
 
+import com.finnvek.knittools.ChartIntegration
 import android.content.Context
 import android.net.Uri
 import android.util.AtomicFile
@@ -284,6 +285,7 @@ class BackupRepository
                 check = check,
                 budget = BackupBudget(trackEmbeddedIdentities = false),
             )
+            ChartIntegration.markImported(live)
             identities.reserveIds(live)
             BackupTables.references(live).forEach { uri ->
                 val file = AppFileStorage.resolveAppOwnedFile(context, uri.toUri())
@@ -416,6 +418,7 @@ class BackupRepository
             val files = BackupFiles(context, payload, externalFiles, budget)
             withContentLocks {
                 database.withTransaction {
+                    ChartIntegration.importLegacy(context, database.openHelper.writableDatabase)
                     BackupTables.export(
                         database.openHelper.writableDatabase,
                         payload,
@@ -439,7 +442,7 @@ class BackupRepository
                     .toList()
             val manifest =
                 BackupManifest(
-                    dataVersion = files.dataVersion,
+                    dataVersion = if (ChartIntegration.enabled) 5 else files.dataVersion,
                     createdAt = System.currentTimeMillis(),
                     versionCode = BuildConfig.VERSION_CODE.toLong(),
                     versionName = BuildConfig.VERSION_NAME,
@@ -508,6 +511,7 @@ class BackupRepository
             return withShadow(payload) { db ->
                 db.withTransaction {
                     val sql = db.openHelper.writableDatabase
+                    BackupTables.addEmptyChartTables(sql, payload, manifest.dataVersion)
                     val preflightBudget = BackupBudget()
                     val preflightFiles = BackupRestoreFiles(context, payload, preflightBudget, manifest.dataVersion)
                     BackupTables.preflight(sql, payload, manifest.schemaVersion, preflightBudget, check) { table, row ->
@@ -565,6 +569,7 @@ class BackupRepository
                 .addCallback(PatternAnnotationSchemaConstraints.callback)
                 .addCallback(ActiveSessionSchemaConstraints.callback)
                 .addCallback(ProjectDocumentSchemaConstraints.callback)
+                .let { ChartIntegration.configure(it) }
                 .build()
 
         private suspend fun <T> withShadow(

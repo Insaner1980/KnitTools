@@ -238,16 +238,18 @@ class BackupIdentityMapTest {
                 BackupLimits(maxIdentitiesPerTable = 1, maxTotalIdentities = 100),
             )
         }
+        // The fixture supplies two IDs per table and one additional embedded counter ID.
+        val total = 2L * BackupFormat.identityTables.size + 1
         BackupIdentityMap(
             source,
             destination,
-            BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 33),
+            BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = total),
         )
         assertThrows(BackupException::class.java) {
             BackupIdentityMap(
                 source,
                 destination,
-                BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 32),
+                BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = total - 1),
             )
         }
     }

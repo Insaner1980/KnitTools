@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.backup
 
+import com.finnvek.knittools.ChartIntegration
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
@@ -21,6 +22,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class BackupArchiveTest {
+    private val versionOnePaths = BackupFormat.tablePaths.filterNot { it.startsWith("tables/colourwork_") }
+
     @get:Rule val temporary = TemporaryFolder()
 
     @Test fun targetDirectoryConflictIsReportedAsWriteFailure() {
@@ -89,7 +92,7 @@ class BackupArchiveTest {
         val (source, manifest) = fixture()
         listOf(
             manifest.copy(formatVersion = 2),
-            manifest.copy(dataVersion = 3),
+            manifest.copy(dataVersion = if (ChartIntegration.enabled) 6 else 3),
             manifest.copy(schemaVersion = 24),
             manifest.copy(schemaVersion = KNITTOOLS_DATABASE_VERSION + 1),
         ).forEach {
@@ -365,7 +368,7 @@ class BackupArchiveTest {
     }
 
     @Test fun manifestBudgetsAcceptExactMobileLimitsAndRejectLimitPlusOne() {
-        val tablePaths = BackupFormat.tablePaths.toList()
+        val tablePaths = versionOnePaths.toList()
         val exact =
             tableEntries(
                 mapOf(
@@ -403,7 +406,7 @@ class BackupArchiveTest {
     }
 
     @Test fun manifestRejectsTableAndDurableFileLimitOverruns() {
-        val tablePaths = BackupFormat.tablePaths.toList()
+        val tablePaths = versionOnePaths.toList()
         assertThrows(BackupException::class.java) {
             BackupArchive.validateManifest(
                 manifest(tableEntries(mapOf(tablePaths[0] to BackupLimits.MAX_TABLE_BYTES + 1))),
@@ -452,7 +455,7 @@ class BackupArchiveTest {
     }
 
     private fun tableEntries(sizes: Map<String, Long> = emptyMap()) =
-        BackupFormat.tablePaths.map { path -> BackupEntry(path, sizes[path] ?: 0L, "0".repeat(64)) }
+        versionOnePaths.map { path -> BackupEntry(path, sizes[path] ?: 0L, "0".repeat(64)) }
 
     private fun manifest(entries: List<BackupEntry>) =
         BackupManifest(createdAt = 1, versionCode = 1, versionName = "1.0", entries = entries)
@@ -468,7 +471,7 @@ class BackupArchiveTest {
     private fun fixture(): Pair<File, BackupManifest> {
         val directory = temporary.newFolder()
         val entries =
-            BackupFormat.tablePaths.map { path ->
+            versionOnePaths.map { path ->
                 val file = File(directory, path)
                 checkNotNull(file.parentFile).mkdirs()
                 file.writeText("[]\n")

@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.backup
 
+import com.finnvek.knittools.ChartIntegration
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonArray
@@ -183,21 +184,24 @@ internal object BackupArchive {
         BackupFormat.requireValid(manifest.format == "KnitTools", BackupError.INVALID)
         BackupFormat.requireValid(
             manifest.formatVersion == 1 &&
-                manifest.dataVersion in 1..2 &&
+                (manifest.dataVersion in 1..2 || (ChartIntegration.enabled && manifest.dataVersion in 3..5)) &&
                 manifest.schemaVersion in 25..KNITTOOLS_DATABASE_VERSION,
             BackupError.UNSUPPORTED,
         )
         BackupFormat.requireValid(
             manifest.createdAt > 0 && manifest.versionCode >= 0 && manifest.versionName.length in 1..80,
         )
-        BackupFormat.requireValid(manifest.entries.size in BackupFormat.tables.size until BackupFormat.MAX_ENTRIES)
+        val expected = BackupFormat.tablePaths.filter { path ->
+            path.removePrefix("tables/").removeSuffix(".jsonl") !in BackupFormat.absentChartTables(manifest.dataVersion)
+        }
+        BackupFormat.requireValid(manifest.entries.size in expected.size until BackupFormat.MAX_ENTRIES)
         BackupFormat.requireValid(
             manifest.entries
                 .map { it.path }
                 .toSet()
                 .size == manifest.entries.size,
         )
-        BackupFormat.requireValid(manifest.entries.map { it.path }.containsAll(BackupFormat.tablePaths))
+        BackupFormat.requireValid(manifest.entries.map { it.path }.filter { it in BackupFormat.tablePaths }.toSet() == expected.toSet())
         val budget = BackupBudget()
         budget.addManifest(manifestBytes)
         manifest.entries.forEach { entry ->

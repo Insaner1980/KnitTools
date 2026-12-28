@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.home
 
+import com.finnvek.knittools.ChartIntegration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +59,7 @@ fun HomeScreen(onNavigate: (Screen) -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (ChartIntegration.enabled) item(key = "home-tool-charts") { ChartIntegration.Tool() }
                 // Laskimet — suora lista
                 item(key = "home-tool-gauge", contentType = HOME_TOOL_CONTENT_TYPE) {
                     HubListItem(

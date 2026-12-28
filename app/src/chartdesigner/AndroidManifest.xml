@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+    <application
+        android:icon="@drawable/chart_lab_icon"
+        android:label="@string/chart_lab_name"
+        tools:replace="android:icon,android:label">
+        <activity android:name="androidx.compose.ui.tooling.PreviewActivity" tools:node="remove" />
+        <activity android:name="androidx.activity.ComponentActivity" tools:node="remove" />
+        <provider android:name="io.sentry.android.core.SentryInitProvider" tools:node="remove" />
+        <receiver android:name="androidx.glance.appwidget.MyPackageReplacedReceiver" tools:node="remove" />
+        <service android:name="androidx.glance.appwidget.GlanceRemoteViewsService" tools:node="remove" />
+        <activity android:name=".widget.WidgetCounterLaunchActivity" tools:node="remove" />
+        <receiver android:name=".widget.CounterWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.CounterWidgetActions" tools:node="remove" />
+        <activity android:name=".ChartLabActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="true" tools:node="replace"
+            android:launchMode="singleTop" android:theme="@style/Theme.KnitTools.Splash"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

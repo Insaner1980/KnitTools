@@ -1,5 +1,6 @@
 package com.finnvek.knittools.data.backup
 
+import com.finnvek.knittools.ChartIntegration
 import android.annotation.SuppressLint
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import com.finnvek.knittools.data.storage.YarnPhotoStorage
@@ -90,7 +91,13 @@ internal object BackupFormat {
             "project_folder_assignments",
             "project_yarn_usage",
             "project_completions",
-        )
+        ) + ChartIntegration.tables
+    fun absentChartTables(version: Int): List<String> = when {
+        version < 3 -> ChartIntegration.tables
+        version == 3 -> ChartIntegration.tables - setOf("colourwork_designs", "colourwork_yarns")
+        version == 4 -> ChartIntegration.tables.filter { it == "colourwork_profiles" }
+        else -> emptyList()
+    }
     val tablePaths = tables.map { "tables/$it.jsonl" }.toSet()
     val identityTables = tables - setOf("active_sessions", "project_folder_assignments")
     private val filePath = Regex("files/[0-9a-f]{64}\\.bin")

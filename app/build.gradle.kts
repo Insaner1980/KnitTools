@@ -121,7 +121,7 @@ val posthogProjectToken =
 val posthogTokenValid = posthogProjectToken.map { it.matches(Regex("phc_[A-Za-z0-9]+")) }
 
 // Erillinen, verkkoluvaton testipaketti laitetesteille, jotka tyhjentävät tietokannan tai ohjaavat Pro-tilaa.
-// Use -Pknittools.isolatedTest=activepolicy|notes|onboarding for isolated debug builds.
+// Use -Pknittools.isolatedTest=activepolicy|notes|onboarding|chartdesigner for isolated debug builds.
 val baseApplicationId = "com.finnvek.knittools"
 val optimizedSmoke = providers.gradleProperty("knittools.optimizedSmoke").orNull == "true"
 val isolatedProfileVariants = setOf("benchmarkRelease", "nonMinifiedRelease")
@@ -133,6 +133,7 @@ val runsConnectedDebugTests =
     }
 val isolatedTestProfile: String? =
     providers.gradleProperty("knittools.isolatedTest").orNull ?: "activepolicy".takeIf { runsConnectedDebugTests }
+val chartLab = isolatedTestProfile == "chartdesigner" || isolatedTestProfile == "chartcheck"
 val isolatedTestPackageSuffix: String? =
     when (isolatedTestProfile) {
         null -> {
@@ -147,17 +148,21 @@ val isolatedTestPackageSuffix: String? =
             ".notestest"
         }
 
+        "chartdesigner" -> ".chartlab"
+        "chartcheck" -> ".chartcheck"
+
         "onboarding" -> {
             ".onboardingpreview"
         }
 
         else -> {
             error(
-                "Tuntematon knittools.isolatedTest=$isolatedTestProfile (sallitut: activepolicy, notes, onboarding)",
+                "Tuntematon knittools.isolatedTest=$isolatedTestProfile (sallitut: activepolicy, notes, onboarding, chartdesigner, chartcheck)",
             )
         }
     }
-val isolatedTestManifest = layout.projectDirectory.file("src/isolatedTest/AndroidManifest.xml")
+val isolatedTestManifest =
+    layout.projectDirectory.file(if (chartLab) "src/chartdesigner/AndroidManifest.xml" else "src/isolatedTest/AndroidManifest.xml")
 if (isolatedTestProfile != null) {
     layout.buildDirectory.set(layout.projectDirectory.dir("build/$isolatedTestProfile"))
 }
@@ -439,6 +444,14 @@ android {
         getByName("androidTest").kotlin.directories.add("src/sharedTest/kotlin")
         getByName("test").kotlin.directories.add("src/sharedTest/kotlin")
         getByName("debug").kotlin.directories.add("src/debugShared/kotlin")
+        if (chartLab) {
+            getByName("debug").kotlin.directories.add("src/chartdesigner/kotlin")
+            getByName("debug").res.directories.add("src/chartdesigner/res")
+            getByName("test").kotlin.directories.add("src/chartdesigner/test")
+            getByName("androidTest").kotlin.directories.add("src/chartdesigner/androidTest")
+        } else {
+            getByName("main").kotlin.directories.add("src/standard/kotlin")
+        }
     }
 
     signingConfigs {
@@ -524,6 +537,11 @@ android {
 }
 
 androidComponents {
+    if (chartLab) {
+        beforeVariants { variant ->
+            if (variant.buildType != "debug") variant.enable = false
+        }
+    }
     onVariants(selector().withBuildType("debug")) { variant ->
         val platform = sdkComponents.bootClasspath
         tasks.register<Sync>("prepareSonarLibraries") {
@@ -611,7 +629,11 @@ androidComponents {
 
         buildConfigFields.put(
             "SENTRY_DSN",
-            debugBuildConfigField("sentry.dsn", "KNITTOOLS_SENTRY_DSN", "SENTRY_DSN"),
+            if (chartLab) {
+                providers.provider { BuildConfigField("String", "\"\"", null) }
+            } else {
+                debugBuildConfigField("sentry.dsn", "KNITTOOLS_SENTRY_DSN", "SENTRY_DSN")
+            },
         )
         buildConfigFields.put(
             "ACTIVE_POLICY_TEST",

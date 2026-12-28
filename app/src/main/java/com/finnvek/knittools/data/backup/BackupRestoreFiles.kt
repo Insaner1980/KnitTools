@@ -46,7 +46,7 @@ internal class BackupRestoreFiles(
             if (reference == path) {
                 hash
             } else {
-                BackupFormat.requireValid(dataVersion == 2 && column != "photoUri")
+                BackupFormat.requireValid(dataVersion >= 2 && column != "photoUri")
                 val suffix = reference.substringAfter('#')
                 val copyNumber = suffix.toLongOrNull()
                 BackupFormat.requireValid(

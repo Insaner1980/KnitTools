@@ -574,6 +574,31 @@ class ProjectListViewModelTest : ProjectListViewModelFixture() {
         }
 
     @Test
+    fun `dismissing a failed creation prevents later automatic and explicit retry`() =
+        runTest {
+            val active = MutableStateFlow(emptyList<CounterProject>())
+            every { repository.getActiveProjects() } returns active
+            every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns true
+            coEvery { repository.createProject(any(), any(), any(), any(), any(), any(), options = any()) } throws
+                IOException("synthetic creation failure")
+            val vm = createViewModel()
+            vm.createProject(
+                "Cancelled",
+                com.finnvek.knittools.domain.model.CraftType.KNITTING,
+                com.finnvek.knittools.domain.model.MainCounterLabelType.ROWS,
+                null,
+            )
+            assertEquals(R.string.generic_error_unknown, withTimeoutOrNull(1) { vm.sessionErrors.first() })
+            vm.projectCreationDismissed()
+            active.value = listOf(CounterProject(id = 1L, name = "Other"))
+            vm.retryPendingProjectCreation()
+            runCurrent()
+            coVerify(exactly = 1) {
+                repository.createProject(any(), any(), any(), any(), any(), any(), options = any())
+            }
+        }
+
+    @Test
     fun `creation failure reports an error and retains the exact draft for retry`() =
         runTest {
             every { proManager.hasFeature(ProFeature.UNLIMITED_PROJECTS) } returns true

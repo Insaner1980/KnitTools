@@ -11,7 +11,9 @@ $gradleWrapper = Join-Path $repoRoot "gradlew.bat"
 $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("knittools-owasp-pnpm-" + [Guid]::NewGuid().ToString("N"))
 $initScript = Join-Path $tempRoot "dependency-check-pnpm-probe.init.gradle"
 
+$previousPnpmPath = $env:DEPENDENCY_CHECK_PNPM_PATH
 try {
+    $env:DEPENDENCY_CHECK_PNPM_PATH = $null
     $pnpmCommands = @(Get-Command "pnpm.cmd" -CommandType Application -ErrorAction Stop)
     New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
     $initScriptContent = @'
@@ -77,6 +79,7 @@ gradle.afterProject { project ->
     Write-Output "dependency-check-pnpm-test.ps1 OK"
 }
 finally {
+    $env:DEPENDENCY_CHECK_PNPM_PATH = $previousPnpmPath
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force
     }

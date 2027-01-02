@@ -88,7 +88,10 @@ private fun simplifyRange(
             var farthestDistance = tolerance
             var split = -1
             for (index in start + 1 until end) {
-                val distance = pointSegmentDistance(points[index], first, last)
+                val fraction = (index - start).toFloat() / (end - start)
+                val pressure = first.pressure + (last.pressure - first.pressure) * fraction
+                val deviation = abs(points[index].pressure - pressure)
+                val distance = maxOf(pointSegmentDistance(points[index], first, last), deviation)
                 if (distance > farthestDistance) {
                     farthestDistance = distance
                     split = index

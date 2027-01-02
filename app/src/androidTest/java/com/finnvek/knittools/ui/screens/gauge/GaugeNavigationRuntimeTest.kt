@@ -243,8 +243,14 @@ class GaugeNavigationRuntimeTest {
         scrollToText(app.resources.getQuantityString(R.plurals.measurement_stitches, 110, 110))
         scrollToText(text(R.string.measurement_original_size))
         scrollToText(text(R.string.measurement_value_unit_format, "50", text(R.string.unit_cm)))
-        scrollToText(text(R.string.measurement_rounded_size))
-        scrollToText(text(R.string.measurement_value_unit_format, "50", text(R.string.unit_cm)))
+        val roundedLabel = text(R.string.measurement_rounded_size)
+        scrollToText(roundedLabel)
+        val expected = text(R.string.measurement_value_unit_format, "50", text(R.string.unit_cm))
+        scrollToNode("rounded size") { node ->
+            val label = findNode { hasText(it, roundedLabel) }
+            label != null && hasText(node, expected) &&
+                Rect().also(node::getBoundsInScreen).top >= Rect().also(label::getBoundsInScreen).bottom
+        }
         // Osio-otsikko on SectionLabel, joka näytetään versaalina.
         assertTextAbsent(text(R.string.measurement_rows_height).uppercase())
     }

@@ -13,6 +13,7 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import com.finnvek.knittools.data.remote.WebPdfDownload
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -24,6 +25,51 @@ import org.junit.Test
 
 /** Injected callback coverage: detects any state/history operation after a view becomes unusable. */
 class RavelryBrowserStateTest {
+    @Test
+    fun libraryCheckoutGoesToPdfImportOnlyForActiveDownloadActions() =
+        onMain {
+            val state = RavelryBrowserState("library")
+            val view = GuardedWebView(context())
+            val downloads = mutableListOf<WebPdfDownload>()
+            val external = mutableListOf<String>()
+            val url = "https://www.ravelry.com/download/892/checkout"
+            try {
+                view.configureRavelryBrowser(
+                    state,
+                    { downloads += it },
+                    { address, _ -> external += address },
+                    "checkout",
+                )
+                state.restoreOrLoad(view, FIRST) {}
+                val client = view.webViewClient
+                assertTrue(client.shouldOverrideUrlLoading(view, request(url)))
+                assertEquals(url, downloads.single().url)
+                assertEquals("application/pdf", downloads.single().mimeType)
+                assertTrue(external.isEmpty())
+                assertEquals(listOf(FIRST), view.loads)
+                val listener = requireNotNull(view.download)
+                listener.onDownloadStart(url, "fixture", "attachment", null, -1)
+                assertEquals("application/pdf", downloads[1].mimeType)
+                listener.onDownloadStart(url, "fixture", "attachment; filename=blanket.pdf", "application/pdf", 100)
+                assertEquals("attachment; filename=blanket.pdf", downloads[2].contentDisposition)
+                listener.onDownloadStart(url, "fixture", "attachment; filename=archive.zip", "application/zip", 100)
+                assertEquals("application/zip", downloads[3].mimeType)
+                assertTrue(client.shouldOverrideUrlLoading(view, request(CHECKOUT)))
+                assertEquals(listOf(FIRST), external)
+                assertTrue(client.shouldOverrideUrlLoading(view, request(url, mainFrame = false)))
+                assertTrue(client.shouldOverrideUrlLoading(view, request(url, redirect = true)))
+                val post = requireNotNull(client.shouldInterceptRequest(view, request(url, method = "POST")))
+                assertEquals(403, post.statusCode)
+                post.data.close()
+                state.release(view)
+                listener.onDownloadStart(url, "fixture", null, null, -1)
+                assertTrue(client.shouldOverrideUrlLoading(view, request(url)))
+                assertEquals(4, downloads.size)
+            } finally {
+                state.release(view)
+            }
+        }
+
     @Test
     fun paymentFramesAreBlockedWithoutOpeningAnExternalBrowser() =
         onMain {

@@ -162,7 +162,27 @@ internal fun WebView.configureRavelryBrowser(
     val noticePage = purchaseNoticePage(purchaseMessage)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
         WebViewCompat.addDocumentStartJavaScript(this, PAYMENT_DOCUMENT_GUARD, setOf("*"))
+        WebViewCompat.addDocumentStartJavaScript(
+            this,
+            LIBRARY_DOWNLOAD_TAP,
+            setOf("https://www.ravelry.com", "https://ravelry.com"),
+        )
     }
+
+    fun downloadLibraryFile(url: String): Boolean {
+        val id = ravelryLibraryDownloadId(url) ?: return false
+        onPdfDownload(
+            WebPdfDownload(
+                url = url,
+                userAgent = settings.userAgentString,
+                contentDisposition = "attachment; filename=\"Ravelry-$id.pdf\"",
+                mimeType = "application/pdf",
+                cookieFor = { address -> CookieManager.getInstance().getCookie(address) },
+            ),
+        )
+        return true
+    }
+
     webViewClient =
         object : WebViewClient() {
             override fun onRenderProcessGone(
@@ -180,6 +200,12 @@ internal fun WebView.configureRavelryBrowser(
             ): Boolean {
                 if (browserState.webView !== view) return true
                 val url = request.url
+                // Hand off only a direct tap. Checkout documents and POSTs remain blocked.
+                val directTap =
+                    request.isForMainFrame && request.hasGesture() && !request.isRedirect && request.method == "GET"
+                if (directTap && downloadLibraryFile(url.toString())) {
+                    return true
+                }
                 val navigation =
                     ravelryNavigation(
                         scheme = url.scheme,
@@ -244,6 +270,13 @@ internal fun WebView.configureRavelryBrowser(
         }
     setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
         if (browserState.webView === this) {
+            // An HTML download attribute can skip navigation and omit both PDF hints.
+            if ((mimeType.isNullOrBlank() || mimeType.equals("application/octet-stream", ignoreCase = true)) &&
+                contentDisposition?.contains(".pdf", ignoreCase = true) != true &&
+                downloadLibraryFile(url)
+            ) {
+                return@setDownloadListener
+            }
             onPdfDownload(
                 WebPdfDownload(
                     url = url,

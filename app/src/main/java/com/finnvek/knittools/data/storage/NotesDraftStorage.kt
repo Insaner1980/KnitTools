@@ -60,10 +60,15 @@ class NotesDraftStorage
             return context.noBackupFilesDir
                 .listFiles()
                 .orEmpty()
-                .filter { it.name.startsWith(prefix) && it.name.endsWith(".json") }
+                .filter { it.name.startsWith(prefix) && (it.name.endsWith(".json") || it.name.endsWith(".json.bak")) }
                 .sortedByDescending(File::lastModified)
+                .distinctBy { it.name.removeSuffix(".bak") }
                 .firstNotNullOfOrNull { candidate ->
-                    val key = candidate.nameWithoutExtension.removePrefix(prefix)
+                    val key =
+                        candidate.name
+                            .removePrefix(prefix)
+                            .removeSuffix(".bak")
+                            .removeSuffix(".json")
                     val id = runCatching { UUID.fromString(key) }.getOrNull()
                     try {
                         id?.takeIf { it !in activeClaims && read(projectId, it)?.recoverable == true }

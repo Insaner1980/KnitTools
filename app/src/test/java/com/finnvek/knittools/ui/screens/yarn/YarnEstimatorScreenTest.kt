@@ -99,6 +99,13 @@ class YarnEstimatorScreenTest {
         assertNull(savedYarnSkeinFields(YarnCard(), false, Locale.US))
     }
 
+    @Test
+    fun savedWeightCanBeRedisplayedAfterLocaleChange() {
+        val fields = requireNotNull(savedYarnSkeinFields(YarnCard(weightGrams = "100,5"), false, Locale.US))
+        assertEquals("100.5", fields.weight)
+        assertEquals("100,5", displaySkeinWeight(requireNotNull(fields.grams), Locale.GERMANY))
+    }
+
     private fun calculate(
         total: String,
         perSkein: String,

@@ -242,7 +242,6 @@ class AdaptiveInsightsContentTest {
         rule.onNode(selection).assertIsDisplayed()
         for (next in listOf(360 to 700, 800 to 270, 1280 to 670)) {
             rule.runOnIdle { size = next }
-            selectFirstDay()
             list().performScrollToKey("fabric-selection")
             rule.onNode(selection).assertIsDisplayed()
         }

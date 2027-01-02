@@ -1232,6 +1232,19 @@ class PatternAnnotationDocumentSelectionTest {
     fun `queued strokes retain their page and layer after document switch`() =
         verifyCompletedStrokesDuringWrite(firstWriteFails = false, switchDocument = true)
 
+    @Test
+    fun `a failed write can be retried after returning to the document`() =
+        verifyCompletedStrokesDuringWrite(firstWriteFails = true, switchDocument = true)
+
+    private fun switchStrokeDocument(route: ProjectRoute) {
+        val key = PatternAnnotationDocumentKey.savedPattern(13L)
+        route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
+        coEvery { route.layerRepository.getOrCreateMasterLayer(13L, key) } returns
+            layer(id = 32L, owner = PatternAnnotationOwner.SavedPattern(13L, key))
+        route.projectLayers.value =
+            listOf(route.projectLayer.copy(isActive = false), layer(42L, PatternAnnotationOwner.Project(7L, key)))
+    }
+
     private fun verifyCompletedStrokesDuringWrite(
         firstWriteFails: Boolean,
         switchDocument: Boolean,
@@ -1260,14 +1273,7 @@ class PatternAnnotationDocumentSelectionTest {
         }
         assertEquals(1, writes.size)
         assertTrue(viewModel.uiState.value.isSaving)
-        if (switchDocument) {
-            val key = PatternAnnotationDocumentKey.savedPattern(13L)
-            route.documents.value += projectDocument(id = 52L, savedPatternId = 13L, isPrimary = false)
-            coEvery { route.layerRepository.getOrCreateMasterLayer(13L, key) } returns
-                layer(id = 32L, owner = PatternAnnotationOwner.SavedPattern(13L, key))
-            route.projectLayers.value =
-                listOf(route.projectLayer.copy(isActive = false), layer(42L, PatternAnnotationOwner.Project(7L, key)))
-        }
+        if (switchDocument) switchStrokeDocument(route)
         viewModel.setCurrentPage(1)
         runCurrent()
         gate.complete(Unit)
@@ -1280,9 +1286,24 @@ class PatternAnnotationDocumentSelectionTest {
         assertEquals(null, viewModel.uiState.value.draftStroke)
         assertEquals(!switchDocument, viewModel.uiState.value.canUndo)
         assertEquals(
-            if (firstWriteFails) PatternAnnotationWriteError.WRITE_FAILED else PatternAnnotationWriteError.NONE,
+            if (firstWriteFails && !switchDocument) {
+                PatternAnnotationWriteError.WRITE_FAILED
+            } else {
+                PatternAnnotationWriteError.NONE
+            },
             viewModel.uiState.value.writeError,
         )
+        if (firstWriteFails && switchDocument) {
+            route.projectLayers.value = listOf(route.projectLayer)
+            viewModel.setCurrentPage(0)
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.canRetryStroke)
+            viewModel.retryFailedStroke()
+            advanceUntilIdle()
+            assertEquals(4, writes.size)
+            assertEquals(writes.first(), writes.last())
+            assertFalse(viewModel.uiState.value.canRetryStroke)
+        }
     }
 
     @Test
@@ -3096,6 +3117,35 @@ class PatternAnnotationExportOwnershipTest {
             gate.complete(Unit)
             runCurrent()
             assertTrue(fixture.vm.uiState.value.exportFailed)
+        }
+
+    @Test
+    fun `export waits for all pen strokes and refuses an incomplete drawing`() =
+        runTest {
+            for (fail in listOf(false, true)) {
+                val fixture = ExportFixture(this)
+                val gate = CompletableDeferred<Unit>()
+                coEvery { fixture.route.annotationRepository.insertAnnotation(any()) } coAnswers {
+                    gate.await()
+                    if (fail) throw IOException("write failed")
+                    fixture.rows = fixture.rows + firstArg<PatternAnnotation>()
+                    fixture.rows.size.toLong()
+                }
+                fixture.vm.setActiveTool(PatternAnnotationTool.PEN)
+                repeat(2) {
+                    fixture.vm.beginStroke(NormalizedPatternPoint(0.1f, 0.2f))
+                    fixture.vm.appendStrokePoint(NormalizedPatternPoint(0.1f, 0.6f))
+                    fixture.vm.commitStroke(0f)
+                }
+                fixture.request()
+                runCurrent()
+                assertTrue(fixture.queries.isEmpty())
+                gate.complete(Unit)
+                runCurrent()
+                assertEquals(fail, fixture.vm.uiState.value.exportFailed)
+                assertEquals(if (fail) 0 else 1, fixture.requests.size)
+                if (!fail) assertEquals(2, fixture.rows.size)
+            }
         }
 
     @Test

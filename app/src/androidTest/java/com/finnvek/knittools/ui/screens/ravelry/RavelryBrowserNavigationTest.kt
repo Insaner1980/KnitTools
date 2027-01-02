@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebBackForwardList
 import android.webkit.WebResourceRequest
@@ -25,6 +26,7 @@ import androidx.webkit.WebViewFeature
 import androidx.window.layout.WindowMetricsCalculator
 import com.finnvek.knittools.MainActivity
 import com.finnvek.knittools.R
+import com.finnvek.knittools.data.remote.WebPdfDownload
 import com.finnvek.knittools.ui.navigation.awaitAdaptivePlatformTransition
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -38,10 +40,76 @@ import org.junit.rules.Timeout
 import java.io.ByteArrayInputStream
 import java.io.FileInputStream
 import java.lang.ref.WeakReference
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 class RavelryBrowserNavigationTest {
     @get:Rule val timeout = Timeout.seconds(120)
+
+    @Test
+    fun libraryDownloadTapReachesPdfImportWithAndWithoutDownloadAttribute() {
+        val downloads = LinkedBlockingQueue<WebPdfDownload>()
+        val external = LinkedBlockingQueue<String>()
+        launchBrowser(installHistoryFixture = false).use { scenario ->
+            val state = RavelryBrowserState("library")
+            lateinit var view: WebView
+            scenario.onActivity { activity ->
+                view = WebView(activity)
+                activity.setContentView(view)
+                view.configureRavelryBrowser(state, { downloads.add(it) }, { url, _ -> external.add(url) }, "checkout")
+                state.restoreOrLoad(view, FIRST) {}
+            }
+            try {
+                val links =
+                    listOf(
+                        "321" to "",
+                        "654" to "download",
+                        "987" to "onclick='location.href=this.href;return false'",
+                    )
+                for ((id, attribute) in links) {
+                    val url = "https://www.ravelry.com/download/$id/checkout"
+                    val html =
+                        """<html><head><meta name="viewport" content="width=device-width"></head><body>
+                           <a href="$url" $attribute style="position:fixed;inset:0">Download</a>
+                           </body></html>"""
+                    loadPage(scenario, "$FIRST/$id", html)
+                    val target = LinkedBlockingQueue<String>()
+                    onMain {
+                        view.evaluateJavascript("document.querySelector('a')?.href === '$url'") { target.add(it) }
+                    }
+                    assertEquals("Missing library link for $id", "true", target.poll(5, TimeUnit.SECONDS))
+                    val rendered = CountDownLatch(1)
+                    onMain {
+                        view.postVisualStateCallback(
+                            0L,
+                            object : WebView.VisualStateCallback() {
+                                override fun onComplete(requestId: Long) = rendered.countDown()
+                            },
+                        )
+                    }
+                    assertTrue("Library fixture $id did not render", rendered.await(5, TimeUnit.SECONDS))
+                    onMain {
+                        val now = SystemClock.uptimeMillis()
+                        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                            val touch = MotionEvent.obtain(now, now, action, view.width / 2f, view.height / 2f, 0)
+                            touch.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                            view.dispatchTouchEvent(touch)
+                            touch.recycle()
+                        }
+                    }
+                    val download = downloads.poll(5, TimeUnit.SECONDS)
+                    assertTrue("Unexpected checkout handoff for $id", external.isEmpty())
+                    assertEquals("Missing download for $id", url, download?.url)
+                    assertEquals("application/pdf", download?.mimeType)
+                }
+                assertTrue(downloads.isEmpty())
+            } finally {
+                onMain { state.release(view) }
+            }
+        }
+    }
 
     @Test
     fun platformTransitionsPreserveControlledHistoryAndBack() {
@@ -482,6 +550,7 @@ class RavelryBrowserNavigationTest {
     private fun loadPage(
         scenario: ActivityScenario<MainActivity>,
         url: String,
+        html: String? = null,
     ) {
         onMain {
             val view = browser(scenario)
@@ -496,12 +565,17 @@ class RavelryBrowserNavigationTest {
                     override fun shouldInterceptRequest(
                         view: WebView,
                         request: WebResourceRequest,
-                    ): WebResourceResponse =
-                        WebResourceResponse(
+                    ): WebResourceResponse? {
+                        if (html != null && request.url.toString() != url) {
+                            return productionClient.shouldInterceptRequest(view, request)
+                        }
+                        val page = html ?: "<html><body>Restoration fixture</body></html>"
+                        return WebResourceResponse(
                             "text/html",
                             "UTF-8",
-                            ByteArrayInputStream("<html><body>Restoration fixture</body></html>".toByteArray()),
+                            ByteArrayInputStream(page.toByteArray()),
                         )
+                    }
 
                     override fun shouldOverrideUrlLoading(
                         view: WebView,

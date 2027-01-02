@@ -100,8 +100,10 @@ private fun YarnEstimatorContent(
     var totalUsesImperial by rememberSaveable { mutableStateOf(useImperial) }
     var skeinUsesImperial by rememberSaveable { mutableStateOf(useImperial) }
     var exactSkeinLength by rememberSaveable { mutableStateOf<Double?>(null) }
-    var weightPerSkein by rememberSaveableText()
+    var typedWeight by rememberSaveableText()
+    var savedGrams by rememberSaveable { mutableStateOf<Double?>(null) }
     val locale = rememberCurrentLocale()
+    val weightPerSkein = savedGrams?.let { displaySkeinWeight(it, locale) } ?: typedWeight
 
     val comparableSkeinLength =
         if (totalUsesImperial == skeinUsesImperial) {
@@ -137,7 +139,8 @@ private fun YarnEstimatorContent(
                     yarnPerSkein = fields.length
                     skeinUsesImperial = useImperial
                     exactSkeinLength = fields.exactLength
-                    weightPerSkein = fields.weight
+                    savedGrams = fields.grams
+                    typedWeight = ""
                 }
             },
         )
@@ -170,7 +173,10 @@ private fun YarnEstimatorContent(
                     skeinUsesImperial = useImperial
                     exactSkeinLength = null
                 },
-                onWeightPerSkeinChange = { weightPerSkein = it },
+                onWeightPerSkeinChange = {
+                    savedGrams = null
+                    typedWeight = it
+                },
             )
         }
 
@@ -341,6 +347,7 @@ internal fun exactSkeinsText(
 
 internal data class YarnEstimatorSkeinFields(
     val length: String,
+    val grams: Double?,
     val weight: String,
     val exactLength: Double?,
 )
@@ -361,17 +368,8 @@ internal fun savedYarnSkeinFields(
                     val rounded = it.toBigDecimal().setScale(0, RoundingMode.HALF_UP).toDouble()
                     formatDecimalForDisplay(rounded, locale, 0, 0, useGrouping = false)
                 }.orEmpty(),
-        weight =
-            grams
-                ?.let {
-                    formatDecimalForDisplay(
-                        it,
-                        locale,
-                        0,
-                        it.toBigDecimal().scale().coerceAtLeast(0),
-                        useGrouping = false,
-                    )
-                }.orEmpty(),
+        grams = grams,
+        weight = grams?.let { displaySkeinWeight(it, locale) }.orEmpty(),
         exactLength = length,
     )
 }
@@ -380,3 +378,15 @@ private const val SKEIN_FRACTION_DIGITS = 3
 private const val MIN_DISPLAYED_SKEIN_FRACTION = 0.001
 private const val DISPLAY_ROUNDING_EPSILON = 1e-9
 private const val METERS_PER_YARD = 0.9144
+
+internal fun displaySkeinWeight(
+    grams: Double,
+    locale: Locale,
+): String =
+    formatDecimalForDisplay(
+        grams,
+        locale,
+        0,
+        grams.toBigDecimal().scale().coerceAtLeast(0),
+        useGrouping = false,
+    )

@@ -71,6 +71,8 @@ internal data class PatternViewportState(
         return copy(offset = Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY)))
     }
 
+    fun unconsumedScrollY(pageSize: Size): Float = constrainedTo(pageSize).offset.y - offset.y
+
     fun reset(): PatternViewportState = PatternViewportState()
 
     fun toPageCoordinateTransform(
@@ -148,7 +150,15 @@ internal fun PatternDocumentViewport(
                 val current = PatternViewportState(scale, Offset(panX * pageSize.width, panY * pageSize.height))
                 val pageCenter = Offset(pageSize.width / 2f, pageSize.height / 2f)
                 val anchor = if (centroid.isSpecified) centroid - pageCenter else Offset.Zero
-                updateViewport(current.applyTransform(zoomChange, panChange, anchor))
+                val transformed = current.applyTransform(zoomChange, panChange, anchor)
+                updateViewport(transformed)
+                if (zoomChange == 1f && current.scale > 1f) {
+                    val remaining = transformed.unconsumedScrollY(pageSize)
+                    if (remaining != 0f) {
+                        scrollState.dispatchRawDelta(remaining)
+                        scrollFraction = scrollState.value / pageSize.height.coerceAtLeast(1f)
+                    }
+                }
             }
         val layout = PatternViewportLayout(viewportState, viewportState.toPageCoordinateTransform(pageSize))
         val viewportSize = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())

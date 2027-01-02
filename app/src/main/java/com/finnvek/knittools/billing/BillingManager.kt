@@ -11,6 +11,7 @@ import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.ProductDetailsResult
 import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesResult
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
@@ -33,6 +34,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,9 +47,12 @@ class BillingManager
         @param:ApplicationContext private val context: Context,
         @ApplicationScope applicationScope: CoroutineScope,
         private val ownershipCache: PurchaseOwnershipCache = PurchaseOwnershipCache.None,
+        private val recoveryScheduler: PurchaseRecoveryScheduler? = null,
     ) {
         private val scope =
             CoroutineScope(applicationScope.coroutineContext + SupervisorJob(applicationScope.coroutineContext[Job]))
+
+        private val ownershipWrites = Mutex()
 
         private val _isProPurchased = MutableStateFlow(false)
         val isProPurchased: StateFlow<Boolean> = _isProPurchased.asStateFlow()
@@ -96,10 +102,8 @@ class BillingManager
         private var alreadyOwnedRecoveryJob: Job? = null
         private var priceNeedsReview = false
         private var lastPublishedOffer: SelectedOneTimeOffer? = null
-        private val acknowledgementsInFlight = mutableSetOf<String>()
-        private val finishedAcknowledgementTokens = mutableSetOf<String>()
-        private val pendingAcknowledgementRetries = mutableSetOf<String>()
-        private val acknowledgementRetryCounts = mutableMapOf<String, Int>()
+        private val acknowledgements = PurchaseAcknowledgements()
+        private var cacheRead: Job? = null
         private var connectionAttempt = 0
         private var connectionRetryJob: Job? = null
         private val initialConnectionReady = MutableStateFlow(false)
@@ -141,12 +145,13 @@ class BillingManager
                     ).enableAutoServiceReconnection()
                     .build()
             billingClient = client
-            scope.launch {
-                val cachedOwned = ownershipCache.read()
-                if (cachedOwned && billingClient === client && !_purchaseStateReady.value) {
-                    _isProPurchased.value = true
+            cacheRead =
+                scope.launch {
+                    val cachedOwned = ownershipCache.read()
+                    if (cachedOwned && billingClient === client && !_purchaseStateReady.value) {
+                        _isProPurchased.value = true
+                    }
                 }
-            }
 
             startBillingConnection()
         }
@@ -193,18 +198,18 @@ class BillingManager
                 }
                 if (returnedPurchaseFlow != null) refreshPurchaseOwnership()
             }
-        }
 
-        private fun scheduleConnectionRetry(): Boolean {
-            if (connectionAttempt >= CONNECTION_MAX_ATTEMPTS) return false
-            connectionRetryJob?.cancel()
-            connectionRetryJob =
-                scope.launch {
-                    delay(CONNECTION_RETRY_DELAY_MS)
-                    connectionRetryJob = null
-                    startBillingConnection()
-                }
-            return true
+            private fun scheduleConnectionRetry(): Boolean {
+                if (connectionAttempt >= CONNECTION_MAX_ATTEMPTS) return false
+                connectionRetryJob?.cancel()
+                connectionRetryJob =
+                    scope.launch {
+                        delay(CONNECTION_RETRY_DELAY_MS)
+                        connectionRetryJob = null
+                        startBillingConnection()
+                    }
+                return true
+            }
         }
 
         fun launchPurchaseFlow(
@@ -352,12 +357,12 @@ class BillingManager
         suspend fun restorePurchasesWithResult(): RestorePurchasesResult {
             if (!awaitInitialBillingConnection()) return RestorePurchasesResult.FAILED
 
-            return when (val result = queryPurchasesInternal()) {
+            return when (val result = queryPurchasesInternal(confirmMissing = true)) {
                 is PurchaseQueryResult.Success -> {
-                    if (result.isOwned) {
-                        RestorePurchasesResult.RESTORED
-                    } else {
-                        RestorePurchasesResult.NOT_FOUND
+                    when {
+                        result.isOwned -> RestorePurchasesResult.RESTORED
+                        _purchasePending.value -> RestorePurchasesResult.PENDING
+                        else -> RestorePurchasesResult.NOT_FOUND
                     }
                 }
 
@@ -384,8 +389,8 @@ class BillingManager
                                     _isProPurchased.value = true
                                     _purchaseStateReady.value = true
                                     _purchaseQueryFailed.value = false
-                                    scope.launch { ownershipCache.write(true) }
-                                    acknowledgePurchase(purchase)
+                                    cacheOwnership(true)
+                                    acknowledgements.acknowledge(purchase)
                                 }
 
                                 Purchase.PurchaseState.PENDING -> {
@@ -433,10 +438,7 @@ class BillingManager
             val client = billingClient
             billingClient = null
             client?.endConnection()
-            acknowledgementsInFlight.clear()
-            finishedAcknowledgementTokens.clear()
-            pendingAcknowledgementRetries.clear()
-            acknowledgementRetryCounts.clear()
+            acknowledgements.clear()
             _purchaseStateReady.value = false
             _purchaseQueryFailed.value = false
             initialConnectionReady.value = false
@@ -471,31 +473,71 @@ class BillingManager
             if (alreadyOwnedRecoveryJob?.isActive == true) return
             alreadyOwnedRecoveryJob =
                 scope.launch(start = CoroutineStart.LAZY) {
-                    val result = queryPurchasesInternal()
+                    val result = queryPurchasesInternal(confirmMissing = true)
                     if (result !is PurchaseQueryResult.Success || !result.isOwned) {
-                        _purchaseMessages.tryEmit(BillingUserMessage.ALREADY_OWNED_RESTORE_FAILED)
+                        val pending = result is PurchaseQueryResult.Success && _purchasePending.value
+                        val message =
+                            if (pending) {
+                                BillingUserMessage.PURCHASE_PENDING
+                            } else {
+                                BillingUserMessage.ALREADY_OWNED_RESTORE_FAILED
+                            }
+                        _purchaseMessages.tryEmit(message)
                     }
                 }
             alreadyOwnedRecoveryJob?.start()
         }
 
+        internal suspend fun recoverAcknowledgement(): Boolean {
+            if (!awaitInitialBillingConnection() || inFlightPurchaseQueryGeneration != null) return false
+            val result = queryPurchasesInternal()
+            return result is PurchaseQueryResult.Success && result.acknowledgementConfirmed
+        }
+
+        private suspend fun queryPlay(
+            client: BillingClient,
+            generation: Long,
+            confirmMissing: Boolean,
+        ): PurchasesResult? {
+            val params =
+                QueryPurchasesParams
+                    .newBuilder()
+                    .setProductType(BillingClient.ProductType.INAPP)
+                    .build()
+
+            suspend fun query() = withTimeoutOrNull(QUERY_TIMEOUT_MS) { client.queryPurchasesAsync(params) }
+
+            val first = query() ?: return null
+            // Confirm missing ownership in the same generation so a newer payment always wins.
+            val needsConfirmation = confirmMissing || _isProPurchased.value || cacheRead?.isActive == true
+            if (first.billingResult.responseCode != BillingClient.BillingResponseCode.OK ||
+                generation != purchaseQueryGeneration ||
+                !needsConfirmation ||
+                first.purchasesList.any { it.isProPurchaseInState(Purchase.PurchaseState.PURCHASED) }
+            ) {
+                return first
+            }
+            if (!_isProPurchased.value &&
+                first.purchasesList.any { it.isProPurchaseInState(Purchase.PurchaseState.PENDING) }
+            ) {
+                return first
+            }
+            delay(OWNERSHIP_CONFIRMATION_DELAY_MS)
+            if (generation != purchaseQueryGeneration || billingClient !== client) return null
+            return query()
+        }
+
         @Suppress("TooGenericExceptionCaught")
-        private suspend fun queryPurchasesInternal(): PurchaseQueryResult {
+        private suspend fun queryPurchasesInternal(confirmMissing: Boolean = false): PurchaseQueryResult {
             try {
                 val client = billingClient ?: return PurchaseQueryResult.Failure
                 val queriedDisconnect = disconnectGeneration
                 val checkoutToReconcile = returnedPurchaseFlow
                 val generation = ++purchaseQueryGeneration
                 inFlightPurchaseQueryGeneration = generation
-                val params =
-                    QueryPurchasesParams
-                        .newBuilder()
-                        .setProductType(BillingClient.ProductType.INAPP)
-                        .build()
-
                 val result =
                     try {
-                        client.queryPurchasesAsync(params)
+                        queryPlay(client, generation, confirmMissing || checkoutToReconcile != null)
                     } catch (e: CancellationException) {
                         if (billingClient === client && generation == purchaseQueryGeneration) onPurchaseQueryFailed()
                         throw e
@@ -522,14 +564,15 @@ class BillingManager
                 val owned = proPurchases.isNotEmpty()
                 confirmedPurchaseGeneration = generation
                 _isProPurchased.value = owned
-                scope.launch { ownershipCache.write(owned) }
+                cacheOwnership(owned)
                 _purchasePending.value =
                     result.purchasesList.any { it.isProPurchaseInState(Purchase.PurchaseState.PENDING) }
                 _purchaseStateReady.value = true
                 _purchaseQueryFailed.value = false
-                proPurchases.filter { !it.isAcknowledged }.forEach { acknowledgePurchase(it) }
-                reconcileReturnedCheckout(checkoutToReconcile, queriedDisconnect, owned || _purchasePending.value)
-                return PurchaseQueryResult.Success(owned)
+                proPurchases.forEach(acknowledgements::acknowledge)
+                reconcileReturnedCheckout(checkoutToReconcile, queriedDisconnect, owned)
+                val confirmed = proPurchases.any(acknowledgements::isConfirmed)
+                return PurchaseQueryResult.Success(owned, confirmed)
             } finally {
                 if (refreshOwnershipAfterQuery && inFlightPurchaseQueryGeneration == null) {
                     refreshOwnershipAfterQuery = false
@@ -541,13 +584,20 @@ class BillingManager
         private fun reconcileReturnedCheckout(
             queriedCheckout: Long?,
             queriedDisconnect: Long,
-            hasPurchase: Boolean,
+            owned: Boolean,
         ) {
             val returnedCheckout = returnedPurchaseFlow ?: return
+            val hasPurchase = owned || _purchasePending.value
             if (queriedCheckout != returnedCheckout || (!hasPurchase && queriedDisconnect != disconnectGeneration)) {
                 refreshPurchaseOwnership()
             } else {
                 finishPurchaseFlow()
+            }
+        }
+
+        private fun cacheOwnership(owned: Boolean) {
+            scope.launch {
+                ownershipWrites.withLock { ownershipCache.write(owned) }
             }
         }
 
@@ -606,75 +656,90 @@ class BillingManager
                 }
         }
 
-        @Suppress("TooGenericExceptionCaught")
-        private fun acknowledgePurchase(purchase: Purchase) {
-            val purchaseToken = purchase.purchaseToken
-            val isEligibleForAcknowledgement =
-                !purchase.isAcknowledged &&
-                    purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
-                    purchase.products.contains(PRODUCT_ID)
-            if (!isEligibleForAcknowledgement) return
-            if (purchaseToken.isBlank() ||
-                purchaseToken in finishedAcknowledgementTokens ||
-                purchaseToken in pendingAcknowledgementRetries ||
-                !acknowledgementsInFlight.add(purchaseToken)
-            ) {
-                return
+        private inner class PurchaseAcknowledgements {
+            private val inFlight = mutableMapOf<String, Job>()
+            private val finished = mutableSetOf<String>()
+            private val pendingRetries = mutableSetOf<String>()
+            private val retryCounts = mutableMapOf<String, Int>()
+
+            fun clear() {
+                inFlight.clear()
+                finished.clear()
+                pendingRetries.clear()
+                retryCounts.clear()
             }
-            try {
-                val params =
-                    AcknowledgePurchaseParams
-                        .newBuilder()
-                        .setPurchaseToken(purchaseToken)
-                        .build()
-                val client = billingClient
-                if (client == null) {
-                    acknowledgementsInFlight.remove(purchaseToken)
-                    return
-                }
-                client.acknowledgePurchase(params) { result ->
+
+            fun isConfirmed(purchase: Purchase): Boolean = purchase.isAcknowledged || purchase.purchaseToken in finished
+
+            @Suppress("TooGenericExceptionCaught")
+            fun acknowledge(purchase: Purchase) {
+                if (!purchase.isProPurchaseInState(Purchase.PurchaseState.PURCHASED) || isConfirmed(purchase)) return
+                val token = purchase.purchaseToken
+                if (token.isBlank() || token in pendingRetries || token in inFlight) return
+                val client = billingClient ?: return
+                val timeout =
                     scope.launch {
-                        if (billingClient !== client) return@launch
-                        acknowledgementsInFlight.remove(purchaseToken)
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                            finishedAcknowledgementTokens.add(purchaseToken)
-                            pendingAcknowledgementRetries.remove(purchaseToken)
-                            acknowledgementRetryCounts.remove(purchaseToken)
-                        } else if (shouldRetryAcknowledgement(result.responseCode)) {
-                            scheduleAcknowledgementRetry(purchaseToken)
-                        } else {
-                            pendingAcknowledgementRetries.remove(purchaseToken)
-                            acknowledgementRetryCounts.remove(purchaseToken)
+                        delay(ACKNOWLEDGEMENT_TIMEOUT_MS)
+                        inFlight.remove(token)
+                        scheduleRetry(token)
+                    }
+                inFlight[token] = timeout
+                try {
+                    recoveryScheduler?.schedule()
+                } catch (_: IllegalStateException) {
+                    // A failed WorkManager initialization must not block the immediate acknowledgement.
+                }
+                try {
+                    val params =
+                        AcknowledgePurchaseParams
+                            .newBuilder()
+                            .setPurchaseToken(token)
+                            .build()
+                    client.acknowledgePurchase(params) { result ->
+                        scope.launch {
+                            if (billingClient !== client || inFlight[token] !== timeout) return@launch
+                            inFlight.remove(token)?.cancel()
+                            handleResult(token, result.responseCode)
                         }
                     }
+                } catch (e: CancellationException) {
+                    inFlight.remove(token)?.cancel()
+                    throw e
+                } catch (_: Exception) {
+                    inFlight.remove(token)?.cancel()
+                    scheduleRetry(token)
                 }
-            } catch (e: CancellationException) {
-                acknowledgementsInFlight.remove(purchaseToken)
-                throw e
-            } catch (_: Exception) {
-                acknowledgementsInFlight.remove(purchaseToken)
-                scheduleAcknowledgementRetry(purchaseToken)
             }
-        }
 
-        private fun scheduleAcknowledgementRetry(purchaseToken: String) {
-            if (!pendingAcknowledgementRetries.add(purchaseToken)) return
-            val retryCount = (acknowledgementRetryCounts[purchaseToken] ?: 0) + 1
-            if (retryCount > ACKNOWLEDGEMENT_MAX_RETRIES) {
-                pendingAcknowledgementRetries.remove(purchaseToken)
-                return
+            private fun handleResult(
+                token: String,
+                responseCode: Int,
+            ) {
+                if (shouldRetryAcknowledgement(responseCode)) {
+                    scheduleRetry(token)
+                    return
+                }
+                if (responseCode == BillingClient.BillingResponseCode.OK) finished.add(token)
+                pendingRetries.remove(token)
+                retryCounts.remove(token)
             }
-            acknowledgementRetryCounts[purchaseToken] = retryCount
-            scope.launch {
-                do {
-                    delay(ACKNOWLEDGEMENT_RETRY_DELAY_MS)
-                } while (inFlightPurchaseQueryGeneration == purchaseQueryGeneration)
-                pendingAcknowledgementRetries.remove(purchaseToken)
-                if (!queryPurchases() &&
-                    purchaseToken !in finishedAcknowledgementTokens &&
-                    purchaseToken !in acknowledgementsInFlight
-                ) {
-                    scheduleAcknowledgementRetry(purchaseToken)
+
+            private fun scheduleRetry(token: String) {
+                if (!pendingRetries.add(token)) return
+                val retryCount = (retryCounts[token] ?: 0) + 1
+                if (retryCount > ACKNOWLEDGEMENT_MAX_RETRIES) {
+                    pendingRetries.remove(token)
+                    return
+                }
+                retryCounts[token] = retryCount
+                scope.launch {
+                    do {
+                        delay(ACKNOWLEDGEMENT_RETRY_DELAY_MS)
+                    } while (inFlightPurchaseQueryGeneration == purchaseQueryGeneration)
+                    pendingRetries.remove(token)
+                    if (!queryPurchases() && token !in finished && token !in inFlight) {
+                        scheduleRetry(token)
+                    }
                 }
             }
         }
@@ -714,6 +779,9 @@ class BillingManager
             private const val CHECKOUT_MAX_RETRIES = 3
             private const val ACKNOWLEDGEMENT_MAX_RETRIES = 3
             private const val ACKNOWLEDGEMENT_RETRY_DELAY_MS = 5_000L
+            private const val ACKNOWLEDGEMENT_TIMEOUT_MS = 30_000L
+            private const val QUERY_TIMEOUT_MS = 15_000L
+            private const val OWNERSHIP_CONFIRMATION_DELAY_MS = 1_000L
             private const val RESTORE_CONNECTION_WAIT_TIMEOUT_MS = 2_000L
         }
     }
@@ -797,6 +865,7 @@ private val BillingProductStatus.unavailableMessage: BillingUserMessage
 
 enum class RestorePurchasesResult {
     RESTORED,
+    PENDING,
     NOT_FOUND,
     FAILED,
 }
@@ -892,6 +961,7 @@ sealed interface BillingProductStatus {
 private sealed interface PurchaseQueryResult {
     data class Success(
         val isOwned: Boolean,
+        val acknowledgementConfirmed: Boolean = false,
     ) : PurchaseQueryResult
 
     data object Failure : PurchaseQueryResult

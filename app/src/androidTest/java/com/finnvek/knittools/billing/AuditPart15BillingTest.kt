@@ -3,6 +3,9 @@ package com.finnvek.knittools.billing
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
@@ -10,6 +13,7 @@ import com.android.billingclient.api.ProductDetailsResult
 import com.android.billingclient.api.Purchase
 import com.finnvek.knittools.App
 import com.finnvek.knittools.MainActivity
+import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.ProStatus
 import com.finnvek.knittools.pro.TrialState
@@ -152,6 +156,69 @@ class AuditPart15BillingTest {
             assertEquals(1, client.acknowledgements)
         }
 
+    @Test
+    fun externalGiftAfterExpiredTrialAndInAppPaymentBothUnlockActualProFeatures() =
+        runBlocking<Unit> {
+            val app = ApplicationProvider.getApplicationContext<App>()
+            val billing = app.billingManager.get()
+            val pro = app.proManager.get()
+            withContext(Dispatchers.Main) {
+                billing.destroy()
+                BillingManager::class.java
+                    .getDeclaredField("billingClient")
+                    .apply { isAccessible = true }
+                    .set(billing, client)
+                try {
+                    ProPolicyTestControl.setTrialState(TrialState(hasStarted = true))
+                    assertTrue(billing.queryPurchases())
+                    withTimeout(5_000) { pro.proState.first { it.status == ProStatus.TRIAL_EXPIRED } }
+                    assertFalse(pro.proState.value.hasFeature(ProFeature.MULTIPLE_COUNTERS))
+                    val gift = purchase(token = "external-gift", acknowledged = true)
+                    assertEquals(null, gift.orderId)
+                    client.purchases = listOf(gift)
+                    assertEquals(RestorePurchasesResult.RESTORED, billing.restorePurchasesWithResult())
+                    withTimeout(5_000) { pro.proState.first { it.status == ProStatus.PRO_PURCHASED } }
+                    assertTrue(pro.proState.value.hasFeature(ProFeature.MULTIPLE_COUNTERS))
+                    client.purchases = emptyList()
+                    assertEquals(RestorePurchasesResult.NOT_FOUND, billing.restorePurchasesWithResult())
+                    withTimeout(5_000) { pro.proState.first { it.status == ProStatus.TRIAL_EXPIRED } }
+                    client.purchases = listOf(purchase(pending = true))
+                    assertEquals(RestorePurchasesResult.PENDING, billing.restorePurchasesWithResult())
+                    assertFalse(pro.proState.value.hasFeature(ProFeature.MULTIPLE_COUNTERS))
+                    assertEquals(0, client.acknowledgements)
+                    client.purchases = listOf(purchase(token = "paid", orderId = "synthetic-order"))
+                    billing.onPurchasesUpdated(result(0), client.purchases)
+                    withTimeout(5_000) { pro.proState.first { it.status == ProStatus.PRO_PURCHASED } }
+                    assertTrue(pro.proState.value.hasFeature(ProFeature.MULTIPLE_COUNTERS))
+                    assertTrue(billing.recoverAcknowledgement())
+                    assertEquals(1, client.acknowledgements)
+                    val work = WorkManager.getInstance(app)
+                    withTimeout(10_000) {
+                        work.getWorkInfosForUniqueWorkFlow("pro-acknowledgement").first { requests ->
+                            requests.any { it.state == WorkInfo.State.ENQUEUED }
+                        }
+                    }
+                    val check = OneTimeWorkRequestBuilder<PurchaseRecoveryWorker>().build()
+                    work.enqueue(check)
+                    val completed =
+                        withTimeout(20_000) {
+                            work.getWorkInfoByIdFlow(check.id).first { it?.state?.isFinished == true }
+                        }
+                    assertEquals(WorkInfo.State.SUCCEEDED, completed?.state)
+                    assertEquals(1, client.acknowledgements)
+                } finally {
+                    WorkManager.getInstance(app).cancelUniqueWork("pro-acknowledgement")
+                    try {
+                        client.purchases = emptyList()
+                        billing.queryPurchases()
+                    } finally {
+                        ProPolicyTestControl.reset()
+                        billing.initialize()
+                    }
+                }
+            }
+        }
+
     @Test fun blankAcknowledgedAndDuplicateTokensAreNotAcknowledgedAgain() =
         runBlocking(Dispatchers.Main) {
             manager.onPurchasesUpdated(result(0), listOf(purchase(token = "")))
@@ -181,12 +248,12 @@ class AuditPart15BillingTest {
                 }
                 assertEquals(BillingUserMessage.ALREADY_OWNED_RESTORE_FAILED, withTimeout(5_000) { message.await() })
             }
-            assertEquals(3, client.queries)
+            assertEquals(4, client.queries)
             assertFalse(manager.isProPurchased.value)
             assertFalse(manager.purchaseFlowInFlight.value)
         }
 
-    @Test fun failedQueryPreservesOwnershipWhileSuccessfulEmptyQueryRevokesIt() =
+    @Test fun failedQueryPreservesOwnershipWhileConfirmedAbsenceRevokesIt() =
         runBlocking(Dispatchers.Main) {
             manager.onPurchasesUpdated(result(0), listOf(purchase(acknowledged = true)))
             client.queryCode = BillingClient.BillingResponseCode.NETWORK_ERROR
@@ -194,6 +261,7 @@ class AuditPart15BillingTest {
             assertTrue(manager.isProPurchased.value)
             client.queryCode = 0
             assertTrue(manager.queryPurchases())
+            assertEquals(3, client.queries)
             assertFalse(manager.isProPurchased.value)
             assertTrue(manager.purchaseStateReady.value)
         }
@@ -219,6 +287,7 @@ class AuditPart15BillingTest {
         token: String = "synthetic-token",
         pending: Boolean = false,
         acknowledged: Boolean = false,
+        orderId: String? = null,
     ): Purchase =
         Purchase(
             JSONObject()
@@ -230,6 +299,7 @@ class AuditPart15BillingTest {
                     token,
                 ).put("purchaseState", if (pending) 4 else 0)
                 .put("acknowledged", acknowledged)
+                .put("orderId", orderId)
                 .toString(),
             "synthetic-signature",
         )

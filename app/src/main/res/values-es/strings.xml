@@ -436,7 +436,8 @@
     <string name="restore_purchases">Restaurar compras</string>
     <string name="privacy_summary">Tus proyectos permanecen en tu dispositivo. Ravelry y Google Play usan servicios en línea. Si dejas de compartir estadísticas de uso, se interrumpen los envíos futuros. Los datos ya enviados no se eliminan.</string>
     <string name="pro_restored">Pro restaurado</string>
-    <string name="no_purchases_found">No se encontraron compras</string>
+    <string name="no_purchases_found">No se encontró Pro. Revisa la cuenta de Google Play que usaste.</string>
+    <string name="billing_restore_failed">No se pudo verificar Pro en Google Play. Vuelve a intentar restaurar la compra.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

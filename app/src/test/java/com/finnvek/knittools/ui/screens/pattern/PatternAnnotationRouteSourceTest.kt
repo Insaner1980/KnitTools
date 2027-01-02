@@ -5,15 +5,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PatternAnnotationRouteSourceTest {
+    private fun String.routeBetween(
+        start: String,
+        end: String,
+    ): String {
+        val from = indexOf(start)
+        val to = indexOf(end, from + start.length)
+        require(from >= 0 && to > from) { "Missing route boundaries: $start, $end" }
+        return substring(from, to)
+    }
+
     @Test
     fun `project and library viewers receive route scoped annotation view models`() {
         val navGraph = ProjectSourceFiles.read(NAV_GRAPH)
-        val projectRoute =
-            navGraph.substringAfter("Screen.PatternViewer.ROUTE").substringBefore("Screen.SessionHistory.ROUTE")
+        val projectRoute = navGraph.routeBetween("Screen.PatternViewer.ROUTE", "Screen.SessionHistory.ROUTE")
         val libraryRoute =
-            navGraph
-                .substringAfter("private fun NavGraphBuilder.libraryPatternViewerRoute")
-                .substringBefore("private fun NavGraphBuilder.libraryRavelryDetailRoute")
+            navGraph.routeBetween(
+                "private fun NavGraphBuilder.libraryPatternViewerRoute",
+                "private fun NavGraphBuilder.libraryMyYarnRoute",
+            )
 
         listOf(projectRoute, libraryRoute).forEach { route ->
             assertTrue(route.contains("PatternAnnotationViewModel = hiltViewModel(backStackEntry)"))
@@ -24,15 +34,9 @@ class PatternAnnotationRouteSourceTest {
     @Test
     fun `both viewers forward page changes to annotation state`() {
         val viewer = ProjectSourceFiles.read(PATTERN_VIEWER)
-        val projectViewer =
-            viewer
-                .substringAfter(
-                    "fun PatternViewerScreen(",
-                ).substringBefore("private fun TrackReadingLineForCurrentRow")
+        val projectViewer = viewer.routeBetween("fun PatternViewerScreen(", "internal fun ProjectDocumentsSheet(")
         val libraryViewer =
-            viewer
-                .substringAfter("fun LibraryPatternViewerScreen(")
-                .substringBefore("private fun rememberPatternRenderState")
+            viewer.routeBetween("fun LibraryPatternViewerScreen(", "internal fun rememberPatternRenderState(")
 
         listOf(projectViewer, libraryViewer).forEach { route ->
             assertTrue(route.contains("LaunchedEffect(currentPage)"))

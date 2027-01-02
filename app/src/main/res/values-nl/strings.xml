@@ -428,7 +428,8 @@
     <string name="restore_purchases">Aankopen herstellen</string>
     <string name="privacy_summary">Je projecten blijven op je apparaat. Ravelry en Google Play gebruiken onlinediensten. Als je het delen van gebruiksstatistieken uitzet, worden er geen nieuwe gegevens verstuurd. Reeds verstuurde gegevens worden niet verwijderd.</string>
     <string name="pro_restored">Pro hersteld</string>
-    <string name="no_purchases_found">Geen aankopen gevonden</string>
+    <string name="no_purchases_found">Pro niet gevonden. Controleer het gebruikte Google Play-account.</string>
+    <string name="billing_restore_failed">Kan Pro niet controleren in Google Play. Probeer je aankoop opnieuw te herstellen.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

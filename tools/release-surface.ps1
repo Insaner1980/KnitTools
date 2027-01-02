@@ -321,7 +321,7 @@ function Test-ManifestPermissions {
             "android.permission.VIBRATE"
         )
         $permissionNodes = @()
-        foreach ($node in $xml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23")) {
+        foreach ($node in $xml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23|uses-permission-sdk-m")) {
             $permission = Get-AndroidAttribute -Node $node -Name "name"
             $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
             if ($operation -eq "removeAll" -or ($operation -eq "remove" -and $permission -cin $expected)) {
@@ -348,7 +348,7 @@ function Test-ManifestPermissions {
             $overlay = "app/src/release/AndroidManifest.xml"
             if (Test-Path -LiteralPath (Join-RepoPath $overlay)) {
                 $overlayXml = Read-XmlFile $overlay
-                foreach ($node in @($overlayXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23"))) {
+                foreach ($node in @($overlayXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23|uses-permission-sdk-m"))) {
                     $permission = Get-AndroidAttribute -Node $node -Name "name"
                     $operation = $node.GetAttribute("node", "http://schemas.android.com/tools")
                     if ($operation -eq "removeAll" -or
@@ -363,7 +363,7 @@ function Test-ManifestPermissions {
             $built = Get-BuiltReleaseManifestPath
             if ($built) {
                 $builtXml = Read-XmlFile $built
-                $builtNodes = @($builtXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23"))
+                $builtNodes = @($builtXml.DocumentElement.SelectNodes("uses-permission|uses-permission-sdk-23|uses-permission-sdk-m"))
                 $builtPermissions = @($builtNodes | ForEach-Object { Get-AndroidAttribute -Node $_ -Name "name" })
                 $builtUnrestricted = @($builtNodes |
                     Where-Object { -not (Get-AndroidAttribute -Node $_ -Name "maxSdkVersion") } |
@@ -572,6 +572,7 @@ function Test-FileProviderRoots {
             $pathsPath = $releasePaths
         }
         $manifest = Read-XmlFile $manifestPath
+        $toolsNamespace = 'http://schemas.android.com/tools'
         $application = $manifest.DocumentElement.SelectSingleNode("application")
         $provider = @($application.SelectNodes("provider")) |
             Where-Object { (Get-AndroidAttribute -Node $_ -Name "name") -eq "androidx.core.content.FileProvider" } |
@@ -592,7 +593,13 @@ function Test-FileProviderRoots {
                 $firstPath = $manifestPath
             }
             $resource = Get-AndroidAttribute -Node $metadata -Name "resource"
-            if ($resource -ne "@xml/file_paths") {
+            $removed = @($provider.SelectNodes("meta-data") | Where-Object {
+                $_.GetAttribute('node', $toolsNamespace) -eq 'removeAll' -or
+                    ((Get-AndroidAttribute $_ 'name') -eq 'android.support.FILE_PROVIDER_PATHS' -and
+                        ($_.GetAttribute('node', $toolsNamespace) -eq 'remove' -or
+                            $_.GetAttribute('remove', $toolsNamespace) -match '(?:^|,)\s*(?:\w+:)?resource\s*(?:,|$)'))
+            })
+            if ($resource -ne "@xml/file_paths" -or $removed.Count -gt 0) {
                 $problems += "FileProvider metadata expected '@xml/file_paths' but was '$resource'"
                 $firstPath = $manifestPath
                 $firstLine = Get-LineNumber -RelativePath $manifestPath -Pattern "FILE_PROVIDER_PATHS|file_paths"
@@ -628,7 +635,8 @@ function Test-FileProviderRoots {
             }
             $metadataRemoval = @($releaseProvider.SelectNodes('meta-data')) | Where-Object {
                 $_.GetAttribute('node', $toolsNamespace) -eq 'removeAll' -or
-                    ($_ -eq $releaseMetadata -and ($_.GetAttribute('node', $toolsNamespace) -eq 'remove' -or
+                    ((Get-AndroidAttribute $_ 'name') -eq 'android.support.FILE_PROVIDER_PATHS' -and
+                        ($_.GetAttribute('node', $toolsNamespace) -eq 'remove' -or
                         @(($_.GetAttribute('remove', $toolsNamespace) -split ',') -match '\bresource\s*$').Count -gt 0))
             }
             $metadataReplacement = $null -ne $releaseMetadata -and $releaseMetadata.GetAttribute('node', $toolsNamespace) -eq 'replace'
@@ -790,6 +798,13 @@ function Test-FirebaseBoundary {
         $sourceNs = [Xml.XmlNamespaceManager]::new($sourceApp.OwnerDocument.NameTable)
         $sourceNs.AddNamespace("a", "http://schemas.android.com/apk/res/android")
         $sourceNs.AddNamespace("t", "http://schemas.android.com/tools")
+        $disabled = $sourceApp.SelectNodes("meta-data[@a:name='firebase_crashlytics_collection_enabled']", $sourceNs)
+        if ($disabled.Count -ne 1 -or $sourceApp.SelectSingleNode("meta-data[@t:node='removeAll']", $sourceNs) -or
+            $disabled[0].GetAttribute('node', $sourceNs.LookupNamespace('t')) -eq 'remove' -or
+            $disabled[0].GetAttribute('remove', $sourceNs.LookupNamespace('t')) -match '(?:^|,)\s*(?:\w+:)?value\s*(?:,|$)') {
+            $problems += "Crashlytics default must be present in $sourceManifest"
+            $firstPath = $sourceManifest
+        }
         $transport = "service[@a:name='com.google.android.datatransport.runtime.backends.TransportBackendDiscovery']/meta-data"
         foreach ($selector in @(
             "meta-data[@a:name='firebase_crashlytics_collection_enabled' and @a:value='false']",

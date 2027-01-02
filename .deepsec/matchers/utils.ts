@@ -50,7 +50,7 @@ export function regexCandidates(
 }
 
 export function kotlinStructuralCode(content: string): string {
-  const tokens = /\/\*|\/\/[^\r\n]*|"""|"|'/g;
+  const tokens = /\/\*|\/\/[^\r\n]*|`[^`\r\n]*`|"""|"|'/g;
   let code = "";
   let offset = 0;
   for (let match = tokens.exec(content); match; match = tokens.exec(content)) {
@@ -58,7 +58,7 @@ export function kotlinStructuralCode(content: string): string {
     const interpolations: Array<{ start: number; end: number }> = [];
     const end = match[0] === "/*"
       ? kotlinCommentEnd(content, start)
-      : match[0].startsWith("//")
+      : match[0].startsWith("//") || match[0].startsWith("`")
         ? tokens.lastIndex
         : kotlinStringEnd(content, start, match[0], (start, end) => interpolations.push({ start, end }));
     code += content.slice(offset, start);
@@ -111,7 +111,7 @@ function kotlinStringEnd(
 }
 
 function kotlinTemplateEnd(content: string, start: number): number {
-  const tokens = /\/\*|\/\/[^\r\n]*|"""|"|'|[{}]/g;
+  const tokens = /\/\*|\/\/[^\r\n]*|`[^`\r\n]*`|"""|"|'|[{}]/g;
   tokens.lastIndex = start;
   let depth = 1;
   for (let token = tokens.exec(content); token; token = tokens.exec(content)) {
@@ -121,7 +121,7 @@ function kotlinTemplateEnd(content: string, start: number): number {
       if (--depth === 0) return tokens.lastIndex;
     } else if (token[0] === "/*") {
       tokens.lastIndex = kotlinCommentEnd(content, token.index);
-    } else if (!token[0].startsWith("//")) {
+    } else if (!token[0].startsWith("//") && !token[0].startsWith("`")) {
       tokens.lastIndex = kotlinStringEnd(content, token.index, token[0]);
     }
   }

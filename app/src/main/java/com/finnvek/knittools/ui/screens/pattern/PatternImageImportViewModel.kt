@@ -295,8 +295,10 @@ internal class PatternImageImportViewModel
             }
             if (!state.cameraCapturePending || activeOperationId != null) return
             sessionId ?: return
+            val pendingPage = cameraPage(imageUri, imageFile, pending = true)
+            savedStateHandle[KEY_PAGES] = encodeStagedPatternPages(listOf(pendingPage))
             _uiState.update { it.copy(cameraCapturePending = false) }
-            persistState()
+            savedStateHandle[KEY_CAMERA_PENDING] = false
             launchOperation { operationId ->
                 updateOperation(operationId) {
                     it.copy(
@@ -337,6 +339,7 @@ internal class PatternImageImportViewModel
                     withContext(ioDispatcher) { storage.deleteStagedPage(cameraPage(imageUri, imageFile)) }
                     showRecoverableError(failure.reason.toImportError(), operationId)
                 } finally {
+                    if (operationId == activeOperationId) persistState()
                     markCameraPhase(context, null)
                 }
             }
@@ -700,10 +703,29 @@ private suspend fun PatternDocumentStorage.restorePatternImageFiles(
     if (outputMissing) savedStateHandle.remove<ArrayList<String>>(KEY_PENDING_OUTPUT)
     val selection =
         withContext(ioDispatcher) {
-            restoreStagedSelection(context, draft.projectId, draft.sessionId, draft.selection)
+            val restored = restoreStagedSelection(context, draft.projectId, draft.sessionId, draft.selection)
+            val page = restored?.pages?.singleOrNull()
+            if (page?.id == PENDING_CAMERA_PAGE) {
+                val checked = inspectRestoredCameraPage(page)
+                PatternImageSelection(listOfNotNull(checked))
+            } else {
+                restored
+            }
         }
     return RestoredPatternImageFiles(selection, outputAvailable, outputMissing)
 }
+
+private fun PatternDocumentStorage.inspectRestoredCameraPage(page: StagedPatternPage): StagedPatternPage? =
+    try {
+        val info = inspectCameraCapture(File(page.stagedPath))
+        page.copy(id = UUID.randomUUID().toString(), width = info.width, height = info.height)
+    } catch (_: PatternImageValidationException) {
+        null
+    } catch (_: PatternImageStageException) {
+        null
+    } catch (_: IOException) {
+        null
+    }
 
 private suspend fun CounterRepository.attachGeneratedPattern(
     context: Context,
@@ -772,6 +794,7 @@ private fun recordTrialPhotoPdfCreated(
 
 private const val KEY_PROJECT_ID = "pattern_image_project_id"
 private const val KEY_SESSION_ID = "pattern_image_session_id"
+private const val PENDING_CAMERA_PAGE = "pending-camera-page"
 private const val KEY_PAGES = "pattern_image_pages"
 private const val KEY_MISSING_RESTORED_PAGES = "pattern_image_missing_restored_pages"
 private const val KEY_ORIGIN = "pattern_image_origin"
@@ -846,11 +869,12 @@ private fun restoredState(handle: SavedStateHandle): PatternImageImportUiState {
 private fun cameraPage(
     imageUri: Uri,
     imageFile: File,
+    pending: Boolean = false,
 ) = StagedPatternPage(
-    id = imageFile.name,
+    id = if (pending) PENDING_CAMERA_PAGE else imageFile.name,
     sourceUri = imageUri.toString(),
     stagedPath = imageFile.absolutePath,
-    byteCount = imageFile.length(),
+    byteCount = if (pending) 0L else imageFile.length(),
     width = 1,
     height = 1,
 )

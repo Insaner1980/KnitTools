@@ -864,6 +864,25 @@ class PatternImageRestorationTest : PatternImageImportTestFixture() {
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatternImageCameraRecoveryTest : PatternImageImportTestFixture() {
     @Test
+    fun `accepted capture survives recreation while inspection is pending`() =
+        runTest {
+            val vm = viewModel()
+            val file = File("build/test-pattern-import/capture.jpg").absoluteFile
+            every { storage.inspectCameraCapture(file) } returns PatternImageInfo(123, 456)
+            val session = vm.authorizeCameraCapture(7L)
+            vm.acceptCameraCapture(7L, uri("content://capture"), file, session)
+            val snapshot = SavedStateHandle(savedStateHandle.keys().associateWith { savedStateHandle.get<Any?>(it) })
+            val restored = viewModel(snapshot)
+            advanceUntilIdle()
+            val page =
+                restored.uiState.value.selection.pages
+                    .single()
+            assertEquals(123, page.width)
+            assertEquals(456, page.height)
+            assertEquals(file.absolutePath, page.stagedPath)
+        }
+
+    @Test
     fun `unreadable camera result after recreation permits a new capture`() =
         runTest {
             val session = requireNotNull(viewModel(savedStateHandle).authorizeCameraCapture(7L))

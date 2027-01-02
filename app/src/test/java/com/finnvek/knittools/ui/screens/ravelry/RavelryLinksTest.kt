@@ -8,6 +8,28 @@ import org.junit.Test
 
 class RavelryLinksTest {
     @Test
+    fun `only exact library file links can bypass the checkout navigation handler`() {
+        assertEquals("123", ravelryLibraryDownloadId("https://www.ravelry.com/download/123/checkout"))
+        assertEquals("42", ravelryLibraryDownloadId("https://ravelry.com:443/download/42/checkout?lang=en"))
+        for (address in listOf(
+            "https://www.ravelry.com/carts/123/checkout",
+            "https://www.ravelry.com/stores/shop/products/123/checkout",
+            "http://www.ravelry.com/download/123/checkout",
+            "https://www.ravelry.com:444/download/123/checkout",
+            "https://www.ravelry.com.evil.example/download/123/checkout",
+            "https://checkout.ravelry.com/download/123/checkout",
+            "https://name@www.ravelry.com/download/123/checkout",
+            "https://www.ravelry.com/download/123/checkout/extra",
+            "https://www.ravelry.com/download/123%2Fcheckout",
+            "https://www.ravelry.com/download/abc/checkout",
+            "https://www.ravelry.com/download/123/purchase_gift",
+        )) {
+            assertNull(address, ravelryLibraryDownloadId(address))
+        }
+        assertNull(restorableRavelryPageOrNull("https://www.ravelry.com/download/123/checkout"))
+    }
+
+    @Test
     fun `restoration accepts eligible pages but rejects checkout redirects credentials and oversized metadata`() {
         val page = "https://www.ravelry.com/patterns/library/cozy-hat"
         assertEquals(page, restorableRavelryPageOrNull(page))

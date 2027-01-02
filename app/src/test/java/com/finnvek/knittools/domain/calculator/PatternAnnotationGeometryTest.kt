@@ -55,6 +55,17 @@ class PatternAnnotationGeometryTest {
     }
 
     @Test
+    fun `straight stroke preserves a change in pressure`() {
+        val points =
+            listOf(
+                NormalizedPatternPoint(0f, 0.5f, 0.2f),
+                NormalizedPatternPoint(0.5f, 0.5f, 1f),
+                NormalizedPatternPoint(1f, 0.5f, 0.2f),
+            )
+        assertEquals(points, simplifyFreehandPoints(points, 0.002f))
+    }
+
+    @Test
     fun `straight freehand stroke simplifies to endpoints`() {
         val points =
             List(101) { index ->

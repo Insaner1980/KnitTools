@@ -20,7 +20,7 @@ class LaunchPriceTagTest {
     )
 
     @Test fun `launch discount rounds to a whole percent`() {
-        assertEquals(0.33, savingsPercent(offer(9_990_000L, 14_990_000L))!!, 0.0001)
+        assertEquals(0.33, requireNotNull(savingsPercent(offer(9_990_000L, 14_990_000L))), 0.0001)
     }
 
     @Test fun `no saving without a cheaper launch offer`() {

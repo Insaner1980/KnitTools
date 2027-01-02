@@ -69,6 +69,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -393,7 +394,10 @@ class PatternAnnotationViewModel
                         annotations.master.firstOrNull { it.id == selectedId }
                             ?: annotations.project.firstOrNull { it.id == selectedId }
                     }
-                val firstFailedStroke = feedback.interaction.failedStrokes.firstOrNull { it.annotation.page == page }
+                val firstFailedStroke =
+                    feedback.interaction.failedStrokes.firstOrNull {
+                        it.annotation.page == page && it.annotation.layerId == selection.editableLayerId
+                    }
                 PatternAnnotationUiState(
                     owner = selection.owner,
                     currentPage = page,
@@ -593,9 +597,7 @@ class PatternAnnotationViewModel
         fun dismissWriteError() {
             interaction.update { state ->
                 val dismissed =
-                    state.failedStrokes.firstOrNull {
-                        it.annotation.page == currentPage.value && it.context == currentEditContext()
-                    }
+                    state.failedStrokes.firstOrNull(::isOnCurrentPage)
                 state.copy(
                     writeError = PatternAnnotationWriteError.NONE,
                     draftStroke = state.draftStroke.takeUnless { dismissed != null && it === dismissed.draft },
@@ -606,23 +608,23 @@ class PatternAnnotationViewModel
 
         fun retryFailedStroke() {
             interaction.value.failedStrokes
-                .firstOrNull { it.annotation.page == currentPage.value && it.context == currentEditContext() }
+                .firstOrNull(::isOnCurrentPage)
                 ?.let(::retryStroke)
         }
 
+        private fun isOnCurrentPage(stroke: PendingAnnotationStroke): Boolean =
+            stroke.annotation.page == currentPage.value &&
+                stroke.annotation.layerId == currentEditContext().editableLayerId
+
         private fun retryStroke(stroke: PendingAnnotationStroke) {
-            if (!isEditableLayerVisible || interaction.value.isSaving ||
-                currentPage.value != stroke.annotation.page || currentEditContext() != stroke.context
-            ) {
-                return
-            }
+            if (!isEditableLayerVisible || interaction.value.isSaving || !isOnCurrentPage(stroke)) return
             interaction.update { state ->
                 state.copy(
                     failedStrokes = state.failedStrokes - stroke,
                     writeError = PatternAnnotationWriteError.NONE,
                 )
             }
-            pendingEdits.addFirst(stroke)
+            pendingEdits.addFirst(stroke.copy(context = currentEditContext()))
             persistNextStroke()
         }
 
@@ -1270,6 +1272,9 @@ class PatternAnnotationViewModel
         }
 
         private suspend fun loadExportAnnotations(layerIds: List<Long>): List<PatternAnnotation> {
+            val state = interaction.first { !it.isSaving && pendingEdits.isEmpty() }
+            check(state.writeError == PatternAnnotationWriteError.NONE)
+            check(state.failedStrokes.none { it.annotation.layerId in layerIds })
             val annotations =
                 annotationRepository.getForLayersForExport(
                     layerIds = layerIds,
@@ -1441,6 +1446,7 @@ class PatternAnnotationViewModel
                 throw failure
             }
             interaction.update { state ->
+                val failures = savingStroke?.let { state.failedStrokes + it } ?: state.failedStrokes
                 if (currentEditContext() == commandContext) {
                     state.copy(
                         isSaving = false,
@@ -1450,10 +1456,10 @@ class PatternAnnotationViewModel
                             } else {
                                 PatternAnnotationWriteError.WRITE_FAILED
                             },
-                        failedStrokes = savingStroke?.let { state.failedStrokes + it } ?: state.failedStrokes,
+                        failedStrokes = failures,
                     )
                 } else {
-                    state.copy(isSaving = false)
+                    state.copy(isSaving = false, failedStrokes = failures)
                 }
             }
         }
@@ -1552,7 +1558,6 @@ class PatternAnnotationViewModel
                 interaction.update { state ->
                     state.copy(
                         draftStroke = null,
-                        failedStrokes = emptyList(),
                         writeError = PatternAnnotationWriteError.NONE,
                         selectedAnnotationId = null,
                         textEdit = null,

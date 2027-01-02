@@ -53,6 +53,7 @@ class TrialJourneyStartViewModelTest {
         every { billing.productStatus } returns MutableStateFlow(BillingProductStatus.Loading)
         every { billing.productQueryInFlight } returns MutableStateFlow(false)
         every { billing.purchaseFlowInFlight } returns MutableStateFlow(false)
+        every { billing.purchasePending } returns MutableStateFlow(false)
         every { billing.purchaseMessages } returns MutableSharedFlow()
     }
 

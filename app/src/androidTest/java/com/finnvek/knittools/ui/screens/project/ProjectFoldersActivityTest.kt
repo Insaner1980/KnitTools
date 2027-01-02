@@ -238,8 +238,8 @@ class ProjectFoldersActivityTest {
         selectFixtureFolder()
         tapProjectCard(folderProjectName)
 
-        waitForContentDescription(BACK_DESCRIPTION)
-        waitForContentDescription(PROJECT_ACTIONS_DESCRIPTION)
+        waitForContentDescription(folderText(R.string.back))
+        waitForContentDescription(folderText(R.string.project_actions_title))
         waitForText(folderProjectName)
         navigateBack()
         assertFixtureFolderVisible()
@@ -292,7 +292,7 @@ class ProjectFoldersActivityTest {
         assertWidgetProjectCounter()
         assertNotEquals(previousTask, currentTaskId())
         navigateBack()
-        waitForContentDescription(ALL_PROJECTS_SELECTED_DESCRIPTION)
+        waitForContentDescription(virtualFolderDescription(R.string.folder_all_projects_description, selected = true))
         waitForText(folderProjectName)
         waitForText(widgetProjectName)
         assertFixtureData(allowSessionCheckpoint = true)
@@ -326,8 +326,8 @@ class ProjectFoldersActivityTest {
 
     private fun selectFixtureFolder() {
         waitForReadyScreen()
-        waitForContentDescription(ALL_PROJECTS_SELECTED_DESCRIPTION)
-        clickContentDescription(ALL_PROJECTS_SELECTED_DESCRIPTION)
+        waitForContentDescription(virtualFolderDescription(R.string.folder_all_projects_description, selected = true))
+        clickContentDescription(virtualFolderDescription(R.string.folder_all_projects_description, selected = true))
         clickContentDescription(folderDescription(selected = false))
         assertFixtureFolderVisible()
     }
@@ -456,7 +456,7 @@ class ProjectFoldersActivityTest {
         // Projektikortti avaa projektinäkymän, jonka ylivuotovalikossa kansiosiirto on.
         moveOverviewProjectTo(destinationFolderName)
         waitForAssignment(destinationFolderId)
-        moveOverviewProjectTo(UNFILED_LABEL)
+        moveOverviewProjectTo(folderText(R.string.folder_unfiled))
         waitForAssignment(null)
 
         runBlocking {
@@ -467,7 +467,7 @@ class ProjectFoldersActivityTest {
     }
 
     private fun navigateBack() {
-        clickContentDescription(BACK_DESCRIPTION)
+        clickContentDescription(folderText(R.string.back))
     }
 
     private fun waitForReadyScreen() {
@@ -477,13 +477,13 @@ class ProjectFoldersActivityTest {
     }
 
     private fun moveOverviewProjectTo(destination: String) {
-        clickContentDescription(PROJECT_ACTIONS_DESCRIPTION)
-        clickText(MOVE_TO_FOLDER_LABEL)
-        waitForText(MOVE_TO_FOLDER_LABEL)
+        clickContentDescription(folderText(R.string.project_actions_title))
+        clickText(folderText(R.string.folder_move_to))
+        waitForText(folderText(R.string.folder_move_to))
         waitForText(folderProjectName)
         scrollUntilTextVisible(destination)
         clickText(destination)
-        waitForContentDescription(PROJECT_ACTIONS_DESCRIPTION)
+        waitForContentDescription(folderText(R.string.project_actions_title))
     }
 
     private fun waitForAssignment(expectedFolderId: Long?) {
@@ -605,11 +605,6 @@ class ProjectFoldersActivityTest {
 
     private companion object {
         const val FOLDER_WIDGET_HOST_ID = 110014
-        const val ALL_PROJECTS_SELECTED_DESCRIPTION = "All projects. Virtual view of every project. Selected."
-        const val BACK_DESCRIPTION = "Back"
-        const val PROJECT_ACTIONS_DESCRIPTION = "Project actions"
-        const val MOVE_TO_FOLDER_LABEL = "Move to folder"
-        const val UNFILED_LABEL = "Unfiled"
         const val UI_TIMEOUT_MILLIS = 5_000L
         const val STARTUP_TIMEOUT_MILLIS = 30_000L
         const val UI_POLL_MILLIS = 50L

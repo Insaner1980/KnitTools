@@ -1,17 +1,18 @@
 # KnitToolsin ensimmäisen julkaisun muistilista
 
-## Alpha ja julkinen julkaisu
+## Sisäinen testi, Alpha ja julkinen julkaisu
 
 - [ ] Varmista Play Consolesta sovellus `com.finnvek.knittools`, kohderaita ja seuraava vapaa versionumero. Valitse julkaisuun sovittu lähdekoodiversio. Jos alta puuttuu tarvittava komento, pysähdy. Älä korvaa sitä vanhalla käännöstavalla.
 - [ ] Aja vain valitun raidan komento projektin juuressa nykyisillä allekirjoitusasetuksilla. Korvaa N oikealla numerolla myös tarkistuskomennossa. Käännös ei lähetä sovellusta Playhin.
 
 | Kohde | Käännös | Tarkistus juuri ennen latausta | Tiedosto kansiossa `app/build/outputs/play` |
 | --- | --- | --- | --- |
+| Sisäinen testi (Internal testing) | `.\gradlew.bat :app:bundleInternal "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyInternalBundle "-Pknittools.versionCode=N"` | `KnitTools-INTERNAL-N.aab` |
 | Suljettu Alpha-testi | `.\gradlew.bat :app:bundleAlpha "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyAlphaBundle "-Pknittools.versionCode=N"` | `KnitTools-ALPHA-N.aab` |
 | Julkinen tuotanto | `.\gradlew.bat :app:bundleProduction "-Pknittools.versionCode=N"` | `.\gradlew.bat :app:verifyProductionBundle "-Pknittools.versionCode=N"` | `KnitTools-PRODUCTION-N.aab` |
 
-- [ ] Suljettu testaus on päättynyt. Varmista, ettei kumpikaan paketti avaa Prota automaattisesti ja ettei aiempi demokoodi enää anna käyttöoikeutta. Yksittäisen testaajan lahjaksi käy tuotteen `knittools_pro` kertakäyttöinen Google Play ‑koodi.
-- [ ] Tee tuotantoon aina uusi paketti suuremmalla versionumerolla. Älä siirrä Alpha-versiota tuotantoon Play Consolesta tai valitse sitä pakettikirjastosta. Varmista päivityksessä, että ilman Google Playn vahvistamaa Pro-oikeutta tai voimassa olevaa kokeilua uuden projektin luontiin sovelletaan normaalia rajaa ja vanhat projektit säilyvät.
+- [ ] Suljettu testaus on päättynyt. Varmista, ettei mikään paketti avaa Prota automaattisesti ja ettei aiempi demokoodi enää anna käyttöoikeutta. Yksittäisen testaajan lahjaksi käy tuotteen `knittools_pro` kertakäyttöinen Google Play ‑koodi.
+- [ ] Tee tuotantoon aina uusi paketti suuremmalla versionumerolla. Älä siirrä testiversiota tuotantoon Play Consolesta tai valitse sitä pakettikirjastosta. Varmista päivityksessä, että ilman Google Playn vahvistamaa Pro-oikeutta tai voimassa olevaa kokeilua uuden projektin luontiin sovelletaan normaalia rajaa ja vanhat projektit säilyvät.
 - [ ] Käännös ja erillinen tarkistus varmistavat paketin allekirjoituksen, sovellustunnuksen, versionumeron ja automaattisen Pron eston. Virhe keskeyttää työn. Kirjaa SHA-256 ja varmista, että tarkistat ja lataat saman tiedoston. Älä lataa välitiedostoa `app-release.aab`.
 - [ ] Varmista ennen lähetystä Playn esikatselusta kohderaita, versionumero ja muutosten rajaus. Paikallinen tarkistus ei voi estää väärää valintaa Play Consolessa. Lähetä vain erikseen sovittu julkaisu.
 

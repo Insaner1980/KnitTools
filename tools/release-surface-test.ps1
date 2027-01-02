@@ -395,7 +395,13 @@ try {
             Set-FileText $path ($text.Replace('.addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS)', '/* .addMigrations(*KnitToolsDatabase.ALL_MANUAL_MIGRATIONS) */'))
         }
 
-        Test-Mutation -Name "sdk23-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "SDK-specific forbidden permission is detected" -Mutate {
+        Test-Mutation -Name "sdk-m-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "detect sdk-m-permission" -Mutate {
+        param($fixture)
+        $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+        $text = Get-Content -Raw -LiteralPath $target
+        Set-FileText $target ($text.Replace('<application', '<uses-permission-sdk-m android:name="android.permission.RECORD_AUDIO" /><application'))
+    }
+    Test-Mutation -Name "sdk23-permission" -ExpectedStatus "FAIL" -ExpectedCheck "permissions" -PassMessage "SDK-specific forbidden permission is detected" -Mutate {
             param($fixture)
             $path = Join-Path $fixture "app/src/main/AndroidManifest.xml"
             $text = Get-Content -Raw -LiteralPath $path
@@ -558,7 +564,19 @@ try {
             Set-FileText $target '<manifest xmlns:tools="http://schemas.android.com/tools"><application><meta-data tools:node="removeAll" /></application></manifest>'
         }
 
-        Test-Mutation -Name "source-crashlytics-enabled" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "source manifest keeps crash collection off by default" -Mutate {
+        Test-Mutation -Name "removed-crashlytics" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "detect removed-crashlytics" -Mutate {
+        param($fixture)
+        $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+        $text = Get-Content -Raw -LiteralPath $target
+        Set-FileText $target ($text.Replace('android:name="firebase_crashlytics_collection_enabled"', 'tools:node="remove" android:name="firebase_crashlytics_collection_enabled"'))
+    }
+    Test-Mutation -Name "removed-file-paths" -ExpectedStatus "FAIL" -ExpectedCheck "file-provider-roots" -PassMessage "detect removed-file-paths" -Mutate {
+        param($fixture)
+        $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
+        $text = Get-Content -Raw -LiteralPath $target
+        Set-FileText $target ($text.Replace('android:name="android.support.FILE_PROVIDER_PATHS"', 'tools:node="remove" android:name="android.support.FILE_PROVIDER_PATHS"'))
+    }
+    Test-Mutation -Name "source-crashlytics-enabled" -ExpectedStatus "FAIL" -ExpectedCheck "firebase-boundary" -PassMessage "source manifest keeps crash collection off by default" -Mutate {
             param($fixture)
             $target = Join-Path $fixture "app/src/main/AndroidManifest.xml"
             $text = Get-Content -Raw -LiteralPath $target

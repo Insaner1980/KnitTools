@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,6 +32,7 @@ import com.finnvek.knittools.data.datastore.AppLanguage
 import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.pro.ProPolicyTestControl
 import com.finnvek.knittools.pro.TrialState
+import com.finnvek.knittools.repository.onboardingDataStore
 import com.finnvek.knittools.ui.TestContentSplashRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -41,6 +44,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import java.io.FileInputStream
 import kotlin.math.roundToInt
 
@@ -56,6 +60,28 @@ class AdaptiveActivityTest {
     val splash = TestContentSplashRule()
 
     @get:Rule(order = 1)
+    val welcome =
+        object : ExternalResource() {
+            private var previous: Preferences? = null
+
+            override fun before() {
+                val app = ApplicationProvider.getApplicationContext<App>()
+                if (app.packageName != "com.finnvek.knittools.activepolicytest") return
+                runBlocking(Dispatchers.IO) {
+                    previous = app.onboardingDataStore.data.first()
+                    app.onboardingStateRepository.get().dismissWelcome()
+                }
+            }
+
+            override fun after() {
+                previous?.let { saved ->
+                    val app = ApplicationProvider.getApplicationContext<App>()
+                    runBlocking(Dispatchers.IO) { app.onboardingDataStore.updateData { saved } }
+                }
+            }
+        }
+
+    @get:Rule(order = 2)
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
@@ -260,15 +286,16 @@ class AdaptiveActivityTest {
     private fun assertKeyboardAvoidance() {
         // Android's inset animation is not a Compose idling resource.
         rule.waitUntil(15_000) {
-            val bar =
-                rule.onAllNodesWithTag("navigation-bottom-bar").fetchSemanticsNodes().singleOrNull()
+            val field =
+                rule.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().singleOrNull()
                     ?: return@waitUntil false
             rule.runOnIdle {
                 val insets = ViewCompat.getRootWindowInsets(rule.activity.window.decorView) ?: return@runOnIdle false
                 val ime = WindowInsetsCompat.Type.ime()
                 val imeBottom = insets.getInsets(ime).bottom
                 val bounds = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(rule.activity).bounds
-                insets.isVisible(ime) && imeBottom > 0 && bar.boundsInWindow.bottom <= bounds.height() - imeBottom + 1
+                insets.isVisible(ime) && imeBottom > 0 && field.boundsInWindow.height > 0 &&
+                    field.boundsInWindow.bottom <= bounds.height() - imeBottom + 1
             }
         }
         recordWindow("ime-visible")

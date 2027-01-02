@@ -98,8 +98,9 @@ class SettingsViewModel
                     val messageRes =
                         when (billingManager.restorePurchasesWithResult()) {
                             RestorePurchasesResult.RESTORED -> R.string.pro_restored
+                            RestorePurchasesResult.PENDING -> R.string.billing_purchase_pending
                             RestorePurchasesResult.NOT_FOUND -> R.string.no_purchases_found
-                            RestorePurchasesResult.FAILED -> R.string.generic_error_unknown
+                            RestorePurchasesResult.FAILED -> R.string.billing_restore_failed
                         }
                     messageChannel.send(messageRes)
                 } finally {

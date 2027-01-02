@@ -146,7 +146,12 @@ class TrialJourneyPresentationTest {
     }
 
     @Test
-    fun visibleJourneySurvivesOwnSheetFocusLossAndSavedStateButExpiryConsumesIt() {
+    fun expiryConsumesRestoredJourney() = verifyFinishedJourney(ProStatus.TRIAL_EXPIRED)
+
+    @Test
+    fun purchaseConsumesRestoredJourney() = verifyFinishedJourney(ProStatus.PRO_PURCHASED)
+
+    private fun verifyFinishedJourney(finalStatus: ProStatus) {
         compose.mainClock.autoAdvance = false
         val presentation = mutableStateOf(activePresentation())
         val eligible = mutableStateOf(true)
@@ -174,20 +179,14 @@ class TrialJourneyPresentationTest {
         compose.onNodeWithText("Visible").assertExists()
         compose.runOnIdle {
             assertEquals(0, consumed)
-            presentation.value = presentation.value.copy(status = ProStatus.PRO_PURCHASED)
+            presentation.value = presentation.value.copy(status = finalStatus)
         }
         advance(100)
         compose.onNodeWithText("Hidden").assertExists()
         compose.runOnIdle { presentation.value = presentation.value.copy(status = ProStatus.TRIAL_ACTIVE) }
         advance(100)
-        compose.onNodeWithText("Visible").assertExists()
-        compose.runOnIdle {
-            assertEquals(0, consumed)
-            presentation.value = presentation.value.copy(status = ProStatus.TRIAL_EXPIRED)
-        }
-        advance(100)
-        compose.onNodeWithText("Hidden").assertExists()
         advance(2_500)
+        compose.onNodeWithText("Hidden").assertExists()
         compose.runOnIdle { assertEquals(1, consumed) }
     }
 

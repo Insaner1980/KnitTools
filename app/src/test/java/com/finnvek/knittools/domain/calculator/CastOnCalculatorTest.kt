@@ -45,8 +45,8 @@ class CastOnCalculatorTest {
             )
         assertNotNull(result.adjustedDown)
         assertNotNull(result.adjustedUp)
-        assertEquals(0, result.adjustedDown!! % 6)
-        assertEquals(0, result.adjustedUp!! % 6)
+        assertEquals(0, requireNotNull(result.adjustedDown) % 6)
+        assertEquals(0, requireNotNull(result.adjustedUp) % 6)
     }
 
     @Test
@@ -62,7 +62,7 @@ class CastOnCalculatorTest {
             )
         assertNotNull(result.adjustedDown)
         assertNotNull(result.adjustedUp)
-        assertEquals(0, (result.adjustedDown!! - 2) % 8)
+        assertEquals(0, (requireNotNull(result.adjustedDown) - 2) % 8)
     }
 
     @Test

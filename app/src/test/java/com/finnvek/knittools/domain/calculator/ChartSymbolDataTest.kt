@@ -38,7 +38,7 @@ class ChartSymbolDataTest {
 
     @Test
     fun `basic category has expected symbols`() {
-        val basic = ChartSymbolData.byCategory()[ChartSymbolCategory.BASIC]!!
+        val basic = ChartSymbolData.byCategory()[ChartSymbolCategory.BASIC].orEmpty()
         val ids = basic.map { it.id }
         assertTrue("knit puuttuu", "knit" in ids)
         assertTrue("purl puuttuu", "purl" in ids)
@@ -47,7 +47,7 @@ class ChartSymbolDataTest {
 
     @Test
     fun `decreases category has k2tog and ssk`() {
-        val decreases = ChartSymbolData.byCategory()[ChartSymbolCategory.DECREASES]!!
+        val decreases = ChartSymbolData.byCategory()[ChartSymbolCategory.DECREASES].orEmpty()
         val ids = decreases.map { it.id }
         assertTrue("k2tog puuttuu", "k2tog" in ids)
         assertTrue("ssk puuttuu", "ssk" in ids)

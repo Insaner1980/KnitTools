@@ -25,9 +25,9 @@ class ProjectSetupNavigationTest {
         render()
         compose.runOnIdle {
             nav.navigate(Screen.Counter.route)
-            nav.currentBackStackEntry!!.savedStateHandle[COUNTER_ENTRY_PROJECT_ID] = 7L
+            requireNotNull(nav.currentBackStackEntry).savedStateHandle[COUNTER_ENTRY_PROJECT_ID] = 7L
         }
-        val counterId = compose.runOnIdle { nav.currentBackStackEntry!!.id }
+        val counterId = compose.runOnIdle { requireNotNull(nav.currentBackStackEntry).id }
         compose.runOnIdle { actions().onProjectOverview(7L) }
         compose.runOnIdle { actions().onOpenCounterWithWorkSessionActions(7L) }
         compose.runOnIdle {
@@ -59,7 +59,7 @@ class ProjectSetupNavigationTest {
     fun returningToTheSameOverviewEntryStartsAnotherSetupVisit() {
         render()
         compose.runOnIdle { nav.navigate(Screen.ProjectOverview(7L).route) }
-        val overviewId = compose.runOnIdle { nav.currentBackStackEntry!!.id }
+        val overviewId = compose.runOnIdle { requireNotNull(nav.currentBackStackEntry).id }
         val originalVisit = compose.runOnIdle { generation.value }
         compose.runOnIdle { actions().onOpenCounterWithWorkSessionActions(7L) }
         compose.runOnIdle { actions().onProjectOverview(7L) }

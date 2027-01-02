@@ -47,6 +47,13 @@ class ProUpgradeViewModel
 
         init {
             viewModelScope.launch {
+                billingManager.purchasePending.collect { pending ->
+                    if (!pending) {
+                        _statusMessageRes.compareAndSet(BillingUserMessage.PURCHASE_PENDING.toMessageRes(), null)
+                    }
+                }
+            }
+            viewModelScope.launch {
                 billingManager.purchaseMessages.collect { message ->
                     if (message != BillingUserMessage.PRICE_REFRESHING || billingManager.productQueryInFlight.value) {
                         messageVersion++
@@ -78,8 +85,9 @@ class ProUpgradeViewModel
                     _statusMessageRes.value =
                         when (result) {
                             RestorePurchasesResult.RESTORED -> com.finnvek.knittools.R.string.pro_restored
+                            RestorePurchasesResult.PENDING -> com.finnvek.knittools.R.string.billing_purchase_pending
                             RestorePurchasesResult.NOT_FOUND -> com.finnvek.knittools.R.string.no_purchases_found
-                            RestorePurchasesResult.FAILED -> com.finnvek.knittools.R.string.generic_error_unknown
+                            RestorePurchasesResult.FAILED -> com.finnvek.knittools.R.string.billing_restore_failed
                         }
                 } finally {
                     _isRestoring.value = false

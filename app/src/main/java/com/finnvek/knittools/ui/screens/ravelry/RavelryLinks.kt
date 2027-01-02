@@ -6,6 +6,33 @@ import java.util.Locale
 private const val RAVELRY_SCHEME = "https"
 internal const val RAVELRY_PATTERN_SEARCH_URL = "https://www.ravelry.com/patterns/search"
 
+private val LIBRARY_DOWNLOAD_PATH = Regex("/download/([0-9]+)/checkout")
+
+// WebView can silently swallow <a download> before either native callback runs.
+// Let a real tap on this one library link follow the normal navigation path.
+internal val LIBRARY_DOWNLOAD_TAP =
+    """
+    (() => {
+        if (window !== window.top) return;
+        const path = new RegExp('^${LIBRARY_DOWNLOAD_PATH.pattern}$');
+        document.addEventListener('click', event => {
+            if (!event.isTrusted || !(event.target instanceof Element)) return;
+            const link = event.target.closest('a[download]');
+            if (link && link.origin === location.origin && path.test(link.pathname)) {
+                link.removeAttribute('download');
+            }
+        }, true);
+    })();
+    """.trimIndent()
+
+/** Ravelry also calls downloading a file from the user's library "checkout". */
+internal fun ravelryLibraryDownloadId(url: String): String? {
+    val uri = parseRavelryHttpsUri(url) ?: return null
+    if (uri.rawUserInfo != null || (uri.port != -1 && uri.port != 443)) return null
+    if (!uri.host.equals(RAVELRY_DOMAIN, true) && !uri.host.equals("www.$RAVELRY_DOMAIN", true)) return null
+    return LIBRARY_DOWNLOAD_PATH.matchEntire(uri.rawPath)?.groupValues?.get(1)
+}
+
 /** Restoration and app-driven Back are page loads, never download redirects. */
 internal fun restorableRavelryPageOrNull(url: String?): String? =
     url?.takeIf { it.length <= MAX_RESTORABLE_URL_LENGTH }?.let(::eligibleRavelryPageOrNull)

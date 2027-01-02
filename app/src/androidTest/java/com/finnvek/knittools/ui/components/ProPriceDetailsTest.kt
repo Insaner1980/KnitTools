@@ -50,7 +50,8 @@ class ProPriceDetailsTest {
         }
         compose.onNodeWithText(context.getString(R.string.pro_launch_price, "US$9.99")).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.pro_trial_does_not_reserve_price)).assertExists()
-        compose.onNodeWithText("14.99", substring = true).assertDoesNotExist()
+        val futurePrice = context.getString(R.string.pro_price_after_launch, "").trim()
+        compose.onNodeWithText(futurePrice, substring = true).assertDoesNotExist()
         compose.runOnIdle {
             offer.value =
                 offer.value.copy(launchDetails = offer.value.launchDetails?.copy(fullPriceMicros = 14_990_000))

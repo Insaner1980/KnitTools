@@ -40,7 +40,7 @@ class YarnCardPhotoReplacementTest {
             try {
                 val copy = File(filesDir, "yarn_photos/5/new.jpg")
                 val old = File(filesDir, "yarn_photos/5/old.jpg")
-                old.parentFile!!.mkdirs()
+                requireNotNull(old.parentFile).mkdirs()
                 old.writeText("old")
                 val copiedUri = "file:///new.jpg"
                 val sourceUri = mockk<Uri>()

@@ -217,7 +217,13 @@ class PatternViewerSourceTest {
         val cancel = projectViewer.blockBetween("onReadingLineDragCancel = {", "onVerticalGuideDragStart =")
         assertTrue(cancel.contains("isReadingLineDragging = false"))
         assertTrue(cancel.contains("readingLinePreviewYFraction ="))
-        assertTrue(cancel.contains("selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION"))
+        assertTrue(projectViewer.contains("val latestDocument by rememberUpdatedState(selectedDocument)"))
+        assertTrue(cancel.contains("latestDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION"))
+        val verticalCancel =
+            projectViewer.blockBetween("onVerticalGuideDragCancel = {", "onViewportFocusRequestConsumed =")
+        val restoredX = "latestDocument?.verticalReadingGuideXFraction ?: DEFAULT_READING_GUIDE_FRACTION"
+        assertTrue(verticalCancel.contains(restoredX))
+        assertFalse(verticalCancel.contains("counterViewModel."))
         assertFalse(cancel.contains("counterViewModel."))
         val handle = ProjectSourceFiles.read(PATTERN_READING_LINE_HANDLE)
         assertTrue(handle.contains("if (dragging && !committed) line.actions.onDragCancel()"))

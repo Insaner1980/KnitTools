@@ -428,7 +428,8 @@
     <string name="restore_purchases">Palauta ostot</string>
     <string name="privacy_summary">Projektisi säilyvät laitteellasi. Ravelry ja Google Play käyttävät verkkopalveluja. Kun poistat käyttötilastojen jakamisen käytöstä, uusia tietoja ei enää lähetetä. Jo lähetetyt tiedot eivät poistu.</string>
     <string name="pro_restored">Pro palautettu</string>
-    <string name="no_purchases_found">Ostoja ei löytynyt</string>
+    <string name="no_purchases_found">Prota ei löytynyt. Tarkista ostoon käytetty Google Play ‑tili.</string>
+    <string name="billing_restore_failed">Pron tarkistus Google Playsta epäonnistui. Yritä palautusta uudelleen.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro-päivitys -->

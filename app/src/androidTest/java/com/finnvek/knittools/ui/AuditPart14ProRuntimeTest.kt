@@ -300,7 +300,7 @@ class AuditPart14ProRuntimeTest {
 
     @Test fun restorePreservesExistingContentWithoutRestoringEntitlement() {
         status(ProStatus.PRO_PURCHASED)
-        val archive = File(app.cacheDir, "audit14-${UUID.randomUUID()}.zip")
+        val archive = File.createTempFile("audit14-", ".zip", app.cacheDir)
         val source = image()
         try {
             val id =

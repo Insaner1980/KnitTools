@@ -13,7 +13,8 @@ Use [`CLAUDE.md`](CLAUDE.md) when product wording, visual direction, or UX struc
 - Android app in `app` plus `baselineprofile`
 - Kotlin + Jetpack Compose + Material 3
 - Hilt, Room, DataStore, Glance
-- Room schema version `33`. New progress photos store the history ID at capture for count recovery. Legacy photos use timestamps. Restore rebases the history boundary to the last surviving entry.
+- Room schema version `35`. The nullable mainCounterName is distinct from the main counting unit. Count-up extras keep their own nullable target, unitType and customUnit. Preserve nulls on upgrade and restore. Counter edits check the original settings in a transaction. Main value edits use history, linked deltas, session accounting and PDF follow like button changes.
+- Measurement cards are local, included in backups and independent of projects. One card is free. Existing cards stay editable after trial expiry. New progress photos store the history ID at capture for count recovery. Legacy photos use timestamps. Restore rebases the history boundary to the last surviving entry.
 - AGP `9.5.3` + Kotlin Compose plugin `2.4.21`
 - Gradle daemon and CI use Eclipse Temurin JDK `17`
 - Detekt `2.0.0-alpha.5` is a temporary AGP 9 compatibility exception; keep it until a stable compatible release is verified. Compose Rules (`detektComposeRules`) must be a release built against the same `dev.detekt:detekt-core` version (`0.6.3` for alpha.5), otherwise two Detekt cores end up on the detekt classpath. Baseline Profile/Benchmark uses stable `1.5.0`.
@@ -152,8 +153,8 @@ Use [`CLAUDE.md`](CLAUDE.md) when product wording, visual direction, or UX struc
 
 ## Data And Build Rules
 
-- Before any KnitTools Google Play release, read [JULKAISUTARKISTUKSET.md](JULKAISUTARKISTUKSET.md). Require the intended track and a fresh version code from Play Console. Build from the intended revision with the existing signing environment. Closed testing has ended. Both tracks require automatic Pro off. Use `:app:bundleAlpha` for Alpha or `:app:bundleProduction` for Production, always with `-Pknittools.versionCode=N`. Never use the legacy Alpha switch, an init script override, a generic release bundle or an earlier Alpha artifact for production.
-- Immediately before upload, run `:app:verifyAlphaBundle` or `:app:verifyProductionBundle` for the intended destination and version. Upload only the exact verified `app/build/outputs/play/KnitTools-ALPHA-N.aab` or `KnitTools-PRODUCTION-N.aab`. Match the SHA-256, app, track and version with the release record and Play preview. Stop if commands are missing, checks fail or the target differs. Never promote an Alpha bundle to Production. Build a fresh Production bundle with a higher version code. Release preparation does not authorize submission.
+- Before any KnitTools Google Play release, read [JULKAISUTARKISTUKSET.md](JULKAISUTARKISTUKSET.md). Require the intended track and a fresh version code from Play Console. Build from the intended revision with the existing signing environment. Closed testing has ended. All tracks require automatic Pro off. Use `:app:bundleInternal` for Internal testing, `:app:bundleAlpha` for Alpha or `:app:bundleProduction` for Production, always with `-Pknittools.versionCode=N`. Never use the legacy Alpha switch, an init script override, a generic release bundle or a test artifact for production.
+- Immediately before upload, run `:app:verifyInternalBundle`, `:app:verifyAlphaBundle` or `:app:verifyProductionBundle` for the intended destination and version. Upload only the exact verified `KnitTools-INTERNAL-N.aab`, `KnitTools-ALPHA-N.aab` or `KnitTools-PRODUCTION-N.aab` in `app/build/outputs/play`. Match the SHA-256, app, track and version with the release record and Play preview. Stop if commands are missing, checks fail or the target differs. Never promote a test bundle to Production. Build a fresh Production bundle with a higher version code. Release preparation does not authorize submission.
 
 - Room changes must keep the migration chain and schema export coherent
 - Do not bypass repositories from UI code just because a DAO is nearby

@@ -139,6 +139,18 @@ class PatternViewerViewModelTest {
             coVerify { documentRepository.select(7L, 41L) }
             coVerify { documentRepository.select(7L, 42L) }
             coVerify { documentRepository.select(7L, 43L) }
+
+            viewModel.beginDocumentAdd()
+            viewModel.selectDocument(42L)
+            advanceUntilIdle()
+            documents.value += projectDocument(44L, "saved:94:v1", false, page = 1, y = 0.3f)
+            advanceUntilIdle()
+            assertSelectedDocument(viewModel, id = 42L, page = 7, y = 0.8f)
+            viewModel.beginDocumentAdd()
+            viewModel.startDocumentSheetVisit()
+            documents.value += projectDocument(45L, "saved:95:v1", false, page = 1, y = 0.3f)
+            advanceUntilIdle()
+            assertEquals(42L, savedState.get<Long>("selectedProjectDocumentId"))
         }
 
     @Test

@@ -653,6 +653,10 @@ class BillingManagerRestoreTest : BillingManagerTestFixture() {
     fun `already owned launch result restores purchased entitlement`() =
         runTest {
             val billingClient = clientWithProPurchase()
+            every { billingClient.acknowledgePurchase(any(), any()) } answers {
+                secondArg<AcknowledgePurchaseResponseListener>()
+                    .onAcknowledgePurchaseResponse(billingResult(BillingClient.BillingResponseCode.OK))
+            }
             val manager = createManager(billingClient)
 
             manager.applyPurchaseFlowResult(billingResult(BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED))
@@ -662,6 +666,7 @@ class BillingManagerRestoreTest : BillingManagerTestFixture() {
             assertTrue(manager.purchaseStateReady.value)
             assertFalse(manager.purchaseFlowInFlight.value)
             coVerify(exactly = 1) { billingClient.queryPurchasesAsync(any()) }
+            verify(exactly = 1) { billingClient.acknowledgePurchase(any(), any()) }
             manager.destroy()
         }
 
@@ -684,7 +689,8 @@ class BillingManagerRestoreTest : BillingManagerTestFixture() {
 
                 assertFalse(manager.isProPurchased.value)
                 assertEquals(BillingUserMessage.ALREADY_OWNED_RESTORE_FAILED, message.await())
-                coVerify(exactly = 1) { billingClient.queryPurchasesAsync(any()) }
+                val queries = if (code == BillingClient.BillingResponseCode.OK) 2 else 1
+                coVerify(exactly = queries) { billingClient.queryPurchasesAsync(any()) }
                 manager.destroy()
             }
         }

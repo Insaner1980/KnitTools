@@ -87,6 +87,8 @@ for (const [name, decision] of [
 }
 
 test("interprets the current documented decision as fixed", () => runDecision(currentDecision, "fixed"));
+test("rejects a credential read split across lines", () =>
+  runDecision(currentDecision, null, "app/src/main/java/Synthetic.kt", "val value = BuildConfig\n . RAVELRY_CLIENT_SECRET"));
 for (const name of ["CLIENT_SECRET", "ACCESS_TOKEN", "REFRESH_TOKEN"]) {
   test("rejects a direct credential read: " + name, () =>
     runDecision(currentDecision, null, "app/src/main/java/Synthetic.kt", "val value = BuildConfig.RAVELRY_" + name));
@@ -96,6 +98,8 @@ for (const name of ["CLIENT_SECRET", "ACCESS_TOKEN", "REFRESH_TOKEN"]) {
 }
 for (const sourcePath of [
   "app/build.gradle.kts",
+  "app/src/main/kotlin/Synthetic.kt",
+  "app/src/release/kotlin/Synthetic.kt",
   "app/src/debug/java/Synthetic.kt",
   "app/src/debugShared/kotlin/Synthetic.kt",
 ]) {

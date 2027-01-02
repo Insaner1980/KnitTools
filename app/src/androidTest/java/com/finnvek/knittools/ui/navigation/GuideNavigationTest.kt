@@ -58,7 +58,7 @@ class GuideNavigationTest {
     fun unknownTopicReturnsToRootWithoutAnotherGuideEntry() {
         render()
         openGuide(TopLevelDestination.Settings)
-        val rootId = compose.runOnIdle { nav.currentBackStackEntry!!.id }
+        val rootId = compose.runOnIdle { requireNotNull(nav.currentBackStackEntry).id }
         compose.runOnIdle { nav.navigate(Screen.GuideTopic("unknown").route) }
         compose.runOnIdle {
             assertEquals(Screen.Guide.route, nav.currentDestination?.route)
@@ -130,7 +130,7 @@ class GuideNavigationTest {
         render()
         openGuide(TopLevelDestination.Settings)
         val resolved = CompletableDeferred<Long?>()
-        val origin = compose.runOnIdle { nav.currentBackStackEntry!!.id }
+        val origin = compose.runOnIdle { requireNotNull(nav.currentBackStackEntry).id }
         compose.runOnIdle {
             scope.launch {
                 nav.navigateFromGuide(
@@ -145,7 +145,7 @@ class GuideNavigationTest {
             nav.popBackStack()
             nav.navigate(Screen.Guide.route)
         }
-        val replacement = compose.runOnIdle { nav.currentBackStackEntry!!.id }
+        val replacement = compose.runOnIdle { requireNotNull(nav.currentBackStackEntry).id }
         compose.runOnIdle { resolved.complete(7L) }
         compose.runOnIdle {
             assertNotEquals(origin, replacement)
@@ -193,7 +193,7 @@ class GuideNavigationTest {
         projectId: Long? = null,
     ) {
         compose.runOnIdle {
-            val origin = nav.currentBackStackEntry!!.id
+            val origin = requireNotNull(nav.currentBackStackEntry).id
             scope.launch {
                 nav.navigateFromGuide(action, origin, { projectId }) { id ->
                     counterLaunches.add(id)

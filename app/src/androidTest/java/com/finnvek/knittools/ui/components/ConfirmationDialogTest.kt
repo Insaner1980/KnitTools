@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -103,8 +104,9 @@ class ConfirmationDialogTest(
             }
         }
         val text = compose.onNodeWithText(message)
-        val textNode = text.fetchSemanticsNode()
-        val range = textNode.config[SemanticsProperties.VerticalScrollAxisRange]
+        val scroll = compose.onNode(hasScrollAction(), useUnmergedTree = true)
+        val scrollNode = scroll.fetchSemanticsNode()
+        val range = scrollNode.config[SemanticsProperties.VerticalScrollAxisRange]
         val dialog = compose.onNodeWithTag("confirmation-dialog").fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
         text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
@@ -112,7 +114,7 @@ class ConfirmationDialogTest(
         val density = layout.layoutInput.density
         val actualWidth = dialog.size.width / density.density
         val actualHeight = dialog.size.height / density.density
-        val viewportHeight = textNode.boundsInRoot.height
+        val viewportHeight = scrollNode.boundsInRoot.height
         Log.i(
             "ConfirmationDialogTest",
             "dark=$dark dialog=${actualWidth}x$actualHeight dp font=${density.fontScale} " +
@@ -129,7 +131,7 @@ class ConfirmationDialogTest(
             1f,
         )
         assertEquals(0f, range.value(), 1f)
-        text.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+        scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
         compose.waitForIdle()
         assertEquals(range.maxValue(), range.value(), 1f)
         assertEquals(0, confirmations)

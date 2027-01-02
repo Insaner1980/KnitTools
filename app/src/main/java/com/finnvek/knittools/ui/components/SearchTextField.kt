@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.finnvek.knittools.ui.theme.ComponentDimens
 
 @Composable
@@ -41,6 +43,7 @@ fun SearchTextField(
         modifier =
             modifier
                 .fillMaxWidth()
+                .semantics { if (clearLabel != null && value.isNotEmpty()) contentDescription = label }
                 .padding(vertical = ComponentDimens.StandardSpacing),
         singleLine = true,
         shape = MaterialTheme.shapes.medium,

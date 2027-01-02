@@ -439,7 +439,8 @@
     <string name="restore_purchases_checking">Checking purchases…</string>
     <string name="privacy_summary">Your projects stay on your device. Ravelry and Google Play use network services. Turning off usage statistics stops future sharing. It does not delete data already sent.</string>
     <string name="pro_restored">Pro restored</string>
-    <string name="no_purchases_found">No purchases found</string>
+    <string name="no_purchases_found">Pro not found. Check the Google Play account you used.</string>
+    <string name="billing_restore_failed">Couldn’t check Pro in Google Play. Try restoring again.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

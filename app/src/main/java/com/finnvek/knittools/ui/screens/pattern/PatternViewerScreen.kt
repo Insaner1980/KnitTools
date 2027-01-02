@@ -344,6 +344,7 @@ fun PatternViewerScreen(
         rememberSaveable(stateSaver = RowCalibrationState.Saver) {
             mutableStateOf<RowCalibrationState?>(null)
         }
+    val latestDocument by rememberUpdatedState(selectedDocument)
     var readingLinePreviewYFraction by remember(selectedDocument?.id) {
         mutableFloatStateOf(selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION)
     }
@@ -881,7 +882,7 @@ fun PatternViewerScreen(
                         onReadingLineDragCancel = {
                             isReadingLineDragging = false
                             readingLinePreviewYFraction =
-                                selectedDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION
+                                latestDocument?.readingLineYFraction ?: DEFAULT_READING_LINE_Y_FRACTION
                         },
                         onVerticalGuideDragStart = {
                             isVerticalGuideDragging = true
@@ -902,7 +903,7 @@ fun PatternViewerScreen(
                         onVerticalGuideDragCancel = {
                             isVerticalGuideDragging = false
                             verticalGuidePreviewXFraction =
-                                selectedDocument?.verticalReadingGuideXFraction ?: DEFAULT_READING_GUIDE_FRACTION
+                                latestDocument?.verticalReadingGuideXFraction ?: DEFAULT_READING_GUIDE_FRACTION
                         },
                         onViewportFocusRequestConsumed = { requestId ->
                             if (viewportFocusRequest?.requestId == requestId) {
@@ -1061,6 +1062,7 @@ fun PatternViewerScreen(
                 )
             },
             onDocumentSelected = { uri, name, owner ->
+                patternViewerViewModel.beginDocumentAdd(pickerVisit)
                 counterViewModel.attachPattern(uri, name, expectedProjectId = owner) { result ->
                     if (patternViewerViewModel.documentSheetVisit == pickerVisit &&
                         result !is ProjectDocumentMutationResult.Added

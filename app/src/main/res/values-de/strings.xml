@@ -428,7 +428,8 @@
     <string name="restore_purchases">Käufe wiederherstellen</string>
     <string name="privacy_summary">Deine Projekte bleiben auf deinem Gerät. Ravelry und Google Play nutzen Onlinedienste. Wenn du die Freigabe deaktivierst, werden keine neuen Nutzungsstatistiken mehr gesendet. Bereits übermittelte Daten werden dadurch nicht gelöscht.</string>
     <string name="pro_restored">Pro wiederhergestellt</string>
-    <string name="no_purchases_found">Keine Käufe gefunden</string>
+    <string name="no_purchases_found">Pro nicht gefunden. Prüfe das verwendete Google Play-Konto.</string>
+    <string name="billing_restore_failed">Pro konnte bei Google Play nicht geprüft werden. Versuche die Wiederherstellung erneut.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

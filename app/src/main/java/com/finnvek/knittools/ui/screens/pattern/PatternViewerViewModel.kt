@@ -204,6 +204,13 @@ class PatternViewerViewModel
         private var initialDocumentSelectionApplied = false
         private var pendingInitialDocumentId: Long? = null
         private val documentMutationMutex = Mutex()
+        private var selectionRequest = 0L
+        private var pendingAddSelection: (() -> Boolean)? = null
+
+        fun beginDocumentAdd(visit: Long = documentSheetVisit) {
+            val request = selectionRequest
+            pendingAddSelection = { documentSheetVisit == visit && selectionRequest == request }
+        }
 
         init {
             viewModelScope.launch {
@@ -224,8 +231,16 @@ class PatternViewerViewModel
                     val addedDocument =
                         previousIds
                             ?.let { ids -> observed.lastOrNull { it.id !in ids } }
-                    if (addedDocument != null && documentAvailability.value[addedDocument.id] == true) {
-                        selectDocument(addedDocument.id)
+                    val canSelectAdded = pendingAddSelection
+                    if (addedDocument != null) pendingAddSelection = null
+                    if (addedDocument != null && documentAvailability.value[addedDocument.id] == true &&
+                        canSelectAdded?.invoke() != false
+                    ) {
+                        selectDocument(
+                            addedDocument.id,
+                            selectingAutomatically = true,
+                            stillCurrent = canSelectAdded,
+                        ) {}
                     } else {
                         reconcileDocumentSelection(observed)
                     }
@@ -265,6 +280,7 @@ class PatternViewerViewModel
         private fun selectDocument(
             documentId: Long,
             selectingAutomatically: Boolean,
+            stillCurrent: (() -> Boolean)? = null,
             onComplete: () -> Unit,
         ) {
             val document =
@@ -273,8 +289,11 @@ class PatternViewerViewModel
             if (documentAvailability.value[documentId] != true) {
                 return documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE)
             }
+            if (!selectingAutomatically) selectionRequest++
             runDocumentMutation(
                 mutation = { documentRepository.select(projectId, document.id) },
+                canStart = { stillCurrent?.invoke() != false },
+                shouldPublishResult = { stillCurrent?.invoke() != false },
                 onUnavailable = {
                     documentAvailability.update { it + (document.id to false) }
                     if (selectingAutomatically) {
@@ -296,9 +315,17 @@ class PatternViewerViewModel
             shouldPublishResult: () -> Boolean = { true },
             onComplete: (Boolean) -> Unit = {},
         ) {
+            beginDocumentAdd()
+            val selection = pendingAddSelection
             var succeeded = false
             runDocumentMutation(
-                mutation = { documentRepository.addSavedPattern(projectId, savedPatternId) },
+                mutation = {
+                    documentRepository.addSavedPattern(projectId, savedPatternId).also { result ->
+                        if (result !is ProjectDocumentMutationResult.Added && pendingAddSelection === selection) {
+                            pendingAddSelection = null
+                        }
+                    }
+                },
                 shouldPublishResult = shouldPublishResult,
                 onSuccess = { succeeded = true },
                 onComplete = { onComplete(succeeded) },
@@ -307,6 +334,7 @@ class PatternViewerViewModel
 
         fun handleDocumentAddResult(result: ProjectDocumentMutationResult) {
             if (result !is ProjectDocumentMutationResult.Added) {
+                pendingAddSelection = null
                 documentOperationState.setDocumentError(
                     result.toProjectDocumentError() ?: ProjectDocumentError.STALE_ACTION,
                 )
@@ -418,16 +446,6 @@ class PatternViewerViewModel
             )
         }
 
-        fun jumpToPreviousBookmark() {
-            adjacentBookmarkId(uiState.value.bookmarks, uiState.value.selectedBookmarkId, offset = -1)
-                ?.let(::jumpToBookmark)
-        }
-
-        fun jumpToNextBookmark() {
-            adjacentBookmarkId(uiState.value.bookmarks, uiState.value.selectedBookmarkId, offset = 1)
-                ?.let(::jumpToBookmark)
-        }
-
         fun clearError() {
             operationState.update { it.copy(error = null) }
         }
@@ -523,6 +541,7 @@ class PatternViewerViewModel
 
         private fun runDocumentMutation(
             mutation: suspend () -> ProjectDocumentMutationResult,
+            canStart: () -> Boolean = { true },
             onUnavailable: () -> Unit = { documentOperationState.setDocumentError(ProjectDocumentError.UNAVAILABLE) },
             shouldPublishResult: () -> Boolean = { true },
             onSuccess: (ProjectDocumentMutationResult) -> Unit = {},
@@ -537,6 +556,7 @@ class PatternViewerViewModel
                 }
                 try {
                     documentMutationMutex.withLock {
+                        if (!canStart()) return@withLock
                         val result = mutation()
                         if (!shouldPublishResult()) return@withLock
                         documentOperationState.publishMutationResult(result, onSuccess, onUnavailable)
@@ -560,6 +580,16 @@ class PatternViewerViewModel
             const val DOCUMENT_SHEET_VISIT_KEY = "projectDocumentSheetVisit"
         }
     }
+
+internal fun PatternViewerViewModel.jumpToPreviousBookmark() {
+    val state = uiState.value
+    adjacentBookmarkId(state.bookmarks, state.selectedBookmarkId, offset = -1)?.let(::jumpToBookmark)
+}
+
+internal fun PatternViewerViewModel.jumpToNextBookmark() {
+    val state = uiState.value
+    adjacentBookmarkId(state.bookmarks, state.selectedBookmarkId, offset = 1)?.let(::jumpToBookmark)
+}
 
 private fun MutableStateFlow<ProjectDocumentOperationState>.publishMutationResult(
     result: ProjectDocumentMutationResult,

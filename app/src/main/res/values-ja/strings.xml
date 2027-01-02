@@ -427,7 +427,8 @@
     <string name="restore_purchases_checking">購入情報を確認中…</string>
     <string name="privacy_summary">プロジェクトは端末内に保存されます。RavelryとGoogle Playはネットワークを使用します。利用統計をオフにすると、以降の共有は停止します。送信済みのデータは削除されません。</string>
     <string name="pro_restored">Proを復元しました</string>
-    <string name="no_purchases_found">購入履歴が見つかりません</string>
+    <string name="no_purchases_found">Pro が見つかりません。使用した Google Play アカウントをご確認ください。</string>
+    <string name="billing_restore_failed">Google Play で Pro を確認できませんでした。もう一度購入を復元してください。</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

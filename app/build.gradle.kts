@@ -132,15 +132,15 @@ val playCommands =
     gradle.startParameter.taskNames
         .map { it.substringAfterLast(':') }
         .toSet()
-val alphaBundle = "bundleAlpha" in playCommands
-val productionBundle = "bundleProduction" in playCommands
+val playTracks = listOf("Alpha", "Internal", "Production")
+val requestedTracks = playTracks.filter { "bundle$it" in playCommands || "verify${it}Bundle" in playCommands }
+check(requestedTracks.size <= 1) { "Build and verify one Play track at a time." }
+val bundleTrack = requestedTracks.singleOrNull()?.takeIf { "bundle$it" in playCommands }
 val playVersion = gradle.startParameter.projectProperties["knittools.versionCode"]?.toIntOrNull()
 check("knittools.closedTestVersionCode" !in gradle.startParameter.projectProperties) {
-    "Retired Alpha flag. Use :app:bundleAlpha or :app:bundleProduction with -Pknittools.versionCode=N."
+    "Retired Alpha flag. Use :app:bundleAlpha, :app:bundleInternal or :app:bundleProduction with -Pknittools.versionCode=N."
 }
-check(!alphaBundle || !productionBundle) { "Build Alpha and Production separately." }
-val verifyBundle = "verifyAlphaBundle" in playCommands || "verifyProductionBundle" in playCommands
-if (alphaBundle || productionBundle || verifyBundle) {
+if (requestedTracks.isNotEmpty()) {
     check(playVersion != null && playVersion in 1..2_100_000_000) { "Supply -Pknittools.versionCode=N." }
 }
 
@@ -564,11 +564,11 @@ androidComponents {
     }
     onVariants(selector().withBuildType("release")) { variant ->
         val code = playVersion
-        if (alphaBundle || productionBundle) {
+        if (bundleTrack != null) {
             variant.outputs.forEach { it.versionCode.set(checkNotNull(code)) }
         }
         val signedBundle = variant.artifacts.get(SingleArtifact.BUNDLE)
-        for (track in listOf("Alpha", "Production")) {
+        for (track in playTracks) {
             val destination = layout.buildDirectory.file("outputs/play/KnitTools-${track.uppercase()}-$code.aab")
             tasks.register("bundle$track") {
                 group = "build"
@@ -855,8 +855,8 @@ object PlayBundleCheck {
 gradle.taskGraph.whenReady {
     val bundleTasks = setOf(":app:bundleRelease", ":app:packageReleaseBundle", ":app:signReleaseBundle")
     if (allTasks.any { it.path in bundleTasks }) {
-        check((alphaBundle && hasTask(":app:bundleAlpha")) || (productionBundle && hasTask(":app:bundleProduction"))) {
-            "Select :app:bundleAlpha or :app:bundleProduction with -Pknittools.versionCode=N."
+        check(bundleTrack != null && playTracks.filter { hasTask(":app:bundle$it") } == listOf(bundleTrack)) {
+            "Select :app:bundleAlpha, :app:bundleInternal or :app:bundleProduction with -Pknittools.versionCode=N."
         }
     }
     // Gradle also accepts abbreviations and tasks that pull connected tests in as dependencies.
@@ -1214,12 +1214,6 @@ dependencies {
                     "constraint nostaa sen korjattuun Kotlin-versioon",
             )
         }
-        implementation(libs.work.runtime) {
-            because(
-                "Glance 1.1.1 tuo WorkManager 2.7.1:n, jonka inspector.jar " +
-                    "sisaltaa haavoittuvan protobuf-javaliten",
-            )
-        }
         implementation(libs.work.runtime.ktx) {
             because("Pidetaan WorkManager runtime ja ktx samassa korjatussa versiossa")
         }
@@ -1284,6 +1278,7 @@ dependencies {
 
     // Google Play Billing
     implementation(libs.billing)
+    implementation(libs.work.runtime)
 
     // Glance (home screen widgets)
     implementation(libs.glance.appwidget)

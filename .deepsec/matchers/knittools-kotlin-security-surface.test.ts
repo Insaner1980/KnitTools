@@ -15,6 +15,16 @@ import { widgetMutationSurface } from "./widget-mutation-surface.js";
 
 const productionPath = "app/src/main/java/com/finnvek/knittools/Surface.kt";
 
+test("quoted identifiers cannot hide later log calls", () => {
+  const content = "fun `don't log`() { Log.d(tag, projectId) }";
+  assert.equal(sensitiveAndroidLog.match(content, productionPath).length, 1);
+});
+
+test("widget mutations ignore sample strings and comments", () => {
+  const content = 'val example = "updateAppWidgetState(context)" // consumeLaunchId()\nupdatePreferencesSafely()';
+  assert.equal(widgetMutationSurface.match(content, productionPath).length, 1);
+});
+
 test("raw string ending in a quote does not hide the next share", () => {
   const content = 'val sample = """value""""\nIntent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uri) }';
   assert.equal(androidUriShareWithoutClipData.match(content, productionPath).length, 1);

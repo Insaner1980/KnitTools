@@ -1,5 +1,5 @@
 import type { CandidateMatch, MatcherPlugin } from "deepsec/config";
-import { isTestFile, kotlinClassHeaderCode, regexCandidates } from "./utils.js";
+import { isTestFile, kotlinClassHeaderCode, kotlinStructuralCode, regexCandidates } from "./utils.js";
 
 export const widgetMutationSurface: MatcherPlugin = {
   slug: "widget-mutation-surface",
@@ -46,6 +46,6 @@ export const widgetMutationSurface: MatcherPlugin = {
         regex: /\bupdateAppWidgetState\s*\(/,
         label: "Glance widget persisted state write",
       },
-    ]));
+    ], kotlinStructuralCode(content)));
   },
 };

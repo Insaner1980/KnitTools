@@ -97,7 +97,16 @@ fun SettingsScreen(
     val showLanguageSheet = rememberSaveable { mutableStateOf(false) }
 
     CollectWithLifecycleEffect({ viewModel.messages }) { messageRes ->
-        Toast.makeText(context, resources.getString(messageRes), Toast.LENGTH_SHORT).show()
+        val duration =
+            when (messageRes) {
+                R.string.no_purchases_found,
+                R.string.billing_restore_failed,
+                R.string.billing_purchase_pending,
+                -> Toast.LENGTH_LONG
+
+                else -> Toast.LENGTH_SHORT
+            }
+        Toast.makeText(context, resources.getString(messageRes), duration).show()
     }
 
     Scaffold(

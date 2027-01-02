@@ -65,6 +65,22 @@ class NotesDraftStorageTest {
         }
 
     @Test
+    fun recoverableLegacyBackupIsFoundWhenMainFileIsMissing() =
+        runTest(dispatcher) {
+            val storage = NotesDraftStorage(context, dispatcher)
+            val target = File(context.noBackupFilesDir, "notes-draft-1-$id.json")
+            val backup = File(target.path + ".bak")
+            assertTrue(storage.write(1, id, NotesDraft("Recover me", "Base", recoverable = true)))
+            assertTrue(target.renameTo(backup))
+            every { constructedWith<AtomicFile>(EqMatcher(target)).readFully() } answers {
+                check(backup.renameTo(target))
+                target.readBytes()
+            }
+            val claimed = requireNotNull(storage.claimRecoverable(1, coroutineContext.job))
+            assertTrue(File(context.noBackupFilesDir, "notes-draft-1-$claimed.json").isFile)
+        }
+
+    @Test
     fun finalDraftIsDiscoverableWithoutThePreviousEditorState() =
         runTest(dispatcher) {
             val storage = NotesDraftStorage(context, dispatcher)

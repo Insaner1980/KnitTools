@@ -173,8 +173,10 @@ class ProjectFolderComponentsTest {
         }
 
         composeRule.onNodeWithText(folderText(R.string.folder_delete_title)).assertIsDisplayed()
-        composeRule.onNodeWithText("2 projects will be kept and become Unfiled.", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Delete").assertHeightIsAtLeast(48.dp).performClick()
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
+        val impact = resources.getQuantityString(R.plurals.folder_affected_projects, 2, 2)
+        composeRule.onNodeWithText(impact, substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText(folderText(R.string.delete)).assertHeightIsAtLeast(48.dp).performClick()
         composeRule.runOnIdle { assertEquals(true, deleted) }
         captureScreenshot("delete-folder-two-projects-light")
     }

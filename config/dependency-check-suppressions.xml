@@ -29,7 +29,7 @@
         This artifact contains the Android client SDK.
         Reference: https://www.zerodayinitiative.com/advisories/ZDI-24-1383/
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/com\.posthog/posthog-android@4\.2\.4$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/com\.posthog/posthog-android@4\.4\.0$</packageUrl>
         <cve>CVE-2024-9710</cve>
     </suppress>
 
@@ -39,7 +39,7 @@
         This artifact contains the JVM client SDK.
         Reference: https://www.zerodayinitiative.com/advisories/ZDI-24-1383/
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/com\.posthog/posthog@7\.2\.5$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/com\.posthog/posthog@7\.4\.9$</packageUrl>
         <cve>CVE-2024-9710</cve>
     </suppress>
 
@@ -76,5 +76,23 @@
         ]]></notes>
         <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib-jdk8@2\.1\.21$</packageUrl>
         <cve>CVE-2026-53914</cve>
+    </suppress>
+    <suppress until="2027-02-24Z">
+        <notes><![CDATA[
+        AndroidX sqlite-android 2.6.2 delegates to android.database.sqlite.
+        Its AAR contains no native SQLite engine. The AndroidX version identifies
+        the Jetpack library and cannot identify the device's SQLite version.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/sqlite-android@2\.6\.2$</packageUrl>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+    <suppress until="2027-02-24Z">
+        <notes><![CDATA[
+        AndroidX sqlite-framework-android 2.6.2 delegates to android.database.sqlite.
+        Its AAR contains no native SQLite engine. The AndroidX version identifies
+        the Jetpack library and cannot identify the device's SQLite version.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/sqlite-framework-android@2\.6\.2$</packageUrl>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
     </suppress>
 </suppressions>

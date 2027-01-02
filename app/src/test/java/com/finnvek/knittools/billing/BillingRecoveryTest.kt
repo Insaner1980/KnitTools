@@ -68,6 +68,7 @@ abstract class BillingRecoveryFixture {
     protected val client = mockk<BillingClient>(relaxed = true)
     protected val builder = mockk<BillingClient.Builder>(relaxed = true)
     protected val ownershipCache = mockk<PurchaseOwnershipCache>(relaxed = true)
+    protected val recoveryScheduler = mockk<PurchaseRecoveryScheduler>(relaxed = true)
     protected lateinit var connection: BillingClientStateListener
     protected lateinit var purchaseUpdates: PurchasesUpdatedListener
     protected lateinit var billing: BillingManager
@@ -125,7 +126,12 @@ abstract class BillingRecoveryFixture {
     }
 
     protected fun newBillingManager(cache: PurchaseOwnershipCache = ownershipCache): BillingManager =
-        BillingManager(mockk<Context>(relaxed = true), CoroutineScope(Dispatchers.Main.immediate), cache)
+        BillingManager(
+            mockk<Context>(relaxed = true),
+            CoroutineScope(Dispatchers.Main.immediate),
+            cache,
+            recoveryScheduler,
+        )
 
     protected fun purchased(): Purchase =
         mockk {
@@ -173,6 +179,104 @@ class BillingProductQueryRecoveryTest : BillingRecoveryFixture() {
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillingRecoveryTest : BillingRecoveryFixture() {
     @Test
+    fun `a paid callback during the confirmation delay supersedes missing ownership`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok)
+            val restore = async { billing.restorePurchasesWithResult() }
+            runCurrent()
+            assertFalse(restore.isCompleted)
+            purchaseUpdates.onPurchasesUpdated(result(ok), listOf(purchased()))
+            assertEquals(RestorePurchasesResult.RESTORED, restore.await())
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            coVerify(exactly = 1) { client.queryPurchasesAsync(any()) }
+            coVerify(exactly = 0) { ownershipCache.write(false) }
+        }
+
+    @Test
+    fun `a stalled Play call releases restore and preserves the purchase`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            purchaseUpdates.onPurchasesUpdated(result(ok), listOf(purchased()))
+            coEvery { client.queryPurchasesAsync(any()) } coAnswers { CompletableDeferred<PurchasesResult>().await() }
+            viewModel.restorePurchases()
+            assertTrue(viewModel.isRestoring.value)
+            advanceUntilIdle()
+            assertFalse(viewModel.isRestoring.value)
+            assertTrue(pro.isPro())
+            assertEquals(com.finnvek.knittools.R.string.billing_restore_failed, viewModel.statusMessageRes.value)
+        }
+
+    @Test
+    fun `external gift without order or price appears on the second settings query after trial expiry`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok)
+            connection.onBillingSetupFinished(result(ok))
+            assertEquals(ProStatus.TRIAL_EXPIRED, pro.proState.value.status)
+            val gift =
+                Purchase(
+                    """{"productId":"knittools_pro","purchaseState":0,"purchaseToken":"gift","acknowledged":true}""",
+                    "synthetic",
+                )
+            val settings = settingsScreen()
+            coEvery { client.queryPurchasesAsync(any()) } returnsMany
+                listOf(purchases(ok), purchases(ok, listOf(gift)))
+            settings.restorePurchases()
+            advanceUntilIdle()
+            assertEquals(com.finnvek.knittools.R.string.pro_restored, settings.messages.first())
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            coVerify { ownershipCache.write(true) }
+        }
+
+    @Test
+    fun `a paid purchase survives a missing result and a failed confirmation until a refund is confirmed`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            purchaseUpdates.onPurchasesUpdated(result(ok), listOf(purchased()))
+            coEvery { client.queryPurchasesAsync(any()) } returnsMany
+                listOf(purchases(ok), purchases(BillingClient.BillingResponseCode.NETWORK_ERROR))
+            assertEquals(RestorePurchasesResult.FAILED, billing.restorePurchasesWithResult())
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            coVerify(exactly = 0) { ownershipCache.write(false) }
+
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok)
+            billing.refreshPurchasesOnResume()
+            runCurrent()
+            assertTrue(pro.isPro())
+            advanceUntilIdle()
+            assertEquals(ProStatus.TRIAL_EXPIRED, pro.proState.value.status)
+            coVerify(exactly = 1) { ownershipCache.write(false) }
+        }
+
+    @Test
+    fun `pending restoration explains the wait on both screens and a completed payment unlocks`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            val pending = purchased()
+            every { pending.purchaseState } returns Purchase.PurchaseState.PENDING
+            coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok, listOf(pending))
+            val settings = settingsScreen()
+            settings.restorePurchases()
+            viewModel.restorePurchases()
+            assertEquals(com.finnvek.knittools.R.string.billing_purchase_pending, settings.messages.first())
+            assertEquals(com.finnvek.knittools.R.string.billing_purchase_pending, viewModel.statusMessageRes.value)
+            assertFalse(pro.isPro())
+            verify(exactly = 0) { client.acknowledgePurchase(any(), any()) }
+            purchaseUpdates.onPurchasesUpdated(result(ok), listOf(purchased()))
+            assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            assertFalse(billing.purchasePending.value)
+            assertNull(viewModel.statusMessageRes.value)
+        }
+
+    private fun settingsScreen(): SettingsViewModel {
+        val preferences = mockk<PreferencesManager>()
+        every { preferences.preferences } returns MutableStateFlow(AppPreferences())
+        every { preferences.privacyChoices } returns MutableStateFlow(null)
+        return SettingsViewModel(preferences, billing, pro).also { viewModels.put("settings", it) }
+    }
+
+    @Test
     fun `return after external redemption refreshes an older unfinished query`() =
         runTest(dispatcher) {
             val beforeRedemption = deferInitialQuery()
@@ -196,7 +300,12 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         runTest(dispatcher) {
             var storedOwnership = false
             coEvery { ownershipCache.read() } answers { storedOwnership }
-            coEvery { ownershipCache.write(any()) } answers { storedOwnership = firstArg() }
+            val finishInitialWrite = CompletableDeferred<Unit>()
+            coEvery { ownershipCache.write(any()) } coAnswers {
+                val owned = firstArg<Boolean>()
+                if (!owned) finishInitialWrite.await()
+                storedOwnership = owned
+            }
             val ok = result(BillingClient.BillingResponseCode.OK)
             coEvery { client.queryPurchasesAsync(any()) } returns purchases(ok.responseCode)
             connection.onBillingSetupFinished(ok)
@@ -207,6 +316,10 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             billing.refreshPurchasesOnResume()
             runCurrent()
             assertEquals(ProStatus.PRO_PURCHASED, pro.proState.value.status)
+            coVerify { ownershipCache.write(false) }
+            finishInitialWrite.complete(Unit)
+            runCurrent()
+            assertTrue(storedOwnership)
 
             billing.destroy()
             billing = newBillingManager()
@@ -314,7 +427,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
         }
 
     @Test
-    fun `purchase callback supersedes an older query but a later empty query can revoke it`() =
+    fun `purchase callback supersedes an older query but confirmed absence can revoke it`() =
         runTest(dispatcher) {
             val initial = deferInitialQuery()
 
@@ -398,6 +511,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
 
             viewModel.restorePurchases()
+            advanceUntilIdle()
 
             assertTrue(viewModel.proStateReady.value)
             assertFalse(billing.isProPurchased.value)
@@ -473,7 +587,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             coEvery { client.queryPurchasesAsync(any()) } returns
                 purchases(BillingClient.BillingResponseCode.OK, listOf(pending, unrelated))
 
-            assertEquals(RestorePurchasesResult.NOT_FOUND, billing.restorePurchasesWithResult())
+            assertEquals(RestorePurchasesResult.PENDING, billing.restorePurchasesWithResult())
 
             assertTrue(viewModel.proStateReady.value)
             assertFalse(billing.isProPurchased.value)
@@ -521,8 +635,11 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
             }
             coEvery { client.queryPurchasesAsync(any()) } returns purchases(BillingClient.BillingResponseCode.OK)
             viewModel.restorePurchases()
+            assertTrue(viewModel.isRestoring.value)
+            advanceUntilIdle()
             assertTrue(viewModel.proStateReady.value)
             assertFalse(viewModel.isRestoring.value)
+            assertEquals(com.finnvek.knittools.R.string.no_purchases_found, viewModel.statusMessageRes.value)
             assertFalse(viewModel.purchaseQueryFailed.value)
         }
 
@@ -566,11 +683,7 @@ class BillingRecoveryTest : BillingRecoveryFixture() {
     fun `settings restore propagates to existing Pro view model`() =
         runTest(dispatcher) {
             connection.onBillingSetupFinished(result(BillingClient.BillingResponseCode.OK))
-            val preferences = mockk<PreferencesManager>()
-            every { preferences.preferences } returns MutableStateFlow(AppPreferences())
-            every { preferences.privacyChoices } returns MutableStateFlow(null)
-            val settings = SettingsViewModel(preferences, billing, pro)
-            viewModels.put("settings", settings)
+            val settings = settingsScreen()
             coEvery { client.queryPurchasesAsync(any()) } returns
                 purchases(BillingClient.BillingResponseCode.OK, listOf(purchased()))
 
@@ -799,7 +912,7 @@ class BillingCheckoutRecoveryTest : BillingRecoveryFixture() {
             runCurrent()
             assertTrue(billing.purchaseFlowInFlight.value)
             freshQuery.complete(purchases(BillingClient.BillingResponseCode.OK))
-            runCurrent()
+            advanceUntilIdle()
             assertFalse(billing.purchaseFlowInFlight.value)
         }
 
@@ -908,6 +1021,41 @@ class BillingCheckoutRecoveryTest : BillingRecoveryFixture() {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillingAcknowledgementRecoveryTest : BillingRecoveryFixture() {
+    @Test
+    fun `temporary empty acknowledgement query cannot erase payment and background retry confirms it`() =
+        runTest(dispatcher) {
+            val ok = BillingClient.BillingResponseCode.OK
+            val callbacks = startAcknowledgementLifecycle(client)
+            verify(exactly = 1) { recoveryScheduler.schedule() }
+            callbacks.single().onAcknowledgePurchaseResponse(result(BillingClient.BillingResponseCode.NETWORK_ERROR))
+            val record = purchased()
+            every { record.isAcknowledged } returns false
+            every { record.purchaseToken } returns "test-token"
+            coEvery { client.queryPurchasesAsync(any()) } returnsMany
+                listOf(purchases(ok), purchases(ok, listOf(record)))
+            advanceTimeBy(6_001)
+            assertEquals(2, callbacks.size)
+            assertTrue(billing.isProPurchased.value)
+            coVerify(exactly = 0) { ownershipCache.write(false) }
+            assertFalse(billing.recoverAcknowledgement())
+            callbacks.last().onAcknowledgePurchaseResponse(result(ok))
+            assertTrue(billing.recoverAcknowledgement())
+            assertEquals(2, callbacks.size)
+        }
+
+    @Test
+    fun `lost acknowledgement callback releases its guard and a late error cannot affect the new attempt`() =
+        runTest(dispatcher) {
+            val callbacks = startAcknowledgementLifecycle(client)
+            advanceTimeBy(35_001)
+            assertEquals(2, callbacks.size)
+            callbacks.first().onAcknowledgePurchaseResponse(result(BillingClient.BillingResponseCode.NETWORK_ERROR))
+            callbacks.last().onAcknowledgePurchaseResponse(result(BillingClient.BillingResponseCode.OK))
+            advanceUntilIdle()
+            assertTrue(billing.recoverAcknowledgement())
+            assertEquals(2, callbacks.size)
+        }
+
     @Test
     fun `acknowledgement retry waits for an explicit restore to finish`() =
         runTest(dispatcher) {

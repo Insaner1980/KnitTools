@@ -428,7 +428,8 @@
     <string name="restore_purchases">Återställ köp</string>
     <string name="privacy_summary">Dina projekt stannar på enheten. Ravelry och Google Play använder nättjänster. Om du stänger av delningen av användningsstatistik upphör framtida överföringar. Data som redan har skickats raderas inte.</string>
     <string name="pro_restored">Pro återställd</string>
-    <string name="no_purchases_found">Inga köp hittades</string>
+    <string name="no_purchases_found">Pro hittades inte. Kontrollera vilket Google Play-konto du använde.</string>
+    <string name="billing_restore_failed">Det gick inte att verifiera Pro i Google Play. Försök återställa köpet igen.</string>
     <string name="version_format">KnitTools %s</string>
 
     <!-- Pro Upgrade -->

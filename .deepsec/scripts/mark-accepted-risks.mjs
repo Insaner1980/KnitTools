@@ -17,7 +17,7 @@ const RAVELRY_ACCEPTED_RISK_FILES = new Map([
 
 const RAVELRY_CREDENTIAL_PATTERNS = [
   {
-    regex: /BuildConfig\.RAVELRY_(?:(?:BASIC_AUTH|OAUTH2)_[A-Z_]+|CLIENT_SECRET|ACCESS_TOKEN|REFRESH_TOKEN)\b/,
+    regex: /\bBuildConfig\s*\.\s*RAVELRY_(?:(?:BASIC_AUTH|OAUTH2)_[A-Z_]+|CLIENT_SECRET|ACCESS_TOKEN|REFRESH_TOKEN)\b/,
     label: "Ravelry credential BuildConfig read",
   },
   {
@@ -125,10 +125,8 @@ function currentRavelryCredentialMatches() {
   const matches = [];
   const sourcePaths = [
     path.join(projectRoot, "app", "build.gradle.kts"),
-    ...walkKotlinFiles(path.join(projectRoot, "app", "src", "main", "java")),
-    ...walkKotlinFiles(path.join(projectRoot, "app", "src", "release", "java")),
-    ...walkKotlinFiles(path.join(projectRoot, "app", "src", "debug", "java")),
-    ...walkKotlinFiles(path.join(projectRoot, "app", "src", "debugShared", "kotlin")),
+    ...["main", "release", "debug", "debugShared"].flatMap((sourceSet) =>
+      ["java", "kotlin"].flatMap((root) => [...walkKotlinFiles(path.join(projectRoot, "app", "src", sourceSet, root))])),
   ];
 
   for (const sourcePath of sourcePaths) {

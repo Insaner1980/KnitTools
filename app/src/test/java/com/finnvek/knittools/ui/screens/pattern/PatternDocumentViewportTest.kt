@@ -24,6 +24,16 @@ class PatternDocumentViewportTest {
     }
 
     @Test
+    fun `zoomed page passes only the remaining vertical drag to the scroll container`() {
+        val page = Size(400f, 800f)
+
+        fun scroll(y: Float) = PatternViewportState(2f, Offset(0f, y)).unconsumedScrollY(page)
+        assertEquals(0f, scroll(-390f))
+        assertEquals(25f, scroll(-425f))
+        assertEquals(-25f, scroll(425f))
+    }
+
+    @Test
     fun `viewport starts at identity transform`() {
         val state = PatternViewportState()
 

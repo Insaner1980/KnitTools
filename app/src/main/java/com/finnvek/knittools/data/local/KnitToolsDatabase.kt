@@ -6,13 +6,14 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-const val KNITTOOLS_DATABASE_VERSION = 33
+const val KNITTOOLS_DATABASE_VERSION = 35
 
 @Database(
     entities = [
         CounterProjectEntity::class,
         CounterHistoryEntity::class,
         YarnCardEntity::class,
+        MeasurementCardEntity::class,
         SessionEntity::class,
         ActiveSessionEntity::class,
         RowReminderEntity::class,
@@ -40,6 +41,8 @@ const val KNITTOOLS_DATABASE_VERSION = 33
 )
 abstract class KnitToolsDatabase : RoomDatabase() {
     abstract fun counterProjectDao(): CounterProjectDao
+
+    abstract fun measurementCardDao(): MeasurementCardDao
 
     abstract fun yarnCardDao(): YarnCardDao
 
@@ -806,6 +809,26 @@ abstract class KnitToolsDatabase : RoomDatabase() {
                 }
             }
 
+        val MIGRATION_33_34 =
+            object : Migration(33, 34) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS measurement_cards " +
+                            "(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, cardJson TEXT NOT NULL)",
+                    )
+                }
+            }
+
+        val MIGRATION_34_35 =
+            object : Migration(34, 35) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE counter_projects ADD COLUMN mainCounterName TEXT")
+                    db.execSQL("ALTER TABLE project_counters ADD COLUMN target INTEGER")
+                    db.execSQL("ALTER TABLE project_counters ADD COLUMN unitType TEXT")
+                    db.execSQL("ALTER TABLE project_counters ADD COLUMN customUnit TEXT")
+                }
+            }
+
         private fun replaceSavedPatternsTable(db: SupportSQLiteDatabase) {
             // A deleted pattern ID can still appear in a legacy project's soft link.
             db.execSQL(
@@ -852,6 +875,8 @@ abstract class KnitToolsDatabase : RoomDatabase() {
                     MIGRATION_30_31,
                     MIGRATION_31_32,
                     MIGRATION_32_33,
+                    MIGRATION_33_34,
+                    MIGRATION_34_35,
                 )
     }
 }

@@ -152,7 +152,7 @@ class AuditMutationBoundaryTest(
             files =
                 (0..3).map { index ->
                     File(context.filesDir, "pattern_pdfs/0/audit-$prompt-$index.pdf").also { file ->
-                        file.parentFile!!.mkdirs()
+                        requireNotNull(file.parentFile).mkdirs()
                         val pdf = PdfDocument()
                         try {
                             val page = pdf.startPage(PdfDocument.PageInfo.Builder(100 + index, 100, 1).create())
@@ -174,11 +174,11 @@ class AuditMutationBoundaryTest(
                 assertTrue(counter.startSession(1) is StartSessionResult.Started)
                 now = now.copy(wallClockMillis = now.wallClockMillis + 60_000, elapsedRealtimeMillis = 65_000)
                 counter.checkpointActiveSession()
-                token = database.sessionDao().getActiveSession()!!.sessionToken
+                token = requireNotNull(database.sessionDao().getActiveSession()).sessionToken
                 if (operation >= 943) {
                     now = now.copy(bootCount = 8, elapsedRealtimeMillis = 2_000)
                     counter.refreshActiveSession()
-                    interval = database.sessionDao().getActiveSession()!!.recoveryIntervalToken!!
+                    interval = requireNotNull(database.sessionDao().getActiveSession()?.recoveryIntervalToken)
                 }
             }
             if (operation == 959) {
@@ -216,7 +216,7 @@ class AuditMutationBoundaryTest(
                         saved.createWebPattern(WebPatternInput("Other", "", "https://example.invalid/b"))
                             as WebPatternMutationResult.Created
                     ).patternId
-                revision = database.savedPatternDao().getById(patternA)!!.updatedAt
+                revision = requireNotNull(database.savedPatternDao().getById(patternA)).updatedAt
                 if (operation == 967 || operation == 975) counter.attachSavedPatternMetadata(1, patternA)
             }
             if (operation in 967..979 || operation >= 999) {
@@ -242,7 +242,7 @@ class AuditMutationBoundaryTest(
                 }
             }
             if (operation == 979) {
-                patternA = database.projectDocumentDao().getById(documentId)!!.savedPatternId!!
+                patternA = requireNotNull(database.projectDocumentDao().getById(documentId)?.savedPatternId)
             }
             originalDocuments = database.projectDocumentDao().getForProject(1)
         }
@@ -276,9 +276,7 @@ class AuditMutationBoundaryTest(
         when (operation) {
             907 -> {
                 val expected =
-                    database
-                        .rowReminderDao()
-                        .getReminder(1)!!
+                    requireNotNull(database.rowReminderDao().getReminder(1))
                         .toDomain()
                         .copy(message = "Original")
                 reminders.update(1, expected.copy(message = "Edited"), expected)
@@ -471,7 +469,7 @@ class AuditMutationBoundaryTest(
             when (operation) {
                 911 -> {
                     database.rowReminderDao().update(
-                        database.rowReminderDao().getReminder(2)!!.copy(message = "New alert"),
+                        requireNotNull(database.rowReminderDao().getReminder(2)).copy(message = "New alert"),
                     )
                 }
 
@@ -494,7 +492,9 @@ class AuditMutationBoundaryTest(
 
                 943, 955 -> {
                     database.sessionDao().updateActiveSession(
-                        database.sessionDao().getActiveSession()!!.copy(recoveryIntervalToken = "replacement"),
+                        requireNotNull(database.sessionDao().getActiveSession()).copy(
+                            recoveryIntervalToken = "replacement",
+                        ),
                     )
                 }
 
@@ -633,7 +633,7 @@ class AuditMutationBoundaryTest(
                     database.auditSnapshot(),
                 )
             } else if (operation == 915) {
-                val notes = database.counterProjectDao().getProject(1)!!.notes
+                val notes = requireNotNull(database.counterProjectDao().getProject(1)).notes
                 assertTrue(notes.contains("Draft"))
                 assertTrue(notes.contains("Other editor"))
             } else {
@@ -642,8 +642,8 @@ class AuditMutationBoundaryTest(
         }
 
     private suspend fun assertSuccess(repeated: Boolean = false) {
-        assertEquals(10, database.counterProjectDao().getProject(1)!!.count)
-        assertEquals(20, database.counterProjectDao().getProject(2)!!.count)
+        assertEquals(10, requireNotNull(database.counterProjectDao().getProject(1)).count)
+        assertEquals(20, requireNotNull(database.counterProjectDao().getProject(2)).count)
         for (original in originalDocuments) {
             val current = database.projectDocumentDao().getById(original.id)
             val removedByCompetitor = prompt == 1003 && original.id == originalDocuments.first().id
@@ -670,7 +670,7 @@ class AuditMutationBoundaryTest(
         val history = database.sessionDao().getSessionsForProject(1).first()
         when (operation) {
             907 -> {
-                assertEquals("Edited", database.rowReminderDao().getReminder(1)!!.message)
+                assertEquals("Edited", requireNotNull(database.rowReminderDao().getReminder(1)).message)
             }
 
             911 -> {
@@ -679,11 +679,11 @@ class AuditMutationBoundaryTest(
             }
 
             915 -> {
-                assertEquals("Draft", database.counterProjectDao().getProject(1)!!.notes)
+                assertEquals("Draft", requireNotNull(database.counterProjectDao().getProject(1)).notes)
             }
 
             931 -> {
-                assertEquals(1L, active!!.projectId)
+                assertEquals(1L, requireNotNull(active).projectId)
                 assertTrue(active.sessionToken.isNotBlank())
                 assertTrue(history.isEmpty())
             }
@@ -702,13 +702,13 @@ class AuditMutationBoundaryTest(
             }
 
             943 -> {
-                assertTrue(active!!.recoveryPromptShown)
+                assertTrue(requireNotNull(active).recoveryPromptShown)
                 assertEquals(60L, active.checkpointedDurationSeconds)
                 assertTrue(history.isEmpty())
             }
 
             947 -> {
-                assertEquals(90L, active!!.checkpointedDurationSeconds)
+                assertEquals(90L, requireNotNull(active).checkpointedDurationSeconds)
                 assertNull(active.recoveryIntervalToken)
                 assertTrue(history.isEmpty())
             }
@@ -734,21 +734,21 @@ class AuditMutationBoundaryTest(
             }
 
             967 -> {
-                assertEquals("Edited", database.savedPatternDao().getById(patternA)!!.name)
-                assertEquals("Edited", database.counterProjectDao().getProject(1)!!.patternName)
+                assertEquals("Edited", requireNotNull(database.savedPatternDao().getById(patternA)).name)
+                assertEquals("Edited", requireNotNull(database.counterProjectDao().getProject(1)).patternName)
             }
 
             971 -> {
-                assertEquals(patternA, database.counterProjectDao().getProject(1)!!.linkedPatternId)
+                assertEquals(patternA, requireNotNull(database.counterProjectDao().getProject(1)).linkedPatternId)
             }
 
             975 -> {
-                assertNull(database.counterProjectDao().getProject(1)!!.linkedPatternId)
+                assertNull(requireNotNull(database.counterProjectDao().getProject(1)).linkedPatternId)
             }
 
             979 -> {
                 assertNull(database.savedPatternDao().getById(patternA))
-                assertNull(database.projectDocumentDao().getById(documentId)!!.savedPatternId)
+                assertNull(requireNotNull(database.projectDocumentDao().getById(documentId)).savedPatternId)
             }
 
             983 -> {
@@ -763,7 +763,7 @@ class AuditMutationBoundaryTest(
             }
 
             999 -> {
-                assertEquals("Renamed", documents.getDocument(documentId)!!.label)
+                assertEquals("Renamed", requireNotNull(documents.getDocument(documentId)).label)
             }
 
             1003 -> {

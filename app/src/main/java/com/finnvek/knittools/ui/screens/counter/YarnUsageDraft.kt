@@ -90,26 +90,44 @@ data class YarnUsageDraft(
         val current = input(field)
         if (current.generated && text == current.editingText(locale)) return this
         val ratio = field == YarnUsageField.LENGTH || field == YarnUsageField.WEIGHT
-        val parsed = MeasurementNumberParser.parse(text, locale, allowZero = !ratio)
-        val canonical =
-            parsed.value?.let { value ->
-                if (ratio) value else YarnUsageCalculator.toMeters(value, unit, length.value, weight.value)
-            }
-        val input =
-            YarnUsageInput(
-                text,
-                canonical,
-                parsed.error ?: MeasurementNumberError.TOO_LARGE.takeIf { parsed.value != null && canonical == null },
-                parsed.incomplete && text.isNotBlank(),
-            )
-        val next = withInput(field, input)
-        if (!next.conversionValid) return next
+        val updated = withInput(field, parseInput(text, locale, ratio))
+        if (!updated.conversionValid) return updated
+        val next = if (ratio && !conversionValid) updated.retryAmounts(locale) else updated
         val pending = next.pendingUnit
         return when {
             pending != null && next.canSwitch -> next.displayIn(pending)
             ratio -> next.displayIn(next.unit).copy(pendingUnit = pending)
             else -> next
         }
+    }
+
+    private fun parseInput(
+        text: String,
+        locale: Locale,
+        ratio: Boolean,
+    ): YarnUsageInput {
+        val parsed = MeasurementNumberParser.parse(text, locale, allowZero = !ratio)
+        val canonical =
+            parsed.value?.let { value ->
+                if (ratio) value else YarnUsageCalculator.toMeters(value, unit, length.value, weight.value)
+            }
+        return YarnUsageInput(
+            text,
+            canonical,
+            parsed.error ?: MeasurementNumberError.TOO_LARGE.takeIf { parsed.value != null && canonical == null },
+            parsed.incomplete && text.isNotBlank(),
+        )
+    }
+
+    private fun retryAmounts(locale: Locale): YarnUsageDraft {
+        var next = this
+        for (amount in listOf(YarnUsageField.PLANNED, YarnUsageField.ALLOCATED, YarnUsageField.USED)) {
+            val previous = next.input(amount)
+            if (previous.value == null && previous.error == MeasurementNumberError.TOO_LARGE) {
+                next = next.edit(amount, previous.text, locale)
+            }
+        }
+        return next
     }
 
     private fun withInput(

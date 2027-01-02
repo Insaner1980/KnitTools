@@ -34,4 +34,5 @@ data class CounterProject(
     val currentStitch: Int = 0,
     val targetRows: Int? = null,
     val nextStep: String? = null,
+    val mainCounterName: String? = null,
 )

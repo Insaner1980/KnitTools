@@ -10,7 +10,9 @@ import com.finnvek.knittools.data.local.ProjectCounterEntity
 import com.finnvek.knittools.data.local.ProjectDocumentEntity
 import com.finnvek.knittools.data.time.SessionTimeSource
 import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.SessionTimeSnapshot
+import com.finnvek.knittools.domain.model.mainSettings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -54,6 +56,131 @@ class CounterUndoIntegrityRoomTest {
         if (::database.isInitialized) database.close()
         if (::context.isInitialized) context.deleteDatabase(databaseName)
     }
+
+    @Test
+    fun mainSettingsPreserveIndependentSockAndUndoAfterReopen() =
+        runBlocking {
+            val id = seed(42, 1)
+            val extraId =
+                database.projectCounterDao().insert(
+                    ProjectCounterEntity(
+                        projectId = id,
+                        name = "Sock 2",
+                        count = 36,
+                        target = 120,
+                        unitType = "ROUNDS",
+                    ),
+                )
+            val repo = repository()
+            val old = requireNotNull(repo.getProject(id)).mainSettings()
+            val updated = old.copy(name = "Sock 1", target = 120, unitType = MainCounterLabelType.ROUNDS)
+            assertTrue(repo.editMainCounter(id, old, updated))
+            assertFalse(repo.editMainCounter(id, old, updated.copy(count = 40)))
+            assertTrue(repo.editMainCounter(id, updated, updated.copy(count = 45)))
+            assertEquals(
+                8,
+                database
+                    .projectCounterDao()
+                    .getCountersForProject(id)
+                    .first()
+                    .single { it.linkedToMainCounter }
+                    .count,
+            )
+            database.close()
+            open()
+            val reopened = repository()
+            assertTrue(reopened.applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(updated, reopened.getProject(id)?.mainSettings())
+            assertEquals(
+                5,
+                database
+                    .projectCounterDao()
+                    .getCountersForProject(id)
+                    .first()
+                    .single { it.linkedToMainCounter }
+                    .count,
+            )
+            assertTrue(reopened.applyWidgetCountChange(id, true))
+            assertEquals(43, reopened.getProject(id)?.count)
+            val independent = requireNotNull(database.projectCounterDao().getCounter(extraId))
+            assertEquals(36, independent.count)
+            assertEquals(120, independent.target)
+            assertEquals("ROUNDS", independent.unitType)
+        }
+
+    @Test
+    fun mainTargetAndClampedReadingLineSurviveEditAndUndoAfterReopen() =
+        runBlocking {
+            val id = seed(42, 1)
+            val repo = repository()
+            val old = requireNotNull(repo.getProject(id)).mainSettings()
+            assertFalse(repo.editMainCounter(id, old, old.copy(count = 445, target = 100_000)))
+            assertEquals(old, repo.getProject(id)?.mainSettings())
+            val edited = old.copy(count = 445, target = 99_999)
+            assertTrue(repo.editMainCounter(id, old, edited))
+
+            suspend fun line() = requireNotNull(database.projectDocumentDao().getPrimary(id)).readingLineYFraction
+            assertEquals(0.95f, line(), 0f)
+            database.close()
+            open()
+            val reopened = repository()
+            assertTrue(reopened.applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(0.5f, line(), 0f)
+            assertEquals(edited.copy(count = 42), reopened.getProject(id)?.mainSettings())
+            assertTrue(reopened.applyMainCounterChange(id, MainCounterChange.Reset))
+            assertEquals(0.05f, line(), 0f)
+            database.openHelper.writableDatabase.execSQL(
+                "UPDATE project_documents SET readingLineYFraction = 0.3, readingLineFollowCurrentRow = 0",
+            )
+            assertTrue(reopened.applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(0.3f, line(), 0f)
+        }
+
+    @Test
+    fun legacyClampedMoveWithOnlyAnOriginStillRestoresTheReadingLine() =
+        runBlocking {
+            val id = seed(42, 1)
+            val repo = repository()
+            val old = requireNotNull(repo.getProject(id)).mainSettings()
+            assertTrue(repo.editMainCounter(id, old, old.copy(count = 445)))
+            val document = requireNotNull(database.projectDocumentDao().getPrimary(id))
+            assertEquals(0.95f, document.readingLineYFraction, 0f)
+            val legacy = """{"documentId":${document.id},"page":0,"lineYBits":${0.5f.toBits()}}"""
+            database.openHelper.writableDatabase.execSQL(
+                "UPDATE counter_history SET linkedCounterDeltasJson = ? WHERE projectId = ?",
+                arrayOf<Any>(legacy, id),
+            )
+            assertTrue(repo.applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(0.5f, requireNotNull(database.projectDocumentDao().getPrimary(id)).readingLineYFraction, 0f)
+        }
+
+    @Test
+    fun readingLineOriginSurvivesMarkersPageChangeAndLaterMovesAfterReopen() =
+        runBlocking {
+            val id = seed(7, 1)
+
+            fun update(values: String) =
+                database.openHelper.writableDatabase.execSQL("UPDATE project_documents SET $values")
+
+            suspend fun line() =
+                requireNotNull(database.projectDocumentDao().getPrimary(id))
+                    .let { it.currentPage to it.readingLineYFraction }
+            update("rowMapping = '[{\"row\":8,\"page\":1,\"yPosition\":0.18}]'")
+            val origin = line()
+            assertTrue(repository().applyMainCounterChange(id, MainCounterChange.Increment))
+            assertEquals(1 to 0.18f, line())
+            database.close()
+            open()
+            assertTrue(repository().applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(origin, line())
+
+            update("rowMapping = NULL")
+            assertTrue(repository().applyMainCounterChange(id, MainCounterChange.Increment))
+            update("readingLineYFraction = 0.3")
+            val moved = line()
+            assertTrue(repository().applyMainCounterChange(id, MainCounterChange.Undo))
+            assertEquals(moved, line())
+        }
 
     @Test
     fun backwardClockCannotDisableUndoOrSelectAnOlderMatchingCount() =

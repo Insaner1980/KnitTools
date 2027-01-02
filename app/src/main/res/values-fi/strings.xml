@@ -49,7 +49,8 @@
     <string name="library_title">Kirjasto</string>
     <string name="saved_patterns_title">Tallennetut ohjeet</string>
     <string name="empty_saved_patterns_title">Ei vielä tallennettuja ohjeita</string>
-    <string name="empty_saved_patterns_body">Tallenna tänne ohjeen verkkolinkki. Myös projekteihin liittämäsi ja KnitToolsilla avaamasi PDF-ohjeet näkyvät täällä.</string>
+    <string name="empty_saved_patterns_body">Tuo PDF-ohje tai tallenna linkki verkko-ohjeeseen. Et tarvitse projektia.</string>
+    <string name="library_choose_pdf_file">Valitse PDF-tiedosto</string>
     <string name="my_yarn_title">Omat langat</string>
     <string name="empty_my_yarn_title">Ei vielä tallennettuja lankoja</string>
     <string name="empty_my_yarn_body">Tallenna langan väri ja värjäyserä kerran. Voit sitten linkittää langan mihin tahansa projektiin.</string>
@@ -919,6 +920,19 @@
     <!-- Useita laskureita -->
     <string name="counters">Laskurit</string>
     <string name="add_counter">Lisää laskuri</string>
+    <string name="counter_main_role">Päälaskuri</string>
+    <string name="edit_main_counter">Muokkaa päälaskuria</string>
+    <string name="edit_count_up">Muokkaa laskuria</string>
+    <string name="edit_counter_named">Muokkaa laskuria %1$s</string>
+    <string name="counter_counting_unit">Laskentayksikkö</string>
+    <string name="counter_start_value">Alkuarvo</string>
+    <string name="counter_current_value">Nykyinen lukema</string>
+    <string name="counter_optional_target">Tavoite (valinnainen)</string>
+    <string name="counter_independent">Itsenäinen</string>
+    <string name="counter_linked_status">Linkitetty</string>
+    <string name="counter_no_unit">Ei yksikköä</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Tätä laskuria on muutettu muualla. Lukema on nyt %1$s. Tallenna uudelleen, jos haluat korvata sen lomakkeen arvoilla.</string>
     <string name="counter_name">Nimi</string>
     <string name="counter_name_hint">esim. Hihan lisäykset</string>
     <string name="count_up">Laske ylöspäin</string>
@@ -945,7 +959,6 @@
     <!-- Edistymiskuvat -->
     <string name="take_photo">Ota kuva</string>
     <string name="progress_photos">Edistymiskuvat</string>
-    <string name="counters_list_empty">Lisälaskureita ei ole</string>
     <string name="photo_count_label_format">Lukema %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Napauta kuvaa. Voit jakaa tai poistaa sen.</string>
@@ -1011,7 +1024,6 @@
     <string name="project_content_yarn">Lanka</string>
     <string name="project_content_notes">Muistiinpanot</string>
     <string name="project_content_photos">Kuvat</string>
-    <string name="extra_counters_title">Lisälaskurit</string>
     <string name="counter_repeat_label">Toisto</string>
     <string name="counters_list_title">Laskurit</string>
     <string name="open_notes_editor">Avaa muistiinpanot</string>

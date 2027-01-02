@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui
 
+import android.app.UiAutomation
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,7 +13,8 @@ internal fun captureClosedTestingEvidence(name: String) {
         File(requireNotNull(instrumentation.targetContext.getExternalFilesDir(null)), "closed-testing-evidence")
     directory.mkdirs()
     SystemClock.sleep(350)
-    val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+    val automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+    val bitmap = requireNotNull(automation.takeScreenshot())
     try {
         File(directory, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     } finally {

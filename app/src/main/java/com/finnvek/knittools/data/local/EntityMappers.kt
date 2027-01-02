@@ -61,6 +61,7 @@ private fun CounterProject.withEntityProjectDetails(entity: CounterProjectEntity
         stepSize = entity.stepSize.coerceAtLeast(1),
         notes = entity.notes,
         nextStep = entity.nextStep,
+        mainCounterName = entity.mainCounterName,
         notesCreated = entity.notesCreated,
         createdAt = entity.createdAt,
         updatedAt = entity.updatedAt,
@@ -102,6 +103,7 @@ private fun CounterProjectEntity.withDomainProjectDetails(project: CounterProjec
         stepSize = project.stepSize.coerceAtLeast(1),
         notes = project.notes,
         nextStep = project.nextStep,
+        mainCounterName = project.mainCounterName,
         notesCreated = project.notesCreated,
         createdAt = project.createdAt,
         updatedAt = project.updatedAt,
@@ -142,6 +144,9 @@ fun ProjectCounterEntity.toDomain(): ProjectCounter {
         totalRepeats = totalRepeats,
         currentRepeat = currentRepeat,
         linkedToMainCounter = linkedToMainCounter && type != ProjectCounterType.REPEAT_SECTION,
+        target = target?.takeIf { it > 0 },
+        unitType = unitType?.let { MainCounterLabelType.fromPersistedValue(it) },
+        customUnit = sanitizeMainCounterCustomLabel(customUnit),
     )
 }
 
@@ -164,6 +169,9 @@ fun ProjectCounter.toEntity(): ProjectCounterEntity =
         totalRepeats = totalRepeats,
         currentRepeat = currentRepeat,
         linkedToMainCounter = linkedToMainCounter && counterType != ProjectCounterType.REPEAT_SECTION,
+        target = target?.takeIf { it > 0 },
+        unitType = unitType?.persistedValue,
+        customUnit = sanitizeMainCounterCustomLabel(customUnit),
     )
 
 fun ProjectYarnNoteEntity.toDomain(): ProjectYarnNote =

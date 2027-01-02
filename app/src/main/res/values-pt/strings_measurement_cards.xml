@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Fichas de medidas</string>
+    <string name="measure_card_desc">Medidas e tamanhos para si e para outras pessoas</string>
+    <string name="measure_card_add">Adicionar ficha</string>
+    <string name="measure_card_edit">Editar ficha</string>
+    <string name="measure_card_limit">Pode guardar uma ficha gratuitamente. Com o Pro pode adicionar as pessoas que quiser.</string>
+    <string name="measure_card_sizes">Tamanhos</string>
+    <string name="measure_card_clothing">Tamanho da roupa</string>
+    <string name="measure_card_shoe">Número de calçado</string>
+    <string name="measure_card_lengths">Medidas</string>
+    <string name="measure_card_inches">polegadas</string>
+    <string name="measure_card_chest">Perímetro do peito</string>
+    <string name="measure_card_waist">Perímetro da cintura</string>
+    <string name="measure_card_hip">Perímetro da anca</string>
+    <string name="measure_card_sleeve">Comprimento da manga</string>
+    <string name="measure_card_head">Perímetro da cabeça</string>
+    <string name="measure_card_foot">Comprimento do pé</string>
+    <string name="measure_card_custom">Medidas personalizadas</string>
+    <string name="measure_card_add_custom">Adicionar medida</string>
+    <string name="measure_card_custom_label">Nome da medida</string>
+    <string name="measure_card_invalid">Introduza um comprimento superior a zero.</string>
+    <string name="measure_card_incomplete">Indique o nome e o valor da medida.</string>
+    <string name="measure_card_delete">Eliminar a ficha?</string>
+    <string name="measure_card_delete_body">Todas as medidas e notas de %1$s serão eliminadas.</string>
+    <string name="measure_card_discard">Descartar alterações?</string>
+    <string name="measure_card_discard_body">As alterações a esta ficha serão perdidas.</string>
+    <string name="measure_card_empty">Guarde as suas medidas ou as da pessoa para quem está a criar uma peça.</string>
+</resources>

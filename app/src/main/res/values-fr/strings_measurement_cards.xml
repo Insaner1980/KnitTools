@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Fiches de mesures</string>
+    <string name="measure_card_desc">Mesures et tailles pour vous et vos proches</string>
+    <string name="measure_card_add">Ajouter une fiche</string>
+    <string name="measure_card_edit">Modifier la fiche</string>
+    <string name="measure_card_limit">Vous pouvez enregistrer une fiche gratuitement. Avec Pro, ajoutez autant de personnes que vous le souhaitez.</string>
+    <string name="measure_card_sizes">Tailles</string>
+    <string name="measure_card_clothing">Taille de vêtement</string>
+    <string name="measure_card_shoe">Pointure</string>
+    <string name="measure_card_lengths">Mesures</string>
+    <string name="measure_card_inches">pouces</string>
+    <string name="measure_card_chest">Tour de poitrine</string>
+    <string name="measure_card_waist">Tour de taille</string>
+    <string name="measure_card_hip">Tour de hanches</string>
+    <string name="measure_card_sleeve">Longueur de manche</string>
+    <string name="measure_card_head">Tour de tête</string>
+    <string name="measure_card_foot">Longueur du pied</string>
+    <string name="measure_card_custom">Mesures personnalisées</string>
+    <string name="measure_card_add_custom">Ajouter une mesure</string>
+    <string name="measure_card_custom_label">Nom de la mesure</string>
+    <string name="measure_card_invalid">Saisissez une longueur supérieure à zéro.</string>
+    <string name="measure_card_incomplete">Indiquez le nom et la valeur de la mesure.</string>
+    <string name="measure_card_delete">Supprimer la fiche ?</string>
+    <string name="measure_card_delete_body">Toutes les mesures et notes de %1$s seront supprimées.</string>
+    <string name="measure_card_discard">Abandonner les modifications ?</string>
+    <string name="measure_card_discard_body">Vos modifications de cette fiche seront perdues.</string>
+    <string name="measure_card_empty">Enregistrez vos mesures ou celles de la personne pour qui vous créez un ouvrage.</string>
+</resources>

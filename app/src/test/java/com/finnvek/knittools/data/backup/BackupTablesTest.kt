@@ -79,14 +79,33 @@ class BackupTablesTest {
         assertThrows(BackupException::class.java) { readCounterHistory(directory) }
     }
 
+    @Test fun oldCounterBackupsDoNotInventNamesTargetsOrUnits() {
+        val folder = temporary.newFolder()
+        val file = File(folder, "tables/project_counters.jsonl").apply { requireNotNull(parentFile).mkdirs() }
+        file.writeText("[\"id\",\"count\"]\n[7,36]\n")
+        val columns = listOf("id", "count", "target", "unitType", "customUnit")
+        for (version in 25..34) {
+            BackupTables.read(folder, "project_counters", columns, schemaVersion = version) {
+                assertEquals(JsonPrimitive(36), it["count"])
+                assertEquals(JsonNull, it["target"])
+                assertEquals(JsonNull, it["unitType"])
+                assertEquals(JsonNull, it["customUnit"])
+            }
+        }
+        assertThrows(BackupException::class.java) {
+            BackupTables.read(folder, "project_counters", columns) { error("Missing column accepted") }
+        }
+    }
+
     @Test fun projectLayoutsBeforeSchema32RestoreAnEmptyNextStep() {
         val folder = temporary.newFolder()
         val file = File(folder, "tables/counter_projects.jsonl").apply { requireNotNull(parentFile).mkdirs() }
         file.writeText("[\"id\",\"name\"]\n[7,\"Wool\"]\n")
-        val columns = listOf("id", "name", "nextStep")
+        val columns = listOf("id", "name", "nextStep", "mainCounterName")
         for (version in 25..31) {
             BackupTables.read(folder, "counter_projects", columns, schemaVersion = version) {
                 assertEquals(JsonNull, it["nextStep"])
+                assertEquals(JsonNull, it["mainCounterName"])
                 assertEquals(JsonPrimitive(7), it["id"])
             }
         }
@@ -123,7 +142,16 @@ class BackupTablesTest {
     @Test fun malformedLinkedUndoDeltasAreRejectedBeforeImport() {
         val directory = temporary.newFolder()
         val file = File(directory, "tables/counter_history.jsonl").apply { requireNotNull(parentFile).mkdirs() }
-        for (value in listOf("not-json", "{\"0\":1}", "{\"1\":-2147483648}")) {
+        val invalid =
+            listOf(
+                "not-json",
+                """{"0":1}""",
+                """{"1":-2147483648}""",
+                """{"lineTracked":0}""",
+                """{"lineTracked":1,"documentId":1,"page":0,"lineYBits":${0.5f.toBits()}}""",
+                """{"lineTracked":1,"documentId":1,"page":0,"lineYBits":${0.5f.toBits()},"movedPage":1}""",
+            )
+        for (value in invalid) {
             file.writeText("[\"linkedCounterDeltasJson\"]\n${JsonArray(listOf(JsonPrimitive(value)))}\n")
             assertThrows(BackupException::class.java) {
                 BackupTables.read(directory, "counter_history", listOf("linkedCounterDeltasJson")) {}

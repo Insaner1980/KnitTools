@@ -78,7 +78,7 @@ class ProFeatureGateSourceTest {
         assertTrue(viewModel.contains("if (!canUseProjectCounter(counter)) return"))
         assertTrue(viewModel.contains("if (!canUseProjectCounter(counterId)) return"))
         assertFalse(viewModel.contains("if (!canUseRepeatSectionCounters())"))
-        assertTrue(workspaceSections.contains("if (state.projectCounters.isNotEmpty())"))
+        assertTrue(workspaceSections.contains("items(items = state.projectCounters"))
         val activeReminder =
             workspaceSections
                 .substringAfter("state.activeAlert?.let { reminder ->", missingDelimiterValue = "")
@@ -86,7 +86,7 @@ class ProFeatureGateSourceTest {
         assertTrue(activeReminder.contains("ReminderAlertCard("))
         assertTrue(activeReminder.contains("onDismiss = actions.onDismissReminder"))
         assertFalse(activeReminder.contains("ProFeature.ROW_REMINDERS"))
-        assertTrue(screen.contains("showSheet = showCountersListSheet"))
+        assertTrue(screen.contains("if (showCountersListSheet && state.countersLoadedProjectId == state.projectId)"))
 
         assertTrue(viewModel.contains("canUseYarnCards = proState.hasFeature(ProFeature.UNLIMITED_YARN)"))
         assertTrue(viewModel.contains("runProjectYarnNoteSaveIfAllowed("))

@@ -2,6 +2,7 @@ package com.finnvek.knittools.data.storage
 
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -578,6 +579,36 @@ private fun availablePdfCopyBytes(context: Context): Long? =
     } catch (_: IOException) {
         null
     }
+
+/** Keep a picker grant only while copying, and leave existing grants owned by other flows alone. */
+internal suspend fun <T> withPickedPdfReadAccess(
+    context: Context,
+    sourceUri: Uri,
+    ioDispatcher: CoroutineDispatcher,
+    copy: suspend () -> T,
+): T {
+    val resolver = context.contentResolver
+    var acquiredGrant = false
+    try {
+        withContext(ioDispatcher) {
+            acquiredGrant =
+                runCatching {
+                    val hadGrant = resolver.persistedUriPermissions.any { it.uri == sourceUri && it.isReadPermission }
+                    resolver.takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    !hadGrant
+                }.getOrDefault(false)
+        }
+        return copy()
+    } finally {
+        if (acquiredGrant) {
+            withContext(NonCancellable + ioDispatcher) {
+                runCatching {
+                    resolver.releasePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            }
+        }
+    }
+}
 
 private fun isIncomingShare(
     projectId: Long,

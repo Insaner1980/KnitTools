@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Målekort</string>
+    <string name="measure_card_desc">Mål og størrelser til dig selv og andre</string>
+    <string name="measure_card_add">Tilføj målekort</string>
+    <string name="measure_card_edit">Rediger målekort</string>
+    <string name="measure_card_limit">Du kan gemme ét målekort gratis. Med Pro kan du tilføje lige så mange, du vil.</string>
+    <string name="measure_card_sizes">Størrelser</string>
+    <string name="measure_card_clothing">Tøjstørrelse</string>
+    <string name="measure_card_shoe">Skostørrelse</string>
+    <string name="measure_card_lengths">Mål</string>
+    <string name="measure_card_inches">tommer</string>
+    <string name="measure_card_chest">Brystvidde</string>
+    <string name="measure_card_waist">Taljemål</string>
+    <string name="measure_card_hip">Hoftemål</string>
+    <string name="measure_card_sleeve">Ærmelængde</string>
+    <string name="measure_card_head">Hovedomkreds</string>
+    <string name="measure_card_foot">Fodlængde</string>
+    <string name="measure_card_custom">Egne mål</string>
+    <string name="measure_card_add_custom">Tilføj eget mål</string>
+    <string name="measure_card_custom_label">Navn på mål</string>
+    <string name="measure_card_invalid">Angiv en længde over nul.</string>
+    <string name="measure_card_incomplete">Giv målet et navn og en værdi.</string>
+    <string name="measure_card_delete">Slet målekort?</string>
+    <string name="measure_card_delete_body">Alle mål og noter for %1$s slettes.</string>
+    <string name="measure_card_discard">Kassér ændringer?</string>
+    <string name="measure_card_discard_body">Du mister dine ændringer på kortet.</string>
+    <string name="measure_card_empty">Gem dine egne mål eller målene på en, du laver håndarbejde til.</string>
+</resources>

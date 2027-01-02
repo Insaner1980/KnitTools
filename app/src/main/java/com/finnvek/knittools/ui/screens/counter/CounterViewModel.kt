@@ -1,7 +1,6 @@
 package com.finnvek.knittools.ui.screens.counter
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.MainThread
@@ -23,6 +22,7 @@ import com.finnvek.knittools.data.backup.BackupLimits
 import com.finnvek.knittools.data.datastore.PreferencesManager
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
+import com.finnvek.knittools.data.storage.withPickedPdfReadAccess
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.calculator.CounterLogic
@@ -36,6 +36,7 @@ import com.finnvek.knittools.domain.calculator.parseMapping
 import com.finnvek.knittools.domain.calculator.serializeMapping
 import com.finnvek.knittools.domain.model.ActiveWorkSession
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.domain.model.CounterSettings
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.DEFAULT_READING_GUIDE_FRACTION
 import com.finnvek.knittools.domain.model.DEFAULT_READING_LINE_Y_FRACTION
@@ -53,6 +54,7 @@ import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.YarnCard
 import com.finnvek.knittools.domain.model.displayName
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.mainSettings
 import com.finnvek.knittools.domain.model.parseYarnCardIds
 import com.finnvek.knittools.domain.model.sanitizeReadingGuideFraction
 import com.finnvek.knittools.domain.model.sanitizeReadingLineYFraction
@@ -144,6 +146,7 @@ data class CounterUiState(
     val craftType: CraftType = CraftType.KNITTING,
     val mainCounterLabelType: MainCounterLabelType = MainCounterLabelType.ROWS,
     val mainCounterCustomLabel: String? = null,
+    val mainCounterName: String? = null,
     val secondaryCount: Int = 0,
     val secondaryCounterUsed: Boolean = false,
     val notes: String = "",
@@ -302,6 +305,7 @@ private data class PendingProjectCounterCreation(
     val projectId: Long,
     val mainRowCount: Int,
     val draft: ProjectCounterDraft,
+    val formToken: String?,
 )
 
 private class PendingNotesSave(
@@ -341,6 +345,16 @@ class CounterViewModel
                 ),
             )
         val uiState: StateFlow<CounterUiState> = _uiState.asStateFlow()
+
+        private val counterEditorState =
+            MutableStateFlow(savedStateHandle.get<String>(KEY_COUNTER_EDITOR)?.let(CounterEditor::decode))
+        internal val counterEditor = counterEditorState.asStateFlow()
+        private var savingCounterEdit = false
+
+        internal fun setCounterEditor(editor: CounterEditor?) {
+            counterEditorState.value = editor
+            savedStateHandle[KEY_COUNTER_EDITOR] = editor?.encode()
+        }
 
         private val nextStepEditorState = MutableStateFlow<NextStepEditorState?>(null)
         internal val nextStepEditor = nextStepEditorState.asStateFlow()
@@ -508,6 +522,8 @@ class CounterViewModel
 
         private val projectContentErrorsChannel = Channel<Unit>(Channel.BUFFERED)
         val projectContentErrors = projectContentErrorsChannel.receiveAsFlow()
+        private val projectCounterCreatedChannel = Channel<String>(Channel.BUFFERED)
+        internal val projectCounterCreated = projectCounterCreatedChannel.receiveAsFlow()
         private val projectYarnSavedChannel = Channel<Long>(Channel.BUFFERED)
         val projectYarnSaved = projectYarnSavedChannel.receiveAsFlow()
         private val savingProjectYarnNoteIds = mutableSetOf<Long>()
@@ -814,8 +830,11 @@ class CounterViewModel
             launchProjectContentMutation { yarnCardRepository.updateLinkedProjectId(cardId, projectId) }
         }
 
-        private fun launchProjectContentMutation(operation: suspend () -> Boolean) {
-            viewModelScope.launch {
+        private fun launchProjectContentMutation(
+            scope: CoroutineScope = viewModelScope,
+            operation: suspend () -> Boolean,
+        ) {
+            scope.launch {
                 try {
                     if (!operation()) {
                         projectContentErrorsChannel.send(Unit)
@@ -994,6 +1013,8 @@ class CounterViewModel
                 pendingProjectYarnNoteId = null
                 invalidateProjectCompletion()
                 nextStepEditorState.value = null
+                if (counterEditorState.value?.projectId != project.id) setCounterEditor(null)
+                pendingProjectCounterCreation = null
             }
             if (pendingReactivation?.projectId != project.id) dismissPendingReactivation()
             selectedLinkedYarnIds.value = project.yarnCardIds
@@ -1121,6 +1142,8 @@ class CounterViewModel
         private fun clearSelectedProject() {
             pendingProjectYarnNoteId = null
             nextStepEditorState.value = null
+            setCounterEditor(null)
+            pendingProjectCounterCreation = null
             reminderCollectionJob?.cancel()
             photoCollectionJob?.cancel()
             projectSelectionVersion++
@@ -1263,7 +1286,10 @@ class CounterViewModel
             _uiState.update { it.copy(sessionStartConflict = null) }
         }
 
-        fun resolveSessionStartConflict(saveCurrent: Boolean) {
+        fun resolveSessionStartConflict(
+            saveCurrent: Boolean,
+            onSwitchProject: (Long) -> Unit = ::selectProjectById,
+        ) {
             val conflict = _uiState.value.sessionStartConflict ?: return
             val selectionVersion = projectSelectionVersion
             if (saveCurrent && conflict.activeSession.needsRecoveryReview) {
@@ -1273,7 +1299,7 @@ class CounterViewModel
                         showSessionRecoveryPrompt = true,
                     )
                 }
-                selectProjectById(conflict.activeSession.projectId)
+                onSwitchProject(conflict.activeSession.projectId)
                 return
             }
             launchWorkSessionAction {
@@ -1292,7 +1318,7 @@ class CounterViewModel
                             if (selectionVersion == projectSelectionVersion &&
                                 _uiState.value.sessionStartConflict == conflict
                             ) {
-                                resolveSessionStartConflict(saveCurrent)
+                                resolveSessionStartConflict(saveCurrent, onSwitchProject)
                             }
                         }
                     }
@@ -1317,14 +1343,14 @@ class CounterViewModel
             }
         }
 
-        fun returnToActiveSessionProject() {
+        fun returnToActiveSessionProject(onSwitchProject: (Long) -> Unit = ::selectProjectById) {
             val activeProjectId =
                 _uiState.value.sessionStartConflict
                     ?.activeSession
                     ?.projectId
                     ?: return
             _uiState.update { it.copy(sessionStartConflict = null) }
-            selectProjectById(activeProjectId)
+            onSwitchProject(activeProjectId)
         }
 
         fun stopWorkSession() {
@@ -2352,18 +2378,23 @@ class CounterViewModel
                 }
         }
 
-        fun addProjectCounter(draft: ProjectCounterDraft): Boolean {
+        fun addProjectCounter(
+            draft: ProjectCounterDraft,
+            formToken: String? = null,
+        ): Boolean {
             if (projectCounterCreationInFlight) return false
             val state = _uiState.value
             val projectId = state.projectId ?: return false
-            pendingProjectCounterCreation = PendingProjectCounterCreation(projectId, state.counter.count, draft)
+            pendingProjectCounterCreation =
+                PendingProjectCounterCreation(projectId, state.counter.count, draft, formToken)
             if (!canAddProjectCounter(draft)) return false
             addPendingProjectCounter()
             return true
         }
 
-        fun retryAddProjectCounter(): Boolean {
+        fun retryAddProjectCounter(formToken: String?): Boolean {
             val pending = pendingProjectCounterCreation ?: return false
+            if (pending.projectId != _uiState.value.projectId || pending.formToken != formToken) return false
             if (!canAddProjectCounter(pending.draft)) return false
             addPendingProjectCounter()
             return true
@@ -2380,6 +2411,10 @@ class CounterViewModel
                         ProjectCounter(
                             projectId = pending.projectId,
                             name = draft.name,
+                            count = draft.count,
+                            target = draft.target,
+                            unitType = draft.unitType,
+                            customUnit = draft.customUnit,
                             repeatAt = draft.repeatAt,
                             stepSize = draft.stepSize,
                             counterType = draft.counterType,
@@ -2404,6 +2439,7 @@ class CounterViewModel
                         ) is ProjectCounterMutationResult.Success
                     saved.also {
                         if (saved) {
+                            pending.formToken?.let { projectCounterCreatedChannel.send(it) }
                             analytics.track(
                                 UsageEvent.EXTRA_COUNTER_CREATED,
                                 counterDetail(draft.counterType),
@@ -2467,18 +2503,82 @@ class CounterViewModel
             }
         }
 
+        private fun saveCounterEdit(
+            editor: CounterEditor? = counterEditorState.value,
+            refreshed: suspend () -> CounterEditor? = { null },
+            save: suspend () -> Boolean,
+        ) {
+            if (savingCounterEdit || editor != counterEditorState.value) return
+            savingCounterEdit = true
+            launchProjectContentMutation {
+                try {
+                    val saved = save()
+                    val replacement = if (saved) null else refreshed()
+                    val isOpen = editor != null && counterEditorState.value?.token == editor.token
+                    if (isOpen && (saved || replacement != null)) setCounterEditor(replacement)
+                    // Avoin lomake kertoo väliin tulleesta muutoksesta itse, joten yleistä virhettä ei tarvita.
+                    saved || (isOpen && replacement != null)
+                } finally {
+                    savingCounterEdit = false
+                }
+            }
+        }
+
+        internal fun editMainCounter(
+            editor: CounterEditor.Main,
+            edited: CounterSettings,
+        ) {
+            val projectId = editor.projectId
+            if (_uiState.value.projectId != projectId) return
+            saveCounterEdit(
+                editor = editor,
+                refreshed = {
+                    repository
+                        .getProject(projectId)
+                        ?.takeIf { !it.isCompleted && it.mainSettings() != editor.original }
+                        ?.let { editor.copy(original = it.mainSettings(), changedElsewhere = true) }
+                },
+            ) {
+                counterWriteMutex.withLock { repository.editMainCounter(projectId, editor.original, edited) }
+            }
+        }
+
+        internal fun editCountUp(
+            editor: CounterEditor.Extra,
+            edited: CounterSettings,
+        ) {
+            val original = editor.original
+            if (!canUseProjectCounter(original)) return
+            saveCounterEdit(
+                editor = editor,
+                refreshed = {
+                    projectCounterRepository
+                        .getCountersForProject(original.projectId)
+                        .first()
+                        .firstOrNull { it.id == original.id && it != original }
+                        ?.let { editor.copy(original = it, changedElsewhere = true) }
+                },
+            ) {
+                projectCounterRepository.editCountUp(original, edited) is ProjectCounterMutationResult.Success
+            }
+        }
+
         fun renameProjectCounter(
             counterId: Long,
             name: String,
+            onSaved: () -> Unit = {},
         ) {
             if (!canUseProjectCounter(counterId)) return
             val projectId = _uiState.value.projectId ?: return
-            launchProjectContentMutation {
-                projectCounterRepository.renameCounter(
-                    projectId,
-                    counterId,
-                    name,
-                ) is ProjectCounterMutationResult.Success
+            saveCounterEdit {
+                val saved =
+                    projectCounterRepository.renameCounter(
+                        projectId,
+                        counterId,
+                        name,
+                    ) is ProjectCounterMutationResult.Success
+                if (saved) onSaved()
+                saved
             }
         }
 
@@ -2768,7 +2868,7 @@ class CounterViewModel
             pendingSave.latestRequest = request
             pendingNotesBase = pendingSave
             _uiState.update { it.copy(notes = notes, notesSaveFailed = false) }
-            launchProjectContentMutation {
+            launchProjectContentMutation(applicationScope) {
                 notesSaveMutex.withLock {
                     val result =
                         repository.saveProjectNotes(
@@ -3135,37 +3235,13 @@ class CounterViewModel
             if (sourceIsAppOwned) {
                 null
             } else {
-                val resolver = context.contentResolver
-                var acquiredGrant = false
-                try {
-                    withContext(ioDispatcher) {
-                        acquiredGrant =
-                            runCatching {
-                                val hadGrant =
-                                    resolver.persistedUriPermissions.any { it.uri == sourceUri && it.isReadPermission }
-                                resolver.takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                !hadGrant
-                            }.getOrDefault(false)
-                    }
+                withPickedPdfReadAccess(context, sourceUri, ioDispatcher) {
                     patternDocumentStorage.copyPdfToInternal(
                         context = context,
                         projectId = projectId,
                         sourceUri = sourceUri,
                         fileName = sanitizedName,
                     )
-                } finally {
-                    if (acquiredGrant) {
-                        withContext(NonCancellable) {
-                            withContext(ioDispatcher) {
-                                runCatching {
-                                    resolver.releasePersistableUriPermission(
-                                        sourceUri,
-                                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
@@ -3809,6 +3885,7 @@ class CounterViewModel
         }
 
         private companion object {
+            const val KEY_COUNTER_EDITOR = "counter.editor"
             const val KEY_SELECTED_PROJECT_ID = "counter.selected_project_id"
             const val KEY_PROGRESS_PHOTO_CREATION_AUTHORIZED = "counter.progress_photo_creation_authorized"
             const val KEY_PROGRESS_PHOTO_CREATION_PROJECT_ID = "counter.progress_photo_creation_project_id"

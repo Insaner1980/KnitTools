@@ -10,7 +10,7 @@ class CounterWorkspacePolishSourceTest {
     fun `extra counters stack the name above the centered control row with visible overflow actions`() {
         val source = ProjectSourceFiles.read(MULTI_COUNTER_COMPONENTS)
 
-        val nameBlock = source.substringBefore("CounterOverflowMenu(").substringAfterLast("Text(")
+        val nameBlock = source.substringAfter("fun CounterListItem(").substringBefore("CounterOverflowMenu(")
         assertTrue(nameBlock.contains("text = counter.name,"))
         assertTrue(nameBlock.contains("MaterialTheme.typography.counterExtraName"))
         assertFalse(nameBlock.contains("maxLines"))
@@ -37,11 +37,14 @@ class CounterWorkspacePolishSourceTest {
         val projectCards = ProjectSourceFiles.read(COUNTER_PROJECT_CONTENT_CARDS)
         val stitchCounter = ProjectSourceFiles.read(STITCH_COUNTER)
 
-        // Osio-otsikot tulevat yhteisestä SectionLabelista eivätkä määrittele omaa väriään.
-        assertTrue(workspace.contains("SectionLabel("))
+        val management = ProjectSourceFiles.read(COUNTER_MANAGEMENT_SHEET)
+        assertTrue(management.contains("R.string.counter_main_role"))
+        assertTrue(management.contains("state.projectCounters.forEach"))
         assertTrue(projectCards.contains("SectionLabel("))
-        assertTrue(workspace.contains("WorkspaceSectionAction("))
-        assertTrue(workspace.contains("Icons.Filled.Add"))
+        assertTrue(management.contains("onClick = onAdd"))
+        assertTrue(management.contains("R.string.add_counter"))
+        assertTrue(management.contains("ProMarker(access, filled = true)"))
+        assertTrue(management.contains("Icons.Default.Add"))
         assertTrue(workspace.contains("R.string.stitch_tracker_label"))
         assertTrue(stitchCounter.contains("label: String"))
     }
@@ -60,6 +63,8 @@ class CounterWorkspacePolishSourceTest {
     private companion object {
         const val MULTI_COUNTER_COMPONENTS =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/MultiCounterComponents.kt"
+        const val COUNTER_MANAGEMENT_SHEET =
+            "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterManagementSheet.kt"
         const val COUNTER_WORKSPACE_SECTIONS =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterWorkspaceSections.kt"
         const val COUNTER_PROJECT_CONTENT_CARDS =

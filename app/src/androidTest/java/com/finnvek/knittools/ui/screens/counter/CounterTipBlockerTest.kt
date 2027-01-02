@@ -32,7 +32,7 @@ class CounterTipBlockerTest {
                 if (showCounter) {
                     CounterListItem(
                         counter = ProjectCounter(id = 1L, projectId = 7L, name = "Sleeve"),
-                        actions = CounterItemActions({}, {}, {}, {}, {}),
+                        actions = CounterItemActions({}, {}, { _, _ -> }, {}, {}),
                         onBlockingSurfaceChanged = { blocked = it },
                     )
                 }

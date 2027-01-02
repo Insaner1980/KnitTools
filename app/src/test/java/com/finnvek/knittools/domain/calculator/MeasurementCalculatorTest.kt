@@ -98,6 +98,7 @@ class MeasurementCalculatorTest {
 
     @Test
     fun `values immediately below and at a positive half retain distinct rounding`() {
+        assertEquals(15, requireNotNull(MeasurementCalculator.countForSize(0.29, 50.0)).roundedCount)
         val belowHalf = requireNotNull(MeasurementCalculator.countForSize(1.0, Math.nextDown(0.5)))
         assertEquals(Math.nextDown(0.5), belowHalf.exactCount, 0.0)
         assertEquals(0, belowHalf.roundedCount)

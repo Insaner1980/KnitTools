@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Måttkort</string>
+    <string name="measure_card_desc">Mått och storlekar för dig och andra</string>
+    <string name="measure_card_add">Lägg till måttkort</string>
+    <string name="measure_card_edit">Redigera måttkort</string>
+    <string name="measure_card_limit">Du kan spara ett måttkort gratis. Med Pro kan du lägga till så många du vill.</string>
+    <string name="measure_card_sizes">Storlekar</string>
+    <string name="measure_card_clothing">Klädstorlek</string>
+    <string name="measure_card_shoe">Skostorlek</string>
+    <string name="measure_card_lengths">Mått</string>
+    <string name="measure_card_inches">tum</string>
+    <string name="measure_card_chest">Bröstvidd</string>
+    <string name="measure_card_waist">Midjemått</string>
+    <string name="measure_card_hip">Höftmått</string>
+    <string name="measure_card_sleeve">Ärmlängd</string>
+    <string name="measure_card_head">Huvudomkrets</string>
+    <string name="measure_card_foot">Fotlängd</string>
+    <string name="measure_card_custom">Egna mått</string>
+    <string name="measure_card_add_custom">Lägg till eget mått</string>
+    <string name="measure_card_custom_label">Måttets namn</string>
+    <string name="measure_card_invalid">Ange en längd större än noll.</string>
+    <string name="measure_card_incomplete">Ge måttet ett namn och ett värde.</string>
+    <string name="measure_card_delete">Ta bort måttkortet?</string>
+    <string name="measure_card_delete_body">Alla mått och anteckningar för %1$s tas bort.</string>
+    <string name="measure_card_discard">Kasta ändringar?</string>
+    <string name="measure_card_discard_body">Dina ändringar på kortet försvinner.</string>
+    <string name="measure_card_empty">Spara dina egna mått eller måtten för någon du handarbetar åt.</string>
+</resources>

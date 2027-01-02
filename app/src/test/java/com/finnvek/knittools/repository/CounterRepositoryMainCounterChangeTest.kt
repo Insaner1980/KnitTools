@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -712,6 +713,80 @@ class CounterRepositoryReadingGuideTest {
         }
 
     @Test
+    fun `undo restores the reading line origin after every kind of move`() =
+        runTest {
+            val first = "[{\"row\":8,\"page\":1,\"yPosition\":0.18}]"
+            val partial =
+                "[{\"row\":10,\"page\":0,\"yPosition\":0.2},{\"row\":50,\"page\":0,\"yPosition\":0.6}]"
+            val moves = listOf(Triple(7, 1, first), Triple(42, 33, partial), Triple(42, 403, null))
+            for ((start, step, mapping) in moves) {
+                val document = projectDocument(rowMapping = mapping, readingLineYFraction = 0.5f)
+                val fixture = ReadingLineFixture(start, step, document)
+                val before = fixture.position
+                assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+                assertNotEquals(before, fixture.position)
+                assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+                assertEquals("$start + $step", before, fixture.position)
+            }
+        }
+
+    @Test
+    fun `undo leaves a reading line that was moved after the change where it is`() =
+        runTest {
+            val moves =
+                listOf<(ProjectDocument) -> ProjectDocument>(
+                    { it.copy(readingLineYFraction = 0.3f) },
+                    { it.copy(currentPage = 2) },
+                    { it.copy(id = 22L, readingLineYFraction = 0.4f) },
+                )
+            for (move in moves) {
+                val fixture = ReadingLineFixture(7, 1, projectDocument())
+                assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+                fixture.document = move(fixture.document)
+                val moved = fixture.position
+                assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+                assertEquals(moved, fixture.position)
+            }
+        }
+
+    @Test
+    fun `undo does not move a line that started following after the change`() =
+        runTest {
+            val fixture = ReadingLineFixture(7, 1, projectDocument(readingLineFollowCurrentRow = false))
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+            fixture.document = fixture.document.copy(readingLineFollowCurrentRow = true)
+            val before = fixture.position
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+            assertEquals(before, fixture.position)
+        }
+
+    @Test
+    fun `undo follows the marked rows when following started after the change`() =
+        runTest {
+            val mapping = "[{\"row\":7,\"page\":0,\"yPosition\":0.25},{\"row\":8,\"page\":0,\"yPosition\":0.75}]"
+            val fixture = ReadingLineFixture(7, 1, projectDocument(readingLineFollowCurrentRow = false))
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+            fixture.document =
+                fixture.document.copy(
+                    rowMapping = mapping,
+                    readingLineYFraction = 0.75f,
+                    readingLineFollowCurrentRow = true,
+                )
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+            assertEquals(0.25f, fixture.document.readingLineYFraction, 0f)
+        }
+
+    @Test
+    fun `undo of history saved without a line origin still follows the row change`() =
+        runTest {
+            val fixture = ReadingLineFixture(7, 1, projectDocument())
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Increment))
+            fixture.history[0] = fixture.history[0].copy(linkedCounterDeltasJson = "{}")
+            assertTrue(fixture.repository.applyMainCounterChange(7L, MainCounterChange.Undo))
+            assertEquals(0.5f, fixture.document.readingLineYFraction, 0.0001f)
+        }
+
+    @Test
     fun `paused follow leaves persisted page and Y unchanged`() =
         runTest {
             val projectDao = mockk<CounterProjectDao>(relaxed = true)
@@ -999,6 +1074,30 @@ class CounterRepositoryReadingGuideTest {
                 )
             }
         }
+}
+
+private class ReadingLineFixture(
+    count: Int,
+    step: Int,
+    var document: ProjectDocument,
+) {
+    private var project = CounterProjectEntity(id = 7L, name = "Line", count = count, stepSize = step)
+    val history = mutableListOf<CounterHistoryEntity>()
+    val position get() = Triple(document.id, document.currentPage, document.readingLineYFraction)
+    val repository: CounterRepository
+
+    init {
+        val dao = mockk<CounterProjectDao>(relaxed = true)
+        coEvery { dao.getProject(7L) } answers { project }
+        dao.recordCounterHistory(7L, history) { project = project.copy(count = it) }
+        val documents = mockk<ProjectDocumentRepository>()
+        coEvery { documents.getActiveDocument(7L) } answers { document }
+        coEvery { documents.updateViewerStateInTransaction(any()) } answers {
+            document = firstArg()
+            true
+        }
+        repository = buildRepository(dao, linkedCounterDao(7L, 0, 0), projectDocumentRepository = documents)
+    }
 }
 
 private class CorrectionFixture {

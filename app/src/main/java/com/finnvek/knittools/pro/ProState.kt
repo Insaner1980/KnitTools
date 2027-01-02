@@ -25,6 +25,7 @@ enum class ProFeature {
     INSIGHTS_CHARTS,
     STREAK,
     UNLIMITED_YARN,
+    UNLIMITED_MEASUREMENT_CARDS,
 }
 
 @Immutable

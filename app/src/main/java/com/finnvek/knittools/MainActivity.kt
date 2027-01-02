@@ -518,6 +518,7 @@ class MainActivity : AppCompatActivity() {
     private fun createNavActions() =
         KnitToolsNavActions(
             onPurchasePro = billingManager::launchPurchaseFlow,
+            onLibraryPdfPicked = { incomingPdfViewModel.receive(it, fromPicker = true) },
             onWebPdfDownload = incomingPdfViewModel::receiveDownload,
             onCounterLaunchHandled = { requestId ->
                 if (counterLaunchRequest?.requestId == requestId) {

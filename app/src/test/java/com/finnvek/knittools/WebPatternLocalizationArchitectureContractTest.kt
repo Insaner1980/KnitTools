@@ -18,7 +18,7 @@ class WebPatternLocalizationArchitectureContractTest {
         assertEquals("Saved patterns from websites and PDFs", defaultStrings["desc_saved_patterns"])
         assertEquals("No saved patterns yet", defaultStrings["empty_saved_patterns_title"])
         assertEquals(
-            "Save a link to a pattern website here. PDFs you attach to projects or open with KnitTools appear here too.",
+            "Import a PDF or save a link to a pattern online. No project needed.",
             defaultStrings["empty_saved_patterns_body"],
         )
 
@@ -393,7 +393,12 @@ class WebPatternLocalizationArchitectureContractTest {
                 "web_pattern_project_unavailable",
             )
         private val sourceNeutralSavedPatternStringNames =
-            setOf("desc_saved_patterns", "empty_saved_patterns_title", "empty_saved_patterns_body")
+            setOf(
+                "desc_saved_patterns",
+                "empty_saved_patterns_title",
+                "empty_saved_patterns_body",
+                "library_choose_pdf_file",
+            )
         private val localizedContractStringNames = webPatternStringNames + sourceNeutralSavedPatternStringNames
 
         private val savedPatternEntityFields =

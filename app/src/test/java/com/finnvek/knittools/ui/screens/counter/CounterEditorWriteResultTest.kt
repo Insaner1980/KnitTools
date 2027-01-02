@@ -1,5 +1,6 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import androidx.lifecycle.viewModelScope
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.repository.ProjectNotesSaveResult
 import com.finnvek.knittools.repository.mergeProjectNotes
@@ -8,6 +9,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,6 +24,28 @@ import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterEditorWriteResultTest : CounterViewModelFixture() {
+    @Test
+    fun `leaving the counter does not cancel the last queued note`() =
+        runTest {
+            var stored = observedProject.value.copy(notes = "Base", notesCreated = true)
+            observedProject.value = stored
+            val gate = CompletableDeferred<Unit>()
+            coEvery { repository.saveProjectNotes(7L, any(), any(), any()) } coAnswers {
+                gate.await()
+                stored = stored.copy(notes = mergeProjectNotes(secondArg(), thirdArg(), stored.notes))
+                ProjectNotesSaveResult.Saved(stored)
+            }
+            val vm = viewModel()
+            advanceUntilIdle()
+            vm.setNotes("Base a")
+            runCurrent()
+            vm.setNotes("Base ab")
+            vm.viewModelScope.cancel()
+            gate.complete(Unit)
+            runCurrent()
+            assertEquals("Base ab", stored.notes)
+        }
+
     @Test
     fun `queued note appends retain their merge base after another project starts editing`() =
         runTest {
@@ -52,6 +76,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             viewModel.setNotes("Other draft")
             runCurrent()
             release.complete(Unit)
+            runCurrent()
             advanceUntilIdle()
 
             assertEquals("Base ab", stored.notes)
@@ -88,6 +113,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
 
             val pendingDraft = viewModel.uiState.value.notes
             releases[2].complete(Unit)
+            runCurrent()
             advanceUntilIdle()
             assertEquals("Base a", pendingDraft)
             assertEquals("Base a", stored.notes)
@@ -111,6 +137,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             assertEquals("Renamed", viewModel.uiState.value.projectName)
             assertEquals("Local draft", viewModel.uiState.value.notes)
             release.complete(Unit)
+            runCurrent()
             advanceUntilIdle()
             assertEquals("Local draft", viewModel.uiState.value.notes)
         }
@@ -154,6 +181,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             assertEquals("Local draft", viewModel.uiState.value.notes)
             assertEquals(1, viewModel.uiState.value.counter.count)
             release.complete(Unit)
+            runCurrent()
             advanceUntilIdle()
             assertEquals("Local draft", viewModel.uiState.value.notes)
         }
@@ -188,6 +216,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             viewModel.setNotes("Base ab")
             runCurrent()
             release.complete(Unit)
+            runCurrent()
             advanceUntilIdle()
 
             assertEquals("Base ab", stored.notes)
@@ -207,6 +236,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
             advanceUntilIdle()
 
             viewModel.setNotes("Draft")
+            runCurrent()
             advanceUntilIdle()
 
             assertEquals("Draft", viewModel.uiState.value.notes)
@@ -218,6 +248,7 @@ class CounterEditorWriteResultTest : CounterViewModelFixture() {
                 )
             }
             viewModel.setNotes("Draft")
+            runCurrent()
             advanceUntilIdle()
             assertEquals("Draft", viewModel.uiState.value.notes)
             assertFalse(viewModel.uiState.value.notesSaveFailed)

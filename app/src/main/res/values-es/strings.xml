@@ -49,7 +49,8 @@
     <string name="library_title">Biblioteca</string>
     <string name="saved_patterns_title">Patrones guardados</string>
     <string name="empty_saved_patterns_title">Aún no hay patrones guardados</string>
-    <string name="empty_saved_patterns_body">Guarda aquí un enlace a un patrón. También aparecen los PDF que adjuntes a proyectos o abras con KnitTools.</string>
+    <string name="empty_saved_patterns_body">Importa un PDF o guarda un enlace a un patrón en internet. No necesitas un proyecto.</string>
+    <string name="library_choose_pdf_file">Elegir archivo PDF</string>
     <string name="my_yarn_title">Mi hilo</string>
     <string name="empty_my_yarn_title">Aún no hay hilos guardados</string>
     <string name="empty_my_yarn_body">Guarda el hilo con su color y lote de tinte y, después, vincúlalo a cualquier proyecto.</string>
@@ -684,6 +685,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Contadores</string>
     <string name="add_counter">Añadir contador</string>
+    <string name="counter_main_role">Contador principal</string>
+    <string name="edit_main_counter">Editar contador principal</string>
+    <string name="edit_count_up">Editar contador</string>
+    <string name="edit_counter_named">Editar %1$s</string>
+    <string name="counter_counting_unit">Unidad de conteo</string>
+    <string name="counter_start_value">Valor inicial</string>
+    <string name="counter_current_value">Valor actual</string>
+    <string name="counter_optional_target">Objetivo (opcional)</string>
+    <string name="counter_independent">Independiente</string>
+    <string name="counter_linked_status">Vinculado</string>
+    <string name="counter_no_unit">Sin unidad</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Este contador se ha modificado en otro lugar. Ahora muestra %1$s. Guarda de nuevo para reemplazarlo por los valores de este formulario.</string>
     <string name="counter_name">Nombre</string>
     <string name="counter_name_hint">p. ej., Aumentos de manga</string>
     <string name="count_up">Contar hacia arriba</string>
@@ -710,7 +724,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Hacer foto</string>
     <string name="progress_photos">Fotos de progreso</string>
-    <string name="counters_list_empty">No hay contadores adicionales</string>
     <string name="photo_count_label_format">Valor %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Toca una foto para abrirla. Después puedes compartirla o eliminarla.</string>
@@ -781,7 +794,6 @@
     <string name="project_content_yarn">Hilo</string>
     <string name="project_content_notes">Notas</string>
     <string name="project_content_photos">Fotos</string>
-    <string name="extra_counters_title">Contadores adicionales</string>
     <string name="counter_repeat_label">Repetición</string>
     <string name="counters_list_title">Contadores</string>
 

@@ -104,8 +104,8 @@ class BackupPostCommitCancellationTest {
             OnboardingStateRepository(
                 PreferenceDataStoreFactory.create(scope = scope) { File(root, "onboarding.preferences_pb") },
             )
-        val archive = File(root, "source.zip")
-        val reopenedArchive = File(root, "reopened.zip")
+        val archive = File(root, "source.zip").apply { check(createNewFile()) }
+        val reopenedArchive = File(root, "reopened.zip").apply { check(createNewFile()) }
         var scenario: ActivityScenario<ComponentActivity>? = null
         var firstScope: Job? = null
         try {

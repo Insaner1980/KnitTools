@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">採寸カード</string>
+    <string name="measure_card_desc">自分やほかの人の寸法とサイズ</string>
+    <string name="measure_card_add">採寸カードを追加</string>
+    <string name="measure_card_edit">採寸カードを編集</string>
+    <string name="measure_card_limit">カードは1枚まで無料で保存できます。Proでは何人分でも追加できます。</string>
+    <string name="measure_card_sizes">サイズ</string>
+    <string name="measure_card_clothing">服のサイズ</string>
+    <string name="measure_card_shoe">靴のサイズ</string>
+    <string name="measure_card_lengths">寸法</string>
+    <string name="measure_card_inches">インチ</string>
+    <string name="measure_card_chest">胸囲</string>
+    <string name="measure_card_waist">ウエスト</string>
+    <string name="measure_card_hip">ヒップ</string>
+    <string name="measure_card_sleeve">袖丈</string>
+    <string name="measure_card_head">頭囲</string>
+    <string name="measure_card_foot">足長</string>
+    <string name="measure_card_custom">その他の寸法</string>
+    <string name="measure_card_add_custom">寸法を追加</string>
+    <string name="measure_card_custom_label">項目名</string>
+    <string name="measure_card_invalid">0より大きい長さを入力してください。</string>
+    <string name="measure_card_incomplete">項目名と数値を入力してください。</string>
+    <string name="measure_card_delete">採寸カードを削除しますか？</string>
+    <string name="measure_card_delete_body">%1$s の寸法とメモがすべて削除されます。</string>
+    <string name="measure_card_discard">変更を破棄しますか？</string>
+    <string name="measure_card_discard_body">このカードへの変更は失われます。</string>
+    <string name="measure_card_empty">自分や作品を贈る相手の寸法を保存できます。</string>
+</resources>

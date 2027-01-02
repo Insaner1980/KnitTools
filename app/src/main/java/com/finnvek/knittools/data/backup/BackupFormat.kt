@@ -60,7 +60,7 @@ internal object BackupFormat {
     const val EXTENSION = "knittools-backup"
     const val MIME = "application/octet-stream"
     const val MANIFEST = "manifest.json"
-    const val MAX_ENTRIES = 2_019
+    const val MAX_ENTRIES = 2_020
     const val MAX_FILE = BackupLimits.MAX_DURABLE_FILE_BYTES
     const val MAX_TOTAL = BackupLimits.MAX_ARCHIVE_BYTES
     const val MAX_TABLE = BackupLimits.MAX_TABLE_BYTES
@@ -90,6 +90,7 @@ internal object BackupFormat {
             "project_folder_assignments",
             "project_yarn_usage",
             "project_completions",
+            "measurement_cards",
         )
     val tablePaths = tables.map { "tables/$it.jsonl" }.toSet()
     val identityTables = tables - setOf("active_sessions", "project_folder_assignments")

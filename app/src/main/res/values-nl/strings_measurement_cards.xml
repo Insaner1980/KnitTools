@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Maatkaarten</string>
+    <string name="measure_card_desc">Maten en afmetingen voor jezelf en anderen</string>
+    <string name="measure_card_add">Maatkaart toevoegen</string>
+    <string name="measure_card_edit">Maatkaart bewerken</string>
+    <string name="measure_card_limit">Je kunt één maatkaart gratis opslaan. Met Pro kun je zoveel personen toevoegen als je wilt.</string>
+    <string name="measure_card_sizes">Maten</string>
+    <string name="measure_card_clothing">Kledingmaat</string>
+    <string name="measure_card_shoe">Schoenmaat</string>
+    <string name="measure_card_lengths">Afmetingen</string>
+    <string name="measure_card_inches">inch</string>
+    <string name="measure_card_chest">Borstomvang</string>
+    <string name="measure_card_waist">Tailleomvang</string>
+    <string name="measure_card_hip">Heupomvang</string>
+    <string name="measure_card_sleeve">Mouwlengte</string>
+    <string name="measure_card_head">Hoofdomtrek</string>
+    <string name="measure_card_foot">Voetlengte</string>
+    <string name="measure_card_custom">Eigen afmetingen</string>
+    <string name="measure_card_add_custom">Eigen afmeting toevoegen</string>
+    <string name="measure_card_custom_label">Naam van de afmeting</string>
+    <string name="measure_card_invalid">Voer een lengte groter dan nul in.</string>
+    <string name="measure_card_incomplete">Geef de afmeting een naam en waarde.</string>
+    <string name="measure_card_delete">Maatkaart verwijderen?</string>
+    <string name="measure_card_delete_body">Alle maten en notities van %1$s worden verwijderd.</string>
+    <string name="measure_card_discard">Wijzigingen verwerpen?</string>
+    <string name="measure_card_discard_body">Je wijzigingen aan deze kaart gaan verloren.</string>
+    <string name="measure_card_empty">Bewaar je eigen maten of die van iemand voor wie je iets maakt.</string>
+</resources>

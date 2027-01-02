@@ -126,6 +126,10 @@ class ProjectYarnUsageRepositoryTest {
             assertEquals(YarnUsageSource(3, 4), usage.source)
             assertEquals(
                 YarnUsageResult.AlreadyExists(usage),
+                repository.create(1, YarnUsageSource(projectYarnNoteId = 4), amounts, "Other"),
+            )
+            assertEquals(
+                YarnUsageResult.AlreadyExists(usage),
                 repository.create(1, YarnUsageSource(yarnCardId = 3), amounts, "Other"),
             )
             assertEquals(

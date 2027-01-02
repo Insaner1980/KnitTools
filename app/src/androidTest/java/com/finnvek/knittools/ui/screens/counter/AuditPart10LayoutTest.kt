@@ -142,8 +142,12 @@ class AuditPart10LayoutTest(
                 }
                 CounterWorkspace(
                     PaddingValues(0.dp),
-                    CounterUiState(projectId = 1, counter = CounterState(count = Int.MAX_VALUE, stepSize = 99)),
-                    ProjectCountersSectionActions({}, {}, {}, { _, _ -> }, {}, {}),
+                    CounterUiState(
+                        projectId = 1,
+                        countersLoadedProjectId = 1,
+                        counter = CounterState(count = Int.MAX_VALUE, stepSize = 99),
+                    ),
+                    ProjectCountersSectionActions({}, {}, {}, { _, _, _ -> }, {}, {}),
                     CounterWorkspaceActions(
                         {},
                         {},
@@ -327,7 +331,10 @@ class AuditPart10LayoutTest(
             Frame {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     counters.forEach { counter ->
-                        CounterListItem(counter, CounterItemActions({ increments++ }, { decrements++ }, {}, {}, {}))
+                        CounterListItem(
+                            counter,
+                            CounterItemActions({ increments++ }, { decrements++ }, { _, _ -> }, {}, {}),
+                        )
                     }
                     RepeatSectionItem(
                         ProjectCounter(

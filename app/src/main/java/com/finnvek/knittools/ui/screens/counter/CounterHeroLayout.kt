@@ -140,7 +140,8 @@ internal fun rememberCounterHeroLayout(
     val bodyViewportHeight = viewportHeight - stripHeight
     val largeCandidate =
         available.width >= CounterDimens.LargeHeroMinWidth && available.height >= CounterDimens.LargeHeroMinHeight
-    val metrics = if (largeCandidate) CounterHeroMetrics.Large else CounterHeroMetrics.Regular
+    val baseMetrics = if (largeCandidate) CounterHeroMetrics.Large else CounterHeroMetrics.Regular
+    val metrics = if (state.hasExtras) baseMetrics.copy(controlsHeight = baseMetrics.primaryTouchSize) else baseMetrics
     val numberHeight = counterNaturalNumberHeight(state, metrics, contentWidth)
     val regularHeight =
         stackedCounterHeroHeight(state, metrics, contentWidth, compactSpacing = false, numberHeight = numberHeight)
@@ -312,7 +313,7 @@ internal fun counterHeroCaptionHeight(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val title = CounterValueFormatter.forMainCounter(state.toMainCounterProject()).heroTitle
-    val caption = mainCounterLabelText(title.labelType, title.customLabel)
+    val caption = state.mainCounterName ?: mainCounterLabelText(title.labelType, title.customLabel)
     val style = counterCaptionStyle()
     return with(density) {
         measurer

@@ -24,10 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,19 +69,13 @@ import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
-import com.finnvek.knittools.pro.ProActionAccess
-import com.finnvek.knittools.pro.ProFeature
-import com.finnvek.knittools.pro.ProState
-import com.finnvek.knittools.pro.proActionAccess
 import com.finnvek.knittools.ui.components.CounterImageButton
 import com.finnvek.knittools.ui.components.CounterStepButtonFace
 import com.finnvek.knittools.ui.components.CounterStepButtonFaceAppearance
 import com.finnvek.knittools.ui.components.CounterStepSymbol
 import com.finnvek.knittools.ui.components.MainCounterStepFace
 import com.finnvek.knittools.ui.components.MainCounterTargetStatus
-import com.finnvek.knittools.ui.components.ProMarker
 import com.finnvek.knittools.ui.components.ProjectProgressBar
-import com.finnvek.knittools.ui.components.SectionLabel
 import com.finnvek.knittools.ui.components.StitchCounter
 import com.finnvek.knittools.ui.components.localizedUppercase
 import com.finnvek.knittools.ui.components.mainCounterCountText
@@ -110,7 +101,7 @@ data class ProjectCountersSectionActions(
     val onAddCounter: () -> Unit,
     val onIncrementCounter: (ProjectCounter) -> Unit,
     val onDecrementCounter: (ProjectCounter) -> Unit,
-    val onRenameCounter: (Long, String) -> Unit,
+    val onRenameCounter: (Long, String, () -> Unit) -> Unit,
     val onResetCounter: (Long) -> Unit,
     val onDeleteCounter: (Long) -> Unit,
 )
@@ -155,6 +146,8 @@ internal data class CounterHeroState(
     val canUndo: Boolean = false,
     val activeSession: CounterHeroSessionState? = null,
     val isCompleted: Boolean = false,
+    val mainCounterName: String? = null,
+    val hasExtras: Boolean = false,
 )
 
 internal data class CounterHeroSessionState(
@@ -166,6 +159,8 @@ internal data class CounterHeroSessionState(
 internal fun CounterUiState.toCounterHeroState(): CounterHeroState =
     CounterHeroState(
         counter = counter,
+        mainCounterName = mainCounterName,
+        hasExtras = projectCounters.isNotEmpty(),
         craftType = craftType,
         mainCounterLabelType = mainCounterLabelType,
         mainCounterCustomLabel = mainCounterCustomLabel,
@@ -204,7 +199,20 @@ fun CounterWorkspace(
                     measuredLayout.arrangement == CounterHeroArrangement.StackedCompact &&
                     measuredLayout.supportingControlsPlacement == SupportingControlsPlacement.InHero
             val heroLayout =
-                if (actions.onEditNextStep == null) {
+                if (heroState.hasExtras && measuredLayout.arrangement != CounterHeroArrangement.SideBySide) {
+                    measuredLayout.copy(
+                        minimumBodyHeight = 0.dp,
+                        sessionStripSpace =
+                            if (heroState.activeSession ==
+                                null
+                            ) {
+                                0.dp
+                            } else {
+                                measuredLayout.sessionStripSpace
+                            },
+                        compactStep = true,
+                    )
+                } else if (actions.onEditNextStep == null) {
                     measuredLayout
                 } else if (compactStep) {
                     val metrics = measuredLayout.metrics
@@ -221,7 +229,6 @@ fun CounterWorkspace(
                     )
                 }
             val sideBySide = heroLayout.arrangement == CounterHeroArrangement.SideBySide
-            val roomyHero = heroLayout.arrangement == CounterHeroArrangement.Stacked
             CompositionLocalProvider(LocalCounterHeroMetrics provides heroLayout.metrics) {
                 LazyColumn(
                     state = listState,
@@ -237,7 +244,11 @@ fun CounterWorkspace(
                         ),
                     verticalArrangement =
                         Arrangement.spacedBy(
-                            if (compactStep) ComponentDimens.ContentSpacing else CounterDimens.WorkspaceSectionSpacing,
+                            when {
+                                heroState.hasExtras -> ComponentDimens.StandardSpacing
+                                compactStep -> ComponentDimens.ContentSpacing
+                                else -> CounterDimens.WorkspaceSectionSpacing
+                            },
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -283,19 +294,19 @@ fun CounterWorkspace(
                                     onDismiss = actions.onDismissReminder,
                                 )
                             }
-                            actions.onEditNextStep?.let { onEdit ->
-                                CounterNextStep(text = state.nextStep, onEdit = onEdit)
-                            }
-                            Spacer(
-                                modifier =
-                                    Modifier.height(
-                                        if (!roomyHero) {
-                                            CounterDimens.WorkspaceGroupSpacing
-                                        } else {
-                                            CounterDimens.CounterProjectRevealGap
-                                        },
-                                    ),
-                            )
+                        }
+                    }
+                    items(items = state.projectCounters, key = { counter -> counter.id }) { counter ->
+                        ProjectCounterWorkspaceItem(
+                            counter = counter,
+                            mainRowCount = state.counter.count,
+                            actions = projectCountersActions,
+                            onBlockingSurfaceChanged = { onBlockingCounterChanged(counter.id, it) },
+                        )
+                    }
+                    actions.onEditNextStep?.let { onEdit ->
+                        item(key = "next-step") {
+                            CounterNextStep(text = state.nextStep, onEdit = onEdit)
                         }
                     }
                     item(key = "project-content") {
@@ -310,25 +321,6 @@ fun CounterWorkspace(
                                     hasDocuments = state.projectDocuments.isNotEmpty(),
                                 ),
                         )
-                    }
-                    if (state.projectCounters.isNotEmpty()) {
-                        item(key = "extra-counters-title") {
-                            WorkspaceSectionTitle(
-                                title = stringResource(R.string.extra_counters_title),
-                                actionLabel = stringResource(R.string.add_counter),
-                                onAction = actions.onShowAddCounter,
-                                proState = state.proState,
-                                proAccessReady = state.proAccessReady,
-                            )
-                        }
-                        items(items = state.projectCounters, key = { counter -> counter.id }) { counter ->
-                            ProjectCounterWorkspaceItem(
-                                counter = counter,
-                                mainRowCount = state.counter.count,
-                                actions = projectCountersActions,
-                                onBlockingSurfaceChanged = { onBlockingCounterChanged(counter.id, it) },
-                            )
-                        }
                     }
                 }
             }
@@ -591,7 +583,7 @@ private fun CounterHero(
     layout: CounterHeroLayout,
 ) {
     val useCompactStitchLayout =
-        layout.arrangement == CounterHeroArrangement.StackedCompact ||
+        state.hasExtras || layout.arrangement == CounterHeroArrangement.StackedCompact ||
             (state.canUseSecondaryCounter && state.visibleStitchTotal != null)
     val showRepeatAndTarget = layout.supportingControlsPlacement != SupportingControlsPlacement.BelowHero
     val heroButtonSpacing =
@@ -634,7 +626,7 @@ private fun CounterHero(
                     onDecrement = actions.onDecrementSecondary,
                     onIncrement = actions.onIncrementSecondary,
                 )
-                val compactSpacing = layout.arrangement == CounterHeroArrangement.StackedCompact
+                val compactSpacing = state.hasExtras || layout.arrangement == CounterHeroArrangement.StackedCompact
                 Spacer(modifier = Modifier.height(counterRepeatToRowSpacing(compactSpacing)))
             }
             CounterRowLabel(state = state, onShowTargetDialog = actions.onShowTargetDialog)
@@ -656,6 +648,8 @@ private fun CounterHero(
                 onIncrement = actions.onIncrement,
                 onUndo = actions.onUndo,
                 onShowStepSize = actions.onShowStepSize,
+                undoPlacement =
+                    if (state.hasExtras) CounterUndoPlacement.BetweenButtons else CounterUndoPlacement.Below,
             )
             if (layout.supportingControlsPlacement == SupportingControlsPlacement.InHero &&
                 state.visibleStitchTotal != null
@@ -700,7 +694,12 @@ private fun CounterRowLabel(
 ) {
     val display = CounterValueFormatter.forMainCounter(state.toMainCounterProject())
     Text(
-        text = mainCounterLabelText(display.heroTitle.labelType, display.heroTitle.customLabel),
+        text =
+            state.mainCounterName ?: mainCounterLabelText(
+                display.heroTitle.labelType,
+                display.heroTitle.customLabel,
+            ),
+        textAlign = TextAlign.Center,
         style = counterCaptionStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.clickable(onClick = onShowTargetDialog),
@@ -758,7 +757,7 @@ private fun CounterMainNumber(
             softWrap = false,
             modifier =
                 Modifier.testTag("main-counter-value").clearAndSetSemantics {
-                    contentDescription = counterDescription
+                    contentDescription = state.mainCounterName?.let { "$it, $counterDescription" } ?: counterDescription
                     liveRegion = LiveRegionMode.Polite
                 },
         )
@@ -988,7 +987,7 @@ private fun CounterButtons(
                 mainCounterDecreaseContentDescription(
                     display.decreaseContentDescription,
                     state.counter.stepSize,
-                ),
+                ).let { label -> state.mainCounterName?.let { "$it, $label" } ?: label },
             visualSize = metrics.minusVisualSize,
             visualOffsetY = CounterDimens.CounterMinusOpticalOffsetY,
             onClick = onDecrement,
@@ -1004,7 +1003,7 @@ private fun CounterButtons(
                 mainCounterIncreaseContentDescription(
                     display.increaseContentDescription,
                     state.counter.stepSize,
-                ),
+                ).let { label -> state.mainCounterName?.let { "$it, $label" } ?: label },
             visualSize = metrics.primaryVisualSize,
             onClick = onIncrement,
             modifier =
@@ -1192,53 +1191,6 @@ private fun PatternRepeatButton(
 }
 
 @Composable
-private fun WorkspaceSectionTitle(
-    title: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    proState: ProState,
-    proAccessReady: Boolean,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        SectionLabel(text = title)
-        WorkspaceSectionAction(
-            label = actionLabel,
-            onClick = onAction,
-            proState = proState,
-            proAccessReady = proAccessReady,
-        )
-    }
-}
-
-@Composable
-private fun WorkspaceSectionAction(
-    label: String,
-    onClick: () -> Unit,
-    proState: ProState,
-    proAccessReady: Boolean,
-) {
-    val counterAccess = proActionAccess(proState, proAccessReady, ProFeature.MULTIPLE_COUNTERS)
-    TextButton(
-        onClick = onClick,
-        enabled = counterAccess != ProActionAccess.Unknown || proState.hasFeature(ProFeature.MULTIPLE_COUNTERS),
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Add,
-            contentDescription = null,
-            modifier = Modifier.size(CounterDimens.WorkspaceSectionActionIconSize),
-        )
-        Spacer(modifier = Modifier.width(CounterDimens.WorkspaceSectionActionIconSpacing))
-        Text(label)
-        Spacer(modifier = Modifier.width(CounterDimens.WorkspaceSectionActionIconSpacing))
-        ProMarker(access = counterAccess)
-    }
-}
-
-@Composable
 internal fun ProjectCounterWorkspaceItem(
     counter: ProjectCounter,
     mainRowCount: Int,
@@ -1260,7 +1212,7 @@ internal fun ProjectCounterWorkspaceItem(
                 CounterItemActions(
                     onIncrement = { actions.onIncrementCounter(counter) },
                     onDecrement = { actions.onDecrementCounter(counter) },
-                    onRename = { actions.onRenameCounter(counter.id, it) },
+                    onRename = { name, onSaved -> actions.onRenameCounter(counter.id, name, onSaved) },
                     onReset = { actions.onResetCounter(counter.id) },
                     onDelete = { actions.onDeleteCounter(counter.id) },
                 ),

@@ -37,10 +37,15 @@ internal object IncompleteDestination {
         }
 
         private suspend fun verifyEmptyBeforeWrite(): Boolean {
-            if (destination.scheme != "content") return initiallyEmpty == true && isEmpty(context, destination)
-            val size = providerSize(context, destination) ?: throw IOException("Cannot verify export destination")
-            val empty = size == 0L && initiallyEmpty != false
-            if ((requireNewDocument && !empty) || (initiallyEmpty == true && size > 0)) {
+            val empty =
+                if (destination.scheme == "content") {
+                    val size =
+                        providerSize(context, destination) ?: throw IOException("Cannot verify export destination")
+                    size == 0L && initiallyEmpty != false
+                } else {
+                    initiallyEmpty == true && isEmpty(context, destination)
+                }
+            if (!empty && (requireNewDocument || initiallyEmpty == true)) {
                 throw IOException("Export destination changed or is not empty")
             }
             return empty

@@ -153,6 +153,8 @@ sealed class Screen(
     // Library-tab
     data object Library : Screen("library")
 
+    data object MeasurementCards : Screen("measurement_cards")
+
     data object SavedPatterns : Screen("saved_patterns")
 
     data class SavedPatternDetail(

@@ -208,6 +208,7 @@ class EntityMappersTest {
                 rowNumber = 36,
                 note = "After sleeve split",
                 createdAt = 1_700_000_301L,
+                historyIdAtCapture = 7L,
             ),
         )
         assertProgressPhotoMapping(
@@ -466,6 +467,7 @@ class EntityMappersTest {
                 rowNumber = entity.rowNumber,
                 note = entity.note,
                 createdAt = entity.createdAt,
+                historyIdAtCapture = entity.historyIdAtCapture,
             )
 
         assertMapsBothWays(

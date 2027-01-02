@@ -266,8 +266,7 @@ class BackupRepositoryTest {
                             Triple(table, row.getValue("id"), column) to BackupFormat.digest(file)
                         }
                     }.toMap()
-            val archive = File(directory, "empty-destination.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("empty-destination.knittools-backup")
             db.close()
 
             val sourceContext = context
@@ -404,8 +403,7 @@ class BackupRepositoryTest {
 
     private suspend fun verifyPartialAttachmentCopy(cancel: Boolean) {
         seed()
-        val archive = File(directory, "partial-copy-backup")
-        repository.export(archive.toUri())
+        val archive = exportNew("partial-copy-backup")
         db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Destination edit', count = 37")
         prepare(archive.toUri())
         val sql = db.openHelper.writableDatabase
@@ -574,8 +572,7 @@ class BackupRepositoryTest {
     @Test fun cancellationDuringFinalReferenceCheckRollsBackReplacement() =
         runBlocking {
             seed()
-            val archive = File(directory, "cancel-before-commit.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("cancel-before-commit.knittools-backup")
             val sql = db.openHelper.writableDatabase
             sql.execSQL("UPDATE counter_projects SET name = 'Destination edit', count = 37")
             val references = BackupTables.references(sql)
@@ -623,8 +620,7 @@ class BackupRepositoryTest {
     @Test fun sequenceReseedFailureRollsBackEveryTableAndSequence() =
         runBlocking {
             seed()
-            val archive = File(directory, "sequence-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("sequence-backup")
             prepare(archive.toUri())
             val before = File(directory, "before-sequence")
             BackupTables.export(db.openHelper.writableDatabase, before, { _, _ -> }, check = {})
@@ -655,8 +651,7 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             val references = BackupTables.references(db.openHelper.writableDatabase)
-            val archive = File(directory, "missing-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("missing-backup")
             prepare(archive.toUri())
             var deleted = false
             beforeSql = { sql ->
@@ -679,8 +674,7 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             val oldToken = checkNotNull(db.sessionDao().getActiveSession()).sessionToken
-            val archive = File(directory, "next-mutation-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("next-mutation-backup")
             prepare(archive.toUri())
             repository.restore(selectionId)
             val restoredProject = db.counterProjectDao().getAllProjectsOnce().single()
@@ -725,8 +719,7 @@ class BackupRepositoryTest {
                     .single()
                     .id
             val nextId = number("SELECT seq FROM sqlite_sequence WHERE name = 'counter_projects'") + 1L
-            val archive = File(directory, "notes-drafts-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("notes-drafts-backup")
             prepare(archive.toUri())
 
             fun draft(id: Long) = File(context.noBackupFilesDir, "notes-draft-$id-${UUID.randomUUID()}.json")
@@ -745,6 +738,32 @@ class BackupRepositoryTest {
             assertEquals("current", currentDraft.readText())
         }
 
+    @Test fun sockCounterNamesUnitsAndTargetsSurviveRestore() =
+        runBlocking {
+            seed()
+            val sql = db.openHelper.writableDatabase
+            sql.execSQL(
+                "UPDATE counter_projects SET mainCounterName = 'Sock 1', mainCounterLabelType = 'ROUNDS', targetRows = 120",
+            )
+            sql.execSQL(
+                "UPDATE project_counters SET name = 'Sock 2', count = 36, target = 120, unitType = 'CUSTOM', " +
+                    "customUnit = 'Motifs', counterType = 'COUNT_UP', linkedToMainCounter = 0",
+            )
+            val archive = exportNew("sock-counters")
+            sql.execSQL("UPDATE counter_projects SET mainCounterName = NULL")
+            sql.execSQL("UPDATE project_counters SET target = NULL, customUnit = NULL")
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertEquals("Sock 1", text("SELECT mainCounterName FROM counter_projects"))
+            assertEquals("ROUNDS", text("SELECT mainCounterLabelType FROM counter_projects"))
+            assertEquals(120L, number("SELECT targetRows FROM counter_projects"))
+            assertEquals("Sock 2", text("SELECT name FROM project_counters"))
+            assertEquals(36L, number("SELECT count FROM project_counters"))
+            assertEquals(120L, number("SELECT target FROM project_counters"))
+            assertEquals("CUSTOM", text("SELECT unitType FROM project_counters"))
+            assertEquals("Motifs", text("SELECT customUnit FROM project_counters"))
+        }
+
     @Test fun linkedCounterUndoSurvivesBackupIdentityRebasing() =
         runBlocking {
             seed()
@@ -758,8 +777,7 @@ class BackupRepositoryTest {
                     "linkedCounterDeltasJson = ?",
                 arrayOf(LinkedCounterDeltas.encode(mapOf(oldCounterId to -2))),
             )
-            val archive = File(directory, "linked-undo-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("linked-undo-backup")
             prepare(archive.toUri())
             repository.restore(selectionId)
             val restoredCounterId = number("SELECT id FROM project_counters")
@@ -788,16 +806,17 @@ class BackupRepositoryTest {
             sql.execSQL("UPDATE project_counters SET count = 0, linkedToMainCounter = 1, counterType = 'COUNT_UP'")
             val oldCounterId = number("SELECT id FROM project_counters")
             val oldPhotoId = number("SELECT id FROM progress_photos")
+            val documentId = number("SELECT id FROM project_documents WHERE isPrimary = 1")
+            val line = LinkedCounterDeltas.ReadingLineUndo(documentId, 0, 0.1f, 1, 0.2f)
             sql.execSQL(
                 "UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, " +
                     "linkedCounterDeltasJson = ?, sessionUndoJson = ?",
                 arrayOf(
-                    LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId),
+                    LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId, line),
                     CounterSessionUndo.outsideSessionSnapshot,
                 ),
             )
-            val archive = File(directory, "correction-undo-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("correction-undo-backup")
             prepare(archive.toUri())
             repository.restore(selectionId)
             val restoredCounterId = number("SELECT id FROM project_counters")
@@ -808,8 +827,14 @@ class BackupRepositoryTest {
             assertTrue(restoredPhotoId > oldPhotoId)
             assertEquals("correction", history.action)
             assertEquals(null, history.sessionUndoJson)
+            val restoredDocumentId = number("SELECT id FROM project_documents WHERE isPrimary = 1")
+            assertTrue(restoredDocumentId > documentId)
             assertEquals(
-                LinkedCounterDeltas.Snapshot(mapOf(restoredCounterId to -2), restoredPhotoId),
+                LinkedCounterDeltas.Snapshot(
+                    mapOf(restoredCounterId to -2),
+                    restoredPhotoId,
+                    line.copy(documentId = restoredDocumentId),
+                ),
                 LinkedCounterDeltas.decodeSnapshot(checkNotNull(history.linkedCounterDeltasJson)),
             )
             RoomCounterTestFixture(db, context).counterRepository().undoLastChange(project.id)
@@ -824,8 +849,7 @@ class BackupRepositoryTest {
                 "UPDATE project_yarn_usage SET plannedMeters = 1200, allocatedMeters = 600, usedMeters = 350, " +
                     "metersPerSkein = 200, gramsPerSkein = 100, sourceNameSnapshot = 'First note usage'",
             )
-            val archive = File(directory, "shared-card.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("shared-card.knittools-backup")
             val payload = File(directory, "shared-card-payload").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
             val table = File(payload, "tables/project_yarn_notes.jsonl")
@@ -872,8 +896,7 @@ class BackupRepositoryTest {
     @Test fun unreadableDatabaseSurvivesInvalidBackupAndInterruptedFilePublication() =
         runBlocking {
             seed()
-            val archive = File(directory, "good.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("good.knittools-backup")
             db.close()
             val file = File(directory, "live.db")
             val damaged = ByteArray(4096) { 0x5a }
@@ -919,8 +942,7 @@ class BackupRepositoryTest {
     @Test fun retryCannotCommitWhilePreviousRecoveryStillNeedsDirectorySync() =
         runBlocking {
             seed()
-            val archive = File(directory, "good.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("good.knittools-backup")
             db.close()
             val file = File(directory, "live.db")
             file.writeBytes(ByteArray(4096) { 0x5a })
@@ -947,7 +969,8 @@ class BackupRepositoryTest {
             repository = createRepository(ContentResolverBackupProviderIo(context))
             assertTrue(runCatching { db.openHelper.writableDatabase }.isFailure)
             prepare(archive.toUri())
-            expectBackupFailure(BackupError.RESTORE) { repository.restore(selectionId) }
+            // Julkaistu tietokanta on jo käytössä, joten ensimmäinen palautus onnistuu ilman hakemiston synkronointia.
+            repository.restore(selectionId)
             assertTrue(published.isFile)
             val recoveredId = number("SELECT MIN(id) FROM counter_projects")
             prepare(archive.toUri())
@@ -962,8 +985,7 @@ class BackupRepositoryTest {
     @Test fun recoveredDatabaseKeepsPredecessorAttachmentsAcrossRestartsAndJournalCleanup() =
         runBlocking {
             seed()
-            val archive = File(directory, "good.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("good.knittools-backup")
             val oldPhoto = File(context.filesDir, "yarn_photos/1/yarn.jpg")
             oldPhoto.writeText("only in damaged installation")
             val oldFiles =
@@ -1045,8 +1067,7 @@ class BackupRepositoryTest {
                 )
             }
             val originalHistory = db.counterProjectDao().observeCounterHistory(originalProject.id).first()
-            val archive = File(directory, "backup.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup.knittools-backup")
             if (InstrumentationRegistry.getArguments().getString("backupFixture") == "true") {
                 val app = ApplicationProvider.getApplicationContext<Context>()
                 archive.copyTo(File(app.cacheDir, "backup-device-fixture.knittools-backup"), overwrite = true)
@@ -1216,8 +1237,7 @@ class BackupRepositoryTest {
             if (phase == "cleanup") checkNotNull(processProbe).verifyCleanupRecovery(sql, context, after)
             if (phase == "postcommit") {
                 checkNotNull(processProbe).verifyPostCommitRecovery(sql, context, after)
-                val export = File(directory, "recovered.knittools-backup")
-                repository.export(export.toUri())
+                val export = exportNew("recovered.knittools-backup")
                 val preview = prepare(export.toUri())
                 assertEquals(1, preview.projects)
                 assertEquals(2, preview.patterns)
@@ -1499,8 +1519,7 @@ class BackupRepositoryTest {
             val invalid = File(directory, "invalid").apply { writeText("not a backup") }
             expectBackupFailure { prepare(invalid.toUri()) }
             assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
-            val archive = File(directory, "backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup")
             prepare(archive.toUri())
             repository.cancelPreview(selectionId)
             assertReferencesAndPreviewCleanedUp(references)
@@ -1511,8 +1530,7 @@ class BackupRepositoryTest {
             seed()
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Current'")
             val oversized = JsonPrimitive("🧶".repeat(BackupLimits.MAX_FIELD_CHARACTERS / 2) + "x")
-            val archive = File(directory, "oversized-source")
-            repository.export(archive.toUri())
+            val archive = exportNew("oversized-source")
             rewriteTableValue(
                 archive,
                 "counter_projects",
@@ -1524,8 +1542,7 @@ class BackupRepositoryTest {
             assertEquals("Current", text("SELECT name FROM counter_projects"))
             assertTrue(File(context.noBackupFilesDir, "manual-backup").listFiles().orEmpty().isEmpty())
 
-            val valid = File(directory, "valid-source")
-            repository.export(valid.toUri())
+            val valid = exportNew("valid-source")
             prepare(valid.toUri())
             val staged = File(context.noBackupFilesDir, "manual-backup/$selectionId/backup.zip")
             rewriteTableValue(
@@ -1539,6 +1556,32 @@ class BackupRepositoryTest {
             assertEquals("Current", text("SELECT name FROM counter_projects"))
             assertTrue(File(context.noBackupFilesDir, "manual-backup").listFiles().orEmpty().isEmpty())
         }
+
+    private suspend fun exportNew(name: String): File {
+        val archive = File(directory, name)
+        check(archive.createNewFile())
+        repository.export(archive.toUri())
+        return archive
+    }
+
+    private fun legacyManifest(
+        payload: File,
+        manifest: BackupManifest,
+        version: Int,
+    ): BackupManifest {
+        omitColumns(payload, "counter_projects", "mainCounterName")
+        omitColumns(payload, "project_counters", "target", "unitType", "customUnit")
+        if (version < 33) omitColumns(payload, "progress_photos", "historyIdAtCapture")
+        if (version < 32) omitColumns(payload, "counter_projects", "nextStep")
+        if (version < 31) {
+            omitColumns(payload, "sessions", "counterUnit")
+            omitColumns(payload, "active_sessions", "counterUnit")
+        }
+        return manifest.copy(
+            schemaVersion = version,
+            entries = manifest.entries.filterNot { it.path == "tables/measurement_cards.jsonl" },
+        )
+    }
 
     private fun omitColumns(
         payload: File,
@@ -1562,16 +1605,12 @@ class BackupRepositoryTest {
     @Test fun schema25RestoresAllMissingProjectSessionAndHistoryFieldsTogether() =
         runBlocking {
             seed()
-            val archive = File(directory, "schema25.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("schema25.knittools-backup")
             val payload = File(directory, "schema25").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            omitColumns(payload, "counter_projects", "nextStep")
-            omitColumns(payload, "sessions", "counterUnit")
-            omitColumns(payload, "active_sessions", "counterUnit")
             val historyRows = removeHistorySnapshots(payload)
             assertTrue(historyRows > 0)
-            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 25))
+            rewriteArchive(payload, archive, legacyManifest(payload, manifest, 25))
 
             prepare(archive.toUri())
             repository.restore(selectionId)
@@ -1592,8 +1631,7 @@ class BackupRepositoryTest {
     @Test fun legacyHistoryHeaderRequiresMatchingArchiveSchema() =
         runBlocking {
             seed()
-            val archive = File(directory, "history-schema.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("history-schema.knittools-backup")
             val payload = File(directory, "history-payload").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
             val historyRows = removeHistorySnapshots(payload)
@@ -1601,7 +1639,7 @@ class BackupRepositoryTest {
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
             assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
 
-            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 26))
+            rewriteArchive(payload, archive, legacyManifest(payload, manifest, 26))
             prepare(archive.toUri())
             repository.restore(selectionId)
             assertEquals(
@@ -1623,8 +1661,7 @@ class BackupRepositoryTest {
             assertEquals(1, dao.updateNextStep(initialProject.id, null, instructions.getValue("Cardigan")))
             assertEquals(1, dao.updateNextStep(additionalProjectId, null, instructions.getValue("Cowl")))
 
-            val archive = File(directory, "next-steps.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("next-steps.knittools-backup")
             prepare(archive.toUri())
             repository.restore(selectionId)
             val remapped = dao.getAllProjectsOnce()
@@ -1633,10 +1670,10 @@ class BackupRepositoryTest {
 
             val payload = File(directory, "legacy-project-layout").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            omitColumns(payload, "counter_projects", "nextStep")
-            rewriteArchive(payload, archive, manifest)
+            val legacy = legacyManifest(payload, manifest, 31)
+            rewriteArchive(payload, archive, legacy.copy(schemaVersion = 32))
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
-            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 31))
+            rewriteArchive(payload, archive, legacy)
             prepare(archive.toUri())
             repository.restore(selectionId)
             assertEquals(instructions.keys, dao.getAllProjectsOnce().map { it.name }.toSet())
@@ -1646,15 +1683,13 @@ class BackupRepositoryTest {
     @Test fun schema30RestoresBothSessionTablesWithoutCounterUnits() =
         runBlocking {
             seed()
-            val archive = File(directory, "legacy-session-units.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("legacy-session-units.knittools-backup")
             val payload = File(directory, "legacy-session-units").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            omitColumns(payload, "sessions", "counterUnit")
-            omitColumns(payload, "active_sessions", "counterUnit")
-            rewriteArchive(payload, archive, manifest)
+            val legacy = legacyManifest(payload, manifest, 30)
+            rewriteArchive(payload, archive, legacy.copy(schemaVersion = 31))
             expectBackupFailure(BackupError.VALIDATION) { prepare(archive.toUri()) }
-            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 30))
+            rewriteArchive(payload, archive, legacy)
             prepare(archive.toUri())
             repository.restore(selectionId)
             assertEquals(1L, number("SELECT COUNT(*) FROM sessions WHERE counterUnit IS NULL"))
@@ -1669,11 +1704,10 @@ class BackupRepositoryTest {
             db.openHelper.writableDatabase.execSQL(
                 "UPDATE saved_patterns SET designerName = 'Tuotu PDF' WHERE source = 'LOCAL_FILE'",
             )
-            val archive = File(directory, "legacy-pdf-designer.knittools-backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("legacy-pdf-designer.knittools-backup")
             val payload = File(directory, "legacy-pdf-designer-payload").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
-            rewriteArchive(payload, archive, manifest.copy(schemaVersion = 29))
+            rewriteArchive(payload, archive, legacyManifest(payload, manifest, 29))
 
             prepare(archive.toUri())
             repository.restore(selectionId)
@@ -1684,6 +1718,27 @@ class BackupRepositoryTest {
                     "SELECT COUNT(*) FROM saved_patterns WHERE source = 'LOCAL_FILE' AND designerName IS NULL",
                 ),
             )
+        }
+
+    @Test fun measurementCardsRoundTrip() =
+        runBlocking {
+            seed()
+            val expected = text("SELECT cardJson FROM measurement_cards")
+            restoreAndReopenDatabase("cards.knittools-backup")
+            assertEquals(expected, text("SELECT cardJson FROM measurement_cards"))
+        }
+
+    @Test fun schema33RestoresWithoutAMeasurementTable() =
+        runBlocking {
+            seed()
+            val archive = exportNew("schema33.knittools-backup")
+            val payload = File(directory, "schema33").apply { mkdirs() }
+            val manifest = BackupArchive.extract(archive, payload)
+            rewriteArchive(payload, archive, legacyManifest(payload, manifest, 33))
+            prepare(archive.toUri())
+            repository.restore(selectionId)
+            assertEquals(0L, number("SELECT COUNT(*) FROM measurement_cards"))
+            assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
         }
 
     @Test fun longNotesSurviveExportAndRestoreWithoutTruncation() =
@@ -1718,8 +1773,7 @@ class BackupRepositoryTest {
                 replaceSessionRows(count)
                 val previousProjectId = number("SELECT id FROM counter_projects")
                 val previousSessionId = number("SELECT MAX(id) FROM sessions")
-                val archive = File(directory, "sessions-$count")
-                repository.export(archive.toUri())
+                val archive = exportNew("sessions-$count")
                 db.openHelper.writableDatabase.execSQL("UPDATE sessions SET durationSeconds = 0")
 
                 prepare(archive.toUri())
@@ -1742,7 +1796,7 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Current'")
-            val archive = File(directory, "oversized-sessions")
+            val archive = File(directory, "oversized-sessions").apply { check(createNewFile()) }
             val sessionId = number("SELECT id FROM sessions")
             val durationSeconds = number("SELECT durationSeconds FROM sessions")
             val references = BackupTables.references(db.openHelper.writableDatabase)
@@ -1750,8 +1804,7 @@ class BackupRepositoryTest {
             rewriteOversizedSessions(archive)
             expectBackupFailure(BackupError.CORRUPT) { prepare(archive.toUri()) }
             assertCurrentSessionUnchanged(sessionId, durationSeconds, references)
-            val valid = File(directory, "valid-sessions")
-            repository.export(valid.toUri())
+            val valid = exportNew("valid-sessions")
             prepare(valid.toUri())
             rewriteOversizedSessions(File(context.noBackupFilesDir, "manual-backup/$selectionId/backup.zip"))
             expectBackupFailure(BackupError.CORRUPT) { repository.restore(selectionId) }
@@ -1763,6 +1816,7 @@ class BackupRepositoryTest {
             seed()
             replaceSessionRows(BackupLimits.MAX_SESSION_ROWS + 1)
             val archive = File(directory, "rejected-session-export")
+            assertTrue(archive.createNewFile())
             expectBackupFailure(BackupError.CORRUPT) { repository.export(archive.toUri()) }
             assertFalse(archive.exists())
             assertEquals(BackupLimits.MAX_SESSION_ROWS + 1, number("SELECT COUNT(*) FROM sessions"))
@@ -1814,14 +1868,12 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             for (workLimit in listOf(false, true)) {
-                val archive = File(directory, "annotation-source-$workLimit")
-                repository.export(archive.toUri())
+                val archive = exportNew("annotation-source-$workLimit")
                 rewriteAnnotationRows(archive, unsafeAnnotationPayloads(workLimit))
                 expectBackupFailure { prepare(archive.toUri()) }
                 assertEquals(1L, number("SELECT COUNT(*) FROM pattern_annotations"))
                 assertEquals("Cardigan", text("SELECT name FROM counter_projects"))
-                val valid = File(directory, "annotation-valid-$workLimit")
-                repository.export(valid.toUri())
+                val valid = exportNew("annotation-valid-$workLimit")
                 prepare(valid.toUri())
                 rewriteAnnotationRows(
                     File(context.noBackupFilesDir, "manual-backup/$selectionId/backup.zip"),
@@ -1850,6 +1902,7 @@ class BackupRepositoryTest {
                     )
                 }
                 val archive = File(directory, "annotation-rejected-$workLimit")
+                assertTrue(archive.createNewFile())
                 expectBackupFailure { repository.export(archive.toUri()) }
                 assertFalse(archive.exists())
                 assertEquals(payloads.size.toLong(), number("SELECT COUNT(*) FROM pattern_annotations"))
@@ -1909,11 +1962,9 @@ class BackupRepositoryTest {
     @Test fun stalePreviewCannotRestoreOrDiscardAnotherSelectionsBackup() =
         runBlocking {
             seed()
-            val first = File(directory, "first")
-            val second = File(directory, "second")
-            repository.export(first.toUri())
+            val first = exportNew("first")
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Second backup'")
-            repository.export(second.toUri())
+            val second = exportNew("second")
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Current'")
             val firstId = UUID.randomUUID()
             val secondId = UUID.randomUUID()
@@ -1931,8 +1982,7 @@ class BackupRepositoryTest {
     @Test fun competingPreparationsCannotPublishOrDeleteAnotherSelectionsPreview() =
         runBlocking {
             seed()
-            val archive = File(directory, "racing-source")
-            repository.export(archive.toUri())
+            val archive = exportNew("racing-source")
             db.openHelper.writableDatabase.execSQL("UPDATE counter_projects SET name = 'Current'")
             val racingIo = RacingReadProviderIo(archive)
             val racingRepository = createRepository(racingIo)
@@ -2001,8 +2051,7 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             val references = BackupTables.references(db.openHelper.writableDatabase)
-            val archive = File(directory, "backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup")
             prepare(archive.toUri())
             db.openHelper.writableDatabase.execSQL(
                 "CREATE TRIGGER fail_backup BEFORE INSERT ON counter_projects " +
@@ -2029,8 +2078,7 @@ class BackupRepositoryTest {
         runBlocking {
             seed()
             val references = BackupTables.references(db.openHelper.writableDatabase)
-            val archive = File(directory, "backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup")
             val payload = File(directory, "tampered").apply { mkdirs() }
             val manifest = BackupArchive.extract(archive, payload)
             val table = File(payload, "tables/counter_history.jsonl")
@@ -2070,8 +2118,7 @@ class BackupRepositoryTest {
                 }
             val originalRows = rows()
             val references = BackupTables.references(sql)
-            val archive = File(directory, "valid-metadata")
-            repository.export(archive.toUri())
+            val archive = exportNew("valid-metadata")
             val validBytes = archive.readBytes()
             val invalidValues =
                 listOf(
@@ -2161,8 +2208,7 @@ class BackupRepositoryTest {
                 arrayOf(payload),
             )
             db.openHelper.writableDatabase.execSQL("UPDATE project_yarn_notes SET savedYarnCardId = 999")
-            val archive = File(directory, "backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup")
             prepare(archive.toUri())
             repository.restore(selectionId)
 
@@ -2176,8 +2222,7 @@ class BackupRepositoryTest {
             assertEquals(number("SELECT id FROM project_counters"), counterId())
             assertEquals(0L, number("SELECT COUNT(*) FROM project_yarn_notes WHERE savedYarnCardId IS NOT NULL"))
             db.openHelper.writableDatabase.execSQL("DELETE FROM project_counters")
-            repository.export(archive.toUri())
-            prepare(archive.toUri())
+            prepare(exportNew("backup-without-counter").toUri())
             repository.restore(selectionId)
             val missing = counterId()
             insert("project_counters", mapOf("id" to null, "projectId" to number("SELECT id FROM counter_projects")))
@@ -2199,8 +2244,7 @@ class BackupRepositoryTest {
                     checkNotNull(parentFile).mkdirs()
                     writeText("orphan")
                 }
-            val archive = File(directory, "backup")
-            repository.export(archive.toUri())
+            val archive = exportNew("backup")
             java.util.zip.ZipFile(archive).use { zip ->
                 val names =
                     zip
@@ -2256,6 +2300,10 @@ class BackupRepositoryTest {
             BackupFormat.tables.forEach { table ->
                 val changes: Map<String, Any?> =
                     when (table) {
+                        "measurement_cards" -> {
+                            mapOf("cardJson" to """{"name":"Kaisa","lengths":{"HEAD":540.0}}""")
+                        }
+
                         "counter_projects" -> {
                             mapOf(
                                 "name" to "Cardigan",
@@ -2595,8 +2643,7 @@ class BackupRepositoryTest {
             }.toMap()
 
     private suspend fun restoreAndReopenDatabase(archiveName: String) {
-        val archive = File(directory, archiveName)
-        repository.export(archive.toUri())
+        val archive = exportNew(archiveName)
         prepare(archive.toUri())
         repository.restore(selectionId)
         db.close()

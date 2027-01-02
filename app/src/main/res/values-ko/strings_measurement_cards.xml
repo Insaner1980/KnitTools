@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">치수 카드</string>
+    <string name="measure_card_desc">나와 다른 사람의 치수 및 사이즈</string>
+    <string name="measure_card_add">치수 카드 추가</string>
+    <string name="measure_card_edit">치수 카드 편집</string>
+    <string name="measure_card_limit">카드 한 장은 무료로 저장할 수 있어요. Pro에서는 인원 제한 없이 추가할 수 있어요.</string>
+    <string name="measure_card_sizes">사이즈</string>
+    <string name="measure_card_clothing">옷 사이즈</string>
+    <string name="measure_card_shoe">신발 사이즈</string>
+    <string name="measure_card_lengths">치수</string>
+    <string name="measure_card_inches">인치</string>
+    <string name="measure_card_chest">가슴둘레</string>
+    <string name="measure_card_waist">허리둘레</string>
+    <string name="measure_card_hip">엉덩이둘레</string>
+    <string name="measure_card_sleeve">소매 길이</string>
+    <string name="measure_card_head">머리둘레</string>
+    <string name="measure_card_foot">발 길이</string>
+    <string name="measure_card_custom">추가 치수</string>
+    <string name="measure_card_add_custom">치수 추가</string>
+    <string name="measure_card_custom_label">치수 이름</string>
+    <string name="measure_card_invalid">0보다 큰 길이를 입력하세요.</string>
+    <string name="measure_card_incomplete">치수 이름과 값을 입력하세요.</string>
+    <string name="measure_card_delete">치수 카드를 삭제할까요?</string>
+    <string name="measure_card_delete_body">%1$s 님의 모든 치수와 메모가 삭제됩니다.</string>
+    <string name="measure_card_discard">변경 사항을 취소할까요?</string>
+    <string name="measure_card_discard_body">이 카드의 변경 사항이 사라집니다.</string>
+    <string name="measure_card_empty">자신이나 작품을 만들어 줄 사람의 치수를 저장하세요.</string>
+</resources>

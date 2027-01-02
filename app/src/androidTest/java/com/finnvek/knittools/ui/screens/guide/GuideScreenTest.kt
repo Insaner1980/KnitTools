@@ -169,7 +169,7 @@ class GuideScreenTest {
                                     count = 2,
                                     repeatAt = 4,
                                 ),
-                                CounterItemActions({}, {}, {}, {}, {}),
+                                CounterItemActions({}, {}, { _, _ -> }, {}, {}),
                                 Modifier.padding(horizontal = ProjectOverviewDimens.ScreenHorizontalPadding),
                             )
                         }

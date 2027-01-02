@@ -6,12 +6,14 @@ import com.finnvek.knittools.data.local.CounterSessionUndo
 import com.finnvek.knittools.data.local.KNITTOOLS_DATABASE_VERSION
 import com.finnvek.knittools.data.local.LinkedCounterDeltas
 import com.finnvek.knittools.data.local.SavedPatternMigration30
+import com.finnvek.knittools.domain.model.CardMeasurements
 import com.finnvek.knittools.domain.model.PatternAnnotationKind
 import com.finnvek.knittools.domain.model.PatternAnnotationPayloadCodec
 import com.finnvek.knittools.domain.model.ProjectFolderNameValidationResult
 import com.finnvek.knittools.domain.model.normalizeRemotePatternImageUrl
 import com.finnvek.knittools.domain.model.parseYarnCardIdsWithinLimits
 import com.finnvek.knittools.domain.model.validateProjectFolderName
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -208,6 +210,7 @@ internal object BackupTables {
         consume: (MutableMap<String, JsonElement>) -> Unit,
     ) {
         val file = File(directory, "tables/$table.jsonl")
+        if (table == "measurement_cards" && schemaVersion < 34 && !file.exists()) return
         budget.addTable(table, file.length())
         file.bufferedReader().use { input ->
             val headerText = input.boundedLine(budget.limits.maxRowCharacters) ?: ""
@@ -409,7 +412,7 @@ internal object BackupTables {
 
     private fun validateFields(
         table: String,
-        row: Map<String, JsonElement>,
+        row: MutableMap<String, JsonElement>,
         budget: BackupBudget,
     ) {
         row.forEach { (column, value) ->
@@ -421,6 +424,7 @@ internal object BackupTables {
                 }
             }
         }
+        row["cardJson"]?.let { row["cardJson"] = normalizedMeasurementCard(it) }
         if (table == "counter_history") {
             row["sessionUndoJson"]?.takeUnless { it == JsonNull }?.let { value ->
                 BackupFormat.requireJsonDepth(value.jsonPrimitive.content, 1)
@@ -492,10 +496,27 @@ private fun allowedColumnLayouts(
 ): List<List<String>> =
     buildList {
         if (schemaVersion < 33 && table == "progress_photos") add(columns - "historyIdAtCapture")
-        if (schemaVersion < 32 && table == "counter_projects") add(columns - "nextStep")
+        if (schemaVersion < 35 && table == "counter_projects") {
+            val legacy = columns - "mainCounterName"
+            if (schemaVersion < 32) add(legacy - "nextStep")
+            add(legacy)
+        }
+        if (schemaVersion < 35 && table == "project_counters") {
+            add(columns - setOf("target", "unitType", "customUnit"))
+        }
         if (schemaVersion < 31 && table in setOf("sessions", "active_sessions")) add(columns - "counterUnit")
         add(columns)
         if (table != "counter_history") return@buildList
         if (schemaVersion < 28) add(columns - "sessionUndoJson")
         if (schemaVersion < 27) add(columns - setOf("linkedCounterDeltasJson", "sessionUndoJson"))
     }
+
+private fun normalizedMeasurementCard(element: JsonElement): JsonPrimitive {
+    val value = element as? JsonPrimitive ?: throw BackupException(BackupError.VALIDATION)
+    BackupFormat.requireValid(value.isString, BackupError.VALIDATION)
+    BackupFormat.requireJsonDepth(value.content, 3)
+    val data =
+        runCatching { Json.decodeFromString<CardMeasurements>(value.content) }
+            .getOrElse { throw BackupException(BackupError.VALIDATION) }
+    return JsonPrimitive(Json.encodeToString(data))
+}

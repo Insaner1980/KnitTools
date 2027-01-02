@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Fichas de medidas</string>
+    <string name="measure_card_desc">Medidas y tallas para ti y otras personas</string>
+    <string name="measure_card_add">Añadir ficha de medidas</string>
+    <string name="measure_card_edit">Editar ficha</string>
+    <string name="measure_card_limit">Puedes guardar una ficha gratis. Con Pro puedes añadir tantas personas como quieras.</string>
+    <string name="measure_card_sizes">Tallas</string>
+    <string name="measure_card_clothing">Talla de ropa</string>
+    <string name="measure_card_shoe">Talla de calzado</string>
+    <string name="measure_card_lengths">Medidas</string>
+    <string name="measure_card_inches">pulgadas</string>
+    <string name="measure_card_chest">Contorno de pecho</string>
+    <string name="measure_card_waist">Contorno de cintura</string>
+    <string name="measure_card_hip">Contorno de cadera</string>
+    <string name="measure_card_sleeve">Largo de manga</string>
+    <string name="measure_card_head">Contorno de cabeza</string>
+    <string name="measure_card_foot">Largo del pie</string>
+    <string name="measure_card_custom">Medidas personalizadas</string>
+    <string name="measure_card_add_custom">Añadir medida personalizada</string>
+    <string name="measure_card_custom_label">Nombre de la medida</string>
+    <string name="measure_card_invalid">Introduce una longitud mayor que cero.</string>
+    <string name="measure_card_incomplete">Indica el nombre y el valor de la medida.</string>
+    <string name="measure_card_delete">¿Eliminar la ficha?</string>
+    <string name="measure_card_delete_body">Se eliminarán todas las medidas y notas de %1$s.</string>
+    <string name="measure_card_discard">¿Descartar cambios?</string>
+    <string name="measure_card_discard_body">Se perderán los cambios de esta ficha.</string>
+    <string name="measure_card_empty">Guarda tus medidas o las de la persona para la que tejes.</string>
+</resources>

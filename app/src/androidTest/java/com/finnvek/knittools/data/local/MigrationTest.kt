@@ -31,6 +31,70 @@ class MigrationTest {
     private val latestVersion = KNITTOOLS_DATABASE_VERSION
 
     @Test
+    fun migrate34to35PreservesProjectAndLinkedCounter() {
+        val name = "migration-test-counter-settings"
+        helper.createDatabase(name, 34).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO counter_projects
+                    (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName, targetRows)
+                VALUES (1, 'Socks', 42, 3, 1, 'keep', 1000, 2000, '', 120)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO project_counters
+                    (projectId, name, count, stepSize, sortOrder, createdAt, linkedToMainCounter)
+                VALUES (1, 'Foot', 36, 2, 1, 1000, 1)
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 35, true, *allMigrations).use { db ->
+            db.query("SELECT count, secondaryCount, notes, targetRows, mainCounterName FROM counter_projects").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(42, it.getInt(0))
+                assertEquals(3, it.getInt(1))
+                assertEquals("keep", it.getString(2))
+                assertEquals(120, it.getInt(3))
+                assertTrue(it.isNull(4))
+            }
+            db
+                .query(
+                    "SELECT count, stepSize, linkedToMainCounter, target, unitType, customUnit FROM project_counters",
+                ).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(36, it.getInt(0))
+                    assertEquals(2, it.getInt(1))
+                    assertEquals(1, it.getInt(2))
+                    assertTrue(it.isNull(3) && it.isNull(4) && it.isNull(5))
+                }
+        }
+    }
+
+    @Test
+    fun migrate33to34PreservesExistingProjectsAndStartsWithNoCards() {
+        val name = "migration-test-measurements"
+        helper.createDatabase(name, 33).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO counter_projects
+                    (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName)
+                VALUES (1, 'Hat', 8, 0, 1, 'keep', 1000, 2000, '')
+                """.trimIndent(),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 34, true, *allMigrations).use { db ->
+            db.query("SELECT name, count, notes FROM counter_projects WHERE id = 1").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("Hat", it.getString(0))
+                assertEquals(8, it.getInt(1))
+                assertEquals("keep", it.getString(2))
+            }
+            db.query("SELECT * FROM measurement_cards").use { assertFalse(it.moveToFirst()) }
+        }
+    }
+
+    @Test
     fun migrate32to33PreservesPhotosWithoutGuessingAHistoryBoundary() {
         val name = "migration-test-photo-history"
         helper.createDatabase(name, 32).use { db ->

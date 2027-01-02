@@ -54,7 +54,7 @@ class ScrollableFormDialogTest {
             KnitToolsTheme {
                 if (showSheet) {
                     ModalBottomSheet(onDismissRequest = { showSheet = false }) {
-                        CounterListItem(counter, CounterItemActions({}, {}, {}, {}, {}))
+                        CounterListItem(counter, CounterItemActions({}, {}, { _, _ -> }, {}, {}))
                     }
                 } else {
                     StitchCountDialog(24, MainCounterLabelType.ROWS, {}, {})

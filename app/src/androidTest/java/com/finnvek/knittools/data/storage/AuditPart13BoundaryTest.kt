@@ -73,14 +73,14 @@ class AuditPart13BoundaryTest {
         val payload = File(context.noBackupFilesDir, UUID.randomUUID().toString()).apply { mkdirs() }
         val old =
             File(context.filesDir, "pattern_pdfs/0/old.pdf").apply {
-                parentFile!!.mkdirs()
+                requireNotNull(parentFile).mkdirs()
                 writeText("old bytes")
             }
         val files = BackupRestoreFiles(context, payload)
         repeat(2) { index ->
             val path = "files/${(index + 1).toString().repeat(64)}.bin"
             File(payload, path).apply {
-                parentFile!!.mkdirs()
+                requireNotNull(parentFile).mkdirs()
                 writeText("new bytes $index")
             }
             files.rebase("saved_patterns", mutableMapOf<String, JsonElement>("localPdfUri" to JsonPrimitive(path)))
@@ -95,7 +95,7 @@ class AuditPart13BoundaryTest {
             val (files, payload) = preparedFiles()
             val name = BackupRestoreFiles.JOURNAL + if (blockTemporary) ".tmp" else ""
             File(payload, "$name/blocker").apply {
-                parentFile!!.mkdirs()
+                requireNotNull(parentFile).mkdirs()
                 writeText("block")
             }
             assertNotNull(runCatching { files.journal(emptySet()) }.exceptionOrNull())
@@ -138,7 +138,7 @@ class AuditPart13BoundaryTest {
         check(old.delete())
         val blocker =
             File(old, "blocker").apply {
-                parentFile!!.mkdirs()
+                requireNotNull(parentFile).mkdirs()
                 writeText("prevent deletion")
             }
         val references = committed.map { it.toUri().toString() }.toSet()

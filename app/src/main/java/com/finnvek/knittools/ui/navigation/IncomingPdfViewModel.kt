@@ -16,6 +16,7 @@ import com.finnvek.knittools.data.remote.WebPdfDownloader
 import com.finnvek.knittools.data.storage.AppFileStorage
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
 import com.finnvek.knittools.data.storage.SHARED_FILE_PREFIX
+import com.finnvek.knittools.data.storage.withPickedPdfReadAccess
 import com.finnvek.knittools.di.ApplicationScope
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.CounterProject
@@ -119,6 +120,8 @@ class IncomingPdfViewModel
         val receiving: StateFlow<Boolean> = mutableReceiving.asStateFlow()
         internal val interruptedSourceUri: Uri?
             get() = savedStateHandle[KEY_SOURCE_URI]
+        internal val interruptedFromPicker: Boolean
+            get() = savedStateHandle[KEY_FROM_PICKER] ?: false
         val proAccessReady get() = proManager.initialStateReady
 
         val choices: StateFlow<IncomingPdfChoices?> =
@@ -156,14 +159,23 @@ class IncomingPdfViewModel
             pendingOutcomes.update { it + outcome }
         }
 
-        fun receive(uri: Uri) {
+        fun receive(
+            uri: Uri,
+            fromPicker: Boolean = false,
+        ) {
+            if (fromPicker && (uri.scheme != "content" || uri.authority.isNullOrBlank())) {
+                postOutcome(IncomingPdfOutcome.OpenFailed)
+                return
+            }
             if (!incomingReceiveActive.compareAndSet(false, true)) {
                 if (uri != interruptedSourceUri) postOutcome(IncomingPdfOutcome.OpenFailed)
                 return
             }
-            analytics.track(UsageEvent.PDF_IMPORT_STARTED, UsageDetail.SOURCE_SHARED)
+            val source = if (fromPicker) UsageDetail.SOURCE_FILE else UsageDetail.SOURCE_SHARED
+            analytics.track(UsageEvent.PDF_IMPORT_STARTED, source)
             val requestVersion = ++incomingRequestVersion
             savedStateHandle[KEY_SOURCE_URI] = uri
+            savedStateHandle[KEY_FROM_PICKER] = fromPicker
             mutableReceiving.value = true
             viewModelScope.launch {
                 try {
@@ -173,7 +185,13 @@ class IncomingPdfViewModel
                                 ?.substringAfterLast('/')
                                 ?.takeIf { it.endsWith(".pdf", ignoreCase = true) }
                             ?: context.getString(R.string.pattern_pdf_fallback_name)
-                    receiveCopy(uri, fileName, requestVersion)
+                    if (fromPicker) {
+                        withPickedPdfReadAccess(context, uri, ioDispatcher) {
+                            receiveCopy(uri, fileName, requestVersion, source)
+                        }
+                    } else {
+                        receiveCopy(uri, fileName, requestVersion, source)
+                    }
                 } finally {
                     finishReceiving()
                 }
@@ -239,6 +257,7 @@ class IncomingPdfViewModel
 
         private fun finishReceiving() {
             savedStateHandle.remove<Uri>(KEY_SOURCE_URI)
+            savedStateHandle.remove<Boolean>(KEY_FROM_PICKER)
             mutableReceiving.value = false
             incomingReceiveActive.set(false)
         }
@@ -247,7 +266,7 @@ class IncomingPdfViewModel
             uri: Uri,
             fileName: String,
             requestVersion: Long,
-            source: UsageDetail = UsageDetail.SOURCE_SHARED,
+            source: UsageDetail,
         ) {
             val copiedUri =
                 try {
@@ -256,6 +275,7 @@ class IncomingPdfViewModel
                         projectId = UNASSIGNED_PDF_DIRECTORY_ID,
                         sourceUri = uri,
                         fileName = fileName,
+                        fromPicker = source == UsageDetail.SOURCE_FILE,
                     )
                 } catch (cancellation: CancellationException) {
                     throw cancellation
@@ -452,9 +472,9 @@ class IncomingPdfViewModel
 
         override fun onCleared() {
             val pendingPdf = mutablePending.value ?: return
-            if (!mutableBusy.value && pendingPdf.localUri.substringAfterLast('/').startsWith(SHARED_FILE_PREFIX)) {
-                deleteUnusedCopy(pendingPdf)
-            }
+            if (mutableBusy.value) return
+            val shared = pendingPdf.localUri.substringAfterLast('/').startsWith(SHARED_FILE_PREFIX)
+            if (shared || pendingPdf.source == UsageDetail.SOURCE_FILE) deleteUnusedCopy(pendingPdf)
         }
 
         private fun deleteUnusedCopy(pdf: IncomingPdf?) {
@@ -489,12 +509,10 @@ class IncomingPdfViewModel
                 }.getOrDefault(false)
             if (!isStagedPdf) return null
             val source =
-                if (savedStateHandle.get<String>(KEY_ANALYTICS_SOURCE) ==
-                    UsageDetail.SOURCE_RAVELRY.name
-                ) {
-                    UsageDetail.SOURCE_RAVELRY
-                } else {
-                    UsageDetail.SOURCE_SHARED
+                when (savedStateHandle.get<String>(KEY_ANALYTICS_SOURCE)) {
+                    UsageDetail.SOURCE_RAVELRY.name -> UsageDetail.SOURCE_RAVELRY
+                    UsageDetail.SOURCE_FILE.name -> UsageDetail.SOURCE_FILE
+                    else -> UsageDetail.SOURCE_SHARED
                 }
             return IncomingPdf(localUri, name, source)
         }
@@ -508,5 +526,6 @@ class IncomingPdfViewModel
             const val KEY_NAME = "incoming_pdf_name"
             const val KEY_ANALYTICS_SOURCE = "incoming_pdf_analytics_source"
             const val KEY_SOURCE_URI = "incoming_pdf_source_uri"
+            const val KEY_FROM_PICKER = "incoming_pdf_from_picker"
         }
     }

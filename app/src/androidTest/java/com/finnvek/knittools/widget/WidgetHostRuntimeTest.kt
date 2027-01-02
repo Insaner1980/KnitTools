@@ -109,23 +109,27 @@ class WidgetHostRuntimeTest {
                             activity.setContentView(container)
                         }
 
-                        fun awaitVisibleCount(expected: String) {
+                        fun awaitVisibleCount(
+                            expected: String,
+                            onReady: (ComponentActivity) -> Unit = {},
+                        ) {
                             await {
                                 var found = false
-                                scenario.onActivity {
+                                scenario.onActivity { activity ->
                                     // RemoteViews can populate text before the first layout of the host.
                                     if (!view.isLaidOut || view.width <= 0 || view.height <= 0) return@onActivity
                                     found =
                                         descendants(view).filterIsInstance<TextView>().any {
                                             it.isShown && it.isLaidOut && it.text.toString() == expected
                                         }
+                                    // An asynchronous widget refresh can swap in the loading view between frames.
+                                    if (found) onReady(activity)
                                 }
                                 found
                             }
                         }
                         CounterWidgetState.syncAll(app, widgetData)
-                        awaitVisibleCount("0")
-                        scenario.onActivity { activity ->
+                        awaitVisibleCount("0") { activity ->
                             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                             view.draw(Canvas(bitmap))
                             File(activity.getExternalFilesDir(null), "widget-${width}x$height.png").outputStream().use {

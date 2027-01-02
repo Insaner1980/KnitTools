@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -78,7 +77,6 @@ import com.finnvek.knittools.domain.calculator.ProjectSetupItem
 import com.finnvek.knittools.domain.calculator.saturatingAdd
 import com.finnvek.knittools.domain.model.ActiveSessionRecoveryReason
 import com.finnvek.knittools.domain.model.MainCounterLabelType
-import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterDraft
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.domain.model.ProjectDocument
@@ -185,6 +183,7 @@ fun ProjectContentHost(
     setupVisitGeneration: Long? = null,
     openWorkSessionActions: Boolean = false,
     onWorkSessionActionsOpened: () -> Unit = {},
+    onSessionProjectSwitch: ((Long) -> Unit)? = null,
 ) {
     val viewModel = viewModelProvider()
     val onBack = actions.onBack
@@ -258,7 +257,8 @@ fun ProjectContentHost(
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
     var showAddReminder by rememberSaveable { mutableStateOf(false) }
     var editingReminder by rememberSaveable { mutableStateOf<RowReminder?>(null) }
-    var showAddCounter by rememberSaveable { mutableStateOf(false) }
+    // Avoimen lisäyslomakkeen tunniste, tai null kun lomake on kiinni.
+    var addCounterForm by rememberSaveable { mutableStateOf<String?>(null) }
     var addCounterInitialType by rememberSaveable { mutableStateOf(ProjectCounterType.COUNT_UP) }
     var showStitchDialog by rememberSaveable { mutableStateOf(false) }
     var enableStitchTrackingOnConfirm by rememberSaveable { mutableStateOf(false) }
@@ -330,7 +330,7 @@ fun ProjectContentHost(
         showRemindersSheet = false
         showAddReminder = false
         editingReminder = null
-        showAddCounter = false
+        addCounterForm = null
         addCounterInitialType = ProjectCounterType.COUNT_UP
         showStitchDialog = false
         enableStitchTrackingOnConfirm = false
@@ -367,7 +367,7 @@ fun ProjectContentHost(
         if (counterAccess != ProActionAccess.Unknown || state.canUseMultipleCounters) {
             requestCounterFeature(
                 hasAccess = counterAccess != ProActionAccess.Locked,
-                onOpenFeature = { showAddCounter = true },
+                onOpenFeature = { addCounterForm = newFormToken() },
                 onOpenUpgrade = { pendingProAction = PendingCounterProAction.OpenCounter },
             )
         }
@@ -498,12 +498,13 @@ fun ProjectContentHost(
             projectId = projectActionTargetId,
             enableStitchTrackingOnConfirm = enableStitchTrackingOnConfirm,
             editingReminder = editingReminder,
+            addCounterForm = addCounterForm,
             onBack = onBack,
             onHideAddReminder = {
                 showAddReminder = false
                 editingReminder = null
             },
-            onHideAddCounter = { showAddCounter = false },
+            onHideAddCounter = { addCounterForm = null },
             onHideResetDialog = { showResetDialog = false },
             onHideCompleteDialog = { showCompleteDialog = false },
             onHideDeleteDialog = { showDeleteDialog = false },
@@ -622,7 +623,7 @@ fun ProjectContentHost(
                 showAddReminder = showAddReminder,
                 editingReminder = editingReminder,
                 reminderLabel = MainCounterLabelSlot(state.mainCounterLabelType, state.mainCounterCustomLabel),
-                showAddCounter = showAddCounter && projectActionTargetId == state.projectId,
+                addCounterForm = addCounterForm.takeIf { projectActionTargetId == state.projectId },
                 initialCounterType = addCounterInitialType,
                 showResetDialog = showResetDialog && projectActionTargetId == state.projectId,
                 showCompleteDialog = showCompleteDialog && projectActionTargetId == state.projectId,
@@ -932,13 +933,22 @@ fun ProjectContentHost(
             )
         }
 
-    CounterCountersListSheetHost(
-        showSheet = showCountersListSheet,
-        projectCounters = state.projectCounters,
-        mainRowCount = state.counter.count,
-        actions = projectCountersActions,
-        onDismiss = { showCountersListSheet = false },
-    )
+    if (showCountersListSheet && state.countersLoadedProjectId == state.projectId) {
+        val editor by viewModel.counterEditor.collectAsStateWithLifecycle()
+        CounterManagementSheet(
+            state = state,
+            editor = editor,
+            onEditorChange = viewModel::setCounterEditor,
+            onEditMain = viewModel::editMainCounter,
+            onEditExtra = viewModel::editCountUp,
+            onRename = viewModel::renameProjectCounter,
+            onAdd = {
+                showCountersListSheet = false
+                requestAddCounter()
+            },
+            onDismiss = { showCountersListSheet = false },
+        )
+    }
 
     visibleNextStepEditor?.let { editor ->
         NextStepSheet(
@@ -993,6 +1003,9 @@ fun ProjectContentHost(
         contentErrorAt = System.nanoTime()
         Toast.makeText(context, genericErrorUnknown, Toast.LENGTH_LONG).show()
     }
+    CollectWithLifecycleEffect({ viewModel.projectCounterCreated }) { form ->
+        if (addCounterForm == form) addCounterForm = null
+    }
     val yarnSavedMessage = stringResource(R.string.saved_to_my_yarn_explanation)
     CollectWithLifecycleEffect({ viewModel.projectYarnSaved }) { projectId ->
         if (state.projectId == projectId) {
@@ -1031,12 +1044,15 @@ fun ProjectContentHost(
                 if (viewModel.uiState.value.projectId != promptProjectId) return@ProPromptSheet
                 when (action) {
                     PendingCounterProAction.OpenCounter -> {
-                        runForCurrentProject(dialogActionDependencies, viewModel) { showAddCounter = true }
+                        // Jo avoin lomake säilyttää luonnoksensa.
+                        runForCurrentProject(dialogActionDependencies, viewModel) {
+                            addCounterForm = addCounterForm ?: newFormToken()
+                        }
                     }
 
                     PendingCounterProAction.RetryCounter -> {
                         runForCurrentProject(dialogActionDependencies, viewModel) {
-                            if (retryAddProjectCounter()) showAddCounter = false
+                            retryAddProjectCounter(addCounterForm)
                         }
                     }
 
@@ -1107,10 +1123,13 @@ fun ProjectContentHost(
         val activeProjectName =
             state.projects.firstOrNull { it.id == conflict.activeSession.projectId }?.name
                 ?: stringResource(R.string.work_session_another_project)
+        val switchProject = onSessionProjectSwitch ?: viewModel::selectProjectById
         SessionStartConflictDialog(
             activeProjectName = activeProjectName,
-            onReturnToActive = viewModel::returnToActiveSessionProject,
-            onSaveAndStart = { viewModel.resolveSessionStartConflict(saveCurrent = true) },
+            onReturnToActive = { viewModel.returnToActiveSessionProject(switchProject) },
+            onSaveAndStart = {
+                viewModel.resolveSessionStartConflict(saveCurrent = true, onSwitchProject = switchProject)
+            },
             onDiscardAndStart = { viewModel.resolveSessionStartConflict(saveCurrent = false) },
             onCancel = viewModel::cancelSessionStartConflict,
         )
@@ -1169,7 +1188,7 @@ fun ProjectContentHost(
             showRemindersSheet,
             showAddReminder,
             editingReminder != null,
-            showAddCounter,
+            addCounterForm != null,
             showStitchDialog,
             showPatternPicker,
             pendingWebPatternId != null,
@@ -1751,24 +1770,6 @@ internal fun parseRecoveryDurationSeconds(
 }
 
 @Composable
-private fun CounterCountersListSheetHost(
-    showSheet: Boolean,
-    projectCounters: List<ProjectCounter>,
-    mainRowCount: Int,
-    actions: ProjectCountersSectionActions,
-    onDismiss: () -> Unit,
-) {
-    if (showSheet) {
-        CountersListSheet(
-            projectCounters = projectCounters,
-            mainRowCount = mainRowCount,
-            actions = actions,
-            onDismiss = onDismiss,
-        )
-    }
-}
-
-@Composable
 private fun TriggerAlertHaptic(
     alertId: Long?,
     hasActiveAlert: Boolean,
@@ -1784,7 +1785,7 @@ data class CounterDialogState(
     val showAddReminder: Boolean,
     val editingReminder: RowReminder?,
     val reminderLabel: MainCounterLabelSlot = MainCounterLabelSlot(MainCounterLabelType.ROWS),
-    val showAddCounter: Boolean,
+    val addCounterForm: String?,
     val showResetDialog: Boolean,
     val showCompleteDialog: Boolean,
     val showDeleteDialog: Boolean,
@@ -1825,15 +1826,18 @@ private fun CounterScreenDialogs(
             onDismiss = actions.onAddReminderDismiss,
         )
     }
-    if (state.showAddCounter) {
-        AddCounterDialog(
-            onSave = actions.onAddCounterSave,
-            onDismiss = actions.onAddCounterDismiss,
-            proState = state.proState,
-            proAccessReady = state.proAccessReady,
-            onProRequired = onCounterTypeProRequired,
-            initialCounterType = state.initialCounterType,
-        )
+    state.addCounterForm?.let { form ->
+        key(form) {
+            AddCounterDialog(
+                onSave = actions.onAddCounterSave,
+                onDismiss = actions.onAddCounterDismiss,
+                proState = state.proState,
+                proAccessReady = state.proAccessReady,
+                onProRequired = onCounterTypeProRequired,
+                initialCounterType = state.initialCounterType,
+                defaultUnit = state.reminderLabel,
+            )
+        }
     }
     if (state.showResetDialog) {
         ConfirmationDialog(
@@ -2136,6 +2140,7 @@ private data class CounterDialogActionDependencies(
     val projectId: Long?,
     val enableStitchTrackingOnConfirm: Boolean,
     val editingReminder: RowReminder?,
+    val addCounterForm: String?,
     val onBack: () -> Unit,
     val onHideAddReminder: () -> Unit,
     val onHideAddCounter: () -> Unit,
@@ -2152,52 +2157,6 @@ private data class CounterTopBarActionDependencies(
     val onShowProjectActions: () -> Unit,
     val onOpenOverview: () -> Unit,
 )
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CountersListSheet(
-    projectCounters: List<ProjectCounter>,
-    mainRowCount: Int,
-    actions: ProjectCountersSectionActions,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberExpandedModalSheetState()
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            SheetTitle(text = stringResource(R.string.counters_list_title))
-            if (projectCounters.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.counters_list_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                projectCounters.forEach { counter ->
-                    key(counter.id) {
-                        ProjectCounterWorkspaceItem(
-                            counter = counter,
-                            mainRowCount = mainRowCount,
-                            actions = actions,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -2377,9 +2336,7 @@ private fun saveProjectCounter(
 ) {
     runForCurrentProject(dependencies, viewModel) {
         if (projectCounterCreationInFlight) return@runForCurrentProject
-        if (addProjectCounter(draft)) {
-            dependencies.onHideAddCounter()
-        } else {
+        if (!addProjectCounter(draft, dependencies.addCounterForm)) {
             dependencies.onCounterProRequired()
         }
     }

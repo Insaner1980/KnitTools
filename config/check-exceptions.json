@@ -21,7 +21,7 @@
       "tool": "mobsfscan",
       "rule": "android_kotlin_sql_raw_query",
       "scope": "Fixed and parameterized Room SQL in CounterUndoIntegrityRoomTest.kt",
-      "reason": "The exact matches exercise rollback using triggers selected from fixed test constants and update timestamps with bound parameters. No untrusted input reaches SQL.",
+      "reason": "The exact matches exercise rollback using triggers selected from fixed test constants and update timestamps, undo history and reading-line fixtures using bound values or fixed test literals. No untrusted input reaches SQL.",
       "owner": "project-maintainers",
       "added": "2026-11-08",
       "expires": "2027-11-30",
@@ -32,7 +32,10 @@
       "findingSelectors": [
         "sql.execSQL( \"CREATE TRIGGER reject_counter_write BEFORE $target BEGIN SELECT RAISE(ABORT, 'counter undo test'); END\", )",
         "sql.execSQL(\"DROP TRIGGER reject_counter_write\")",
-        "database.openHelper.writableDatabase.execSQL( \"UPDATE counter_history SET timestamp = ? WHERE id = ?\", arrayOf(timestamp, latest), )"
+        "database.openHelper.writableDatabase.execSQL( \"UPDATE counter_history SET timestamp = ? WHERE id = ?\", arrayOf(timestamp, latest), )",
+        "database.openHelper.writableDatabase.execSQL( \"UPDATE project_documents SET readingLineYFraction = 0.3, readingLineFollowCurrentRow = 0\", )",
+        "database.openHelper.writableDatabase.execSQL( \"UPDATE counter_history SET linkedCounterDeltasJson = ? WHERE projectId = ?\", arrayOf<Any>(legacy, id), )",
+        "database.openHelper.writableDatabase.execSQL(\"UPDATE project_documents SET $values\")"
       ]
     },
     {
@@ -444,7 +447,12 @@
         "db.openHelper.writableDatabase.execSQL(\"UPDATE project_yarn_notes SET savedYarnCardId = 999\")",
         "db.openHelper.writableDatabase.execSQL(\"DELETE FROM project_counters\")",
         "sql.execSQL( \"INSERT INTO `$table` (${columns.joinToString( \",\", ) { \"`${it.name}`\" }}) VALUES (${columns.joinToString(\",\") { \"?\" }})\", values.toTypedArray(), )",
-        "sql.execSQL( \"UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, \" + \"linkedCounterDeltasJson = ?, sessionUndoJson = ?\", arrayOf( LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId), CounterSessionUndo.outsideSessionSnapshot, ), )"
+        "sql.execSQL( \"UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, \" + \"linkedCounterDeltasJson = ?, sessionUndoJson = ?\", arrayOf( LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId), CounterSessionUndo.outsideSessionSnapshot, ), )",
+        "sql.execSQL( \"UPDATE counter_projects SET mainCounterName = 'Sock 1', mainCounterLabelType = 'ROUNDS', targetRows = 120\", )",
+        "sql.execSQL( \"UPDATE project_counters SET name = 'Sock 2', count = 36, target = 120, unitType = 'CUSTOM', \" + \"customUnit = 'Motifs', counterType = 'COUNT_UP', linkedToMainCounter = 0\", )",
+        "sql.execSQL(\"UPDATE counter_projects SET mainCounterName = NULL\")",
+        "sql.execSQL(\"UPDATE project_counters SET target = NULL, customUnit = NULL\")",
+        "sql.execSQL( \"UPDATE counter_history SET action = 'correction', previousValue = 7, newValue = 0, \" + \"linkedCounterDeltasJson = ?, sessionUndoJson = ?\", arrayOf( LinkedCounterDeltas.encode(mapOf(oldCounterId to -2), oldPhotoId, line), CounterSessionUndo.outsideSessionSnapshot, ), )"
       ]
     },
     {
@@ -1399,7 +1407,10 @@
         "db.execSQL( \"\"\" INSERT INTO counter_projects ( id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt ) VALUES (2, 'New project', 0, 0, 1, '', 3000, 3000) \"\"\".trimIndent(), )",
         "db.execSQL( \"\"\" INSERT INTO saved_patterns ( source, name, designerName, availability, originalUrl, canonicalUrl, isAvailableOffline, savedAt, updatedAt ) VALUES ('OTHER', 'New pattern', '', 'unknown', '', '', 0, 5000, 5000) \"\"\".trimIndent(), )",
         "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName) VALUES (1, 'Cowl', 86, 2, 1, 'Private notes', 1000, 2000, 'Sleeve') \"\"\".trimIndent(), )",
-        "db.execSQL( \"\"\" INSERT INTO row_reminders (id, projectId, targetRow, message, isCompleted, createdAt) VALUES (1, 1, 86, 'Measure', 0, 1000) \"\"\".trimIndent(), )"
+        "db.execSQL( \"\"\" INSERT INTO row_reminders (id, projectId, targetRow, message, isCompleted, createdAt) VALUES (1, 1, 86, 'Measure', 0, 1000) \"\"\".trimIndent(), )",
+        "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName, targetRows) VALUES (1, 'Socks', 42, 3, 1, 'keep', 1000, 2000, '', 120) \"\"\".trimIndent(), )",
+        "db.execSQL( \"\"\" INSERT INTO project_counters (projectId, name, count, stepSize, sortOrder, createdAt, linkedToMainCounter) VALUES (1, 'Foot', 36, 2, 1, 1000, 1) \"\"\".trimIndent(), )",
+        "db.execSQL( \"\"\" INSERT INTO counter_projects (id, name, count, secondaryCount, stepSize, notes, createdAt, updatedAt, sectionName) VALUES (1, 'Hat', 8, 0, 1, 'keep', 1000, 2000, '') \"\"\".trimIndent(), )"
       ]
     },
     {
@@ -1839,7 +1850,12 @@
         "db.execSQL( \"\"\" UPDATE sqlite_sequence SET seq = MAX(seq, COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'saved_patterns'), 0)) WHERE name = 'saved_patterns_new' \"\"\".trimIndent(), )",
         "db.execSQL(\"DROP TABLE `saved_patterns`\")",
         "db.execSQL(\"ALTER TABLE `saved_patterns_new` RENAME TO `saved_patterns`\")",
-        "db.execSQL(\"ALTER TABLE counter_projects ADD COLUMN nextStep TEXT\")"
+        "db.execSQL(\"ALTER TABLE counter_projects ADD COLUMN nextStep TEXT\")",
+        "db.execSQL( \"CREATE TABLE IF NOT EXISTS measurement_cards \" + \"(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, cardJson TEXT NOT NULL)\", )",
+        "db.execSQL(\"ALTER TABLE counter_projects ADD COLUMN mainCounterName TEXT\")",
+        "db.execSQL(\"ALTER TABLE project_counters ADD COLUMN target INTEGER\")",
+        "db.execSQL(\"ALTER TABLE project_counters ADD COLUMN unitType TEXT\")",
+        "db.execSQL(\"ALTER TABLE project_counters ADD COLUMN customUnit TEXT\")"
       ]
     },
     {

@@ -49,7 +49,8 @@
     <string name="library_title">Bibliotek</string>
     <string name="saved_patterns_title">Gemte opskrifter</string>
     <string name="empty_saved_patterns_title">Ingen gemte opskrifter endnu</string>
-    <string name="empty_saved_patterns_body">Gem et link til en opskrift her. PDF-filer, som du føjer til projekter eller åbner med KnitTools, vises også her.</string>
+    <string name="empty_saved_patterns_body">Importér en PDF eller gem et link til en opskrift på nettet. Du behøver ikke et projekt.</string>
+    <string name="library_choose_pdf_file">Vælg PDF-fil</string>
     <string name="my_yarn_title">Mit garn</string>
     <string name="empty_my_yarn_title">Intet garn gemt endnu</string>
     <string name="empty_my_yarn_body">Gem garn med farve og farveparti, og knyt det derefter til et projekt.</string>
@@ -666,6 +667,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Tællere</string>
     <string name="add_counter">Tilføj tæller</string>
+    <string name="counter_main_role">Hovedtæller</string>
+    <string name="edit_main_counter">Rediger hovedtæller</string>
+    <string name="edit_count_up">Rediger tæller</string>
+    <string name="edit_counter_named">Rediger %1$s</string>
+    <string name="counter_counting_unit">Tælleenhed</string>
+    <string name="counter_start_value">Startværdi</string>
+    <string name="counter_current_value">Aktuel værdi</string>
+    <string name="counter_optional_target">Mål (valgfrit)</string>
+    <string name="counter_independent">Uafhængig</string>
+    <string name="counter_linked_status">Sammenkædet</string>
+    <string name="counter_no_unit">Ingen enhed</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Tælleren er blevet ændret et andet sted. Den viser nu %1$s. Gem igen for at erstatte den med værdierne i denne formular.</string>
     <string name="counter_name">Navn</string>
     <string name="counter_name_hint">f.eks. Udtagninger på ærmet</string>
     <string name="count_up">Tæl op</string>
@@ -692,7 +706,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Tag billede</string>
     <string name="progress_photos">Fremdriftsbilleder</string>
-    <string name="counters_list_empty">Ingen ekstra tællere</string>
     <string name="photo_count_label_format">Værdi %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tryk på et billede for at åbne det. Så kan du dele eller slette det.</string>
@@ -760,7 +773,6 @@
     <string name="project_content_yarn">Garn</string>
     <string name="project_content_notes">Noter</string>
     <string name="project_content_photos">Fotos</string>
-    <string name="extra_counters_title">Ekstra tællere</string>
     <string name="counter_repeat_label">Gentagelse</string>
     <string name="counters_list_title">Tællere</string>
 

@@ -49,7 +49,8 @@
     <string name="library_title">Libreria</string>
     <string name="saved_patterns_title">Modelli salvati</string>
     <string name="empty_saved_patterns_title">Nessun modello salvato</string>
-    <string name="empty_saved_patterns_body">Salva qui un link a un modello. Qui trovi anche i PDF allegati ai progetti o aperti con KnitTools.</string>
+    <string name="empty_saved_patterns_body">Importa un PDF oppure salva un link a un modello online. Non serve un progetto.</string>
+    <string name="library_choose_pdf_file">Scegli file PDF</string>
     <string name="my_yarn_title">Il mio filato</string>
     <string name="empty_my_yarn_title">Nessun filato salvato</string>
     <string name="empty_my_yarn_body">Salva il filato con il suo colore e bagno di tintura, poi collegalo a qualsiasi progetto.</string>
@@ -684,6 +685,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Contatori</string>
     <string name="add_counter">Aggiungi contatore</string>
+    <string name="counter_main_role">Contatore principale</string>
+    <string name="edit_main_counter">Modifica contatore principale</string>
+    <string name="edit_count_up">Modifica contatore</string>
+    <string name="edit_counter_named">Modifica %1$s</string>
+    <string name="counter_counting_unit">Unità di conteggio</string>
+    <string name="counter_start_value">Valore iniziale</string>
+    <string name="counter_current_value">Valore attuale</string>
+    <string name="counter_optional_target">Obiettivo (facoltativo)</string>
+    <string name="counter_independent">Indipendente</string>
+    <string name="counter_linked_status">Collegato</string>
+    <string name="counter_no_unit">Nessuna unità</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Questo contatore è stato modificato altrove. Ora mostra %1$s. Salva di nuovo per sostituirlo con i valori di questo modulo.</string>
     <string name="counter_name">Nome</string>
     <string name="counter_name_hint">es. Aumenti manica</string>
     <string name="count_up">Conta in aumento</string>
@@ -710,7 +724,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Scatta foto</string>
     <string name="progress_photos">Foto di avanzamento</string>
-    <string name="counters_list_empty">Nessun contatore aggiuntivo</string>
     <string name="photo_count_label_format">Valore %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tocca una foto per aprirla. Poi puoi condividerla o eliminarla.</string>
@@ -781,7 +794,6 @@
     <string name="project_content_yarn">Filato</string>
     <string name="project_content_notes">Note</string>
     <string name="project_content_photos">Foto</string>
-    <string name="extra_counters_title">Contatori aggiuntivi</string>
     <string name="counter_repeat_label">Ripetizioni</string>
     <string name="counters_list_title">Contatori</string>
 

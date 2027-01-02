@@ -12,7 +12,7 @@ KnitTools is a local-first Android workspace for knitting, crochet and other cra
 | App version | `1.0.0`. The Gradle default is `versionCode = 6`. Play bundles take their version code from `-Pknittools.versionCode=N`. The default does not identify a distributed build. |
 | Android support and build | Minimum API 29, target API 37, compile SDK 37.2, Build Tools 37.0.0 |
 | Modules | `:app` and `:baselineprofile` |
-| Room | Version 33, 20 tables, 221 columns, exported versions 1–33 |
+| Room | Version 35, 21 tables, 227 columns, exported versions 1–35 |
 | App languages | [14 languages](#localization) for both the app and guide. System follows the device language. |
 | Main application sources | 494 Kotlin files in `app/src/main`. Variant code includes one in `debug`, five in `debugShared` and four in `release` |
 | Test sources | 406 Kotlin and one Java file in `test`, two Kotlin files in `testDebug`, two in `sharedTest`, 244 Kotlin and two Java files in `androidTest` |
@@ -441,11 +441,11 @@ The ViewModel serializes saves with a mutex and returns its save Job to the shee
 
 The compact legacy secondary counter belongs to `counter_projects.secondaryCount`. It is not a named extra counter and must not be copied into `project_counters`. Its monotonic `secondaryCounterUsed` flag preserves use after trial/Pro ends.
 
-Named extra counters are project-owned rows with a positive step, order and typed configuration. Add Counter validates a trimmed nonblank name of at most 50 Kotlin string units, a nonnegative count and valid type-specific fields. Existing item menus expose rename, reset and delete. Do not infer a general edit-type/edit-step workflow from persisted fields or a historical “Add/Edit” description.
+Named extra counters are project-owned rows with a positive step, order and typed configuration. Add Counter validates a trimmed nonblank name of at most 50 Kotlin string units, a nonnegative count and valid type-specific fields. Existing item menus expose rename, reset and delete. Counters lists the main counter first, followed by every visible named counter. The main name is optional and separate from its unit. Count-up edits can change the name, value, target, unit, step and link without changing the counter type.
 
 | Type | Persisted configuration and current behavior |
 | --- | --- |
-| `COUNT_UP` | Ordinary bounded step counter; irrelevant repeat/shaping fields are cleared |
+| `COUNT_UP` | The optional target is informational. Counting continues past it. Repeat and shaping fields are cleared. |
 | `REPEATING` | Positive `repeatAt`; direct increment wraps `(count + step) % repeatAt` when the threshold is reached |
 | `SHAPING` | Nonnegative starting stitches, signed stitch change, positive `shapeEveryN`; the counter increments normally and the display shows its cadence cycle |
 | `REPEAT_SECTION` | Positive start row, inclusive end at/after start, positive repeat total; position is derived from main rows and cannot be linked as a delta counter |
@@ -530,7 +530,9 @@ Native writers cap completed sessions at 100,000; the check and insertion occur 
 
 ### Library, patterns, and project documents
 
-**Library.** The hub leads to Saved Patterns, My Yarn, and All Photos. Library state is independent of the Projects folder filter. Saved Patterns includes local PDFs, retained Ravelry metadata, and user-added website links. A saved item can be attached through a project picker that includes active and completed projects.
+**Library.** The hub leads to Saved Patterns, My Yarn, All Photos, and Measurement Cards. Library state is independent of the Projects folder filter. Saved Patterns includes local PDFs, retained Ravelry metadata, and user-added website links. A saved item can be attached through a project picker that includes active and completed projects.
+
+**Measurement Cards.** Each person has a name, optional clothing and shoe sizes, six optional body measurements, custom measurements and notes. Lengths use millimetres internally. Switching between centimetres and inches changes the display without rounding the stored values.
 
 **Saved Pattern identity.** The existing `saved_patterns` row uses `SavedPatternSource` (`Ravelry`, `LocalFile`, `WebLink`, `Other`, `Unknown`) and nullable source fields. Source enum definitions live in `domain/model/SavedPattern.kt`. Persisted fields are `ravelryPatternId`, original/canonical URL, local PDF URI, offline availability, update/sync timestamps, and `PatternAvailability` (`free`, `paid`, `unknown`). Compatibility getters such as `ravelryId` do not justify restoring integer-zero or old URL sentinels in storage.
 
@@ -1013,6 +1015,7 @@ A WebView session is not encrypted app-managed OAuth token storage. No native pa
 | `PATTERN_CAMERA_SCAN` | Camera and gallery photo-to-PDF creation; name is internal, user copy says photo/PDF |
 | `INSIGHTS_CHARTS` | Activity chart, All Time project fabric and completion timeline. Basic totals, eligible minutes per row and completion history remain free. |
 | `STREAK` | Current/best streak access |
+| `UNLIMITED_MEASUREMENT_CARDS` | The first card is free. Pro or an active trial allows additional cards. Existing cards remain readable, editable and deletable. |
 | `UNLIMITED_YARN` | New Library yarn-card creation; no numeric free-card allowance |
 
 Ordinary main counting, saved session time, [eligible row totals and pace](#working-pace-and-recorded-units), basic completion data, folders, web-pattern metadata, project usage, PDF import/reading, bookmarks, and local backup are not globally hidden behind Pro. Annotation code inspected here has no separate annotation Pro gate.
@@ -1124,13 +1127,13 @@ Contextual prompts retain pending user actions so that a successful trial activa
 
 [BackupScreen.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupScreen.kt) and [BackupViewModel.kt](app/src/main/java/com/finnvek/knittools/ui/screens/backup/BackupViewModel.kt) expose user-selected SAF export and import preview. Confirmed restore **replaces all current project data**; it is not a merge. Preview/confirmation state is separate from a live mutation.
 
-[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2 (version 2 when distinct PDF sources share a content path), schema 33 on new exports, `manifest.json`, 18 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
+[BackupRepository.kt](app/src/main/java/com/finnvek/knittools/repository/BackupRepository.kt) coordinates [data/backup](app/src/main/java/com/finnvek/knittools/data/backup). A `.knittools-backup` file is an `application/octet-stream` ZIP with format version 1, data version 1 or 2 (version 2 when distinct PDF sources share a content path), schema 35 on new exports, `manifest.json`, 19 `tables/<table>.jsonl` streams and content-addressed `files/<sha256>.bin` entries. The table format uses ordered column headers and arrays of primitive values.
 
-The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–33**. Archives from before schema 31 can lack `counterUnit` in both active and completed sessions. Those units remain unknown after restore. A pre-32 project can omit `nextStep`, which restores as null. Photos from earlier versions retain a null history boundary. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
+The manifest records format, data and schema versions, creation time, informational app version and bounded path/size/hash metadata. The reader accepts **format 1, data versions 1–2 and Room schemas 25–35**. Backups made before schema 34 restore with an empty measurement card list. Archives from before schema 31 can lack `counterUnit` in both active and completed sessions. Those units remain unknown after restore. A pre-32 project can omit `nextStep`, which restores as null. Photos from earlier versions retain a null history boundary. Old history headers may omit linked-counter and session-undo snapshots. Preflight checks archive structure, inventory, hashes and row data using a shadow Room database before replacement. Archives are unencrypted and unauthenticated. Anyone with access to the archive can read the included user content.
 
 For a correction, [BackupIdentityMap](app/src/main/java/com/finnvek/knittools/data/backup/BackupIdentityMap.kt) translates the photo reference separately from the linked counters. If there is no replacement photo ID the optional reference is omitted. Blank imported `nextStep` text becomes null. The [private chart editor](#colourwork-chart-editor-in-development) has a separate experimental extension. Its newer backup data versions are outside this reader’s accepted range.
 
-Included: 18 of the 20 tables, durable referenced PDFs, progress photos and yarn photos, relationships, annotation payloads, mappings/bookmarks, folders/usage/completions, and active-session recovery state. Excluded: onboarding draft and ordinary project creation receipts, preferences/language/theme/consent, trial/Play state, credentials/WebView cookies, widget configurations/launch tokens, caches/pending capture sessions, diagnostics, and raw SQLite files. Destination settings remain destination-owned.
+Included: 19 of the 21 tables, measurement cards, durable referenced PDFs, progress photos and yarn photos, relationships, annotation payloads, mappings/bookmarks, folders/usage/completions, and active-session recovery state. Excluded: onboarding draft and ordinary project creation receipts, preferences/language/theme/consent, trial/Play state, credentials/WebView cookies, widget configurations/launch tokens, caches/pending capture sessions, diagnostics, and raw SQLite files. Destination settings remain destination-owned.
 
 A normal export uses data version 1. When distinct source PDFs have identical bytes, the export uses version 2 to retain both logical files while storing the payload once. The first source uses the plain hash path and additional sources use bounded copy numbers such as `files/<sha256>.bin#2` in the table data. A shared source reuses its reference. The suffix names a restored PDF copy and never creates a ZIP entry or photo reference.
 
@@ -1148,7 +1151,7 @@ A normal export uses data version 1. When distinct source PDFs have identical by
 | Durable files count / aggregate | 2,000 / 448 MiB |
 | Identity mapping entries | 100,000 per table / 150,000 total |
 | Manifest | 512 KiB |
-| ZIP entries | 2,019 |
+| ZIP entries | 2,020 |
 | Free-space reserve | 32 MiB, in addition to required staging/publication bytes |
 
 Limits are admission/streaming checks, not promises that every device can complete a maximum-sized backup. Native session writer and backup reader share the session ceiling. Validation checks trusted column headers, scalar types, nullability, bounded integers/booleans, foreign keys, folder names/normalization, yarn-ID lists, annotation payload/page budgets, file inventory and production Room constraints. Soft/embedded identities are resolved or reserved during rebasing. Do not infer that every possible semantic enum/string value is independently validated merely because SQLite import succeeds.
@@ -1241,6 +1244,7 @@ A successful export is a validated local archive followed by a completed provide
 | `my_yarn_from_estimator` | Tools | Yarn Estimator’s Add Yarn action opens My Yarn with the add flow requested on entry. This instance uses the Tools graph’s LibraryViewModel. |
 | `yarn_card_detail/{cardId}` | Library; required Long | Observed card through Library parent state |
 | `all_photos` | Library | Project-filtered photo list/selection |
+| `measurement_cards` | Library | Personal measurements, detail and editor |
 | `tools` | Tools | Calculator and Ravelry launcher |
 | `increase_decrease` | Tools | Increase/decrease tool |
 | `cast_on` | Tools | Cast-on tool |
@@ -1305,7 +1309,7 @@ Successful attachment/new-project creation emits `OpenProject`; successful Libra
 
 ### Route contracts and transient presentation
 
-The inventory has 33 distinct leaf route templates plus five top-level graph routes. Gauge, Session History, the guide root and guide topics each have registrations in two graphs. Onboarding and startup database recovery are presented outside the ordinary graph. A route string is not necessarily a public Android deep link. The manifest declares launcher/text/PDF intents and no browsable native OAuth/app-link route.
+The inventory has 34 distinct leaf route templates plus five top-level graph routes. Gauge, Session History, the guide root and guide topics each have registrations in two graphs. Onboarding and startup database recovery are presented outside the ordinary graph. A route string is not necessarily a public Android deep link. The manifest declares launcher/text/PDF intents and no browsable native OAuth/app-link route.
 
 | Parameter | Validation / default |
 | --- | --- |
@@ -1433,7 +1437,7 @@ Counter images (`counter_plus_button.webp`, `counter_minus_button.webp`, `counte
 - Plain confirmations use `ConfirmationDialog`; destructive delete/replace selects destructive styling. Custom AlertDialog remains for forms/multiple choices. `CancelButton` is always neutral; Material-dialog confirm actions are text buttons.
 - `RowOverflowMenu` holds applicable row actions; completed session rows offer Delete only. `SelectionActionBar` is one low row of text actions with red delete. `ProjectFilterPill` / `FilterMenuItem` are shared by Insights and Library Photos. FilterChip is restricted to the PDF annotation palette.
 - Project cards use `ProjectCard` in a shaped Surface, with thumbnail, two-line name, optional section/pattern line, progress/completion/session state, and selection. They open overview and contain no counter button. `ContinueProjectCard` is the shared working-entry card. The old cardless `ProjectListItem` description is obsolete.
-- Counter's measured hero includes the count, step/Undo, image controls and the Start/active-session strip. The strip is text with an action and uses measured space during the layout choice. Target, secondary and stitch controls move below the hero when space is limited. Project content, extra counters and reminder surfaces follow in the list. `ProjectContentHost(overview = true)` uses the overview sections and shared Continue card.
+- Counter's measured hero includes the count, step/Undo, image controls and the Start/active-session strip. The strip is text with an action and uses measured space during the layout choice. Target, secondary and stitch controls move below the hero when space is limited. Named extra counters precede Next step and project content. `ProjectContentHost(overview = true)` uses the overview sections and shared Continue card.
 - Library is a destination hub with focused lists/details, not a Projects-folder view. My Yarn places status under the name and usage actions inside the card. Tools uses calculator input/result components and text actions such as Choose from My Yarn. Gauge choices and Size Chart categories use `SegmentedToggle`.
 - Insights uses range/project filters, hero, compact stats/trend, chart, completion data, and activity fabric according to available data. Settings is divided into General, Pro, Data, and Info; backup belongs to Data. Notes has only the Notes top-bar title. PDF labels are cleaned by `PatternDisplayNames`.
 
@@ -1474,7 +1478,7 @@ The markup palette uses the shared Form-width cap. The project PDF bottom bar me
 | Onboarding | Welcome → Craft → Needs → Counter → Toolbox → Project → Ready → Price | Persisted draft and transactional creation receipt; shared illustrations/forms/price sections; explicit free exit |
 | Projects | Folder title selector, Continue hero, active/completed sections, tonal `ProjectCard` list/grid, New Project image pill and optional backup notice | SQL ordering, measured grid/add placement and selection use the same project rows. Backup visibility uses the unfiltered project set |
 | Project overview | Transparent top bar, latest photo or 96 dp fabric placeholder, name/status, Continue card, hairline sections | Photo hero 210 dp; project name is not uppercased; menu owns lifecycle/manage actions |
-| Counter | Session strip, fitted main count, image plus/minus, Undo and central ×N step editor, Next step and an optional primary PDF shortcut. Supporting controls can move below the hero | Count feedback stays with the hero. Five content tiles, extra counters and reminder surfaces follow |
+| Counter | Session strip, fitted main count, image plus/minus, Undo and central ×N step editor, Next step and an optional primary PDF shortcut. Supporting controls can move below the hero | Count feedback stays with the hero. Extra counters precede Next step and the five content tiles |
 | Saved Pattern detail | Name/designer, one primary open action, source and project sections, edit/delete overflow | PDF, web and retained Ravelry data choose actions according to actual file/source state |
 | Yarn detail | Fitted photo preview or Add action, separate Change action, name, status segments, large quantity with steppers, hairline information sections | Title appears after name scrolls away; imported weight text remains editable |
 | Library / Tools | Accent-title `HubListItem` cards; Library separates My Collection and Reference | Tools has five current entries; its historical `HomeScreen` name is not the app's start route |
@@ -1586,13 +1590,14 @@ Expected validation/missing/stale/feature failures use typed result models. Read
 
 ### Room ownership and constraints
 
-[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 33 and 20 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–33 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 33's identity hash is `114d7b83706cbe1f281aa45af661d560`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows. Schema 31 adds nullable counter units to active and saved sessions. Schema 32 adds the optional project `nextStep`. Schema 33 adds the counter history boundary captured with a progress photo.
+[KnitToolsDatabase.kt](app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt) declares schema 35 and 21 entities. [DatabaseModule.kt](app/src/main/java/com/finnvek/knittools/di/DatabaseModule.kt) opens `knittools.db`, registers every manual migration plus Room auto-migrations, and installs constraints. Destructive fallback is not configured. Exported JSON schemas 1–35 are available in [app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase](app/schemas/com.finnvek.knittools.data.local.KnitToolsDatabase). Version 33's identity hash is `114d7b83706cbe1f281aa45af661d560`. Schema 29 adds `project_creation_receipts` (`MIGRATION_28_29`). Schema 30 allows a missing designer on saved patterns and clears localized placeholders from imported PDF rows. Schema 31 adds nullable counter units to active and saved sessions. Schema 32 adds the optional project `nextStep`. Schema 33 adds the counter history boundary captured with a progress photo.
 
 | Table | Entity / DAO | Canonical writer / meaning |
 | --- | --- | --- |
 | `counter_projects` | `CounterProjectEntity` / `CounterProjectDao` | `CounterRepository`; project lifecycle, main/secondary/stitch counts, notes, compatibility reader fields |
 | `counter_history` | `CounterHistoryEntity` / `CounterProjectDao` | Main-counter transaction and validated Undo |
 | `yarn_cards` | `YarnCardEntity` / `YarnCardDao` | `YarnCardRepository`; stash metadata/quantity, photo and reciprocal links |
+| `measurement_cards` | `MeasurementCardEntity` / `MeasurementCardDao` | `MeasurementCardRepository` stores local measurements independently of projects |
 | `sessions` | `SessionEntity` / `SessionDao` | `CounterRepository`; completed exact session records |
 | `active_sessions` | `ActiveSessionEntity` / `SessionDao` | `CounterRepository`; one active session, timing/recovery/token anchors |
 | `row_reminders` | `RowReminderEntity` / `RowReminderDao` | `ReminderRepository`; project in-app reminders |
@@ -1668,6 +1673,7 @@ Primary key: `id` (auto-generated).
 | `currentStitch` | INTEGER | No | `0` |
 | `targetRows` | INTEGER | Yes | `NULL` |
 | `nextStep` | TEXT | Yes | — |
+| `mainCounterName` | TEXT | Yes | — |
 
 Indexes: `index_counter_projects_linkedPatternId` (`linkedPatternId`).
 
@@ -1837,6 +1843,9 @@ Primary key: `id` (auto-generated).
 | `totalRepeats` | INTEGER | Yes | `NULL` |
 | `currentRepeat` | INTEGER | Yes | `NULL` |
 | `linkedToMainCounter` | INTEGER | No | `0` |
+| `target` | INTEGER | Yes | — |
+| `unitType` | TEXT | Yes | — |
+| `customUnit` | TEXT | Yes | — |
 
 Indexes: `index_project_counters_projectId` (`projectId`).
 
@@ -2068,9 +2077,18 @@ Primary key is `attemptId` (TEXT). The unique `index_project_creation_receipts_p
 
 `CounterRepository.createProject` stores the receipt in the same transaction as the project and any folder assignment. Retrying the same attempt returns the recorded result before the project limit is checked. Receipts are installation-local and excluded from backups.
 
+#### measurement_cards
+
+Each card has an auto-generated integer primary key and a validated JSON payload.
+
+| Column | SQLite affinity | Nullable | SQL default |
+| --- | --- | --- | --- |
+| `id` | INTEGER | No | — |
+| `cardJson` | TEXT | No | — |
+
 ### Migration chain
 
-Room exports every version 1–33. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
+Room exports every version 1–35. Versions 1→2 and 2→3 use declared auto-migrations; subsequent migrations are explicitly registered. Schema snapshots, migration implementation, constraint callbacks, and migration tests must change together for new persistent state.
 
 | Transition | Implemented change / preservation boundary |
 | --- | --- |
@@ -2106,6 +2124,8 @@ Room exports every version 1–33. Versions 1→2 and 2→3 use declared auto-mi
 | 30→31 | `MIGRATION_30_31` adds nullable `counterUnit` to active and saved sessions. Earlier session rows retain null units and their original data. |
 | 31→32 | `MIGRATION_31_32` adds nullable `nextStep` to `counter_projects`. Existing projects start with a null Next step. |
 | 32→33 | `MIGRATION_32_33` adds nullable `historyIdAtCapture` to `progress_photos`. Existing photos retain timestamp comparisons. |
+| 33→34 | `MIGRATION_33_34` creates the empty `measurement_cards` table. |
+| 34→35 | `MIGRATION_34_35` adds nullable main name, extra target and unit fields. Older backups restore these as null. |
 
 Migration 24→25 requires a credible completion timestamp at/after creation; it does not invent all historical completion cycles. Session null zones and completion null zones keep the established current-device-zone fallback. Migration 18→19 must preserve tables that reference the rebuilt saved-pattern table; a successful table rebuild without those rows is not a correct migration.
 
@@ -2736,7 +2756,7 @@ The earlier November 24 bundle and later test-signed bundle have different hashe
 | Root `App`, `MainActivity`, `MainActivityTheme` | Hilt startup/cleanup, theme/locale readiness, activity intents, review/update and navigation host |
 | `domain/model` | Typed project/craft/count/source/availability/folder/document/session/yarn/annotation models and validation |
 | `domain/calculator` | Counter/repeat/timing, numeric measurement/estimation, reference data, geometry/chart/reading-line and increase/decrease rules |
-| `data/local` | All 20 entities, DAOs, exported migration chain, schema constraints, safe open helper and SQL chunking |
+| `data/local` | All 21 entities, DAOs, exported migration chain, schema constraints, safe open helper and SQL chunking |
 | `data/datastore` | App preferences and locale migration/safe-read-write mechanisms |
 | `data/storage` | App-owned URI boundaries, photo/PDF pipelines, renderer/exporter and counter-launch trust tokens |
 | `data/backup` | Logical archive, bounded validation/provider IO, identity/file publication and recovery |
@@ -2853,7 +2873,7 @@ The private source set contains `TRIAL.md`, domain tests and device tests for ed
 | Working pace | [Free and Pro](#working-pace-and-recorded-units) require positive recorded time, positive net rows and only Rows units in the selection. Missing historical units cannot be recovered from a project’s current label. |
 | Large session history | 100,000-session writer/archive admission and bounded queries; maximum device latency/memory and writer blocking not measured here |
 | File/provider resilience | Bounded copy/ownership/journals exist; hostile provider cancellation can retain admission, partial exported output can remain |
-| Backup | Format 1, data versions 1–2, schemas 25–33. Replacement only; archives are unencrypted and unauthenticated |
+| Backup | Format 1, data versions 1–2, schemas 25–35. Replacement only; archives are unencrypted and unauthenticated |
 | Cleanup | SQL commits before best-effort file deletion; orphans possible, with directory-specific pruning rather than a universal sweep |
 | Browser | Arbitrary HTTPS redirect/subframe/download destinations can pass; retained website session, no native Disconnect/DNS firewall |
 | Google Play rating card | The threshold is 20 successful count actions through `CounterViewModel`. The November 30 device check reached the review service without displaying the card. Visual appearance on a tester’s installation remains unverified here. |

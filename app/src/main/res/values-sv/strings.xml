@@ -49,7 +49,8 @@
     <string name="library_title">Bibliotek</string>
     <string name="saved_patterns_title">Sparade mönster</string>
     <string name="empty_saved_patterns_title">Inga sparade mönster än</string>
-    <string name="empty_saved_patterns_body">Spara en länk till ett mönster här. PDF-filer som du bifogar till projekt eller öppnar med KnitTools visas också här.</string>
+    <string name="empty_saved_patterns_body">Importera en PDF eller spara en länk till ett mönster på nätet. Du behöver inget projekt.</string>
+    <string name="library_choose_pdf_file">Välj PDF-fil</string>
     <string name="my_yarn_title">Mitt garn</string>
     <string name="empty_my_yarn_title">Inget garn sparat än</string>
     <string name="empty_my_yarn_body">Spara garnet med färg och färgbad och länka det sedan till valfritt projekt.</string>
@@ -666,6 +667,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Räknare</string>
     <string name="add_counter">Lägg till räknare</string>
+    <string name="counter_main_role">Huvudräknare</string>
+    <string name="edit_main_counter">Redigera huvudräknaren</string>
+    <string name="edit_count_up">Redigera räknare</string>
+    <string name="edit_counter_named">Redigera %1$s</string>
+    <string name="counter_counting_unit">Räkneenhet</string>
+    <string name="counter_start_value">Startvärde</string>
+    <string name="counter_current_value">Aktuellt värde</string>
+    <string name="counter_optional_target">Mål (valfritt)</string>
+    <string name="counter_independent">Fristående</string>
+    <string name="counter_linked_status">Länkad</string>
+    <string name="counter_no_unit">Ingen enhet</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Räknaren har ändrats någon annanstans. Den visar nu %1$s. Spara igen för att ersätta den med värdena i formuläret.</string>
     <string name="counter_name">Namn</string>
     <string name="counter_name_hint">t.ex. Ärmökningar</string>
     <string name="count_up">Räkna uppåt</string>
@@ -692,7 +706,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Ta foto</string>
     <string name="progress_photos">Framstegsbilder</string>
-    <string name="counters_list_empty">Inga extra räknare</string>
     <string name="photo_count_label_format">Värde %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tryck på ett foto för att öppna det. Sedan kan du dela eller radera det.</string>
@@ -760,7 +773,6 @@
     <string name="project_content_yarn">Garn</string>
     <string name="project_content_notes">Anteckningar</string>
     <string name="project_content_photos">Foton</string>
-    <string name="extra_counters_title">Extra räknare</string>
     <string name="counter_repeat_label">Upprepning</string>
     <string name="counters_list_title">Räknare</string>
 

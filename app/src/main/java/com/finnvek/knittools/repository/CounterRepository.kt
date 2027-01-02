@@ -55,6 +55,7 @@ import com.finnvek.knittools.domain.model.CountCorrectionSource
 import com.finnvek.knittools.domain.model.CounterHistory
 import com.finnvek.knittools.domain.model.CounterHistoryAction
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.domain.model.CounterSettings
 import com.finnvek.knittools.domain.model.CraftType
 import com.finnvek.knittools.domain.model.KnitSession
 import com.finnvek.knittools.domain.model.LinkedCounterReading
@@ -69,7 +70,9 @@ import com.finnvek.knittools.domain.model.ProjectDocument
 import com.finnvek.knittools.domain.model.ProjectSortOrder
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SessionTimeSnapshot
+import com.finnvek.knittools.domain.model.advanceReadingLineForRowDelta
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.mainSettings
 import com.finnvek.knittools.domain.model.resolvedMainCounterLabelType
 import com.finnvek.knittools.domain.model.sanitizeMainCounterCustomLabel
 import com.finnvek.knittools.domain.model.sanitizeReadingGuideFraction
@@ -613,6 +616,64 @@ class CounterRepository
                 )
                 dao.getProject(id)?.toDomain()
             }
+
+        private fun CounterSettings.hasValidValues(expected: CounterSettings): Boolean =
+            count >= 0 &&
+                (target == null || target in 1..MAX_TARGET_ROWS) &&
+                (stepSize in 1..MAX_MAIN_COUNTER_STEP_SIZE || stepSize == expected.stepSize)
+
+        suspend fun editMainCounter(
+            id: Long,
+            expected: CounterSettings,
+            settings: CounterSettings,
+        ): Boolean {
+            val label = settings.unitType ?: return false
+            if (!settings.hasValidValues(expected)) return false
+            val custom =
+                sanitizeMainCounterCustomLabel(settings.customUnit).takeIf {
+                    label ==
+                        MainCounterLabelType.CUSTOM
+                }
+            if (label == MainCounterLabelType.CUSTOM && custom == null) return false
+            val saved =
+                transactionRunner.run {
+                    val stored = dao.getProject(id) ?: return@run false
+                    val project = stored.toDomain()
+                    if (stored.isCompleted || project.mainSettings() != expected) return@run false
+                    val updated =
+                        stored.copy(
+                            mainCounterName = settings.name?.let(ProjectCounterLogic::normalizeName)?.ifBlank { null },
+                            mainCounterLabelType = label.persistedValue,
+                            mainCounterCustomLabel = custom,
+                            stepSize = settings.stepSize,
+                            targetRows = settings.target,
+                            updatedAt = System.currentTimeMillis(),
+                        )
+                    dao.update(updated)
+                    if (settings.count != project.count) {
+                        val change =
+                            if (settings.count >
+                                project.count
+                            ) {
+                                MainCounterChange.Increment
+                            } else {
+                                MainCounterChange.Decrement
+                            }
+                        changeMainCounterInTransaction(id) {
+                            applyHistoryTrackedMainCounterChange(
+                                id,
+                                updated.toDomain(),
+                                CounterState(settings.count, settings.stepSize),
+                                change.historyAction,
+                            )
+                        }
+                    } else {
+                        true
+                    }
+                }
+            if (saved) refreshWidgetsAfterCommit()
+            return saved
+        }
 
         suspend fun applyMainCounterChange(
             id: Long,
@@ -1487,6 +1548,19 @@ class CounterRepository
 
             val updatedAt = System.currentTimeMillis()
             val linkedDeltas = applyCounterPositions(id, after.count, after.count.toLong() - project.count)
+            // Kumoaminen tarvitsee viivan lähtöpaikan: merkit ja sivun reunat estävät sen laskemisen takaisin.
+            val line =
+                projectDocumentRepository.getActiveDocument(id)?.let { document ->
+                    val y = sanitizeReadingLineYFraction(document.readingLineYFraction)
+                    val move = applyReadingLineFollow(document, project.count, after.count)
+                    LinkedCounterDeltas.ReadingLineUndo(
+                        documentId = document.id,
+                        page = document.currentPage,
+                        y = y,
+                        movedPage = move?.targetPage ?: document.currentPage,
+                        movedY = move?.targetYFraction ?: y,
+                    )
+                }
             dao.updateCounterStateWithHistory(
                 projectId = id,
                 count = after.count,
@@ -1494,16 +1568,10 @@ class CounterRepository
                 action = action,
                 previousValue = project.count,
                 updatedAt = updatedAt,
-                linkedCounterDeltasJson = LinkedCounterDeltas.encode(linkedDeltas, correctionPhotoId),
+                linkedCounterDeltasJson =
+                    LinkedCounterDeltas.encode(linkedDeltas, correctionPhotoId, line, lineTracked = true),
             )
             resetCurrentStitchIfNeeded(id, project, updatedAt)
-            projectDocumentRepository.getActiveDocument(id)?.let { document ->
-                applyReadingLineFollow(
-                    document = document,
-                    previousRow = project.count,
-                    newRow = after.count,
-                )
-            }
             return true
         }
 
@@ -1517,19 +1585,15 @@ class CounterRepository
             dao.updateCount(id, history.previousValue, updatedAt)
             dao.deleteHistoryById(history.id)
             resetCurrentStitchIfNeeded(id, project, updatedAt)
-            val linkedDeltas = history.linkedCounterDeltasJson?.let(LinkedCounterDeltas::decode)
+            val snapshot = history.linkedCounterDeltasJson?.let(LinkedCounterDeltas::decodeSnapshot)
             applyCounterPositions(
                 id,
                 history.previousValue,
                 history.previousValue.toLong() - history.newValue,
-                linkedDeltas?.mapValues { (_, delta) -> -delta },
+                snapshot?.deltas?.mapValues { (_, delta) -> -delta },
             )
             projectDocumentRepository.getActiveDocument(id)?.let { document ->
-                applyReadingLineFollow(
-                    document = document,
-                    previousRow = project.count,
-                    newRow = history.previousValue,
-                )
+                undoReadingLineMove(document, project.count, history.previousValue, snapshot)
             }
             return true
         }
@@ -1579,25 +1643,58 @@ class CounterRepository
             newRow: Int,
         ): ReadingLineLocationResolution? {
             if (!document.readingLineFollowCurrentRow) return null
-            val resolution =
-                resolveReadingLineLocation(
-                    markers = parseMapping(document.rowMapping),
-                    previousRow = previousRow,
-                    newRow = newRow,
-                    currentPage = document.currentPage,
-                    currentYFraction = document.readingLineYFraction,
-                )
-            check(
-                projectDocumentRepository.updateViewerStateInTransaction(
-                    document.copy(
-                        currentPage = resolution.targetPage,
-                        readingLineYFraction = resolution.targetYFraction,
-                        readingLineFollowCurrentRow = true,
-                    ),
-                ),
-            )
+            val resolution = resolveFollowedLine(document, previousRow, newRow)
+            moveReadingLine(document, resolution.targetPage, resolution.targetYFraction)
             return resolution
         }
+
+        /**
+         * Palauttaa viivan lähtöpaikkaan, jos se on yhä siinä, mihin kumottava muutos sen jätti.
+         * Muualle siirretty viiva pysyy paikallaan, ellei käyttäjän merkintä kerro rivin paikkaa.
+         */
+        private suspend fun undoReadingLineMove(
+            document: ProjectDocument,
+            previousRow: Int,
+            newRow: Int,
+            snapshot: LinkedCounterDeltas.Snapshot?,
+        ) {
+            if (!document.readingLineFollowCurrentRow) return
+            val line = snapshot?.line
+            if (line != null && line.documentId == document.id && line.movedPage == document.currentPage &&
+                (line.movedY ?: advanceReadingLineForRowDelta(line.y, previousRow - newRow)) ==
+                document.readingLineYFraction
+            ) {
+                moveReadingLine(document, line.page, line.y)
+                return
+            }
+            val resolution = resolveFollowedLine(document, previousRow, newRow)
+            if (snapshot?.lineTracked != true || resolution.kind.isCalibrated) {
+                moveReadingLine(document, resolution.targetPage, resolution.targetYFraction)
+            }
+        }
+
+        private fun resolveFollowedLine(
+            document: ProjectDocument,
+            previousRow: Int,
+            newRow: Int,
+        ): ReadingLineLocationResolution =
+            resolveReadingLineLocation(
+                markers = parseMapping(document.rowMapping),
+                previousRow = previousRow,
+                newRow = newRow,
+                currentPage = document.currentPage,
+                currentYFraction = document.readingLineYFraction,
+            )
+
+        private suspend fun moveReadingLine(
+            document: ProjectDocument,
+            page: Int,
+            yFraction: Float,
+        ) = check(
+            projectDocumentRepository.updateViewerStateInTransaction(
+                document.copy(currentPage = page, readingLineYFraction = yFraction),
+            ),
+        )
 
         private suspend fun viewerDocument(
             projectId: Long,
@@ -1679,7 +1776,10 @@ class CounterRepository
         suspend fun setTargetRows(
             projectId: Long,
             targetRows: Int?,
-        ) = dao.updateTargetRows(projectId, targetRows, System.currentTimeMillis())
+        ) {
+            require(targetRows == null || targetRows in 1..MAX_TARGET_ROWS) { "Target rows out of range" }
+            dao.updateTargetRows(projectId, targetRows, System.currentTimeMillis())
+        }
 
         fun observeActiveSession(): Flow<ActiveWorkSession?> =
             sessionDao

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Schede delle misure</string>
+    <string name="measure_card_desc">Misure e taglie per te e gli altri</string>
+    <string name="measure_card_add">Aggiungi scheda</string>
+    <string name="measure_card_edit">Modifica scheda</string>
+    <string name="measure_card_limit">Puoi salvare una scheda gratuita. Con Pro puoi aggiungere tutte le persone che vuoi.</string>
+    <string name="measure_card_sizes">Taglie</string>
+    <string name="measure_card_clothing">Taglia</string>
+    <string name="measure_card_shoe">Numero di scarpe</string>
+    <string name="measure_card_lengths">Misure</string>
+    <string name="measure_card_inches">pollici</string>
+    <string name="measure_card_chest">Circonferenza torace</string>
+    <string name="measure_card_waist">Circonferenza vita</string>
+    <string name="measure_card_hip">Circonferenza fianchi</string>
+    <string name="measure_card_sleeve">Lunghezza manica</string>
+    <string name="measure_card_head">Circonferenza testa</string>
+    <string name="measure_card_foot">Lunghezza piede</string>
+    <string name="measure_card_custom">Misure personalizzate</string>
+    <string name="measure_card_add_custom">Aggiungi misura</string>
+    <string name="measure_card_custom_label">Nome della misura</string>
+    <string name="measure_card_invalid">Inserisci una lunghezza maggiore di zero.</string>
+    <string name="measure_card_incomplete">Assegna un nome e un valore alla misura.</string>
+    <string name="measure_card_delete">Eliminare la scheda?</string>
+    <string name="measure_card_delete_body">Tutte le misure e le note di %1$s verranno eliminate.</string>
+    <string name="measure_card_discard">Annullare le modifiche?</string>
+    <string name="measure_card_discard_body">Le modifiche alla scheda andranno perse.</string>
+    <string name="measure_card_empty">Salva le tue misure o quelle della persona per cui stai creando un capo.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.finnvek.knittools.data.backup
 
 import android.net.Uri
+import com.finnvek.knittools.data.storage.IncompleteDestination
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
@@ -21,6 +22,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -33,6 +35,29 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class BackupProviderIoTest {
     @get:Rule val temporary = TemporaryFolder()
+
+    @Test
+    fun newBackupDoesNotOverwriteExistingOrChangedFiles() =
+        runBlocking {
+            for (alreadyFilled in listOf(true, false)) {
+                val file = temporary.newFile()
+                val uri =
+                    mockk<Uri> {
+                        every { scheme } returns "file"
+                        every { path } returns file.absolutePath
+                    }
+                if (alreadyFilled) file.writeText("existing")
+                val failure =
+                    runCatching {
+                        IncompleteDestination.writeWithCleanup(mockk(), uri, requireNewDocument = true) { transfer ->
+                            if (!alreadyFilled) file.writeText("existing")
+                            transfer.copy(mockk(), temporary.newFile(), 1024L)
+                        }
+                    }.exceptionOrNull()
+                assertTrue(failure is IOException)
+                assertEquals("existing", file.readText())
+            }
+        }
 
     private val providerUri =
         mockk<Uri> {
@@ -309,6 +334,8 @@ class BackupProviderIoTest {
     @Test fun cancellationClosesLocalTargetBeforeAProviderStreamReturns() =
         runBlocking {
             val creatingStream = CountDownLatch(1)
+            val streamClosed = AtomicBoolean()
+            lateinit var localOutput: FileOutputStream
             val releaseStream = CountDownLatch(1)
             val openings = AtomicInteger()
             val request =
@@ -319,7 +346,12 @@ class BackupProviderIoTest {
                                 override fun inputStream(): InputStream {
                                     creatingStream.countDown()
                                     assertTrue(releaseStream.await(5, TimeUnit.SECONDS))
-                                    return ByteArrayInputStream(byteArrayOf(42))
+                                    return object : ByteArrayInputStream(byteArrayOf(42)) {
+                                        override fun close() {
+                                            streamClosed.set(true)
+                                            super.close()
+                                        }
+                                    }
                                 }
 
                                 override fun outputStream(): OutputStream = error("Unexpected output call")
@@ -336,17 +368,24 @@ class BackupProviderIoTest {
                 val target = temporary.newFile()
                 val scope = CoroutineScope(Dispatchers.Unconfined)
                 try {
-                    val result = scope.async(start = CoroutineStart.UNDISPATCHED) { io.read(providerUri, target, 1024) }
+                    val result =
+                        scope.async(start = CoroutineStart.UNDISPATCHED) {
+                            io.readTo(providerUri, 1024, { FileOutputStream(target).also { localOutput = it } }, {}) {
+                                error("Unexpected size limit")
+                            }
+                        }
                     assertTrue(creatingStream.await(2, TimeUnit.SECONDS))
                     result.cancel(CancellationException("user cancel"))
                     withTimeout(2_000) { result.join() }
                     assertEquals("user cancel", runCatching { result.await() }.exceptionOrNull()?.message)
+                    assertFalse(localOutput.channel.isOpen)
                     assertTrue(target.delete())
                     assertStillReserved(io, File(temporary.root, "rejected.tmp"))
 
                     releaseStream.countDown()
                     executors.worker.submit {}.get(2, TimeUnit.SECONDS)
                     executors.closer.submit {}.get(2, TimeUnit.SECONDS)
+                    assertTrue(streamClosed.get())
                     assertFalse(target.exists())
                     io.read(providerUri, target, 1024)
                     assertTrue(target.isFile)
@@ -423,7 +462,7 @@ class BackupProviderIoTest {
         fun io(
             request: BackupProviderRequest,
             timeoutMillis: Long = 500,
-        ): BackupProviderIo =
+        ): ContentResolverBackupProviderIo =
             ContentResolverBackupProviderIo(
                 BackupProviderEndpoint { _, _ -> request },
                 timeoutMillis,

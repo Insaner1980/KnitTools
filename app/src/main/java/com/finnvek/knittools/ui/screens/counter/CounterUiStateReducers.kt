@@ -24,6 +24,7 @@ internal fun CounterUiState.withStartedProject(project: CounterProject): Counter
         isCompleted = project.isCompleted,
         completedAt = project.completedAt,
         projectName = project.name,
+        mainCounterName = project.mainCounterName,
         // CPD-OFF: Ruudun paikallinen Compose-rakenne pidetaan vastuun yhteydessa.
         counter = CounterState(count = project.count, stepSize = project.stepSize),
         canUndo = false,
@@ -86,6 +87,7 @@ internal fun CounterUiState.withObservedProject(
         }
     return copy(
         projectName = project.name,
+        mainCounterName = project.mainCounterName,
         isCompleted = project.isCompleted,
         completedAt = project.completedAt,
         counter = observedCounter,

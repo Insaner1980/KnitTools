@@ -1,7 +1,9 @@
 package com.finnvek.knittools.domain.calculator
 
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
+import com.finnvek.knittools.domain.model.sanitizeMainCounterCustomLabel
 import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 
 object ProjectCounterLogic {
@@ -35,14 +37,25 @@ object ProjectCounterLogic {
                 ProjectCounterType.SHAPING -> normalizeShaping(counter, name)
                 ProjectCounterType.REPEAT_SECTION -> normalizeRepeatSection(counter, name)
             } ?: return null
-        return enforceMainCounterLinkRules(normalized)
+        if (normalized.counterType != ProjectCounterType.COUNT_UP) {
+            return enforceMainCounterLinkRules(normalized.copy(target = null, unitType = null, customUnit = null))
+        }
+        return normalized
     }
 
     private fun normalizeCountUp(
         counter: ProjectCounter,
         name: String,
-    ): ProjectCounter =
-        counter.copy(
+    ): ProjectCounter? {
+        if (counter.target != null && counter.target <= 0) return null
+        val custom =
+            if (counter.unitType == MainCounterLabelType.CUSTOM) {
+                sanitizeMainCounterCustomLabel(counter.customUnit) ?: return null
+            } else {
+                null
+            }
+        return counter.copy(
+            customUnit = custom,
             name = name,
             repeatAt = null,
             startingStitches = null,
@@ -53,6 +66,7 @@ object ProjectCounterLogic {
             totalRepeats = null,
             currentRepeat = null,
         )
+    }
 
     private fun normalizeRepeating(
         counter: ProjectCounter,

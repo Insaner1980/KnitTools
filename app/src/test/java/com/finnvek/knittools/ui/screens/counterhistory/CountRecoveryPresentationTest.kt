@@ -73,6 +73,8 @@ class CountRecoveryPresentationTest {
     @Test
     fun unknownBaselineDoesNotHideEventsOrCurrentZero() {
         val zero = photo.copy(rowNumber = 0, note = "  ")
+        assertNull(zero.recordedCount)
+        assertEquals(0, zero.copy(historyIdAtCapture = 3L).recordedCount)
         val result =
             present(listOf(event(1, 1, 0, 1, CounterHistoryAction.RESET)), project.copy(count = 0), listOf(zero))
         assertEquals("0", result.currentCount)

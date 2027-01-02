@@ -49,7 +49,8 @@
     <string name="library_title">Bibliothèque</string>
     <string name="saved_patterns_title">Modèles enregistrés</string>
     <string name="empty_saved_patterns_title">Aucun modèle enregistré</string>
-    <string name="empty_saved_patterns_body">Enregistrez ici un lien vers un modèle. Les PDF joints à des projets ou ouverts avec KnitTools apparaissent aussi ici.</string>
+    <string name="empty_saved_patterns_body">Importez un PDF ou enregistrez un lien vers un modèle en ligne. Aucun projet requis.</string>
+    <string name="library_choose_pdf_file">Choisir un fichier PDF</string>
     <string name="my_yarn_title">Mon fil</string>
     <string name="empty_my_yarn_title">Aucun fil enregistré</string>
     <string name="empty_my_yarn_body">Enregistrez le fil avec sa couleur et son bain, puis liez-le à n’importe quel projet.</string>
@@ -684,6 +685,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Compteurs</string>
     <string name="add_counter">Ajouter un compteur</string>
+    <string name="counter_main_role">Compteur principal</string>
+    <string name="edit_main_counter">Modifier le compteur principal</string>
+    <string name="edit_count_up">Modifier le compteur</string>
+    <string name="edit_counter_named">Modifier %1$s</string>
+    <string name="counter_counting_unit">Unité de comptage</string>
+    <string name="counter_start_value">Valeur initiale</string>
+    <string name="counter_current_value">Valeur actuelle</string>
+    <string name="counter_optional_target">Objectif (facultatif)</string>
+    <string name="counter_independent">Indépendant</string>
+    <string name="counter_linked_status">Lié</string>
+    <string name="counter_no_unit">Sans unité</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Ce compteur a été modifié ailleurs. Il affiche maintenant %1$s. Enregistrez à nouveau pour le remplacer par les valeurs de ce formulaire.</string>
     <string name="counter_name">Nom</string>
     <string name="counter_name_hint">ex. Augmentations de manche</string>
     <string name="count_up">Compter vers le haut</string>
@@ -710,7 +724,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Prendre une photo</string>
     <string name="progress_photos">Photos de progression</string>
-    <string name="counters_list_empty">Aucun compteur supplémentaire</string>
     <string name="photo_count_label_format">Valeur %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Touchez une photo pour l’ouvrir. Vous pouvez ensuite la partager ou la supprimer.</string>
@@ -781,7 +794,6 @@
     <string name="project_content_yarn">Fil</string>
     <string name="project_content_notes">Notes</string>
     <string name="project_content_photos">Photos</string>
-    <string name="extra_counters_title">Compteurs supplémentaires</string>
     <string name="counter_repeat_label">Répétition</string>
     <string name="counters_list_title">Compteurs</string>
 

@@ -3,6 +3,7 @@ package com.finnvek.knittools.ui.navigation
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.UriPermission
 import android.net.Uri
 import android.webkit.URLUtil
 import androidx.core.content.IntentCompat
@@ -10,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.finnvek.knittools.R
 import com.finnvek.knittools.analytics.UsageAnalytics
+import com.finnvek.knittools.analytics.UsageDetail
 import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.data.remote.WebPdfDownloader
 import com.finnvek.knittools.data.storage.PatternDocumentStorage
@@ -56,6 +58,96 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.net.URI
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class IncomingPdfPickerTest : IncomingPdfTestFixture() {
+    @Test
+    fun libraryPickerSavesAnEditedTitleWithoutAProject() =
+        runTest {
+            val source = pickedPdf()
+            val resolver = context.contentResolver
+            val read = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            every { resolver.persistedUriPermissions } returns emptyList()
+            every { resolver.takePersistableUriPermission(source, read) } returns Unit
+            every { resolver.releasePersistableUriPermission(source, read) } returns Unit
+            coEvery { storage.readSharedPdfDisplayName(context, source) } returns "Scarf.pdf"
+            coEvery {
+                storage.copyPdfToInternal(context, 0L, source, "Scarf.pdf", fromPicker = true)
+            } returns NEW_PDF_URI
+            coEvery { savedPatternRepository.saveImportedPatternIfMissing(NEW_PDF_URI, "My scarf") } returns 6L
+            val model = viewModel(SavedStateHandle())
+
+            model.receive(source, fromPicker = true)
+            runCurrent()
+            assertEquals(IncomingPdf(NEW_PDF_URI, "Scarf", UsageDetail.SOURCE_FILE), model.pending.value)
+            verify(exactly = 1) { resolver.takePersistableUriPermission(source, read) }
+            verify(exactly = 1) { resolver.releasePersistableUriPermission(source, read) }
+
+            model.saveToLibrary("My scarf")
+            runCurrent()
+            coVerify(exactly = 1) { savedPatternRepository.saveImportedPatternIfMissing(NEW_PDF_URI, "My scarf") }
+            assertNull(model.pending.value)
+        }
+
+    @Test
+    fun unreadablePickedPdfKeepsExistingAccessWithoutCreatingARecord() =
+        runTest {
+            val source = pickedPdf()
+            val grant =
+                mockk<UriPermission> {
+                    every { uri } returns source
+                    every { isReadPermission } returns true
+                }
+            val resolver = context.contentResolver
+            every { resolver.persistedUriPermissions } returns listOf(grant)
+            every { resolver.takePersistableUriPermission(source, any()) } returns Unit
+            coEvery { storage.copyPdfToInternal(context, 0L, source, any(), fromPicker = true) } returns null
+            val model = viewModel(SavedStateHandle())
+
+            model.receive(source, fromPicker = true)
+            runCurrent()
+            assertNull(model.pending.value)
+            assertFalse(model.receiving.value)
+            verify(exactly = 0) { resolver.releasePersistableUriPermission(any(), any()) }
+            coVerify(exactly = 0) { savedPatternRepository.saveImportedPatternIfMissing(any(), any()) }
+        }
+
+    @Test
+    fun interruptedPickerRestartsOnceAndClosingWithoutSavingDiscardsTheCopy() =
+        runTest {
+            val uri = pickedPdf()
+            coEvery { storage.copyPdfToInternal(context, 0L, uri, "Scarf.pdf", fromPicker = true) } coAnswers {
+                awaitCancellation()
+            }
+            val state = SavedStateHandle()
+            val model = viewModel(state)
+            model.receive(uri, fromPicker = true)
+            runCurrent()
+            assertTrue(model.restoreInterruptedReceive(intent = null))
+            runCurrent()
+            val restoredState = SavedStateHandle(state.keys().associateWith { key -> state.get<Any?>(key) })
+            models.clear()
+            runCurrent()
+
+            coEvery { storage.copyPdfToInternal(context, 0L, uri, "Scarf.pdf", fromPicker = true) } returns stagedUri
+            val restored = viewModel(restoredState)
+            assertTrue(restored.restoreInterruptedReceive(intent = null))
+            advanceUntilIdle()
+            assertEquals(UsageDetail.SOURCE_FILE, restored.pending.value?.source)
+            assertFalse(restored.restoreInterruptedReceive(intent = null))
+            coVerify(exactly = 2) { storage.copyPdfToInternal(context, 0L, uri, "Scarf.pdf", fromPicker = true) }
+            models.clear()
+            advanceUntilIdle()
+            coVerify(exactly = 1) { savedPatternRepository.deleteLocalPatternFileIfUnused(stagedUri) }
+        }
+
+    private fun pickedPdf(): Uri =
+        mockk {
+            every { scheme } returns ContentResolver.SCHEME_CONTENT
+            every { authority } returns "synthetic.pdf.provider"
+            every { lastPathSegment } returns "Scarf.pdf"
+        }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IncomingPdfViewModelTest : IncomingPdfTestFixture() {

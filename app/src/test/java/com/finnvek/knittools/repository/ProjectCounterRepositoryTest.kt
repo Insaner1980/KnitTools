@@ -6,6 +6,8 @@ import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.ProjectCounterDao
 import com.finnvek.knittools.data.local.ProjectCounterEntity
 import com.finnvek.knittools.data.local.toEntity
+import com.finnvek.knittools.domain.model.CounterSettings
+import com.finnvek.knittools.domain.model.MainCounterLabelType
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.pro.ProFeature
@@ -42,6 +44,44 @@ class ProjectCounterRepositoryTest {
     }
 
     @Test
+    fun `independent sock keeps its target past completion and rejects stale edits`() =
+        runTest {
+            val unit = MainCounterLabelType.ROUNDS
+            val sock = ProjectCounter(id = 1, projectId = 7, name = "Sock 2", count = 36, target = 120, unitType = unit)
+            assertTrue(repository.addCounter(sock) is ProjectCounterMutationResult.Success)
+
+            fun load() = repository.getCountersForProject(7)
+            val original = load().first().single()
+            assertEquals(36, original.count)
+            repository.incrementCounter(original)
+            val current = load().first().single()
+            assertEquals(37, current.count)
+            val edit = CounterSettings("Other sock", 120, 120, 2, unit, null)
+            assertEquals(ProjectCounterMutationResult.StaleAction, repository.editCountUp(original, edit))
+            assertTrue(repository.editCountUp(current, edit) is ProjectCounterMutationResult.Success)
+            repository.incrementCounter(current)
+            val past = load().first().single()
+            assertEquals(122, past.count)
+            assertEquals(120, past.target)
+            assertEquals("Other sock", past.name)
+            repository.decrementCounter(past)
+            val reached = load().first().single()
+            assertEquals(120, reached.count)
+            assertEquals(
+                ProjectCounterMutationResult.InvalidCounter,
+                repository.editCountUp(reached, edit.copy(target = 0)),
+            )
+            assertTrue(
+                repository.editCountUp(reached, edit.copy(target = null)) is ProjectCounterMutationResult.Success,
+            )
+            repository.resetCounter(7, 1)
+            assertNull(load().first().single().target)
+            assertEquals(0, load().first().single().count)
+            repository.deleteCounter(7, 1)
+            assertTrue(load().first().isEmpty())
+        }
+
+    @Test
     fun `all counters include each project and retain creation timestamps`() =
         runTest {
             val first = ProjectCounter(id = 1L, projectId = 7L, name = "Repeat", createdAt = 100L)
@@ -71,7 +111,7 @@ class ProjectCounterRepositoryTest {
             val longName = "A".repeat(100)
             repository.addCounter(ProjectCounter(projectId = 1L, name = longName, stepSize = 1))
 
-            assertEquals(50, fakeDao.lastInserted!!.name.length)
+            assertEquals(50, requireNotNull(fakeDao.lastInserted).name.length)
         }
 
     @Test
@@ -79,8 +119,8 @@ class ProjectCounterRepositoryTest {
         runTest {
             repository.addCounter(ProjectCounter(projectId = 1L, name = "Sleeve counter", stepSize = 2))
 
-            assertEquals("Sleeve counter", fakeDao.lastInserted!!.name)
-            assertEquals(2, fakeDao.lastInserted!!.stepSize)
+            assertEquals("Sleeve counter", requireNotNull(fakeDao.lastInserted).name)
+            assertEquals(2, requireNotNull(fakeDao.lastInserted).stepSize)
         }
 
     @Test
@@ -96,7 +136,7 @@ class ProjectCounterRepositoryTest {
                 ),
             )
 
-            assertEquals(10, fakeDao.lastInserted!!.repeatAt)
+            assertEquals(10, requireNotNull(fakeDao.lastInserted).repeatAt)
         }
 
     @Test
@@ -112,8 +152,8 @@ class ProjectCounterRepositoryTest {
                 ),
             )
 
-            assertEquals(1, fakeDao.lastInserted!!.sortOrder)
-            assertEquals("Pattern repeat", fakeDao.lastInserted!!.name)
+            assertEquals(1, requireNotNull(fakeDao.lastInserted).sortOrder)
+            assertEquals("Pattern repeat", requireNotNull(fakeDao.lastInserted).name)
         }
 
     @Test
@@ -123,7 +163,7 @@ class ProjectCounterRepositoryTest {
             val invalid = repository.addCounter(ProjectCounter(projectId = 1L, name = "   "))
 
             assertEquals(ProjectCounterMutationResult.Success(1L), success)
-            assertEquals("Sleeve", fakeDao.lastInserted!!.name)
+            assertEquals("Sleeve", requireNotNull(fakeDao.lastInserted).name)
             assertEquals(ProjectCounterMutationResult.InvalidCounter, invalid)
         }
 
@@ -153,7 +193,7 @@ class ProjectCounterRepositoryTest {
                 ),
             )
 
-            assertEquals(false, fakeDao.lastInserted!!.linkedToMainCounter)
+            assertEquals(false, requireNotNull(fakeDao.lastInserted).linkedToMainCounter)
         }
 
     @Test
@@ -260,7 +300,7 @@ class ProjectCounterRepositoryTest {
             repository.renameCounter(1L, 3L, longName)
 
             assertEquals(3L, fakeDao.lastRenamedId)
-            assertEquals(50, fakeDao.lastRenamedName!!.length)
+            assertEquals(50, requireNotNull(fakeDao.lastRenamedName).length)
         }
 
     @Test

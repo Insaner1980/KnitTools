@@ -15,6 +15,7 @@ import com.finnvek.knittools.data.storage.PdfPageRenderer
 import com.finnvek.knittools.di.IoDispatcher
 import com.finnvek.knittools.domain.model.PatternAnnotationDocumentKey
 import com.finnvek.knittools.domain.model.PatternAvailability
+import com.finnvek.knittools.domain.model.ProjectDocumentLabelValidation
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
 import com.finnvek.knittools.domain.model.WebPatternDesignerValidation
@@ -22,6 +23,7 @@ import com.finnvek.knittools.domain.model.WebPatternTitleValidation
 import com.finnvek.knittools.domain.model.WebPatternUrl
 import com.finnvek.knittools.domain.model.WebPatternUrlValidation
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.validateProjectDocumentLabel
 import com.finnvek.knittools.domain.model.validateWebPatternDesigner
 import com.finnvek.knittools.domain.model.validateWebPatternTitle
 import com.finnvek.knittools.domain.model.validateWebPatternUrl
@@ -129,6 +131,31 @@ class SavedPatternRepository
                                 ),
                             )
                         WebPatternMutationResult.Created(patternId)
+                    }
+                }
+            }
+        }
+
+        suspend fun renamePdf(
+            patternId: Long,
+            expectedUpdatedAt: Long,
+            name: String,
+        ): Boolean {
+            val valid = validateProjectDocumentLabel(name) as? ProjectDocumentLabelValidation.Valid
+            val label = valid?.label ?: return false
+            return withContext(ioDispatcher) {
+                saveMutex.withLock {
+                    transactionRunner.run {
+                        val current = dao.getById(patternId) ?: return@run false
+                        if (current.updatedAt != expectedUpdatedAt || current.localPdfUri.isNullOrBlank()) {
+                            return@run false
+                        }
+                        if (current.name == label) return@run true
+                        val updatedAt = maxOf(System.currentTimeMillis(), Math.addExact(current.updatedAt, 1L))
+                        dao.update(current.copy(name = label, updatedAt = updatedAt))
+                        // Project documents have independent labels. Only linked metadata mirrors the library title.
+                        counterProjectDao.updateLinkedPatternName(patternId, label, updatedAt)
+                        true
                     }
                 }
             }

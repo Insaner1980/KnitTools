@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -151,6 +152,69 @@ class ExtraCounterAdmissionRuntimeTest {
                 assertEquals(ProjectCounterMutationResult.FeatureUnavailable, creation.await())
                 assertTrue(repository.getCountersForProject(id).first().isEmpty())
                 assertEquals(before, databaseSnapshotExceptExtraCounters())
+            }
+        }
+
+    @Test fun staleMainEditKeepsDraftAndReplacesNewCountOnlyAfterASecondSave() =
+        runBlocking {
+            withTimeout(60_000) {
+                val dao = database.counterProjectDao()
+                val id = dao.insert(CounterProjectEntity(name = "Stale", count = 42))
+                val model = createModel(counterRepository())
+                model.uiState.first { !it.isRestoringProject }
+                select(model, id)
+                model.uiState.first { it.countersLoadedProjectId == id }
+                val localized = showHost(model)
+                compose.onNodeWithContentDescription(localized.getString(R.string.project_actions_title)).performClick()
+                compose
+                    .onNodeWithText(
+                        localized.getString(R.string.counters_list_title),
+                    ).performScrollTo()
+                    .performClick()
+                compose.onNodeWithText(localized.getString(R.string.counter_main_role)).performClick()
+                compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Draft name")
+                dao.updateCount(id, 43, System.currentTimeMillis())
+                model.uiState.first { it.counter.count == 43 }
+                compose.onNodeWithText(localized.getString(R.string.save)).performClick()
+                val notice = localized.getString(R.string.counter_changed_elsewhere, "43")
+                compose.waitUntil(10_000) { compose.onAllNodesWithText(notice).fetchSemanticsNodes().size == 1 }
+                compose.onNodeWithText("Draft name").assertExists()
+                assertEquals(43, dao.getProject(id)?.count)
+                assertEquals(null, dao.getProject(id)?.mainCounterName)
+                compose.onNodeWithText(localized.getString(R.string.save)).performClick()
+                compose.waitUntil(10_000) { model.counterEditor.value == null }
+                assertEquals(42, dao.getProject(id)?.count)
+                assertEquals("Draft name", dao.getProject(id)?.mainCounterName)
+            }
+        }
+
+    @Test fun failedCreationKeepsTheDraftForRetry() =
+        runBlocking {
+            withTimeout(60_000) {
+                val id = database.counterProjectDao().insert(CounterProjectEntity(name = "Retry"))
+                val attempts = AtomicInteger()
+                val transactions =
+                    object : DatabaseTransactionRunner {
+                        override suspend fun <T> run(block: suspend () -> T): T {
+                            check(attempts.incrementAndGet() != 1) { "Simulated write failure" }
+                            return fixture.transactionRunner.run(block)
+                        }
+                    }
+                val model = createModel(counterRepository(transactions))
+                model.uiState.first { !it.isRestoringProject }
+                select(model, id)
+                model.uiState.first { it.projectId == id && it.canUseMultipleCounters }
+                val localized = showHost(model)
+                val save = prepareRepeatingDialog(localized, "Retry draft")
+                compose.runOnIdle { save() }
+                compose.waitUntil(10_000) { attempts.get() == 1 && !model.projectCounterCreationInFlight }
+                compose.onNodeWithText("Retry draft").assertExists()
+                compose.onNodeWithText(localized.getString(R.string.save)).performClick()
+                val stored = counterRepository().getCountersForProject(id).first { it.isNotEmpty() }.single()
+                assertEquals("Retry draft", stored.name)
+                assertEquals(4, stored.repeatAt)
+                compose.waitForIdle()
+                compose.onNodeWithText(localized.getString(R.string.save)).assertDoesNotExist()
             }
         }
 

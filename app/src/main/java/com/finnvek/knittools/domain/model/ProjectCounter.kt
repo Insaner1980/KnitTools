@@ -1,5 +1,8 @@
 package com.finnvek.knittools.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ProjectCounter(
     val id: Long = 0,
     val projectId: Long,
@@ -19,5 +22,8 @@ data class ProjectCounter(
     val totalRepeats: Int? = null,
     val currentRepeat: Int? = null,
     val linkedToMainCounter: Boolean = false,
+    val target: Int? = null,
+    val unitType: MainCounterLabelType? = null,
+    val customUnit: String? = null,
 )
 // CPD-ON

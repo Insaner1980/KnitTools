@@ -463,6 +463,15 @@ public fun com.finnvek.knittools.ui.components.LabeledCounterImageButton(imageRe
     - badgeContentDescription: STABLE (class with no mutable properties)
 
 @Composable
+internal fun com.finnvek.knittools.ui.components.LabeledSecureTextField(state: androidx.compose.foundation.text.input.TextFieldState, label: kotlin.String, errorMessage: kotlin.String?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (String is immutable)
+    - errorMessage: STABLE (class with no mutable properties)
+
+@Composable
 public fun com.finnvek.knittools.ui.components.LabeledTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, label: kotlin.String, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String?, inputModifier: androidx.compose.ui.Modifier, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions, errorMessage: kotlin.String?, supportingText: kotlin.String?, enabled: kotlin.Boolean, onFocusLost: kotlin.Function0<kotlin.Unit>?, singleLine: kotlin.Boolean, minLines: kotlin.Int, maxLines: kotlin.Int, showLabel: kotlin.Boolean, readOnly: kotlin.Boolean, trailingIcon: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
@@ -1950,7 +1959,7 @@ internal fun com.finnvek.knittools.ui.screens.counter.ActiveSessionDeletionDialo
     - onCancel: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counter.AddCounterDialog(onSave: kotlin.Function1<com.finnvek.knittools.domain.model.ProjectCounterDraft, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, onProRequired: kotlin.Function0<kotlin.Unit>, initialCounterType: com.finnvek.knittools.domain.model.ProjectCounterType): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counter.AddCounterDialog(onSave: kotlin.Function1<com.finnvek.knittools.domain.model.ProjectCounterDraft, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, onProRequired: kotlin.Function0<kotlin.Unit>, initialCounterType: com.finnvek.knittools.domain.model.ProjectCounterType, defaultUnit: com.finnvek.knittools.domain.calculator.MainCounterLabelSlot, editing: com.finnvek.knittools.domain.model.CounterSettings?, main: kotlin.Boolean, notice: kotlin.String?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1960,14 +1969,22 @@ public fun com.finnvek.knittools.ui.screens.counter.AddCounterDialog(onSave: kot
     - proAccessReady: STABLE (primitive type)
     - onProRequired: STABLE (function type)
     - initialCounterType: STABLE (class with no mutable properties)
+    - defaultUnit: STABLE (class with no mutable properties)
+    - editing: STABLE (class with no mutable properties)
+    - main: STABLE (primitive type)
+    - notice: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.AddCounterDialogContent(state: com.finnvek.knittools.ui.screens.counter.AddCounterDialogContentState, actions: com.finnvek.knittools.ui.screens.counter.AddCounterDialogContentActions): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.AddCounterDialogContent(state: com.finnvek.knittools.ui.screens.counter.AddCounterDialogContentState, actions: com.finnvek.knittools.ui.screens.counter.AddCounterDialogContentActions, editing: kotlin.Boolean, main: kotlin.Boolean, invalidStep: kotlin.Boolean, valueFields: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: STABLE (class with no mutable properties)
     - actions: STABLE (class with no mutable properties)
+    - editing: STABLE (primitive type)
+    - main: STABLE (primitive type)
+    - invalidStep: STABLE (primitive type)
+    - valueFields: STABLE (composable function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.CompactPatternRepeatRow(count: kotlin.Int, onDecrement: kotlin.Function0<kotlin.Unit>, onIncrement: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -1977,6 +1994,15 @@ private fun com.finnvek.knittools.ui.screens.counter.CompactPatternRepeatRow(cou
     - count: STABLE (primitive type)
     - onDecrement: STABLE (function type)
     - onIncrement: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.CountUpControls(counter: com.finnvek.knittools.domain.model.ProjectCounter, actions: com.finnvek.knittools.ui.screens.counter.CounterItemActions, displayText: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - counter: STABLE (class with no mutable properties)
+    - actions: STABLE (class with no mutable properties)
+    - displayText: STABLE (String is immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.CounterButtons(state: com.finnvek.knittools.ui.screens.counter.CounterHeroState, onDecrement: kotlin.Function0<kotlin.Unit>, onIncrement: kotlin.Function0<kotlin.Unit>, onUndo: kotlin.Function0<kotlin.Unit>, onShowStepSize: kotlin.Function0<kotlin.Unit>, undoPlacement: com.finnvek.knittools.ui.screens.counter.CounterUndoPlacement, maximumHeight: androidx.compose.ui.unit.Dp): kotlin.Unit
@@ -1992,14 +2018,15 @@ private fun com.finnvek.knittools.ui.screens.counter.CounterButtons(state: com.f
     - maximumHeight: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.CounterCountersListSheetHost(showSheet: kotlin.Boolean, projectCounters: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectCounter>, mainRowCount: kotlin.Int, actions: com.finnvek.knittools.ui.screens.counter.ProjectCountersSectionActions, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.counter.CounterEditorForm(state: com.finnvek.knittools.ui.screens.counter.CounterUiState, editor: com.finnvek.knittools.ui.screens.counter.CounterEditor, onEditMain: kotlin.Function2<com.finnvek.knittools.ui.screens.counter.CounterEditor.Main, com.finnvek.knittools.domain.model.CounterSettings, kotlin.Unit>, onEditExtra: kotlin.Function2<com.finnvek.knittools.ui.screens.counter.CounterEditor.Extra, com.finnvek.knittools.domain.model.CounterSettings, kotlin.Unit>, onRename: kotlin.Function2<kotlin.Long, kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - showSheet: STABLE (primitive type)
-    - projectCounters: RUNTIME (requires runtime check)
-    - mainRowCount: STABLE (primitive type)
-    - actions: STABLE (class with no mutable properties)
+    - state: RUNTIME (requires runtime check)
+    - editor: STABLE (marked @Stable or @Immutable)
+    - onEditMain: STABLE (function type)
+    - onEditExtra: STABLE (function type)
+    - onRename: STABLE (function type)
     - onDismiss: STABLE (function type)
 
 @Composable
@@ -2052,6 +2079,20 @@ private fun com.finnvek.knittools.ui.screens.counter.CounterMainNumber(state: co
     - stepDelta: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
     - inlineStepFeedback: STABLE (primitive type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.counter.CounterManagementSheet(state: com.finnvek.knittools.ui.screens.counter.CounterUiState, editor: com.finnvek.knittools.ui.screens.counter.CounterEditor?, onEditorChange: kotlin.Function1<com.finnvek.knittools.ui.screens.counter.CounterEditor?, kotlin.Unit>, onEditMain: kotlin.Function2<com.finnvek.knittools.ui.screens.counter.CounterEditor.Main, com.finnvek.knittools.domain.model.CounterSettings, kotlin.Unit>, onEditExtra: kotlin.Function2<com.finnvek.knittools.ui.screens.counter.CounterEditor.Extra, com.finnvek.knittools.domain.model.CounterSettings, kotlin.Unit>, onRename: kotlin.Function2<kotlin.Long, kotlin.String, kotlin.Unit>, onAdd: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
+    - editor: STABLE (marked @Stable or @Immutable)
+    - onEditorChange: STABLE (function type)
+    - onEditMain: STABLE (function type)
+    - onEditExtra: STABLE (function type)
+    - onRename: STABLE (function type)
+    - onAdd: STABLE (function type)
+    - onDismiss: STABLE (function type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.CounterNextStep(text: kotlin.String?, onEdit: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -2189,6 +2230,16 @@ private fun com.finnvek.knittools.ui.screens.counter.CounterTopBarTitle(state: c
     - onOpenOverview: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.counter.CounterUnitField(unit: com.finnvek.knittools.domain.model.MainCounterLabelType?, onSelect: kotlin.Function1<com.finnvek.knittools.domain.model.MainCounterLabelType, kotlin.Unit>, custom: kotlin.String, onCustomChange: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - unit: STABLE (class with no mutable properties)
+    - onSelect: STABLE (function type)
+    - custom: STABLE (String is immutable)
+    - onCustomChange: STABLE (function type)
+
+@Composable
 public fun com.finnvek.knittools.ui.screens.counter.CounterWorkspace(scaffoldPadding: androidx.compose.foundation.layout.PaddingValues, state: com.finnvek.knittools.ui.screens.counter.CounterUiState, projectCountersActions: com.finnvek.knittools.ui.screens.counter.ProjectCountersSectionActions, actions: com.finnvek.knittools.ui.screens.counter.CounterWorkspaceActions, stepDelta: kotlin.Int?, onBlockingCounterChanged: kotlin.Function2<kotlin.Long, kotlin.Boolean, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -2201,21 +2252,18 @@ public fun com.finnvek.knittools.ui.screens.counter.CounterWorkspace(scaffoldPad
     - onBlockingCounterChanged: STABLE (function type)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.CountersListSheet(projectCounters: kotlin.collections.List<com.finnvek.knittools.domain.model.ProjectCounter>, mainRowCount: kotlin.Int, actions: com.finnvek.knittools.ui.screens.counter.ProjectCountersSectionActions, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - projectCounters: RUNTIME (requires runtime check)
-    - mainRowCount: STABLE (primitive type)
-    - actions: STABLE (class with no mutable properties)
-    - onDismiss: STABLE (function type)
-
-@Composable
 private fun com.finnvek.knittools.ui.screens.counter.EmptyPhotoGallery(padding: androidx.compose.foundation.layout.PaddingValues): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - padding: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.FormNotice(message: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - message: STABLE (String is immutable)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.KeepScreenAwake(enabled: kotlin.Boolean, projectId: kotlin.Long?): kotlin.Unit
@@ -2265,6 +2313,19 @@ internal fun com.finnvek.knittools.ui.screens.counter.MainCounterStepSheet(stepS
     - customLabel: STABLE (class with no mutable properties)
     - onSave: STABLE (function type)
     - onDismiss: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.ManagementRow(name: kotlin.String, details: kotlin.collections.List<kotlin.String>, value: kotlin.String, count: kotlin.Int, target: kotlin.Int?, editable: kotlin.Boolean, onEdit: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+    - details: RUNTIME (requires runtime check)
+    - value: STABLE (String is immutable)
+    - count: STABLE (primitive type)
+    - target: STABLE (class with no mutable properties)
+    - editable: STABLE (primitive type)
+    - onEdit: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.counter.NextStepOutlinedAction(label: kotlin.String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, enabled: kotlin.Boolean, containerColor: androidx.compose.ui.graphics.Color): kotlin.Unit
@@ -2532,7 +2593,7 @@ public fun com.finnvek.knittools.ui.screens.counter.ProjectContentCards(onCardCl
     - patternReady: STABLE (primitive type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.counter.ProjectContentHost(actions: com.finnvek.knittools.ui.screens.counter.CounterScreenActions, viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, overview: kotlin.Boolean, journeyRequest: com.finnvek.knittools.ui.navigation.CounterLaunchRequest?, onJourneyRequestHandled: kotlin.Function1<kotlin.String, kotlin.Unit>, setupVisitGeneration: kotlin.Long?, openWorkSessionActions: kotlin.Boolean, onWorkSessionActionsOpened: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.counter.ProjectContentHost(actions: com.finnvek.knittools.ui.screens.counter.CounterScreenActions, viewModelProvider: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<com.finnvek.knittools.ui.screens.counter.CounterViewModel>, overview: kotlin.Boolean, journeyRequest: com.finnvek.knittools.ui.navigation.CounterLaunchRequest?, onJourneyRequestHandled: kotlin.Function1<kotlin.String, kotlin.Unit>, setupVisitGeneration: kotlin.Long?, openWorkSessionActions: kotlin.Boolean, onWorkSessionActionsOpened: kotlin.Function0<kotlin.Unit>, onSessionProjectSwitch: kotlin.Function1<kotlin.Long, kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -2544,6 +2605,7 @@ public fun com.finnvek.knittools.ui.screens.counter.ProjectContentHost(actions: 
     - setupVisitGeneration: STABLE (class with no mutable properties)
     - openWorkSessionActions: STABLE (primitive type)
     - onWorkSessionActionsOpened: STABLE (function type)
+    - onSessionProjectSwitch: STABLE (function type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.ProjectCounterWorkspaceItem(counter: com.finnvek.knittools.domain.model.ProjectCounter, mainRowCount: kotlin.Int, actions: com.finnvek.knittools.ui.screens.counter.ProjectCountersSectionActions, onBlockingSurfaceChanged: kotlin.Function1<kotlin.Boolean, kotlin.Unit>): kotlin.Unit
@@ -2708,7 +2770,7 @@ public fun com.finnvek.knittools.ui.screens.counter.RemindersSheet(reminders: ko
     - label: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.RenameCounterDialog(currentName: kotlin.String, onConfirm: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+internal fun com.finnvek.knittools.ui.screens.counter.RenameCounterDialog(currentName: kotlin.String, onConfirm: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -2924,27 +2986,6 @@ internal fun com.finnvek.knittools.ui.screens.counter.WorkSessionStrip(label: ko
     - shortLabel: STABLE (String is immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.counter.WorkspaceSectionAction(label: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - label: STABLE (String is immutable)
-    - onClick: STABLE (function type)
-    - proState: STABLE (marked @Stable or @Immutable)
-    - proAccessReady: STABLE (primitive type)
-
-@Composable
-private fun com.finnvek.knittools.ui.screens.counter.WorkspaceSectionTitle(title: kotlin.String, actionLabel: kotlin.String, onAction: kotlin.Function0<kotlin.Unit>, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - title: STABLE (String is immutable)
-    - actionLabel: STABLE (String is immutable)
-    - onAction: STABLE (function type)
-    - proState: STABLE (marked @Stable or @Immutable)
-    - proAccessReady: STABLE (primitive type)
-
-@Composable
 internal fun com.finnvek.knittools.ui.screens.counter.YarnCardAction(label: kotlin.String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, enabled: kotlin.Boolean, trailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -3001,6 +3042,13 @@ internal fun com.finnvek.knittools.ui.screens.counter.counterCaptionStyle(): and
   skippable: false
   restartable: false
   params:
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.counter.counterDetails(counter: com.finnvek.knittools.domain.model.ProjectCounter): kotlin.collections.List<kotlin.String>
+  skippable: false
+  restartable: false
+  params:
+    - counter: STABLE (class with no mutable properties)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.counter.counterHeroCaptionHeight(state: com.finnvek.knittools.ui.screens.counter.CounterHeroState, width: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp
@@ -4184,6 +4232,14 @@ public fun com.finnvek.knittools.ui.screens.library.AllPhotosScreen(state: com.f
     - actions: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.library.CustomFields(draft: com.finnvek.knittools.ui.screens.library.MeasurementDraft, change: kotlin.Function1<com.finnvek.knittools.ui.screens.library.MeasurementDraft, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: RUNTIME (requires runtime check)
+    - change: STABLE (function type)
+
+@Composable
 public fun com.finnvek.knittools.ui.screens.library.IncomingPdfSheet(pdf: com.finnvek.knittools.ui.navigation.IncomingPdf, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, canStartProject: kotlin.Boolean, proState: com.finnvek.knittools.pro.ProState, proAccessReady: kotlin.Boolean, busy: kotlin.Boolean, actions: com.finnvek.knittools.ui.screens.library.IncomingPdfSheetActions): kotlin.Unit
   skippable: true
   restartable: true
@@ -4195,6 +4251,25 @@ public fun com.finnvek.knittools.ui.screens.library.IncomingPdfSheet(pdf: com.fi
     - proAccessReady: STABLE (primitive type)
     - busy: STABLE (primitive type)
     - actions: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.LengthField(input: com.finnvek.knittools.ui.screens.library.LengthInput, label: kotlin.String, inches: kotlin.Boolean, onChange: kotlin.Function1<com.finnvek.knittools.ui.screens.library.LengthInput, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - input: STABLE (class with no mutable properties)
+    - label: STABLE (String is immutable)
+    - inches: STABLE (primitive type)
+    - onChange: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.LengthRows(measures: kotlin.collections.List<kotlin.Pair<kotlin.String, kotlin.Double>>, inches: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - measures: RUNTIME (requires runtime check)
+    - inches: STABLE (primitive type)
 
 @Composable
 internal fun com.finnvek.knittools.ui.screens.library.LibraryErrorSnackbarEffect(errorId: kotlin.Long, deliver: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = \, hostState: androidx.compose.material3.SnackbarHostState, message: kotlin.String): kotlin.Unit
@@ -4249,6 +4324,82 @@ internal fun com.finnvek.knittools.ui.screens.library.ManualYarnCardSheet(onSave
     - bodyRes: STABLE (class with no mutable properties)
 
 @Composable
+internal fun com.finnvek.knittools.ui.screens.library.MeasurementCardsRoute(onBack: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>, viewModel: com.finnvek.knittools.ui.screens.library.MeasurementCardsViewModel): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onBack: STABLE (function type)
+    - onSeePro: STABLE (function type)
+    - viewModel: UNSTABLE (has mutable properties or unstable members)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.MeasurementContent(data: com.finnvek.knittools.domain.model.CardMeasurements, inches: kotlin.Boolean, onInches: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, failed: kotlin.Boolean, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - data: RUNTIME (requires runtime check)
+    - inches: STABLE (primitive type)
+    - onInches: STABLE (function type)
+    - failed: STABLE (primitive type)
+    - onDelete: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.MeasurementDetails(card: com.finnvek.knittools.domain.model.MeasurementCard, inches: kotlin.Boolean, onInches: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, onBack: kotlin.Function0<kotlin.Unit>, onEdit: kotlin.Function0<kotlin.Unit>, saving: kotlin.Boolean, failed: kotlin.Boolean, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - card: RUNTIME (requires runtime check)
+    - inches: STABLE (primitive type)
+    - onInches: STABLE (function type)
+    - onBack: STABLE (function type)
+    - onEdit: STABLE (function type)
+    - saving: STABLE (primitive type)
+    - failed: STABLE (primitive type)
+    - onDelete: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.MeasurementEditor(draft: com.finnvek.knittools.ui.screens.library.MeasurementDraft, saving: kotlin.Boolean, failed: kotlin.Boolean, limitReached: kotlin.Boolean, onChange: kotlin.Function1<com.finnvek.knittools.ui.screens.library.MeasurementDraft?, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onSeePro: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: RUNTIME (requires runtime check)
+    - saving: STABLE (primitive type)
+    - failed: STABLE (primitive type)
+    - limitReached: STABLE (primitive type)
+    - onChange: STABLE (function type)
+    - onSave: STABLE (function type)
+    - onSeePro: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.MeasurementFields(draft: com.finnvek.knittools.ui.screens.library.MeasurementDraft, change: kotlin.Function1<com.finnvek.knittools.ui.screens.library.MeasurementDraft, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: RUNTIME (requires runtime check)
+    - change: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.MeasurementList(cards: kotlin.collections.List<com.finnvek.knittools.domain.model.MeasurementCard>, state: com.finnvek.knittools.pro.ProState, ready: kotlin.Boolean, enabled: kotlin.Boolean, onBack: kotlin.Function0<kotlin.Unit>, onOpen: kotlin.Function1<com.finnvek.knittools.domain.model.MeasurementCard, kotlin.Unit>, onAdd: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - cards: RUNTIME (requires runtime check)
+    - state: STABLE (marked @Stable or @Immutable)
+    - ready: STABLE (primitive type)
+    - enabled: STABLE (primitive type)
+    - onBack: STABLE (function type)
+    - onOpen: STABLE (function type)
+    - onAdd: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.MeasurementSurface(modifier: androidx.compose.ui.Modifier, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - content: STABLE (composable function type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.library.MyYarnDeleteDialog(selectedCount: kotlin.Int, onConfirm: kotlin.Function0<kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -4297,6 +4448,14 @@ private fun com.finnvek.knittools.ui.screens.library.MyYarnTopBar(state: com.fin
     - onBack: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.library.PersonRow(card: com.finnvek.knittools.domain.model.MeasurementCard, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - card: RUNTIME (requires runtime check)
+    - onClick: STABLE (function type)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.library.PhotoGrid(filteredPhotos: kotlin.collections.List<com.finnvek.knittools.domain.model.ProgressPhoto>, state: com.finnvek.knittools.ui.screens.library.AllPhotosState, actions: com.finnvek.knittools.ui.screens.library.AllPhotosActions, projectMap: kotlin.collections.Map<kotlin.Long, com.finnvek.knittools.domain.model.CounterProject>, onPhotoClick: kotlin.Function1<com.finnvek.knittools.domain.model.ProgressPhoto, kotlin.Unit>, gridState: androidx.compose.foundation.lazy.grid.LazyGridState): kotlin.Unit
   skippable: true
   restartable: true
@@ -4331,6 +4490,23 @@ private fun com.finnvek.knittools.ui.screens.library.RavelrySourceSection(patter
     - onOpenRavelry: STABLE (function type)
 
 @Composable
+private fun com.finnvek.knittools.ui.screens.library.RenameLibraryPdfDialog(initialName: kotlin.String, onSave: kotlin.Function2<kotlin.String, kotlin.Function1<kotlin.Boolean, kotlin.Unit>, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - initialName: STABLE (String is immutable)
+    - onSave: STABLE (function type)
+    - onDismiss: STABLE (function type)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.SavedPatternAddActions(actions: com.finnvek.knittools.ui.screens.library.SavedPatternsActions, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - actions: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.library.SavedPatternAvailabilityChip(text: kotlin.String): kotlin.Unit
   skippable: true
   restartable: true
@@ -4347,16 +4523,18 @@ private fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailHeader(pa
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailMenu(onEdit: kotlin.Function0<kotlin.Unit>?, deleteLabel: kotlin.String, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailMenu(pattern: com.finnvek.knittools.domain.model.SavedPattern, onEdit: kotlin.Function0<kotlin.Unit>?, onRenamePdf: kotlin.Function2<kotlin.String, kotlin.Function1<kotlin.Boolean, kotlin.Unit>, kotlin.Unit>, deleteLabel: kotlin.String, onDelete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - pattern: STABLE (class with no mutable properties)
     - onEdit: STABLE (function type)
+    - onRenamePdf: STABLE (function type)
     - deleteLabel: STABLE (String is immutable)
     - onDelete: STABLE (function type)
 
 @Composable
-public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pattern: com.finnvek.knittools.domain.model.SavedPattern, onBack: kotlin.Function0<kotlin.Unit>, onOpenPattern: kotlin.Function0<kotlin.Unit>, onAttachToProject: kotlin.Function2<@[ParameterName(name = \, onRemove: kotlin.Function0<kotlin.Unit>, deliverDeleteError: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = \, modifier: androidx.compose.ui.Modifier, onOpenWebsite: kotlin.Function1<kotlin.String, com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult>?, onOpenRavelry: kotlin.Function1<kotlin.String, kotlin.Unit>, onEditWebPattern: kotlin.Function0<kotlin.Unit>, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, onAttachWebPattern: kotlin.Function3<kotlin.Long, kotlin.Long?, kotlin.Function1<com.finnvek.knittools.repository.SavedPatternMetadataMutationResult, kotlin.Unit>, kotlin.Unit>, onOpenProject: kotlin.Function1<@[ParameterName(name = \, deleteErrorId: kotlin.Long, isLocalPdfAvailable: kotlin.Boolean): kotlin.Unit
+public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pattern: com.finnvek.knittools.domain.model.SavedPattern, onBack: kotlin.Function0<kotlin.Unit>, onOpenPattern: kotlin.Function0<kotlin.Unit>, onAttachToProject: kotlin.Function2<@[ParameterName(name = \, onRemove: kotlin.Function0<kotlin.Unit>, deliverDeleteError: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = \, modifier: androidx.compose.ui.Modifier, onOpenWebsite: kotlin.Function1<kotlin.String, com.finnvek.knittools.ui.platform.ExternalWebLinkOpenResult>?, onOpenRavelry: kotlin.Function1<kotlin.String, kotlin.Unit>, onEditWebPattern: kotlin.Function0<kotlin.Unit>, projects: kotlin.collections.List<com.finnvek.knittools.domain.model.CounterProject>, onAttachWebPattern: kotlin.Function3<kotlin.Long, kotlin.Long?, kotlin.Function1<com.finnvek.knittools.repository.SavedPatternMetadataMutationResult, kotlin.Unit>, kotlin.Unit>, onOpenProject: kotlin.Function1<@[ParameterName(name = \, deleteErrorId: kotlin.Long, isLocalPdfAvailable: kotlin.Boolean, onRenamePdf: kotlin.Function2<kotlin.String, kotlin.Function1<kotlin.Boolean, kotlin.Unit>, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -4375,6 +4553,7 @@ public fun com.finnvek.knittools.ui.screens.library.SavedPatternDetailScreen(pat
     - onOpenProject: STABLE (function type)
     - deleteErrorId: STABLE (primitive type)
     - isLocalPdfAvailable: STABLE (primitive type)
+    - onRenamePdf: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.SavedPatternItem(pattern: com.finnvek.knittools.domain.model.SavedPattern, isSelectMode: kotlin.Boolean, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, onLongClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -4459,6 +4638,37 @@ internal fun com.finnvek.knittools.ui.screens.library.SelectionIndicator(isSelec
   params:
     - isSelected: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.SizeCards(data: com.finnvek.knittools.domain.model.CardMeasurements): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - data: RUNTIME (requires runtime check)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.SizeFields(draft: com.finnvek.knittools.ui.screens.library.MeasurementDraft, change: kotlin.Function1<com.finnvek.knittools.ui.screens.library.MeasurementDraft, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - draft: RUNTIME (requires runtime check)
+    - change: STABLE (function type)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.StitchedInitial(name: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.UnitsRow(inches: kotlin.Boolean, onInches: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, enabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - inches: STABLE (primitive type)
+    - onInches: STABLE (function type)
+    - enabled: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.WebPatternCard(pattern: com.finnvek.knittools.domain.model.SavedPattern, backgroundColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>?, onLongClick: kotlin.Function0<kotlin.Unit>, showSelection: kotlin.Boolean): kotlin.Unit
@@ -4629,11 +4839,32 @@ private fun com.finnvek.knittools.ui.screens.library.editorTitle(origin: com.fin
     - origin: STABLE (class with no mutable properties)
 
 @Composable
+internal fun com.finnvek.knittools.ui.screens.library.measurementSummary(data: com.finnvek.knittools.domain.model.CardMeasurements): kotlin.collections.List<kotlin.String>
+  skippable: false
+  restartable: false
+  params:
+    - data: RUNTIME (requires runtime check)
+
+@Composable
 private fun com.finnvek.knittools.ui.screens.library.savedPatternSourceLabel(source: com.finnvek.knittools.domain.model.SavedPatternSource): kotlin.String?
   skippable: false
   restartable: false
   params:
     - source: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.sizes(data: com.finnvek.knittools.domain.model.CardMeasurements): kotlin.collections.List<kotlin.Pair<kotlin.String, kotlin.String>>
+  skippable: false
+  restartable: false
+  params:
+    - data: RUNTIME (requires runtime check)
+
+@Composable
+private fun com.finnvek.knittools.ui.screens.library.standardLengths(data: com.finnvek.knittools.domain.model.CardMeasurements): kotlin.collections.List<kotlin.Pair<kotlin.String, kotlin.Double>>
+  skippable: false
+  restartable: false
+  params:
+    - data: RUNTIME (requires runtime check)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.titleErrorText(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, validationAttempted: kotlin.Boolean): kotlin.String?
@@ -4648,6 +4879,13 @@ private fun com.finnvek.knittools.ui.screens.library.transparentTopAppBarColors(
   skippable: false
   restartable: false
   params:
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.library.unitLabel(inches: kotlin.Boolean): kotlin.String
+  skippable: false
+  restartable: false
+  params:
+    - inches: STABLE (primitive type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.library.urlErrorText(state: com.finnvek.knittools.ui.screens.library.WebPatternEditorUiState, validationAttempted: kotlin.Boolean): kotlin.String?
@@ -5938,6 +6176,15 @@ internal fun com.finnvek.knittools.ui.screens.pro.ProAddsSection(modifier: andro
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
     - order: RUNTIME (requires runtime check)
+
+@Composable
+internal fun com.finnvek.knittools.ui.screens.pro.ProDemoControl(status: com.finnvek.knittools.pro.ProStatus, activate: kotlin.Function1<kotlin.String, kotlinx.coroutines.Deferred<kotlin.Boolean>>, deactivate: kotlin.Function0<kotlinx.coroutines.Deferred<kotlin.Boolean>>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - status: STABLE (class with no mutable properties)
+    - activate: STABLE (function type)
+    - deactivate: STABLE (function type)
 
 @Composable
 private fun com.finnvek.knittools.ui.screens.pro.ProFreeFeatureList(): kotlin.Unit

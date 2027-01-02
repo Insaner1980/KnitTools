@@ -43,6 +43,7 @@ fun LibraryScreen(
 ) {
     val viewModel = viewModelProvider()
     val locale = rememberCurrentLocale()
+    val cardCount by viewModel.measurementCardCount.collectAsStateWithLifecycle(initialValue = 0)
     val savedPatternCount by viewModel.savedPatternCount.collectAsStateWithLifecycle(initialValue = 0)
     val yarnCardCount by viewModel.yarnCardCount.collectAsStateWithLifecycle(initialValue = 0)
     val photoCount by viewModel.photoCount.collectAsStateWithLifecycle(initialValue = 0)
@@ -105,6 +106,16 @@ fun LibraryScreen(
                     },
                     titleColor = MaterialTheme.knitToolsColors.titleAccent(TitleAccent.Tertiary),
                     trailingText = formatIntegerForDisplay(photoCount.toLong(), locale),
+                )
+            }
+
+            item {
+                HubListItem(
+                    title = stringResource(R.string.measure_card_title),
+                    description = stringResource(R.string.measure_card_desc),
+                    onClick = { onNavigate(Screen.MeasurementCards) },
+                    titleColor = MaterialTheme.knitToolsColors.titleAccent(TitleAccent.Teal),
+                    trailingText = formatIntegerForDisplay(cardCount.toLong(), locale),
                 )
             }
 

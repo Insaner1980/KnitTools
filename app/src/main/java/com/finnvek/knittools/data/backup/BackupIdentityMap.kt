@@ -97,21 +97,28 @@ internal class BackupIdentityMap(
         rebaseDocumentKey(row)
         rebaseAnnotationCounter(table, row)
         if (table == "progress_photos") rebasePhotoHistory(row)
-        if (table == "counter_history") {
-            // Restore creates a new session identity and requires a new timing review.
-            if ("sessionUndoJson" in row) row["sessionUndoJson"] = JsonNull
-            row["linkedCounterDeltasJson"]?.takeUnless { it == JsonNull }?.let { value ->
-                val snapshot = LinkedCounterDeltas.decodeSnapshot(value.jsonPrimitive.content)
-                val rebased =
-                    snapshot.deltas
-                        .mapNotNull { (id, delta) ->
-                            ids["project_counters"]?.get(id)?.let { it to delta }
-                        }.toMap()
-                val photoId = snapshot.photoId?.let { ids["progress_photos"]?.get(it) }
-                row["linkedCounterDeltasJson"] = JsonPrimitive(LinkedCounterDeltas.encode(rebased, photoId))
-            }
-        }
+        if (table == "counter_history") rebaseCounterHistory(row)
         if (table == "active_sessions") resetSessionAnchors(row)
+    }
+
+    private fun rebaseCounterHistory(row: MutableMap<String, JsonElement>) {
+        // Restore creates a new session identity and requires a new timing review.
+        if ("sessionUndoJson" in row) row["sessionUndoJson"] = JsonNull
+        row["linkedCounterDeltasJson"]?.takeUnless { it == JsonNull }?.let { value ->
+            val snapshot = LinkedCounterDeltas.decodeSnapshot(value.jsonPrimitive.content)
+            val rebased =
+                snapshot.deltas
+                    .mapNotNull { (id, delta) ->
+                        ids["project_counters"]?.get(id)?.let { it to delta }
+                    }.toMap()
+            val photoId = snapshot.photoId?.let { ids["progress_photos"]?.get(it) }
+            val line =
+                snapshot.line?.let { previous ->
+                    ids["project_documents"]?.get(previous.documentId)?.let { previous.copy(documentId = it) }
+                }
+            row["linkedCounterDeltasJson"] =
+                JsonPrimitive(LinkedCounterDeltas.encode(rebased, photoId, line, snapshot.lineTracked))
+        }
     }
 
     private fun rebasePhotoHistory(row: MutableMap<String, JsonElement>) {

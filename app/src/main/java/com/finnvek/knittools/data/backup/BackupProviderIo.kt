@@ -108,7 +108,7 @@ internal class ContentResolverBackupProviderIo internal constructor(
         tooLarge: () -> Nothing,
     ) {
         transfer(source, "r", openOutput) { handle, deadline, output ->
-            val input = deadline.call { handle.inputStream() }
+            val input = deadline.call(onDiscard = InputStream::close) { handle.inputStream() }
             val bytesRead = copyFromProvider(input, output, maxBytes, deadline, check, tooLarge)
             val declaredLength = handle.declaredLength
             BackupFormat.requireValid(
@@ -516,14 +516,19 @@ internal class ProviderDeadline(
 
     fun <T> call(
         resetDeadline: Boolean = true,
+        onDiscard: ((T) -> Unit)? = null,
         block: () -> T,
     ): T {
         arm(resetDeadline)
         val result = runCatching(block)
         pause()
         result.exceptionOrNull()?.let { throw classify(it) }
-        throwIfStopped()
-        return result.getOrThrow()
+        val value = result.getOrThrow()
+        stopFailure()?.let { failure ->
+            runCatching { onDiscard?.invoke(value) }.exceptionOrNull()?.let(failure::addSuppressed)
+            throw failure
+        }
+        return value
     }
 
     @Synchronized
@@ -557,7 +562,7 @@ internal class ProviderDeadline(
 
     @Synchronized
     private fun arm(resetDeadline: Boolean) {
-        throwIfStopped()
+        stopFailure()?.let { throw it }
         val now = nanoTime()
         if (resetDeadline || deadlineNanos == 0L) deadlineNanos = now + timeoutNanos
         scheduled?.cancel(false)
@@ -565,7 +570,7 @@ internal class ProviderDeadline(
         val delay = deadlineNanos - now
         if (delay <= 0L) {
             expire(generation)
-            throwIfStopped()
+            stopFailure()?.let { throw it }
         }
         scheduled = scheduler.schedule({ expire(generation) }, delay, TimeUnit.NANOSECONDS)
     }
@@ -630,8 +635,5 @@ internal class ProviderDeadline(
     }
 
     @Synchronized
-    private fun throwIfStopped() {
-        cancelled?.let { throw it }
-        if (timedOut) throw ProviderNoProgressException()
-    }
+    private fun stopFailure(): Exception? = cancelled ?: if (timedOut) ProviderNoProgressException() else null
 }

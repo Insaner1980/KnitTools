@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -61,8 +64,13 @@ import com.finnvek.knittools.ui.components.CrossStitchGlyph
 import com.finnvek.knittools.ui.components.LabeledCounterImageButton
 import com.finnvek.knittools.ui.components.SelectionAction
 import com.finnvek.knittools.ui.components.SelectionActionBar
+import com.finnvek.knittools.ui.components.SheetContentColumn
+import com.finnvek.knittools.ui.components.SheetOptionRow
+import com.finnvek.knittools.ui.components.SheetTitle
 import com.finnvek.knittools.ui.components.WebPatternMetadata
 import com.finnvek.knittools.ui.components.cardContainerColor
+import com.finnvek.knittools.ui.components.rememberExpandedModalSheetState
+import com.finnvek.knittools.ui.layout.AdaptiveModalWindow
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
 import com.finnvek.knittools.ui.layout.contentWidth
 import com.finnvek.knittools.ui.screens.ravelry.PatternCard
@@ -88,6 +96,8 @@ data class SavedPatternsActions(
     val onExitSelectMode: () -> Unit,
     val onBack: () -> Unit,
     val deliverDeleteError: LibraryErrorDelivery,
+    val onPickPdf: () -> Unit = {},
+    val onImportFromRavelry: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,14 +142,11 @@ fun SavedPatternsScreen(
             )
         },
         snackbarHost = { LibrarySnackbarHost(hostState = snackbarHostState) },
+        floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
             if (!state.isSelectMode && state.patterns.isNotEmpty()) {
-                // Sama pilleri kuin New Project ja Add Yarn: teksti + kolmiulotteinen plus.
-                LabeledCounterImageButton(
-                    imageRes = R.drawable.counter_plus_button,
-                    label = stringResource(R.string.web_pattern_add),
-                    visualSize = ProjectListDimens.CreateButtonVisualSize,
-                    onClick = actions.onAddWebPattern,
+                SavedPatternAddActions(
+                    actions = actions,
                     modifier = Modifier.onSizeChanged { actionHeight = with(density) { it.height.toDp() } },
                 )
             }
@@ -157,14 +164,7 @@ fun SavedPatternsScreen(
                 title = stringResource(R.string.empty_saved_patterns_title),
                 message = stringResource(R.string.empty_saved_patterns_body),
                 modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
-                action = {
-                    LabeledCounterImageButton(
-                        imageRes = R.drawable.counter_plus_button,
-                        label = stringResource(R.string.web_pattern_add),
-                        visualSize = ProjectListDimens.CreateButtonVisualSize,
-                        onClick = actions.onAddWebPattern,
-                    )
-                },
+                action = { SavedPatternAddActions(actions) },
             )
         } else {
             SavedPatternsList(
@@ -174,6 +174,60 @@ fun SavedPatternsScreen(
                 padding = padding,
                 bottomContentPadding = actionHeight + 32.dp,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavedPatternAddActions(
+    actions: SavedPatternsActions,
+    modifier: Modifier = Modifier,
+) {
+    var showSources by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LabeledCounterImageButton(
+            imageRes = R.drawable.counter_plus_button,
+            label = stringResource(R.string.pattern_picker_import_pdf),
+            visualSize = ProjectListDimens.CreateButtonVisualSize,
+            onClick = { showSources = true },
+        )
+        LabeledCounterImageButton(
+            imageRes = R.drawable.counter_plus_button,
+            label = stringResource(R.string.web_pattern_add),
+            visualSize = ProjectListDimens.CreateButtonVisualSize,
+            onClick = actions.onAddWebPattern,
+        )
+    }
+    if (showSources) {
+        ModalBottomSheet(
+            onDismissRequest = { showSources = false },
+            sheetState = rememberExpandedModalSheetState(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            sheetMaxWidth = ContentWidthPolicy.Form.maxWidth,
+        ) {
+            AdaptiveModalWindow()
+            SheetContentColumn {
+                SheetTitle(text = stringResource(R.string.pattern_picker_import_pdf))
+                SheetOptionRow(
+                    title = stringResource(R.string.library_choose_pdf_file),
+                    onClick = {
+                        showSources = false
+                        actions.onPickPdf()
+                    },
+                )
+                SheetOptionRow(
+                    title = stringResource(R.string.pattern_picker_import_from_ravelry),
+                    onClick = {
+                        showSources = false
+                        actions.onImportFromRavelry()
+                    },
+                )
+            }
         }
     }
 }

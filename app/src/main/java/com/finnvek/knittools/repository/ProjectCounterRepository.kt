@@ -7,6 +7,7 @@ import com.finnvek.knittools.data.local.toDomain
 import com.finnvek.knittools.data.local.toEntity
 import com.finnvek.knittools.domain.calculator.ProjectCounterLogic
 import com.finnvek.knittools.domain.calculator.RepeatSectionLogic
+import com.finnvek.knittools.domain.model.CounterSettings
 import com.finnvek.knittools.domain.model.ProjectCounter
 import com.finnvek.knittools.domain.model.ProjectCounterType
 import com.finnvek.knittools.pro.ProFeature
@@ -79,6 +80,30 @@ class ProjectCounterRepository
                 )
             }
         }
+
+        suspend fun editCountUp(
+            expected: ProjectCounter,
+            edited: CounterSettings,
+        ): ProjectCounterMutationResult =
+            mutateOwnedCounter(expected.projectId, expected.id, requiresActiveProject = true) { current ->
+                if (current != expected || current.counterType != ProjectCounterType.COUNT_UP) {
+                    throw MutationAbort(ProjectCounterMutationResult.StaleAction)
+                }
+                val next =
+                    current.copy(
+                        name = edited.name.orEmpty(),
+                        count = edited.count,
+                        target = edited.target,
+                        unitType = edited.unitType,
+                        customUnit = edited.customUnit,
+                        stepSize = edited.stepSize,
+                        linkedToMainCounter = edited.linked,
+                    )
+                val valid =
+                    ProjectCounterLogic.validatedForPersistence(next)
+                        ?: throw MutationAbort(ProjectCounterMutationResult.InvalidCounter)
+                dao.update(valid.toEntity())
+            }
 
         suspend fun incrementCounter(counter: ProjectCounter): ProjectCounterMutationResult =
             updateCounterCount(counter, ProjectCounterLogic::increment)

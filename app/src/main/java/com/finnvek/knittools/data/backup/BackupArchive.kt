@@ -190,14 +190,20 @@ internal object BackupArchive {
         BackupFormat.requireValid(
             manifest.createdAt > 0 && manifest.versionCode >= 0 && manifest.versionName.length in 1..80,
         )
-        BackupFormat.requireValid(manifest.entries.size in BackupFormat.tables.size until BackupFormat.MAX_ENTRIES)
+        val requiredTables =
+            if (manifest.schemaVersion < 34) {
+                BackupFormat.tablePaths - "tables/measurement_cards.jsonl"
+            } else {
+                BackupFormat.tablePaths
+            }
+        BackupFormat.requireValid(manifest.entries.size in requiredTables.size until BackupFormat.MAX_ENTRIES)
         BackupFormat.requireValid(
             manifest.entries
                 .map { it.path }
                 .toSet()
                 .size == manifest.entries.size,
         )
-        BackupFormat.requireValid(manifest.entries.map { it.path }.containsAll(BackupFormat.tablePaths))
+        BackupFormat.requireValid(manifest.entries.map { it.path }.containsAll(requiredTables))
         val budget = BackupBudget()
         budget.addManifest(manifestBytes)
         manifest.entries.forEach { entry ->

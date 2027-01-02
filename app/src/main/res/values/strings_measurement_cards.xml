@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mittakortit: Mittakortit -->
+    <string name="measure_card_title">Measurement cards</string>
+    <!-- Mittakortit: Mitat ja koot itselle ja muille -->
+    <string name="measure_card_desc">Sizes and measurements for yourself and others</string>
+    <!-- Mittakortit: Lisää mittakortti -->
+    <string name="measure_card_add">Add measurement card</string>
+    <!-- Mittakortit: Muokkaa mittakorttia -->
+    <string name="measure_card_edit">Edit measurement card</string>
+    <!-- Mittakortit: Voit tallentaa yhden mittakortin ilmaiseksi. Prolla voit lisätä kortteja niin monelle kuin haluat. -->
+    <string name="measure_card_limit">Save one card for free. With Pro you can add as many people as you like.</string>
+    <!-- Mittakortit: Koot -->
+    <string name="measure_card_sizes">Sizes</string>
+    <!-- Mittakortit: Vaatekoko -->
+    <string name="measure_card_clothing">Clothing size</string>
+    <!-- Mittakortit: Kengännumero -->
+    <string name="measure_card_shoe">Shoe size</string>
+    <!-- Mittakortit: Mitat -->
+    <string name="measure_card_lengths">Measurements</string>
+    <!-- Mittakortit: tuumat -->
+    <string name="measure_card_inches">inches</string>
+    <!-- Mittakortit: Rinnanympärys -->
+    <string name="measure_card_chest">Chest circumference</string>
+    <!-- Mittakortit: Vyötärönympärys -->
+    <string name="measure_card_waist">Waist circumference</string>
+    <!-- Mittakortit: Lantionympärys -->
+    <string name="measure_card_hip">Hip circumference</string>
+    <!-- Mittakortit: Hihan pituus -->
+    <string name="measure_card_sleeve">Sleeve length</string>
+    <!-- Mittakortit: Päänympärys -->
+    <string name="measure_card_head">Head circumference</string>
+    <!-- Mittakortit: Jalkaterän pituus -->
+    <string name="measure_card_foot">Foot length</string>
+    <!-- Mittakortit: Omat mitat -->
+    <string name="measure_card_custom">Custom measurements</string>
+    <!-- Mittakortit: Lisää oma mitta -->
+    <string name="measure_card_add_custom">Add custom measurement</string>
+    <!-- Mittakortit: Oman mitan nimi -->
+    <string name="measure_card_custom_label">Measurement name</string>
+    <!-- Mittakortit: Anna nollaa suurempi pituus. -->
+    <string name="measure_card_invalid">Enter a positive length.</string>
+    <!-- Mittakortit: Anna mitalle nimi ja arvo. -->
+    <string name="measure_card_incomplete">Give this measurement a name and a value.</string>
+    <!-- Mittakortit: Poistetaanko mittakortti? -->
+    <string name="measure_card_delete">Delete measurement card?</string>
+    <!-- Mittakortit: Kortin %1$s kaikki mitat ja muistiinpanot poistetaan. -->
+    <string name="measure_card_delete_body">All measurements and notes for %1$s will be deleted.</string>
+    <!-- Mittakortit: Hylätäänkö muutokset? -->
+    <string name="measure_card_discard">Discard changes?</string>
+    <!-- Mittakortit: Mittakorttiin tekemäsi muutokset menetetään. -->
+    <string name="measure_card_discard_body">Your changes to this card will be lost.</string>
+    <!-- Mittakortit: Tallenna omat mittasi tai sen henkilön mitat, jolle teet käsitöitä. -->
+    <string name="measure_card_empty">Save your own measurements or those of someone you make things for.</string>
+</resources>

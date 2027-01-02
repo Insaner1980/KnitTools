@@ -24,6 +24,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -63,6 +64,42 @@ class WebPatternRepositoryRoomTest {
     }
 
     // CPD-OFF: Room-testien skenaariokohtainen asetelma pidetaan testien yhteydessa.
+    @Test
+    fun libraryPdfRenameKeepsIdentityAndRejectsStaleOrInvalidEdits() =
+        runTest {
+            val uri = createReadablePdf("standalone")
+            val id = requireNotNull(repository.saveImportedPatternIfMissing(uri, "Hat"))
+            val original = requireNotNull(repository.getById(id))
+            assertFalse(repository.renamePdf(id, original.updatedAt, "   "))
+            assertFalse(repository.renamePdf(id, original.updatedAt, "x".repeat(51)))
+            assertTrue(repository.renamePdf(id, original.updatedAt, "  Winter hat  "))
+            val renamed = requireNotNull(repository.getById(id))
+            assertTrue(renamed.updatedAt > original.updatedAt)
+            assertEquals(original.copy(name = "Winter hat", updatedAt = renamed.updatedAt), renamed)
+            assertFalse(repository.renamePdf(id, original.updatedAt, "Stale"))
+            assertEquals(renamed, repository.getById(id))
+            assertTrue(createdPdfFiles.single().isFile)
+            val webId = createWebPattern("Scarf", "https://example.com/scarf")
+            val web = requireNotNull(repository.getById(webId))
+            assertFalse(repository.renamePdf(webId, web.updatedAt, "Wrong type"))
+            assertEquals(web, repository.getById(webId))
+        }
+
+    @Test
+    fun renamingLinkedPdfPreservesProjectDocumentsAndTheirLabels() =
+        runTest {
+            val projectId = database.counterProjectDao().insert(CounterProjectEntity(name = "Sweater"))
+            val uri = createReadablePdf("linked")
+            counterRepository.attachPattern(projectId, uri, "Chart", 0, null)
+            val id = requireNotNull(database.counterProjectDao().getProject(projectId)?.linkedPatternId)
+            val original = requireNotNull(repository.getById(id))
+            val documents = projectDocumentRepository.getDocuments(projectId)
+            assertTrue(documents.isNotEmpty())
+            assertTrue(repository.renamePdf(id, original.updatedAt, "Sleeve chart"))
+            assertEquals("Sleeve chart", database.counterProjectDao().getProject(projectId)?.patternName)
+            assertEquals(documents, projectDocumentRepository.getDocuments(projectId))
+        }
+
     @Test
     fun simultaneousCreateActionsInsertOnlyOneCanonicalUrl() =
         runTest {
@@ -165,6 +202,12 @@ class WebPatternRepositoryRoomTest {
     @Test
     fun webPatternDeletionClearsCopiedMetadataAndPreservesProjectDocuments() =
         runTest {
+            val otherPattern = createWebPattern("Keep", "https://example.com/keep")
+            val otherProject = database.counterProjectDao().insert(CounterProjectEntity(name = "Other"))
+            assertEquals(
+                SavedPatternMetadataMutationResult.Attached(otherPattern),
+                counterRepository.attachSavedPatternMetadata(otherProject, otherPattern),
+            )
             val patternId = createWebPattern("Web pattern", "https://example.com/delete")
             val projectId =
                 database.counterProjectDao().insert(
@@ -187,6 +230,9 @@ class WebPatternRepositoryRoomTest {
             assertNull(project.linkedPatternId)
             assertNull(project.patternName)
             assertNull(database.savedPatternDao().getById(patternId))
+            val retained = requireNotNull(database.counterProjectDao().getProject(otherProject))
+            assertEquals(otherPattern, retained.linkedPatternId)
+            assertEquals("Keep", retained.patternName)
             val documentsAfter = projectDocumentRepository.getDocuments(projectId)
             assertEquals(documentsBefore.map { it.id }, documentsAfter.map { it.id })
             assertEquals(documentsBefore.map { it.savedPatternId }, documentsAfter.map { it.savedPatternId })

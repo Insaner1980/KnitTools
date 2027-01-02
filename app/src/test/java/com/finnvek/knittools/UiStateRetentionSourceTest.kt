@@ -25,11 +25,11 @@ class UiStateRetentionSourceTest {
 
     @Test
     fun `project counter item dialog state is keyed by counter identity`() {
-        val counterScreen = ProjectSourceFiles.read(COUNTER_SCREEN)
+        val workspaceSections = ProjectSourceFiles.read(COUNTER_WORKSPACE_SECTIONS)
         val counterComponents = ProjectSourceFiles.read(MULTI_COUNTER_COMPONENTS)
         val counterDao = ProjectSourceFiles.read(PROJECT_COUNTER_DAO)
 
-        assertTrue(counterScreen.contains("key(counter.id)"))
+        assertTrue(workspaceSections.contains("items(items = state.projectCounters, key = { counter -> counter.id })"))
         assertTrue(counterComponents.contains("rememberSaveable(counter.id)"))
         assertTrue(counterDao.contains("ORDER BY sortOrder ASC, id ASC"))
     }
@@ -134,6 +134,8 @@ class UiStateRetentionSourceTest {
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterScreen.kt"
         private const val COUNTER_VIEW_MODEL =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt"
+        private const val COUNTER_WORKSPACE_SECTIONS =
+            "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterWorkspaceSections.kt"
         private const val MULTI_COUNTER_COMPONENTS =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/MultiCounterComponents.kt"
         private const val PROJECT_COUNTER_DAO =

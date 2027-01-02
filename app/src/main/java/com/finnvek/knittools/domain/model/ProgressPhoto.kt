@@ -10,5 +10,5 @@ data class ProgressPhoto(
     val historyIdAtCapture: Long? = null,
 ) {
     val recordedCount: Int?
-        get() = rowNumber.takeUnless { it == 0 }
+        get() = rowNumber.takeUnless { it == 0 && historyIdAtCapture == null }
 }

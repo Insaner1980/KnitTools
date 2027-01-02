@@ -48,7 +48,8 @@
     <string name="library_title">Library</string>
     <string name="saved_patterns_title">Saved patterns</string>
     <string name="empty_saved_patterns_title">No saved patterns yet</string>
-    <string name="empty_saved_patterns_body">Save a link to a pattern website here. PDFs you attach to projects or open with KnitTools appear here too.</string>
+    <string name="empty_saved_patterns_body">Import a PDF or save a link to a pattern online. No project needed.</string>
+    <string name="library_choose_pdf_file">Choose PDF file</string>
     <string name="my_yarn_title">My Yarn</string>
     <string name="empty_my_yarn_title">No yarn saved yet</string>
     <string name="empty_my_yarn_body">Save yarn once with its color and dye lot, then link it to any project.</string>
@@ -933,6 +934,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Counters</string>
     <string name="add_counter">Add counter</string>
+    <string name="counter_main_role">Main counter</string>
+    <string name="edit_main_counter">Edit main counter</string>
+    <string name="edit_count_up">Edit counter</string>
+    <string name="edit_counter_named">Edit %1$s</string>
+    <string name="counter_counting_unit">Counting unit</string>
+    <string name="counter_start_value">Starting value</string>
+    <string name="counter_current_value">Current value</string>
+    <string name="counter_optional_target">Target (optional)</string>
+    <string name="counter_independent">Independent</string>
+    <string name="counter_linked_status">Linked</string>
+    <string name="counter_no_unit">No unit</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">This counter was changed elsewhere. It now shows %1$s. Save again to replace it with the values in this form.</string>
     <string name="counter_name">Name</string>
     <string name="counter_name_hint">e.g. Sleeve increases</string>
     <string name="count_up">Count up</string>
@@ -959,7 +973,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Take photo</string>
     <string name="progress_photos">Progress photos</string>
-    <string name="counters_list_empty">No extra counters</string>
     <string name="photo_count_label_format" tools:ignore="PluralsCandidate">Count %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tap a photo to open, share or delete it.</string>
@@ -1025,7 +1038,6 @@
     <string name="project_content_yarn">Yarn</string>
     <string name="project_content_notes">Notes</string>
     <string name="project_content_photos">Photos</string>
-    <string name="extra_counters_title">Extra counters</string>
     <string name="counter_repeat_label">Repeat</string>
     <string name="counters_list_title">Counters</string>
     <string name="pattern_annotations_layers">Annotation layers</string>

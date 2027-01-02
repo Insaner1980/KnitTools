@@ -69,6 +69,22 @@ class ProjectYarnUsageViewModelTest {
     ) = edit(field, text, Locale.forLanguageTag("fi"))
 
     @Test
+    fun correctingConversionRecoversAmountsTypedWhileRatioWasMissing() {
+        val draft =
+            YarnUsageDraft(1, card.source, "Wool")
+                .edit(YarnUsageField.PLANNED, "1200", Locale.US)
+                .switchUnit(YarnUsageUnit.GRAMS)
+                .edit(YarnUsageField.LENGTH, "200", Locale.US)
+                .edit(YarnUsageField.WEIGHT, "100", Locale.US)
+                .edit(YarnUsageField.WEIGHT, "", Locale.US)
+                .edit(YarnUsageField.USED, "25", Locale.US)
+                .edit(YarnUsageField.WEIGHT, "50", Locale.US)
+        assertTrue(draft.canSave)
+        assertEquals(1200.0, draft.planned.value)
+        assertEquals(100.0, draft.used.value)
+    }
+
+    @Test
     fun generatedFieldsUseCurrentLocaleWithoutRoundingCanonicalAmounts() {
         val fi = Locale.forLanguageTag("fi")
         var draft =

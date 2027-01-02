@@ -354,6 +354,7 @@ class AuditPart08RuntimeMatrixTest {
         var inserted: Uri? = null
         try {
             runBlocking(Dispatchers.IO) {
+                check(archive.createNewFile())
                 backup.export(Uri.fromFile(archive))
                 val old = checkNotNull(db.counterProjectDao().getProject(projectId))
                 db.counterProjectDao().update(old.copy(name = "Changed after backup"))
@@ -630,13 +631,13 @@ class AuditPart08RuntimeMatrixTest {
     @Test
     fun p1150_counterControlsWriteOnlyIntendedValues() {
         counter()
-        val before = runBlocking { repository.getProject(projectId)!!.count }
+        val before = runBlocking { requireNotNull(repository.getProject(projectId)).count }
         tap("counter_add_row")
-        await { runBlocking { repository.getProject(projectId)!!.count == before + 1 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == before + 1 } }
         tap("counter_decrease_row")
-        await { runBlocking { repository.getProject(projectId)!!.count == before } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == before } }
         tap("counter_undo_last_change")
-        await { runBlocking { repository.getProject(projectId)!!.count == before + 1 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == before + 1 } }
         tapText(
             app.getString(
                 com.finnvek.knittools.R.string.counter_step_change_description,
@@ -652,7 +653,7 @@ class AuditPart08RuntimeMatrixTest {
         hideKeyboard()
         tap("cancel")
         await { nodes().none { it.isVisibleToUser && it.isEditable } }
-        assertEquals(1, runBlocking { repository.getProject(projectId)!!.stepSize })
+        assertEquals(1, runBlocking { requireNotNull(repository.getProject(projectId)).stepSize })
         tapText(
             app.getString(
                 com.finnvek.knittools.R.string.counter_step_change_description,
@@ -663,9 +664,9 @@ class AuditPart08RuntimeMatrixTest {
         edit("3")
         hideKeyboard()
         tap("save")
-        await { runBlocking { repository.getProject(projectId)!!.stepSize == 3 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).stepSize == 3 } }
         tapText(app.getString(com.finnvek.knittools.R.string.counter_step_increase, 3, s("main_counter_rows")))
-        await { runBlocking { repository.getProject(projectId)!!.count == before + 4 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == before + 4 } }
         capture("counter-controls")
         tap("project_actions_title")
         tap("work_session_start")
@@ -690,17 +691,17 @@ class AuditPart08RuntimeMatrixTest {
             assertTrue("48 dp target $name: $bounds", bounds.width() >= minimum && bounds.height() >= minimum)
         }
         tap("counter_increase")
-        await { runBlocking { repository.getProject(projectId)!!.secondaryCount == 3 } }
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).secondaryCount == 3 } }
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         tap("counter_decrease")
-        await { runBlocking { repository.getProject(projectId)!!.secondaryCount == 2 } }
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).secondaryCount == 2 } }
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         tapText(app.getString(com.finnvek.knittools.R.string.counter_increase_named, s("stitch_tracker_label")))
-        await { runBlocking { repository.getProject(projectId)!!.currentStitch == 1 } }
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).currentStitch == 1 } }
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         tapText(app.getString(com.finnvek.knittools.R.string.counter_decrease_named, s("stitch_tracker_label")))
-        await { runBlocking { repository.getProject(projectId)!!.currentStitch == 0 } }
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).currentStitch == 0 } }
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         capture("stitch-controls")
     }
 
@@ -876,7 +877,7 @@ class AuditPart08RuntimeMatrixTest {
         File(app.filesDir, "pattern_pdfs/$projectId/audit.pdf").copyTo(shared, overwrite = true)
         try {
             launch()
-            scenario!!.onActivity {
+            requireNotNull(scenario).onActivity {
                 ViewModelProvider(it)[IncomingPdfViewModel::class.java].receive(Uri.fromFile(shared))
             }
             see("incoming_pdf_title")
@@ -884,7 +885,7 @@ class AuditPart08RuntimeMatrixTest {
             nodes().firstOrNull { it.isVisibleToUser && expand in it.actionList }?.performAction(expand.id)
             see("web_pattern_title_label")
             captureRound2Pattern("03-37-save-shared-pdf-options")
-            scenario!!.onActivity { ViewModelProvider(it)[IncomingPdfViewModel::class.java].discard() }
+            requireNotNull(scenario).onActivity { ViewModelProvider(it)[IncomingPdfViewModel::class.java].discard() }
         } finally {
             shared.delete()
         }
@@ -1177,11 +1178,11 @@ class AuditPart08RuntimeMatrixTest {
         tapText("Audit editable notes")
         edit("Audit changed notes with long lines\nSecond line retained after recreation")
         capture("notes-ime")
-        scenario!!.recreate()
+        requireNotNull(scenario).recreate()
         await { nodes().any { it.isEditable && it.text?.toString()?.contains("Audit changed notes") == true } }
         hideKeyboard()
         back()
-        await { runBlocking { repository.getProject(projectId)!!.notes.contains("Audit changed notes") } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).notes.contains("Audit changed notes") } }
     }
 
     @Test
@@ -1324,15 +1325,15 @@ class AuditPart08RuntimeMatrixTest {
         }
         tap("measurement_copy")
         see("measurement_copied")
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             val clip = activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip
             val text = checkNotNull(clip).getItemAt(0).text.toString()
             assertTrue(text.contains("110"))
             assertTrue(text.contains(projectName))
         }
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         capture("gauge-copied-result")
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             activity.getSystemService(android.content.ClipboardManager::class.java).clearPrimaryClip()
         }
         SystemClock.sleep(400)
@@ -1409,13 +1410,13 @@ class AuditPart08RuntimeMatrixTest {
         failSql("UPDATE", "yarn_cards") {
             tap("status_finished")
             see("generic_error_unknown")
-            assertEquals("IN_STASH", runBlocking { db.yarnCardDao().getCard(cardId)!!.status })
+            assertEquals("IN_STASH", runBlocking { requireNotNull(db.yarnCardDao().getCard(cardId)).status })
             capture("yarn-status-write-error")
         }
         listOf("status_finished" to "FINISHED", "status_in_use" to "IN_USE", "status_in_stash" to "IN_STASH")
             .forEach { (label, status) ->
                 tap(label)
-                await { runBlocking { db.yarnCardDao().getCard(cardId)!!.status == status } }
+                await { runBlocking { requireNotNull(db.yarnCardDao().getCard(cardId)).status == status } }
             }
         seek(s("quantity_label"))
         tap("counter_increase")
@@ -1435,8 +1436,8 @@ class AuditPart08RuntimeMatrixTest {
         tap("add_yarn_photo")
         assertEquals(1, checkNotNull(pickerMonitor).hits)
         val requestCode = pickerRequestCode()
-        scenario!!.recreate()
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).recreate()
+        requireNotNull(scenario).onActivity { activity ->
             assertTrue(
                 activity.activityResultRegistry.dispatchResult(
                     requestCode,
@@ -1447,14 +1448,12 @@ class AuditPart08RuntimeMatrixTest {
         }
         await {
             runBlocking {
-                !db
-                    .yarnCardDao()
-                    .getCard(cardId)!!
+                !requireNotNull(db.yarnCardDao().getCard(cardId))
                     .photoUri
                     .isBlank()
             }
         }
-        assertEquals(yarnName, runBlocking { db.yarnCardDao().getCard(cardId)!!.yarnName })
+        assertEquals(yarnName, runBlocking { requireNotNull(db.yarnCardDao().getCard(cardId)).yarnName })
         capture("restored-picker-result")
     }
 
@@ -1465,9 +1464,9 @@ class AuditPart08RuntimeMatrixTest {
         tap("add_yarn_photo")
         assertEquals(1, checkNotNull(pickerMonitor).hits)
         val requestCode = pickerRequestCode()
-        scenario!!.recreate()
+        requireNotNull(scenario).recreate()
         runBlocking { db.yarnCardDao().delete(cardId) }
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             assertTrue(
                 activity.activityResultRegistry.dispatchResult(
                     requestCode,
@@ -1478,7 +1477,7 @@ class AuditPart08RuntimeMatrixTest {
         }
         seeText("Audit other yarn")
         tapText("Audit other yarn")
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             // The registry can retain an in-flight code after its launcher is gone.
             // Deliver it again and verify that neither yarn card receives the photo.
             activity.activityResultRegistry.dispatchResult(
@@ -1492,9 +1491,7 @@ class AuditPart08RuntimeMatrixTest {
         assertEquals(null, runBlocking { db.yarnCardDao().getCard(cardId) })
         assertTrue(
             runBlocking {
-                db
-                    .yarnCardDao()
-                    .getCard(other)!!
+                requireNotNull(db.yarnCardDao().getCard(other))
                     .photoUri
                     .isBlank()
             },
@@ -1673,7 +1670,7 @@ class AuditPart08RuntimeMatrixTest {
 
     private fun pickerRequestCode(): Int {
         var code: Int? = null
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             val state = Bundle()
             activity.activityResultRegistry.onSaveInstanceState(state)
             val launched = checkNotNull(state.getStringArrayList("KEY_COMPONENT_ACTIVITY_LAUNCHED_KEYS"))
@@ -1695,7 +1692,7 @@ class AuditPart08RuntimeMatrixTest {
         tapText("Audit photograph")
         capture("photo-viewer")
         back()
-        scenario!!.recreate()
+        requireNotNull(scenario).recreate()
         seeText("Audit photograph")
         longPress("Audit photograph")
         capture("photo-selection")
@@ -1856,14 +1853,14 @@ class AuditPart08RuntimeMatrixTest {
         seek(amount)
         capture("maximum-counter-live-update")
         tapText(amount)
-        await { runBlocking { repository.getProject(projectId)!!.count == Int.MAX_VALUE - 99 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == Int.MAX_VALUE - 99 } }
         val increase = app.getString(com.finnvek.knittools.R.string.counter_step_increase, 99, s("main_counter_rows"))
         tapText(increase)
-        await { runBlocking { repository.getProject(projectId)!!.count == Int.MAX_VALUE } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == Int.MAX_VALUE } }
         capture("maximum-counter-restored")
-        scenario!!.recreate()
+        requireNotNull(scenario).recreate()
         seek(amount)
-        assertEquals(Int.MAX_VALUE, runBlocking { repository.getProject(projectId)!!.count })
+        assertEquals(Int.MAX_VALUE, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         capture("maximum-counter-recreated")
     }
 
@@ -1903,11 +1900,11 @@ class AuditPart08RuntimeMatrixTest {
         launch()
         activate(app.getString(com.finnvek.knittools.R.string.project_continue_content_description, projectName))
         see("counter_add_row")
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         activate(s("counter_add_row"))
-        await { runBlocking { repository.getProject(projectId)!!.count == 43 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == 43 } }
         activate(s("counter_decrease_row"), reverse = true)
-        await { runBlocking { repository.getProject(projectId)!!.count == 42 } }
+        await { runBlocking { requireNotNull(repository.getProject(projectId)).count == 42 } }
         activate(
             app.getString(
                 com.finnvek.knittools.R.string.counter_step_change_description,
@@ -1916,8 +1913,8 @@ class AuditPart08RuntimeMatrixTest {
             ),
         )
         await { nodes().any { it.isEditable && it.isVisibleToUser } }
-        assertEquals(1, runBlocking { repository.getProject(projectId)!!.stepSize })
-        assertEquals(42, runBlocking { repository.getProject(projectId)!!.count })
+        assertEquals(1, runBlocking { requireNotNull(repository.getProject(projectId)).stepSize })
+        assertEquals(42, runBlocking { requireNotNull(repository.getProject(projectId)).count })
         capture("keyboard-step-editor")
     }
 
@@ -2206,7 +2203,7 @@ class AuditPart08RuntimeMatrixTest {
 
     private fun launch() {
         scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java))
-        scenario!!.onActivity { activity ->
+        requireNotNull(scenario).onActivity { activity ->
             val config = activity.resources.configuration
             File(
                 output,

@@ -983,7 +983,11 @@ abstract class CounterRepositoryActiveSessionFixture {
             context = mockk<Context>(relaxed = true),
             yarnCardRepository = mockk(relaxed = true),
             savedPatternRepository = mockk(relaxed = true),
-            projectDocumentRepository = mockk(relaxed = true),
+            projectDocumentRepository =
+                mockk(relaxed = true) {
+                    // Oletusvastaus olisi dokumentti tunnisteella 0, jota tietokannassa ei voi olla.
+                    coEvery { getActiveDocument(any()) } returns null
+                },
             projectFolderDao = mockk(relaxed = true),
             transactionRunner = transactionRunner,
             ioDispatcher = ioDispatcher,

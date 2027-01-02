@@ -197,6 +197,40 @@ class SavedPatternsWebScreenTest {
     }
 
     @Test
+    fun pdfSourcesAreAvailableInEmptyAndPopulatedLibraryAndHiddenDuringSelection() {
+        var filePicks = 0
+        var ravelryOpens = 0
+        val current = mutableStateOf(state(emptyList()))
+        composeRule.setContent {
+            KnitToolsTheme {
+                SavedPatternsScreen(
+                    state = current.value,
+                    actions =
+                        actions().copy(
+                            onPickPdf = { filePicks++ },
+                            onImportFromRavelry = { ravelryOpens++ },
+                        ),
+                )
+            }
+        }
+        val importPdf = composeRule.onNodeWithContentDescription(context.getString(R.string.pattern_picker_import_pdf))
+        importPdf.assertIsDisplayed().performClick()
+        composeRule.onNodeWithText(context.getString(R.string.library_choose_pdf_file)).performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, filePicks)
+            current.value = state(listOf(webPattern()))
+        }
+        importPdf.assertIsDisplayed().performClick()
+        composeRule.onNodeWithText(context.getString(R.string.pattern_picker_import_from_ravelry)).performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, ravelryOpens)
+            assertEquals(1, filePicks)
+            current.value = current.value.copy(isSelectMode = true, selectedPatternIds = setOf(webPattern().id))
+        }
+        importPdf.assertDoesNotExist()
+    }
+
+    @Test
     fun emptyCollectionExposesAddWebPattern() {
         var additions = 0
         composeRule.setContent {

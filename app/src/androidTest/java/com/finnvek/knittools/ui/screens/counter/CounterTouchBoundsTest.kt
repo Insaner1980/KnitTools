@@ -82,7 +82,7 @@ class CounterTouchBoundsTest(
                                         {},
                                         {},
                                         {},
-                                        { _, _ -> },
+                                        { _, _, _ -> },
                                         {},
                                         {},
                                     ),

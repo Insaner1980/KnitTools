@@ -48,7 +48,8 @@
     <string name="library_title">ライブラリ</string>
     <string name="saved_patterns_title">保存した編み図</string>
     <string name="empty_saved_patterns_title">保存した編み図はまだありません</string>
-    <string name="empty_saved_patterns_body">編み図のサイトへのリンクを保存できます。プロジェクトに添付したPDFやKnitToolsで開いたPDFもここに表示されます。</string>
+    <string name="empty_saved_patterns_body">PDFを読み込んだり、ウェブ上の編み図のリンクを保存したりできます。プロジェクトは不要です。</string>
+    <string name="library_choose_pdf_file">PDFファイルを選択</string>
     <string name="my_yarn_title">手持ちの糸</string>
     <string name="empty_my_yarn_title">保存した糸はまだありません</string>
     <string name="empty_my_yarn_body">糸の色とロット番号を保存すると、好きなプロジェクトにその糸を紐づけられます。</string>
@@ -911,6 +912,19 @@
     <!-- Multiple Counters -->
     <string name="counters">カウンター</string>
     <string name="add_counter">カウンターを追加</string>
+    <string name="counter_main_role">メインカウンター</string>
+    <string name="edit_main_counter">メインカウンターを編集</string>
+    <string name="edit_count_up">カウンターを編集</string>
+    <string name="edit_counter_named">%1$sを編集</string>
+    <string name="counter_counting_unit">カウント単位</string>
+    <string name="counter_start_value">開始値</string>
+    <string name="counter_current_value">現在の値</string>
+    <string name="counter_optional_target">目標（任意）</string>
+    <string name="counter_independent">独立</string>
+    <string name="counter_linked_status">連動中</string>
+    <string name="counter_no_unit">単位なし</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">このカウンターは別の場所で変更されました。現在の値は%1$sです。このフォームの値で置き換えるには、もう一度保存してください。</string>
     <string name="counter_name">名前</string>
     <string name="counter_name_hint">例 袖の増し目</string>
     <string name="count_up">カウントアップ</string>
@@ -937,7 +951,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">写真を撮る</string>
     <string name="progress_photos">経過写真</string>
-    <string name="counters_list_empty">追加カウンターはありません</string>
     <string name="photo_count_label_format" tools:ignore="PluralsCandidate">カウント %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">写真をタップして開くと、共有や削除ができます。</string>
@@ -1000,7 +1013,6 @@
     <string name="project_content_yarn">糸</string>
     <string name="project_content_notes">メモ</string>
     <string name="project_content_photos">写真</string>
-    <string name="extra_counters_title">追加カウンター</string>
     <string name="counter_repeat_label">繰り返し</string>
     <string name="counters_list_title">カウンター</string>
     <string name="pattern_annotations_layers">書き込みレイヤー</string>

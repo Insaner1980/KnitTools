@@ -47,6 +47,24 @@ class PatternDocumentStoragePdfImportTest {
     private val targetDirectory get() = File(context.filesDir, "pattern_pdfs/$PROJECT_ID")
 
     @Test
+    fun ravelryDownloadRequiresAReadablePdfEvenWithAPdfName() =
+        runTest {
+            val downloadContext =
+                object : ContextWrapper(context) {
+                    override fun getCacheDir(): File = fixture.root
+                }
+            val directory = fixture.newFolder(WEB_PDF_CACHE)
+            val download = File(directory, "pattern-321.pdf")
+            download.writeText("<html>Sign in</html>")
+            assertNull(storage.copyPdfToInternal(downloadContext, 0L, download.toUri(), "Ravelry-321.pdf"))
+            writeOnePagePdf(download)
+            val imported = storage.copyPdfToInternal(downloadContext, 0L, download.toUri(), "Ravelry-321.pdf")
+            PdfPageRenderer(downloadContext, requireNotNull(imported).toUri()).use { renderer ->
+                assertEquals(1, renderer.pageCount)
+            }
+        }
+
+    @Test
     fun validPdfIsPublishedOnlyAfterItCanBeOpened() =
         runTest {
             val source = File(sourceDirectory, "valid.pdf")
@@ -134,7 +152,7 @@ class PatternDocumentStoragePdfImportTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun projectImportWaitsForSharedPipeCopyBeforeOpeningItsProvider() =
+    fun projectImportWaitsForLibraryPickerPipeCopyBeforeOpeningItsProvider() =
         runTest {
             val pdf = fixture.newFile("chart.pdf").also(::writeOnePagePdf)
             val (readEnd, writeEnd) = ParcelFileDescriptor.createPipe()
@@ -156,7 +174,11 @@ class PatternDocumentStoragePdfImportTest {
                 }
             // The real pipe must finish before the test scheduler advances the transfer timeout.
             val testStorage = PatternDocumentStorage(Dispatchers.Unconfined)
-            val shared = async { testStorage.copyPdfToInternal(sourceContext, 0L, PROVIDER_URI, "shared.pdf") }
+            // The picker and project use the same provider queue. External shares use a separate reader process.
+            val picked =
+                async {
+                    testStorage.copyPdfToInternal(sourceContext, 0L, PROVIDER_URI, "picked.pdf", fromPicker = true)
+                }
             val project =
                 ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { writer ->
                     runCurrent()
@@ -178,7 +200,7 @@ class PatternDocumentStoragePdfImportTest {
                     queued
                 }
 
-            for (result in listOf(shared.await(), project.await())) {
+            for (result in listOf(picked.await(), project.await())) {
                 assertArrayEquals(pdf.readBytes(), File(requireNotNull(result?.toUri()?.path)).readBytes())
             }
             assertEquals(0L, projectOpened.count)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Fichas de medidas</string>
+    <string name="measure_card_desc">Medidas e tamanhos para você e outras pessoas</string>
+    <string name="measure_card_add">Adicionar ficha</string>
+    <string name="measure_card_edit">Editar ficha</string>
+    <string name="measure_card_limit">Você pode salvar uma ficha grátis. Com o Pro, adicione quantas pessoas quiser.</string>
+    <string name="measure_card_sizes">Tamanhos</string>
+    <string name="measure_card_clothing">Tamanho da roupa</string>
+    <string name="measure_card_shoe">Número do calçado</string>
+    <string name="measure_card_lengths">Medidas</string>
+    <string name="measure_card_inches">polegadas</string>
+    <string name="measure_card_chest">Circunferência do busto</string>
+    <string name="measure_card_waist">Circunferência da cintura</string>
+    <string name="measure_card_hip">Circunferência do quadril</string>
+    <string name="measure_card_sleeve">Comprimento da manga</string>
+    <string name="measure_card_head">Circunferência da cabeça</string>
+    <string name="measure_card_foot">Comprimento do pé</string>
+    <string name="measure_card_custom">Medidas personalizadas</string>
+    <string name="measure_card_add_custom">Adicionar medida</string>
+    <string name="measure_card_custom_label">Nome da medida</string>
+    <string name="measure_card_invalid">Digite um comprimento maior que zero.</string>
+    <string name="measure_card_incomplete">Informe o nome e o valor da medida.</string>
+    <string name="measure_card_delete">Excluir a ficha?</string>
+    <string name="measure_card_delete_body">Todas as medidas e notas de %1$s serão excluídas.</string>
+    <string name="measure_card_discard">Descartar alterações?</string>
+    <string name="measure_card_discard_body">As alterações nesta ficha serão perdidas.</string>
+    <string name="measure_card_empty">Salve suas medidas ou as da pessoa para quem está fazendo uma peça.</string>
+</resources>

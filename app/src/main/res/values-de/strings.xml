@@ -49,7 +49,8 @@
     <string name="library_title">Bibliothek</string>
     <string name="saved_patterns_title">Gespeicherte Anleitungen</string>
     <string name="empty_saved_patterns_title">Noch keine gespeicherten Anleitungen</string>
-    <string name="empty_saved_patterns_body">Speichere hier einen Link zu einer Anleitung. PDFs, die du an Projekte anhängst oder mit KnitTools öffnest, erscheinen ebenfalls hier.</string>
+    <string name="empty_saved_patterns_body">Importiere eine PDF oder speichere einen Link zu einer Anleitung im Internet. Dafür brauchst du kein Projekt.</string>
+    <string name="library_choose_pdf_file">PDF-Datei auswählen</string>
     <string name="my_yarn_title">Mein Garn</string>
     <string name="empty_my_yarn_title">Noch kein Garn gespeichert</string>
     <string name="empty_my_yarn_body">Speichere das Garn mit Farbe und Farbpartie und verknüpfe es dann mit einem Projekt.</string>
@@ -666,6 +667,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Zähler</string>
     <string name="add_counter">Zähler hinzufügen</string>
+    <string name="counter_main_role">Hauptzähler</string>
+    <string name="edit_main_counter">Hauptzähler bearbeiten</string>
+    <string name="edit_count_up">Zähler bearbeiten</string>
+    <string name="edit_counter_named">%1$s bearbeiten</string>
+    <string name="counter_counting_unit">Zähleinheit</string>
+    <string name="counter_start_value">Startwert</string>
+    <string name="counter_current_value">Aktueller Wert</string>
+    <string name="counter_optional_target">Ziel (optional)</string>
+    <string name="counter_independent">Unabhängig</string>
+    <string name="counter_linked_status">Verknüpft</string>
+    <string name="counter_no_unit">Keine Einheit</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Dieser Zähler wurde an anderer Stelle geändert. Er zeigt jetzt %1$s. Speichere erneut, um ihn durch die Werte in diesem Formular zu ersetzen.</string>
     <string name="counter_name">Name</string>
     <string name="counter_name_hint">z. B. Ärmelzunahmen</string>
     <string name="count_up">Aufwärts zählen</string>
@@ -692,7 +706,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Foto aufnehmen</string>
     <string name="progress_photos">Fortschrittsfotos</string>
-    <string name="counters_list_empty">Keine zusätzlichen Zähler</string>
     <string name="photo_count_label_format">Zählerstand %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tippe auf ein Foto, um es zu öffnen. Du kannst es dann teilen oder löschen.</string>
@@ -760,7 +773,6 @@
     <string name="project_content_yarn">Garn</string>
     <string name="project_content_notes">Notizen</string>
     <string name="project_content_photos">Fotos</string>
-    <string name="extra_counters_title">Zusätzliche Zähler</string>
     <string name="counter_repeat_label">Wiederholung</string>
     <string name="counters_list_title">Zähler</string>
 

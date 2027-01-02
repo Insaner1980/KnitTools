@@ -13,7 +13,9 @@ class PatternCloudImportSourceTest {
 
         assertTrue(picker.contains("ActivityResultContracts.OpenDocument()"))
         assertTrue(
-            viewModel.contains("takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)"),
+            ProjectSourceFiles.read(PDF_STORAGE).contains(
+                "takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)",
+            ),
         )
         assertTrue(viewModel.contains("resolvePatternName(sourceUri, name)"))
         assertTrue(picker.contains("private const val PATTERN_PDF_MIME_TYPE = \"application/pdf\""))
@@ -33,16 +35,23 @@ class PatternCloudImportSourceTest {
 
     @Test
     fun `pattern import releases persisted document permission after internal copy`() {
-        val viewModel = ProjectSourceFiles.read(COUNTER_VIEW_MODEL)
-        val copyIndex = viewModel.indexOf("patternDocumentStorage.copyPdfToInternal(")
-        val finallyIndex = viewModel.indexOf("} finally {", copyIndex)
+        listOf(COUNTER_VIEW_MODEL, INCOMING_PDF_VIEW_MODEL).forEach { path ->
+            val owner = ProjectSourceFiles.read(path)
+            val access = owner.indexOf("withPickedPdfReadAccess(")
+            assertTrue(path, access >= 0)
+            val body = owner.substring(access).substringBefore("\n                }")
+            assertTrue(path, body.contains("copyPdfToInternal(") || body.contains("receiveCopy("))
+        }
+        val storage = ProjectSourceFiles.read(PDF_STORAGE).substringAfter("fun <T> withPickedPdfReadAccess(")
+        val copyIndex = storage.indexOf("return copy()")
+        val finallyIndex = storage.indexOf("} finally {", copyIndex)
         assertTrue(copyIndex >= 0)
         assertTrue(finallyIndex > copyIndex)
-        val start = viewModel.indexOf('{', finallyIndex)
+        val start = storage.indexOf('{', finallyIndex)
         var depth = 1
         val end =
-            (start + 1 until viewModel.length).first { index ->
-                when (viewModel[index]) {
+            (start + 1 until storage.length).first { index ->
+                when (storage[index]) {
                     '{' -> depth++
                     '}' -> depth--
                 }
@@ -52,7 +61,7 @@ class PatternCloudImportSourceTest {
             Regex("""releasePersistableUriPermission\(\s*sourceUri,\s*Intent\.FLAG_GRANT_READ_URI_PERMISSION,?\s*\)""")
         assertTrue(
             "The copy's finally body must release the acquired grant",
-            release.containsMatchIn(viewModel.substring(start, end)),
+            release.containsMatchIn(storage.substring(start, end)),
         )
     }
 
@@ -98,6 +107,10 @@ class PatternCloudImportSourceTest {
     private companion object {
         const val PATTERN_PICKER_SHEET =
             "app/src/main/java/com/finnvek/knittools/ui/screens/pattern/PatternPickerSheet.kt"
+        const val PDF_STORAGE =
+            "app/src/main/java/com/finnvek/knittools/data/storage/PatternDocumentStorage.kt"
+        const val INCOMING_PDF_VIEW_MODEL =
+            "app/src/main/java/com/finnvek/knittools/ui/navigation/IncomingPdfViewModel.kt"
         const val COUNTER_VIEW_MODEL =
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/CounterViewModel.kt"
         const val STRINGS = "app/src/main/res/values/strings.xml"

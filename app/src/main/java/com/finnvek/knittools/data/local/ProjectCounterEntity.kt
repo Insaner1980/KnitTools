@@ -49,4 +49,7 @@ data class ProjectCounterEntity(
     val currentRepeat: Int? = null,
     @ColumnInfo(defaultValue = "0")
     val linkedToMainCounter: Boolean = false,
+    val target: Int? = null,
+    val unitType: String? = null,
+    val customUnit: String? = null,
 )

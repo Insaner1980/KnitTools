@@ -177,7 +177,7 @@ class ProjectCounterLogicTest {
                 ),
             )
 
-        assertEquals("Sleeve", result!!.name)
+        assertEquals("Sleeve", requireNotNull(result).name)
         assertEquals(null, result.repeatAt)
         assertEquals(null, result.startingStitches)
         assertEquals(null, result.stitchChange)
@@ -190,6 +190,6 @@ class ProjectCounterLogicTest {
 
         val result = ProjectCounterLogic.validatedForPersistence(counter().copy(name = name))
 
-        assertEquals("x".repeat(ProjectCounterLogic.MAX_NAME_LENGTH - 1), result!!.name)
+        assertEquals("x".repeat(ProjectCounterLogic.MAX_NAME_LENGTH - 1), requireNotNull(result).name)
     }
 }

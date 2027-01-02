@@ -103,6 +103,7 @@ abstract class LibraryViewModelTestFixture {
             progressPhotoRepository = progressPhotoRepository,
             proManager = proManager,
             counterRepository = counterRepository,
+            measurementCards = mockk(relaxed = true),
             savedStateHandle = savedStateHandle,
         )
 }

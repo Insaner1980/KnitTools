@@ -52,7 +52,9 @@ class BackupCancellationRuntimeTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val started = CompletableDeferred<Unit>()
         val cancelled = CompletableDeferred<Unit>()
-        val target = File(root, "destination.zip")
+        // Vienti hyväksyy vain tyhjän kohteen, joten uusi yritys valitsee oman tiedostonsa kuten järjestelmän valitsimessa.
+        val partial = File(root, "destination.zip").apply { check(createNewFile()) }
+        val retry = File(root, "destination-retry.zip").apply { check(createNewFile()) }
         var writes = 0
         var backs = 0
         val io =
@@ -73,7 +75,7 @@ class BackupCancellationRuntimeTest {
                 ) {
                     writes += 1
                     if (writes == 1) {
-                        target.writeBytes(
+                        partial.writeBytes(
                             source.inputStream().use {
                                 ByteArray(16).also { bytes ->
                                     java.io.DataInputStream(it).readFully(bytes)
@@ -87,7 +89,7 @@ class BackupCancellationRuntimeTest {
                             cancelled.complete(Unit)
                         }
                     } else {
-                        source.copyTo(target, overwrite = true)
+                        source.copyTo(retry, overwrite = true)
                     }
                 }
             }
@@ -110,10 +112,10 @@ class BackupCancellationRuntimeTest {
             rule.setContent {
                 val state by vm.state.collectAsState()
                 KnitToolsTheme {
-                    BackupContent(state, { backs += 1 }, { vm.export(Uri.fromFile(target)) }, {}, {}, vm::cancel, {})
+                    BackupContent(state, { backs += 1 }, { vm.export(Uri.fromFile(retry)) }, {}, {}, vm::cancel, {})
                 }
             }
-            rule.runOnUiThread { vm.export(Uri.fromFile(target)) }
+            rule.runOnUiThread { vm.export(Uri.fromFile(partial)) }
             runBlocking { withTimeout(10_000) { started.await() } }
             rule.onNodeWithContentDescription(app.getString(R.string.back)).performClick()
             rule.waitUntil(5_000) { vm.state.value.phase == BackupPhase.IDLE }
@@ -121,13 +123,13 @@ class BackupCancellationRuntimeTest {
             assertEquals(BackupError.WRITE, vm.state.value.error)
             assertEquals(0, backs)
             runBlocking { withTimeout(5_000) { cancelled.await() } }
-            assertEquals(16L, target.length())
+            assertEquals(16L, partial.length())
             rule.runOnUiThread { vm.cancel() }
             assertEquals(BackupError.WRITE, vm.state.value.error)
             rule.onNodeWithText(app.getString(R.string.backup_export)).performScrollTo().performClick()
             rule.waitUntil(10_000) { vm.state.value.phase == BackupPhase.EXPORTED }
             rule.onNodeWithText(app.getString(R.string.backup_error_write)).assertDoesNotExist()
-            assertTrue(target.length() > 16)
+            assertTrue(retry.length() > 16)
             assertEquals(2, writes)
         } finally {
             runBlocking {

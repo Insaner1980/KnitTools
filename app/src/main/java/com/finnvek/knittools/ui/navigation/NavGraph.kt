@@ -1,6 +1,11 @@
 package com.finnvek.knittools.ui.navigation
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -43,6 +49,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.finnvek.knittools.R
 import com.finnvek.knittools.billing.SelectedOneTimeOffer
 import com.finnvek.knittools.data.remote.WebPdfDownload
 import com.finnvek.knittools.domain.model.CraftType
@@ -72,6 +79,7 @@ import com.finnvek.knittools.ui.screens.library.AllPhotosScreen
 import com.finnvek.knittools.ui.screens.library.AllPhotosState
 import com.finnvek.knittools.ui.screens.library.LibraryScreen
 import com.finnvek.knittools.ui.screens.library.LibraryViewModel
+import com.finnvek.knittools.ui.screens.library.MeasurementCardsRoute
 import com.finnvek.knittools.ui.screens.library.MyYarnActions
 import com.finnvek.knittools.ui.screens.library.MyYarnScreen
 import com.finnvek.knittools.ui.screens.library.MyYarnState
@@ -112,6 +120,7 @@ private const val ARG_CARD_ID = "cardId"
 
 data class KnitToolsNavActions(
     val onPurchasePro: (Activity, SelectedOneTimeOffer) -> Unit = { _, _ -> },
+    val onLibraryPdfPicked: (Uri) -> Unit = {},
     val onWebPdfDownload: (WebPdfDownload) -> Unit = {},
     val onCounterLaunchHandled: (String) -> Unit = {},
     val isCurrentExternalCounterLaunch: (String) -> Boolean = { true },
@@ -373,6 +382,7 @@ fun KnitToolsNavHost(
                 )
                 libraryGraph(
                     navController = navController,
+                    onLibraryPdfPicked = actions.onLibraryPdfPicked,
                     onLaunchCounter = { projectId ->
                         internalCounterLaunch = CounterLaunchRequest(projectId = projectId)
                     },
@@ -786,6 +796,7 @@ private fun NavGraphBuilder.gaugeDestination(navController: NavHostController) {
 
 private fun NavGraphBuilder.libraryGraph(
     navController: NavHostController,
+    onLibraryPdfPicked: (Uri) -> Unit,
     onLaunchCounter: (Long) -> Unit,
 ) {
     navigation(
@@ -803,8 +814,14 @@ private fun NavGraphBuilder.libraryGraph(
                 viewModelProvider = { libraryViewModel },
             )
         }
+        composable(Screen.MeasurementCards.route) {
+            MeasurementCardsRoute(
+                onBack = { navController.popBackStack() },
+                onSeePro = { navController.navigateSingleTopTo(Screen.ProUpgrade.route) },
+            )
+        }
         libraryReferenceRoutes(navController)
-        librarySavedPatternsRoute(navController)
+        librarySavedPatternsRoute(navController, onLibraryPdfPicked)
         savedPatternDetailRoute(navController)
         libraryPatternViewerRoute(navController)
         libraryMyYarnRoute(navController)
@@ -841,7 +858,10 @@ private fun NavGraphBuilder.libraryReferenceRoutes(navController: NavHostControl
     }
 }
 
-private fun NavGraphBuilder.librarySavedPatternsRoute(navController: NavHostController) {
+private fun NavGraphBuilder.librarySavedPatternsRoute(
+    navController: NavHostController,
+    onLibraryPdfPicked: (Uri) -> Unit,
+) {
     composable(Screen.SavedPatterns.route) { backStackEntry ->
         val parentEntry =
             remember(backStackEntry) {
@@ -857,6 +877,11 @@ private fun NavGraphBuilder.librarySavedPatternsRoute(navController: NavHostCont
         val isPatternSelectMode by libraryViewModel.isPatternSelectMode.collectAsStateWithLifecycle()
         val selectedPatternIds by libraryViewModel.selectedPatternIds.collectAsStateWithLifecycle()
         val patternDeleteErrorId by libraryViewModel.patternDeleteErrorId.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val pdfPicker =
+            rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                uri?.let(onLibraryPdfPicked)
+            }
         SavedPatternsScreen(
             state =
                 SavedPatternsState(
@@ -875,6 +900,14 @@ private fun NavGraphBuilder.librarySavedPatternsRoute(navController: NavHostCont
                             Screen.WebPatternEditor.createRoute(WebPatternEditorOrigin.Manual),
                         )
                     },
+                    onPickPdf = {
+                        try {
+                            pdfPicker.launch(arrayOf("application/pdf"))
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(context, R.string.incoming_pdf_open_failed, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onImportFromRavelry = { navController.navigateSingleTopTo(Screen.RavelryBrowser.route) },
                     onEnterSelectMode = libraryViewModel::enterPatternSelectMode,
                     onToggleSelection = libraryViewModel::togglePatternSelection,
                     onSelectAll = libraryViewModel::selectAllPatterns,
@@ -975,6 +1008,7 @@ private fun SavedPatternDetailContent(
             }
         },
         onEditWebPattern = { navController.editWebPattern(savedPatternId) },
+        onRenamePdf = { name, onResult -> libraryViewModel.renamePdf(pattern, name, onResult) },
         onRemove = {
             libraryViewModel.deleteSavedPattern(savedPatternId) {
                 if (navController.currentBackStackEntry?.id == backStackEntryId) {

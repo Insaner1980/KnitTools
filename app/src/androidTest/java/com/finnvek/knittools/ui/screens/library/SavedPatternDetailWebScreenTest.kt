@@ -9,12 +9,14 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
@@ -289,6 +291,46 @@ class SavedPatternDetailWebScreenTest {
         composeRule.onNodeWithText(context.getString(R.string.web_pattern_delete)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.web_pattern_delete)).performClick()
         composeRule.runOnIdle { assertEquals(1, removed) }
+    }
+
+    @Test
+    fun standalonePdfCanBeRenamedAndFailureKeepsTheDraftForRetry() {
+        val attempts = mutableListOf<String>()
+        composeRule.setContent {
+            KnitToolsTheme {
+                SavedPatternDetailScreen(
+                    pattern =
+                        SavedPattern(
+                            id = 9L,
+                            source = SavedPatternSource.LocalFile,
+                            name = "Old name",
+                            designerName = null,
+                            localPdfUri = "file:///library.pdf",
+                        ),
+                    onBack = {},
+                    onOpenPattern = {},
+                    onAttachToProject = { _, _ -> },
+                    onRemove = {},
+                    deliverDeleteError = { _, _ -> },
+                    onRenamePdf = { name, done ->
+                        attempts.add(name)
+                        done(attempts.size > 1)
+                    },
+                )
+            }
+        }
+        composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.project_documents_rename)).performClick()
+        val field = composeRule.onNode(hasSetTextAction())
+        val save = composeRule.onNodeWithText(context.getString(R.string.save))
+        field.performTextReplacement("   ")
+        save.assertIsNotEnabled()
+        field.performTextReplacement("  Winter hat  ")
+        save.performClick()
+        composeRule.onNodeWithText(context.getString(R.string.generic_error_unknown)).assertIsDisplayed()
+        save.performClick()
+        field.assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(listOf("Winter hat", "Winter hat"), attempts) }
     }
 
     @Test

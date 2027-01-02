@@ -20,9 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,19 +42,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.finnvek.knittools.R
 import com.finnvek.knittools.domain.model.CounterProject
+import com.finnvek.knittools.domain.model.PROJECT_DOCUMENT_LABEL_MAX_LENGTH
 import com.finnvek.knittools.domain.model.SavedPattern
 import com.finnvek.knittools.domain.model.SavedPatternSource
 import com.finnvek.knittools.domain.model.WebPatternUrl
 import com.finnvek.knittools.domain.model.isWebPatternCompatible
+import com.finnvek.knittools.domain.model.takeWithoutSplittingSurrogatePair
 import com.finnvek.knittools.domain.model.webPatternUrlOrNull
 import com.finnvek.knittools.repository.SavedPatternMetadataMutationResult
+import com.finnvek.knittools.ui.components.CancelButton
 import com.finnvek.knittools.ui.components.ConfirmationDialog
+import com.finnvek.knittools.ui.components.LabeledTextField
 import com.finnvek.knittools.ui.components.MoreOptionsIconButton
 import com.finnvek.knittools.ui.components.OverviewEmptyText
 import com.finnvek.knittools.ui.components.OverviewLinkRow
 import com.finnvek.knittools.ui.components.OverviewSectionHeader
 import com.finnvek.knittools.ui.components.ProjectPickerSheet
 import com.finnvek.knittools.ui.components.RemotePatternImage
+import com.finnvek.knittools.ui.components.ScrollableFormDialog
 import com.finnvek.knittools.ui.components.ToolScreenScaffold
 import com.finnvek.knittools.ui.components.rememberScrollTitleState
 import com.finnvek.knittools.ui.layout.ContentWidthPolicy
@@ -61,6 +68,7 @@ import com.finnvek.knittools.ui.platform.openExternalWebLink
 import com.finnvek.knittools.ui.screens.ravelry.PatternAvailabilityBadge
 import com.finnvek.knittools.ui.screens.ravelry.ravelryPageUrlOrNull
 import com.finnvek.knittools.ui.theme.ProjectOverviewDimens
+import com.finnvek.knittools.ui.theme.actionTextButtonColors
 import com.finnvek.knittools.ui.theme.knitToolsColors
 import kotlinx.coroutines.launch
 
@@ -85,6 +93,7 @@ fun SavedPatternDetailScreen(
     onOpenProject: (projectId: Long) -> Unit = {},
     deleteErrorId: Long = 0L,
     isLocalPdfAvailable: Boolean = false,
+    onRenamePdf: (String, (Boolean) -> Unit) -> Unit = { _, done -> done(false) },
 ) {
     var showRemoveConfirmDialog by rememberSaveable { mutableStateOf(false) }
     var pendingReplacementId by rememberSaveable(pattern.id) { mutableStateOf<Long?>(null) }
@@ -241,7 +250,9 @@ fun SavedPatternDetailScreen(
         showTitle = scrollTitle.showTitle,
         actions = {
             SavedPatternDetailMenu(
+                pattern = pattern,
                 onEdit = onEditWebPattern.takeIf { isWebPattern },
+                onRenamePdf = onRenamePdf,
                 deleteLabel =
                     stringResource(if (isWebPattern) R.string.web_pattern_delete else R.string.remove_pattern),
                 onDelete = { showRemoveConfirmDialog = true },
@@ -318,20 +329,80 @@ fun SavedPatternDetailScreen(
 }
 
 @Composable
+private fun RenameLibraryPdfDialog(
+    initialName: String,
+    onSave: (String, (Boolean) -> Unit) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var saving by remember { mutableStateOf(false) }
+    var failed by rememberSaveable { mutableStateOf(false) }
+    ScrollableFormDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(R.string.project_documents_rename_title)) },
+        text = {
+            LabeledTextField(
+                value = name,
+                onValueChange = {
+                    name = it.takeWithoutSplittingSurrogatePair(PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
+                    failed = false
+                },
+                label = stringResource(R.string.web_pattern_title_label),
+                singleLine = true,
+                readOnly = saving,
+                supportingText =
+                    if (failed) {
+                        stringResource(R.string.generic_error_unknown)
+                    } else {
+                        stringResource(R.string.project_documents_label_limit, PROJECT_DOCUMENT_LABEL_MAX_LENGTH)
+                    },
+            )
+        },
+        confirmButton = {
+            TextButton(
+                colors = actionTextButtonColors(),
+                enabled = !saving && name.isNotBlank() && name.trim() != initialName,
+                onClick = {
+                    saving = true
+                    onSave(name.trim()) { saved ->
+                        saving = false
+                        failed = !saved
+                        if (saved) onDismiss()
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { CancelButton(onClick = onDismiss, enabled = !saving) },
+    )
+}
+
+@Composable
 private fun SavedPatternDetailMenu(
+    pattern: SavedPattern,
     onEdit: (() -> Unit)?,
+    onRenamePdf: (String, (Boolean) -> Unit) -> Unit,
     deleteLabel: String,
     onDelete: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var renaming by key(pattern.id, pattern.updatedAt) { rememberSaveable { mutableStateOf(false) } }
+    if (renaming) {
+        RenameLibraryPdfDialog(pattern.name, onRenamePdf, onDismiss = { renaming = false })
+    }
     MoreOptionsIconButton(onClick = { expanded = true })
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        onEdit?.let { edit ->
+        if (onEdit != null || !pattern.localPdfUri.isNullOrBlank()) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.web_pattern_edit)) },
+                text = {
+                    val label =
+                        if (onEdit != null) R.string.web_pattern_edit else R.string.project_documents_rename
+                    Text(stringResource(label))
+                },
                 onClick = {
                     expanded = false
-                    edit()
+                    if (onEdit != null) onEdit() else renaming = true
                 },
             )
         }

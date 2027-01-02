@@ -49,7 +49,8 @@
     <string name="library_title">Bibliotheek</string>
     <string name="saved_patterns_title">Opgeslagen patronen</string>
     <string name="empty_saved_patterns_title">Nog geen opgeslagen patronen</string>
-    <string name="empty_saved_patterns_body">Sla hier een link naar een patroon op. Pdf’s die je aan projecten toevoegt of met KnitTools opent, verschijnen hier ook.</string>
+    <string name="empty_saved_patterns_body">Importeer een pdf of bewaar een link naar een online patroon. Je hebt geen project nodig.</string>
+    <string name="library_choose_pdf_file">Pdf-bestand kiezen</string>
     <string name="my_yarn_title">Mijn garen</string>
     <string name="empty_my_yarn_title">Nog geen garen opgeslagen</string>
     <string name="empty_my_yarn_body">Sla garen op met kleur en verfbad en koppel het daarna aan een project.</string>
@@ -666,6 +667,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Tellers</string>
     <string name="add_counter">Teller toevoegen</string>
+    <string name="counter_main_role">Hoofdteller</string>
+    <string name="edit_main_counter">Hoofdteller bewerken</string>
+    <string name="edit_count_up">Teller bewerken</string>
+    <string name="edit_counter_named">%1$s bewerken</string>
+    <string name="counter_counting_unit">Teleenheid</string>
+    <string name="counter_start_value">Beginwaarde</string>
+    <string name="counter_current_value">Huidige waarde</string>
+    <string name="counter_optional_target">Doel (optioneel)</string>
+    <string name="counter_independent">Onafhankelijk</string>
+    <string name="counter_linked_status">Gekoppeld</string>
+    <string name="counter_no_unit">Geen eenheid</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Deze teller is ergens anders gewijzigd. De stand is nu %1$s. Sla opnieuw op om die te vervangen door de waarden in dit formulier.</string>
     <string name="counter_name">Naam</string>
     <string name="counter_name_hint">bijv. Meerderingen mouw</string>
     <string name="count_up">Optellen</string>
@@ -692,7 +706,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Foto maken</string>
     <string name="progress_photos">Voortgangsfoto\'s</string>
-    <string name="counters_list_empty">Geen extra tellers</string>
     <string name="photo_count_label_format">Stand %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Tik op een foto om deze te openen. Daarna kun je de foto delen of verwijderen.</string>
@@ -760,7 +773,6 @@
     <string name="project_content_yarn">Garen</string>
     <string name="project_content_notes">Notities</string>
     <string name="project_content_photos">Foto’s</string>
-    <string name="extra_counters_title">Extra tellers</string>
     <string name="counter_repeat_label">Herhaling</string>
     <string name="counters_list_title">Tellers</string>
 

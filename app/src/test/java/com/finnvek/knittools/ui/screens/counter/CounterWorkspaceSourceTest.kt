@@ -34,7 +34,8 @@ class CounterWorkspaceSourceTest {
         assertFalse(workspace.contains("fillParentMaxHeight()"))
         assertTrue(workspace.indexOf("""key = "counter-hero"""") in 0 until workspace.indexOf("ProjectContentCards("))
         assertTrue(
-            workspace.indexOf("ProjectContentCards(") in 0 until workspace.indexOf("""key = "extra-counters-title""""),
+            workspace.indexOf("""key = "counter-hero"""") in
+                0 until workspace.indexOf("items(items = state.projectCounters"),
         )
         assertTrue(workspace.contains("verticalArrangement = Arrangement.spacedBy"))
         assertTrue(workspace.contains("key = { counter -> counter.id }"))
@@ -217,11 +218,14 @@ class CounterWorkspaceSourceTest {
     fun `counter hero shows the count once and target progress with the shared bar`() {
         val workspace = ProjectSourceFiles.read(COUNTER_WORKSPACE_SECTIONS)
         val dimens = ProjectSourceFiles.read(COUNTER_DIMENS)
-        // Luvun yllä vain yksikkö: "Row 34 / 72" toisti ison luvun.
+        // The name replaces the caption only when the user has supplied one.
         assertTrue(
-            workspace.contains(
-                "text = mainCounterLabelText(display.heroTitle.labelType, display.heroTitle.customLabel)",
-            ),
+            workspace
+                .replace(Regex("""\s+"""), "")
+                .replace(",)", ")")
+                .contains(
+                    "text=state.mainCounterName?:mainCounterLabelText(display.heroTitle.labelType,display.heroTitle.customLabel)",
+                ),
         )
         // Tavoite samalla palkilla kuin jatka-kortissa, ei omaa palkkikomponenttia.
         assertTrue(workspace.contains("CounterTargetProgress(targetLine, state.isCompleted, actions)"))
@@ -264,8 +268,10 @@ class CounterWorkspaceSourceTest {
         assertTrue(contentCards.contains("role = Role.Button"))
         assertFalse(workspace.contains("""key = "counter-buttons""""))
         assertTrue(
-            workspace.indexOf("ProjectContentCards(") in 0 until
-                workspace.indexOf("""key = "extra-counters-title""""),
+            workspace.indexOf("items(items = state.projectCounters") in 0 until workspace.indexOf("CounterNextStep("),
+        )
+        assertTrue(
+            workspace.indexOf("CounterNextStep(") in 0 until workspace.indexOf("ProjectContentCards("),
         )
         assertFalse(workspace.contains("""key = "stitch-tracker""""))
     }

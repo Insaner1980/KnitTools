@@ -39,6 +39,10 @@ suspend fun IncomingPdfViewModel.receiveFromIntent(
 internal fun IncomingPdfViewModel.restoreInterruptedReceive(intent: Intent?): Boolean {
     val uri = interruptedSourceUri?.takeIf(Uri::isSharedContentUri) ?: return false
     pdfIntentConsumed = receiving.value
+    if (interruptedFromPicker) {
+        if (!receiving.value) receive(uri, fromPicker = true)
+        return true
+    }
     consumePdfIntent(uri, intent?.takeIf { it.sharedPdfCandidateUri() == uri })
     return true
 }

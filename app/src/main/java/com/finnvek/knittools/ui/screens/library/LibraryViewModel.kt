@@ -14,6 +14,7 @@ import com.finnvek.knittools.domain.model.isWebPatternCompatible
 import com.finnvek.knittools.pro.ProFeature
 import com.finnvek.knittools.pro.ProManager
 import com.finnvek.knittools.repository.CounterRepository
+import com.finnvek.knittools.repository.MeasurementCardRepository
 import com.finnvek.knittools.repository.ProgressPhotoRepository
 import com.finnvek.knittools.repository.SavedPatternDeleteResult
 import com.finnvek.knittools.repository.SavedPatternRepository
@@ -79,9 +80,11 @@ class LibraryViewModel
         private val progressPhotoRepository: ProgressPhotoRepository,
         private val proManager: ProManager,
         counterRepository: CounterRepository,
+        measurementCards: MeasurementCardRepository,
         savedStateHandle: SavedStateHandle,
         private val analytics: UsageAnalytics = UsageAnalytics.NONE,
     ) : ViewModel() {
+        val measurementCardCount = measurementCards.count()
         val proState = proManager.proState
         val proAccessReady get() = proManager.initialStateReady
         private val _isSavingYarnCard = MutableStateFlow(false)
@@ -217,6 +220,24 @@ class LibraryViewModel
                 },
                 onError = photoDeleteError::report,
             )
+        }
+
+        fun renamePdf(
+            pattern: SavedPattern,
+            name: String,
+            onResult: (Boolean) -> Unit,
+        ) {
+            viewModelScope.launch {
+                val renamed =
+                    try {
+                        savedPatternRepository.renamePdf(pattern.id, pattern.updatedAt, name)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                onResult(renamed)
+            }
         }
 
         // === Multi-select (SavedPatternsScreen) ===
@@ -384,25 +405,6 @@ class LibraryViewModel
             return true
         }
 
-        private fun <T> Flow<List<T>>.syncSelectionWithItems(
-            selectedIds: MutableStateFlow<Set<Long>>,
-            selectMode: MutableStateFlow<Boolean>,
-            itemId: (T) -> Long,
-        ): Flow<List<T>> =
-            onEach { items ->
-                val current = selectedIds.value
-                if (current.isEmpty()) return@onEach
-
-                val existingIds = items.map(itemId).toSet()
-                val next = current.intersect(existingIds)
-                if (next != current) {
-                    selectedIds.value = next
-                }
-                if (next.isEmpty()) {
-                    selectMode.value = false
-                }
-            }
-
         private fun deleteSelected(
             selectedIds: StateFlow<Set<Long>>,
             finishSelection: (deleted: Boolean) -> Unit,
@@ -422,6 +424,25 @@ class LibraryViewModel
                 if (!deleted) onError()
                 if (selectedIds.value == ids) finishSelection(deleted)
             }
+        }
+    }
+
+private fun <T> Flow<List<T>>.syncSelectionWithItems(
+    selectedIds: MutableStateFlow<Set<Long>>,
+    selectMode: MutableStateFlow<Boolean>,
+    itemId: (T) -> Long,
+): Flow<List<T>> =
+    onEach { items ->
+        val current = selectedIds.value
+        if (current.isEmpty()) return@onEach
+
+        val existingIds = items.map(itemId).toSet()
+        val next = current.intersect(existingIds)
+        if (next != current) {
+            selectedIds.value = next
+        }
+        if (next.isEmpty()) {
+            selectMode.value = false
         }
     }
 

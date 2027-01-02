@@ -49,7 +49,8 @@
     <string name="library_title">Bibliotek</string>
     <string name="saved_patterns_title">Lagrede oppskrifter</string>
     <string name="empty_saved_patterns_title">Ingen lagrede oppskrifter ennå</string>
-    <string name="empty_saved_patterns_body">Lagre en lenke til en oppskrift her. PDF-er du legger til i prosjekter eller åpner med KnitTools, vises også her.</string>
+    <string name="empty_saved_patterns_body">Importer en PDF eller lagre en lenke til en oppskrift på nettet. Du trenger ikke et prosjekt.</string>
+    <string name="library_choose_pdf_file">Velg PDF-fil</string>
     <string name="my_yarn_title">Mitt garn</string>
     <string name="empty_my_yarn_title">Ingen lagrede garn ennå</string>
     <string name="empty_my_yarn_body">Lagre garn med farge og innfargingsparti, og koble det så til et prosjekt.</string>
@@ -666,6 +667,19 @@
     <!-- Multiple Counters -->
     <string name="counters">Tellere</string>
     <string name="add_counter">Legg til teller</string>
+    <string name="counter_main_role">Hovedteller</string>
+    <string name="edit_main_counter">Rediger hovedteller</string>
+    <string name="edit_count_up">Rediger teller</string>
+    <string name="edit_counter_named">Rediger %1$s</string>
+    <string name="counter_counting_unit">Telleenhet</string>
+    <string name="counter_start_value">Startverdi</string>
+    <string name="counter_current_value">Gjeldende verdi</string>
+    <string name="counter_optional_target">Mål (valgfritt)</string>
+    <string name="counter_independent">Uavhengig</string>
+    <string name="counter_linked_status">Koblet</string>
+    <string name="counter_no_unit">Ingen enhet</string>
+    <!-- Laskurin muokkauslomakkeen huomautus, kun laskuri muuttui lomakkeen ollessa auki. %1$s on laskurin nykyinen lukema. -->
+    <string name="counter_changed_elsewhere">Telleren er endret et annet sted. Den viser nå %1$s. Lagre på nytt for å erstatte den med verdiene i dette skjemaet.</string>
     <string name="counter_name">Navn</string>
     <string name="counter_name_hint">f.eks. Økninger på ermet</string>
     <string name="count_up">Tell opp</string>
@@ -692,7 +706,6 @@
     <!-- Progress Photos -->
     <string name="take_photo">Ta bilde</string>
     <string name="progress_photos">Fremdriftsbilder</string>
-    <string name="counters_list_empty">Ingen ekstra tellere</string>
     <string name="photo_count_label_format">Verdi %1$s</string>
     <!-- Edistymiskuvien gallerian ohje. Kuvan avaamisen jälkeen sen voi jakaa tai poistaa. -->
     <string name="progress_photo_browse_hint">Trykk på et bilde for å åpne det. Deretter kan du dele eller slette det.</string>
@@ -760,7 +773,6 @@
     <string name="project_content_yarn">Garn</string>
     <string name="project_content_notes">Notater</string>
     <string name="project_content_photos">Bilder</string>
-    <string name="extra_counters_title">Ekstra tellere</string>
     <string name="counter_repeat_label">Repetisjon</string>
     <string name="counters_list_title">Tellere</string>
 

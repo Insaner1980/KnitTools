@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Maßkarten</string>
+    <string name="measure_card_desc">Maße und Größen für dich und andere</string>
+    <string name="measure_card_add">Maßkarte hinzufügen</string>
+    <string name="measure_card_edit">Maßkarte bearbeiten</string>
+    <string name="measure_card_limit">Eine Maßkarte ist kostenlos. Mit Pro kannst du beliebig viele Personen hinzufügen.</string>
+    <string name="measure_card_sizes">Größen</string>
+    <string name="measure_card_clothing">Kleidergröße</string>
+    <string name="measure_card_shoe">Schuhgröße</string>
+    <string name="measure_card_lengths">Maße</string>
+    <string name="measure_card_inches">Zoll</string>
+    <string name="measure_card_chest">Brustumfang</string>
+    <string name="measure_card_waist">Taillenumfang</string>
+    <string name="measure_card_hip">Hüftumfang</string>
+    <string name="measure_card_sleeve">Ärmellänge</string>
+    <string name="measure_card_head">Kopfumfang</string>
+    <string name="measure_card_foot">Fußlänge</string>
+    <string name="measure_card_custom">Eigene Maße</string>
+    <string name="measure_card_add_custom">Eigenes Maß hinzufügen</string>
+    <string name="measure_card_custom_label">Name des Maßes</string>
+    <string name="measure_card_invalid">Gib eine Länge größer als null ein.</string>
+    <string name="measure_card_incomplete">Gib einen Namen und einen Wert ein.</string>
+    <string name="measure_card_delete">Maßkarte löschen?</string>
+    <string name="measure_card_delete_body">Alle Maße und Notizen für %1$s werden gelöscht.</string>
+    <string name="measure_card_discard">Änderungen verwerfen?</string>
+    <string name="measure_card_discard_body">Deine Änderungen an der Maßkarte gehen verloren.</string>
+    <string name="measure_card_empty">Speichere deine eigenen Maße oder die Maße einer Person, für die du etwas anfertigst.</string>
+</resources>

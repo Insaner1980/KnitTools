@@ -71,7 +71,32 @@ class BackupIdentityMapTest {
             val restored = row.getValue("linkedCounterDeltasJson").jsonPrimitive.content
             assertEquals(mapOf(51L to -2), LinkedCounterDeltas.decode(restored))
             assertEquals(expectedId, LinkedCounterDeltas.decodeSnapshot(restored).photoId)
+            assertEquals(false, LinkedCounterDeltas.decodeSnapshot(restored).lineTracked)
         }
+    }
+
+    @Test fun legacyLineOriginSurvivesDocumentRebasing() {
+        val identities = BackupIdentityMap(database(), database())
+        val legacy = """{"documentId":1,"page":2,"lineYBits":${0.5f.toBits()},"2":-3}"""
+        val row = mutableMapOf<String, JsonElement>("linkedCounterDeltasJson" to JsonPrimitive(legacy))
+        identities.apply("counter_history", row)
+        val restored = LinkedCounterDeltas.decodeSnapshot(row.getValue("linkedCounterDeltasJson").jsonPrimitive.content)
+        assertEquals(LinkedCounterDeltas.ReadingLineUndo(51L, 2, 0.5f, 2, null), restored.line)
+        assertEquals(mapOf(52L to -3), restored.deltas)
+        assertEquals(true, restored.lineTracked)
+    }
+
+    @Test fun readingLineOriginOfDeletedDocumentStaysMarkedAsTracked() {
+        val identities = BackupIdentityMap(database(), database())
+        val line = LinkedCounterDeltas.ReadingLineUndo(999L, 0, 0.5f, 1, 0.18f)
+        val deltas = LinkedCounterDeltas.encode(emptyMap(), line = line)
+        assertEquals(LinkedCounterDeltas.Snapshot(emptyMap(), null, line), LinkedCounterDeltas.decodeSnapshot(deltas))
+        val row = mutableMapOf<String, JsonElement>("linkedCounterDeltasJson" to JsonPrimitive(deltas))
+
+        identities.apply("counter_history", row)
+        val restored = LinkedCounterDeltas.decodeSnapshot(row.getValue("linkedCounterDeltasJson").jsonPrimitive.content)
+        assertEquals(null, restored.line)
+        assertEquals(true, restored.lineTracked)
     }
 
     private fun database(maximum: Long = 40): SupportSQLiteDatabase =
@@ -275,13 +300,13 @@ class BackupIdentityMapTest {
         BackupIdentityMap(
             source,
             destination,
-            BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 33),
+            BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 35),
         )
         assertThrows(BackupException::class.java) {
             BackupIdentityMap(
                 source,
                 destination,
-                BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 32),
+                BackupLimits(maxIdentitiesPerTable = 3, maxTotalIdentities = 34),
             )
         }
     }

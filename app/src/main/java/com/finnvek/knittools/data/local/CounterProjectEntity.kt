@@ -68,4 +68,5 @@ data class CounterProjectEntity(
     @ColumnInfo(defaultValue = "NULL")
     val targetRows: Int? = null,
     val nextStep: String? = null,
+    val mainCounterName: String? = null,
 )

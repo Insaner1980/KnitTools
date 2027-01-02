@@ -7,6 +7,7 @@ import com.finnvek.knittools.data.local.CounterProjectEntity
 import com.finnvek.knittools.data.local.ImmediateDatabaseTransactionRunner
 import com.finnvek.knittools.data.local.SessionDao
 import com.finnvek.knittools.data.local.SessionEntity
+import com.finnvek.knittools.domain.calculator.MAX_TARGET_ROWS
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CounterRepositoryTargetRowsTest {
@@ -61,6 +63,26 @@ class CounterRepositoryTargetRowsTest {
             repository.setTargetRows(projectId = 1, targetRows = 150)
             repository.setTargetRows(projectId = 1, targetRows = null)
             assertEquals(listOf(1L to 150, 1L to null), fake.targetRowWrites)
+        }
+
+    @Test
+    fun `setTargetRows hylkaa rajojen ulkopuolisen tavoitteen kirjoittamatta`() =
+        runTest {
+            val fake = FakeCounterProjectDao(latestHistory = null)
+            val repository = buildRepository(fake)
+
+            for (target in listOf(-1, 0, MAX_TARGET_ROWS + 1)) {
+                val failure =
+                    runCatching {
+                        repository.setTargetRows(
+                            projectId = 1,
+                            targetRows = target,
+                        )
+                    }.exceptionOrNull()
+                assertTrue("$target", failure is IllegalArgumentException)
+            }
+            repository.setTargetRows(projectId = 1, targetRows = MAX_TARGET_ROWS)
+            assertEquals(listOf<Pair<Long, Int?>>(1L to MAX_TARGET_ROWS), fake.targetRowWrites)
         }
 }
 

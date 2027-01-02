@@ -38,8 +38,9 @@ object MeasurementCalculator {
         density: Double,
         lengthMm: Double,
     ): MeasurementCountResult? {
-        val exactCount = exactCountForSize(density, lengthMm) ?: return null
-        return countResult(exactCount, density)
+        if (!isPositiveFinite(density) || !isPositiveFinite(lengthMm)) return null
+        val exactCount = (density.toBigDecimal() * lengthMm.toBigDecimal()).toDouble()
+        return countResult(exactCount.takeIf(::isPositiveFinite) ?: return null, density)
     }
 
     internal fun countForMeasuredSize(

@@ -343,7 +343,7 @@ class AuditPart15RoomTest {
                     Dispatchers.IO,
                     proManager = pro,
                 )
-            val archive = java.io.File(app.cacheDir, "audit15-backup.zip")
+            val archive = java.io.File.createTempFile("audit15-", ".zip", app.cacheDir)
             try {
                 status(ProStatus.PRO_PURCHASED)
                 val id = live.counterProjectDao().insert(CounterProjectEntity(name = "Restore gates"))

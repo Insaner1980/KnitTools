@@ -112,6 +112,11 @@ internal fun CounterDestination(
             onWorkSessionActionsOpened = {
                 backStackEntry.savedStateHandle.set<Long?>(COUNTER_WORK_SESSION_PROJECT_ID, null)
             },
+            onSessionProjectSwitch = { projectId ->
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    backStackEntry.savedStateHandle[COUNTER_ENTRY_PROJECT_ID] = projectId
+                }
+            },
             journeyRequest = counterLaunchRequest,
             onJourneyRequestHandled = { requestId ->
                 if (currentLaunchRequest?.requestId == requestId) onCounterLaunchHandled(requestId)

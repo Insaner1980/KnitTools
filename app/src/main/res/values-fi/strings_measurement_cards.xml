@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_card_title">Mittakortit</string>
+    <string name="measure_card_desc">Mitat ja koot itselle ja muille</string>
+    <string name="measure_card_add">Lisää mittakortti</string>
+    <string name="measure_card_edit">Muokkaa mittakorttia</string>
+    <string name="measure_card_limit">Voit tallentaa yhden mittakortin ilmaiseksi. Prolla voit lisätä kortteja niin monelle kuin haluat.</string>
+    <string name="measure_card_sizes">Koot</string>
+    <string name="measure_card_clothing">Vaatekoko</string>
+    <string name="measure_card_shoe">Kengännumero</string>
+    <string name="measure_card_lengths">Mitat</string>
+    <string name="measure_card_inches">tuumat</string>
+    <string name="measure_card_chest">Rinnanympärys</string>
+    <string name="measure_card_waist">Vyötärönympärys</string>
+    <string name="measure_card_hip">Lantionympärys</string>
+    <string name="measure_card_sleeve">Hihan pituus</string>
+    <string name="measure_card_head">Päänympärys</string>
+    <string name="measure_card_foot">Jalkaterän pituus</string>
+    <string name="measure_card_custom">Omat mitat</string>
+    <string name="measure_card_add_custom">Lisää oma mitta</string>
+    <string name="measure_card_custom_label">Oman mitan nimi</string>
+    <string name="measure_card_invalid">Anna nollaa suurempi pituus.</string>
+    <string name="measure_card_incomplete">Anna mitalle nimi ja arvo.</string>
+    <string name="measure_card_delete">Poistetaanko mittakortti?</string>
+    <string name="measure_card_delete_body">Kortin %1$s kaikki mitat ja muistiinpanot poistetaan.</string>
+    <string name="measure_card_discard">Hylätäänkö muutokset?</string>
+    <string name="measure_card_discard_body">Mittakorttiin tekemäsi muutokset menetetään.</string>
+    <string name="measure_card_empty">Tallenna omat mittasi tai sen henkilön mitat, jolle teet käsitöitä.</string>
+</resources>

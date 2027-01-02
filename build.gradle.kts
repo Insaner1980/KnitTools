@@ -7,7 +7,7 @@ buildscript {
             "org.jsoup:jsoup:1.24.1",
             "org.bitbucket.b_c:jose4j:0.9.7",
             "org.jdom:jdom2:2.0.6.1",
-            "org.json:json:20260814",
+            "org.json:json:20261213",
             "org.apache.httpcomponents.client5:httpclient5:5.7",
             "org.bouncycastle:bcprov-jdk18on:1.87",
             "org.bouncycastle:bcpkix-jdk18on:1.87",

@@ -13,6 +13,24 @@ import java.nio.file.Path
 import javax.xml.parsers.DocumentBuilderFactory
 
 internal object ProjectSourceFiles {
+    val expectedResourceDirectories =
+        listOf(
+            "values",
+            "values-fi",
+            "values-sv",
+            "values-de",
+            "values-fr",
+            "values-es",
+            "values-pt",
+            "values-pt-rBR",
+            "values-it",
+            "values-nb",
+            "values-da",
+            "values-nl",
+            "values-ja",
+            "values-ko",
+        )
+
     fun expectedPluralQuantities(directory: String): Set<String> =
         when (directory) {
             "values-ja", "values-ko" -> setOf("other")

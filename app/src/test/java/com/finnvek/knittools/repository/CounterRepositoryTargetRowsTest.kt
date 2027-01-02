@@ -149,11 +149,6 @@ private class StubSessionDao : SessionDao {
 
     override suspend fun deleteById(id: Long) = Unit
 
-    override suspend fun deleteSessionsBefore(
-        projectId: Long,
-        before: Long,
-    ) = Unit
-
     override suspend fun getTotalMinutes(projectId: Long): Int = 0
 
     override suspend fun hasSessions(projectId: Long): Boolean = false
@@ -205,6 +200,4 @@ private class StubSessionDao : SessionDao {
     ): List<SessionEntity> = emptyList()
 
     override suspend fun getLatestSession(projectId: Long): SessionEntity? = null
-
-    override fun getCompletedProjectCount(): Flow<Int> = flowOf(0)
 }

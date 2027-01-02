@@ -22,7 +22,4 @@ interface RowReminderDao {
 
     @Query("DELETE FROM row_reminders WHERE id = :id")
     suspend fun delete(id: Long): Int
-
-    @Query("DELETE FROM row_reminders WHERE projectId = :projectId")
-    suspend fun deleteAllForProject(projectId: Long)
 }

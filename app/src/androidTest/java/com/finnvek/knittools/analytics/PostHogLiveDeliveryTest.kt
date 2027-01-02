@@ -110,9 +110,7 @@ class PostHogLiveDeliveryTest {
                                             acknowledged.countDown()
                                         }
 
-                                        "retry", "drop" -> {
-                                            Unit
-                                        }
+                                        "retry", "drop" -> {}
 
                                         else -> {
                                             unexpectedAcknowledgements.add("$name: $result")

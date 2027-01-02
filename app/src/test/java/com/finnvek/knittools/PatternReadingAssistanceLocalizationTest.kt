@@ -11,7 +11,7 @@ class PatternReadingAssistanceLocalizationTest {
     fun `all supported locales define the complete reading assistance string set`() {
         val baseNames = stringNames("values")
 
-        localeDirectories.forEach { directory ->
+        ProjectSourceFiles.expectedResourceDirectories.forEach { directory ->
             assertEquals("$directory string set differs from base", baseNames, stringNames(directory))
             assertFalse(
                 "$directory contains a middle-dot separator",
@@ -32,8 +32,11 @@ class PatternReadingAssistanceLocalizationTest {
         assertEquals(6, steps.size)
         assertEquals(8, labelKeys.size)
         assertEquals(3, positionErrors.size)
-        assertEquals(ProjectSourceFiles.configuredResourceDirectories(), localeDirectories.toSet())
-        localeDirectories.forEach { directory ->
+        assertEquals(
+            ProjectSourceFiles.configuredResourceDirectories(),
+            ProjectSourceFiles.expectedResourceDirectories.toSet(),
+        )
+        ProjectSourceFiles.expectedResourceDirectories.forEach { directory ->
             val resources = ProjectSourceFiles.textResources(directory)
             (steps + labelKeys + positionErrors).forEach { key ->
                 val value = resources.getValue(key).textContent
@@ -63,7 +66,7 @@ class PatternReadingAssistanceLocalizationTest {
                 "pattern_calibration_retained_custom" to listOf("1", "2"),
             )
         val placeholders = Regex("""%(?:\d+[$])?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z]""")
-        localeDirectories.forEach { directory ->
+        ProjectSourceFiles.expectedResourceDirectories.forEach { directory ->
             val resources = ProjectSourceFiles.textResources(directory)
             retainedResources.forEach { (key, arguments) ->
                 val value = resources.getValue(key).textContent
@@ -102,23 +105,6 @@ class PatternReadingAssistanceLocalizationTest {
     private companion object {
         val fraction = Regex("""\d\s*[/⁄]\s*\d""")
         val customName = Regex("""%1[$]s""")
-        val localeDirectories =
-            listOf(
-                "values",
-                "values-fi",
-                "values-sv",
-                "values-de",
-                "values-fr",
-                "values-es",
-                "values-pt",
-                "values-pt-rBR",
-                "values-it",
-                "values-nb",
-                "values-da",
-                "values-nl",
-                "values-ja",
-                "values-ko",
-            )
     }
     // CPD-ON
 }

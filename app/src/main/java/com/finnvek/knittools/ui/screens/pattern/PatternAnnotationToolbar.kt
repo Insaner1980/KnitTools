@@ -212,9 +212,7 @@ internal fun PatternAnnotationToolbar(
                 )
             }
 
-            else -> {
-                Unit
-            }
+            else -> {}
         }
         if (state.editableLayerVisible &&
             state.selectedAnnotationSupportsChartTracker &&

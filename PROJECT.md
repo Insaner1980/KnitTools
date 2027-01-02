@@ -2349,7 +2349,7 @@ The repository contains public-facing text and a Play Data safety change list fo
 
 System is a selection mode in addition to the 14 language options. Settings displays Brazilian Portuguese as `Português (Brasil)`. `AppLanguage.BRAZILIAN_PORTUGUESE` stores and applies `pt-BR`; existing Portuguese retains `pt`, its resources and saved preferences. `fromLanguageTag` matches the first tag case-insensitively before base-language fallback: `pt-BR`/`PT-br` select Brazilian Portuguese, while `pt-PT` and `pt-AO` fall back to `pt`. No separate Latin-American Spanish locale is configured. Android fallback handles unsupported device languages. Runtime language uses per-app platform/AppCompat APIs; DataStore is only the mirror/migration state. `supportsRtl` does not mean an Arabic/Hebrew translation or RTL device proof exists.
 
-The application has **2,331 translatable names per language** across all 14 languages including base English. Each has **2,289 strings and 42 plural names**. This includes 611 entries in `strings_guide.xml`. The totals exclude nontranslatable entries and count each plural once regardless of quantity forms.
+Each of the 14 languages, including base English, has **2,343 translatable resources**. These comprise **2,300 strings, 42 plurals and one string array**. The total includes 612 resources in `strings_guide.xml`. Each plural and array counts once, regardless of the number of forms or items.
 
 `strings_onboarding.xml` currently has **249 named string/plural resources per locale**, included in the totals above. Name/type parity and placeholder/plural source contracts are distinct from editorial quality, Android ICU selection and rendered fit. An old audit count or hash is not current evidence after resources change.
 

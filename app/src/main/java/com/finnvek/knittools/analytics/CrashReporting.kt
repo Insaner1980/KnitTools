@@ -96,7 +96,7 @@ internal class CrashReporting {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: RuntimeException) {
-            Unit
+            // Diagnostics must not interrupt the operation being reported.
         }
     }
 

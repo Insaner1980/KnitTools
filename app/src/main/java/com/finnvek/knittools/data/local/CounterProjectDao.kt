@@ -165,26 +165,6 @@ interface CounterProjectDao {
     @Query(
         """
         UPDATE counter_projects
-        SET patternUri = :patternUri,
-            patternName = :patternName,
-            currentPatternPage = :currentPatternPage,
-            patternRowMapping = :patternRowMapping,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updatePattern(
-        id: Long,
-        patternUri: String?,
-        patternName: String?,
-        currentPatternPage: Int,
-        patternRowMapping: String?,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
         SET linkedPatternId = :linkedPatternId,
             patternName = :patternName,
             updatedAt = :updatedAt
@@ -230,34 +210,6 @@ interface CounterProjectDao {
     @Query(
         """
         UPDATE counter_projects
-        SET currentPatternPage = :page,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updateCurrentPatternPage(
-        id: Long,
-        page: Int,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
-        SET patternRowMapping = :mapping,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updatePatternRowMapping(
-        id: Long,
-        mapping: String?,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
         SET linkedPatternId = :linkedPatternId,
             patternUri = :patternUri,
             patternName = :patternName,
@@ -280,36 +232,6 @@ interface CounterProjectDao {
     @Query(
         """
         UPDATE counter_projects
-        SET readingLineEnabled = :enabled,
-            readingLineYFraction = :yFraction,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updateReadingLine(
-        id: Long,
-        enabled: Boolean,
-        yFraction: Float,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
-        SET readingLineEnabled = :enabled,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updateReadingLineVisibility(
-        id: Long,
-        enabled: Boolean,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
         SET currentPatternPage = :page,
             readingLineYFraction = :yFraction,
             readingLineFollowCurrentRow = :followCurrentRow,
@@ -322,36 +244,6 @@ interface CounterProjectDao {
         page: Int,
         yFraction: Float,
         followCurrentRow: Boolean,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
-        SET readingLineFollowCurrentRow = :followCurrentRow,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updateReadingLineFollowState(
-        id: Long,
-        followCurrentRow: Boolean,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE counter_projects
-        SET verticalReadingGuideEnabled = :enabled,
-            verticalReadingGuideXFraction = :xFraction,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun updateVerticalReadingGuide(
-        id: Long,
-        enabled: Boolean,
-        xFraction: Float,
         updatedAt: Long,
     )
 
@@ -513,16 +405,6 @@ interface CounterProjectDao {
         count: Int,
         updatedAt: Long,
     )
-
-    @Transaction
-    suspend fun undoLastChange(
-        projectId: Long,
-        updatedAt: Long,
-    ) {
-        val entry = getLatestHistory(projectId) ?: return
-        updateCount(projectId, entry.previousValue, updatedAt)
-        deleteHistoryById(entry.id)
-    }
 
     @Query("SELECT * FROM counter_projects WHERE isCompleted = 0 ORDER BY updatedAt DESC, id DESC")
     fun getActiveProjects(): Flow<List<CounterProjectEntity>>

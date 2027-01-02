@@ -190,9 +190,7 @@ private fun CountRecoveryContent(
                     item { CircularProgressIndicator() }
                 }
 
-                CountRecoveryUiState.ProjectMissing -> {
-                    Unit
-                }
+                CountRecoveryUiState.ProjectMissing -> {}
 
                 is CountRecoveryUiState.Ready -> {
                     item(key = "project") { ProjectNameLabel(state.projectName) }

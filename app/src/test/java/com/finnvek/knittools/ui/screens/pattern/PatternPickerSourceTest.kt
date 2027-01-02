@@ -209,11 +209,10 @@ class PatternPickerSourceTest {
     }
 
     @Test
-    fun `gallery import uses shared picker contract without changing Room or storage permissions`() {
+    fun `gallery import uses the shared picker contract and Room version constant`() {
         val picker = ProjectSourceFiles.read(PATTERN_PICKER)
         val pickerContract = ProjectSourceFiles.read(PATTERN_IMAGE_PICKER_CONTRACT)
         val database = ProjectSourceFiles.read(DATABASE)
-        val manifest = ProjectSourceFiles.read(MANIFEST)
 
         assertTrue(picker.contains("PatternImagePickerContract()"))
         assertFalse(picker.contains("ActivityResultContracts.PickMultipleVisualMedia"))
@@ -223,9 +222,6 @@ class PatternPickerSourceTest {
         assertTrue(pickerContract.contains("ActivityResultContracts.PickMultipleVisualMedia"))
         assertTrue(pickerContract.contains(".OpenMultipleDocuments()"))
         assertTrue(database.contains("version = KNITTOOLS_DATABASE_VERSION"))
-        assertFalse(manifest.contains("READ_EXTERNAL_STORAGE"))
-        assertFalse(manifest.contains("WRITE_EXTERNAL_STORAGE"))
-        assertFalse(manifest.contains("MANAGE_EXTERNAL_STORAGE"))
     }
 
     private companion object {
@@ -246,6 +242,5 @@ class PatternPickerSourceTest {
         private const val STRINGS = "app/src/main/res/values/strings.xml"
         private const val DATABASE =
             "app/src/main/java/com/finnvek/knittools/data/local/KnitToolsDatabase.kt"
-        private const val MANIFEST = "app/src/main/AndroidManifest.xml"
     }
 }

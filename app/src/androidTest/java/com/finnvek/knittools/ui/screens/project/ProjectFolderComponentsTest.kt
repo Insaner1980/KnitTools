@@ -491,32 +491,6 @@ class ProjectFolderComponentsTest {
             },
         )
     }
-
-    private fun awaitCommittedFrame(instrumentation: android.app.Instrumentation) {
-        var frameCommitted: CountDownLatch? = null
-        instrumentation.runOnMainSync {
-            val roots =
-                WindowInspector
-                    .getGlobalWindowViews()
-                    .filter { view ->
-                        view.isAttachedToWindow &&
-                            view.windowVisibility == View.VISIBLE &&
-                            view.isHardwareAccelerated &&
-                            view.viewTreeObserver.isAlive
-                    }
-            if (roots.isNotEmpty()) {
-                val latch = CountDownLatch(roots.size)
-                frameCommitted = latch
-                roots.forEach { view ->
-                    view.viewTreeObserver.registerFrameCommitCallback { latch.countDown() }
-                    view.invalidate()
-                }
-            }
-        }
-        val latch = frameCommitted
-        assertTrue("Expected an attached hardware-rendered window root", latch != null)
-        assertEquals(true, requireNotNull(latch).await(5, TimeUnit.SECONDS))
-    }
     // CPD-ON
 
     private fun isKeyboardVisible(): Boolean =
@@ -536,6 +510,32 @@ class ProjectFolderComponentsTest {
         private const val SCREENSHOT_DIRECTORY = "project-folder-component-screenshots"
         private val PNG_SIGNATURE = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
     }
+}
+
+internal fun awaitCommittedFrame(instrumentation: android.app.Instrumentation) {
+    var frameCommitted: CountDownLatch? = null
+    instrumentation.runOnMainSync {
+        val roots =
+            WindowInspector
+                .getGlobalWindowViews()
+                .filter { view ->
+                    view.isAttachedToWindow &&
+                        view.windowVisibility == View.VISIBLE &&
+                        view.isHardwareAccelerated &&
+                        view.viewTreeObserver.isAlive
+                }
+        if (roots.isNotEmpty()) {
+            val latch = CountDownLatch(roots.size)
+            frameCommitted = latch
+            roots.forEach { view ->
+                view.viewTreeObserver.registerFrameCommitCallback { latch.countDown() }
+                view.invalidate()
+            }
+        }
+    }
+    val latch = frameCommitted
+    assertTrue("Expected an attached hardware-rendered window root", latch != null)
+    assertEquals(true, requireNotNull(latch).await(5, TimeUnit.SECONDS))
 }
 
 internal fun folderText(

@@ -88,9 +88,7 @@ class AuditPart12AnnotationCommandTest {
                             assertEquals(PatternCalloutSymbol.NOTE, payload.symbol)
                         }
 
-                        else -> {
-                            Unit
-                        }
+                        else -> {}
                     }
                     main { fixture.vm.undo() }
                     fixture.awaitState { !it.isSaving && it.projectAnnotations.size == 1 && it.canRedo }

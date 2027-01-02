@@ -165,8 +165,8 @@ class MainActivity : AppCompatActivity() {
     private val updateResultLauncher =
         registerForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult(),
-        ) { result ->
-            inAppUpdateManager.onUpdateFlowResult(result.resultCode)
+        ) {
+            inAppUpdateManager.onUpdateFlowResult()
             // Flexible mode — lataustulos käsitellään installStateListenerissa
         }
 
@@ -420,9 +420,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     }
 
-                                    else -> {
-                                        Unit
-                                    }
+                                    else -> {}
                                 }
                                 completedNoticeGeneration = maxOf(completedNoticeGeneration, generation)
                             }

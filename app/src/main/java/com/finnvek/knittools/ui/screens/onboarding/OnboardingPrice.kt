@@ -145,9 +145,7 @@ private fun JourneyPricePrimaryAction(
             )
         }
 
-        OnboardingPriceMode.Skip -> {
-            Unit
-        }
+        OnboardingPriceMode.Skip -> {}
     }
 }
 

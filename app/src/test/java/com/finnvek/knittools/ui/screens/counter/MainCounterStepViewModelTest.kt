@@ -1,10 +1,16 @@
 package com.finnvek.knittools.ui.screens.counter
 
+import com.finnvek.knittools.analytics.UsageAnalytics
+import com.finnvek.knittools.analytics.UsageEvent
 import com.finnvek.knittools.domain.model.CounterProject
 import com.finnvek.knittools.domain.model.MainCounterChange
+import com.finnvek.knittools.domain.model.ProjectCounter
+import com.finnvek.knittools.domain.model.ProjectCounterType
+import com.finnvek.knittools.repository.ProjectCounterRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -12,6 +18,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -85,16 +92,104 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `rapid taps update stitches and repeats immediately while writes wait in order`() =
+        runTest {
+            val project =
+                observedProject.value.copy(
+                    count = 2,
+                    stepSize = 5,
+                    stitchCount = 10,
+                    currentStitch = 3,
+                    stitchTrackingEnabled = true,
+                )
+            observedProject.value = project
+            every { repository.getActiveProjects() } returns flowOf(listOf(project))
+            val section =
+                ProjectCounter(
+                    id = 1L,
+                    projectId = 7L,
+                    name = "Repeat",
+                    counterType = ProjectCounterType.REPEAT_SECTION,
+                    repeatStartRow = 1,
+                    repeatEndRow = 4,
+                    totalRepeats = 3,
+                    currentRepeat = 1,
+                    count = 2,
+                )
+            val counters = mockk<ProjectCounterRepository>()
+            every { counters.getCountersForProject(7L) } returns flowOf(listOf(section))
+            val release = CompletableDeferred<Boolean>()
+            val writes = mutableListOf<MainCounterChange>()
+            coEvery { repository.applyMainCounterChange(7L, any(), 5) } coAnswers {
+                writes += secondArg<MainCounterChange>()
+                release.await()
+            }
+            coEvery { repository.getProject(7L) } returns project.copy(count = 0, currentStitch = 0)
+            val model = viewModel(countersOverride = counters)
+            advanceUntilIdle()
+            val feedback = collectFeedback(model)
+
+            assertEquals(3, model.uiState.value.currentStitch)
+            model.increment()
+            assertEquals(7, model.uiState.value.counter.count)
+            assertEquals(0, model.uiState.value.currentStitch)
+            assertEquals(listOf(section.copy(count = 3, currentRepeat = 2)), model.uiState.value.projectCounters)
+            runCurrent()
+            model.decrement()
+            assertEquals(2, model.uiState.value.counter.count)
+            assertEquals(listOf(section), model.uiState.value.projectCounters)
+            model.reset()
+            assertEquals(0, model.uiState.value.counter.count)
+            assertEquals(listOf(section.copy(count = 0)), model.uiState.value.projectCounters)
+            runCurrent()
+            assertEquals(listOf(5, -5, -2).map { MainCounterStepFeedback(7L, it) }, feedback)
+            assertEquals(listOf(MainCounterChange.Increment), writes)
+
+            release.complete(true)
+            advanceUntilIdle()
+            val expected = listOf(MainCounterChange.Increment, MainCounterChange.Decrement, MainCounterChange.Reset)
+            assertEquals(expected, writes)
+            coVerify(exactly = 0) { counters.updateRepeatSectionState(any(), any()) }
+        }
+
+    @Test
+    fun `unchanged counts preserve stitches and tap events without feedback or writes`() =
+        runTest {
+            observedProject.value =
+                observedProject.value.copy(
+                    stepSize = 5,
+                    stitchCount = 10,
+                    currentStitch = 3,
+                    stitchTrackingEnabled = true,
+                )
+            val events = mutableListOf<UsageEvent>()
+            val model = viewModel(analytics = UsageAnalytics { events.add(it) })
+            advanceUntilIdle()
+            val feedback = collectFeedback(model)
+
+            model.decrement()
+            model.reset()
+            assertEquals(3, model.uiState.value.currentStitch)
+            observedProject.value = observedProject.value.copy(count = Int.MAX_VALUE)
+            runCurrent()
+            model.increment()
+            assertEquals(Int.MAX_VALUE, model.uiState.value.counter.count)
+            assertEquals(3, model.uiState.value.currentStitch)
+            advanceUntilIdle()
+
+            assertEquals(listOf(UsageEvent.COUNTER_DECREMENTED, UsageEvent.COUNTER_INCREMENTED), events)
+            assertTrue(feedback.isEmpty())
+            coVerify(exactly = 0) { repository.applyMainCounterChange(any(), any(), any()) }
+        }
+
+    @Test
     fun `feedback reflects the actual clamped change and is absent for step one or no change`() =
         runTest {
             observedProject.value = observedProject.value.copy(count = 2, stepSize = 5)
             coEvery { repository.getProject(7L) } answers { observedProject.value }
             val model = viewModel()
             advanceUntilIdle()
-            val feedback = mutableListOf<MainCounterStepFeedback>()
-            backgroundScope.launch(
-                UnconfinedTestDispatcher(testScheduler),
-            ) { model.stepFeedback.collect { feedback += it } }
+            val feedback = collectFeedback(model)
             model.decrement()
             model.decrement()
             assertEquals(listOf(MainCounterStepFeedback(7L, -2)), feedback)
@@ -251,6 +346,14 @@ class MainCounterStepViewModelTest : CounterViewModelFixture() {
             val job = setStepSize(size, expectedProjectId) { continuation.resume(it) }
             continuation.invokeOnCancellation { job.cancel() }
         }
+
+    private fun TestScope.collectFeedback(model: CounterViewModel): List<MainCounterStepFeedback> {
+        val feedback = mutableListOf<MainCounterStepFeedback>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            model.stepFeedback.collect { feedback += it }
+        }
+        return feedback
+    }
 
     private fun deferStepWrite(): CompletableDeferred<Boolean> {
         val release = CompletableDeferred<Boolean>()

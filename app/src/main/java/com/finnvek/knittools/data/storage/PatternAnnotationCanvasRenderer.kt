@@ -167,9 +167,7 @@ object PatternAnnotationCanvasRenderer {
                 )
             }
 
-            else -> {
-                Unit
-            }
+            else -> {}
         }
     }
 

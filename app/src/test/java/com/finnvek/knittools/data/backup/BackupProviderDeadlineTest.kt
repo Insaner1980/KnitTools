@@ -61,7 +61,7 @@ class BackupProviderDeadlineTest {
         val deadline = deadlineWithQuietWatchdog(closer) { now }
 
         assertThrows(IOException::class.java) {
-            deadline.call {
+            deadline.call<Int> {
                 now = TimeUnit.MILLISECONDS.toNanos(31)
                 42
             }

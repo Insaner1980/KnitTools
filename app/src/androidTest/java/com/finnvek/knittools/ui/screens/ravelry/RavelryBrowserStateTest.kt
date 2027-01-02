@@ -13,6 +13,8 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -257,10 +259,9 @@ class RavelryBrowserStateTest {
     private fun context(): Context = ApplicationProvider.getApplicationContext()
 
     private fun gone(crashed: Boolean) =
-        object : RenderProcessGoneDetail() {
-            override fun didCrash() = crashed
-
-            override fun rendererPriorityAtExit() = WebView.RENDERER_PRIORITY_IMPORTANT
+        mockk<RenderProcessGoneDetail> {
+            every { didCrash() } returns crashed
+            every { rendererPriorityAtExit() } returns WebView.RENDERER_PRIORITY_IMPORTANT
         }
 
     private fun request(

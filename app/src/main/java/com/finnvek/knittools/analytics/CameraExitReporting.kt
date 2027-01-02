@@ -41,7 +41,7 @@ internal fun markCameraPhase(
             .getSystemService(ActivityManager::class.java)
             ?.setProcessStateSummary(phase?.marker(generation))
     } catch (_: RuntimeException) {
-        Unit
+        // A missing exit marker must not interrupt camera capture.
     }
 }
 

@@ -108,6 +108,34 @@ class MeasurementCalculatorTest {
     }
 
     @Test
+    fun `measured counts normalize only values within two ulps of a half`() {
+        val half = 20.5
+        val step = Math.ulp(half)
+        for (offset in -3..3) {
+            val length = half + offset * step
+            val result = requireNotNull(MeasurementCalculator.countForMeasuredSize(1.0, length))
+            val expectedCount = if (offset == -3) 20 else 21
+            assertEquals(if (offset in -2..2) half else length, result.exactCount, 0.0)
+            assertEquals(expectedCount, result.roundedCount)
+            assertEquals(expectedCount.toDouble(), result.roundedLengthMm, 0.0)
+        }
+    }
+
+    @Test
+    fun `measured counts apply half normalization before zero and overflow checks`() {
+        val half = 0.5
+        val limit = Int.MAX_VALUE + half
+        val normalized = requireNotNull(MeasurementCalculator.countForMeasuredSize(1.0, Math.nextDown(half)))
+        assertEquals(1, normalized.roundedCount)
+        val below = requireNotNull(MeasurementCalculator.countForMeasuredSize(1.0, half - 3 * Math.ulp(half)))
+        assertEquals(0, below.roundedCount)
+        assertEquals(0.0, below.roundedLengthMm, 0.0)
+        assertNull(MeasurementCalculator.countForMeasuredSize(1.0, limit - 2 * Math.ulp(limit)))
+        val maximum = requireNotNull(MeasurementCalculator.countForMeasuredSize(1.0, limit - 3 * Math.ulp(limit)))
+        assertEquals(Int.MAX_VALUE, maximum.roundedCount)
+    }
+
+    @Test
     fun `positive target count below a half has a valid zero nearest count and zero rounded size`() {
         val result = requireNotNull(MeasurementCalculator.countForSize(density(20.0, 100.0), 0.5))
         assertEquals(0.1, result.exactCount, tolerance)

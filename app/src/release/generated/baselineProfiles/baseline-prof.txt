@@ -24307,8 +24307,6 @@ SPLcom/finnvek/knittools/data/local/ProgressPhotoDao;->getLatestPhotos$default(L
 Lcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;
 SPLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;-><clinit>()V
 SPLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;-><init>(Landroidx/room/RoomDatabase;)V
-PLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;->getAllPhotoCount$lambda$0(Ljava/lang/String;Landroidx/sqlite/SQLiteConnection;)I
-PLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;->getAllPhotoCount()Lkotlinx/coroutines/flow/Flow;
 PLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;->getAllPhotos()Lkotlinx/coroutines/flow/Flow;
 PLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;->getAllPhotosOnce$lambda$0(Ljava/lang/String;Landroidx/sqlite/SQLiteConnection;)Ljava/util/List;
 PLcom/finnvek/knittools/data/local/ProgressPhotoDao_Impl;->getAllPhotosOnce(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -24721,8 +24719,8 @@ Lcom/finnvek/knittools/data/storage/PatternImageValidationException;
 PLcom/finnvek/knittools/data/storage/PatternPdfExportBudgetKt;-><clinit>()V
 PLcom/finnvek/knittools/data/storage/PatternPdfExportBudgetKt;->getDEFAULT_PATTERN_PDF_EXPORT_LIMITS()Lcom/finnvek/knittools/data/storage/PatternPdfExportLimits;
 PLcom/finnvek/knittools/data/storage/PatternPdfExportLimits;-><clinit>()V
-PLcom/finnvek/knittools/data/storage/PatternPdfExportLimits;-><init>(IIIJJIJJJJJ)V
-PLcom/finnvek/knittools/data/storage/PatternPdfExportLimits;-><init>(IIIJJIJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+PLcom/finnvek/knittools/data/storage/PatternPdfExportLimits;-><init>(IIIJJIJJJJ)V
+PLcom/finnvek/knittools/data/storage/PatternPdfExportLimits;-><init>(IIIJJIJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 PLcom/finnvek/knittools/data/storage/PatternPdfExporter;-><clinit>()V
 PLcom/finnvek/knittools/data/storage/PatternPdfExporter;-><init>(Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)V
 PLcom/finnvek/knittools/data/storage/PatternPdfExporter;-><init>(Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/finnvek/knittools/data/storage/PatternPdfExportLimits;Lkotlin/jvm/functions/Function1;)V
@@ -30101,7 +30099,6 @@ SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$get_fo
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$get_selectedProjectIds$p(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;)Lkotlinx/coroutines/flow/MutableStateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->access$updatePatternNames(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getActiveProjects()Lkotlinx/coroutines/flow/StateFlow;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getCompletedProjects()Lkotlinx/coroutines/flow/StateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getContent()Lkotlinx/coroutines/flow/StateFlow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getFolderEvents()Lkotlinx/coroutines/flow/Flow;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;->getFolderState()Lkotlinx/coroutines/flow/StateFlow;
@@ -30250,9 +30247,7 @@ SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$special$$inline
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$updatePatternNames$1;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel$updatePatternNames$1;-><init>(Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel;Lkotlin/coroutines/Continuation;)V
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->access$filterProjects(Ljava/util/List;Lcom/finnvek/knittools/ui/screens/project/ProjectFoldersState;Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;)Ljava/util/List;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->access$restoreFolderFilter(Ljava/lang/String;)Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;
-SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->filterProjects(Ljava/util/List;Lcom/finnvek/knittools/ui/screens/project/ProjectFoldersState;Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;)Ljava/util/List;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModelKt;->restoreFolderFilter(Ljava/lang/String;)Lcom/finnvek/knittools/domain/model/ProjectFolderFilter;
 Lcom/finnvek/knittools/ui/screens/project/ProjectListViewModel_HiltModules$KeyModule;
 SPLcom/finnvek/knittools/ui/screens/project/ProjectListViewModel_HiltModules$KeyModule;->provide()Z

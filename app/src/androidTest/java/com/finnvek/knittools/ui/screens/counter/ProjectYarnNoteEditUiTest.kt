@@ -8,7 +8,8 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -374,7 +375,11 @@ class ProjectYarnNoteEditUiTest(
                         projectYarnNotes = notes,
                         proState = ProState(status = ProStatus.TRIAL_EXPIRED),
                         proAccessReady = true,
-                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                        sheetState =
+                            rememberBottomSheetState(
+                                initialValue = SheetValue.Hidden,
+                                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+                            ),
                         actions =
                             YarnManagementSheetActions(
                                 onUnlinkYarn = {},

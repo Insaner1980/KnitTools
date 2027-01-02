@@ -69,7 +69,7 @@ class AuditPart16RenderTest {
         }
         composeRule.waitUntil(15_000) { state?.renderedBitmap != null }
         val oldBitmap = requireNotNull(state?.renderedBitmap)
-        val renderer = requireNotNull(state?.renderer)
+        val renderer = requireNotNull(state.renderer)
         val locked = CountDownLatch(1)
         val release = CountDownLatch(1)
         val barrier =
@@ -103,7 +103,7 @@ class AuditPart16RenderTest {
             val oldRender = requireNotNull(blockedPageThread)
             composeRule.waitUntil(5_000) { oldRender.stackTrace.none(::renderFrame) }
             composeRule.waitUntil(15_000) {
-                state?.renderedBitmap?.let { !it.isRecycled && it.getPixel(0, 0) == Color.BLUE } == true
+                state.renderedBitmap?.let { !it.isRecycled && it.getPixel(0, 0) == Color.BLUE } == true
             }
             assertFalse(
                 "A new page must not expose the previous page bitmap to bookmark focus",

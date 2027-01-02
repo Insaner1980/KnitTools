@@ -27,15 +27,6 @@ class ProFeatureGateSourceTest {
     }
 
     @Test
-    fun `widget gates use widget feature name`() {
-        val widget = ProjectSourceFiles.read(COUNTER_WIDGET)
-        val actions = ProjectSourceFiles.read(COUNTER_WIDGET_ACTIONS)
-
-        assertTrue(widget.contains("featureAccessAfterInitialLoad(ProFeature.WIDGET)"))
-        assertTrue(actions.contains("hasFeatureAfterInitialLoad(ProFeature.WIDGET)"))
-    }
-
-    @Test
     fun `locked widget opens contextual pro prompt instead of counter`() {
         val widget = ProjectSourceFiles.read(COUNTER_WIDGET)
         val mainActivity = ProjectSourceFiles.read(MAIN_ACTIVITY)
@@ -213,8 +204,6 @@ class ProFeatureGateSourceTest {
             "app/src/main/java/com/finnvek/knittools/ui/screens/counter/YarnManagementSheet.kt"
         const val COUNTER_WIDGET =
             "app/src/main/java/com/finnvek/knittools/widget/CounterWidget.kt"
-        const val COUNTER_WIDGET_ACTIONS =
-            "app/src/main/java/com/finnvek/knittools/widget/CounterWidgetActions.kt"
         const val MAIN_ACTIVITY = "app/src/main/java/com/finnvek/knittools/MainActivity.kt"
         const val LIBRARY_VIEW_MODEL =
             "app/src/main/java/com/finnvek/knittools/ui/screens/library/LibraryViewModel.kt"

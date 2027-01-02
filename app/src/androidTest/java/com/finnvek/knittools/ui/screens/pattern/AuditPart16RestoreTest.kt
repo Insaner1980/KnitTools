@@ -7,9 +7,10 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.Process
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
+import androidx.savedstate.read
+import androidx.savedstate.savedState
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.knittools.App
@@ -95,7 +96,7 @@ class AuditPart16RestoreTest {
                     saved.putBundle(
                         id.toString(),
                         onMain {
-                            bundleOf(*handle.keys().map { it to handle.get<Any?>(it) }.toTypedArray())
+                            savedState(handle.keys().associateWith { handle.get<Any?>(it) })
                         },
                     )
                 }
@@ -132,9 +133,7 @@ class AuditPart16RestoreTest {
             try {
                 for (id in 16001L..16003L) {
                     val bundle = requireNotNull(saved.getBundle(id.toString()))
-
-                    @Suppress("DEPRECATION")
-                    val handle = SavedStateHandle(bundle.keySet().associateWith { bundle.get(it) })
+                    val handle = SavedStateHandle(bundle.read { toMap() })
                     val vm = onMain { viewModel(database, handle) }
                     if (id == 16002L) {
                         val file = File(requireNotNull(saved.getString("capturePath")))

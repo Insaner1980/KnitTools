@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
@@ -286,9 +287,8 @@ class AdaptiveActivityTest {
 
     private fun hidePlatformKeyboard() {
         rule.runOnUiThread {
-            ViewCompat
-                .getWindowInsetsController(rule.activity.window.decorView)
-                ?.hide(WindowInsetsCompat.Type.ime())
+            val window = rule.activity.window
+            WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
         }
         rule.waitUntil(10_000) {
             ViewCompat

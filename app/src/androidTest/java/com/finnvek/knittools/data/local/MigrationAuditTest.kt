@@ -8,6 +8,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.room.util.TableInfo
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.driver.SupportSQLiteConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
@@ -118,8 +119,10 @@ class MigrationAuditTest {
                     constraints(fresh, start + 1)
                     val tables = tables(fresh)
                     assertEquals(tables, tables(db))
+                    val expected = SupportSQLiteConnection(fresh)
+                    val migrated = SupportSQLiteConnection(db)
                     tables.forEach { table ->
-                        assertEquals("$start->$table", TableInfo.read(fresh, table), TableInfo.read(db, table))
+                        assertEquals("$start->$table", TableInfo.read(expected, table), TableInfo.read(migrated, table))
                     }
                     assertEquals(triggers(fresh), triggers(db))
                     seed(fresh, start + 1)

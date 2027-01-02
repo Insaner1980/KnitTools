@@ -23,7 +23,6 @@ internal data class PatternPdfExportLimits(
     val maxRenderedPixelsPerPage: Long = 3_240_000L,
     val maxTotalRenderedPixels: Long = 48_600_000L,
     val maxAnnotations: Int = PATTERN_PDF_EXPORT_MAX_ANNOTATIONS,
-    val maxAnnotationPayloadBytes: Long = PATTERN_PDF_EXPORT_MAX_ANNOTATION_PAYLOAD_BYTES,
     val maxAnnotationWork: Long = 250_000L,
     val maxTrackerHighlightCells: Long = PATTERN_PDF_EXPORT_MAX_TRACKER_CELLS,
     val maxTemporaryOutputBytes: Long = 200L * 1_024L * 1_024L,
@@ -57,7 +56,6 @@ internal data class PatternPdfSourcePageSize(
 internal data class PatternPdfExportPagePlan(
     val sourceSize: PatternPdfSourcePageSize,
     val bitmapSize: PdfRenderBitmapSize,
-    val renderedPixels: Long,
 )
 
 internal data class PatternPdfExportPlan(
@@ -103,7 +101,7 @@ internal object PatternPdfExportBudget {
             totalPixels =
                 addWithinLimit(totalPixels, pagePixels, limits.maxTotalRenderedPixels)
                     ?: fail(PatternPdfExportLimitReason.TOTAL_PIXELS)
-            pages += PatternPdfExportPagePlan(sourceSize, bitmapSize, pagePixels)
+            pages += PatternPdfExportPagePlan(sourceSize, bitmapSize)
         }
         return PatternPdfExportPlan(pages, totalPixels)
     }

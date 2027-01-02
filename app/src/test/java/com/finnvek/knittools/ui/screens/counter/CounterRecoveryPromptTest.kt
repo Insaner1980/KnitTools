@@ -135,6 +135,36 @@ class CounterRecoveryPromptTest : CounterViewModelFixture() {
         }
 
     @Test
+    fun `late discard cannot close another session prompt with the same interval token`() =
+        runTest {
+            val reviewed = original.copy(projectId = 7L)
+            val sessions = MutableStateFlow(reviewed)
+            every { repository.observeActiveSession() } returns sessions
+            coEvery { repository.refreshActiveSession() } returns reviewed
+            coEvery { repository.discardRecoveryInterval(reviewed.sessionToken, "old-interval") } returns
+                RecoveryResolutionResult.DiscardedAndStopped(1L)
+            val model = viewModel()
+            advanceUntilIdle()
+            val total = CompletableDeferred<Int>()
+            coEvery { repository.getTotalMinutesForProject(7L) } coAnswers { total.await() }
+
+            model.discardRecoveryInterval()
+            runCurrent()
+            assertTrue(model.uiState.value.showSessionRecoveryPrompt)
+            model.discardRecoveryInterval()
+            val replacement = reviewed.copy(sessionToken = "replacement")
+            sessions.value = replacement
+            runCurrent()
+            assertEquals(replacement, model.uiState.value.activeSession)
+            total.complete(1)
+            advanceUntilIdle()
+
+            assertEquals(replacement, model.uiState.value.activeSession)
+            assertTrue(model.uiState.value.showSessionRecoveryPrompt)
+            coVerify(exactly = 1) { repository.discardRecoveryInterval(reviewed.sessionToken, "old-interval") }
+        }
+
+    @Test
     fun `successful recovery actions close a manually reopened prompt`() =
         runTest {
             val dismissed = original.copy(recoveryPromptShown = true)

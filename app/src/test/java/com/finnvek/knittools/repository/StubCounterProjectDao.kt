@@ -96,15 +96,6 @@ open class StubCounterProjectDao(
         updatedAt: Long,
     ) = Unit
 
-    override suspend fun updatePattern(
-        id: Long,
-        patternUri: String?,
-        patternName: String?,
-        currentPatternPage: Int,
-        patternRowMapping: String?,
-        updatedAt: Long,
-    ) = Unit
-
     override suspend fun updatePatternAttachment(
         id: Long,
         linkedPatternId: Long?,
@@ -134,49 +125,11 @@ open class StubCounterProjectDao(
         updatedAt: Long,
     ): Int = 0
 
-    override suspend fun updateCurrentPatternPage(
-        id: Long,
-        page: Int,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun updatePatternRowMapping(
-        id: Long,
-        mapping: String?,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun updateReadingLine(
-        id: Long,
-        enabled: Boolean,
-        yFraction: Float,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun updateReadingLineVisibility(
-        id: Long,
-        enabled: Boolean,
-        updatedAt: Long,
-    ) = Unit
-
     override suspend fun updatePatternViewerLocation(
         id: Long,
         page: Int,
         yFraction: Float,
         followCurrentRow: Boolean,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun updateReadingLineFollowState(
-        id: Long,
-        followCurrentRow: Boolean,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun updateVerticalReadingGuide(
-        id: Long,
-        enabled: Boolean,
-        xFraction: Float,
         updatedAt: Long,
     ) = Unit
 

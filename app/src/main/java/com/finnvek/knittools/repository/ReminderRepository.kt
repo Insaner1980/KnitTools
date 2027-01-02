@@ -92,8 +92,6 @@ class ReminderRepository
                 dao.delete(id)
             }
 
-        suspend fun deleteAllForProject(projectId: Long) = dao.deleteAllForProject(projectId)
-
         private suspend fun mutateOwnedReminder(
             projectId: Long,
             reminderId: Long,

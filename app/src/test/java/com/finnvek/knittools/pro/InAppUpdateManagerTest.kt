@@ -69,6 +69,12 @@ class InAppUpdateManagerTest {
         verify(exactly = 1) {
             appUpdateManager.startUpdateFlowForResult(any(), resultLauncher, any<AppUpdateOptions>())
         }
+
+        manager.onUpdateFlowResult()
+        manager.checkForUpdate(resultLauncher)
+        verify(exactly = 2) {
+            appUpdateManager.startUpdateFlowForResult(any(), resultLauncher, any<AppUpdateOptions>())
+        }
     }
 
     @Test

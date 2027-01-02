@@ -6,7 +6,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
+import android.os.Bundle
 import android.os.Process
+import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -77,25 +80,51 @@ class AuditPart16ShareTest {
                     AppFileStorage.shareUriForAppOwnedFile(context, outsideShareRoots.toUri())
                 }
 
-                fun launch(hold: Boolean) {
+                fun launch(
+                    hold: Boolean,
+                    invalidStream: Bundle? = null,
+                ): Intent {
                     context.startActivity(
                         Intent(Intent.ACTION_SEND).apply {
                             component =
                                 ComponentName(testPackage, "com.finnvek.knittools.audit.AuditPart16ShareReceiver")
                             type = "image/jpeg"
-                            putExtra(Intent.EXTRA_STREAM, uri)
+                            if (invalidStream == null) {
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                assertEquals(uri, streamUri())
+                            } else {
+                                putExtras(invalidStream)
+                            }
                             clipData = ClipData.newRawUri("Synthetic photo", uri)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            // Start a fresh receiver even if the previous one replied before finishing.
+                            flags =
+                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
                             putExtra("hold", hold)
                             putExtra("other", other.toString())
                             putExtra("replyAction", replyAction)
                             putExtra("owner", context.packageName)
                         },
                     )
+                    return requireNotNull(replies.poll(15, TimeUnit.SECONDS))
                 }
-                launch(true)
-                val opened = requireNotNull(replies.poll(15, TimeUnit.SECONDS))
+                // Keep the shared file readable so a missing file cannot mask an invalid stream.
+                val invalidStreams =
+                    listOf(
+                        Bundle(),
+                        Bundle().apply { putString(Intent.EXTRA_STREAM, "wrong") },
+                        Bundle().apply { putParcelable(Intent.EXTRA_STREAM, other) },
+                    )
+                for (stream in invalidStreams) {
+                    val invalid = launch(false, stream)
+                    assertEquals("failed", invalid.getStringExtra("stage"))
+                    assertNotEquals(uri, invalid.streamUri())
+                    assertEquals("IllegalArgumentException", invalid.getStringExtra("failure"))
+                }
+
+                val opened = launch(true)
                 assertEquals("opened", opened.getStringExtra("stage"))
+                assertEquals(uri, opened.streamUri())
                 val readerUid = opened.getIntExtra("uid", -1)
                 assertTrue("Reader must provide its UID", readerUid >= 0)
                 assertNotEquals(Process.myUid(), readerUid)
@@ -108,8 +137,8 @@ class AuditPart16ShareTest {
                 assertTrue(read.getBooleanExtra("otherDenied", false))
                 assertTrue(read.getBooleanExtra("writeDenied", false))
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                launch(false)
-                val missing = requireNotNull(replies.poll(15, TimeUnit.SECONDS))
+                val missing = launch(false)
+                assertEquals(uri, missing.streamUri())
                 assertEquals("failed", missing.getStringExtra("stage"))
                 assertEquals("FileNotFoundException", missing.getStringExtra("failure"))
                 assertTrue(database.progressPhotoDao().getAllPhotosOnce().isEmpty())
@@ -121,4 +150,6 @@ class AuditPart16ShareTest {
                 outsideShareRoots.delete()
             }
         }
+
+    private fun Intent.streamUri(): Uri? = IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
 }
